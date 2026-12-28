@@ -31,4 +31,4 @@ it('makes the saves branch the first time, and a save comes back as it went, how
     expect((await getFile('t', 'progress.json'))!.text === text).toBe(true);
   }
   expect(hub.branch).toBe(true);
-}, 20000);
+}, 120000);

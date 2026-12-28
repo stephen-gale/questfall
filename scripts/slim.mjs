@@ -51,8 +51,9 @@ for (const f of files) {
   const was = prims().reduce((s, p) => s + triangles(p), 0);
   if (was <= TARGET * 1.1 || root.getExtras().slimmed && !deep) continue;
   await doc.transform(weld());
-  // (Small parts and glowing ones, eyes among them, are left whole: slimmed, a glowing eye sinks into its socket.)
-  const whole = p => !deep && (triangles(p) < 250 || /_glow$/.test(p.getMaterial()?.getName() ?? '')), kept = prims().filter(whole).reduce((s, p) => s + triangles(p), 0);
+  // (Small parts and glowing ones, eyes among them, are left whole: slimmed, a glowing eye sinks into its socket. So is what rarekit.py
+  // sets on a body: made light already, its studs, petals and painted lines are the first to go.)
+  const whole = p => !deep && (triangles(p) < 250 || /_(glow|kit)$/.test(p.getMaterial()?.getName() ?? '')), kept = prims().filter(whole).reduce((s, p) => s + triangles(p), 0);
   for (const p of prims()) if (!whole(p)) slim(p, Math.max(0.2, (TARGET - kept) / (was - kept)));
   const now = prims().reduce((s, p) => s + triangles(p), 0), size = statSync(f).size;
   root.setExtras({ ...root.getExtras(), slimmed: true });

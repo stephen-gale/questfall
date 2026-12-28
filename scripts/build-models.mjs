@@ -9,7 +9,7 @@
 // Dungeon Remastered, and every tree, bush, rock and grass tuft from the Forest Nature Pack (as `f_<name>`; the raw zip
 // is on `questfall-models` (private)).
 //
-// Raw Quaternius files live on the healer repo's `models` branch; the KayKit packs are on GitHub. The wolf comes from
+// Raw Quaternius files are on `questfall-models` (private) under quaternius_monsters/; the KayKit packs are on GitHub. The wolf comes from
 // Quaternius's Ultimate Animated Animals (CC0; the glTF folder is on `questfall-models` (private) under
 // animals/): point the ANIMALS environment variable at it.
 import { NodeIO } from '@gltf-transform/core';
@@ -1202,16 +1202,16 @@ for (const k of CITYFOLK) MODELS[`folk_${k}`] = { src: `${process.env.MOBS ?? 'm
 MODELS.folk_geras_naaru = { src: `${process.env.MOBS ?? 'mobs'}/cityfolk/folk_geras_naaru.glb`, clips: ['Idle'] };
 MODELS.folk_guard_broken = { src: mob('broken'), clips: ['Idle', 'Walking_A'] }; // (Telaar's watchers)
 // The rare elites' bodies (scripts/blender/rares.py): each built as the mob it's of, with its clips. Only rarehyena is
-// in the game of that file's (rareogre and rareogrelord are oldhides.py's); the rest are kept aside (docs/rares.md). The second lot, all in the game, are new models
+// in the game of that file's (rareogre, rareogrelord and rareogresage are oldhides.py's, rareyetiram yeti.py's, rarevrykulqueen vrykul.py's, raregoblinminer and raregoblincaptain goblin.py's); the rest are kept aside (docs/rares.md). The second lot, all in the game, are new models
 // (rarehounds.py, rarebugs.py, rarebeasts.py, rarewar.py, rarefolk.py).
 const RARES = { rarecrocolisk: 'crocolisk', rarebasilisk: 'basilisk', rarecrab: 'crab', rareturtle: 'turtle', rarespider: 'spiderlurker', rareraptor: 'raptor', raregorilla: 'gorilla', rareyeti: 'yeti', rarehyena: 'hyena', rarescorpid: 'scorpid', rareooze: 'ooze', rarethunderlizard: 'thunderlizard',
   rarewolf: 'wolf', rareboar: 'boar', rarebear: 'bear', rarelion: 'lion', rarevulture: 'vulture', raremurloc: 'murloc', rarekobold: 'kobold', raretrogg: 'trogg', rarezombie: 'zombie', rareskeleton: 'minion', rarebanshee: 'banshee', rareelemental: 'rockelemental',
-  raresatyr: 'satyr', rarefurbolg: 'furbolg', rarenaga: 'naga', rareharpy: 'harpy', rareghoul: 'ghoul', rareogre: 'ogre', rareogrelord: 'ogre', rareworg: 'worg', rarefelhound: 'felhound', raresilithid: 'silithid', raretreant: 'treant', raregoblin: 'goblin', rarecentaur: 'centaur',
+  raresatyr: 'satyr', rarefurbolg: 'furbolg', rarenaga: 'naga', rareharpy: 'harpy', rareghoul: 'ghoul', rareogre: 'ogre', rareogrelord: 'ogre', rareogresage: 'ogremage', rareyetiram: 'yeti', rarevrykulqueen: 'vrykulmaiden', raregoblinminer: 'goblin', raregoblincaptain: 'goblin', rareworg: 'worg', rarefelhound: 'felhound', raresilithid: 'silithid', raretreant: 'treant', raregoblin: 'goblin', rarecentaur: 'centaur',
   raregnoll: 'gnoll', rarequilboar: 'quilboar', rareorc: 'orc', raretroll: 'troll', rareabomination: 'abomination', rarecryptfiend: 'cryptfiend', raregargoyle: 'gargoyle', rareshredder: 'shredder', rarewaterelemental: 'waterelemental', raremakrura: 'makrura', rareimp: 'imp', raremoonkin: 'moonkin',
   rarefox: 'wolf', raremastiff: 'wolf', rareshalespider: 'spiderlurker', rarebonespider: 'spiderlurker', rarebeetle: 'scarab', rareeagle: 'vulture', rarewarboar: 'boar', rarefelsteed: 'zhevra', raremonkey: 'gorilla', rarecarvedone: 'treant', rarerammachine: 'wargolem', rareclocksquirrel: 'gnomestrider', rareclockrabbit: 'gnometank' };
 for (const [key, like] of Object.entries(RARES)) MODELS[key] = { ...MODELS[like], src: `${process.env.MOBS ?? 'mobs'}/rares/${key}.glb`, tints: undefined, like };
 // WoW's rares that had no body here (Steve, 2026-12-28): raremen.py, rarefar.py and rarebeasts.py's parrot, each with the clips of the kind it fights as.
-const RARES_OWN = { gyrocopter: 'bomberbot', mekthorg: 'felorc', wrathguard: 'terrorfiend', voidlord: 'voidwalker', lorthander: 'bloodelf', jurim: 'auchenaipriest', observer: 'sporebat', syreian: 'footpad', crazedtuskarr: 'vrykul', drakkarigolem: 'wargolem', penguin: 'strider', macaw: 'vulture', zalaphil: 'crusader', spellscribe: 'banditmage', veyzhak: 'mossflayer', zekkis: 'foresttroll', azshir: 'necromancer', bruegal: 'ironguard', darkironambassador: 'firebinder', deathsworn: 'crusader', dustwraith: 'sandtroll', forresten: 'footpad', minerjohnson: 'woodbandit', tsuzee: 'nightelf' };
+const RARES_OWN = { rippa: 'frenzy', oleary: 'shark', gyrocopter: 'bomberbot', mekthorg: 'felorc', wrathguard: 'terrorfiend', voidlord: 'voidwalker', lorthander: 'bloodelf', jurim: 'auchenaipriest', observer: 'sporebat', syreian: 'footpad', crazedtuskarr: 'vrykul', drakkarigolem: 'wargolem', penguin: 'strider', macaw: 'vulture', zalaphil: 'crusader', spellscribe: 'banditmage', veyzhak: 'mossflayer', zekkis: 'foresttroll', azshir: 'necromancer', bruegal: 'ironguard', darkironambassador: 'firebinder', deathsworn: 'crusader', dustwraith: 'sandtroll', forresten: 'footpad', minerjohnson: 'woodbandit', tsuzee: 'nightelf', emissary: 'nagacaster', brogaz: 'ogremage', margrom: 'ogremage', skarr: 'rareogre', jerrikar: 'satyr', okrek: 'arakkoamage', firebird: 'vulture', kraator: 'infernal', behemoth: 'diretroll', sludge: 'bogbeast', meshlok: 'bogbeast', verek: 'plaguehound', fulgorge: 'jormungar', nuramoc: 'chimaera', lochcroc: 'crocolisk' };
 for (const [key, like] of Object.entries(RARES_OWN)) MODELS[key] = { ...MODELS[like], src: mob(key), tints: undefined, like };
 for (const [race, outfits] of Object.entries(TOWNSFOLK)) for (const o of outfits) {
   MODELS[`folk_${o}_${race}`] = { src: `${process.env.MOBS ?? 'mobs'}/townsfolk/folk_${o}_${race}.glb`, clips: ['Idle', 'Walking_A'] };

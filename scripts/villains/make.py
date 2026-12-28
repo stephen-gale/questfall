@@ -18,6 +18,7 @@ ROOT = HERE.parent.parent
 MAPS = ROOT / 'scripts' / 'wow-maps'
 sys.path.insert(0, str(HERE.parent / 'rares'))
 import coats  # noqa: E402
+from people import people  # noqa: E402
 
 KEYS = 'kind name spot quest item coat offer done'.split()
 
@@ -131,7 +132,7 @@ if __name__ == '__main__':
         print(*sorted({source(r, of) for r in rows()[0] if len(sys.argv) < 3 or r['zone'] in sys.argv[2:]}))
     else:
         folder, only, of = Path(sys.argv[2]), {coats.slug(n) for n in sys.argv[3:]}, coats.sources()
-        for r in rows()[0]:
+        for r in (r for r in rows()[0] if r['name'] not in people()):  # (they've clothes of their own: people.txt)
             slug, body = coats.slug(r['name']), source(r, of)
             if only and slug not in only:
                 continue

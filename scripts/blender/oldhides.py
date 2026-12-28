@@ -10,6 +10,7 @@
 #                   with three thin horns, dark breeches and boots, fur at elbow, wrist and knee, a cleaver toothed behind
 #   rareogrelord    Kovork, Omgorn: a lord, a fitted breastplate, one great swept shoulder rimmed in bone, bone-bound bracers,
 #                   loincloth and greaves, bare feet, a hammer (both only a rare's; again 2026-12-26 beside large pictures)
+#   rareogresage    Mogor, Mugdorg, Fingrom (named villains): two heads, one hooded, the cloth over that shoulder and across to the hip, a long panel hung before him, bone and banded bracers
 #   moonkin         Moonkin: a dark mantle hung with charms, long-feathered arms, a white belly, antlers. Coat: owlbeast
 #   moonkincaster   Moonkin Oracle: teal and blue, green charms, a light in each hand
 #   murloc          Murloc Forager: green, red hands, feet and spines, down on its knuckles, a spear
@@ -130,7 +131,7 @@ def earthcaller(): quilboar_('Earthcaller', True)
 
 # ---- Ogres ----
 OG = dict(leg=2.25, spine=1.35, sh=0.5, arm=1.72, w=1.5, ak=1.45, lk=1.55, hk=1.7, fk=1.75, waist=1.15, toes=4, fingers=4, wide=1.75, hump=0.7, belly=1.25, bend={'spine': 2, 'chest': 9, 'head': -8}, more=lambda m, bl: [bl(m.HP.lerp(m.CH, t) + V((0, -0.05, 0)), r, 1.15, 0.98, 1) for t, r in ((0.05, 0.33), (0.25, 0.4), (0.45, 0.41), (0.7, 0.35))] + [bl(m.HP.lerp(m.CH, 0.3) + V((0, -0.17, 0)), 0.43, 1.05, 0.95, 1.0)])
-def ogre_(name, sk, cloth, paint_, two, mail=None, boss=None, coat=None):
+def ogre_(name, sk, cloth, paint_, two, mail=None, boss=None, coat=None, drape=None):
     m = make(name, OG); tg, HP, SP, CH, HD = unpack(m); k = 1.5 if not two else 1.25; X = (0.0,) if not two else (0.19, -0.19)
     def sculpt(hb):      # bald, small for him: a shelf of brow, a flat nose, a great underslung jaw
         for o in X:
@@ -139,17 +140,19 @@ def ogre_(name, sk, cloth, paint_, two, mail=None, boss=None, coat=None):
             hb(o, -0.145, -0.1, 0.045, 1.7, 1.0, 0.35, neg=True, stiff=4)
     m.head((0, -0.13, 0.17), sculpt, k, ratio=0.22 if not two else 0.16, smooth=2); hp = m.hp
     for o in X:
+        hood = drape and o > 0
         for s in (1, -1):
             loc = K.hit(m.htree, hp(o + 0.05 * s, -3, 0.012), V((0, 1, 0)))[0]; loc and m.ball(loc + V((0, 0.004, 0)), tuple(q * k for q in (0.018, 0.01, 0.011)), EYE, 'head', rot((0, 1, 0), -0.3 * s), 1, 10, 6)
-            tg(hp(o + 0.118 * s, 0.03, 0.0), (0.75 * s, 0.35, 0.5), 0.13 * k, 0.07 * k, HEAD, flat=0.4, rings=6, profile=lambda t: 0.8 + 0.6 * t - 1.3 * t ** 2.2); tg(hp(o + 0.06 * s, -0.155, -0.125), (0.12 * s, -0.25, 1), 0.1 * k, 0.034 * k, TOOTH, rings=4)
-        [tg(hp(o + 0.026 * j, -0.17, -0.12), (0, -0.2, 1), 0.04 * k, 0.026 * k, TOOTH, rings=3, sides=5) for j in (-1, 0, 1)]; mail == 'warlord' or tg(hp(o, -0.02, 0.165), (0, -0.12, 1), 0.17 * k, 0.05 * k, CLAW, rings=6, sides=8, profile=lambda t: 1 - 0.92 * t); mail == 'warlord' or ring(m.bits, hp(o, -0.02, 0.17), V((0, -0.12, 1)), 0.022 * k, 0.025 * k, 0.014 * k, HEAD, 'head', sides=11)
+            hood or tg(hp(o + 0.118 * s, 0.03, 0.0), (0.75 * s, 0.35, 0.5), 0.13 * k, 0.07 * k, HEAD, flat=0.4, rings=6, profile=lambda t: 0.8 + 0.6 * t - 1.3 * t ** 2.2); tg(hp(o + 0.06 * s, -0.155, -0.125), (0.12 * s, -0.25, 1), 0.1 * k, 0.034 * k, TOOTH, rings=4)
+        [tg(hp(o + 0.026 * j, -0.17, -0.12), (0, -0.2, 1), 0.04 * k, 0.026 * k, TOOTH, rings=3, sides=5) for j in (-1, 0, 1)]; hood or mail == 'warlord' or tg(hp(o, -0.02, 0.165), (0, -0.12, 1), 0.17 * k, 0.05 * k, CLAW, rings=6, sides=8, profile=lambda t: 1 - 0.92 * t); hood or mail == 'warlord' or ring(m.bits, hp(o, -0.02, 0.17), V((0, -0.12, 1)), 0.022 * k, 0.025 * k, 0.014 * k, HEAD, 'head', sides=11)
     # banded bracers from wrist to elbow, a cloth belt under the belly, a panel before and behind
     if mail: ogremail(m, mail)
     if not mail:
-        for s, x in SIDES: m.cuff(f'lowerarm.{x}', 0.2, 0.92, 0.05, 0.05, CLOTH, th=0.035, sides=16); rings(m, f'lowerarm.{x}', (0.2, 0.92), 0.05, 0.09, 0.028, TRIM, 16); tg(bt(f'hand.{x}'), (0, 0, 1), 0.001, 0.001, CLAW, f'hand.{x}') if False else None
+        for s, x in () if drape else SIDES: m.cuff(f'lowerarm.{x}', 0.2, 0.92, 0.05, 0.05, CLOTH, th=0.035, sides=16); rings(m, f'lowerarm.{x}', (0.2, 0.92), 0.05, 0.09, 0.028, TRIM, 16); tg(bt(f'hand.{x}'), (0, 0, 1), 0.001, 0.001, CLAW, f'hand.{x}') if False else None
         m.toeclaws(0.03, 0.05, 4, HAIR); N.girdle(m.bits, m.btree, HP.z - 0.02, 0.0, 0.13, 0.045, CLOTH, 'hips', far=1.4, n=30); [N.girdle(m.bits, m.btree, HP.z + dz, 0.01, 0.035, 0.045, TRIM, 'hips', far=1.4, n=30) for dz in (-0.04, 0.085)]
-        for sg in (1, -1):
+        for sg in () if drape else (1, -1):
             f = K.hit(m.btree, V((0, -4 * sg, HP.z + 0.1)), V((0, sg, 0)))[0] or HP; N.panel(m.bits, [f + V((0, -sg * (0.07 - 0.02 * t), 0.06 - 0.78 * t)) for t in np.linspace(0, 1, 7)], 0.27, 0.025, TRIM, 'hips', taper=0.1); N.panel(m.bits, [f + V((0, -sg * (0.085 - 0.02 * t), 0.06 - 0.72 * t)) for t in np.linspace(0, 1, 7)], 0.18, 0.025, CLOTH, 'hips', taper=0.1)
+    if drape: drape(m)
     if boss: boss(m)
     elif mail == 'warlord':      # a cleaver: a broad notched blade before, long steel teeth and a gilt boss behind
         hl = m.staff(-0.35, 0.98, 0.046, CORD); m.blade(hl, [(-0.04, 0.16, 0.42), (-0.06, 0.4, 0.36), (-0.06, 0.52, 0.5), (-0.06, 0.47, 0.66), (-0.06, 0.55, 0.82), (-0.06, 0.5, 1.0), (-0.04, 0.12, 0.96)], METAL, th=0.05); d = hl(-1, 0, 0) - hl(0, 0, 0); y = hl(0, 1, 0) - hl(0, 0, 0)
@@ -158,12 +161,13 @@ def ogre_(name, sk, cloth, paint_, two, mail=None, boss=None, coat=None):
         hl = m.staff(-0.3, 0.72, 0.045, WOOD); d = hl(1, 0, 0) - hl(0, 0, 0); lathe(m, hl(-0.24, 0.74, 0), d, [(0, 0), (0.0, 0.12), (0.04, 0.17), (0.12, 0.17), (0.15, 0.12), (0.33, 0.12), (0.36, 0.17), (0.44, 0.17), (0.48, 0.12), (0.48, 0)], FUR, 'hand.r', 8); ring(m.bits, hl(0, 0.74, 0), d, 0.12, 0.1, 0.03, CORD, 'hand.r', sides=8)
     elif two:
         hl = m.staff(-0.75, 0.85, 0.042, CORD, wob=0.03); y = hl(0, 1, 0) - hl(0, 0, 0); m.ball(hl(0, 0.98, 0), (0.12, 0.12, 0.12), GLOW, 'hand.r', g=0.8, seg=12); [tg(hl(0, 0.78, 0), hl(0.8 * math.cos(a), 1, 0.8 * math.sin(a)) - hl(0, 0, 0), 0.36, 0.06, METAL, 'hand.r', bend=y, bendk=1.0) for a in (0, 1.57, 3.14, 4.71)]
-        cord(m, [HD + V((0.3, 0.2, 0.02)), HD + V((0.36, -0.06, 0.0)), (m.front(0.22, CH.z) or CH) + V((0, -0.03, 0)), (m.front(-0.05, SP.z + 0.2) or CH) + V((0, -0.03, 0)), (m.front(-0.33, HP.z + 0.25) or SP) + V((0, -0.03, 0))], 0.05, TRIM, 'chest')
+        if not drape: cord(m, [HD + V((0.3, 0.2, 0.02)), HD + V((0.36, -0.06, 0.0)), (m.front(0.22, CH.z) or CH) + V((0, -0.03, 0)), (m.front(-0.05, SP.z + 0.2) or CH) + V((0, -0.03, 0)), (m.front(-0.33, HP.z + 0.25) or SP) + V((0, -0.03, 0))], 0.05, TRIM, 'chest')
     else:
         hl = m.staff(-0.3, 0.75, 0.046, CORD); d = hl(1, 0, 0) - hl(0, 0, 0); lathe(m, hl(-0.28, 0.76, 0), d, [(0, 0), (0.0, 0.17), (0.56, 0.17), (0.56, 0)], WOOD, 'hand.r', 12); [ring(m.bits, hl(q, 0.76, 0), d, 0.17, 0.07, 0.025, METAL, 'hand.r', sides=13) for q in (-0.2, 0.2)]
     def paint(b):
         s0 = C3(b, sk, 3.0); s0 = mix(muscle(b, m, s0, rgb(*sk[0]), 0.5), s0, ((b.ax < 0.42) & (b.z < CH.z)) * 1.0); s0 = mix(s0, rgb(*sk[2]) * b.occ, ss(0.3, 0.1, b.ax) * ss(0.1, 0.6, b.front) * 0.3); z = b.z; nv = ss(0.045, 0.02, np.hypot(b.x, z - SP.z - 0.02)) * (b.front > 0.3); cr = ss(0.03, 0.01, np.abs(z - CH.z + 0.1 - 0.5 * (b.ax - 0.16) ** 2)) * (b.ax < 0.36) * (b.front > 0.2); body = mix(s0, rgb(*sk[0]) * 0.8, np.clip(nv + cr, 0, 1) * 0.6)
         u = bh('upperarm.l'); a = np.arctan2(z - u.z, b.y - u.y); w_ = ss(0.66, 0.74, 0.5 + 0.5 * np.sin(a * 2 + (b.ax - u.x) * 30)) * ss(u.x - 0.06, u.x, b.ax) * ss(u.x + 0.36, u.x + 0.3, b.ax) * (b.up > -0.4); body = mix(body, rgb(*paint_) * b.occ, w_ * 0.85 * (not mail)); o = m.HC; hd = s0; fx = np.abs(b.x) if not two else np.abs(np.abs(b.x) - 0.19 * k); fz = b.z - o.z
+        if drape: q = z - CH.z; sig = np.maximum(ss(0.035, 0.02, np.abs(b.ax - 0.06 - 5 * (q + 0.02) ** 2 * 1.0)) * (np.abs(q + 0.02) < 0.16), ss(0.035, 0.02, np.abs(b.ax - 0.19 + 3 * (q + 0.36) ** 2)) * (np.abs(q + 0.36) < 0.16)); body = mix(body, rgb(*paint_) * b.occ, sig * (b.front > 0.2) * 0.85)
         hd = mix(hd, rgb(*sk[0]) * 0.6, np.exp(-(((fx - 0.05 * k) / 0.036) ** 2 + ((fz - 0.012 * k) / 0.026) ** 2)) * (b.front > 0) * 0.85); hd = mix(hd, rgb(*sk[0]) * 0.5, ss(0.03, 0.01, np.abs(fz + 0.1 * k)) * ss(0.09, 0.07, fx) * (b.front > 0.1) * 0.8); hd = mix(hd, rgb(*paint_) * b.occ, ss(0.012, 0.006, np.abs(fx - 0.05 * k - 0.1 * (0.02 - fz))) * (fz < -0.0) * (fz > -0.075 * k) * (b.front > 0) * 0.9)
         return b.layer(body, ((LEGS, mix(s0, rgb(*sk[0]) * b.occ, ss(0.35, 0.1, b.z) * 0.45)), (HEAD, hd), (CLOTH, C3(b, cloth, 3.0) if not mail else MT(b, (30, 66, 96), (120, 172, 206))), (LEATHER, C3(b, ((70, 14, 6), (150, 44, 26), (208, 100, 70)))), (FUR, HR3(b, ((96, 84, 64), (176, 160, 130), (232, 220, 194)))), (TRIM, C3(b, ((120, 104, 80), (214, 200, 170), (250, 242, 222)))), (WOOD, mix(C3(b, ((60, 34, 18), (134, 88, 52), (192, 142, 94))), rgb(50, 28, 16), ss(0.03, 0.01, np.abs(((b.y * 9 + b.z * 9) % 1) - 0.5) * 0.2) * 0.5)), (METAL, MT(b, (80, 82, 92), (204, 208, 218))), (CORD, C3(b, ((54, 34, 22), (118, 78, 50), (178, 132, 90)))), (CLAW, IV(b)), (TOOTH, IV(b)), (HAIR, C3(b, ((60, 44, 34), (126, 100, 78), (190, 164, 136)))), (GLOW, mix(rgb(250, 110, 20), rgb(255, 236, 150), b.g)), (EYE, one_(b, 255, 90, 40) if not two else one_(b, 255, 220, 110))))
     if mail: paint = lambda b: mailed(b, m, sk, mail)
@@ -254,6 +258,42 @@ def ogremage(): ogre_('Ogremage', ((28, 48, 110), (72, 112, 188), (140, 180, 232
 def rareogre(): ogre_('Rareogre', TANO, ((14, 22, 84), (40, 62, 164), (96, 126, 224)), (150, 40, 24), False, 'warlord')
 @form
 def rareogrelord(): ogre_('Rareogrelord', TANO, ((14, 22, 84), (40, 62, 164), (96, 126, 224)), (150, 40, 24), False, 'lord')
+
+
+def cloth_(m, rows, out, trim=False):
+    """A sheet through `rows` of (point, bone), thick enough to have a back; out(i, j) is the way off the body."""
+    n, W = len(rows), len(rows[0]); vs = [p - out(i, j) * o for o in (0, 0.03) for i, r in enumerate(rows) for j, (p, _) in enumerate(r)]; bn = [b for _ in (0, 1) for r in rows for _, b in r]; N1 = n * W; fs = []
+    for i in range(n - 1):
+        for j in range(W - 1): a = i * W + j; q = (a, a + 1, a + W + 1, a + W); fs += [q, tuple(N1 + k for k in q[::-1])]
+    m.bits.add(vs, fs, CLOTH, [0.45 + 0.4 * math.cos(j * 2.1) for _ in (0, 1) for r in rows for j in range(W)], bn)
+def draped(m):      # a hood on his left head, its cloth over that shoulder and across to the right hip, a long panel before and behind; a bone plate on the other shoulder, banded bracers
+    tg, HP, SP, CH, HD = unpack(m); W = 13
+    for sg in (1, -1):       # (before, and behind)
+        rows = []
+        for i in range(17):
+            t = i / 16; c = V((0.4 - 0.78 * t, 0, CH.z + 0.3 - (CH.z + 0.25 - HP.z) * t ** 0.9)); row = []
+            for j in range(W):
+                u = j / (W - 1) - 0.5; w = 0.3 + 0.34 * t; x, z = c.x - u * w * 0.9, c.z + u * w; h = K.hit(m.btree, V((x, -4 * sg, z)), V((0, sg, 0)))[0]
+                row.append((h + V((0, -sg * (0.055 + 0.02 * math.cos(u * 26)), 0)), 'chest' if z > SP.z + 0.25 else 'chest+spine' if z > SP.z + 0.05 else 'spine+hips' if z > HP.z + 0.12 else 'hips') if h else None)
+            if all(row): rows.append(row)
+        cloth_(m, rows, lambda i, j: V((0, -sg, 0)))
+        f = K.hit(m.btree, V((0, -4 * sg, HP.z + 0.06)), V((0, sg, 0)))[0] or HP
+        cloth_(m, [[(f + V((0.27 * u * (1 + 0.12 * t), -sg * (0.075 + 0.05 * t + 0.02 * math.cos(u * 13) * min(1, t * 4)), 0.04 - (HP.z - 0.1) * t)), 'hips') for u in np.linspace(-1, 1, 13)] for t in np.linspace(0, 1, 8)], lambda i, j: V((0, -sg, 0)))
+    N.girdle(m.bits, m.btree, HP.z + 0.1, 0.05, 0.09, 0.05, TRIM, 'hips', far=1.4, n=30)
+    o = m.hp(0.19, 0.03, 0.0); rows = []; fw = V((0, -1, -0.1)).normalized(); rt = V((1, 0, 0)); up = rt.cross(fw); up = up if up.z > 0 else -up       # the hood, drawn round from the brow
+    for i in range(7):
+        th = math.radians(66 + 114 * i / 6); row = []
+        for j in range(21):
+            a = math.tau * j / 20; q = fw * math.cos(th) + (rt * math.sin(a) + up * math.cos(a)) * math.sin(th); h = K.hit(m.htree, o + q * 1.2, -q)[0]; r = min((h - o).length if h else 0.2, 0.3) + 0.045 + 0.03 * max(0, q.z) * (i < 5); row.append((o + q * r, 'head'))
+        rows.append(row)
+    cloth_(m, rows, lambda i, j: (rows[i][j][0] - o).normalized())
+    lathe(m, V((o.x, o.y + 0.02, CH.z + 0.16)), V((0.35, 0, 1)), [(0, 0.42), (0.08, 0.36), (0.18, 0.26), (0.28, 0.2)], CLOTH, 'chest', 18)
+    pad(m, -1, 'r', (-0.06, 0.0, 0.1), 0.3, 0.2, 0.1, FUR, TRIM); u = bh('upperarm.r'); [tg(u + V((-0.02 - 0.12 * j, -0.02, 0.27 - 0.02 * j)), (-0.7 - 0.2 * j, 0, 1), 0.24 - 0.03 * j, 0.07, CLAW, 'upperarm.r', rings=4) for j in range(3)]
+    for s, x in SIDES:
+        for t in (0.2, 0.45, 0.7): m.cuff(f'lowerarm.{x}', t, t + 0.24, 0.06, 0.13, TRIM, sides=16)
+        c, d, r = m.on(f'lowerarm.{x}', 0.92); [tg(c + V((0.02 * s, dy, 0)), V((0.6 * s, dy * 3, 0)) + d * 0.8, 0.2, 0.05, CLAW, f'lowerarm.{x}', rings=3) for dy in (-0.1, 0.0, 0.1)]
+@form
+def rareogresage(): ogre_('Rareogresage', ((28, 48, 110), (72, 112, 188), (140, 180, 232)), ((90, 10, 10), (184, 34, 28), (236, 96, 76)), (214, 116, 40), True, drape=draped)
 
 
 # ---- Moonkin ----

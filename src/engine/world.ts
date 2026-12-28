@@ -23,6 +23,7 @@ import { SETTLEMENT, inTown, layTown, walledOf, type Side, type Town } from './t
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
 import { villainsIn } from './villains';
+import { ZONE_RARES } from './rareList';
 import { arrivalPieces, dressOf, dungeonFloor, dungeonProps, placed } from './dungeons';
 import { farmFields, markRadius, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { IN_DUNGEONS, graveyardBy, signsOf, YARD, YARD_SOLID, type Graveyard, type Ground, type Sign } from './wayside';
@@ -63,7 +64,7 @@ const FIRE_KIN = new Set<EnemyType>(['flamewaker', 'flamepriest', 'moltengiant',
 export const campFire = (c: CampDef) => !c.boss && !c.cave && c.area === undefined && c.enemies.some(t => FIRE_KIN.has(t));
 
 /** (`was`: the area a dungeon's pack was in before it was stood on the way in: standInWay.) */
-export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; area?: number; was?: number; lone?: boolean; held?: string; who?: string } // who: a named villain's own spot (villains.ts); lone: a quiet slot's few wanderers (LONE, not SPREAD.count); area: one of a mob area's lone wanderers (spreadCamps), its chunk; held: one of a garrison's (garrison.ts), and the place it holds
+export interface CampDef { id: number; x: number; z: number; enemies: EnemyType[]; tier: number; boss?: boolean; side?: boolean; cave?: boolean; area?: number; was?: number; lone?: boolean; held?: string; who?: string; rare?: true } // who: a named villain's own spot (villains.ts); lone: a quiet slot's few wanderers (LONE, not SPREAD.count); area: one of a mob area's lone wanderers (spreadCamps), its chunk; held: one of a garrison's (garrison.ts), and the place it holds
 
 
 /** A piece of scenery. `r` is its collision radius (0 = walk through). `kind` names a model in public/models/props. */
@@ -364,7 +365,7 @@ function farmCountry(seed: number, cave: Cave, camps: CampDef[], anchors?: { kin
 /** The mobs that live only by the water (Steve, 2026-12-17: murlocs keep to a shore, never out on dry ground). */
 export const BY_WATER: EnemyType[] = ['murloc', 'tideseer', 'seal', ...SWIMS];
 /** Whether a point is in water deep enough for what swims: a pool's or the sea's shallows, or beyond. */
-export const afloat = (z: Zone, p: Vec): boolean => { const c = z.dungeons[0], k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; return !!c && (c.water.has(k) || c.deep.has(k)); };
+export const afloat = (z: Zone, p: Vec): boolean => { const c = z.dungeons[0], k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; return !!c && !c.deck?.has(k) && (c.water.has(k) || c.deep.has(k)); }; // (not up on a dock or a bridge)
 /** How far from the water (cells) a murloc may be: its pool's or the sea's edge and a little way up the bank. */
 const SHORE_CELLS = 3;
 /** The open cells within SHORE_CELLS of a zone's water (its shallows, pools or sea; the crater's tar pits aren't water). */
@@ -475,6 +476,8 @@ export const LONE = 3;
 /** A map's small camps (`bands`): how far from its own spot a pack may stand (cells), what the other of water and dry ground counts for (cells), and how near another camp (m); `shore`: how far one that lives by the water may. */
 const BAND = { reach: 10, wet: 5, gap: 9, shore: 24 };
 /** A named villain: how far from his spot he may stand (cells), how far from the other villains (m), and from the camps round him: so far (m) if there's a place within so many cells, else the next. */
+/** Villains who stand inside a landmark, not clear of it: whose, and where in it (across, towards its way in). */
+const INSIDE: Record<string, [MarkKind, number, number]> = { Mogor: ['bloodring', 0.5, 1.8] };
 const VILLAIN = { reach: 16, apart: 6, gaps: [[10, 5], [7, 8], [5, 12], [0, 16]] };
 /** Small camps lying in wait: close by the road, behind big rocks (`rocks`: which, how large) that hide them from whoever comes up it. Redridge's orcs up the road
  *  from Lakeshire (Steve 2026-12-28: "These are very iconic as they catch a lot of players out, hidden behind the rocks"; "on the right side of the road as
@@ -650,6 +653,12 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   // everyone else if there's room, else among them. After all the rest, and by no random numbers.
   const reached = villainsIn(kind, side).length ? footing(cave, town.flight.land) : null;
   for (const v of villainsIn(kind, side)) {
+    const own = INSIDE[v.name], home = own && marks.find(m => m.kind === own[0]);
+    if (home) {
+      const c = Math.cos(home.rot), n = Math.sin(home.rot);
+      spread.push({ id: spread.length + 1, x: home.x + own[1] * c + own[2] * n, z: home.z - own[1] * n + own[2] * c, enemies: [v.type], tier: 1, cave: true, who: v.name });
+      continue;
+    }
     const cx = L.box.cx0 + Math.floor(v.at[0]), cz = L.box.cz0 + Math.floor(v.at[1]), wet = cave.water.has(`${cx},${cz}`), near: { x: number; z: number; d: number }[] = [], byWater = shore.size > 0 && BY_WATER.includes(v.type), reach = byWater ? BAND.shore : VILLAIN.reach;
     for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
       const k = `${cx + i},${cz + j}`, p = { x: (cx + i + 0.5) * CELL, z: (cz + j + 0.5) * CELL };
@@ -658,6 +667,12 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     near.sort((a, b) => a.d - b.d);
     const off = byWater ? near[0]?.d ?? 0 : 0, p = VILLAIN.gaps.map(([gap, most]) => near.find(p => p.d - off <= most && spread.every(c => !within(c.x - p.x, c.z - p.z, c.who ? VILLAIN.apart : gap)))).find(Boolean) ?? near[0];
     if (p) spread.push({ id: spread.length + 1, x: p.x, z: p.z, enemies: [v.type], tier: 1, cave: true, who: v.name });
+  }
+  // The rares with a spot of their own (`at`): fish, each in the nearest shallows you can wade to; nobody's there but when he is.
+  for (const r of (ZONE_RARES[kind] ?? []).filter(r => r.at)) {
+    const [x, y] = r.at!, wade = [...footing(cave, town.flight.land)].filter(k => cave.water.has(k)).map(k => { const [i, j] = k.split(',').map(Number); return { x: (i + 0.5) * CELL, z: (j + 0.5) * CELL, d: Math.hypot(i - L.box.cx0 - x, j - L.box.cz0 - y) }; });
+    const p = wade.sort((a, b) => a.d - b.d)[0];
+    if (p) spread.push({ id: spread.length + 1, x: p.x, z: p.z, enemies: [r.of], tier: 1, cave: true, who: r.name, rare: true });
   }
   const wayside = map.dungeon ? layByHand(kind, cave, siteCells, siteClear) : layWayside(kind, cave, [town, ...(rival ? [rival] : [])], [{ ...lair, r: 30 }, ...marks.map(m => ({ x: m.x, z: m.z, r: m.r + 9 })), ...spread.map(c => ({ x: c.x, z: c.z, r: YARD.camp }))], siteCells, siteClear);
   const chunks = Array.from({ length: CHUNKS.w }, () => Array<DungeonKind | 'forest'>(CHUNKS.h).fill(look));

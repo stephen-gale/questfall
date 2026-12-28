@@ -7,10 +7,10 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-28', lines: [
     'Stormwind rebuilt after WoW\'s; leaders like Thrall and Velen in cities; floors blend',
     'Detailed new faces and hair for every race, rippling capes, and ability icons like WoW\'s',
-    'Over 1,000 more mob camps, 56 more rare elites, WoW\'s named villains, and critters',
+    'Over 1,000 more mob camps, 58 more rare elites, WoW\'s named villains and critters',
     'Over 80 bridges, 28 docks, lifts, signposts, graveyards; a ? on the maps for hand-ins',
-    'Every boss of WoW\'s raids and first 42 dungeons: the Gunship Battle, Valithria, Wushoolay',
-    'With the rest of a zone done, its last rare elites and boss turn up every visit',
+    'Every boss of WoW\'s raids and dungeons, 250 of them new, and the Gunship Battle',
+    'Villains count towards a zone\'s score and achievements; last rare elites come sooner',
     'Ragefire Chasm is Horde only, The Stockade Alliance only; new loading screens',
     'Blows given and taken fill your bar; crowd moves hit harder, classes are evened out',
   ] },

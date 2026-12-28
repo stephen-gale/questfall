@@ -8,6 +8,7 @@ import { dress, ours } from './ui/gearLook';
 import { figureOf, freeFigure, loadModels, loop, makeFigure, request } from './ui/models';
 import { moveOf } from './ui/moves';
 import { Poser } from './ui/poser';
+import { dressPerson, type Person } from './ui/costume';
 import type { RaceId, Sex } from './ui/races';
 import { propGroup } from './ui/world';
 import { epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Style } from './engine/loot';
@@ -47,11 +48,11 @@ const lights = (scene: THREE.Scene, k = 1) => {
 };
 
 export interface Hero { cls: ClassId; race?: RaceId; sex?: Sex; worn: Spec; style?: Style; yaw?: number; clip?: string; time?: number; w?: number; h?: number; bg?: string; face?: boolean; turns?: number[]; heads?: number[] /* the same, seen again from each of these beside it, whole or close to the head */ }
-async function hero(o: Hero): Promise<string> {
+async function hero(o: Hero & { person?: Person }): Promise<string> {
   await ready; await request([figureOf(o.cls, o.race, o.sex)]);
   const w = o.w ?? 420, h = o.h ?? 560, scene = new THREE.Scene(); lights(scene);
   if (o.bg) scene.background = new THREE.Color(o.bg);
-  const f = makeFigure(figureOf(o.cls, o.race, o.sex)), worn = wornOf(o.cls, o.worn), put = () => dress(f, worn, o.style ?? 'shield', o.cls);
+  const f = makeFigure(figureOf(o.cls, o.race, o.sex)), worn = o.person ? {} : wornOf(o.cls, o.worn), put = () => { if (o.person) dressPerson(f, o.person); else dress(f, worn, o.style ?? 'shield', o.cls); };
   put(); await settle(); put(); await settle();
   loop(f, o.clip && moveOf(f, o.clip) ? o.clip : f.actions.Idle_Combat ? 'Idle_Combat' : 'Idle', 0); f.mixer.update(o.time ?? 0.3);
   f.root.rotation.y = o.yaw ?? 0.45; scene.add(f.root);

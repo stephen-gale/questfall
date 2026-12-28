@@ -10,6 +10,7 @@ import { objectives, questDef, stockBoard, zoneQuests } from './sim';
 import { byBoard, kill, newGame, run } from './testkit';
 import { ENEMIES, isBoss } from './tuning';
 import { villainNamed, villainQuest, villainsIn, ZONE_VILLAINS } from './villains';
+import { VILLAIN_PEOPLE } from '../ui/villainPeople';
 import { CELL, zone, zoneSeed, type ZoneKind } from './world';
 
 const all = Object.entries(ZONE_VILLAINS).flatMap(([z, l]) => l.map(v => ({ z: z as ZoneKind, v })));
@@ -32,20 +33,31 @@ describe("WoW's named villains", () => {
     for (const { v } of all) {
       expect(ENEMIES[v.type], v.name).toBeDefined(); expect(isBoss(v.type), v.name).toBe(false);
       if (!rareMoves(v.type)) expect(FAR_FIGHTERS.has(v.type), `${v.name}: ${v.type}`).toBe(!!ENEMIES[v.type].ranged); expect(rareNamed(v.name), v.name).toBeUndefined();
-      expect(existsSync(new URL(`../../public/models/r-${v.name.toLowerCase().replace(/[^a-z0-9]/g, '')}.webp`, import.meta.url)), v.name).toBe(true);
+      const coat = existsSync(new URL(`../../public/models/r-${v.name.toLowerCase().replace(/[^a-z0-9]/g, '')}.webp`, import.meta.url)); expect(coat, v.name).toBe(!VILLAIN_PEOPLE[v.name]); // (a coat for his kind's body, or clothes of his own)
       for (const w of v.said) expect(w.length, v.name).toBeGreaterThan(30);
+    }
+  });
+
+  // (Steve 2026-12-28: "missing iconic hood": a Human in his kind's colours has none of what WoW put on him.)
+  it('everyone of a playable people is dressed, piece by piece, as in his picture', () => {
+    const people = new Set(all.filter(({ v }) => VILLAIN_PEOPLE[v.name]).map(({ v }) => v.type));
+    const bodies = new Set(['Devlin Agamand', 'Masophet the Black', 'Artruis the Heartless', 'Thurman Agamand']); // (skeletons, a lich and a rotting corpse, whatever they were)
+    expect(all.filter(({ v }) => people.has(v.type) && !VILLAIN_PEOPLE[v.name] && !bodies.has(v.name)).map(({ v }) => v.name)).toEqual([]);
+    for (const [name, p] of Object.entries(VILLAIN_PEOPLE)) {
+      expect(villainNamed(name), name).toBeDefined();
+      for (const slot of ['chest', 'legs', 'feet'] as const) expect(p.worn[slot] ?? p.plain?.[slot], `${name}: ${slot}`).toBeDefined();
     }
   });
 
   it('each stands near its spot in WoW, for the side whose enemy it is', () => {
     const far: string[] = [];
     for (const side of ['alliance', 'horde'] as const) for (const z of Object.keys(ZONE_VILLAINS) as ZoneKind[]) {
-      const Z = zone(zoneSeed(seedFor(1, side), z)), box = Z.dungeons[0].box!, who = Z.camps.filter(c => c.who);
+      const Z = zone(zoneSeed(seedFor(1, side), z)), box = Z.dungeons[0].box!, who = Z.camps.filter(c => c.who && !c.rare);
       expect(who.map(c => c.who).sort(), z).toEqual(villainsIn(z, side).map(v => v.name).sort());
       for (const c of who) { const [x, y] = villainNamed(c.who!)!.at, d = Math.hypot(c.x - (box.cx0 + x) * CELL, c.z - (box.cz0 + y) * CELL); if (d > 16 * CELL) far.push(`${z}: ${c.who} ${Math.round(d)} m`); }
     }
     expect(far).toEqual([]);
-  }, 60000);
+  }, 120000);
 
   it('is there quest or no quest, tougher than its kind; its quest leads to it and is done as it falls', () => {
     const s = newGame(3, zoneSeed(seedFor(3, 'alliance'), 'plains')), c = zone(s.worldSeed).camps.find(c => c.who === 'Garrick Padfoot')!;

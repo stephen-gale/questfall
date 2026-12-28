@@ -27,6 +27,8 @@ import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type Gu
 import { GARRISON_TYPES, isGarrison, type GarrisonType } from '../engine/garrison';
 import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
 import type { RaceId } from './races';
+import { VILLAIN_PEOPLE } from './villainPeople';
+import { dressPerson, personModel, waysOfPerson } from './costume';
 import { championGear, rivalGear } from './rivalGear';
 import { DREAM, FOES, GUNSHIP, foeOf, SHIPS } from '../engine/encounters';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, PUNCHES, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
@@ -219,7 +221,8 @@ const TORCHBEARERS = new Set<EnemyType>(['woodbandit', 'bandit', 'footpad']);
  *  too. The skeletons hold weapons built into their models; the archer is given his crossbow. */
 export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1, rare?: string, foe?: string): Figure {
   const [key, height] = enemyModel(type, coat, rare, foe), who = foe && FOES[foe]?.type === type ? FOES[foe].who : undefined;
-  const fig = makeFigure(key, height);
+  const fig = makeFigure(key, height), person = rare && VILLAIN_PEOPLE[rare];
+  if (person) return dressPerson(fig, person, villainNamed(rare)?.ghost);
   if (who) { const g = championGear(who.cls, FOES[foe!].heals); dress(fig, g.worn, g.style, who.cls); return fig; }
   if (isRival(type)) { const g = rivalGear(rival ?? { cls: RIVALS[type].cls, race: RIVALS[type].races[0], name: '', rank: 0, seed: 1 }, level); dress(fig, g.worn, g.style, RIVALS[type].cls); }
   if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
@@ -232,11 +235,11 @@ export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1,
 export const coatOf = (e: Enemy) => e.rival ? RIVAL_RACES.indexOf(e.rival.race) : e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : DRAGONSPAWN.has(e.type) ? COLOURS.indexOf(flight) : zoneCoat(e.type, e.id);
 const zoneCoat = (t: EnemyType, id: number) => { const c = ZONE_COATS[t]?.in[coatZone] ?? 0; return Array.isArray(c) ? c[id % c.length] : c; };
 /** Whose voice it has: a rival's, his people's (voices.ts). */
-export const voiceOf = (e: Enemy) => { const w = foeOf(e)?.who; return w && shapeOf(e) === e.type ? `rival_${w.race}` : e.rival ? `rival_${e.rival.race}` : shapeOf(e); };
+export const voiceOf = (e: Enemy) => { const w = foeOf(e)?.who; return w && shapeOf(e) === e.type ? `rival_${w.race}` : e.named && VILLAIN_PEOPLE[e.named] ? `rival_${VILLAIN_PEOPLE[e.named].race}` : e.rival ? `rival_${e.rival.race}` : shapeOf(e); };
 /** Whether he's up and at it, and not himself for the while. */
 const turned = (e: Enemy) => e.state !== 'idle' && e.state !== 'home' && e.state !== 'dead';
 /** The shape an enemy is drawn in: a rival Druid fights as a bear, a champion in her own form, and falls as himself. */
-export const shapeOf = (e: Enemy): EnemyType => { const form = foeOf(e)?.form; return form && turned(e) ? form : !e.foe && e.type === 'rivaldruid' && turned(e) ? 'bear' : e.type; };
+export const shapeOf = (e: Enemy): EnemyType => { const form = foeOf(e)?.form; return form && turned(e) ? form : !e.foe && e.type === 'rivaldruid' && turned(e) ? 'bear' : e.named && VILLAIN_PEOPLE[e.named] ? waysOfPerson(VILLAIN_PEOPLE[e.named], e.type) : e.type; };
 /** The dragonspawn wear their zone's flight's colours (tuning.ts FLIGHTS): the zone being drawn's, set as it's drawn. */
 const DRAGONSPAWN = new Set<EnemyType>(['dragonspawn', 'wyrmkin', 'scalebane']), COLOURS: Flight[] = ['green', 'red', 'blue', 'black'];
 let flight: Flight = 'green';
@@ -389,6 +392,7 @@ export function enemyModel(type: EnemyType, coat = 0, rare?: string, foe?: strin
   if (own?.type === type && own.who) return [figureOf(own.who.cls, own.who.race as RaceId, own.who.sex)];
   if (own?.form === type && own.coat) return [own.coat as ModelKey];
   if (own?.model) return [own.model as ModelKey];
+  const person = rare && VILLAIN_PEOPLE[rare]; if (person) { const k = personModel(person); return [k, (heightOf(k) ?? 1.9) * (villainNamed(rare)?.size ?? 1)]; }
   const r = rare ? rareNamed(rare) ?? villainNamed(rare) : undefined;
   // (A villain in another's body is still as tall as his kind.)
   if (r) { const its = enemyModel(type), [kind, height] = !r.model ? its : villainNamed(rare!) ? [r.model as ModelKey, its[1] ?? heightOf(its[0])] : [r.model as ModelKey], h = height ?? heightOf(kind); return [rareModel(kind, r.name, r.ghost, r.mane, 'plain' in r), h && h * (r.size ?? 1)]; }
@@ -1605,8 +1609,8 @@ export class View {
     const size = foeSize(e); fig.body.scale.multiplyScalar(size); // (one of a raid's fight: a champion as big as any boss of his people)
     fig.body.userData.grown = size * (e.rare ? RARE.size : e.lead ? LEADER.size : 1) * (e.named ? WANTED.size : 1);
     if (TORCHBEARERS.has(e.type) && e.id % 3 === 0) this.torchIn(fig); // (the outlaws: one in three carries a torch)
-    markMob(fig.materials); // (lit apart from the world, so it stands out: gfx.ts STANDOUT)
-    outline(fig.body); // (a thin dark outline, so it stands out from the ground: gfx.ts STANDOUT)
+    const lit = () => { markMob(fig.materials); outline(fig.body); }; // (lit apart from the world, with a thin dark outline, so it stands out from it: gfx.ts STANDOUT)
+    if (fig.body.visible) lit(); else fig.redressed = lit; // (somebody still being dressed: costume.ts)
     this.scene.add(fig.root);
     const d = ENEMIES[e.type];
     // The strike zone: a faint wedge showing where the hit will land, filling up as the wind-up runs.

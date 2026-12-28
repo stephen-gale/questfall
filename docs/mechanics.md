@@ -162,7 +162,7 @@ but show the zone's level and are hit as often as the rest. A mob keeps the leve
 - **The flight master lists only Normal zones** until you tick more under **Filters** (Steve 2026-12-26): Impossible (skull), Difficult (red), Normal (white), Easy (green), Trivial (grey), after WoW's
   quest difficulties; kept on the device. Highest level first; the zones you hold quests in are always listed, on top, and your side's cities at the foot.
 - **How much of a zone is done** is at the end of its row on the flight master's list, in whole per cent (Steve 2026-12-27; `zoneTallies`, `src/ui/dungeonLeft.ts`). Tapped, it opens what's left under the row, as the Meeting Stone does for a dungeon: its boss, its places,
-  its rare elites, and every companion and rare mount its own mobs can leave (one got in another zone counts). The rest of the row still flies you there.
+  its named villains (those your side fights, quest or no quest; Steve 2026-12-28), its rare elites, and every companion and rare mount its own mobs can leave (one got in another zone counts). The rest of the row still flies you there.
 - **They stay low at 60** (Steve 2026-12-26, "old zones stay low"): there you quest in Outland, Northrend and the last few of the old world.
 - A zone ten levels or more above you gives no quests yet; you can still fly there. Outland and Northrend open at 60.
 - Mobs of levels 1–9 have 70% of the health and damage, the rest coming back a little each level to full at 15 (`EASY`), and below level 6 quests ask half as many, to learn on.
@@ -2914,7 +2914,7 @@ WoW's one-of-a-kind quest enemies (Steve, 2026-12-18, from a WoW clip's "Bounty 
 place of the two outlaws we had made up): Garrick Padfoot, Goldtooth, Princess, Lord Melenas and the rest, each always on his own spot
 in his zone, as in WoW, quest or no quest, and back a minute after he falls. The whole list, with their quests and spots, and who was
 left out and why: `docs/villains.md` (`src/engine/villains.ts`, made from `scripts/villains/villains.txt`).
-- One of his kind, in the colours of his WoW picture and under his own name, alone on his spot, a gold dragon round his portrait:
+- One of his kind, in the colours of his WoW picture and under his own name, alone on his spot, a silver dragon round his portrait (Steve 2026-12-28):
   `WANTED.hp` × 2.4 the health, `damage` × 1.25 the blows, as a level above the zone's, drawn a tenth bigger. He fights with his
   kind's signature moves (the table under Rare elites), or, where it has none there, a caster's Shadow Bolt and Arcane Explosion or a
   fighter's Charge and Cleave.
@@ -2923,12 +2923,14 @@ left out and why: `docs/villains.md` (`src/engine/villains.ts`, made from `scrip
   villain or the zone's boss, and a new character's first three quests have none. A zone's villains together come up `RAMP.villains`
   times as often as any one of its other quests, so each has his turn.
 - One who is only one side's enemy (`side`) isn't there for the other.
+- Each beaten is kept (`stats.villains`, from 2026-12-28) and counts towards his zone's per cent and the Villains achievements, quest or no quest. Villains left never hold back the zone's last rare elites or its boss's quest (`raresOwed`, `bossNext`).
 - One in three of the outlaws (cutthroats, bandits, footpads) carries a lit torch in the off hand.
 
 ## Rare elites
 Steve, 2026-12-15, and 2026-12-23 ("There needs to be some logic behind it"): every **rare elite** is one of WoW's own rares or named elites, in
 the zone it's from, in its picture's colours, under its WoW name (all of them: `docs/rares.md`; `ZONE_RARES` in
 `src/engine/rareList.ts`). A zone whose original has none has none. A zone has **one at most**, about **one visit in three** (`RARE.up`; Steve, 2026-12-24), standing in for one of its kind in one of its camps (or of another's, where its own don't camp in the zone), never at a boss's lair;
+a fish with no camp of its kind there (Rippa, Ol' Eary) has a spot of his own in the shallows, empty but when he's up;
 dungeons and raids the same. It's one **none of your characters has slain** while the zone has any left, then any of them (`updateRare` in `sim.ts`).
 **One that's up stays till you slay it** (Steve, 2026-12-28), wherever you go, however long you're gone, and through a reload or an update (`rareStill`, `carryOver`). With none up, that holds for **20 minutes** of play (`RARE.hold`), so leaving and coming
 back changes nothing; then it's settled anew, at once if you're there. After one is slain the next is settled 20 minutes on.
@@ -2936,7 +2938,7 @@ back changes nothing; then it's settled anew, at once if you're there. After one
 in three again. Companions, mounts and sets are for farming: they don't hold this back, and their chances never change.
 
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
-frame on its portrait (as WoW's rares; bosses' are gold), and moves between its blows as a guardian has, by its kind. The rare alive in the zone
+frame on its portrait (as WoW's rares; villains' are silver too, bosses' gold), and moves between its blows as a guardian has, by its kind. The rare alive in the zone
 is named down the left edge of the screen, for as long as it's there (Steve, 2026-12-24). A silver
 star marks it on the mini map and the full map; out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
 
@@ -3007,6 +3009,7 @@ star marks it on the mini map and the full map; out of the mini map's window, th
 | crocolisk, threshadon, hydra | Lunge, Death Roll |
 | plaguehound | Plagued Bite, Bloodscent |
 | windserpent | Lightning Breath, Dive |
+| frenzy, shark | Rush, Blood Frenzy |
 | serpent, sporebat | Venom Spit, Coil Lash |
 | scarab | Horn Toss, Carapace |
 | trex | Crushing Stomp, Primal Roar |
@@ -3018,6 +3021,7 @@ These have what WoW gives them, by its own names, in place of their kind's (`RAR
 
 | Rare | Moves |
 |---|---|
+| Ol' Eary | Blood in the Water, Blood Frenzy |
 | Crusty | Bubblebeam, Claw Grasp, Enrage |
 | Mekthorg the Wild | Whirlwind, Pike Vault, Enrage |
 | Fulgorge | Poison Spit |
@@ -3717,6 +3721,7 @@ In each category those earned come first, then the rest, both in the same set or
 | Exploration | Discover 50, 200 and 500 places; explore each zone, every zone of each region, and all of them (dungeons and raids aren't explored for one) |
 | Quests | Hand in 50, 100, 250, 500, 1,000 and 2,500; the board's three together 10 and 100 times; one for every zone of each region that gives them (dungeons and raids don't), and of all; 25 in each |
 | Bosses | Defeat each dungeon's last boss, each raid's (25) and Algalon; every one of each raid (25), of each region's zones, dungeons and raids (the raids' 100), and all; 50, 250 and 1,000 bosses |
+| Villains | Defeat 50, 150 (25) and 300 (25) different ones; every one of each zone, of each continent (50), and of all (100): those your side fights |
 | Rare Elites | Defeat 1, 10, 50, 100 and 250 different ones; every one of each zone that has two or more, of each region, and of all |
 | Dungeons and Raids | Complete 10, 20 and each ten to 80 different places at the Meeting Stone (Tier 0.5's count apart), and every one (100); complete 50, 200 and 500; without falling, every dungeon of each of the three regions and every raid (50 each), and all of them (100) |
 | Slayer | Defeat 10,000, 50,000 and 100,000 enemies; 100 of every family; 1,000 of each of the twelve big families; one of every kind of foe |

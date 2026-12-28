@@ -4,6 +4,7 @@
 #
 #   vrykul        the warrior: bare arms and chest, studded straps, leather trousers, fur-topped boots, a long braided
 #                 beard and swept-back hair, a bearded axe and a round plank shield.
+#   rarevrykulqueen  Queen Angerboda and Overseer Syra (named villains): the shield-maiden in a long gown, her waist bare, a stone in her girdle
 #   vrykulmaiden  the shield-maiden: tall and lean, a brown leather cuirass and tassets, high boots, her hair tied back in
 #                 a long tail, a broad sword and the round shield.
 #   vrykulseer    the rune-seer: a long tan robe trimmed with bronze runes, one shoulder bare and tattooed, a beard to the
@@ -23,9 +24,10 @@ from elemkit import V, Part, BODY, EYE, rgb, mix, ss, fbm, cells
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 KK, OUT, FORM = args[0], os.path.abspath(args[1]), args[2]
-assert FORM in ('vrykul', 'vrykulmaiden', 'vrykulseer', 'vargul', 'kvaldir')
+assert FORM in ('vrykul', 'vrykulmaiden', 'vrykulseer', 'vargul', 'kvaldir', 'rarevrykulqueen')
 MAIDEN, SEER, VARGUL, KVALDIR = (FORM == f for f in ('vrykulmaiden', 'vrykulseer', 'vargul', 'kvaldir'))
 WARRIOR = FORM == 'vrykul'
+QUEEN = FORM == 'rarevrykulqueen'; MAIDEN = MAIDEN or QUEEN
 LEGS, LEATHER, GEM, WOOD, METAL, FUR, SHIELD, ROBE, BONE, HEAD, HAIR, TRIM = 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 12   # part ids (5 the eyes)
 R = random.Random(9)
 TALL = WARRIOR or SEER      # these two stand on the bones every vrykul boss does: kinds.py's BODY['vrykul'], kept the same here
@@ -111,6 +113,9 @@ for s in (1, -1):
     leg = K.to_mesh(lo, f'leg.{x}', voxel=0.015, ratio=0.1, smooth_it=4)
     for a in leg.data.attributes['pid'].data: a.value = LEGS
     K.soft_weights(leg, ['hips', f'upperleg.{x}', f'lowerleg.{x}', f'foot.{x}', f'toes.{x}'], t0={f'upperleg.{x}': 0.15})
+    if QUEEN:        # (nothing above the knee: it would only come through her gown)
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(leg.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > la.z * 0.95], context='VERTS'); bm.to_mesh(leg.data); bm.free()
     legs.append(leg)
 
 # ---- The head ----
@@ -134,7 +139,7 @@ if MAIDEN: hb(0, -0.168, -0.115, 0.026, 1.7, 1, 0.75)       # the lips
 head = K.to_mesh(ho, 'head', voxel=0.011, ratio=0.12, smooth_it=3)
 for a in head.data.attributes['pid'].data: a.value = HEAD
 K.rigid(head, 'head')
-htree, btree, wtree = K.surface([head]), K.surface([body]), K.surface([body] + legs)
+htree, btree, wtree = K.surface([head]), K.surface([body]), K.surface([body] + (legs if not QUEEN else []))
 
 bits, hair = Part('bits'), Part('hair')
 for s in (1, -1):
@@ -280,7 +285,7 @@ def round_shield(r, c=(0.0, 0.0, 0.11)):
 skirts = []
 WZ = HP.z + 0.12
 f = front(WZ)
-if not SEER:       # boots: fur at the top, turned down, and straps round the shins
+if not SEER and not QUEEN:       # boots: fur at the top, turned down, and straps round the shins
     for s in (1, -1):
         x = side(s); lt = K.surface([legs[0 if s > 0 else 1]]); c, d, r = around(f'lowerleg.{x}', 0.12, lt)
         if not MAIDEN: tufts(c + V((0, 0, 0.02)), V((0, 0, -1)), r - 0.02, 13, 0.19, 0.055, f'lowerleg.{x}', out=0.5); ring(bits, c + V((0, 0, 0.02)), d, r - 0.02, 0.06, 0.035, LEATHER if not KVALDIR else HAIR, f'lowerleg.{x}')
@@ -331,16 +336,21 @@ if MAIDEN:
     # A leather cuirass over the painted leather, a bronze-edged neckline, a skirt of overlapping tassets, pauldrons.
     waist(WZ + 0.01, -0.004, 0.075, 0.03, TRIM); K.ellipsoid(bits, front(WZ) + V((0, -0.03, 0.01)), (0.055, 0.025, 0.055), METAL, 'hips', seg=10, rings=6, g=0.9)
     for row, (n, L, o, dz) in enumerate(((13, 0.3, 0.0, -0.02), (13, 0.17, 0.02, 0.0))):
-        for k in range(n):
+        for k in range(n) if not QUEEN else ():
             a = 2 * math.pi * (k + 0.5 * row) / n; q = V((math.sin(a), -math.cos(a), 0)); loc, _ = K.hit(wtree, V((0, 0, WZ - 0.03)) + q * 0.6, -q)
             if loc: K.tongue(bits, loc + q * (0.006 + o) + V((0, 0, dz)), V((q.x * 0.33, q.y * 0.33, -1)), L, 0.07, LEATHER, 'hips', bend=V((0, 0, -1)), bendk=0.3, sides=6, rings=5, flat=0.24, profile=lambda t: 1.0 - 0.75 * max(0, t - 0.6) * 1.6)
     for s in (1, -1):
         x = side(s); ua = bh(f'upperarm.{x}')
         for k, (ox, oz, sz) in enumerate(((0.02, 0.055, 1.0), (0.075, 0.02, 0.86))): K.ellipsoid(bits, ua + V((ox * s, 0, oz)), (0.115 * sz, 0.135 * sz, 0.09 * sz), LEATHER, f'upperarm.{x}', rot=Quaternion(V((0, 1, 0)), (0.3 + 0.3 * k) * s), seg=12, rings=7, g=0.75 - 0.35 * k)
         tufts(ua + V((0.02 * s, 0.03, 0.085)), V((0.6 * s, 0.1, 0.1)), 0.05, 7, 0.11, 0.045, f'upperarm.{x}', out=1.0)
-    haft(-0.13, 0.13, 0.024, LEATHER); K.ellipsoid(bits, hl(0, -0.15, 0), (0.04, 0.04, 0.04), TRIM, 'hand.r', seg=8, rings=6, g=0.8)
-    K.tongue(bits, hl(-0.14, 0.14, 0), hl(1, 0, 0) - hl(0, 0, 0), 0.28, 0.03, TRIM, 'hand.r', sides=6, rings=5, profile=lambda t: 1)
-    plate([(-0.055, 0.14), (0.055, 0.14), (0.06, 0.5), (0.066, 0.8), (0.0, 1.0), (-0.066, 0.8), (-0.06, 0.5)], 0.022, METAL, lambda a, b: 0.9); round_shield(0.39)
+    if QUEEN:            # a long gown from the hips, a wide girdle with its stone, a leather flap under it, gauntlets
+        skirts.append(skirt(WZ + 0.02, WZ - 0.03, 0.42, ROBE, off=0.02)); waist(WZ + 0.0, 0.016, 0.13, 0.03, LEATHER); f = front(WZ)
+        K.ellipsoid(bits, f + V((0, -0.045, 0.0)), (0.075, 0.03, 0.085), TRIM, 'hips', seg=14, rings=7, g=0.7); K.ellipsoid(bits, f + V((0, -0.065, 0.0)), (0.042, 0.028, 0.055), GEM, 'hips', seg=12, rings=7, g=1.0)
+        for q in (-1, 0, 1): K.tongue(bits, f + V((0.13 * q, 0.03 * abs(q) - 0.03, -0.04)), V((0.35 * q, -0.2, -1)), 0.26 - 0.05 * abs(q), 0.085, LEATHER, 'hips', bend=V((0, 0, -1)), bendk=0.3, sides=6, rings=5, flat=0.24, profile=lambda t: 1.0 - 0.7 * max(0, t - 0.6) * 1.6)
+        for x in 'lr': c, d, r_ = around(f'lowerarm.{x}', 0.35); ring(bits, c, d, r_ - 0.004, 0.07, 0.035, LEATHER, f'lowerarm.{x}'); c, d, r_ = around(f'lowerarm.{x}', 0.75); ring(bits, c, d, r_ - 0.004, 0.13, 0.022, LEATHER, f'lowerarm.{x}')
+    else: haft(-0.13, 0.13, 0.024, LEATHER); K.ellipsoid(bits, hl(0, -0.15, 0), (0.04, 0.04, 0.04), TRIM, 'hand.r', seg=8, rings=6, g=0.8)
+    QUEEN or K.tongue(bits, hl(-0.14, 0.14, 0), hl(1, 0, 0) - hl(0, 0, 0), 0.28, 0.03, TRIM, 'hand.r', sides=6, rings=5, profile=lambda t: 1)
+    QUEEN or plate([(-0.055, 0.14), (0.055, 0.14), (0.06, 0.5), (0.066, 0.8), (0.0, 1.0), (-0.066, 0.8), (-0.06, 0.5)], 0.022, METAL, lambda a, b: 0.9); QUEEN or round_shield(0.39)
 if SEER:
     skirts.append(skirt(WZ + 0.03, WZ - 0.03, 0.45, ROBE, off=0.055)); waist(WZ + 0.02, 0.012, 0.1, 0.035, LEATHER)
     K.ellipsoid(bits, front(WZ + 0.02) + V((0, -0.05, 0)), (0.075, 0.035, 0.075), TRIM, 'hips', seg=12, rings=7, g=0.9)
@@ -377,7 +387,8 @@ P0 = dict(skin=(206, 142, 104), light=(244, 194, 152), dark=(140, 78, 58), deep=
 P0.update({'vrykulmaiden': dict(skin=(222, 160, 122), light=(250, 208, 170), dark=(166, 98, 72), hair=(196, 140, 62), hair_l=(246, 204, 116), hair_d=(112, 68, 30), leather=(110, 64, 38), leather_l=(182, 116, 66), pants=(96, 60, 40), pants_l=(146, 98, 62), shield2=(142, 44, 34)),
            'vrykulseer': dict(hair=(176, 170, 164), hair_l=(236, 234, 226), hair_d=(98, 92, 94)),
            'vargul': dict(skin=(132, 104, 128), light=(186, 158, 178), dark=(82, 56, 82), deep=(50, 26, 52), hair=(92, 92, 104), hair_l=(150, 150, 160), hair_d=(44, 42, 54), eye=(255, 190, 80), gem=(255, 138, 30), leather=(70, 58, 54), leather_l=(122, 104, 94), pants=(66, 72, 66), pants_l=(104, 110, 96), boot=(56, 48, 48), fur=(140, 134, 134), fur_l=(196, 190, 188), fur_d=(74, 68, 74), metal=(150, 160, 170), metal_d=(62, 56, 60)),
-           'kvaldir': dict(skin=(142, 176, 148), light=(204, 226, 192), dark=(84, 118, 104), deep=(44, 66, 64), hair=(62, 92, 44), hair_l=(128, 158, 74), hair_d=(28, 48, 30), eye=(224, 255, 226), leather=(84, 78, 58), leather_l=(140, 134, 100), pants=(74, 84, 70), pants_l=(118, 130, 104), boot=(58, 62, 52), metal=(148, 172, 160), metal_d=(66, 84, 76), trim=(206, 204, 176), trim_d=(110, 116, 96), wood=(88, 80, 62))}.get(FORM, {}))
+           'kvaldir': dict(skin=(142, 176, 148), light=(204, 226, 192), dark=(84, 118, 104), deep=(44, 66, 64), hair=(62, 92, 44), hair_l=(128, 158, 74), hair_d=(28, 48, 30), eye=(224, 255, 226), leather=(84, 78, 58), leather_l=(140, 134, 100), pants=(74, 84, 70), pants_l=(118, 130, 104), boot=(58, 62, 52), metal=(148, 172, 160), metal_d=(66, 84, 76), trim=(206, 204, 176), trim_d=(110, 116, 96), wood=(88, 80, 62))}.get('vrykulmaiden' if QUEEN else FORM, {}))
+if QUEEN: P0.update(hair=(150, 30, 22), hair_l=(214, 66, 44), hair_d=(76, 12, 12), leather=(96, 50, 34), leather_l=(164, 96, 62), robe=(84, 44, 52), robe_l=(128, 76, 84), robe_d=(44, 22, 30), gem=(96, 190, 160))
 C = {k: rgb(*v) for k, v in P0.items()}
 FZ = {s: around(f'lowerleg.{side(s)}', 0.12, wtree)[0].z for s in (1,)}[1]
 
@@ -406,9 +417,9 @@ def paint(P):
     if MAIDEN:           # her leathers: a cuirass, moulded and edged; arms bare
         neck = CH.z + 0.185 - 0.35 * np.clip(0.11 - ax, 0, 1); cui = (ax < 0.215) & (z < neck)
         cu = mix(leather, C['trim'], ss(0.014, 0.008, np.abs(z - neck + 0.008))); cu = mix(cu, C['leather'] * 0.35, line(x, 0.007) * ss(0.12, 0.08, zz) * 0.9)
-        cu = mix(cu, C['leather'] * 0.4, line(zz + 0.03 - 0.4 * np.clip(ax - 0.09, 0, 1), 0.012) * 0.7 * fr); lace = line(np.mod(zz, 0.05) - 0.025, 0.006) * ss(0.035, 0.028, ax) * fr * (zz < 0.05); cu = mix(cu, C['fur_l'], lace * 0.8)
+        cu = mix(cu, C['leather'] * 0.4, line(zz + 0.03 - 0.4 * np.clip(ax - 0.09, 0, 1), 0.012) * 0.7 * fr); lace = line(np.mod(zz, 0.05) - 0.025, 0.006) * ss(0.035, 0.028, ax) * fr * (zz < 0.05) * (not QUEEN); cu = mix(cu, C['fur_l'], lace * 0.8)
         base = np.where(cui, cu, skin)
-        base = np.where(z < SP.z - 0.02, leather, base)
+        base = np.where(z < (WZ + 0.02 if QUEEN else SP.z - 0.02), leather, np.where((z < CH.z + 0.0) & QUEEN, skin, base))
     elif not SEER: base = np.where((z < WZ + 0.02) & (pid[..., None] == BODY), pants, skin)
     else:                # the robe's body, left shoulder to right hip
         cut = CH.z + 0.13 + 0.55 * x; rb = mix(C['robe'], C['robe_l'], 0.5 * n1 + 0.4 * np.clip(up, 0, 1)); base = np.where((z < cut) & (ax < 0.36), cavity(rb, C['robe_d']), skin)

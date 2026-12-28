@@ -30,7 +30,7 @@
 - **Google Drive** is connected. `mcp__Google_Drive__download_file_content` saves each file to disk under
   `/tmp/claude-tool-results/...`, so packs Steve shares on Drive can be fetched one file at a time.
 - **Model sources:**
-  - Raw Quaternius monsters: the healer repo's `models` branch (`models/raw/`).
+  - Raw Quaternius monsters: `questfall-models` (private), `quaternius_monsters/`.
   - Animals, Easy Enemy Pack, props and the **Pirate Kit**: `questfall-models` (private)
     (its one branch is `models`).
 - **Building models:** `scripts/build-models.mjs` takes six positional pack directories and then the model keys to

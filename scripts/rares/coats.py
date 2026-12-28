@@ -46,6 +46,11 @@ PARTS = {
     'ogre': {'cloth': [p(222, 240, (.5, 1))], 'leather': [p(12, 29, (.45, 1), (0, .72))], 'skin': [p(25, 41, (.3, 1), (.2, 1))]},
     'rareogre': {'gold': [p(28, 58, (.7, 1), (.12, .74))], 'helm': [p(346, 14, (.6, 1), (.1, 1))], 'face': [p(12, 27, (.3, .66), (.34, 1))], 'skin': [p(20, 41, (.42, .9), (.18, 1))], 'fur': [p(28, 60, (.1, .42), (.1, .82))], 'dark': [p(226, 300, (.05, 1), (.05, .5)), p(301, 360, (.03, .3), (.05, .5))], 'steel': [p(190, 225, (.1, 1), (.1, 1))]},
     'rareogrelord': {'trim': [p(346, 14, (.6, 1), (.1, 1))], 'face': [p(6, 27, (.3, .6), (.34, 1))], 'cloth': [p(224, 262, (.12, 1))], 'plate': [p(195, 223, (.08, 1))], 'skin': [p(20, 41, (.42, 1), (.18, 1))], 'bone': [p(28, 60, (.1, .42), (.1, .82))]},
+    'raregoblinminer': {'skin': [p(65, 115, (.4, 1))], 'cloth': [p(36, 49, (.45, 1), (.7, 1))], 'leather': [p(18, 35, (.45, 1))]},
+    'raregoblincaptain': {'skin': [p(65, 115, (.4, 1))], 'cloth': [p(36, 50, (.45, 1), (.7, 1))], 'leather': [p(18, 35, (.45, 1))]},
+    'rareogresage': {'skin': [p(200, 235, (.3, 1))], 'cloth': [p(350, 14, (.5, 1))], 'paint': [p(16, 34, (.5, 1), (.3, 1))], 'bone': [p(24, 60, (0, .34), (.25, 1))]},
+    'rareyetiram': {'horn': [p(22, 45, (.3, 1))], 'skin': [p(205, 235, (.33, 1))], 'fur': [p(s=(0, .33), v=(.12, 1))]},
+    'rarevrykulqueen': {'cloth': [p(335, 355, (.2, .6))], 'hair': [p(350, 12, (.65, 1), (.2, 1))], 'skin': [p(12, 32, (.2, .5), (.5, 1))], 'leather': [p(8, 26, (.42, 1), (0, .7))]},
     'ogremage': {'skin': [p(205, 235, (.3, 1))], 'cloth': [p(350, 14, (.5, 1))]},
     'moonkin': {'dark': [p(5, 28, (.3, .62), (0, .5))], 'fur': [p(20, 45, (.55, 1), (.2, 1))], 'pale': [p(20, 60, (.04, .5), (.4, 1))]},
     'murloc': {'skin': [p(60, 190, (.2, 1))], 'fin': [p(350, 18, (.55, 1))]},
@@ -292,7 +297,7 @@ def slug(name):
 
 
 def rows():
-    """(zone, camp's kind, its own kind, our name, WoW's name, how it looks, {part: colour}, ghost, model if not its kind's, size) for every rare."""
+    """(zone, camp's kind, its own kind, our name, WoW's name, how it looks, {part: colour}, ghost, model if not its kind's, size, his own spot) for every rare."""
     zone, out = '', []
     for line in (HERE / 'rares.txt').read_text().splitlines():
         if line.startswith('['):
@@ -302,7 +307,8 @@ def rows():
             kind, _, model = kind.partition('=')
             of, _, body = kind.partition('>')
             size = next((c[1:] for c in coat.split() if re.fullmatch(r'x[\d.]+', c)), '')
-            out.append((zone, of, body or of, name, wow, look, None if coat == '-' else dict(c.split('=') for c in coat.split() if '=' in c), more == ['ghost'], model, size))
+            at = next((c[1:] for c in coat.split() if re.fullmatch(r'@[\d.]+,[\d.]+', c)), '')
+            out.append((zone, of, body or of, name, wow, look, None if coat.split()[:1] == ['-'] else dict(c.split('=') for c in coat.split() if '=' in c), more == ['ghost'], model, size, at))
     return out
 
 
@@ -374,14 +380,14 @@ def write_table():
     f = ROOT / 'docs' / 'rares.md'
     text, mark = f.read_text(), '<!-- the table: made by scripts/rares/coats.py list -->'
     out = [mark, '', '| Zone | Rare | WoW\'s | In place of | Body | From its picture |', '|---|---|---|---|---|---|']
-    out += [f"| {zone} | {name} | {wow} | {of} | {model or body} | {look} |" for zone, of, body, name, wow, look, _coat, _ghost, model, _size in rows()]
+    out += [f"| {zone} | {name} | {wow} | {of} | {model or body} | {look} |" for zone, of, body, name, wow, look, _coat, _ghost, model, _size, _at in rows()]
     f.write_text(text[:text.index(mark)] + '\n'.join(out) + '\n')
 
 
 def write_list():
     zones = {}
-    for zone, of, body, name, _wow, _look, colours, ghost, model, size in rows():
-        row = [f"of: '{of}'"] + ([f"as: '{body}'"] if body != of else []) + [f'name: {name!r}' if "'" not in name else f'name: "{name}"'] + (['ghost: true'] if ghost else []) + (['plain: true'] if colours is None else []) + ([f"model: '{model}'"] if model else []) + ([f"mane: 0x{colours['mane']}"] if body == 'lion' and 'mane' in (colours or {}) else []) + ([f'size: {size}'] if size else [])
+    for zone, of, body, name, _wow, _look, colours, ghost, model, size, at in rows():
+        row = [f"of: '{of}'"] + ([f"as: '{body}'"] if body != of else []) + [f'name: {name!r}' if "'" not in name else f'name: "{name}"'] + (['ghost: true'] if ghost else []) + (['plain: true'] if colours is None else []) + ([f"model: '{model}'"] if model else []) + ([f"mane: 0x{colours['mane']}"] if body == 'lion' and 'mane' in (colours or {}) else []) + ([f'size: {size}'] if size else []) + ([f'at: [{at}]'] if at else [])
         zones.setdefault(zone, []).append('{ ' + ', '.join(row) + ' }')
     out = ["// Made by scripts/rares/coats.py from scripts/rares/rares.txt: change that and make it again.",
            "import type { ZoneRare } from './rares';", '', 'export const ZONE_RARES: Record<string, ZoneRare[]> = {']
@@ -397,7 +403,7 @@ if __name__ == '__main__':
         write_table()
     else:
         folder, only, of = Path(sys.argv[1]), sys.argv[2:], sources()
-        for _zone, _of, body, name, _wow, _look, colours, _ghost, model, _size in rows():
+        for _zone, _of, body, name, _wow, _look, colours, _ghost, model, _size, _at in rows():
             if (only and slug(name) not in only) or colours is None:
                 continue
             base = (model if model in PARTS else model.removeprefix('rare')) or (body if body in OWN else of.get(body, body))  # (a rare's own body keeps its kind's atlas)

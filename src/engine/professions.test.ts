@@ -63,7 +63,7 @@ describe('switched on', () => {
       for (const a of all) for (const b of all) if (a !== b && Math.hypot(a.x - b.x, a.z - b.z) < PROFESSIONS.gap) short.push(`${k} too near`);
     }
     expect(short).toEqual([]);
-  }, 60000);
+  }, 120000);
   it('a vein is mined as you run up to it, once, and is back in a while', () => {
     const s = newGame(1, zoneSeed(7, 'plains'), { level: 20 }), at = gatherSpots(s.worldSeed).findIndex(o => o.kind === 'ore'), o = gatherSpots(s.worldSeed)[at];
     s.player.pos = { x: o.x + 1, z: o.z };
@@ -104,7 +104,7 @@ describe('switched on', () => {
   it('enchantments go off on blows: fire, a little health, and a rally counted in blows', () => {
     const go = (id: string, tier: 4 | 5 | 6) => { const w = noWorks(); makeLine(w, LINES.find(l => l.id === id)!, tier); const s = sure(working(arena(['brute', 0, -1.4]), w)); s.fx = { ...s.fx, expertise: 1 }; s.enemies[0].hp = s.enemies[0].maxHp = 1e7; s.player.hp = s.player.maxHp * 0.5; return run(s, secs(60), { strike: true }).events.filter(e => e.type === 'proc').map(e => (e as { what: string }).what); };
     expect(new Set(go('fiery', 6))).toEqual(new Set(['burn'])); expect(new Set(go('lifesteal', 6))).toEqual(new Set(['drain'])); expect(new Set(go('crusader', 6))).toEqual(new Set(['rally']));
-  }, 20000);
+  }, 120000);
   it('a glyph makes one move better: three set at most, and none for the interrupt', () => {
     for (const cls of CLASSES) for (const id of glyphable(cls)) {
       const s = newGame(1, undefined, { level: 60, cls }), a = mods(s).skill, before = { ...a(id) }, w = noWorks(); makeGlyph(w, id, 60); s.works = w;

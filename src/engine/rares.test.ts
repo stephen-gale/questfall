@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import guide from '../../docs/rares.md?raw';
 import census from '../../scripts/rares/census.txt?raw';
 import mechanics from '../../docs/mechanics.md?raw';
-import { carryOver, fitCamps, hereKind, zoneQuests, newGame as fresh, raresUp, step } from './sim';
+import { carryOver, fitCamps, hereKind, zoneQuests, newGame as fresh, raresUp, sheltered, step } from './sim';
 import { byBoard, idle, run } from './testkit';
 import { GUARDIANS, guardianIn } from './guardians';
 import { bossesAt } from '../ui/dungeonLeft';
@@ -14,7 +14,7 @@ import { isRift } from './maps';
 import { RARE_MOVES, RARE_OWN, ZONE_RARES, rareMoves, rareNamed, rareType } from './rares';
 import { ENEMIES, RARE, isBoss } from './tuning';
 import type { State } from './types';
-import { ZONES, zone, zoneSeed, type ZoneKind } from './world';
+import { CELL, ZONES, afloat, zone, zoneSeed, type ZoneKind } from './world';
 
 const all = Object.entries(ZONE_RARES).flatMap(([z, rs]) => rs.map(r => ({ z, r })));
 
@@ -50,6 +50,22 @@ describe('the rare elites', () => {
     for (const [name, moves] of Object.entries(RARE_OWN)) {
       expect(rareNamed(name), name).toBeDefined();
       expect(mechanics).toContain(`| ${name} | ${moves.map(m => m.name).join(', ')} |`);
+    }
+  });
+
+  it('a fish has a spot of his own: nobody there but when he\u2019s up, wading distance from shore', () => {
+    for (const name of ['Rippa', "Ol' Eary"]) {
+      const s0 = fresh(3, zoneSeed(3, 'jungle'), { level: 45, xp: 0 }), z = zone(s0.worldSeed), def = z.camps.find(c => c.rare && c.who === name)!, in_ = (s: State) => s.enemies.filter(e => e.camp === def.id && e.state !== 'dead');
+      expect(afloat(z, def)).toBe(true); expect(z.dungeons[0].open.has(`${Math.floor(def.x / CELL)},${Math.floor(def.z / CELL)}`)).toBe(true);
+      s0.player.pos = { x: def.x, z: def.z }; s0.player.hp = s0.player.maxHp = 1e6; expect(sheltered(s0)).toBe(false);
+      for (const c of s0.camps) delete c.rare;
+      s0.rares = { jungle: { tick: s0.tick } };
+      let { s } = run(s0, 120); expect(in_(s)).toEqual([]);
+      s.rares = { jungle: { tick: s.tick, up: { camp: def.id, name } } };
+      s = run(s, 240).s; expect(raresUp(s).map(r => r.name)).toEqual([name]);
+      const e = in_(s); expect(e.map(x => [x.rare, x.type, x.named])).toEqual([[name, rareNamed(name)!.of, undefined]]);
+      expect(['chase', 'windup', 'active', 'recover']).toContain(e[0].state); expect(s.player.hp).toBeLessThan(1e6);
+      for (let i = 0; i < 20; i++) { s.player.pos = { x: def.x + Math.sin(i) * 14, z: def.z + Math.cos(i) * 14 }; s = run(s, 30).s; for (const x of in_(s)) expect(afloat(z, x.pos)).toBe(true); }
     }
   });
 

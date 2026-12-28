@@ -33,7 +33,7 @@ def open_mob(glb, form):
         if o.type != 'MESH': continue
         if o.name.startswith('Icosphere'): bpy.data.objects.remove(o); continue   # (the importer's own bone widget)
         o.name = f'{form}_{o.name}'; mob.append(o)
-    for m in bpy.data.materials: m.name = f'{form}_{m.name}'
+    for m in list(bpy.data.materials): m.name = f'{form}_{m.name}'
     bpy.context.view_layer.update()
     tall = height()
     # The new pieces' atlas: small, eight swatches by four, painted as they're asked for (`swatch`).

@@ -9,6 +9,7 @@ import { MAPS, mapOf } from '../engine/maps';
 import { mapFor } from '../engine/maps/pact';
 import { MOUNT_IDS, mountDef } from '../engine/mounts';
 import { ZONE_RARES } from '../engine/rares';
+import { villainsIn } from '../engine/villains';
 import type { Step } from '../engine/rifts';
 import type { Faction } from '../engine/sides';
 import type { Recent } from '../engine/types';
@@ -17,10 +18,10 @@ import type { WildKind } from '../engine/world';
 /** What a character has done and found; the rare elites, companions and mounts are every character's. */
 export interface Found {
   cls: ClassId; side?: Faction; recent: Pick<Recent, 'rifts' | 'places'>; kills: Record<string, number>;
-  rares?: Record<string, number>; pets?: readonly string[]; mounts?: readonly string[];
+  rares?: Record<string, number>; villains?: Record<string, number>; pets?: readonly string[]; mounts?: readonly string[];
   piece: (kind: ItemKind, set: SetTier) => boolean;
 }
-export type LeftKind = 'bosses' | 'places' | 'rares' | 'pets' | 'mounts' | 'set';
+export type LeftKind = 'bosses' | 'places' | 'villains' | 'rares' | 'pets' | 'mounts' | 'set';
 export interface Tally { kind: LeftKind; got: number; of: number }
 
 /** A place's bosses, its last (its guardian) among them (for a side, those it meets). */
@@ -45,13 +46,14 @@ export function tallies(st: Step, f: Found): Tally[] {
 export const completed = (st: Step, f: Found) => tallies(st, f).every(t => t.got >= t.of);
 
 /** Each thing to do or find in a zone (Steve 2026-12-27, after the addon All The Things): its boss, its places as your side
- *  finds them, its rare elites, and every companion and rare mount its own mobs can leave, those got elsewhere counted too. */
+ *  finds them, its named villains (those your side fights), its rare elites, and every companion and rare mount its own mobs can leave, those got elsewhere counted too. */
 export function zoneTallies(k: WildKind, side: Faction, f: Omit<Found, 'piece'>): Tally[] {
   const boss = guardianIn(k), out: Tally[] = [], mobs = new Set<string>(MAPS[k].pockets.map(p => p[0]));
   const add = <T>(kind: LeftKind, all: readonly T[], got: (x: T) => boolean) => { if (all.length) out.push({ kind, got: all.filter(got).length, of: all.length }); };
   const here = (d: { zones?: string[]; types: string[] }) => d.zones ? d.zones.includes(k) : d.types.some(t => mobs.has(t) || t === boss);
   add('bosses', boss ? [boss] : [], b => !!f.kills[b]);
   add('places', [-1, ...mapFor(k, side).marks.keys()].map(i => i + 1), i => !!f.recent.places?.[k]?.includes(i)); // (its way in, then its landmarks: placesOf)
+  add('villains', villainsIn(k, side), v => !!f.villains?.[v.name]);
   add('rares', ZONE_RARES[k] ?? [], r => !!f.rares?.[r.name]);
   add('pets', COMPANION_IDS.filter(id => here(COMPANIONS[id])), id => !!f.pets?.includes(id));
   add('mounts', MOUNT_IDS.filter(id => { const from = mountDef(id).from; return !!from && here(from); }), id => !!f.mounts?.includes(id));

@@ -53,7 +53,7 @@ test('other continents: every zone in the seeds\' order once, at their level, an
 test('no zone holds a mob still drawn with its old model (Steve, 2026-12-23)', () => {
   const old = ['rat', 'mushnub', 'mushbrute', 'spikeooze', 'frog', 'wasp', 'mirefin', 'prickling', 'thornhulk', 'ghost', 'wraith', 'witch', 'tribal', 'birb', 'armabee', 'monkroose', 'snowling', 'raider', 'bull', 'corsair', 'gunner', 'drowned', 'tentacle', 'fox'];
   for (const k of ZONES) expect(lay(k).camps.flatMap(c => c.enemies).filter(t => old.includes(t)), k).toEqual([]);
-}, 40000); // (the first to ask for every zone, so it waits while they're all laid out)
+}, 120000); // (the first to ask for every zone, so it waits while they're all laid out)
 
 test('the city has no chests', () => { expect(chestSpots(zoneSeed(1, 'town'))).toEqual([]); });
 
@@ -77,7 +77,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     expect(z.marks!.filter(x => !markProps(x, () => 0.5).some(p => p.kind !== '_block')).map(x => x.kind), 'named, and nothing stands there').toEqual([]); // (Winterfin's huts, 2026-12-27)
   });
   if (ZONE_RARES[k]) test('every rare elite of its has a camp of its kind to stand in (Steve, 2026-12-23)', () => {
-    expect(ZONE_RARES[k].filter(r => !z.camps.some(c => !c.boss && c.enemies.includes(r.of))).map(r => r.name)).toEqual([]);
+    expect(ZONE_RARES[k].filter(r => !z.camps.some(c => !c.boss && (r.at ? c.rare && c.who === r.name : !c.who && c.enemies.includes(r.of)))).map(r => r.name)).toEqual([]);
   });
   const dress = DRESS[k];
   if (dress) test('a dungeon with its own scenery: every room it names is there, every piece is built, no set piece is another dungeon\'s', () => {

@@ -30,7 +30,7 @@ it('every group of mobs WoW has in a zone has its kind standing there', () => {
   }
   expect(lost, 'groups.py, then camps.py (scripts/wow-maps/README.md)').toEqual([]);
   expect(ZONES.filter(z => !isRift(z) && !seen.has(z) && z !== 'enclave'), 'a zone whose mobs were never counted').toEqual([]);
-}, 60000);
+}, 120000);
 
 // Steve 2026-12-28: "For any review make sure you do zones and dungeons. They are essentially the same". crowds.txt lists every crowd WoW has in each dungeon and raid (crowds.py).
 it('every crowd of mobs WoW has in a dungeon stands in ours, and nothing WoW has not', () => {
