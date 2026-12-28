@@ -211,3 +211,76 @@ maleki Maleki's Ziggurat
 barthilas The Slaughter Gate
 ramstein Slaughter Square
 last rivendere
+@ramparts
+gargolmar The Beastmaster's Yard
+omor Omor's Platform
+last vazruden
+@bloodfurnace
+themaker The Maker's Cells
+broggok Broggok's Pit
+last kelidan
+@shatteredhalls
+nethekurse Throne of the Damned
+porung Porung's Post
+omrogg The Warbringer's Ring
+last kargath
+@slavepens
+mennu Mennu's Pump
+rokmar Rokmar's Cleft
+last quagmirran
+@underbog
+hungarfen Hungarfen's Glade
+ghazan Ghaz'an's Cistern
+muselek Musel'ek's Rest
+last blackstalker
+@steamvault
+thespia Thespia's Font
+steamrigger Steamrigger's Shop
+last kalithresh
+@manatombs
+pandemonius The Crescent Hall
+tavarok Tavarok's Vault
+yor The Lower Twilight
+last shaffar
+@auchenai
+shirrak Shirrak's Watch
+last maladaar
+@sethekk
+syth Syth's Circle
+anzu The Raven's Roost
+last ikiss
+@shadowlab
+hellmaw The Acolytes' Vault
+blackheart Blackheart's Stage
+vorpil Vorpil's Dais
+last murmur
+@oldhillsbrad
+lieutenantdrake The Prisoners' Yard
+skarloc The Armory Court
+last epochhunter
+@blackmorass
+deja The First Rift
+temporus The Second Rift
+last aeonus
+@mechanar
+gyrokill The West Forge
+ironhand The East Forge
+capacitus The Assembly Pits
+sepethrea Sepethrea's Study
+last pathaleon
+@botanica
+sarannis Sarannis's Post
+freywinn The Nursery Stair
+thorngrin Thorngrin's Bed
+laj Laj's Basin
+last warpsplinter
+@arcatraz
+zereketh The Containment Hall
+soccothrates The Scryer's Cell
+dalliah The Doomsayer's Cell
+last skyriss
+@magisters
+selin Selin's Font
+vexallus The Vault
+delrissa Delrissa's Garden
+last kaelthas

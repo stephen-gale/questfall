@@ -54,7 +54,7 @@ elif FORM_ == 'taragamon':
         def coat(b, o, m):
             T = ((22, 27, 38), (62, 72, 92), (126, 138, 158)); sk = muscle(b, m, C3(b, T, 4.0), rgb(*T[0]), 0.6); rd = MT(b, (76, 8, 8), (206, 44, 34)); rd = rd * (0.6 + 0.4 * b.occ); cr = MT(b, (140, 96, 66), (250, 226, 196)); hd = facepaint(b, m, sk, rgb(16, 18, 26), rgb(30, 24, 34)); base = np.where((b.pid == 1)[..., None], sk, o); base = np.where((b.pid == 1)[..., None] & (b.ax > abs(bh('hand.l').x) - 0.06), rd * 0.9, base); rp = (b.x < -0.2) & (b.z > m.CH.z - 0.02); rd = np.where(rp, MT(b, (30, 18, 14), (104, 70, 54)), rd); cr = np.where(rp, MT(b, (84, 50, 24), (206, 156, 96)), cr); return over(b, base, (0, sk), (HEAD, hd), (PLATE, rd), (LEGS, rd), (METAL, cr), (BONE, mix(C3(b, ((70, 6, 10), (170, 26, 28), (236, 90, 74))), rgb(250, 210, 180), ss(0.8, 1, b.g) * 0.5)), (NOSE, MT(b, (70, 58, 62), (184, 168, 170))), (GLOW, mix(rgb(120, 6, 8), rgb(255, 70, 50), ss(0.2, 0.8, 0.5 + 0.5 * np.sin(b.noise(9.0, 2, 3) * 30)))))
         felguard_('Taragaman', boss, coat)
-elif FORM_ in ('kazzek', 'azrethok'):
+elif FORM_ in ('kazzek', 'azrethok', 'omor', 'hellmaw'):
     from outhalls import *
     from outhalls import FORMS as _F, doomguard_, PLATE, WING
     from oldtrolls import C3, MT, muscle
@@ -77,6 +77,62 @@ elif FORM_ in ('kazzek', 'azrethok'):
         def coat(b, o, m):
             web = mix(rgb(44, 26, 26), rgb(120, 84, 80), ss(0.0, 0.9, b.g)) * (0.75 + 0.35 * b.noise(5.0)) * b.occ; gd = MT(b, (92, 78, 30), (234, 214, 128)); pl = C3(b, ((18, 16, 20), (52, 48, 56), (108, 102, 112)), 3.0); pl = mix(pl, gd, ss(0.6, 0.8, np.sin(b.noise(3.0, 2, 4) * 40)) * 0.3); return tawny(b, o, m, pl, gd, web, b.horn(rgb(16, 14, 18), rgb(54, 50, 56), rgb(128, 120, 126)), mix(rgb(20, 140, 40), rgb(160, 255, 140), ss(0.2, 0.9, b.up)) * one(b), ((66, 24, 10), (132, 60, 28), (190, 114, 64)))
         doomguard_('Azrethoc', boss, lambda b, o, m: over(b, coat(b, o, m), (40, b.horn(rgb(66, 26, 12), rgb(136, 66, 34), rgb(200, 120, 74)))), head=1.12, wrist=(0.34, 0.45, 1.3), web=[(1.75, 0.25, 0.0), (1.7, 0.3, -0.55), (1.2, 0.3, -1.05), (0.55, 0.28, -1.3)], root=(0.02, 0.06, 0.0), tall=False)
+    def dread(name, T, plate, chase, webs, horn, glow):      # Omor and Hellmaw: chased blades of plate at the shoulder and knee, a burning face in the belly
+        def boss(m):
+            tg = m.tg; z0 = m.SP.z + 0.02; at = lambda x, z, d=0.0: (m.front(x, z) or V((x, -0.3, z))) + V((0, -0.02 - d, 0))
+            for s, x in SIDES:
+                [tg(at(0.05 * s + 0.045 * s * i, z0 + 0.17 + 0.022 * i), (1 * s, 0.2, 0.55), 0.13, 0.05 - 0.004 * i, GLOW, 'spine', rings=5, flat=0.5) for i in range(3)]      # the eyes, slanted
+                tg(at(0.03 * s, z0 + 0.17, 0.02), (1 * s, 0.1, 0.75), 0.3, 0.04, HEAD, 'spine', rings=6, bend=V((0, 0.4, 0.3)), bendk=0.4)      # the brow over them
+                u = bh(f'upperarm.{x}')
+                for k, (dx, y, z, d, L, w) in enumerate(((0.1, 0.0, 0.12, (0.95 * s, 0, 0.75), 0.78, 0.25), (0.02, 0.02, 0.2, (0.3 * s, 0, 1), 0.7, 0.19), (0.16, 0.0, -0.06, (1 * s, 0, -0.1), 0.5, 0.2))):
+                    tg(u + V((dx * s, y, z)), d, L, w, METAL, 'chest', flat=0.34, rings=6, sides=6, profile=lambda t: 0.75 + 0.7 * min(t, 0.35) / 0.35 * 0.4 - 1.03 * max(0, t - 0.35) / 0.65); tg(u + V((dx * s, y - 0.05, z)), d, L * 0.8, w * 0.68, PLATE, 'chest', flat=0.4, rings=6, sides=6, profile=lambda t: 0.75 + 0.7 * min(t, 0.35) / 0.35 * 0.4 - 1.03 * max(0, t - 0.35) / 0.65)
+                c, d, r = m.on(f'lowerleg.{x}', 0.0); tg(c + V((0.03 * s, -r - 0.05, -0.1)), (0.25 * s, -0.1, 1), 0.46, 0.17, METAL, f'lowerleg.{x}', flat=0.3, rings=6, sides=6); tg(c + V((0.03 * s, -r - 0.08, -0.08)), (0.25 * s, -0.1, 1), 0.36, 0.12, PLATE, f'lowerleg.{x}', flat=0.35, rings=6, sides=6)
+                c, d, r = m.on(f'lowerarm.{x}', 0.8); tg(c + V((0.02 * s, 0.03, r)), (0.5 * s, 0.1, 1), 0.36, 0.09, PLATE, f'lowerarm.{x}', rings=6, bend=V((1 * s, 0, 0.2)), bendk=0.6)
+            [m.ball(at(0.055 * k, z0 - 0.03 - 0.045 * (1 - (k / 4) ** 2) + 0.02, -0.005), (0.045, 0.035, 0.075 - 0.007 * abs(k)), GLOW, 'spine', g=0.6, seg=8, rings=5) for k in range(-4, 5)]      # the mouth, alight
+            [tg(at(0.062 * k, z0 - 0.12 + 0.012 * abs(k), 0.02), (0.05 * k, -0.1, 1), 0.13, 0.035, FIN, 'spine', rings=4) for k in range(-3, 4)]; [tg(at(0.062 * k + 0.03, z0 + 0.07, 0.02), (0, -0.1, -1), 0.09, 0.03, FIN, 'spine', rings=4) for k in range(-3, 3)]
+        def coat(b, o, m):
+            web = mix(rgb(*webs[0]), rgb(*webs[1]), ss(0.0, 0.9, b.g)) * (0.75 + 0.35 * b.noise(5.0)) * b.occ; dk = C3(b, plate, 3.0); ch = MT(b, *chase); pl = mix(dk, ch, ss(0.35, 0.6, np.sin(b.noise(3.6, 2, 4) * 46)) * 0.8)
+            o = tawny(b, o, m, pl, ch, web, ch, mix(rgb(*glow[0]), rgb(*glow[1]), ss(0.1, 0.9, b.g)) * one(b), T); lit = np.exp(-(((b.x) / 0.24) ** 2 + ((b.z - m.SP.z - 0.05) / 0.2) ** 2)) * ss(0.0, 0.5, b.front) * (b.pid == 1)[..., None]
+            return over(b, mix(o, rgb(*glow[0]), lit * 0.55), (FIN, C3(b, ((70, 56, 50), (140, 118, 104), (214, 196, 176)))), (EYE, rgb(*glow[1]) * one(b)))
+        doomguard_(name, boss, lambda b, o, m: over(b, coat(b, o, m), (40, b.horn(*[rgb(*q) for q in horn]))), head=1.0, wrist=(0.5, 0.45, 1.15), web=[(2.0, 0.25, 0.42), (2.2, 0.3, -0.2), (1.7, 0.3, -0.7), (0.95, 0.28, -1.0)], root=(0.02, 0.06, 0.05), gem=False)
+    @form
+    def omor(): dread('Omor', ((26, 24, 30), (74, 66, 76), (128, 118, 128)), ((6, 6, 10), (22, 22, 30), (58, 60, 72)), ((84, 88, 104), (226, 232, 246)), ((14, 24, 26), (54, 78, 80)), ((34, 24, 28), (92, 66, 68), (146, 116, 116)), ((20, 190, 120), (190, 255, 220)))
+    @form
+    def hellmaw(): dread('Hellmaw', ((30, 62, 4), (102, 168, 16), (178, 230, 62)), ((10, 10, 4), (30, 30, 12), (74, 74, 36)), ((104, 108, 40), (230, 232, 132)), ((36, 22, 18), (92, 66, 56)), ((24, 76, 4), (72, 160, 14), (150, 230, 56)), ((40, 210, 60), (230, 255, 150)))
+elif FORM_ == 'anzu':      # the Raven God: a great hunched raven, black and midnight blue, a gold and turquoise beak, long gilt blades for the wings' claws
+    from outfolk import *
+    from outfolk import FORMS as _F
+    from kinds import stand
+    _F.clear()
+    @form
+    def anzu():
+        m = stand('arakkoa', 'Anzu'); fe = lambda t: 0.75 + 0.5 * t - 1.25 * t ** 3.5
+        def sculpt(hb):
+            hb(0, 0.02, 0.05, 0.17, 0.95, 1.15, 1.0); hb(0, -0.12, 0.0, 0.12, 1.1, 1.2, 0.95); hb(0, 0.12, -0.05, 0.14)
+            for s in (1, -1): hb(0.07 * s, -0.11, 0.075, 0.045, 1.3, 1.2, 0.7)
+        m.head((0, -0.14, 0.08), sculpt, 1.35); hp, tg = m.hp, m.tg
+        tg(hp(0, -0.1, 0.06), (0, -1, 0.0), 0.36, 0.1, METAL, bend=V((0, 0.1, -1)), bendk=1.3, sides=8, rings=9, flat=1.1, profile=lambda t: 1.05 - 0.95 * t ** 1.4); tg(hp(0, -0.12, -0.02), (0, -1, -0.16), 0.24, 0.085, GLOW, sides=7, rings=5, flat=0.8); tg(hp(0, -0.1, 0.13), (0, -0.35, 1), 0.2, 0.09, METAL, flat=0.4, rings=5); m.eyes(0.1, 0.05, (0.034, 0.018, 0.022), -0.4)
+        for s in (1, -1):
+            for k in range(6): u = k / 5; tg(hp(0.13 * s, -0.02 + 0.03 * k, 0.12 - 0.05 * k), (1 * s, 0.25 + 0.1 * k, 1.0 - 0.42 * k), 0.36 - 0.02 * k, 0.075, HAIR, part=m.hair, flat=0.35, bend=V((0.2 * s, 0.6, 0)), bendk=0.4, profile=fe)
+        for row, (n, z, r, L, w) in enumerate(((15, m.SP.z - 0.02, 0.27, 0.4, 0.13), (17, m.SP.z + 0.18, 0.3, 0.42, 0.13), (17, m.CH.z + 0.02, 0.33, 0.42, 0.13), (15, m.CH.z + 0.2, 0.28, 0.4, 0.125))):      # feathers down the whole of him
+            for k in range(n):
+                a = math.tau * (k + 0.5 * (row % 2)) / n; loc, q = m.at(a, z); loc = loc or V((r * math.sin(a), -r * math.cos(a), z)); tg(loc - V((0, 0, -0.06)), (math.sin(a) * 0.5, -math.cos(a) * 0.5, -1), L, w, FUR if row % 2 else CLOTH, 'spine' if row < 2 else 'chest', part=m.hair, flat=0.28, rings=5, bend=V((0, 0, -1)), bendk=0.5, profile=fe)
+        f = m.front(0.02, m.CH.z - 0.1) or m.CH; m.ball(f + V((0.03, -0.12, 0)), (0.075, 0.04, 0.075), GLOW, 'chest', g=1); K.lathe(m.bits, f + V((0.03, -0.09, 0)), V((0, -1, 0)), [(0, 0.075), (0.0, 0.105), (0.04, 0.1), (0.04, 0.075)], METAL, 'chest', sides=12)
+        tg(f + V((0, -0.06, 0.12)), (0, -0.1, -1), 0.62, 0.2, LEATHER, 'chest', flat=0.25, rings=6, profile=lambda t: 1 - t ** 1.8)
+        for s, x in SIDES:
+            u = bh(f'upperarm.{x}'); m.shell(s, x, (0.03, 0, 0.04), (0.2, 0.24, 0.13), CLOTH, 0.35, 0.4)
+            for bone, n, L in ((f'upperarm.{x}', 5, 0.52), (f'lowerarm.{x}', 6, 0.62)):
+                for k in range(n): c, d, r = m.on(bone, 0.1 + 0.85 * k / n); [tg(c + V((0, dy, 0)), (0.25 * s, dy * 2 + 0.2, -1), L * (1 - 0.1 * j), 0.13, WING if j else CLOTH, bone, part=m.hair, flat=0.28, rings=5, bend=V((0.3 * s, 0.4, -1)), bendk=0.4, profile=fe) for j, dy in enumerate((0.1, 0.0))]
+            c, d, r = m.on(f'lowerarm.{x}', 0.35); tg(c + V((0, -r - 0.03, 0.05)), (0.9 * s, -0.05, -0.1), 0.62, 0.16, METAL, f'lowerarm.{x}', flat=0.4, rings=7, bend=V((0.4 * s, 0, -1)), bendk=0.6)
+            h, e = bh(f'hand.{x}'), bt(f'hand.{x}'); d = (e - h).normalized(); [tg(h + V((0, 0.09 * j, 0.0)), d + V((0, 0.16 * j, 0)), 1.0 - 0.1 * abs(j), 0.115, METAL, f'hand.{x}', flat=0.5, rings=9, bend=V((d.x, -0.35, -0.3)), bendk=0.4, profile=lambda t: 0.75 + 0.6 * t - 1.33 * t ** 2.4) for j in (-1, 0, 1)]
+            m.cuff(f'lowerleg.{x}', 0.55, 0.8, 0.03, 0.035, METAL); [tg(bh(f'upperleg.{x}') + V((0.14 * math.sin(a), -0.14 * math.cos(a), -0.05)), (0.3 * math.sin(a), -0.3 * math.cos(a), -1), 0.44, 0.13, CLOTH, f'upperleg.{x}', part=m.hair, flat=0.3, rings=5, profile=fe) for a in np.linspace(0, 6.28, 9)[:-1]]
+        m.toeclaws(0.3, 0.05, lift=0.1)
+        for row in range(2):
+            for k in range(7): u = (k - 3) / 3; tg(V((0.14 * u, 0.28, m.HP.z + 0.06 + 0.08 * row)), (0.35 * u, 1.0, -0.65 + 0.25 * row), 1.05 - 0.3 * row, 0.14, WING, 'hips', part=m.hair, bend=V((0, 0.2, -1)), bendk=0.2, flat=0.25, rings=6, profile=fe)
+        def paint(b):
+            plume = lambda a, c, d, t: mix(b.fur(rgb(*a), rgb(*c), rgb(*d), 12.0), rgb(*t), ss(0.62, 0.95, b.g) * 0.6) * (0.8 + 0.3 * ss(0.0, 0.5, b.g)); K_ = plume((8, 8, 14), (30, 30, 42), (74, 76, 98), (44, 56, 110)); gold = b.metal(rgb(110, 66, 8), rgb(255, 206, 84)); aqua = mix(rgb(8, 84, 130), rgb(70, 214, 240), ss(0.0, 0.9, b.up)); skin = b.hide(rgb(10, 10, 14), rgb(38, 38, 46), rgb(84, 84, 96), 9.0) * b.occ
+            return b.layer(K_, ((HEAD, plume((6, 6, 12), (26, 24, 40), (62, 60, 92), (40, 40, 90))), (LEGS, skin), (HAIR, plume((12, 12, 40), (48, 46, 120), (110, 108, 200), (90, 84, 190))), (CLOTH, K_), (FUR, plume((12, 12, 24), (42, 42, 66), (92, 92, 130), (58, 62, 120))), (WING, plume((8, 22, 60), (28, 76, 160), (88, 150, 226), (16, 34, 90))), (LEATHER, b.hide(rgb(20, 16, 28), rgb(52, 44, 66), rgb(104, 92, 122)) * b.occ), (METAL, gold), (CLAW, b.horn(rgb(30, 30, 36), rgb(20, 20, 26), rgb(8, 8, 12))), (GLOW, aqua * one(b)), (EYE, rgb(130, 236, 255) * one(b))))
+        m.paint(FORM, paint, glow=[EYE, GLOW], strength=0.5)
 elif FORM_ == 'thermaplugg':
     from ulduarbots import *
     from ulduarbots import FORMS as _F

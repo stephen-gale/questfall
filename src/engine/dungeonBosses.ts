@@ -29,7 +29,23 @@ export type DungeonBossId = 'oggleflint' | 'jergosh' | 'bazzalan'
   | 'moldar' | 'kreeg' | 'fengus' | 'slipkik' | 'kromcrush' | 'chorush'
   | 'kirtonos' | 'jandice' | 'rattlegore' | 'marduk' | 'vectus' | 'rasfrostwhisper' | 'malicia' | 'krastinov' | 'polkelt' | 'ravenian' | 'alexei' | 'illucia'
   | 'unforgiven' | 'timmy' | 'willey' | 'malor' | 'galford'
-  | 'anastari' | 'nerubenkan' | 'maleki' | 'barthilas' | 'ramstein';
+  | 'anastari' | 'nerubenkan' | 'maleki' | 'barthilas' | 'ramstein'
+  | 'gargolmar' | 'omor'
+  | 'themaker' | 'broggok'
+  | 'nethekurse' | 'porung' | 'omrogg'
+  | 'mennu' | 'rokmar'
+  | 'hungarfen' | 'ghazan' | 'muselek'
+  | 'thespia' | 'steamrigger'
+  | 'pandemonius' | 'tavarok' | 'yor'
+  | 'shirrak'
+  | 'syth' | 'anzu'
+  | 'hellmaw' | 'blackheart' | 'vorpil'
+  | 'lieutenantdrake' | 'skarloc'
+  | 'deja' | 'temporus'
+  | 'gyrokill' | 'ironhand' | 'capacitus' | 'sepethrea'
+  | 'sarannis' | 'freywinn' | 'thorngrin' | 'laj'
+  | 'zereketh' | 'dalliah' | 'soccothrates'
+  | 'selin' | 'vexallus' | 'delrissa';
 /** A kind's boss, a third bigger than it: how wide, how far he reaches, how long he winds up, how fast he goes, his health and his blow. */
 const BODIES = {
   man: [0.56, 1.9, 0.95, 3.6, 950, 21], heavy: [0.62, 2.1, 1.1, 3.1, 1150, 24], caster: [0.56, 1.8, 1.05, 3.1, 850, 19], big: [0.8, 2.6, 1.2, 3.1, 1150, 25], giant: [1.13, 3.1, 1.4, 2.4, 1250, 28],
@@ -224,6 +240,53 @@ export const DUNGEON_BOSSES: Record<DungeonBossId, Guardian> = {
   maleki: boss('stratholmedead', 'Maleki the Pallid', 'necromancer', 'caster', [bolt('Frostbolt', 'frost', 'waterbolt', 1.6, 7), nova('Ice Tomb', 'frost', 1.3, 5, 12), blow('Drain Life', 'venom', 1.4, 10)], { ...TWO, shot: 'waterbolt' }),
   barthilas: boss('stratholmedead', 'Magistrate Barthilas', 'livingmonstrosity', 'giant', [blow('Draining Blow', 'blood', 1.5, 8), nova('Crowd Pummel', 'earth', 1.4, 4.8, 11), enrage('Furious Anger')]),
   ramstein: boss('stratholmedead', 'Ramstein the Gorger', 'abomination', 'giant', [nova('Trample', 'earth', 1.3, 5.6, 10), blow('Knockout', 'earth', 1.7, 9), blow('Flurry', 'blood', 1.4, 13)]),
+  // Hellfire Ramparts, the Blood Furnace and the Shattered Halls.
+  gargolmar: boss('ramparts', 'Watchkeeper Gargolmar', 'felorc', 'heavy', [blow('Mortal Wound', 'blood', 1.5, 9), charge('Surge', 'earth', 1.3), nova('Retaliation', 'blood', 1.1, 3.8, 14)], PAIR),
+  omor: boss('ramparts', 'Omor the Unscarred', 'doomguard', 'giant', [bolt('Shadow Bolt', 'venom', 'shadow', 1.4, 7), nova('Treacherous Aura', 'venom', 1.3, 5.4, 11), blow('Shadow Whip', 'venom', 1.4, 13), call('Summon Fiendish Hound', 'venom', 'felhound', 1, [0.6], 'Fiendish Hound')]),
+  themaker: boss('bloodfurnace', 'The Maker', 'moarg', 'giant', [bolt('Exploding Beaker', 'fire', 'fireball', 1.4, 7), nova('Acid Spray', 'venom', 1.3, 5, 10), blow('Domination', 'venom', 1.4, 14)]),
+  broggok: boss('bloodfurnace', 'Broggok', 'deathwatcher', 'giant', [nova('Poison Cloud', 'venom', 1.3, 5.4, 11), bolt('Poison Bolt', 'venom', 'shadow', 1.4, 7), nova('Slime Spray', 'venom', 1.2, 4.4, 14)]),
+  nethekurse: boss('shatteredhalls', 'Grand Warlock Nethekurse', 'felorccaster', 'caster', [bolt('Death Coil', 'venom', 'shadow', 1.5, 8), nova('Shadow Fissure', 'venom', 1.3, 5, 10), nova('Dark Spin', 'venom', 1.4, 4.2, 14)], { shot: 'shadow' }),
+  porung: boss('shatteredhalls', 'Blood Guard Porung', 'felorc', 'heavy', [nova('Cleave', 'earth', 1.4, 3.8, 9), charge('Charge', 'earth', 1.4)], TWO),
+  omrogg: boss('shatteredhalls', 'Warbringer O\'mrogg', 'ogre', 'giant', [nova('Blast Wave', 'fire', 1.4, 5.4, 11), nova('Thunderclap', 'storm', 1.2, 5, 14), blow('Beatdown', 'blood', 1.6, 9), enrage('Burning Maul', 'fire')], TWO),
+  // Coilfang Reservoir: the Slave Pens, the Underbog and the Steamvault.
+  mennu: boss('slavepens', 'Mennu the Betrayer', 'brokenseer', 'heavy', [bolt('Lightning Bolt', 'storm', 'lightning', 1.4, 7), nova('Corrupted Nova Totem', 'fire', 1.4, 5, 12), heal('Mennu\'s Healing Ward', 'water', 0.1)], TWO),
+  rokmar: boss('slavepens', 'Rokmar the Crackler', 'bogstrok', 'big', [blow('Grievous Wound', 'blood', 1.6, 9), nova('Water Spit', 'water', 1.3, 5.4, 11), enrage('Frenzy')]),
+  hungarfen: boss('underbog', 'Hungarfen', 'fungalgiant', 'giant', [nova('Foul Spores', 'venom', 1.3, 5.6, 11), bolt('Acid Geyser', 'venom', 'waterbolt', 1.4, 8), blow('Slam', 'earth', 1.5, 13)]),
+  ghazan: boss('underbog', 'Ghaz\'an', 'hydra', 'lizard', [nova('Acid Breath', 'venom', 1.4, 5.4, 11), bolt('Acid Spit', 'venom', 'waterbolt', 1.4, 7), nova('Tail Sweep', 'earth', 1.2, 4.6, 14), enrage('Enrage')]),
+  muselek: boss('underbog', 'Swamplord Musel\'ek', 'broken', 'heavy', [bolt('Aimed Shot', 'blood', 'spear', 1.6, 8), nova('Multi-Shot', 'blood', 1.2, 5.2, 12), blow('Knock Away', 'earth', 1.4, 11)], TWO),
+  thespia: boss('steamvault', 'Hydromancer Thespia', 'nagacaster', 'big', [nova('Lightning Cloud', 'storm', 1.4, 5, 10), bolt('Lung Burst', 'water', 'waterbolt', 1.4, 7)], { shot: 'waterbolt' }),
+  steamrigger: boss('steamvault', 'Mekgineer Steamrigger', 'compactbot', 'bot', [blow('Saw Blade', 'blood', 1.6, 8), bolt('Super Shrink Ray', 'venom', 'lightning', 1.3, 9), nova('Electrified Net', 'storm', 1.2, 4.8, 13), call('Summon Steamrigger Mechanics', 'fire', 'gnome', 2, [0.7, 0.35], 'Steamrigger Mechanic')]),
+  // Auchindoun: the Mana-Tombs, the Auchenai Crypts, the Sethekk Halls and the Shadow Labyrinth.
+  pandemonius: boss('manatombs', 'Pandemonius', 'voidwraith', 'giant', [bolt('Void Blast', 'venom', 'shadow', 1.3, 5), nova('Dark Shell', 'venom', 1.3, 4.8, 13)], { shot: 'shadow', clip: 'Dualwield_Melee_Attack_Chop' }),
+  tavarok: boss('manatombs', 'Tavarok', 'colossus', 'giant', [nova('Earthquake', 'earth', 1.4, 5.8, 11), blow('Arcing Smash', 'earth', 1.6, 8), nova('Crystal Prison', 'frost', 1.1, 4.4, 15)]),
+  yor: boss('manatombs', 'Yor', 'corehound', 'lizard', [nova('Double Breath', 'venom', 1.4, 5.4, 9), nova('Stomp', 'earth', 1.3, 4.8, 13)]),
+  shirrak: boss('auchenai', 'Shirrak the Dead Watcher', 'deathwatcher', 'giant', [bolt('Focus Fire', 'fire', 'fireball', 1.6, 8), nova('Attract Magic', 'venom', 1.1, 6, 14), blow('Carnivorous Bite', 'blood', 1.5, 9)]),
+  syth: boss('sethekk', 'Darkweaver Syth', 'arakkoamage', 'big', [nova('Chain Lightning', 'storm', 1.3, 5.4, 10), bolt('Flame Shock', 'fire', 'fireball', 1.4, 7), bolt('Shadow Shock', 'venom', 'shadow', 1.4, 9)], { shot: 'shadow' }),
+  anzu: boss('sethekk', 'Anzu', 'arakkoa', 'big', [nova('Paralyzing Screech', 'storm', 1.2, 6, 13), bolt('Flesh Rip', 'blood', 'shadow', 1.5, 8), bolt('Spell Bomb', 'venom', 'shadow', 1.4, 10), call('Summon Brood of Anzu', 'venom', 'eagle', 2, [0.75, 0.35], 'Brood of Anzu')]),
+  hellmaw: boss('shadowlab', 'Ambassador Hellmaw', 'doomguard', 'giant', [nova('Corrosive Acid', 'venom', 1.4, 5.2, 9), nova('Fear', 'venom', 1, 6, 14), blow('Strike', 'blood', 1.5, 11)]),
+  blackheart: boss('shadowlab', 'Blackheart the Inciter', 'ogre', 'giant', [charge('Charge', 'earth', 1.4), nova('War Stomp', 'earth', 1.4, 5.2, 10), nova('Incite Chaos', 'venom', 1.1, 6, 16)]),
+  vorpil: boss('shadowlab', 'Grandmaster Vorpil', 'pactwarlock', 'caster', [nova('Rain of Fire', 'fire', 1.4, 5.6, 11), nova('Shadow Bolt Volley', 'venom', 1.2, 6, 8), call('Summon Void Traveler', 'venom', 'voidwalker', 1, [0.75, 0.4], 'Void Traveler')], { shot: 'shadow' }),
+  // The Caverns of Time: Old Hillsbrad Foothills and the Black Morass.
+  lieutenantdrake: boss('oldhillsbrad', 'Lieutenant Drake', 'durnholde', 'heavy', [blow('Mortal Strike', 'blood', 1.7, 9), nova('Whirlwind', 'blood', 1.3, 4.2, 12), nova('Frightening Shout', 'storm', 1, 5, 16)], CHOP),
+  skarloc: boss('oldhillsbrad', 'Captain Skarloc', 'durnholde', 'heavy', [nova('Consecration', 'fire', 1.3, 4.8, 11), heal('Holy Light', 'storm', 0.12), blow('Hammer of Justice', 'storm', 1.4, 10)], TWO),
+  deja: boss('blackmorass', 'Chrono Lord Deja', 'drakonid', 'big', [bolt('Arcane Blast', 'storm', 'moonfire', 1.6, 8), nova('Arcane Discharge', 'storm', 1.3, 5.6, 11), nova('Time Lapse', 'venom', 1.1, 4.6, 15)]),
+  temporus: boss('blackmorass', 'Temporus', 'drake', 'giant', [blow('Mortal Wound', 'blood', 1.5, 7), nova('Wing Buffet', 'earth', 1.3, 5.2, 11), enrage('Hasten', 'storm')]),
+  // Tempest Keep: the Mechanar, the Botanica and the Arcatraz.
+  gyrokill: boss('mechanar', 'Gatewatcher Gyro-Kill', 'moarg', 'giant', [bolt('Saw Blade', 'blood', 'axe', 1.4, 7), nova('Stream of Machine Fluid', 'venom', 1.3, 5, 11), enrage('Shadow Power', 'venom')]),
+  ironhand: boss('mechanar', 'Gatewatcher Iron-Hand', 'moarg', 'giant', [blow('Hammer Punch', 'earth', 1.6, 8), nova('Jackhammer', 'earth', 1.5, 4.8, 12), nova('Stream of Machine Fluid', 'venom', 1.2, 5, 15)]),
+  capacitus: boss('mechanar', 'Mechano-Lord Capacitus', 'compactbot', 'bot', [blow('Head Crack', 'earth', 1.6, 8), nova('Nether Charge', 'storm', 1.4, 5.2, 11), nova('Polarity Shift', 'storm', 1.1, 6, 15)]),
+  sepethrea: boss('mechanar', 'Nethermancer Sepethrea', 'bloodelfcaster', 'caster', [bolt('Frost Attack', 'frost', 'waterbolt', 1.4, 6), nova('Dragon\'s Breath', 'fire', 1.4, 5, 11), call('Summon Raging Flames', 'fire', 'firehound', 2, [0.8], 'Raging Flames')], { shot: 'waterbolt' }),
+  sarannis: boss('botanica', 'Commander Sarannis', 'bloodelf', 'heavy', [blow('Arcane Devastation', 'storm', 1.6, 8), nova('Arcane Resonance', 'storm', 1.3, 4.8, 11), call('Summon Reinforcements', 'storm', 'bloodelf', 2, [0.55], 'Summoned Bloodwarder Reservist')], CHOP),
+  freywinn: boss('botanica', 'High Botanist Freywinn', 'bloodelfcaster', 'caster', [heal('Tranquility', 'water', 0.12), nova('Tree Form', 'earth', 1.3, 5, 11), call('Plant Seedlings', 'venom', 'frayer', 2, [0.75, 0.4], 'Frayer Protector')], { shot: 'moonfire' }),
+  thorngrin: boss('botanica', 'Thorngrin the Tender', 'satyr', 'big', [nova('Hellfire', 'fire', 1.4, 5.4, 10), blow('Sacrifice', 'blood', 1.6, 12), enrage('Enrage')]),
+  laj: boss('botanica', 'Laj', 'lasher', 'big', [nova('Allergic Reaction', 'venom', 1.3, 5, 10), blow('Lash', 'earth', 1.5, 8), call('Summon Thorn Lasher', 'venom', 'frayer', 2, [0.7, 0.35], 'Thorn Lasher')]),
+  zereketh: boss('arcatraz', 'Zereketh the Unbound', 'voidwraith', 'big', [nova('Shadow Nova', 'venom', 1.4, 5.6, 10), bolt('Seed of Corruption', 'venom', 'shadow', 1.5, 8), nova('Void Zone', 'venom', 1.3, 4, 13)]),
+  dalliah: boss('arcatraz', 'Dalliah the Doomsayer', 'shivarra', 'giant', [nova('Whirlwind', 'blood', 1.4, 4.8, 10), bolt('Shadow Wave', 'venom', 'shadow', 1.4, 8), heal('Heal', 'storm', 0.1)]),
+  soccothrates: boss('arcatraz', 'Wrath-Scryer Soccothrates', 'felguard', 'giant', [charge('Charge', 'fire', 1.4), bolt('Felfire Shock', 'fire', 'fireball', 1.4, 8), nova('Knock Away', 'earth', 1.3, 4.6, 11)], { ...CHOP, idle: 'Idle' }),
+  // The Magisters' Terrace.
+  selin: boss('magisters', 'Selin Fireheart', 'bloodelf', 'heavy', [nova('Fel Explosion', 'fire', 1.3, 5.4, 9), bolt('Drain Life', 'blood', 'shadow', 1.4, 8), enrage('Mana Rage', 'venom')], CHOP),
+  vexallus: boss('magisters', 'Vexallus', 'voidwraith', 'big', [nova('Chain Lightning', 'storm', 1.3, 5.6, 10), bolt('Arcane Shock', 'storm', 'lightning', 1.5, 8), enrage('Overload', 'storm'), call('Summon Pure Energy', 'storm', 'manawyrm', 1, [0.85, 0.5], 'Pure Energy')]),
+  delrissa: boss('magisters', 'Priestess Delrissa', 'shivarra', 'giant', [bolt('Shadow Word: Pain', 'venom', 'shadow', 1.4, 7), heal('Flash Heal', 'storm', 0.1), nova('Psychic Scream', 'venom', 1, 5.2, 14)]),
 };
 /** Whether he's one of them. */
 export const isDungeonBoss = (g: GuardianId): g is DungeonBossId => g in DUNGEON_BOSSES;
