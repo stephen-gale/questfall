@@ -1247,7 +1247,8 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
 - **Patrols** (Steve 2026-12-27: "Have mobs patrol like in wow"; `src/engine/patrols.ts`, `PATROL` in `tuning.ts`). Most mobs keep about
   their spot; some walk a beat: **30%** of folk out in the zones, **15%** of beasts that live alone, **30%** of a dungeon's or raid's packs, and
   every rare elite with room for one. (About one camp in six of a zone, one in four of a dungeon, once those with no room are left out.) A beat is up to **48 m** end to end (**36 m** in a
-  dungeon, never under 16), bending as the ground does; they walk it at WoW's walking pace (**2.2 m/s**; you run 6.2), two abreast,
+  dungeon, never under 16), bending as the ground does; they stroll it (**1.1 m/s**, as they pace about their spot; the short-legged, gnomes, dwarves, goblins and the like, **0.6**: `strollOf`;
+  you run 6.2), at a walk, never a jog (Steve 2026-12-28), two abreast,
   stand **3 s** at each end and come back. Set upon, or coming upon you, the whole patrol fights; given up on you, they go back to
   where they left off and walk on. Killed, they come back at their own spot. The quest arrow follows them; the map marks their spot.
   A beat keeps **7.5 m** from other mobs' spots, 18 m from a boss, 24 m from a dungeon's way in, 10 m from a settlement, and off the

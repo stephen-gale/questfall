@@ -156,16 +156,20 @@ export const ZONE_LEVEL: Record<ZoneId, number> = {
  *  road cell a disc `r` × the 4 m cell across, round its middle). Only one chasing you, or going home after, crosses one. */
 export const ROAD = { r: 0.85, clear: 1.5 };
 export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 5 }; // (each walk goes to a spot `near`..1 × radius from home)
+/** How fast a mob walks when nothing's the matter, pacing about its spot or on patrol, m/s: what its legs cover at an easy walk (Steve 2026-12-28: patrols'
+ *  "footsteps are too quick"). The short-legged go slower, or their feet would patter. */
+const SHORT_LEGS = new Set<EnemyType>(['imp', 'guardgnome', 'gnome', 'magegnome', 'radguard', 'sparkwright', 'plaguegnome', 'gundwarf', 'guarddwarf', 'ironguard', 'ironrunner', 'firebinder', 'irondwarf', 'goblin', 'goblincaster', 'gorilla', 'makrura', 'gorloc', 'mechagnome', 'ganarg', 'warboar']);
+export const strollOf = (t: EnemyType) => SHORT_LEGS.has(t) ? 0.6 : WANDER.speed;
 /** Those that settle now and then when left alone (Steve, 2026-12-27: "All"): one stay in so many (`share`) they keep where they are for `least` to `least + more` s, lying down or sat by the fire (what it looks like is habits.ts's). */
 export const RESTS = { share: 0.16, least: 16, more: 26, who: new Set<EnemyType>(['wolf', 'worg', 'canyonwolf', 'silvermane', 'fox', 'hyena', 'lion', 'lioness', 'tiger', 'panther', 'lynx', 'frostsaber', 'stag', 'talbuk', 'ram', 'zhevra',
   'bandit', 'woodbandit', 'footpad', 'banditmage', 'orc', 'orccaster', 'felorc', 'troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'icetroll', 'drakkari', 'tauren', 'taurencaster', 'gnoll', 'gnollbrute', 'gnollmystic', 'goblin', 'goblincaster', 'hobgoblin', 'quilboar',
   'vrykul', 'ironguard', 'firebinder', 'irondwarf', 'crusader', 'buccaneer', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'argent', 'durnholde', 'broken', 'gnome', 'wolvar']) };
 /** Patrols (Steve 2026-12-27: "Have mobs patrol like in wow"; patrols.ts): this `share` of the camps walk a beat, folk out in the zones, beasts
  *  that live `alone`, and a dungeon's or raid's packs (`deep`); a rare elite always does. Out `arm` m each way from their spot in legs of `leg` m, each
- *  bending up to half of `bend` rad either way, `least` m from end to end or they stay put. At WoW's walk (2.5 yards a second to your 7), standing `stop` s at each end; one
+ *  bending up to half of `bend` rad either way, `least` m from end to end or they stay put. At a stroll (`strollOf`), standing `stop` s at each end; one
  *  who has fallen behind catches up at `catch` × that, the rest slowing if he's over `lag` m off. Kept `apart` m from other mobs' spots (so one pull isn't always
  *  two), `boss` m from a boss, `door` m from a dungeon's way in and `town` m from a settlement, and off the roads (ROAD). */
-export const PATROL = { share: { folk: 0.3, alone: 0.15, deep: 0.3 }, arm: { out: 24, deep: 18 }, leg: 4, bend: 0.7, least: 16, speed: 2.2, stop: 3, catch: 1.35, lag: 2.5, apart: 7.5, boss: 18, door: 24, town: 10 };
+export const PATROL = { share: { folk: 0.3, alone: 0.15, deep: 0.3 }, arm: { out: 24, deep: 18 }, leg: 4, bend: 0.7, least: 16, stop: 3, catch: 1.35, lag: 2.5, apart: 7.5, boss: 18, door: 24, town: 10 };
 /** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a map's pocket), at least `gap` m apart where
  *  there's room, within `reach` m of the area's camp spots; none within `lair` m of the boss's lair.
  *  On foot (looked at out to `walk` m) it's no more than `round` × as far as straight there, so none is through a wall.
