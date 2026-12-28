@@ -28,6 +28,8 @@ CF_RUST = [P('#6e3826', None, 0.95, 0.35, var='#5c2e20'), P('#7c422c', None, 0.9
 AMANI = Stone('#74767a', '#66696e', '#82847f', '#8e9088', '#5c5f64', '#3e4044'); AMANIP = [P('#6a6c6e', None, 0.95, 0.3, var='#5c5f60'), P('#5e6164', None, 0.95, 0.3, var='#6a6c6e'), P('#787a76', None, 0.95, 0.3, var='#66685f')]
 IRON = P('#34302e', '#524a44', 0.8, 0.25); IRON_D = P('#24201e', '#383230', 0.8, 0.25); PIPE = P('#5a5648', '#767060', 0.75, 0.4, var='#6e4c34'); PIPE_D = P('#3c3a34', '#545046', 0.75, 0.3); GRATE = P('#4c4a44', None, 0.95, 0.3, var='#5c4838')
 SPIREW = [P('#7a4630', '#925a3e', 0.85, 0.35, var='#643826'), P('#6a3c2a', '#824e38', 0.85, 0.35)]; SPIREW_D = P('#4a2a20', '#60382a', 0.8, 0.3)
+KRAULW = [P('#7c6c5c', '#978672', 0.85, 0.35, var='#665848'), P('#6e5f52', '#887866', 0.85, 0.35)]; KRAULP = P('#5a3c2a', '#755240', 0.8, 0.35, var='#482e20'); KRAULR = P('#7e2a20', '#9a3a2c', 0.8, 0.3); KRAULV = P('#7a68a8', '#9a88c8', 0.85, 0.2)
+BOTD = [P('#5a4a9a', '#6e5eb0', 0.9, 0.2), P('#52438e', '#6656a6', 0.9, 0.2)]; BOTF = [P('#453a7c', '#54488e', 0.85, 0.3), P('#4c4086', '#5b4f98', 0.85, 0.3)]; BOTV = P('#8474c8', None, 0.95, 0.1); BOTK = P('#7c749a', '#9890b4', 0.85, 0.2); BOTL = P('#a8a0c2', '#bcb4d2', 0.95, 0.1); BOTS = P('#3a3068', '#463a78', 0.8, 0.2); BOTC = lit('#ff7ad0', '#d83ca8', 0.42)
 
 class Bridge(Quel):
     def __init__(self, kind, long, seed, stone=LAKE, part=''):
@@ -356,8 +358,39 @@ def spire(k):
     for e in (-1, 1): k.box((2 * k.w + 1.4, 0.7, 0.6), (0, e * (k.half - 0.9), -0.7), paint=SPIREW_D)
     cheeks(k, SPIREW_D, SPIREW[1], 0.55)
 
+def kraul(k):
+    """Razorfen Kraul's: grey planks sagging on thick ropes between two great logs at either end, leaning out, banded with rope and a violet stripe and daubed in red."""
+    k.boards(-k.half + 0.2, k.half - 0.2, k.w, KRAULW, 0.62, 0.17, 0.14); A = k.half - 1.6
+    for s in (-1, 1):
+        X = s * (k.w + 0.12); k.rail(-A, A, X * 0.9, -0.2, 0.1, HEMP, 1.0, 5); k.rail(-A, A, X + s * 0.1, 1.05, 0.12, HEMP, 1.0, 6, 0.2); T = k.ts(-A, A, 1.9)
+        [k.tube([(X * 0.92, t, k.z(t) - 0.15), (X + s * 0.1, t, k.z(t) + 0.95)], 0.05, HEMP, n=4) for t in T[1:-1]]
+        for e in (-1, 1):
+            t = e * (k.half - 1.3); at = lambda q: (X + s * (0.42 + 0.95 * q), t + e * 0.8 * q, k.z(t) - 1.2 + 4.9 * q); r = lambda q: 0.66 - 0.2 * q
+            k.tube([at(0), at(0.35), at(0.7), at(1)], [r(0), r(0.35), r(0.7), r(1)], KRAULP, n=9)
+            for a, b, paint, more in ((0.3, 0.38, HEMP, 0.1), (0.42, 0.55, KRAULR, 0.03), (0.6, 0.66, KRAULV, 0.06), (0.72, 0.78, HEMP, 0.08), (0.84, 0.89, KRAULV, 0.05)): k.tube([at(a), at(b)], [r(a) + more, r(b) + more], paint, n=9)
+    for e in (-1, 1): k.box((2 * k.w + 1.6, 0.8, 0.6), (0, e * (k.half - 0.9), -0.7), paint=KRAULP)
+    cheeks(k, KRAULP, KRAULW[0], 0.5)
+
+def glasshouse(k):
+    """The Botanica's: a violet deck with a paler chevron pointing the way every few metres, a broad pale kerb each side, a pink crystal burning on a stand at each corner."""
+    k.bar(-k.half + 0.05, k.half - 0.05, -k.w, k.w, -0.3, -0.07, BOTS)
+    T = k.ts(-k.half + 0.05, k.half - 0.05, 1.6); [k.bar(p + 0.03, q - 0.03, -k.w, k.w, -0.1, 0.0, BOTD[i % 2]) for i, (p, q) in enumerate(zip(T, T[1:]))]
+    # (The hall's floor stops short of a bridge's ends: flags of its own beside them.)
+    for e in (-1, 1):
+        for s in (-1, 1): [k.box((1.94, 1.94, 0.12), (s * (k.w + 0.45 + 0.97 + 1.98 * i), e * (k.half - 0.98 - 1.98 * j), -0.08), paint=BOTF[(i + j) % 2]) for i in range(3) for j in range(4)]
+    for t in k.ts(-k.half + 3, k.half - 3, 3.2):
+        for s in (-1, 1):
+            for j in range(4): x = s * (0.22 + 0.44 * j); y = t - 0.34 * j; k.box((0.46, 0.46, 0.05), (x, y, k.z(y) + 0.02), paint=BOTV)
+    for s in (-1, 1):
+        X = s * (k.w + 0.2); k.bar(-k.half + 0.1, k.half - 0.1, X - 0.34, X + 0.34, -0.7, 0.34, BOTK); k.bar(-k.half + 0.1, k.half - 0.1, X - 0.2, X + 0.2, 0.32, 0.46, BOTL)
+        for t in k.ts(-k.half + 5, k.half - 5, 5.5): k.box((0.86, 0.5, 0.62), (X, t, k.z(t) - 0.05), paint=BOTK, taper=0.8)
+        for e in (-1, 1):
+            t = e * (k.half - 1); z = k.z(t); x = X + s * 0.25
+            k.tube([(x, t, z - 0.8), (x, t, z + 0.7), (x, t, z + 1.35)], [0.5, 0.24, 0.42], BOTK, n=8); k.cyl(0.18, 0.34, 0.6, (x, t, z + 1.3), n=6, paint=BOTC); k.cyl(0.34, 0.02, 1.15, (x, t, z + 1.9), n=6, paint=BOTC)
+    k.bar(-k.half + 0.4, k.half - 0.4, -k.w * 0.6, k.w * 0.6, -1.1, -0.3, BOTS); cheeks(k, BOTK, BOTL, 0.5)
+
 LOOK = {'lakeshire': (lakeshire, LAKE), 'stone': (stone, PALE_S), 'timber': (timber, LAKE), 'elf': (elf, LAKE), 'rope': (rope, JSTONE), 'quel': (quel, QSTONE), 'root': (root, RSTONE), 'log': (log, LAKE), 'planks': (planks, LAKE), 'titan': (titan, TIT),
-        'troll': (troll, AMANI), 'gangway': (gangway, LAKE), 'coilfang': (coilfang, LAKE), 'coilspan': (coilspan, LAKE), 'lattice': (lattice, LAKE), 'pipe': (pipe, LAKE), 'spire': (spire, LAKE)}
+        'troll': (troll, AMANI), 'gangway': (gangway, LAKE), 'coilfang': (coilfang, LAKE), 'coilspan': (coilspan, LAKE), 'lattice': (lattice, LAKE), 'pipe': (pipe, LAKE), 'spire': (spire, LAKE), 'kraul': (kraul, LAKE), 'glasshouse': (glasshouse, LAKE)}
 TOPS = {'root': root_top, 'titan': titan_top}
 if __name__ == '__main__':
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]; out, want = args[0], args[1:]

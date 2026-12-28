@@ -672,7 +672,8 @@ export class WorldView {
         }
         // (Roads: the zone's ground trodden paler, or darker where it's soft.)
         const ALT_ROAD: Record<string, string> = { plains: '#7e7c5a', canyons: '#a8a294' };
-        for (const k of dg.road ?? []) { if (dg.deck?.has(k) && dg.water.has(k)) continue; s.fillStyle = alt && other!.has(k) ? own?.patch?.road ?? ALT_ROAD[dg.kind] : road ?? '#a08a66'; dot(k, 0.85); }
+        for (const k of dg.road ?? []) { if (dg.deck?.has(k) && (dg.water.has(k) || dg.gully?.has(k))) continue; s.fillStyle = alt && other!.has(k) ? own?.patch?.road ?? ALT_ROAD[dg.kind] : road ?? '#a08a66'; dot(k, 0.85); }
+        for (const k of dg.gully ?? []) { s.fillStyle = 'rgba(34, 24, 28, 0.36)'; dot(k, 1); } // (in its own shade)
       }
       const c = document.createElement('canvas'); c.width = W * PX; c.height = H * PX;
       const g = c.getContext('2d')!;

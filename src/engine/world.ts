@@ -171,6 +171,8 @@ export interface Cave {
   deck?: Set<string>;
   /** Of those, the ones over lava, and over a drop. */
   overLava?: Set<string>; overDrop?: Set<string>;
+  /** A dry gully the ground dips into, under a bridge and either side of it: closed (in `lava` too) but for the deck. */
+  gully?: Set<string>;
   /** Cells a deck or its ramp lifts any part of: a dungeon lays no floor in them. */
   skirt?: Set<string>;
   /** The Hinterlands' great crag behind the gryphons' aerie (round the aerie landmark, m): its solid cells drawn as grey
@@ -497,7 +499,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const map = mapFor(kind, side), look = map.look, L = layMap(map, seed, markRadius, undefined, kind), { lair, yard } = L, key = (p: Vec) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
-  const cave: Cave = { kind: look, zone: kind, name: map.name, box: L.box, start: yard, open: L.open, torches: [], water: L.water, lava: new Set([...L.lava, ...L.deep]), deep: L.deep, built: new Set(),
+  const cave: Cave = { kind: look, zone: kind, name: map.name, box: L.box, start: yard, open: L.open, torches: [], water: L.water, lava: new Set([...L.lava, ...L.deep, ...[...L.gully].filter(k => !L.open.has(k))]), deep: L.deep, built: new Set(),
     road: L.road, places: L.places, chests: L.chests, ...(L.woods.size ? { woods: L.woods } : {}), ...(L.sea.length ? { sea: L.sea } : {}), ...(map.dungeon ? { dungeon: true, paved: L.paved, soft: L.soft } : {}), ...(map.hall ? { hall: map.hall } : {}) };
   if (map.grey) { const b = L.box; cave.alt = new Set(); for (let cx = b.cx0; cx <= b.cx1; cx++) for (let cz = b.cz0; cz <= b.cz1; cz++) cave.alt.add(`${cx},${cz}`); }
   if (map.alt) {
@@ -512,7 +514,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     const t = { x: (cx + 0.5 + wall[0] * 0.38) * CELL, z: (cz + 0.5 + wall[1] * 0.38) * CELL };
     if (!nearYard(yard, t) && !(L.rival && nearYard(L.rival.yard, t))) cave.torches.push(t);
   }
-  if (L.deck.size) { cave.deck = L.deck; cave.skirt = L.skirt; } if (L.overLava.size) cave.overLava = L.overLava; if (L.overDrop.size) cave.overDrop = L.overDrop;
+  if (L.deck.size) { cave.deck = L.deck; cave.skirt = L.skirt; } if (L.overLava.size) cave.overLava = L.overLava; if (L.overDrop.size) cave.overDrop = L.overDrop; if (L.gully.size) cave.gully = L.gully;
   const camps: CampDef[] = L.camps.map((c, n) => ({ id: n + 1, x: c.x, z: c.z, cave: true, area: c.area, enemies: mixed(kind, pocketMobs(c.mob, c.tier, c.lone, UNMIXED.has(kind))), tier: c.tier, ...(c.lone ? { lone: true } : {}) }));
   const siteCells = new Map<string, Prop[]>(), siteClear = new Set<string>();
   if (look === 'cove' && !map.dungeon) coveDressing(r, cave, camps, lair, siteCells);

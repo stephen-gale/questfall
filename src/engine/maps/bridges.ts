@@ -14,14 +14,14 @@ export type BridgeKind = keyof typeof KINDS;
 export interface Bridge { kind: BridgeKind; model: string; x: number; z: number; dx: number; dz: number; long: number; wide: number; rise: number; ramp: number; sag: number; name?: string;
   /** A pier: from the shore (its first end) out over deep water, and what's moored by it (`side`: which side of it, 1 its left as you walk out). */
   pier?: boolean; ship?: ShipKind; side?: number;
-  /** What it crosses, if not water: lava (or green slime), or a drop with no floor to it (built halls only). */
-  over?: 'lava' | 'drop' }
+  /** What it crosses, if not water: lava (or green slime), or a drop with no floor to it (built halls only), or a dry gully the ground dips into. */
+  over?: 'lava' | 'drop' | 'gully' }
 /** Ships at a pier, or lying off a shore: how long and how broad each is (m). */
 export const SHIPS = { human: [24, 7], elf: [24, 6.6], pirate: [22, 7], scarlet: [24, 7], turtle: [15, 9] } as const;
 export type ShipKind = keyof typeof SHIPS;
 /** Its kind, and its two ends in cells of the zone's map. `reach`: how far (m) either side of it the land is cut through, if a river's gap there is wide;
  *  `cut`: other channels to dig so its water joins up (points in cells, a width in cells; `deep`: too deep to wade) */
-interface Plan { kind: BridgeKind; at: [number, number, number, number]; name?: string; ship?: ShipKind; side?: 1 | -1; reach?: number; over?: 'lava' | 'drop'; cut?: { along: [number, number][]; wide: number; deep?: boolean }[] }
+interface Plan { kind: BridgeKind; at: [number, number, number, number]; name?: string; ship?: ShipKind; side?: 1 | -1; reach?: number; over?: 'lava' | 'drop' | 'gully'; cut?: { along: [number, number][]; wide: number; deep?: boolean }[] }
 
 /** Where they are, by zone. */
 export const BRIDGES: Partial<Record<ZoneId, Plan[]>> = {
@@ -86,6 +86,9 @@ export const BRIDGES: Partial<Record<ZoneId, Plan[]>> = {
   ],
   blackrockdepths: [{ kind: 'lattice', at: [72.8, 53, 80.8, 53], over: 'lava', name: 'The Lava Causeway' }, { kind: 'lattice', at: [84, 53, 92, 53], over: 'lava' }],
   naxxramas: [{ kind: 'pipe', at: [42.5, 40.5, 50.5, 40.5], over: 'lava', reach: 22 }],
+  botanica: [{ kind: 'glasshouse', at: [85, 47, 85, 55], over: 'drop' }, { kind: 'glasshouse', at: [40, 47, 40, 55], over: 'drop' }, { kind: 'glasshouse', at: [124, 63, 116, 63], over: 'drop' }],
+  // (From the bats' hollow to the wallow: the grey planks on WoW's own map.)
+  razorfenkraul: [{ kind: 'kraul', at: [71.3, 43.2, 64.6, 38.8], over: 'gully', reach: 36 }],
   lowerblackrock: [{ kind: 'spire', at: [104.5, 29, 112.5, 29], over: 'drop' }],
   pitofsaron: [{ kind: 'log', at: [91.5, 98.5, 99.5, 98.5], reach: 36 }],
 };

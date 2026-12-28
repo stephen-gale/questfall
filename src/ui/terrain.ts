@@ -22,7 +22,7 @@ const HILLS = { height: 3.6, fade: 12, upland: 4.5, slope: 3, rim: 8 };
 /** The beds of the waters you wade: how far down they lie under the water's top (m), and how much of anyone's height it may cover, standing and lying dead (a share of it). */
 export const WADE = { deep: 0.62, most: 0.34, lying: 0.12 };
 
-interface Terrain { seed: number; key: string; phase: number[]; x0: number; z0: number; nx: number; nz: number; hill: Float32Array; lift: Float32Array; bed: Float32Array; tar: Set<string>; tex: THREE.DataTexture; bridges: Bridge[] }
+interface Terrain { seed: number; key: string; phase: number[]; x0: number; z0: number; nx: number; nz: number; hill: Float32Array; lift: Float32Array; bed: Float32Array; dip: Float32Array | null; tar: Set<string>; tex: THREE.DataTexture; bridges: Bridge[] }
 let T: Terrain | null = null;
 let main: THREE.WebGLRenderer | null = null;
 /** The hills' map and the sine hills' phases, shared by every lifted shader (their values swapped for each world: the
@@ -80,7 +80,10 @@ function bedAt(T: Terrain, x: number, z: number) {
   return u * u * (3 - 2 * u);
 }
 /** The ground's height, its beds under water too: for the meshes of the ground itself. */
-export const floorAt = (x: number, z: number) => T ? hillsOf(T, x, z) - WADE.deep * bedAt(T, x, z) : 0;
+export const floorAt = (x: number, z: number) => T ? hillsOf(T, x, z) - WADE.deep * bedAt(T, x, z) - (T.dip ? GULLY * dipAt(T.dip, x, z) : 0) : 0;
+/** How deep a gully under a bridge is (m). */
+const GULLY = 4.2;
+function dipAt(dip: Float32Array, x: number, z: number) { const u = Math.max(0, Math.min(1, sample(T!, dip, x, z) * 1.7 - 0.7)); return u * u * (3 - 2 * u); }
 /** How far down (m) someone `tall` m high stands in the water there; `lying`: dead, all but afloat. */
 export const sunk = (x: number, z: number, tall: number, lying = false) => { const w = wetAt(x, z); return w && w * Math.min(WADE.deep, tall * (lying ? WADE.lying : WADE.most)); };
 /** Whether what's wet there is tar. */
@@ -90,7 +93,7 @@ export const inTar = (x: number, z: number) => !!T?.tar.has(`${Math.floor(x / CE
 function hillMap(z: Zone) {
   const x0 = -WORLD.hw - 4 * CELL, z0 = -WORLD.hh - 4 * CELL, nx = Math.ceil(WORLD.hw * 2 / CELL) + 8, nz = Math.ceil(WORLD.hh * 2 / CELL) + 8, N = nx * nz;
   const flat = new Uint8Array(N), hard = new Uint8Array(N), up = new Float32Array(N), bed = new Float32Array(N); // flat: no hills; hard: no upland either; bed: under water
-  const tar = new Set<string>();
+  const tar = new Set<string>(), dip = z.dungeons.some(d => d.gully) ? new Float32Array(N) : null; // dip: a dry gully
   const idx = (cx: number, cz: number) => { const i = cx - Math.floor(x0 / CELL), j = cz - Math.floor(z0 / CELL); return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i; };
   const disc = (x: number, zz: number, r: number, both: boolean) => {
     for (let cx = Math.floor((x - r) / CELL); cx <= Math.floor((x + r) / CELL); cx++) for (let cz = Math.floor((zz - r) / CELL); cz <= Math.floor((zz + r) / CELL); cz++) {
@@ -103,6 +106,7 @@ function hillMap(z: Zone) {
   for (const d of z.dungeons) {
     for (const k of [...d.water, ...d.deep]) { const [cx, cz] = k.split(',').map(Number), i = idx(cx, cz); if (i >= 0 && !d.built.has(k) && !d.paved?.has(k)) bed[i] = 1; }
     for (const k of tarOf(d)) tar.add(k);
+    for (const k of d.gully ?? []) { const [cx, cz] = k.split(',').map(Number), i = idx(cx, cz); if (i >= 0) dip![i] = 1; cell(k); }
     for (const k of d.water) cell(k); for (const k of d.lava) cell(k); for (const k of d.built) cell(k); for (const k of d.paved ?? []) cell(k);
     for (const k of d.alt ?? []) { const [cx, cz] = k.split(',').map(Number), i = idx(cx, cz); if (i >= 0) up[i] = 1; }
     if (d.hall || ['houses', 'halls'].includes(dressOf(z.kind)?.build ?? '')) { flat.fill(1); hard.fill(1); } // (built halls: a level floor)
@@ -150,7 +154,7 @@ function hillMap(z: Zone) {
   for (let k = 0; k < N; k++) { hill[k] = data[k * 4] / 255; lift[k] = data[k * 4 + 1] / 255; }
   const tex = new THREE.DataTexture(data, nx, nz, THREE.RGBAFormat);
   tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.needsUpdate = true;
-  return { x0, z0, nx, nz, hill, lift, bed, tar, tex, bridges: z.bridges ?? [] };
+  return { x0, z0, nx, nz, hill, lift, bed, dip, tar, tex, bridges: z.bridges ?? [] };
 }
 
 const glsl = (t: Terrain) => {

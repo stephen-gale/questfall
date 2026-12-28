@@ -712,7 +712,7 @@ export function laidAt(z: Zone, p: Vec): boolean {
 function cellProps(z: Zone, dg: Cave, D: Dress, cx: number, cz: number, rnd: () => number, mine: boolean, its: Own): Prop[] {
   const k = `${cx},${cz}`, has = (i: number, j: number) => dg.open.has(`${i},${j}`), hot = (i: number, j: number) => dg.lava.has(`${i},${j}`), x = (cx + 0.5) * CELL, zz = (cz + 0.5) * CELL, H = CELL / 2;
   const made = (thing: string) => madeOf(D.code, thing), plan = planOf(z, dg, D);
-  if (dg.deck?.has(k) && (dg.water.has(k) || dg.overLava?.has(k) || dg.overDrop?.has(k))) return []; // (a bridge: nothing on it but its own rails)
+  if (dg.deck?.has(k) && (dg.water.has(k) || dg.overLava?.has(k) || dg.overDrop?.has(k) || dg.gully?.has(k))) return []; // (a bridge: nothing on it but its own rails)
   if (!has(cx, cz)) return hot(cx, cz) || dg.built.has(k) ? [] : solidProps(dg, D, plan, cx, cz, rnd);
   const { room, i, j } = plan.at(cx, cz), own = (thing: string) => made(room.kin && DG_MODEL[made(`${thing}_${room.kin}`)] ? `${thing}_${room.kin}` : thing), out = floorOf(dg, D, cx, cz, room, i);
   // ---- a boss's own room ----

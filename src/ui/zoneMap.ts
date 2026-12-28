@@ -66,8 +66,9 @@ function paintLand(d: Cave) {
   const W = d.box.cx1 - d.box.cx0 + 1, H = d.box.cz1 - d.box.cz0 + 1, w = W * S, h = H * S, built = !!d.dungeon, tar = tarOf(d);
   const key = (i: number, j: number) => `${i + d.box.cx0},${j + d.box.cz0}`, of = (set: Set<string> | undefined, r: number) => set?.size ? field(W, H, (i, j) => set.has(key(i, j)), r) : null;
   const c = FAR_LOOK[d.zone]?.map ?? AREA[d.kind], other = FAR_LOOK[d.zone]?.patch?.map, r = built ? 3 : 5;
-  const land = field(W, H, (i, j) => { const k = key(i, j); return d.open.has(k) || d.water.has(k) || d.lava.has(k) || d.road?.has(k) === true; }, r);
-  const water = of(new Set([...d.water, ...d.lava]), r), deep = of(d.lava, built ? 3 : 4), road = built ? null : of(d.road, 3), deck = of(d.deck, 3), woods = of(d.woods, 4), patch = other ? of(d.patch, 5) : null;
+  const land = field(W, H, (i, j) => { const k = key(i, j); return (d.open.has(k) || d.water.has(k) || d.lava.has(k) || d.road?.has(k) === true) && !(d.gully?.has(k) && d.lava.has(k)); }, r);
+  const hot = d.gully ? new Set([...d.lava].filter(k => !d.gully!.has(k))) : d.lava;
+  const water = of(new Set([...d.water, ...hot]), r), deep = of(hot, built ? 3 : 4), road = built ? null : of(d.road, 3), deck = of(d.deck, 3), woods = of(d.woods, 4), patch = other ? of(d.patch, 5) : null;
   const wet = tar.size ? WET.tar : d.kind === 'cove' ? WET.cove : WET.shallow, far = d.deep.size ? WET.deep : d.kind === 'felwood' || d.zone === 'shadowmoon' || d.zone === 'naxxramas' ? WET.fel : WET.lava;
   const open = rgb(c.open), shut = rgb(c.shut), two = rgb(other ?? c.open), wetC = rgb(wet), farC = rgb(far), pale = lum(c.open) > 150, track = rgb(pale ? '#8f6c42' : '#d3b680'), shore = rgb(pale ? '#fff2d0' : '#d9c890');
   // Broad light and dark over the ground, and a fine grain.

@@ -55,7 +55,7 @@ and bridges over gorges, which our land hasn't (Freewind Post, Sylvanaar, Nether
 
 ## Dungeons and raids
 
-Steve, 2026-12-28: "Did you also do dungeons for all these? When I say dungeons I mean dungeons and raids". 30 bridges in 12 of them. A dungeon's row is the same, with `over: 'lava'` or `'drop'` where there's no water; no floor is laid under a deck or its ramps
+Steve, 2026-12-28: "Did you also do dungeons for all these? When I say dungeons I mean dungeons and raids". 34 bridges in 14 of them. A dungeon's row is the same, with `over: 'lava'`, `'drop'` or `'gully'` (open air: the ground itself dips, `floorAt`) where there's no water; no floor is laid under a deck or its ramps
 (`skirt`, `layMap`), and no mob stands on one (`offBridges` there, `free` in `world.ts`, `onBridge` in `packs.ts`). `node scripts/playtest/spots.cjs <dist> <out> <zone>:<x>,<y> ...` pictures any cell.
 
 | Dungeon | How many | Kind | Middle of each (cells) |
@@ -71,6 +71,8 @@ Steve, 2026-12-28: "Did you also do dungeons for all these? When I say dungeons 
 | Blackrock Depths | 2 | lattice | 77, 53; 88, 53 |
 | Naxxramas | 1 | pipe | 47, 41 |
 | Lower Blackrock Spire | 1 | spire | 109, 29 |
+| Razorfen Kraul | 1 | kraul | 68, 41 |
+| The Botanica | 3 | glasshouse | 85, 51; 40, 51; 120, 63 |
 | Pit of Saron | 1 | log | 96, 99 |
 
 | Kind | After |
@@ -81,9 +83,11 @@ Steve, 2026-12-28: "Did you also do dungeons for all these? When I say dungeons 
 | lattice | Blackrock's: black iron, a lattice down its sides |
 | pipe | Naxxramas's: a rusted pipe over the slime |
 | spire | Lower Blackrock Spire's: red-brown boards over the drop |
+| kraul | Razorfen Kraul's: grey planks on thick ropes, a great log leaning out at each corner, banded in rope and violet, daubed red |
+| glasshouse | The Botanica's: a violet deck with pale chevrons, broad pale kerbs, a pink crystal at each corner |
 
 Serpentshrine Cavern was laid out again for it, from WoW's map: a deep lake, with the ring of platforms, the Lurker's island and Vashj's dais standing in it (it had been dry floor from wall to wall).
 
 **Left out:** The Underbog (no picture shows a bridge; its rusted walkway is our Curving Stair), the Molten Span (in Blackrock Mountain, outside the dungeon), Molten Core (natural rock), Serpentshrine's broken rails that lead nowhere.
 **Drawn already, as causeways with low walls over a drop:** Auchenai Crypts, Tempest Keep, The Mechanar, The Forge of Souls, The Nexus, The Oculus, Utgarde Keep, Ahn'kahet, Azjol-Nerub, Ulduar, Halls of Lightning, Sunwell Plateau, Hellfire Ramparts.
-**Not looked at one by one:** the dungeons still marked `?` under `nameless` in `docs/reviews.csv`.
+**Every dungeon and raid has been looked at** (2026-12-28; 16 stills each from recorded runs for the last 48, so a thing no still showed could be missed). Those 48 owed the two above. The rest cross on natural rock (Ragefire Chasm, Maraudon, Wailing Caverns but for its log), or not at all; Dire Maul's arches are aqueducts overhead. On WoW's map the Kraul's planks go on west over the next chamber's floor, too: ours has the one over the neck.

@@ -77,7 +77,7 @@ export interface MapLayout {
   /** Its bridges (bridges.ts), and the cells their decks lie over: open and a road though there's water under them. */
   bridges: Bridge[]; deck: Set<string>;
   /** Of those, the ones over lava, and over a drop. */
-  overLava: Set<string>; overDrop: Set<string>;
+  overLava: Set<string>; overDrop: Set<string>; gully: Set<string>;
   /** Cells a deck or its ramp lifts any part of: no floor is laid in them. */
   skirt: Set<string>;
   lair: Vec; yard: Vec;
@@ -102,7 +102,7 @@ function smooth(seed: number, g: number) {
   };
 }
 
-const ROCK = 0, OPEN = 1, WOODS = 2, DEEP = 3, LAVA = 4;
+const ROCK = 0, OPEN = 1, WOODS = 2, DEEP = 3, LAVA = 4, GULLY = 5;
 /** (In a dungeon `=` is paving and `,` bare earth or grass among built halls: neither keeps mobs off, as a road does.) */
 const LETTER: Record<string, number> = { '#': ROCK, '.': OPEN, ',': OPEN, '=': OPEN, '~': OPEN, '%': OPEN, w: WOODS, v: DEEP, l: LAVA };
 /** What a step costs a road: along the map's own, beside rock (each rock cell within two), through shallows, through woods; `walls`: so many times as much along another town's walls. */
@@ -189,8 +189,8 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     const under = by < b.wide - 0.3 + half; // (any of it between the rails)
     if (at >= shore) { if (by < b.wide + 2) { ground[i] = OPEN; wet[i] = 0; if (under && at < b.long / 2) deck[i] = traced[i] = 1; } continue; }
     const cut = at < shore - 2;
-    if (under) { ground[i] = OPEN; deck[i] = traced[i] = 1; if (cut) { wet[i] = b.over ? 0 : 1; if (b.over) beneath[i] = b.over === 'lava' ? 1 : 2; } }
-    else if (cut || (wet[i] && by < b.wide + C)) { ground[i] = b.over === 'lava' ? LAVA : b.over === 'drop' ? ROCK : DEEP; wet[i] = 0; }
+    if (under) { ground[i] = OPEN; deck[i] = traced[i] = 1; if (cut) { wet[i] = b.over ? 0 : 1; if (b.over) beneath[i] = b.over === 'lava' ? 1 : b.over === 'drop' ? 2 : 3; } }
+    else if (cut || (wet[i] && by < b.wide + C)) { ground[i] = b.over === 'lava' ? LAVA : b.over === 'drop' ? ROCK : b.over === 'gully' ? GULLY : DEEP; wet[i] = 0; }
   } });
   // The piers: dry ground at the shore end, the rest of the deck over water, water all round it, deep under its ship.
   for (const b of bridges) if (b.pier) for (let i = 0; i < n; i++) {
@@ -311,7 +311,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     open: set(i => ground[i] === OPEN), road: set(i => !!road[i] && ground[i] === OPEN), water: set(i => ground[i] === OPEN && !!wet[i]),
     ...(map.dungeon ? { paved: set(i => ground[i] === OPEN && !!traced[i] && !deck[i]), soft: set(i => ground[i] === OPEN && !!soft[i]) } : {}),
     lava: set(i => ground[i] === LAVA), deep: set(i => ground[i] === DEEP), woods: wooded ? set(i => ground[i] === WOODS && !rim(i % W, Math.floor(i / W))) : new Set(),
-    sea: (['n', 's', 'e', 'w'] as Side[]).filter(edge), camps: alive, gates, lair, yard, bosses, bridges, deck: set(i => ground[i] === OPEN && !!deck[i]), skirt: !map.dungeon ? new Set<string>() : set(i => { const q = mid(i); return ground[i] === OPEN && bridges.some(b => [-0.5, 0.5].some(u => [-0.5, 0.5].some(v => { const { t, s } = alongOf(b, q.x + u * C, q.z + v * C); return Math.abs(t) < b.long / 2 && Math.abs(s) < b.wide + 1.7; }))); }), overLava: set(i => ground[i] === OPEN && beneath[i] === 1), overDrop: set(i => ground[i] === OPEN && beneath[i] === 2), ...(rival ? { rival } : {}),
+    sea: (['n', 's', 'e', 'w'] as Side[]).filter(edge), camps: alive, gates, lair, yard, bosses, bridges, deck: set(i => ground[i] === OPEN && !!deck[i]), skirt: !map.dungeon ? new Set<string>() : set(i => { const q = mid(i); return ground[i] === OPEN && bridges.some(b => [-0.5, 0.5].some(u => [-0.5, 0.5].some(v => { const { t, s } = alongOf(b, q.x + u * C, q.z + v * C); return Math.abs(t) < b.long / 2 && Math.abs(s) < b.wide + 1.7; }))); }), overLava: set(i => ground[i] === OPEN && beneath[i] === 1), overDrop: set(i => ground[i] === OPEN && beneath[i] === 2), gully: set(i => ground[i] === GULLY || (ground[i] === OPEN && beneath[i] === 3)), ...(rival ? { rival } : {}),
     // (Each landmark faces its nearest mobs, or the settlement if none are near.)
     anchors: marks.flatMap(m => {
       if (!m.kind) return [];
