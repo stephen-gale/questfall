@@ -7,16 +7,16 @@
  *  kin.test.ts holds each to its body's bones, and to the version of it that it was built from (kin.json): change a body, and
  *  the test names everyone to be built again (scripts/kin.mjs). */
 export const WEARS: Record<string, string[]> = {
-  knight: ['krastinov', 'alexei', 'willey', 'malor', 'galford', 'maleki', 'vishas', 'loksey', 'mograine', 'silverlaine', 'springvale', 'lorgusjett', 'dextren', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'valroth', 'guardhuman', 'bowhuman', 'arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit'],
-  knight_bloodelf: ['guardhighelf', 'bloodelf', 'bloodknight', 'champpaladin', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'tactician', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor', 'darkhan'],
+  knight: ['zalaphil', 'spellscribe', 'azshir', 'deathsworn', 'forresten', 'minerjohnson', 'krastinov', 'alexei', 'willey', 'malor', 'galford', 'maleki', 'vishas', 'loksey', 'mograine', 'silverlaine', 'springvale', 'lorgusjett', 'dextren', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'valroth', 'guardhuman', 'bowhuman', 'arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit'],
+  knight_bloodelf: ['lorthander', 'guardhighelf', 'bloodelf', 'bloodknight', 'champpaladin', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'tactician', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor', 'darkhan'],
   knight_deathless: ['marduk', 'guarddeathless', 'gravewarden', 'deathknight', 'deathstalker', 'duskdoomsayer', 'gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'plaguebrewer', 'putricide', 'teron'],
-  knight_draenei: ['auchenai', 'maladaar'],
-  knight_dwarf: ['muradin', 'grebmar', 'stilgiss', 'fineous', 'angerforge', 'argelmach', 'hurley', 'doomrel', 'galgann', 'deepfury', 'guarddwarf', 'gundwarf', 'firebinder', 'irondwarf', 'ironguard', 'ironrunner', 'sjonnir', 'thaurisson'],
+  knight_draenei: ['jurim', 'auchenai', 'maladaar'],
+  knight_dwarf: ['muradin', 'bruegal', 'darkironambassador', 'grebmar', 'stilgiss', 'fineous', 'angerforge', 'argelmach', 'hurley', 'doomrel', 'galgann', 'deepfury', 'guarddwarf', 'gundwarf', 'firebinder', 'irondwarf', 'ironguard', 'ironrunner', 'sjonnir', 'thaurisson'],
   knight_gnome: ['guardgnome', 'gnome', 'plaguegnome', 'sparkwright'],
   knight_nightelf: ['kalendris', 'cobrahn', 'pythas', 'serpentis', 'tortheldrim'],
-  knight_orc: ['gorosh', 'zigris', 'goraluk', 'rend', 'jergosh', 'kelris', 'targorr', 'guardorc', 'shamanorc', 'blackhande', 'champwarlock', 'felorc', 'felorccaster', 'gathilzog', 'gorgrim', 'gurtogg', 'kargath', 'kelidan', 'nekrosk', 'orc', 'orccaster', 'overlord', 'pactenforcer', 'saurfang'],
+  knight_orc: ['mekthorg', 'gorosh', 'zigris', 'goraluk', 'rend', 'jergosh', 'kelris', 'targorr', 'guardorc', 'shamanorc', 'blackhande', 'champwarlock', 'felorc', 'felorccaster', 'gathilzog', 'gorgrim', 'gurtogg', 'kargath', 'kelidan', 'nekrosk', 'orc', 'orccaster', 'overlord', 'pactenforcer', 'saurfang'],
   knight_tauren: ['loregrain', 'smite', 'guardtauren', 'shamantauren', 'naxxcaptain', 'champwarrior', 'tauren', 'taurencaster'],
-  knight_troll: ['wushoolay', 'voone', 'antusul', 'theka', 'zumrah', 'nekrum', 'sezzziz', 'jammalan', 'akilzon', 'zulmarosh', 'champrogue', 'drakkari', 'drakkarioracle', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'galdarah', 'halazzi', 'icetroll', 'icetrollhexer', 'janalai', 'jindoo', 'malacrass', 'mosscannibal', 'mossflayer', 'nalorakk', 'sandtroll', 'troll', 'trollaxe', 'trollhexer', 'ukorz', 'zuljin'],
+  knight_troll: ['wushoolay', 'veyzhak', 'zekkis', 'dustwraith', 'voone', 'antusul', 'theka', 'zumrah', 'nekrum', 'sezzziz', 'jammalan', 'akilzon', 'zulmarosh', 'champrogue', 'drakkari', 'drakkarioracle', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'galdarah', 'halazzi', 'icetroll', 'icetrollhexer', 'janalai', 'jindoo', 'malacrass', 'mosscannibal', 'mossflayer', 'nalorakk', 'sandtroll', 'troll', 'trollaxe', 'trollhexer', 'ukorz', 'zuljin'],
   knight_goblin: ['ribbly', 'plugger', 'greenskin'],
   mage: ['jandice', 'illucia', 'gerstahn', 'scarletmedic', 'magus', 'argentpriest', 'cultadherent', 'faerlinna', 'julianne', 'necromancer', 'oldcrone', 'shadowmage', 'whitemane'],
   mage_bloodelf: ['lethtendris', 'malicia', 'bowhighelf', 'bloodelfcaster', 'capernian', 'darkmage', 'malande', 'solarian'],
@@ -26,8 +26,8 @@ export const WEARS: Record<string, string[]> = {
   mage_orc: ['hellchanneler', 'hellwarder', 'pactwarlock'],
   mage_troll: ['voshgajin', 'velratha', 'sandtrollhexer', 'arlokk', 'hexx', 'witheredmistress'],
   mage_gnome: ['magegnome'],
-  rogue: ['argent'],
-  rogue_nightelf: ['illyanna', 'anacondra', 'duskzealot', 'nightelf'],
+  rogue: ['syreian', 'argent'],
+  rogue_nightelf: ['tsuzee', 'illyanna', 'anacondra', 'duskzealot', 'nightelf'],
 };
 
 /** Those sat on a mount, on a rig of the beast's own: the player's figure in the saddle (herokit.py's `seated`). */

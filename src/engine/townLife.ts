@@ -3,6 +3,7 @@
 // someone. All of it only for show: nothing here is in anyone's way, and nothing in the game waits on it. This sets out who and where, once, as a town
 // is laid out (on numbers of its own, so nothing else moves); how they go about it is src/ui/folk.ts.
 import { rand } from './rng';
+import { at as wanted, CITY_PEOPLE, STRAY } from './cityPeople';
 import { cityOf, type City } from './sides';
 import { doorOf, FIRE, FIRE_GAP, segDist, type Town } from './town';
 import type { Vec } from './types';
@@ -118,7 +119,8 @@ export function enliven(t: Town, seed: number, past?: (x: number, z: number) => 
   const city = t.wide > 60, n = city ? LIFE.city : LIFE.settlement;
   let s = (Math.round(t.x * 31 + t.z * 17 + t.pieces.length * 7) ^ 0x51f7a3) >>> 0; const r = () => { let v: number; [v, s] = rand(s); return v; };
   // (A capital's plan has forty standing in pairs: most of them have something to do now.)
-  if (city) for (let k = t.folk.length - 1, on = t.folk.filter(q => !q.walk && !q.flight && !isGuard(q.kind)).length; k > 0 && on > LIFE.city.stand; k -= 2) {
+  const leaders = city ? CITY_PEOPLE[cityOf(seed)] : [];
+  if (city) for (let k = t.folk.length - 1, on = t.folk.filter(q => !q.walk && !q.flight && !isGuard(q.kind)).length; k > 0 && on > LIFE.city.stand - leaders.length; k -= 2) {
     while (k > 0 && [t.folk[k], t.folk[k - 1]].some(q => q.walk || q.flight || isGuard(q.kind))) k--;
     if (k > 0 && r() < 0.8) { t.folk.splice(k - 1, 2); on -= 2; }
   }
@@ -140,6 +142,13 @@ export function enliven(t: Town, seed: number, past?: (x: number, z: number) => 
     }
     return best;
   };
+  // A city's leaders and well-known people first, each as near as can be to where they stand in WoW; whoever was there makes room.
+  for (const w of leaders) {
+    if (!w.look) continue;
+    const want = wanted(w, t); for (let k = t.folk.length - 1; k >= 0; k--) { const q = t.folk[k]; if (!q.walk && !q.flight && !q.named && !isGuard(q.kind) && to(q.at, want) < 2.4) { t.folk.splice(k, 1); taken.splice(taken.indexOf(q.at), 1); } }
+    const p = w.walks ? nearFree(t, want) : spot(want, STRAY, { room: 0.3, path: false }) ?? spot(want, STRAY + 2, { path: false }); if (!p) continue;
+    const q: Folk = { kind: `folk_${w.look}`, at: p, face: w.face, named: { name: w.name, title: w.title }, ...(w.walks && { walk: [{ ...p }] }) }; t.folk.push(q); if (!w.walks) taken.push(p);
+  }
   // (The people a town has most of, as its guards are: they stay the most.)
   const many = (w: string) => own.filter(k => k.endsWith(w)).length, races = [...new Set(own.map(k => `_${k.split('_')[2]}`))], watch = t.folk.find(q => isGuard(q.kind))?.kind.split('_')[2], lead = races.find(w => w === `_${watch}`) ?? races.sort((a, b) => many(b) - many(a))[0];
   const cool = (gap: number) => (p: Vec) => fires.every(q => to(q, p) > q.r + gap);
@@ -190,7 +199,7 @@ export function enliven(t: Town, seed: number, past?: (x: number, z: number) => 
   }
   // And enough people about: to and fro, and in twos and threes for a word.
   const start = (): Vec => { const at = placesOf(t); return at.length ? at[Math.floor(r() * at.length)].at : { ...f.land }; };
-  for (let k = t.folk.filter(q => q.walk && !q.job).length; k < n.walk; k++) { const at = start(); add({ kind: someone(), at: { ...at }, face: 0, walk: [{ ...at }] }); }
+  for (let k = t.folk.filter(q => q.walk && !q.job && !q.named).length; k < n.walk; k++) { const at = start(); add({ kind: someone(), at: { ...at }, face: 0, walk: [{ ...at }] }); }
   if (city) for (let tries = 0; t.folk.length < LIFE.city.all && tries < 60; tries++) {
     const w = placesOf(t)[Math.floor(r() * placesOf(t).length)] ?? { at: t.start }, p = spot({ x: w.at.x + (r() - 0.5) * 12, z: w.at.z + (r() - 0.5) * 12 }, 6, { room: 0.8 }); if (!p) continue;
     const a = r() * 6.28, m = r() < 0.3 ? 3 : 2; for (let j = 0; j < m; j++) { const b = a + j * Math.PI * 2 / m; t.folk.push({ kind: someone(), at: by(p, b, m > 2 ? 0.85 : 0.72), face: b + Math.PI, talk: true }); } taken.push(p);

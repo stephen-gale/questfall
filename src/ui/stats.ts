@@ -76,6 +76,7 @@ export function migrateStats<T extends Partial<Stats>>(s: T): T {
     for (const m of ['riftZones', 'cleanZones'] as const) if (s[m]) s[m] = Object.fromEntries(Object.entries(s[m]!).map(([k, v]) => [k, now(v)]));
   }
   if (s.rungs !== RUNGS) { if (s.rifts) s.dungeons = (s.dungeons ?? 0) + s.rifts; s.rungs = RUNGS; } // (all dungeons now)
+  if (s.rares && 'Captain Wyrmak' in s.rares) { s.rares['Lord Captain Wyrmak'] = (s.rares['Lord Captain Wyrmak'] ?? 0) + s.rares['Captain Wyrmak']; delete s.rares['Captain Wyrmak']; } // (his WoW name, 2026-12-28)
   const e = s.earned;
   if (e && `zonequests-${was}` in e) { e[`zonequests-${now}`] ??= e[`zonequests-${was}`]; delete e[`zonequests-${was}`]; }
   return s;

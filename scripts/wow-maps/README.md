@@ -23,6 +23,7 @@ To change a zone by hand, edit the tables here and run the steps from `build2.py
 | `reswap.py` | `swap.py`'s new rows put straight into the packed maps, without the source maps |
 | `groups.py`, `events.py` | every group of mobs WoW has out in each zone against ours -> `groups.txt` (`outland/`, `northrend/`, `newlands/` too): `=` ours has it, `+` a small camp to add, `-` left out. `build2.py` keeps only each zone's biggest crowds; this is what finds the rest (`groups.test.ts`) |
 | `crowds.py`, `crowdkinds.py` | the same for every dungeon and raid -> `crowds.txt`; `:` is every kind that may stand there, so no stranger joins a room's mobs. Which of ours each WoW mob is: `crowdkinds.py`. Its spawn tables are read from `/tmp/wk` (Classic's) and `/tmp/wkn` (`$WOW_FAR`), and `dump.ts` writes what ours has |
+| `passed.txt` | the kinds the lists in `kinds.py` don't know or take for something else, each settled by its own picture: `mob: names`, or `- why: names` if it's left out. `groups.py` and `crowds.py` stop at any creature with loot, three or more in a zone, that neither knows. A look by its display id: `wow.zamimg.com/modelviewer/live/webthumbs/npc/<id % 256>/<id>.webp` |
 | `camps.py` | `groups.txt`'s small camps and `crowds.txt`'s put into the maps as their `bands` (a dungeon's `kinds` too), without the source maps; run it after `pack.py`, `redun.py` or `remark.py` |
 | `draw.py` | the annotated plans |
 | `pack.py` | `data.ts` (its `SWAP`: pockets whose mob is set by hand) |

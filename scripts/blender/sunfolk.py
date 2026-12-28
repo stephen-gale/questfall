@@ -157,4 +157,44 @@ def muru():
     o.clips(idle, run, bite, hit, death); N.finish = fin; [fin(*a, **k) for a, k in done]
 
 
+
+@form
+def geras():
+    # G'eras of Shattrath City: a naaru whole, straight shards about a star, a crowned head of them above and two long blades below
+    import outfliers as OF; from outfliers import Own, merge, sm; OF.OUT = OUT; done = []; fin = N.finish; N.finish = lambda *a, **k: done.append((a, k))
+    C = V((0, 0, 2.5)); B = [('hips', C - V((0, 0, 0.3)), C, 'root'), ('head', C, C + V((0, 0, 0.5)), 'hips'), ('wing.*', C + V((0.2, 0, 0.1)), C + V((1.0, 0, 0.3)), 'hips'), ('low.*', C + V((0.12, 0, -0.2)), C + V((0.3, 0, -1.2)), 'hips')]
+    def flesh(bl, tb): bl(C, 0.17, 1.0, 0.8, 1.5); bl(C + V((0, 0, 0.18)), 0.1, 1.0, 0.8, 1.6); bl(C - V((0, 0, 0.2)), 0.1, 1.0, 0.8, 1.6)
+    o = Own('folk_geras_naaru', B, flesh, soft=['head'], pos=0.1, voxel=0.026, ratio=0.14, ao=0.3)
+    def blade(P, w, bone, pid=METAL, flat=0.45, n=14):       # a crescent of crystal, broad in the middle, keen at both ends, a bright core along it
+        Q = [curve_([V(p) + C for p in P], i / (n - 1)) for i in range(n)]; r = [w * (0.06 + 0.94 * math.sin(math.pi * min(1, (i / (n - 1)) * 0.82 + 0.1)) ** 1.2) * (1 - 0.94 * (i / (n - 1)) ** 5) for i in range(n)]
+        o.path(Q, r, pid, bone, sides=6, flat=flat, n0=(0, 1, 0)); o.path([q + V((0, -w * 0.4, 0)) for q in Q[1:-1]], [k * 0.42 for k in r[1:-1]], GEM, bone, sides=5, flat=0.6, n0=(0, 1, 0))
+    for s, x in ((1, 'L'), (-1, 'R')):
+        e = lambda *P: [(a * s, b, c) for a, b, c in P]; w, l = f'wing.{x}', f'low.{x}'
+        def shard(P, W, bone, core=True):       # a flat plate of violet crystal, keen at its end, lit along its middle
+            Q = [V(p) + C for p in e(*P)]; o.path(Q, W, METAL, bone, sides=6, flat=0.3, n0=(0, 1, 0)); core and o.path([q + V((0, -w_ * 0.22, 0)) for q, w_ in zip(Q[:-1], W)], [w_ * k for w_, k in zip(W, [0.5, 0.3, 0.22, 0.1][-len(W) + 1:] if len(W) < 5 else [0.5, 0.3, 0.2, 0.02])], GEM, bone, sides=5, flat=0.5, n0=(0, 1, 0))
+        shard([(0.1, 0, 0.18), (0.36, -0.03, 0.42), (0.7, -0.05, 0.66)], [0.03, 0.12, 0.01], w)                                         # close about the star
+        shard([(0.28, 0.05, 0.16), (0.95, 0.05, 0.58), (1.36, 0.05, 0.86), (1.62, 0.05, 1.02)], [0.02, 0.075, 0.09, 0.006], w)             # the lances out and up
+        shard([(1.22, -0.02, 0.36), (0.98, -0.02, 0.12), (0.72, -0.02, -0.2), (0.62, -0.02, -0.62), (0.46, -0.02, -1.3)], [0.012, 0.22, 0.15, 0.17, 0.008], w)      # the great wings
+        shard([(0.26, 0.06, -0.12), (0.8, 0.07, -0.52), (1.2, 0.07, -0.8), (1.42, 0.07, -1.02)], [0.02, 0.08, 0.14, 0.006], l)              # the lances out and down
+        shard([(0.1, 0, -0.3), (0.17, 0, -0.95), (0.27, 0, -1.65), (0.3, 0, -2.05), (0.52, 0, -2.36)], [0.02, 0.1, 0.17, 0.19, 0.01], l)      # the long pair below
+        shard([(0.1, 0, 0.62), (0.44, 0, 0.78), (0.66, 0, 1.0)], [0.02, 0.12, 0.01], 'head'); shard([(0.12, 0, 1.0), (0.2, 0, 1.3), (0.14, 0, 1.55)], [0.05, 0.12, 0.04], 'head')
+        shard([(0.06, 0.02, 1.42), (0.4, 0.02, 1.34), (0.92, 0.02, 1.38)], [0.06, 0.13, 0.006], 'head'); shard([(0.04, 0.02, 1.64), (0.3, 0.02, 1.64), (0.56, 0.02, 1.68)], [0.05, 0.08, 0.006], 'head')
+        o.ball(V((0.42 * s, -0.08, 1.14)) + C, (0.1, 0.07, 0.13), GLOW, 'head', None, 1, 12, 8)
+        o.path([C + V((0.36 * s * math.cos(t), 0, 1.76 + 0.26 * math.sin(t))) for t in (i * math.pi / 14 for i in range(8))], [0.06] * 8, GLOW, 'head', sides=6, flat=0.5, n0=(0, 1, 0))
+    o.ball(C + V((0, -0.06, 0.04)), (0.17, 0.15, 0.24), GLOW, 'head', None, 1, 14, 10)
+    for k in range(8): a = math.tau * k / 8; d = V((math.sin(a), -0.15, math.cos(a))); o.tg(C + d * 0.12 + V((0, -0.05, 0.04)), d, 0.6 if k % 2 == 0 else 0.34, 0.07, GLOW, 'head', rings=4)
+    def paint(p):
+        cr = mix(rgb(58, 34, 104), rgb(128, 78, 176), p.noise(4.0, 2, 3)); cr = mix(cr, rgb(170, 140, 255), ss(0.55, 0.95, p.up) * 0.5 + ss(0.62, 0.7, p.noise(9, 2, 5)) * 0.25) * (0.6 + 0.4 * p.occ)
+        return p.layer(cr, ((METAL, cr), (GEM, mix(rgb(236, 120, 170), rgb(255, 196, 190), p.noise(5, 2, 3))), (GLOW, mix(rgb(255, 196, 160), rgb(255, 250, 236), p.g) * one(p))))
+    o.paint(paint, glow=(GLOW, GEM), strength=0.6)
+    R_ = lambda ax, d: (ax, math.radians(d)); Y = (0, 1, 0); X = (1, 0, 0); Z = (0, 0, 1); osc = lambda t, k=1, q=0.0: math.sin(math.tau * (t * k + q))
+    fan = lambda a, b, y=0: {**{f'wing.{x}': ([R_(Y, -a * s), R_(Z, y * s)], None) for s, x in ((1, 'L'), (-1, 'R'))}, **{f'low.{x}': ([R_(Y, -b * s)], None) for s, x in ((1, 'L'), (-1, 'R'))}}
+    idle = lambda t: merge(fan(5 * osc(t), 4 * osc(t, 1, 0.3), 5 * osc(t, 1, 0.15)), {'hips': ([], (0, 0, 0.09 * osc(t))), 'head': ([], (0, 0, 0.05 * osc(t, 1, 0.4)))})
+    run = lambda t: merge(fan(9 * osc(t), 6 * osc(t, 1, 0.3), 8), {'hips': ([R_(X, 9)], (0, 0, 0.07 * osc(t)))})
+    def bite(t): w = sm(t / 0.42) * (1 - sm((t - 0.44) / 0.1)); h = sm((t - 0.44) / 0.1) * (1 - sm((t - 0.64) / 0.36)); return merge(fan(-20 * w + 26 * h, -12 * w + 22 * h, -18 * w + 24 * h), {'hips': ([R_(X, -10 * w + 14 * h)], (0, 0.2 * w - 0.4 * h, 0.1 * w))})
+    hit = lambda t: merge(fan(-14 * math.sin(math.pi * sm(t)), -10 * math.sin(math.pi * sm(t))), {'hips': ([R_(X, -10 * math.sin(math.pi * sm(t)))], (0, 0.16 * math.sin(math.pi * sm(t)), 0))})
+    def death(t): k = sm(t / 0.7) ** 1.6; return merge(fan(-34 * k, -20 * k, 30 * k), {'hips': ([R_(X, -80 * k)], (0, 0, -1.85 * k))})
+    o.clips(idle, run, bite, hit, death); N.finish = fin; [fin(*a, **k) for a, k in done]
+
+
 if __name__ == '__main__': FORMS[sys.argv[-1]]()

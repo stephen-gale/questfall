@@ -1,0 +1,470 @@
+# Every rare in WoW to the end of Northrend (creatures ranked rare or rare elite in cmangos's classic and WotLK tables, 2026-12-28), test
+# creatures left out. Each is in rares.txt or a boss of ours, or says why not after `|`: rares.test.ts fails otherwise.
+7:XT
+Accursed Slitherblade
+Achellios the Banished
+Aean Swiftriver | an Alliance outrunner
+Akkrilus
+Akubar the Seer
+Alshirr Banebreath
+Ambassador Bloodrage
+Ambassador Jerrikar
+Anathemus
+Antilos
+Antilus the Soarer
+Aotona
+Apothecary Falthis
+Araga
+Arash-ethis
+Arcturis
+Azshir the Sleepless
+Azurous
+Azzere the Skyblade
+Bannok Grimaxe
+Barnabus
+Baron Bloodbane
+Bayne
+Ben | never spawned
+Berylgos | never spawned
+Big Samras
+Bjarn
+Blackmoss the Fetid
+Blind Hunter
+Bloodroar the Stalker
+Boahn
+Bog Lurker
+Bone Witch | never spawned
+Boss Galgosh
+Boulderheart
+Brack
+Brainwashed Noble
+Branch Snapper
+Brimgore
+Bro'Gaz the Clanless
+Broken Tooth
+Brokespear
+Brontus
+Brother Ravenoak
+Bruegal Ironknuckle
+Burgle Eye
+Burning Felguard | summoned in Blackrock Spire, no place of its own
+Capo the Mean | never spawned
+Captain Armistice | never spawned
+Captain Flat Tusk
+Captain Gerogg Hammertoe
+Captain Greshkil | never spawned
+Carnivous the Breaker
+Chatter
+Chief Engineer Lorthander
+Clack the Reaver
+Clutchmother Zavas
+Coilfang Emissary
+Collidus the Warp-Watcher
+Commander Felstrom
+Cranky Benj
+Crazed Indu'le Survivor
+Creepthess
+Crippler
+Crusty
+Crystal Fang
+Cursed Centaur
+Cyclok the Mad
+Dalaran Spellscribe
+Darbel Montrose
+Dark Iron Ambassador
+Darkmist Widow
+Dart
+Death Flayer
+Death Howl
+Death Knight Soulbearer | never spawned
+Deatheye
+Deathmaw
+Deathspeaker Selendre
+Deathsworn Captain
+Deeb
+Dessecus
+Deviate Faerie Dragon
+Diamond Head
+Digger Flameforge
+Digmaster Shovelphlange
+Dirkee
+Dishu
+Doomsayer Jurim
+Dr. Whitherlimb
+Dragonmaw Battlemaster
+Dreadscorn
+Dreadwhisper
+Dreamwatcher Forktongue
+Drogoth the Roamer
+Duggan Wildhammer
+Duke Ragereaver
+Duskstalker
+Dustwraith
+Earthcaller Halmgar
+Eck'alom
+Edan the Howler
+Edwin VanCleef
+Elder Mystic Razorsnout
+Eldinarcus
+Emogg the Crusher
+Enforcer Emilgund
+Engineer Whirleygig
+Ever-Core the Punisher
+Fallen Champion
+Farmer Solliden
+Faulty War Golem
+Fedfennel
+Felendor the Accuser | never spawned
+Fellicent's Shade
+Felweaver Scornn
+Fenissa the Assassin
+Fenros
+Fingat
+Firecaller Radison
+Fjordune the Greater | never spawned
+Flagglemurk the Cruel
+Foreman Grills
+Foreman Jerris
+Foreman Marcrid
+Foreman Rigger
+Foulbelly
+Foulmane
+Fulgorge
+Fumblub Gearwind
+Fury Shelda
+Garneg Charskull
+Gash'nak the Cannibal | never spawned
+Gatekeeper Rageroar
+General Colbatann
+General Fangferror
+Geolord Mottle
+Geomancer Flintdagger
+Geopriest Gukk'rok
+Gesharahan
+Ghok Bashguud
+Ghost Howl
+Gibblesnik
+Gibblewilt
+Giggler
+Gilmorian
+Gish the Unmoving
+Gluggle
+Gnarl Leafbrother
+Gnawbone
+Gondria
+Goraluk Anvilcrack
+Gorefang
+Goretooth
+Gorgon'och
+Grash Thunderbrew | never spawned
+Gravis Slipknot
+Great Father Arctikus
+Greater Firebird
+Gretheer
+Griegen
+Grimmaw
+Grimungous
+Grizlak
+Grizzle Snowpaw
+Grocklar
+Grubthor
+Gruff
+Gruff Swiftbite
+Gruklash
+Grunter
+Haarka the Ravenous
+Hagg Taurenbane
+Hahk'Zor
+Hammerspine
+Hannah Bladeleaf | an Alliance outrunner
+Harb Foulmountain
+Hayoc
+Hearthsinger Forresten
+Heartrazor
+Hed'mush the Rotting
+Heggin Stonewhisker
+Hemathion
+Hematos
+High General Abbendis | a person of the Scarlet Enclave's story
+High Priestess Hai'watna
+High Thane Jorfus
+Highlord Mastrogonde
+Hildana Deathstealer
+Hissperak
+Humar the Pridelord
+Huricanian
+Hyakiss the Lurker
+Icehorn
+Immolatus
+Ironback
+Ironeye the Invincible
+Ironspine
+Jade
+Jalinde Summerdrake
+Jed Runewatcher
+Jimmy the Bleeder
+Jin'Zallah the Sandbringer
+Kashoch the Reaver
+Kaskk
+Kazon
+Kelemis the Lifeless | never spawned
+King Krush
+King Mosh
+King Ping
+Kovork
+Kraator
+Kregg Keelhaul
+Krellack
+Krethis Shadowspinner | in, as Krethis the Shadowspinner (its name now)
+Kurmokk
+Lady Hederine
+Lady Moongazer
+Lady Sesspira
+Lady Szallah
+Lady Vespia
+Lady Vespira
+Lady Zephris
+Lapress
+Large Loch Crocolisk
+Leech Widow
+Leprithus
+Licillin
+Lizzle Sprysprocket | never spawned
+Lo'Grosh
+Loque'nahak
+Lord Angler
+Lord Captain Wyrmak
+Lord Condar
+Lord Darkscythe
+Lord Hel'nurath | never spawned
+Lord Malathrom
+Lord Maldazzar
+Lord Roccor
+Lord Sakrasis
+Lord Sinslayer
+Lost One Chieftain
+Lost One Cook
+Lost Soul
+Lumbering Horror | never spawned
+Lupos
+Ma'ruk Wyrmscale
+Magister Hawkhelm
+Magosh
+Magronos the Unyielding
+Malfunctioning Reaver
+Malgin Barleybrew
+Marcus Bel | an Alliance outrunner
+Marisa du'Paige
+Marticar
+Master Digger
+Master Feardred
+Mazzranache
+Mekthorg the Wild
+Meshlok the Harvester
+Mezzir the Howler
+Miner Johnson
+Mirelow
+Mist Howler
+Mith'rethis the Enchanter
+Mojo the Twisted
+Molok the Crusher
+Molt Thorn
+Mongress
+Monnos the Elder
+Morcrush
+Morgaine the Sly
+Mosh'Ogg Butcher
+Mother Fang
+Muad
+Mugglefin
+Murderous Blisterpaw
+Mushgog
+Nal'taszar
+Naraxis
+Narg the Taskmaster
+Narillasanz
+Nefaru
+Nerubian Overseer
+Nimar the Slayer
+Nuramoc
+Oakpaw
+Okrek
+Old Cliff Jumper
+Old Crystalbark
+Old Grizzlegut
+Old Vicejaw
+Olm the Wise
+Omgorn the Lost
+Oozeworm
+Panzor the Invincible
+Perobas the Bloodthirster
+Pridewing Patriarch
+Priestess of Elune | never spawned
+Prince Kellen
+Prince Nazjak
+Prince Raze
+Putridius
+Putridus the Ancient
+Pyromancer Loregrain
+Qirot
+Quartermaster Zigris
+Ragepaw
+Rak'shiri
+Ranger Lord Hawkspear | a friendly quest giver
+Rathorian
+Ravage
+Ravasaur Matriarch
+Ravenclaw Regent
+Razorfen Spearhide
+Razormaw Matriarch
+Razortalon
+Rekk'tilac
+Ressan the Needler
+Retherokk the Berserker
+Rex Ashil
+Rezrelek | never spawned
+Ribchaser
+Rippa | a fish of the open sea
+Ripscale
+Ro'Bark
+Rocklance
+Rohh the Silent
+Rokad the Ravager
+Roloch
+Rorgish Jowl
+Rot Hide Bruiser
+Rumbler
+Ruul Onestone
+Sandarr Dunereaver
+Sandworm | never spawned
+Scald
+Scale Belly
+Scalebeard
+Scargil
+Scarlet Executioner
+Scarlet High Clerist
+Scarlet Highlord Daion
+Scarlet Interrogator
+Scarlet Judge
+Scarlet Smith
+Scarshield Quartermaster | always there, no rare
+Scillia Daggerquil | never spawned
+Seeker Aqualon
+Seething Hate
+Sentinel Amarassan
+Sergeant Brashclaw
+Serra Mountainhome | never spawned
+Setis
+Sewer Beast | lives in Stormwind's canals: no mobs in cities
+Shadikith the Glider
+Shadowclaw
+Shadowforge Commander
+Shanda the Spinner
+Shleipnarr
+Siege Golem
+Silithid Harvester
+Silithid Ravager
+Singer
+Sister Hatelash
+Sister Rathtalon
+Sister Riven
+Skarr the Unbreakable
+Skhowl
+Skoll
+Skul
+Slark
+Slave Master Blackheart
+Sleeping Dragon | never spawned
+Sludge Beast
+Sludginn
+Smoldar
+Snagglespear
+Snarler
+Snarlflare
+Snarlmane
+Snort the Heckler
+Soriid the Devourer
+Sorrow Wing
+Soul of Tanaris | no picture
+Speaker Mar'grom
+Spirestone Battle Lord
+Spirestone Butcher
+Spirestone Lord Magus
+Spirit of the Damned | never spawned
+Spiteflayer
+Squiddic
+Sri'skulk
+Staggon | never spawned
+Stone Fury
+Stonearm
+Stonespine
+Strider Clutchmother
+Swiftmane
+Swinegart Spearhide
+Syreian the Bonecarver
+Takk the Leaper
+Tamra Stormpike
+Taskmaster Whipfang
+Tatterhide | never spawned
+Tepolar | never spawned
+Terror Spinner
+Terrorspark
+Terrowulf Packlord
+Thauris Balgarr
+The Behemoth
+The Evalcharr
+The Husk
+The Ongar
+The Rake
+The Razza
+The Reak
+The Rot
+Thora Feathermoon | an Alliance outrunner
+Threggil
+Thunderstomp
+Thurmonde the Devout | never spawned
+Thuros Lightfingers
+Timber
+Time-Lost Proto Drake | in, as the Storm Peaks' boss
+Timmy the Cruel | a dungeon boss, summoned: docs/dungeon-bosses.md
+Tormented Spirit
+Tregla
+Trigore the Lasher
+Tsu'zee
+Tukemuth
+Twilight Lord Everun
+Uhk'loc
+Urok Doomhowl
+Ursol'lok
+Uruson
+Ushalac the Gloomdweller | never spawned
+Varo'then's Ghost
+Vengeful Ancient
+Verek
+Verifonix
+Vern | sealed out of reach under Dalaran
+Veyzhak the Cannibal
+Vigdis the War Maiden
+Vile Sting
+Voidhunter Yar
+Volchan
+Vorakem Doomspeaker
+Vultros
+Vyragosa
+War Golem
+Warder Stilgiss
+Warleader Krazzilak
+Warlord Kolkanis
+Warlord Thresh'jin
+Watch Commander Zalaphil
+Wep | never spawned
+Witherheart the Stalker
+Yor | never spawned
+Zalas Witherbark
+Zaricotl
+Zekkis
+Zerillis
+Zora
+Zul'Brin Warpbranch
+Zul'arek Hatefowler
+Zul'drak Sentinel

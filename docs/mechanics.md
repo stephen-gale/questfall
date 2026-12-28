@@ -183,6 +183,7 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
 - **Walkers** (three in a settlement, ten in a city) go to a door and in at it for a while, to a stall, the well or the board, or for a word with someone, by the paths and round whatever's solid.
 - **In the rain** (Steve 2026-12-28) whoever has nothing to do, on their feet or on a bench, jogs in at the nearest door over the first 7 s, and comes back to their place some 2 to 18 s after it stops. Whoever's working stays out: the trades above, guards, quest givers and the flight master. Come to a town already in the rain and they're in. It never rains in Stormwind. Not for snow or sand.
 - **You coming by** (within 6 m): each has their own way, a glance, a nod, a turn or nothing. They step aside for you, further when you're mounted, and round one another. A guard salutes anyone of level 40 or more, fist to heart, at most every 45 s. Never a wave or a cheer.
+- **Leaders and well-known people** (Steve 2026-12-28): 60 of WoW's own stand in the ten cities, each in their own place and clothes: Varian, Thrall, Sylvanas, Magni, Tyrande, Velen and the rest (`docs/city-people.md`; `src/engine/cityPeople.ts`). Their names, with the titles WoW gives them, show over them within 11 m. They give no quests and never leave their place, rain or not, but for Ol' Emma, who walks to the well and back.
 
 ## Critters (only for show)
 
@@ -2926,7 +2927,7 @@ left out and why: `docs/villains.md` (`src/engine/villains.ts`, made from `scrip
 
 ## Rare elites
 Steve, 2026-12-15, and 2026-12-23 ("There needs to be some logic behind it"): every **rare elite** is one of WoW's own rares or named elites, in
-the zone it's from, in its picture's colours, its name a letter or a word off WoW's (all of them: `docs/rares.md`; `ZONE_RARES` in
+the zone it's from, in its picture's colours, under its WoW name (all of them: `docs/rares.md`; `ZONE_RARES` in
 `src/engine/rareList.ts`). A zone whose original has none has none. A zone has **one at most**, about **one visit in three** (`RARE.up`; Steve, 2026-12-24), standing in for one of its kind in one of its camps (or of another's, where its own don't camp in the zone), never at a boss's lair;
 dungeons and raids the same. It's one **none of your characters has slain** while the zone has any left, then any of them (`updateRare` in `sim.ts`).
 **One that's up stays till you slay it** (Steve, 2026-12-28), wherever you go, however long you're gone, and through a reload or an update (`rareStill`, `carryOver`). With none up, that holds for **20 minutes** of play (`RARE.hold`), so leaving and coming
@@ -3013,7 +3014,62 @@ star marks it on the mini map and the full map; out of the mini map's window, th
 | treant, treantcaster | Thorn Volley, Entangling Roots |
 | faerie, manawyrm | Arcane Bolt, Mana Flare |
 
-Four rares call help too, as in WoW (`RARE_CALLS`), one at each mark: Terrorspark (**Summon Flamekin Rager**, 60% health), Silithid Harvester (**Summon Harvester Swarm**, 60%), Clutchmother Zavas (**Spawn Egg**, 80%, 55%, 30%) and Crystal Fang (**Summon Spire Spiderling**, 60%, 30%).
+These have what WoW gives them, by its own names, in place of their kind's (`RARE_OWN`, 2026-12-28; a blow is at whoever it's fighting, stepped out of or not):
+
+| Rare | Moves |
+|---|---|
+| Crusty | Bubblebeam, Claw Grasp, Enrage |
+| Mekthorg the Wild | Whirlwind, Pike Vault, Enrage |
+| Fulgorge | Poison Spit |
+| Vorakem Doomspeaker | Hamstring, Enrage |
+| Bog Lurker | War Stomp, Fungal Regrowth |
+| Coilfang Emissary | Frostbolt, Frost Nova, Arcane Explosion |
+| Marticar | Forked Lightning Tether, Magnetic Pull |
+| Crippler | Debilitating Strike, Bone Armor |
+| Doomsayer Jurim | Incinerate, Corruption, Fear |
+| Okrek | Fireball, Shadow Bolt, Scorch |
+| Bro'Gaz the Clanless | Flamestrike, Heal |
+| Goretooth | Gushing Wound, Blood Leech |
+| Voidhunter Yar | Shadow Bolt |
+| Hemathion | Flame Breath, Terrifying Roar, Devour |
+| Morcrush | War Stomp |
+| Speaker Mar'grom | Fireball, Frostbolt |
+| Chief Engineer Lorthander | Arcane Bolt, Slow |
+| Ever-Core the Punisher | Suppression |
+| Nuramoc | Poison Bolt |
+| Ambassador Jerrikar | Dark Strike |
+| Collidus the Warp-Watcher | Focused Bursts, Psychic Scream, Blink |
+| Kraator | Immolation |
+| King Ping | Belly Flop, Flipper Thwack |
+| Fumblub Gearwind | Machine Gun, Shoot |
+| Crazed Indu'le Survivor | Brutal Strike, Crazed |
+| Syreian the Bonecarver | Frost Arrow, Shoot, Improved Wing Clip |
+| Grocklar | Stone Fist, Stone Stomp |
+| Seething Hate | Seething Evil |
+| Griegen | Smash |
+| Aotona | Eye Peck, Wing Buffet |
+| Dirkee | Mechano Kick, Suppressive Fire |
+| Azshir the Sleepless | Call of the Grave, Soul Siphon, Terrify |
+| Dark Iron Ambassador | Fireball, Fire Shield |
+| Deathsworn Captain | Cleave, Hamstring |
+| Dustwraith | Sinister Strike, Virulent Poison |
+| Hearthsinger Forresten | Enchanting Lullaby, Demoralizing Shout, Shoot |
+| Meshlok the Harvester | Strike, War Stomp |
+| Miner Johnson | Pierce Armor |
+| Verek | Thrash, Enrage |
+| Tsu'zee | Sinister Strike, Gouge, Blind |
+| Watch Commander Zalaphil | Shield Bash |
+| Dalaran Spellscribe | Frostbolt, Freeze |
+| Gluggle | Acid Splash |
+| Skarr the Unbreakable | Cleave, Knockdown, Mortal Strike |
+| Veyzhak the Cannibal | Rend, Enrage |
+| Zekkis | Curse of Blood, Contagion of Rot |
+| The Behemoth | Ground Slam |
+| Silithid Ravager | Strong Cleave |
+| Greater Firebird | Fire Nova, Crimson Fury |
+| Soriid the Devourer | Rushing Charge, Rend |
+
+Five rares call help too, as in WoW (`RARE_CALLS`), one at each mark: the Dark Iron Ambassador (**Summon Burning Servant**, 60% health), Terrorspark (**Summon Flamekin Rager**, 60% health), Silithid Harvester (**Summon Harvester Swarm**, 60%), Clutchmother Zavas (**Spawn Egg**, 80%, 55%, 30%) and Crystal Fang (**Summon Spire Spiderling**, 60%, 30%).
 
 ## Rival adventurers
 **Out of the game for now** (Steve, 2026-12-23): `RIVAL.on` in `tuning.ts` is false, which also hides the ranks and their
@@ -4107,6 +4163,19 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Wooly Mammoth | 440 | 21 | 1.15 s | 6 | Northrend's mammoths: a domed head with a topknot, a ridged trunk to the ground, great curling tusks, brown fur hung in skirts over grey legs. Leave you be until attacked; a swing of the tusks, 3 m |
 | Wooly Rhino Bull | 380 | 20 | 1.05 s | 6 | The rhinos of the tundra and the basin, as WoW's: a mountain of pale fur over blue hide, the head near the ground, a great upswept horn and bony plates up the brow and neck. Hostile; a hook of the horn, 2.7 m |
 | Shoveltusk Stag | 260 | 16 | 0.95 s | 5 | The fjord's moose, as WoW's Shoveltusks: black and shaggy with pale hindquarters, a mask of bleached bone rising into broad antlers, two shovel-ended tusks. Leave you be until attacked; a toss of the head, 2.3 m |
+| Lake Frenzy | 120 | 11 | 0.7 s | 3 | The lakes' and rivers' biting fish, as WoW's frenzies: teal over orange, spiny fins like fans, a lure over an underslung jaw of teeth. In the water only: it comes for you if you wade in and gives you up once you're out (gold in the south, coral in Zangarmarsh) |
+| Ravenous Jaws | 270 | 18 | 0.9 s | 6 | The sharks off Onslaught Harbor: mauve above, white below, the hammer head with a yellow eye at each end. In the water only, as the frenzies |
+| Lagoon Eel | 170 | 13 | 0.75 s | 4 | Outland's lake eels: long and blue, a pink fin down the back (pale and shimmering in Terokkar). In the water only, as the frenzies |
+| Lion Seal | 240 | 16 | 0.95 s | 6 | The fjord's lion seals: grey and tusked, hauled up on two clawed flippers, a mane of green spines. They keep to the shore |
+| Eye of Culuthas | 300 | 20 | 1.05 s | 7 | A floating eye, as Netherstorm's Eye of Culuthas: a slate-blue lump with a crown of spikes, small eyes on stalks, a wide mouth of yellow teeth and dangling feelers (red at Death's Watch). Drifts off the ground; can't be interrupted |
+| Deranged Indu'le Villager | 260 | 17 | 0.95 s | 6 | Tuskarr of Indu'le, driven mad: a walrus on two short legs, brown and stout, long tusks under a pale moustache, a bone blade |
+| Wooly Rhino Calf | 150 | 10 | 0.85 s | 3 | The young of the rhinos (Nagrand's clefthoof the same), small beside the herd. Leave you be until attacked |
+| Mammoth Calf | 170 | 11 | 0.9 s | 3 | The mammoths' young, with stubs for tusks. Leave you be until attacked |
+| Shoveltusk Calf | 140 | 10 | 0.85 s | 3 | The shoveltusks' young. Leave you be until attacked |
+| Arctic Grizzly Cub | 130 | 10 | 0.75 s | 3 | Dragonblight's white bear cubs. Leave you be until attacked |
+| Converted Hero | 260 | 18 | 0.95 s | 7 | Icecrown's fallen champions, risen for the Scourge: a Blood Elf Paladin's red and gold, a green-lit blade |
+| Agitated Orc Spirit | 170 | 14 | 0.95 s | 4 | The restless dead of Nagrand's Ring of Blood: an Orc, blue and see-through, axe in hand |
+| Wandering Shadow | 170 | 14 | 0.85 s | 5 | A shadow with claws and no legs, dark smoke with pale eyes: Wintergrasp's, the Ghostlands' and Zul'Drak's |
 | Iron Rune Steelguard | 280 | 17 | 1.1 s | 5 | The iron dwarves, as WoW's: broad as a door in black runed plate, iron-grey skin, a great silver beard. A hammer blow, 1.4 m |
 | Iron Rune Stonecaller | 150 | 16 | 1.05 s | 4 | The iron dwarves' casters: the same broad iron body, brown-bearded, lightning in its fist. Keep about 9 m away and hurl lightning. Hitting them interrupts the cast |
 | Drakkari Warrior | 170 | 14 | 0.9 s | 4 | Zul'Drak's ice trolls, as WoW's Drakkari: hulking and stooped, long heavy arms, vivid blue skin, a blue crest, tusks, purple and teal armour, a spiked mace and a shield. A chop, 2.3 m

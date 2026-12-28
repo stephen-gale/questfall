@@ -3,14 +3,15 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import guide from '../../docs/rares.md?raw';
+import census from '../../scripts/rares/census.txt?raw';
 import mechanics from '../../docs/mechanics.md?raw';
 import { carryOver, fitCamps, hereKind, zoneQuests, newGame as fresh, raresUp, step } from './sim';
 import { byBoard, idle, run } from './testkit';
-import { guardianIn } from './guardians';
+import { GUARDIANS, guardianIn } from './guardians';
 import { bossesAt } from '../ui/dungeonLeft';
 import { placesOf } from './explore';
 import { isRift } from './maps';
-import { RARE_MOVES, ZONE_RARES, rareMoves, rareNamed, rareType } from './rares';
+import { RARE_MOVES, RARE_OWN, ZONE_RARES, rareMoves, rareNamed, rareType } from './rares';
 import { ENEMIES, RARE, isBoss } from './tuning';
 import type { State } from './types';
 import { ZONES, zone, zoneSeed, type ZoneKind } from './world';
@@ -23,9 +24,10 @@ describe('the rare elites', () => {
     for (const { z, r } of all) {
       const t = rareType(r);
       expect((ZONES as readonly string[]).includes(z), z).toBe(true);
-      expect(ENEMIES[t], r.name).toBeDefined(); expect(isBoss(t), r.name).toBe(false); expect(rareMoves(t)?.length, `${r.name}: ${t}`).toBeGreaterThan(0);
+      expect(ENEMIES[t], r.name).toBeDefined(); expect(isBoss(t), r.name).toBe(false); expect(rareMoves(t, r.name)?.length, `${r.name}: ${t}`).toBeGreaterThan(0);
       expect(rareNamed(r.name)).toBe(r);
-      expect(existsSync(new URL(`../../public/models/r-${r.name.toLowerCase().replace(/[^a-z0-9]/g, '')}.webp`, import.meta.url)), r.name).toBe(true);
+      expect(existsSync(new URL(`../../public/models/r-${r.name.toLowerCase().replace(/[^a-z0-9]/g, '')}.webp`, import.meta.url)), r.name).toBe(!r.plain);
+      if (r.model) expect(existsSync(new URL(`../../public/models/${r.model}.glb`, import.meta.url)), r.name).toBe(true);
       expect(guide).toContain(`| ${z} | ${r.name} |`);
     }
   });
@@ -35,6 +37,19 @@ describe('the rare elites', () => {
     for (const { of, moves } of RARE_MOVES) {
       expect(of.filter(t => !used.has(t))).toEqual([]);
       expect(mechanics).toContain(`| ${of.join(', ')} | ${moves.map(m => m.name).join(', ')} |`);
+    }
+  });
+
+  it('none of WoW\u2019s is left out unsaid: in, a boss, or why not (ten of Northrend\u2019s and all of Outland\u2019s once were)', () => {
+    const got = new Set([...all.map(({ r }) => r.name), ...Object.values(GUARDIANS).map(g => g.name)].map(n => n.toLowerCase()));
+    const owed = census.split('\n').filter(l => l && l[0] !== '#' && !l.includes('|') && !got.has(l.toLowerCase()));
+    expect(owed).toEqual([]); expect(census.split('\n').length).toBeGreaterThan(400);
+  });
+
+  it('a rare\u2019s own moves are some rare\u2019s, and in the guide', () => {
+    for (const [name, moves] of Object.entries(RARE_OWN)) {
+      expect(rareNamed(name), name).toBeDefined();
+      expect(mechanics).toContain(`| ${name} | ${moves.map(m => m.name).join(', ')} |`);
     }
   });
 

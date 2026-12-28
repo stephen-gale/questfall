@@ -212,6 +212,7 @@ const habit = (id: HabitId): Habit => HABITS[id];
 /** Who does what: a kind may be in several rows. A habit named twice is likelier. */
 const WHO: [HabitId[], string][] = [
   [['scratchSide', 'scratchSide', 'scratchHead'], 'yeti'],
+  [['scratchBelly', 'scratchSide', 'lookAbout'], 'tuskarr'],
   [['scratchSide', 'scratchBelly', 'beatChest', 'beatChest'], 'gorilla silverback'],
   [['scratchBelly', 'scratchBelly', 'scratchSide', 'scratchHead'], 'ogre ogremage hobgoblin furbolg furbolgshaman bogbeast wolvar'],
   [['scratchHead', 'scratchSide'], 'gnoll gnollbrute gnollmystic trogg troggcaster gorloc quilboar lostone kobold'],
@@ -219,10 +220,10 @@ const WHO: [HabitId[], string][] = [
   [['gasBubble'], 'seagiant'],
   [['scratchEar', 'shake'], 'wolf worg canyonwolf silvermane fox hyena lynx frostsaber warhound'],
   [['howl', 'howl'], 'wolf worg canyonwolf silvermane'],
-  [['rearUp', 'rearUp', 'shake'], 'bear warbear plaguebear'],
+  [['rearUp', 'rearUp', 'shake'], 'bearcub bear warbear plaguebear'],
   [['stretch', 'stretch'], 'lion lioness tiger panther lynx frostsaber'],
   [['lieDown'], 'wolf worg canyonwolf silvermane fox hyena lion lioness tiger panther lynx frostsaber stag talbuk ram zhevra'],
-  [['swish', 'swish', 'shake'], 'kodo zhevra talbuk stag ram clefthoof elekk mammoth rhino bull thunderlizard giraffe shoveltusk boar warboar helboar plagueboar'],
+  [['swish', 'swish', 'shake'], 'rhinocalf mammothcalf tuskcalf kodo zhevra talbuk stag ram clefthoof elekk mammoth rhino bull thunderlizard giraffe shoveltusk boar warboar helboar plagueboar'],
   [['talk', 'talk', 'lookAbout', 'sit'], 'bandit woodbandit footpad banditmage shadowmage orc orccaster felorc troll trollaxe trollhexer foresttroll foresttrollaxe foresttrollhexer sandtroll sandtrollhexer icetroll icetrollhexer drakkari drakkarioracle diretroll gurubashi '
     + 'gurubashaxe tauren taurencaster ogre ogremage gnoll gnollbrute gnollmystic goblin goblincaster hobgoblin quilboar trogg furbolg vrykul vrykulmaiden vrykulseer ironguard firebinder irondwarf ironrunner crusader inquisitor buccaneer magus fleetdefender scarletinfantry scarletmarksman '
     + 'scarletmedic scarletminer scarletpeasant argent argentpriest cultzealot cultadherent pactwarlock pactenforcer duskzealot duskdoomsayer bloodelf bloodelfcaster durnholde auchenai auchenaipriest broken brokenseer nightelf nightelfdruid gnome necromancer wolvar'],
