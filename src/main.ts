@@ -370,12 +370,16 @@ async function start() {
       ...(stoneInUse() ? [{ ...stoneInUse()!, name: 'Meeting Stone', kind: 'giver' as const, colour: '#5cb8ff', glyph: '◆' }] : []), // (the Meeting Stone)
       ...(state.rift?.on && state.rift.home ? [{ ...state.rift.home, kind: 'giver' as const, colour: '#7fc4ff', glyph: '◆' }] : []), // (in one, done: the portal home)
       ...(boardFirst() ? [] : [{ ...z.flight.at, name: 'Flight master', kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }]), // (the flight master: green till you've learnt his flight path)
+      ...(handInAt() ? [{ ...handInAt()!, name: 'Bounty board', kind: 'board' as const, colour: '#ffd200', glyph: '?' }] : []), // (a quest to hand in: the ? that's over the board, Steve 2026-12-28)
     ];
   };
+  /** Where the bounty board stands, if there's a quest to hand in at it. */
+  const handInAt = () => bountiesReady(state) ? boardAt(state) : null;
   /** Where to go: the quest's objectives; a giver's shows their ! or ? (so it's clear it's them). */
   const mapGoals = (): Goal[] => {
     if (state.phase !== 'fight' && state.corpse) return [{ ...state.corpse, glyph: '\u2620\ufe0e' }]; // (a ghost: its corpse, a skull)
-    const town = zone(state.worldSeed).town, goals = objectives(state, false);
+    const town = zone(state.worldSeed).town, hand = handInAt();
+    const goals = objectives(state, false).filter(o => o.x !== hand?.x || o.z !== hand.z); // (the board has its own ?)
     const mine = goals.filter(o => !atQuests(state) || !town?.givers.some(g => g.x === o.x && g.z === o.z));
     const g = giverGlyph();
     return mine.length < goals.length && g ? [...mine, { ...giversAt(), glyph: g.glyph }] : mine;
@@ -3064,7 +3068,7 @@ async function start() {
           prev = state;
           const inp = toWorld(controls.read());
           if (ghosting() && (movedFor > 0 || inp.move.x || inp.move.z) && movedFor < HINT.moved) movedFor += TICK; // (from their first step: guide)
-          inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); inp.stacks = openStacks(profile); inp.noJunk = profile.leaveTrash; inp.raresGot = raresSlain(); // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
+          inp.bagFull = profile.bag.length >= bagSize(profile); inp.bagRoom = Math.max(0, bagSize(profile) - profile.bag.length); inp.stacks = openStacks(profile); inp.noJunk = profile.leaveTrash; inp.raresGot = raresSlain(); inp.slain = getStats().kills; // (gear looted past it stays in the body) // (a quest's reward then lands at your feet, and loot stays on the ground)
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }

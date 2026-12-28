@@ -174,7 +174,13 @@ export class ZoneMap {
     }
     const put = (kind: MapIcon, colour: string, x: number, y: number) => g.drawImage(pinOf(kind, colour, Math.round(PIN * dpr)), x - PIN / 2, y - PIN / 2, PIN, PIN);
     for (const m of marks) {
-      const x = X(m.x), y = Y(m.z), kind = m.kind === 'flight' ? 'flight' : m.glyph === '◆' ? 'stone' : m.glyph === '+' ? 'learn' : null;
+      let x = X(m.x), y = Y(m.z);
+      if (m.kind === 'board') { // (a hand-in's ?: bigger, and clear of the flight master's medal, which stands a few px off)
+        const f = marks.find(o => o.kind === 'flight'), dx = f ? x - X(f.x) : 0, dy = f ? y - Y(f.z) : 0, clear = PIN * 0.85;
+        if (f && Math.hypot(dx, dy) < clear) x += (dx > 0 ? 1 : -1) * (Math.sqrt(clear ** 2 - dy ** 2) - Math.abs(dx));
+        mark(g, x, y - 3, 15, m); this.spots.push({ x, y, mark: m }); continue;
+      }
+      const kind = m.kind === 'flight' ? 'flight' : m.glyph === '◆' ? 'stone' : m.glyph === '+' ? 'learn' : null;
       if (kind) put(kind, kind === 'flight' && m.colour === '#ffd200' ? '#b9a88a' : m.colour, x, y); else mark(g, x, y, 13, m);
       this.spots.push({ x, y, mark: m });
     }

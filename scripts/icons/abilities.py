@@ -404,7 +404,7 @@ def trap(): return frostfield(19)
 
 @icon
 def rapidfire():
-    p = Pic('#e01810', '#500404', seed=21, streak=0, size=1.4); p.add(streaks('#ff3018', 0, 9, .9)); l = solid(bowman, zoom=.92, at=(.08, -.02)); p.add(rgb('#ff4020') * (blur(l.a, .06) * 1.2)[..., None]); p.lay(backlit(l, '#0c0203', '#ff5030', .02, 1.7, .3), shadow=.5); p.add(sparks('#ff9060', 22, 6, inner=.4)); return p
+    p = Pic('#e01810', '#500404', seed=21, streak=0, size=1.4); p.add(streaks('#ff3018', 0, 9, .9)); l = solid(bowman, zoom=.92, at=(.08, -.02)); p.add(rgb('#ff4020') * (blur(l.a, .06) * 1.2)[..., None]); p.lay(backlit(l, '#0c0203', '#ff5030', .02, 1.7, .3), shadow=.5); return p
 
 @icon
 def killshot():
