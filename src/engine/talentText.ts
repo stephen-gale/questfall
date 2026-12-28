@@ -5,8 +5,8 @@ import type { Effects, SkillMod, Talent } from './talents';
 import { ABILITIES, ARPG, ENRAGE, FLURRY, LOW, TWIN, ownMove, type AbilityId } from './tuning';
 import type { ClassId } from './loot';
 
-/** What fills each class's bar. (The Druid's is Rage as a bear and Energy as a cat.) */
-const BAR: Record<ClassId, string> = { knight: 'Rage', archer: 'Focus', mage: 'Mana', rogue: 'Energy', priest: 'Mana', warlock: 'Mana', paladin: 'Mana', shaman: 'Mana', druid: 'Rage or Energy', dreadknight: 'Runic Power' };
+/** What fills each class's bar. (The Druid's is Rage as a bear and Focus as a cat.) */
+const BAR: Record<ClassId, string> = { knight: 'Rage', archer: 'Focus', mage: 'Mana', rogue: 'Focus', priest: 'Mana', warlock: 'Mana', paladin: 'Mana', shaman: 'Mana', druid: 'Rage or Focus', dreadknight: 'Runic Power' };
 const PET: Partial<Record<ClassId, string>> = { warlock: 'Your demon', shaman: 'Searing Totem', dreadknight: 'Your ghoul' };
 const num = (n: number) => String(+n.toFixed(1)), pc = (n: number) => `${+(n * 100).toFixed(1)}%`;
 /** "a 12%", "an 18%". */

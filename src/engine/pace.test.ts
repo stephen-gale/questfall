@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { chargesLeft, newGame, newMove, setStyle, step } from './sim';
 import { addFx, mods, talentFx } from './talents';
 import { CLASSES, kitOf, ratingFor, type ClassId, type Item } from './loot';
-import { ABILITIES, CLASS_ABILITIES, LEADER, PRESS, TICK, bossHp, resourceOf, CHARGE, type AbilityId } from './tuning';
+import { ABILITIES, CLASS_ABILITIES, LEADER, PRESS, RAGE, TICK, bossHp, resourceOf, CHARGE, type AbilityId } from './tuning';
 import { GIVES } from './skills';
 import { detour } from './nav';
 import { standable, zone, zoneSeed, type ZoneKind } from './world';
@@ -58,10 +58,15 @@ describe('charges', () => {
 });
 
 describe('each class its own', () => {
-  it('every class\'s bar is filled by its Primary alone, by as much', () => {
-    for (const c of CLASSES) for (const foes of [[], [[0, -1.6]]] as [number, number][][]) { const s = fight(c, 60, foes); s.player.rage = 10; expect(run(s, 6).s.player.rage, c).toBe(10); } // (out of a fight, and in one: auto attacks, crits and blows taken)
-    for (const c of CLASSES) { const s = fight(c, 20, [[0, -1.6]]); s.player.rage = 0; const big = (CLASS_ABILITIES[c] as readonly AbilityId[]).find(id => ABILITIES[id].rage < 0)!; expect(run(s, 1.5, k => k ? null : big).s.player.rage, c).toBeCloseTo(mods(s).chargeGain); expect(ABILITIES[big].rage).toBe(-GIVES); }
-    expect(resourceOf('druid', 'shield')).toBe('rage'); expect(resourceOf('druid', 'two')).toBe('energy');
+  it('every class\'s bar is filled by its Primary, auto attacks landing and blows taken, never by time', () => {
+    for (const c of CLASSES) {
+      const rest = fight(c, 60, []); rest.player.rage = 10; expect(run(rest, 6).s.player.rage, c).toBe(10);
+      const auto = fight(c, 60); auto.player.rage = 10; auto.player.auto = true; auto.player.target = 100; expect(run(auto, 6).s.player.rage, c).toBeGreaterThan(15);
+      const hit = fight(c, 60); hit.enemies[0].state = 'chase'; hit.enemies[0].t = hit.enemies[0].cd = 0; hit.player.swingT = hit.player.offT = hit.player.shotT = 99; hit.player.rage = 10; if (hit.pet) hit.pet.state = 'down'; // (or it's the ghoul that's hit)
+      const r = run(hit, 6), blows = r.events.filter(e => e.type === 'hurt' || e.type === 'blocked').length; expect(blows, c).toBeGreaterThan(0); expect(r.s.player.rage, c).toBeCloseTo(10 + RAGE.hit * blows);
+    }
+    for (const c of CLASSES) { const s = fight(c, 20, [[0, -1.6]]); s.player.rage = 0; s.player.swingT = s.player.offT = s.player.shotT = 99; const big = (CLASS_ABILITIES[c] as readonly AbilityId[]).find(id => ABILITIES[id].rage < 0)!; expect(run(s, 1.5, k => k ? null : big).s.player.rage, c).toBeCloseTo(mods(s).chargeGain); expect(ABILITIES[big].rage).toBe(-GIVES); }
+    expect(resourceOf('druid', 'shield')).toBe('rage'); expect(resourceOf('druid', 'two')).toBe('focus'); expect(resourceOf('rogue', 'dual')).toBe('focus');
   });
   it('a talent’s bonus lands with its skill', () => {
     const go = (talents: Record<string, number>) => { const s = fight('druid', 60, [[0, -1.6], [2.5, -1.6]]); s.player.swingT = 9; s.talents = talents; s.fx = addFx(talentFx(talents, 'druid'), { ...s.gear, expertise: 1, crit: -1 }); return new Set(run(s, 0.8, k => k ? null : 'mangle').events.flatMap(e => e.type === 'hit' ? [e.id] : [])).size; };

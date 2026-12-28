@@ -22,7 +22,7 @@ import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
 import { arrivalPieces, dressOf, dungeonFloor, dungeonProps } from './dungeons';
 import { farmFields, markRadius, placeMarksAt, type Mark, type MarkKind } from './landmarks';
-import { layMap, MAPS, mapOf, OVERHEAD, RAIL, type Bridge, type HallStyle, type ZoneId } from './maps';
+import { AT_ANCHOR, berthOf, layMap, MAPS, mapOf, OVERHEAD, RAIL, type Bridge, type HallStyle, type ZoneId } from './maps';
 import { GIRTH } from './girth';
 import { HOME_SCENERY, type HomeScenery } from './homeScenery';
 import { FAR_SCENERY } from './scenery';
@@ -517,6 +517,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   const aerie = marks.find(m => m.kind === 'aerie');
   if (aerie) cave.peak = { x: aerie.x, z: aerie.z, r: 46 };
   for (const b of L.bridges) layBridge(b, siteCells, siteClear);
+  for (const { ship, at: [x, y], turn } of AT_ANCHOR[kind as ZoneId] ?? []) { const m = map, p = { x: (x - m.w / 2) * CELL, z: (y - m.h / 2) * CELL }, k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; siteCells.set(k, [...(siteCells.get(k) ?? []), { kind: `lm_ship_${ship}`, ...p, rot: turn * Math.PI / 180, scale: 1, r: 0 }]); }
   if (cave.farm) farmFields(seed, cave, [lair, yard], siteCells, siteClear);
   // (Murlocs only by the water: Steve, 2026-12-17.)
   const shore = shoreOf(cave);
@@ -639,8 +640,10 @@ function layBridge(b: Bridge, cells: Map<string, Prop[]>, clear: Set<string>) {
   put(b.model, 0, 0, 0, Math.atan2(b.dx, b.dz)); if (OVERHEAD.has(b.kind)) put(`${b.model}_top`, 0, 0, 0, Math.atan2(b.dx, b.dz));
   for (const s of [-1, 1]) {
     for (let t = 0.3 - half; t < half; t += RAIL.step) put('_block', t, s * rail, RAIL.r);
-    for (const e of [-1, 1]) for (let t = half - 1.4; t > half - 7.5; t -= 0.8) put('_block', e * t, s * (b.wide + 0.95), 0.5);
+    for (const e of b.pier ? [-1] : [-1, 1]) for (let t = half - 1.4; t > half - 7.5; t -= 0.8) put('_block', e * t, s * (b.wide + 0.95), 0.5);
   }
+  if (b.pier) for (let s = -b.wide; s <= b.wide; s += RAIL.step) put('_block', half + RAIL.out, s, RAIL.r);
+  if (b.ship) { const at = berthOf(b); put(`lm_ship_${b.ship}`, at.t, at.s, 0, Math.atan2(b.dx, b.dz)); }
   for (let t = -half - 6; t <= half + 6; t += 2) for (let s = -b.wide - 4; s <= b.wide + 4; s += 2) clear.add(`${Math.floor((b.x + b.dx * t + b.dz * s) / CELL)},${Math.floor((b.z + b.dz * t - b.dx * s) / CELL)}`);
 }
 
@@ -1057,6 +1060,7 @@ const RUINS_R = 17;
  *  round the lair their broken wall and tiled floor. */
 function forestProps(z: Zone, dg: Cave, cx: number, cz: number, rnd: () => number): Prop[] {
   const out: Prop[] = [], x0 = cx * CELL, z0 = cz * CELL, k0 = `${cx},${cz}`, solid = !dg.open.has(k0);
+  if (dg.deep.has(k0) || dg.water.has(k0)) return out; // (nothing grows out in the sea)
   const p = { x: x0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7, z: z0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7 }, rot = rnd() * Math.PI * 2;
   // (How deep into the woods: the distance to the nearest glade, m.)
   let open = 0;

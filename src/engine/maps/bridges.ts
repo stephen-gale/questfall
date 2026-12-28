@@ -11,10 +11,15 @@ import KINDS from './bridges.json';
 export type BridgeKind = keyof typeof KINDS;
 /** A bridge as laid: its middle, the way it runs (a unit vector), its length and half its width between the rails (m), and the shape of its deck: how
  *  high it rises, over what share of its length, and how far it hangs in the middle. */
-export interface Bridge { kind: BridgeKind; model: string; x: number; z: number; dx: number; dz: number; long: number; wide: number; rise: number; ramp: number; sag: number; name?: string }
+export interface Bridge { kind: BridgeKind; model: string; x: number; z: number; dx: number; dz: number; long: number; wide: number; rise: number; ramp: number; sag: number; name?: string;
+  /** A pier: from the shore (its first end) out over deep water, and what's moored by it (`side`: which side of it, 1 its left as you walk out). */
+  pier?: boolean; ship?: ShipKind; side?: number }
+/** Ships at a pier, or lying off a shore: how long and how broad each is (m). */
+export const SHIPS = { human: [24, 7], elf: [24, 6.6], pirate: [22, 7], scarlet: [24, 7], turtle: [15, 9] } as const;
+export type ShipKind = keyof typeof SHIPS;
 /** Its kind, and its two ends in cells of the zone's map. `reach`: how far (m) either side of it the land is cut through, if a river's gap there is wide;
  *  `cut`: other channels to dig so its water joins up (points in cells, a width in cells; `deep`: too deep to wade) */
-interface Plan { kind: BridgeKind; at: [number, number, number, number]; name?: string; reach?: number; cut?: { along: [number, number][]; wide: number; deep?: boolean }[] }
+interface Plan { kind: BridgeKind; at: [number, number, number, number]; name?: string; ship?: ShipKind; side?: 1 | -1; reach?: number; cut?: { along: [number, number][]; wide: number; deep?: boolean }[] }
 
 /** Where they are, by zone. */
 export const BRIDGES: Partial<Record<ZoneId, Plan[]>> = {
@@ -54,24 +59,106 @@ export const BRIDGES: Partial<Record<ZoneId, Plan[]>> = {
   bloodmyst: [{ kind: 'root', at: [104.4, 107.4, 107.4, 115] }],
 };
 
+/** The docks WoW has on its shores (docs/docks.md): each from dry ground, its first end, out over the water. */
+export const DOCKS: Partial<Record<ZoneId, Plan[]>> = {
+  redridge: [
+    { kind: 'dock', at: [59.5, 61.5, 66.5, 61.5] },
+    { kind: 'dock', at: [54.5, 78.5, 61.5, 78.5], name: 'Lake Everstill' },
+  ],
+  plains: [
+    { kind: 'dock', at: [67.8, 64.8, 72, 69], name: 'Crystal Lake' },
+  ],
+  wetlands: [
+    { kind: 'wharf', at: [10.4, 83, 2.6, 87.5], ship: 'human', side: -1 },
+    { kind: 'wharf', at: [10.2, 92.8, 3.8, 99.2] },
+  ],
+  hillsbrad: [
+    { kind: 'dock', at: [88, 78.5, 88, 85.5] },
+  ],
+  dustwallow: [
+    { kind: 'wharf', at: [126.6, 104, 134.4, 108.5], ship: 'human', side: -1 },
+  ],
+  jungle: [
+    { kind: 'goblin', at: [40.5, 135.2, 31.8, 137.6], ship: 'human', side: -1 },
+  ],
+  barrens: [
+    { kind: 'goblin', at: [108.5, 65.5, 117.5, 65.5], ship: 'human', side: 1 },
+  ],
+  darkshore: [
+    { kind: 'elfdock', at: [28.2, 68.8, 22.6, 74.4], ship: 'elf', side: -1 },
+    { kind: 'elfdock', at: [28.2, 76.8, 22.6, 82.4] },
+  ],
+  forest: [
+    { kind: 'elfdock', at: [28, 93.5, 20, 93.5], ship: 'elf', side: -1, name: 'The Forgotten Coast' },
+  ],
+  desert: [
+    { kind: 'dock', at: [132.5, 13.2, 139.3, 15.1], name: 'Steamwheedle Port' },
+  ],
+  desolace: [
+    { kind: 'bamboo', at: [14.5, 102.8, 14.5, 108.8], name: 'Shadowprey Village' },
+  ],
+  durotar: [
+    { kind: 'bamboo', at: [75.6, 129, 80.8, 132] },
+  ],
+  hinterlands: [
+    { kind: 'bamboo', at: [150.5, 117.5, 156.5, 117.5] },
+  ],
+  silverpine: [
+    { kind: 'dock', at: [80.5, 60.5, 87.5, 60.5], name: 'The Decrepit Ferry' },
+  ],
+  lochmodan: [
+    { kind: 'loch', at: [54.5, 48.5, 60.5, 48.5], name: 'The Loch' },
+  ],
+  epl: [
+    { kind: 'dock', at: [102.8, 93.5, 101.2, 87.7], name: 'Lake Mereldar' },
+  ],
+  howlingfjord: [
+    { kind: 'dock', at: [98.5, 96.8, 98.5, 102.8] },
+    { kind: 'tuskarr', at: [13.5, 86.2, 6.7, 88.1], ship: 'turtle', side: -1 },
+    { kind: 'dock', at: [46.2, 122.8, 52.3, 126.3], ship: 'pirate', side: 1 },
+  ],
+  borean: [
+    { kind: 'wharf', at: [95.6, 106, 103.4, 110.5], ship: 'human', side: 1 },
+    { kind: 'tuskarr', at: [128.6, 78, 134.7, 81.5], ship: 'turtle', side: -1 },
+  ],
+  dragonblight: [
+    { kind: 'tuskarr', at: [75.8, 98.8, 80.7, 103.7], ship: 'turtle', side: -1 },
+  ],
+  grizzly: [
+    { kind: 'wharf', at: [22.2, 123.5, 24.5, 132.2], ship: 'human', side: -1 },
+  ],
+  icecrown: [
+    { kind: 'wharf', at: [8, 40.6, 3.5, 48.4], ship: 'scarlet', side: -1 },
+  ],
+};
+/** What a zone's crossed by and what stands out from its shores. */
+export const spansOf = (id: ZoneId): Plan[] => [...(BRIDGES[id] ?? []), ...(DOCKS[id] ?? [])];
+/** Ships lying off a shore, at anchor: where (cells of the zone's map), and which way their bows point (degrees, 0 east). */
+export const AT_ANCHOR: Partial<Record<ZoneId, { ship: ShipKind; at: [number, number]; turn: number }[]>> = {
+  jungle: [{ ship: 'pirate', at: [59, 156.5], turn: 12 }, { ship: 'pirate', at: [73, 151.5], turn: 48 }],
+  desert: [{ ship: 'pirate', at: [156.5, 55.5], turn: 40 }],
+};
+
 /** How much of a bridge's ends rests on dry ground, at least (m), and how far the gap under it is cut through either side by default. */
 export const ASHORE = 4, REACH = 9;
 
 /** A plan as it's laid (`off`: the cell its map's corner is at, metres to a cell `C`). */
 export function bridgeOf(p: Plan, off: [number, number], C: number): Bridge {
   const [x0, y0, x1, y1] = p.at, d = Math.hypot(x1 - x0, y1 - y0), { long: longs, ...shape } = KINDS[p.kind], long = longs.reduce((b, l) => (Math.abs(l - d * C) < Math.abs(b - d * C) ? l : b));
-  return { kind: p.kind, model: `lm_bridge_${p.kind}_${long}`, x: ((x0 + x1) / 2 + off[0]) * C, z: ((y0 + y1) / 2 + off[1]) * C, dx: (x1 - x0) / d, dz: (y1 - y0) / d, long, ...shape, ...(p.name ? { name: p.name } : {}) };
+  return { kind: p.kind, model: `lm_bridge_${p.kind}_${long}`, x: ((x0 + x1) / 2 + off[0]) * C, z: ((y0 + y1) / 2 + off[1]) * C, dx: (x1 - x0) / d, dz: (y1 - y0) / d, long, ...shape, ...(p.name ? { name: p.name } : {}), ...(p.ship ? { ship: p.ship, side: p.side ?? 1 } : {}) };
 }
 /** Where a point is by a bridge: how far along it from its middle, and how far to its side (m). */
 export const alongOf = (b: Bridge, x: number, z: number) => ({ t: (x - b.x) * b.dx + (z - b.z) * b.dz, s: (x - b.x) * b.dz - (z - b.z) * b.dx });
+/** Where a pier's ship lies: its middle (along the pier, and to its side, m), as long as the pier. */
+export const berthOf = (b: Bridge) => { const [long, beam] = SHIPS[b.ship!]; return { t: b.long / 2 + 6 - long / 2, s: b.side! * (b.wide + 0.9 + beam / 2), long, beam }; };
 /** One of its ends (-1 the first, 1 the second), `more` m past it. */
 export const endOf = (b: Bridge, e: -1 | 1, more = 0): Vec => ({ x: b.x + b.dx * e * (b.long / 2 + more), z: b.z + b.dz * e * (b.long / 2 + more) });
 /** How high its deck is `t` m along from its middle (0 at its ends). The same as in the shader (terrain.ts) and the models' script. */
-export function deckHeight(b: Pick<Bridge, 'long' | 'rise' | 'ramp' | 'sag'>, t: number) {
-  const u = Math.min(1, Math.max(0, t / b.long + 0.5)), e = Math.min(1, Math.min(u, 1 - u) / b.ramp), q = 4 * u * (1 - u);
+export function deckHeight(b: Pick<Bridge, 'long' | 'rise' | 'ramp' | 'sag' | 'pier'>, t: number) {
+  const u = Math.min(1, Math.max(0, t / b.long + 0.5)), e = Math.min(1, (b.pier ? u : Math.min(u, 1 - u)) / b.ramp), q = 4 * u * (1 - u);
   return b.rise * e * (2 - e) - b.sag * q * q;
 }
 /** The kinds with something over their decks: a model of its own, so it turns to glass over you as anything does. */
-export const OVERHEAD = new Set<BridgeKind>(['root', 'titan']);
+export const OVERHEAD = new Set<BridgeKind>(['root', 'titan', 'elfdock']);
 /** What stops you along its rails, as rounds this far across from its middle line. */
 export const RAIL = { r: 0.4, step: 0.7, out: 0.15 };

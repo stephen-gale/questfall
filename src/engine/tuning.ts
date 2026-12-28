@@ -156,16 +156,20 @@ export const ZONE_LEVEL: Record<ZoneId, number> = {
  *  road cell a disc `r` × the 4 m cell across, round its middle). Only one chasing you, or going home after, crosses one. */
 export const ROAD = { r: 0.85, clear: 1.5 };
 export const WANDER = { radius: 7, near: 0.35, speed: 1.1, wait: 2.5, waitMore: 5 }; // (each walk goes to a spot `near`..1 × radius from home)
+/** How fast a mob walks when nothing's the matter, pacing about its spot or on patrol, m/s: what its legs cover at an easy walk (Steve 2026-12-28: patrols'
+ *  "footsteps are too quick"). The short-legged go slower, or their feet would patter. */
+const SHORT_LEGS = new Set<EnemyType>(['imp', 'guardgnome', 'gnome', 'magegnome', 'radguard', 'sparkwright', 'plaguegnome', 'gundwarf', 'guarddwarf', 'ironguard', 'ironrunner', 'firebinder', 'irondwarf', 'goblin', 'goblincaster', 'gorilla', 'makrura', 'gorloc', 'mechagnome', 'ganarg', 'warboar']);
+export const strollOf = (t: EnemyType) => SHORT_LEGS.has(t) ? 0.6 : WANDER.speed;
 /** Those that settle now and then when left alone (Steve, 2026-12-27: "All"): one stay in so many (`share`) they keep where they are for `least` to `least + more` s, lying down or sat by the fire (what it looks like is habits.ts's). */
 export const RESTS = { share: 0.16, least: 16, more: 26, who: new Set<EnemyType>(['wolf', 'worg', 'canyonwolf', 'silvermane', 'fox', 'hyena', 'lion', 'lioness', 'tiger', 'panther', 'lynx', 'frostsaber', 'stag', 'talbuk', 'ram', 'zhevra',
   'bandit', 'woodbandit', 'footpad', 'banditmage', 'orc', 'orccaster', 'felorc', 'troll', 'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'icetroll', 'drakkari', 'tauren', 'taurencaster', 'gnoll', 'gnollbrute', 'gnollmystic', 'goblin', 'goblincaster', 'hobgoblin', 'quilboar',
   'vrykul', 'ironguard', 'firebinder', 'irondwarf', 'crusader', 'buccaneer', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'argent', 'durnholde', 'broken', 'gnome', 'wolvar']) };
 /** Patrols (Steve 2026-12-27: "Have mobs patrol like in wow"; patrols.ts): this `share` of the camps walk a beat, folk out in the zones, beasts
  *  that live `alone`, and a dungeon's or raid's packs (`deep`); a rare elite always does. Out `arm` m each way from their spot in legs of `leg` m, each
- *  bending up to half of `bend` rad either way, `least` m from end to end or they stay put. At WoW's walk (2.5 yards a second to your 7), standing `stop` s at each end; one
+ *  bending up to half of `bend` rad either way, `least` m from end to end or they stay put. At a stroll (`strollOf`), standing `stop` s at each end; one
  *  who has fallen behind catches up at `catch` × that, the rest slowing if he's over `lag` m off. Kept `apart` m from other mobs' spots (so one pull isn't always
  *  two), `boss` m from a boss, `door` m from a dungeon's way in and `town` m from a settlement, and off the roads (ROAD). */
-export const PATROL = { share: { folk: 0.3, alone: 0.15, deep: 0.3 }, arm: { out: 24, deep: 18 }, leg: 4, bend: 0.7, least: 16, speed: 2.2, stop: 3, catch: 1.35, lag: 2.5, apart: 7.5, boss: 18, door: 24, town: 10 };
+export const PATROL = { share: { folk: 0.3, alone: 0.15, deep: 0.3 }, arm: { out: 24, deep: 18 }, leg: 4, bend: 0.7, least: 16, stop: 3, catch: 1.35, lag: 2.5, apart: 7.5, boss: 18, door: 24, town: 10 };
 /** WoW's mob areas (Steve, 2026-12-16): each kind wanders alone, `count` to an area (a map's pocket), at least `gap` m apart where
  *  there's room, within `reach` m of the area's camp spots; none within `lair` m of the boss's lair.
  *  On foot (looked at out to `walk` m) it's no more than `round` × as far as straight there, so none is through a wall.
@@ -365,7 +369,7 @@ export const ownMove = (cls: ClassKey | undefined, id: AbilityId): AbilityId =>
 export const RANK = { every: 8, unranked: ['trap', 'pummel', 'scatter'] as AbilityId[],
   /** What each rank past the first adds besides damage (Steve 2026-12-18, as WoW's ranks lengthen Hammer of Justice's
    *  stun and Thunder Clap's slow): Charge's stun (s) and Thunder Clap's and Concussive Shot's slows (s), and the rage
-   *  (Focus, Mana, Energy) Charge and Concussive Shot give. Their twins likewise. */
+   *  (Focus, Mana) Charge and Concussive Shot give. Their twins likewise. */
   extra: { stun: 0.1, slow: 1, daze: 0.5, gain: 1 } };
 /** The levels an ability's ranks come at (rank 1 first: the level it's learnt at). Every rank past the first comes at an
  *  even level (Steve 2026-12-18: "level requirements for skills always even numbers so they're easier to remember"), so
@@ -431,9 +435,9 @@ export const ABILITIES = {
   nova: { name: 'Frost Nova', level: 6, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
   icelance: { name: 'Ice Lance', level: 12, rage: 0 }, // as Rapid Fire: after a crit (WoW's Fingers of Frost)
   pyroblast: { name: 'Pyroblast', level: 34, rage: 0 }, // as Kill Shot: a target under 20% health
-  // The Rogue's (Energy for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
+  // The Rogue's (Focus for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
   // Learned at their twins' levels (Steve: Garrote in Rend's place at 6, Eviscerate in Execute's at 18).
-  cheapshot: { name: 'Cheap Shot', level: 1, rage: -GIVES }, // as Charge: a dash from the shadows, a stun and Energy
+  cheapshot: { name: 'Cheap Shot', level: 1, rage: -GIVES }, // as Charge: a dash from the shadows, a stun and Focus
   sinister: { name: 'Sinister Strike', level: 2, rage: 15 }, // as Heroic Strike
   bladeflurry: { name: 'Blade Flurry', level: 6, rage: 20 }, // as Cleave
   eviscerate: { name: 'Eviscerate', level: 16, rage: 0 }, // as Execute: a target under 20% health
@@ -480,7 +484,7 @@ export const ABILITIES = {
   earthbind: { name: 'Earthbind Totem', level: 22, rage: 15 }, // as Frost Trap: set at his feet
   earthshock: { name: 'Earth Shock', level: 12, rage: 0 }, // as Rapid Fire
   elemastery: { name: 'Elemental Mastery', level: 34, rage: 0 }, // as Kill Shot
-  // The Druid's (each as its Warrior twin; Rage in Bear Form, Energy in Cat Form).
+  // The Druid's (each as its Warrior twin; Rage in Bear Form, Focus in Cat Form).
   pounce: { name: 'Pounce', level: 1, rage: -GIVES }, // as Charge
   claw: { name: 'Claw', level: 2, rage: 15 }, // as Heroic Strike (Maul in Bear Form)
   swipe: { name: 'Swipe', level: 6, rage: 20 }, // as Cleave
@@ -589,15 +593,16 @@ export const LEVEL_GAP = {
   avoidPer: 0.002,
 };
 
-/** Every class's bar (Rage, Runic Power, Energy, Focus, Mana) works the same way (Steve 2026-12-27: "generated only by the
- *  Primary"): 0 to `max`, filled only by the move on the big button (GIVES a press, skills.ts; RANK.extra.gain more a rank), spent by
- *  the rest. Nothing else puts any in, no swing, blow taken, kill, crit or time passing; talents may have the Primary give
- *  more (Effects.rageGain). It never drains (docs/design.md). */
-export const RAGE = { max: 100 };
-export type Resource = 'dread' | 'rage' | 'focus' | 'mana' | 'energy';
-export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'dreadknight' ? 'dread' : cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'energy' : cls === 'archer' ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
+/** Every class's bar (Rage, Runic Power, Focus, Mana) works the same way: 0 to `max`, filled mostly by the move on the
+ *  big button (GIVES a press, skills.ts; RANK.extra.gain more a rank), and by fighting (Steve 2026-12-28: "Resource should accumulate
+ *  on auto attack hits and taking damage"): an auto attack that lands gives `swing` for each second between that hand's swings (so
+ *  much the same whatever the weapon; the off hand half), a blow taken or blocked `hit`. Nothing by time, crits or kills; talents
+ *  may have the Primary give more (Effects.rageGain). It never drains (docs/design.md). */
+export const RAGE = { max: 100, swing: 2.5, off: 0.5, hit: 2 };
+export type Resource = 'dread' | 'rage' | 'focus' | 'mana';
+export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'dreadknight' ? 'dread' : cls === 'archer' || cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
 /** This character's global cooldown, s. */
-export const gcdOf = (cls: ClassKey | undefined, style: Style) => resourceOf(cls, style) === 'energy' ? GCD_ENERGY : GCD;
+export const gcdOf = (cls: ClassKey | undefined, style: Style) => cls === 'rogue' || (cls === 'druid' && style === 'two') ? GCD_ENERGY : GCD;
 /** Death Grip: how fast what it drags comes, as a knock (it slides and fades), and how near him it stops, m. */
 export const GRIP = { pull: 4.9, stop: 1.4, recover: 0.35 };
 /** A press made while a move is still on its way is kept this long, s, and goes off as soon as it can: `after` s past the
@@ -1471,7 +1476,7 @@ export const FIELD = { blow: [[1, 1.25], [10, 2.5]] as [number, number][], like:
  *  ogre's: about 4 s to his 11). Each of a camp's two or three has `pair` or `three` of it. Dungeons' and raids', who come in
  *  packs, have `deep` of it, [how hard the dungeon is (Step.hard), share], its bosses `boss` of theirs, and whoever fights beside a boss `aid`: in a set the skills do
  *  most of the work, and there are fewer of them now. A quest's boss has his own (bossHp). */
-export const TOUGH = { at: [[1, 3], [5, 4.3], [10, 3.7], [20, 3.6], [30, 4.5], [40, 6.4], [50, 8], [60, 9.4]] as [number, number][], like: 150, close: 0.4, pair: 0.72, three: 0.5, aid: [[1, 0.28], [10, 0.16], [30, 0.11]] as [number, number][],
+export const TOUGH = { at: [[1, 3], [5, 4.6], [10, 4.1], [20, 4], [30, 4.95], [40, 7], [50, 8.8], [60, 10.3]] as [number, number][], like: 150, close: 0.4, pair: 0.72, three: 0.5, aid: [[1, 0.28], [10, 0.16], [30, 0.11]] as [number, number][],
   deep: [[1, 0.34], [10, 0.22], [30, 0.17], [80, 0.155]] as [number, number][], boss: [[1, 0.5], [10, 0.4], [30, 0.36], [70, 0.34]] as [number, number][] };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
@@ -1519,7 +1524,7 @@ const CROWDS = /^(imp|kobold|murloc|gnoll|mirefin|gorloc|wretched|zombie|ghoul|m
  *  a cast you can see: stun or interrupt him, take it on a shield, or bear it. */
 export const LEADER = { level: 8, chance: 0.3, hp: 2.6, xp: 2, size: 1.14, first: 1.5 };
 /** A boss's health beside its base, growing past level 10 so he's a fight at every level, and up to 1.3 times it for the moves made without a global cooldown. */
-export const bossHp = (level: number) => between([[1, 0.93], [10, 1], [20, 1.2], [40, 2.3], [60, 3.6]], level);
+export const bossHp = (level: number) => between([[1, 0.93], [10, 1.08], [20, 1.3], [40, 2.5], [60, 3.9]], level);
 export const OPENING = { hp: 0.5, damage: 0.35, blow: 3, coin: 10, zones: 1 };
 
 /** Which flight a zone's dragonspawn are of, as WoW's (their colours, and the bolt the casters throw); the green where it isn't said. */
