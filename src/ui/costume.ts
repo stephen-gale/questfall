@@ -3,6 +3,7 @@
 // `cloth_captains_tricorne`) repainted in three colours (repaint.ts), so nobody needs a model of their own.
 import * as THREE from 'three';
 import type { GearSlot, Item, Style } from '../engine/loot';
+import { wearBeard, type Beard } from './beards';
 import { cutClothes, plainAs, type Plain } from './clothes';
 import type { RivalType } from '../engine/rivals';
 import { ENEMIES, type EnemyType } from '../engine/tuning';
@@ -15,7 +16,6 @@ import type { RaceId, Sex } from './races';
 import { heroOf } from './physique';
 import { fetchWorn } from './tierSets';
 
-type BeardStyle = 'full' | 'long' | 'goatee' | 'moustache' | 'droop' | 'tuft' | 'chin' | 'point';
 export type Costume = Item & { costume?: readonly [shape: string, colours?: string] };
 /** Somebody: whose armour they can wear (which figure), their people, and what they've on. `hair` and `skin`: if not their people's own. */
 export interface Person {
@@ -29,7 +29,7 @@ export interface Person {
   /** How his hair's cut, if not cropped close as the figure's is (locks.ts). */
   cut?: Cut;
   /** His beard's shape (beards.ts), and its colour if not his hair's. */
-  beard?: BeardStyle; beardhair?: number;
+  beard?: Beard; beardhair?: number;
 }
 const STUFF = { knight: 'plate', rogue: 'leather', mage: 'cloth' } as const;
 const WEAPON = { main: 'one', off: 'one', two: 'two', ranged: 'ranged', shield: 'shield', quiver: 'orb' } as const;
@@ -65,6 +65,10 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
     for (const [slot, m] of Object.entries(mats) as [GearSlot, THREE.Material][]) plainAs(m, p.plain?.[slot], p.skin);
     if (p.hair !== undefined || p.skin !== undefined) dyed(f, p);
     if (p.cut) cutHair(f, p.cut);
+    if (p.beard) void wearBeard(f.body, p.beard, p.beardhair ?? p.hair).then(show); else show();
+  };
+  const show = () => {
+    f.body.traverse(o => { const m = o as THREE.Mesh; if (m.name === 'Beard' && !f.materials.includes(m.material as THREE.MeshStandardMaterial)) f.materials.push(m.material as THREE.MeshStandardMaterial); });
     if (ghost) f.body.traverse(o => { for (const m of [(o as THREE.Mesh).material ?? []].flat()) { m.transparent = true; m.opacity = 0.82; } });
     f.body.visible = true; f.redressed?.();
   };
