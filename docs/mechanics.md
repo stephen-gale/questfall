@@ -1118,8 +1118,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
     a bandit camp of striped awnings round a fire and a sand troll altar (desert); a harpy roost on a crag, a Grimtotem
     great totem, a quillback bramble den and a wolf den in red stone (red canyons).
   - **And more (five to a zone, the graveyard aside):** an Dark Iron gate cut into a basalt crag, stone dwarves guarding it
-    (peaks; ironguard), and a dragon's clutch of eggs in embers (whelps, drakes); a pirates' jetty over the shallows and
-    a dug-up treasure chest with its digger's skeleton (cove); a ruined barn (haunted; zombies) and a ring of black
+    (peaks; ironguard), and a dragon's clutch of eggs in embers (whelps, drakes); a dug-up treasure chest with its digger's skeleton (cove); a ruined barn (haunted; zombies) and a ring of black
     pillars round a spectral brazier (wraiths, ghosts); a night elf sentinel tower (Moonwood; sentinels, druids) and a
     satyrs' fel circle of toppled white stones (Felwood since 2026-12-16; satyrs and the Legion's demons); a centaur barrow ringed with standing stones and a raided
     caravan (plains; centaurs); a glowing crystal outcrop (cave; rockcallers) and a kobold candle camp (kobolds); a great
@@ -1180,7 +1179,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
     Forts (the Barrens, Durotar), the Sacked Keep, the Haunted Manors, the Island Keeps, the Mages' Hamlet, the Scarlet Abbey,
     the Moon Bridge, the Elven Lodge, the Cursed Tower, the Fallen Monument, the Tauren Camps, the Hunter's Huts, the Stone
     Watchers, the Water Wells, the Thorn Maws (Razorfen's two), the Wailing Cave, the Earthen Gate and the Dwarven Kings.
-    Smaller places have one of eight pieces several zones share: a Boat Landing, a Moonlit Pool, a Waterfall, an Old
+    Smaller places have one of seven pieces several zones share: a Moonlit Pool, a Waterfall, an Old
     Homestead, a Tunnel Gate, a Mountain Cabin, a Troll Ruin or an Overlook. No named place outdoors is empty; a lake's
     landmark stands on its shore.
   - **The landmark fit review** (2026-12-17, Steve: "a review of other landmarks that need repositioning or swapping";

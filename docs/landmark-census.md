@@ -92,7 +92,7 @@ beside the picture named and in the game.
 | Azshara | Thalassian Base Camp | a pale tent, red banners, dug-up ruins | `lm_pl_thalassian` | `Thalassian_Base_Camp` |
 | Azshara | Arcane Pinnacle | a crag with a winding stair and an orb in a ring | `lm_pl_arcane` | `Arcane_Pinnacle` |
 | The Barrens | Bael'dun Keep | the dwarves' bunker with lit slits | `lm_pl_baeldun` | `Bael'dun_Keep` |
-| The Barrens | Ratchet | round goblin huts by the quay (was only a jetty) | `lm_pl_ratchet` | `Ratchet` |
+| The Barrens | Ratchet | round goblin huts by the quay (was only a jetty; its dock: `docs/docks.md`) | `lm_pl_ratchet` | `Ratchet` |
 | The Barrens | Fray Island | the fighting ring and its hulk | `lm_pl_fray` | `Fray_Island` |
 | Mulgore | The Great Gate | the timber gate with its totems | `lm_pl_greatgate` | `The_Great_Gate` |
 | Dustwallow Marsh | Mudsprocket | goblin huts and pipes in the mud | `lm_pl_mudsprocket` | `Mudsprocket1` |
