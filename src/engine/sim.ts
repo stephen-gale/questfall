@@ -1,7 +1,7 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
 import { barred, WAKING } from './risen';
-import { earn, repAt, repsFrom, type RepId } from './reputation';
+import { earn, repAt, repsAt, repsFrom, type RepId } from './reputation';
 import { mountDrop, mountPace } from './mounts';
 import { outdoors } from './outdoors';
 import { companionDrop, type CompanionId } from './companions';
@@ -864,10 +864,10 @@ function repute(s: State, id: RepId, points: number, ev: GameEvent[]) {
 }
 /** A quest for a zone handed in. */
 function quested(s: State, where: ZoneKind, ev: GameEvent[]) {
-  const id = REPUTATION.on ? repAt(where, sideOf(s.townSeed)) : null;
-  if (!id) return;
-  ev.push({ type: 'rep', id, points: REPUTATION.quest, quest: true });
-  repute(s, id, REPUTATION.quest, ev);
+  for (const id of REPUTATION.on ? repsAt(where, sideOf(s.townSeed)) : []) {
+    ev.push({ type: 'rep', id, points: REPUTATION.quest, quest: true });
+    repute(s, id, REPUTATION.quest, ev);
+  }
 }
 /** A dungeon's kill: earned as it falls, told all together once the dungeon's done (`endRift`). */
 function reputeKill(s: State, e: Enemy, ev: GameEvent[]) {

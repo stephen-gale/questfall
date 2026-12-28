@@ -10,8 +10,8 @@ describe('beards', () => {
 });
 
 // Whoever is modelled with a beard or moustache of tufts has a row in BEARDS, so it grows out of his face (Steve 2026-12-28: twice they were found hanging before it).
-/** Theirs hangs from the chin as it was modelled and was looked at close up: orcs', trolls', a tauren's, or hidden behind a mask. */
-const HANGS = /^(orc|troll|tauren|draenei|broken|naaru)$/;
+/** Theirs hangs from the chin as it was modelled and was looked at close up: a Tauren's, a Draenei's, or hidden behind a mask. */
+const HANGS = /^(tauren|draenei|broken|naaru)$/;
 it('every beard modelled on a man with a face is grown out of it', () => {
   const dir = 'scripts/blender', missing: string[] = []; let seen = 0;
   for (const f of readdirSync(dir).filter((f: string) => f.endsWith('.py'))) {

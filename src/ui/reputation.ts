@@ -4,7 +4,9 @@ import { EXALTED, REPS, STANDINGS, placesOfRep, pointsWith, repOf, repsOf, stand
 import { hasQuests } from '../engine/maps';
 import { questsFor } from '../engine/maps/pact';
 import { BIOME_LABEL } from '../engine/names';
-import type { Faction } from '../engine/sides';
+import { CITY_LABEL, type Faction } from '../engine/sides';
+import { MOUNT_IDS, RACE_MOUNTS, mountDef, soldAt } from '../engine/mounts';
+import { RACE_NAMES, type RaceId } from './races';
 import type { Recent } from '../engine/types';
 import { asset } from './asset';
 
@@ -30,8 +32,13 @@ export const repRows = (r: Known, side: Faction, met: boolean): { n: number; htm
     return of.length ? `<h3 class="mounthead"><b>${ERA_NAMES[era]}</b></h3>${of.map(id => `<button class="rep" data-rep="${id}">${crest(id, 42)}<span><b>${REPS[id].name}</b>${repBar(r, id)}</span></button>`).join('')}` : '';
   }).join('') };
 };
-/** A faction, close to: what earns its reputation. */
-export const repCard = (r: Known, id: RepId, side: Faction): string => {
+/** The mounts a standing opens at a market: a faction's own by name, or a race's (not your own, which needs none). */
+const mountsBy = (id: RepId, race: string): string => ([3, 4] as const).map(at => {
+  const own = Object.entries(RACE_MOUNTS).find(([, m]) => m.rep === id && m.race !== race), names = [...MOUNT_IDS.filter(m => { const n = mountDef(m).rep; return n?.at === at && n.of.includes(id); }).map(m => mountDef(m).name), ...(own && at === EXALTED ? [`${RACE_NAMES[own[1].race as RaceId]} mounts`] : [])];
+  return names.length ? `<p class="what"><b>${STANDINGS[at]}</b> ${names.join(', ')}, sold in ${own ? CITY_LABEL[own[1].city] : CITY_LABEL[soldAt(MOUNT_IDS.find(m => mountDef(m).rep?.of.includes(id))!)[0]]}</p>` : '';
+}).join('');
+/** A faction, close to: what earns its reputation, and what it brings. */
+export const repCard = (r: Known, id: RepId, side: Faction, race: string): string => {
   const places = placesOfRep(id, side), list = (ks: typeof places, of: string) => ks.length ? `<p class="what"><b>${of}</b> ${ks.map(k => BIOME_LABEL[k]).join(', ')}</p>` : '';
-  return `<div class="comptip">${crest(id, 72)}<h3>${REPS[id].name}</h3>${repBar(r, id)}</div>${list(places.filter(k => hasQuests(k) && questsFor(k, side)), 'Quests')}${list(places.filter(k => !hasQuests(k)), 'Dungeons')}<p class="what"><b>Exalted</b> Title: ${TITLES.find(t => t.rep === id)?.text}</p>`;
+  return `<div class="comptip">${crest(id, 72)}<h3>${REPS[id].name}</h3>${repBar(r, id)}</div>${list(places.filter(k => hasQuests(k) && questsFor(k, side)), 'Quests')}${list(places.filter(k => !hasQuests(k)), 'Dungeons')}${mountsBy(id, race)}<p class="what"><b>Exalted</b> Title: ${TITLES.find(t => t.rep === id)?.text}</p>`;
 };
