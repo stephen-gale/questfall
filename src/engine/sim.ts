@@ -8,7 +8,7 @@ import { companionDrop, type CompanionId } from './companions';
 import { clone } from './clone';
 import { rand } from './rng';
 import {
-  PATROL, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  PATROL, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, FURY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, JUNK, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -1633,7 +1633,6 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   if ((p.overpowerT > 0 || p.rapidT > 0) && !s.enemies.some(e => alive(e) && hostile(e))) { p.overpowerT = 0; p.rapidT = 0; }
   if (p.saved && !s.enemies.some(e => alive(e) && hostile(e))) p.saved = undefined;
   // Timers: the swing timers, the GCD and cooldowns run all the time.
-  if (p.quick && (p.quick.time -= TICK) <= 0) p.quick = undefined;
   if (p.unseen && (p.unseen -= TICK) <= 0) found(s);
   p.swingT = Math.max(0, p.swingT - TICK); p.offT = Math.max(0, p.offT - TICK); p.shotT = Math.max(0, (p.shotT ?? 0) - TICK); p.trapCd = Math.max(0, (p.trapCd ?? 0) - TICK);
   if (p.cds) for (const k of Object.keys(p.cds) as AbilityId[]) if ((p.cds[k]! -= TICK) <= 0) delete p.cds[k];
@@ -1801,13 +1800,14 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   if (!archer && p.auto && tgt && !p.unseen && (p.action.kind === 'none' || through) && inReach(tgt) && !fleeing(s, tgt)) {
     const off = mm.offTime > 0 && p.offT <= 0 && p.swingT > TICK * 4, again = (h: 'main' | 'off') => mm.again[h] > 0 && rnd(s) < mm.again[h]; // (a fist weapon's: that hand's next blow comes straight after)
     if (through) {
-      if (p.swingT <= 0) { p.swingT = again('main') ? 0 : mm.swingTime; autoHit(s, p, tgt, 'main', 'auto', ev); }
-      else if (off) { p.offT = again('off') ? 0 : mm.offTime; autoHit(s, p, tgt, 'off', 'auto', ev); }
+      if (p.swingT <= 0) { p.swingT = again('main') ? 0 : mm.swingTime; swung(p); autoHit(s, p, tgt, 'main', 'auto', ev); }
+      else if (off) { p.offT = again('off') ? 0 : mm.offTime; swung(p); autoHit(s, p, tgt, 'off', 'auto', ev); }
     } else if (p.swingT <= 0 || off) {
       const hand = off ? 'off' : 'main', w = 'auto' as const;
       if (!moving) p.facing = angleOf(sub(tgt.pos, p.pos));
       p.action = { kind: 'swing', hand, t: 0, target: tgt.id, hit: false, with: w, n: p.swings++ };
       if (hand === 'main') p.swingT = again('main') ? 0 : mm.swingTime; else p.offT = again('off') ? 0 : mm.offTime;
+      swung(p);
       ev.push({ type: 'swing', step: p.swings, hand, with: w });
     }
   }
@@ -2040,11 +2040,12 @@ function dazed(e: Enemy, t: number) { if (t > 0 && alive(e) && !isBoss(e.type) &
 function wear(s: State, dmg: number, ev: GameEvent[]): number {
   const p = s.player, m = mods(s), through = absorb(s, dmg, ev);
   p.hp -= through;
+  if (dmg > 0) fill(s, RAGE.hit);
   if (m.enrage && dmg > 0) p.enraged = ENRAGE;
   if (p.hp <= 0 && m.cheat && !p.saved) { p.saved = true; p.hp = p.maxHp * m.cheat; ev.push({ type: 'proc', what: 'saved', id: 0, pos: { ...p.pos } }); }
   return through;
 }
-/** A blow dodged, parried or blocked: some back in the bar, a move readied, and a blow in answer to one struck hand to hand. */
+/** A blow dodged, parried or blocked: a move readied, and a blow in answer to one struck hand to hand. */
 function answered(s: State, e: Enemy | undefined, ev: GameEvent[]) {
   const m = mods(s);
   mayReady(s, 'avoid', ev);
@@ -2062,7 +2063,9 @@ export const chargesLeft = (p: Player, mm: ReturnType<typeof mods>, id: AbilityI
 const readyIn = (p: Player, mm: ReturnType<typeof mods>, id: AbilityId, t: number): boolean => { const cd = mm.cooldown(id); return !cd || Math.ceil((cooling(p, id) - t) / cd - 1e-6) < mm.charges(id); };
 const ready = (s: State, mm: ReturnType<typeof mods>, id: AbilityId) => chargesLeft(s.player, mm, id) > 0;
 
-/** What your next auto attack is worth (Skill.next: Slice and Dice, Power Infusion), one of them spent. */
+/** An auto attack made: one of Slice and Dice's spent (Skill.quick), whether it lands or not. */
+function swung(p: Player) { if (p.quick && --p.quick.n <= 0) p.quick = undefined; }
+/** What your next auto attack is worth (Skill.next: Power Infusion, Windfury), one of them spent. */
 function boosted(p: Player) {
   const b = p.boost;
   if (!b) return 1;
@@ -2360,13 +2363,14 @@ function updateShots(s: State, ev: GameEvent[]) {
           continue;
         }
         if (sh.kind === 'arrow' || sh.kind === 'spell') {
-          // The Archer's arrow: Auto Shot's like a swing (it can be dodged; it gives Focus), for its target, passing others by;
+          // The Archer's arrow: Auto Shot's like a swing (it can be dodged; it fills her bar), for its target, passing others by;
           // an ability's does what the ability does.
           if (sh.target !== undefined && sh.target !== e.id && s.enemies.some(o => o.id === sh.target && targetable(o))) continue;
           gone = true; sh.hit.push(e.id);
           ev.push(shotHit(sh));
           if (sh.ability) { abilityArrow(s, sh, e, ev); continue; }
           if (!sh.fury && avoided(s, e, ev)) continue;
+          fill(s, RAGE.swing * m.shotTime * m.speed);
           if (sh.fury) ev.push({ type: 'furyBlow', pos: { ...e.pos }, left: p.furyN ?? 0 });
           const fury = sh.fury ? { fury: true as const } : {};
           damageEnemy(s, e, sh.damage, norm(sh.vel), RANGED.knock * (sh.fury ? 2 : 1), !!sh.fury, 'strike', RANGED.hitstop * (sh.fury ? 1.8 : 1), ev, { crit: m.shotCrit, auto: true, ...fury });
@@ -2563,7 +2567,7 @@ function avoided(s: State, e: Enemy, ev: GameEvent[]): boolean {
 function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' | 'heroic' | 'cleave', ev: GameEvent[]) {
   const fury = w === 'auto' && (p.furyN ?? 0) > 0;
   const m = mods(s); let base = (w === 'auto' ? m.autos : 1) * (hand === 'main' ? m.swingDamage : m.offDamage) * (w === 'auto' ? (boosted(p) + (fury ? FURY.bonus : 0)) * (s.cls === 'paladin' && s.level >= IDENTITY.close.level ? 1 + IDENTITY.close.zeal : 1) : 1) * (s.cls === 'dreadknight' ? 1 + IDENTITY.sickly * dotsOn(e) : 1), venom = w === 'auto' && !!p.poison; const dir = norm(sub(e.pos, p.pos));
-  // (Heroic Strike and Cleave were paid as they were used; their blows give no rage.)
+  // (Heroic Strike and Cleave were paid as they were used; their blows fill nothing.)
   const kind = w;
   if (w !== 'auto') empower(s, ownMove(s.cls, w), e, e.pos, ev);
   if (kind === 'cleave') {
@@ -2575,6 +2579,7 @@ function autoHit(s: State, p: Player, e: Enemy, hand: 'main' | 'off', w: 'auto' 
   }
   if (!fury && avoided(s, e, ev)) return;
   if (fury) { p.furyN!--; ev.push({ type: 'furyBlow', pos: { ...e.pos }, left: p.furyN! }); }
+  if (w === 'auto') fill(s, RAGE.swing * (hand === 'main' ? m.swingTime : m.offTime * RAGE.off) * m.speed); // (haste brings more)
   if (venom) { base *= 1 + SKILLS.instantpoison.poison.bonus; if (--p.poison! <= 0) p.poison = undefined; ev.push({ type: 'venom', id: e.id }); }
   const heroic = kind === 'heroic', big = heroic || fury;
   // A glancing blow (an auto-attack swing only): more often, and weaker, the higher the enemy is above you; never a crit.
@@ -2657,12 +2662,14 @@ function chargeImpact(s: State, p: Player, e: Enemy, ev: GameEvent[], at: Vec = 
 }
 
 
-/** The Primary's gain put in the bar (Unbridled Wrath and its like add to it), up to the most you can hold: the only thing
- *  that fills it (RAGE). None at all until there's something to spend it on (level 2), so it starts from nothing then. */
-function addRage(s: State, amount: number) {
+/** The Primary's gain put in the bar (Unbridled Wrath and its like add to it), up to the most you can hold. None at all until
+ *  there's something to spend it on (level 2), so it starts from nothing then. */
+const addRage = (s: State, amount: number) => fill(s, amount * mods(s).rageGain);
+/** What an auto attack landing or a blow taken puts in it (RAGE): as it is, whatever the talents. */
+function fill(s: State, amount: number) {
   const m = mods(s);
   if (!m.knows(isRanged(s.cls) ? 'arcane' : 'heroic')) { s.player.rage = 0; return; }
-  s.player.rage = Math.min(m.rageMax, s.player.rage + amount * m.rageGain);
+  s.player.rage = Math.min(m.rageMax, s.player.rage + amount);
 }
 
 /** The dead sent flying by a hard blow (THROW), on their backs away from it. Not a boss, nor what's rooted or too heavy. */

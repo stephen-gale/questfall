@@ -1598,7 +1598,7 @@ block button, no parry window.
 ## Pace and packs (every class)
 Steve 2026-12-25: "the game currently is way too fast-paced ... I would like us to return to a World of Warcraft style of play which feels more
 rhythmic and intentional", and "hacking through wolves and bears just feels odd". He chose WoW's pace and WoW's packs (`TOUGH`, `ARPG` in `tuning.ts`; the global cooldown that came with it went on 2026-12-26, and health went up for it):
-- **A mob lasts about 6 s** of your moves at every level: its health is multiplied by `TOUGH.at` (×3 at level 1, about 4 from 5 to 20, 9.4 at 60),
+- **A mob lasts about 6 s** of your moves at every level: its health is multiplied by `TOUGH.at` (×3 at level 1, a little over 4 from 5 to 20, 10.3 at 60),
   and the kinds are drawn together about 150 health (`close`), so a wolf takes about 4 s and an ogre about 11. What they hit for hasn't changed.
 - **Out in the zones** beasts, elementals, plants and dragons stand **alone** (`lives`), and so do the heavies; folk stand in **twos** (`ARPG.out`), and the little
   and the many (kobolds, murlocs, gnolls, goblins, imps, ghouls, bandits...) in **threes** (`ARPG.crowd`), each a little frailer (×0.72 and ×0.5; 0.8 and 0.62 till 2026-12-27, when auto attacks stopped splashing).
@@ -1634,7 +1634,7 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
   health, ×2 XP, a little bigger, its frame an elite's. About every 9 s it winds up a **Crushing Blow** for 2.2 s, its cast bar up,
   for three times its blow, at whoever it's fighting. Stun or interrupt it, or take it on a shield: stepping away doesn't help. The rest of the pack
   hit as they did.
-- **Bosses** have more health the higher you both stand (`bossHp`): ×1 at 10, ×3.6 at 60, so each is a fight.
+- **Bosses** have more health the higher you both stand (`bossHp`): ×1.08 at 10, ×3.9 at 60, so each is a fight.
 - Checked by timing every class with its suggested skills at 10, 24, 40 and 60: one mob 3 to 9 s (5 to 6 in the middle), two 5 to 14 s (about 10), a zone's boss 15 to 44 s (about 28), at about 50 presses
   a minute (70 to 145 before). One mob costs next to no health, two about a tenth.
 
@@ -1796,7 +1796,7 @@ The third class (Change character → New character → Mage), her own character
 move for move**: the same rules and numbers under Classic WoW's mage spells, so the two ranged classes match and both
 match the Warrior. She wears **cloth** (60% of plate's armour, as leather), fights from range with a **staff or wand**
 (no melee), and her main attribute is **Intellect** (1% damage, 0.15% crit and 0.08% dodge a point, +3 a level; the
-other, Agility, a fifth of the damage). Her rage is **Mana**: a blue bar filled only by her Primary (see Rage, Energy, Focus and Mana), never draining (WoW's mana starts full and is
+other, Agility, a fifth of the damage). Her rage is **Mana**: a blue bar (see Rage, Energy, Focus and Mana), never draining (WoW's mana starts full and is
 spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is her helm, her robe her chest piece.
 
 - **Shoot** is her auto attack, the Hunter's Auto Shot: an arcane bolt from her wand or staff at her target **anywhere
@@ -1860,17 +1860,17 @@ The fourth class (Change character → New character → Rogue), her own charact
 twin move for move**: the same rules and numbers under Classic WoW's rogue moves (`TWIN` in `src/engine/tuning.ts`), as
 the Mage is the Hunter's. She wears **leather** (as the Hunter), fights in melee with **daggers, fist weapons, swords, axes and maces, one-handed
 only** (she starts with a Worn Dagger) (no shield, no two-handers: one blade, or a blade in each hand from **level 20** (Steve 2026-12-21: a real reward at 20), ten levels before the
-Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is **Energy**: a yellow bar
-filled only by her Primary. Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
+Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is **Focus**, as the Hunter's
+(Steve 2026-12-28; Energy till then): an orange bar. Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
 bow); her hood is her helm. She learns her abilities and talents at the city's **tavern** (Steve 2026-12-27; in every capital: `trainerPiece`).
 
 - **Stealth:** out of a fight she's hard to see: a camp notices her only at **half** the usual distance (`STEALTH`), so
   she can pick her fights and open with Cheap Shot.
 - One blade fights as weapon and shield does (×1 dealt and taken, 8% parry) but with **no block**.
 
-| Ability | Level | Energy | Effect |
+| Ability | Level | Focus | Effect |
 |---|---|---|---|
-| Cheap Shot | 1 | +30 | As Charge: her big button, the Energy builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 4 s cooldown (2.4 at level 1) |
+| Cheap Shot | 1 | +30 | As Charge: her big button, the Focus builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 4 s cooldown (2.4 at level 1) |
 | Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
 | Blade Flurry | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.4 units |
 | Garrote | 4 | 10 | As Rend: her target bleeds, 8 ticks of 0.5 units, the first at once, then every second, on the one target; laid again it starts afresh |
@@ -1879,7 +1879,7 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 | Fan of Knives | 40 | 20 | As Thunder Clap: 0.9 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Eviscerate | 16 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Kick | 12 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
-| Slice and Dice | 8 | 20 | Her auto attacks come 40% faster for 15 s, by the clock as WoW's (Steve 2026-12-27); pressed again, it starts again |
+| Slice and Dice | 8 | 20 | Her next 40 auto attacks come 40% faster, landed or not, kept till used (Steve 2026-12-28; about 12 s of blows with a blade in each hand, 24 with one); the number left is on its button, and pressed again, there are 40 again. Every button that counts blows shakes at each of the last few (`lastFew`, `skills.ts`: 5 of 40 or more, 3 of 10) |
 | Ambush | 18 | 25 | 2 units; 2.3 times that above 90% health, or from Vanish. 4 s cooldown |
 | Instant Poison | 20 | 20 | Coats her weapons (Steve 2026-12-27): her next 100 auto attacks that land do 40% more, all they catch included; the blows left are counted on its button. Kept from fight to fight till used, never by the clock; put on again there are 100 again |
 | Vanish | 22 | 0 | Everything after her loses her for 6 s or till she strikes, and stands where it is; shots in the air at her are lost. Ambush is ready at once and hits as on an unhurt enemy. If it runs out, those within half the usual distance (and any boss) find her again, the rest go home. 20 s cooldown |
@@ -1891,7 +1891,7 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 ## Priest
 The fifth class (Change character → New character → Priest), the **Mage's sister in kind: the Hunter's twin move for
 move** under Classic WoW's priest spells (`TWIN` in `src/engine/tuning.ts`), holy gold and shadow violet. **Cloth**,
-a **wand or staff** (Shoot as the Mage's, gold), **Intellect**, a blue **Mana** bar filled by her Primary (never draining);
+a **wand or staff** (Shoot as the Mage's, gold), **Intellect**, a blue **Mana** bar (never draining);
 the off-hand orb from 16. Drawn as the Mage's figure for now. Races: Human, Dwarf, Night Elf, Forsaken (and the
 Troll once there is one). She learns her talents at the **church** in the city (every city has one).
 
@@ -1917,8 +1917,8 @@ Troll once there is one). She learns her talents at the **church** in the city (
 
 ## Warlock
 The seventh class, **the Hunter's twin move for move** under Classic WoW's warlock spells (`TWIN`), fel shadow and
-hellfire. **Cloth**, a **wand or staff** (Shoot as the Mage's, violet), **Intellect**, a blue **Mana** bar filled by
-his Primary; the off-hand orb from 16. Drawn as the Mage's figure for now. Races: Human, Forsaken, Orc (and the Gnome
+hellfire. **Cloth**, a **wand or staff** (Shoot as the Mage's, violet), **Intellect**, a blue **Mana** bar;
+the off-hand orb from 16. Drawn as the Mage's figure for now. Races: Human, Forsaken, Orc (and the Gnome
 once there is one). He learns his talents at the **Slaughtered Lamb** in the city (a small dark crypt tucked into a north corner by
 the walls, `src/engine/town.ts`).
 
@@ -1988,7 +1988,7 @@ Night Elf (and the cattle-folk once there are some). She learns her talents at t
 ## Paladin
 The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
 **Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 20 (**no dual wield**: a one-hander goes in the main hand only, the Character screen offers no off hand for it, and one worn there in an old save goes back to the bag (`handsOf` in `loot.ts`); the same for the Druid); his
-rage is **Mana** (a blue bar filled only by his Primary). Drawn as the Warrior's figure.
+rage is **Mana** (a blue bar). Drawn as the Warrior's figure.
 Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church** in the city.
 
 - **Hammer of Justice is thrown** (Steve: "paladins don't rush around"): Charge's damage, stun and Mana, but he stays
@@ -2025,7 +2025,7 @@ everybody (the Enclave's own, in Death's Breach, is white to them). Nobody else 
 
 He works as the Warrior does move for move (`TWIN`), with four things of his own (`IDENTITY`):
 
-- **Runic Power** is his bar, filled by his Primary as every class's is.
+- **Runic Power** is his bar, filled as every class's is.
 - **Sickness:** his auto attacks and next-blow moves land 13% harder for each damage over time of his on whom they strike.
 - **His thrall**, a ghoul, fights beside him from level 10.
 - Up close, from level 10, he takes 25% less.
@@ -2054,7 +2054,7 @@ He works as the Warrior does move for move (`TWIN`), with four things of his own
 The ninth class, **the Hunter's twin move for move** under Classic WoW's elemental shaman spells (`TWIN`): storm, frost,
 flame and earth. **Mail** (80% of plate's armour; its classes Light Mail, Chainmail, Scalemail, Banded, Green Dragonscale,
 Triumphant), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
-a blue **Mana** bar filled by his Primary; the off-hand orb from 16. Drawn as the Mage's figure for now, in mail
+a blue **Mana** bar; the off-hand orb from 16. Drawn as the Mage's figure for now, in mail
 sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Tauren. He learns his talents at the
 **Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); in Orgrimmar, at Grommash Hold.
 
@@ -2127,14 +2127,18 @@ against Battle and Berserker).
 A slower weapon's swings take longer by its speed and hit harder by as much.
 
 ## Rage, Energy, Focus and Mana
-Every class's bar works the same way (Steve 2026-12-27: "All resources need to act the same - they are generated only by the
-Primary"): Rage (Warrior, Druid in Bear Form), Energy (Rogue, Druid in Cat Form), Focus (Hunter), Mana (Mage, Priest, Warlock,
+Every class's bar works the same way (Steve 2026-12-27: "All resources need to act the same"): Rage (Warrior, Druid in Bear
+Form), Focus (Hunter, Rogue), Energy (Druid in Cat Form), Mana (Mage, Priest, Warlock,
 Paladin, Shaman) and Runic Power (Death Knight) differ in name and colour alone. All are **0–100**, and none before level 2
 (nothing to spend it on).
 
-- **Only the Primary fills it** (the big button): **30** a press (`GIVES`, `src/engine/skills.ts`), 1 more a rank, so about two
-  moves' worth every 4 or 5 s. Nothing comes back by itself, in a fight or out of one, nor from auto attacks, crits, kills or being hit.
-- Talents that used to give some back have the Primary give more instead.
+- **The Primary fills most of it** (the big button): **30** a press (`GIVES`, `src/engine/skills.ts`), 1 more a rank, so about two
+  moves' worth every 4 or 5 s. Talents that give more have the Primary give it.
+- **Fighting fills the rest** (Steve 2026-12-28: "Resource should accumulate on auto attack hits and taking damage"; `RAGE`,
+  `src/engine/tuning.ts`): an auto attack that lands gives **2.5** for each second between that hand's swings (so 2.5 a second
+  whatever the weapon; the off hand half as much; attack speed brings more), and a blow taken or blocked **2**. One that misses, or
+  that you dodge or parry, gives nothing.
+- Nothing comes by itself, in a fight or out of one, nor from crits or kills.
 - It never drains: what's left after a fight is there for the next.
 
 ## Talents
@@ -2251,13 +2255,13 @@ The effect is a first rank's.
 | Talent | Row | Effect | Ranks |
 |---|---|---|---|
 | Malice | 1 | +1% chance to crit | 5 |
-| Improved Sinister Strike | 1 | Sinister Strike deals 5% more and costs 2 less Energy | 2 |
+| Improved Sinister Strike | 1 | Sinister Strike deals 5% more and costs 2 less Focus | 2 |
 | Opportunity | 1 | Garrote and Ambush deal 5% more | 5 |
 | Improved Eviscerate | 2 | Eviscerate deals 8% more | 3 |
 | Lightning Reflexes | 2 | +1% chance to dodge | 5 |
 | Camouflage | 2 | +2% movement speed | 5 |
 | Lethality | 3 | Crits deal 4% more | 5 |
-| Ruthlessness | 3 | Your Primary generates 4% more Energy | 3 |
+| Ruthlessness | 3 | Your Primary generates 4% more Focus | 3 |
 | Riposte | 3 | Avoiding or blocking an attack strikes back for 60% of an auto attack | 1 |
 | Improved Ambush | 3 | Ambush has +10% chance to crit | 3 |
 | Vile Poisons | 4 | +3% damage over time. Envenom deals 5% more | 5 |
@@ -2272,7 +2276,7 @@ The effect is a first rank's.
 | Deadliness | 6 | +2% damage | 5 |
 | Preparation | 6 | Kills take 2 s off every cooldown | 1 |
 | Hunger For Blood | 7 | +5% damage for each of your afflictions on an enemy | 1 |
-| Adrenaline Rush | 7 | Your Primary generates 25% more Energy | 1 |
+| Adrenaline Rush | 7 | Your Primary generates 25% more Focus | 1 |
 | Shadow Dance | 7 | +15% damage to stunned enemies. Ambush has one more charge | 1 |
 
 ### The Priest's talents

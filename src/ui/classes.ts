@@ -40,7 +40,7 @@ export const CLASS_UI: Record<ClassId, ClassUi> = {
     uses: { shield: ['main', 'shield'], two: ['two'], dual: ['main', 'off'] }, proc: 'Overpower!', daze: 'Dazed' },
   archer: { trainer: { piece: 't_archery_', name: 'archery range' }, blurb: 'Ranged · bow and beast', bar: 'focus', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Quiver', proc: 'Rapid Fire!', daze: 'Dazed' },
   mage: { trainer: { piece: 't_sanctum', name: "Wizard's Sanctum" }, blurb: 'Ranged · fire and frost', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Fingers of Frost!', daze: 'Chilled', spell: 0x9ae4ff },
-  rogue: { trainer: { piece: 't_tavern_', name: 'tavern' }, blurb: 'Melee · quick blades', bar: 'energy', weapons: ['main', 'off'],
+  rogue: { trainer: { piece: 't_tavern_', name: 'tavern' }, blurb: 'Melee · quick blades', bar: 'focus', weapons: ['main', 'off'],
     uses: { shield: ['main'], two: [], dual: ['main', 'off'] }, proc: 'Riposte!', daze: 'Dazed' },
   priest: { trainer: { piece: 't_church_', name: 'church' }, blurb: 'Ranged · holy and shadow', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Surge of Light!', daze: 'Slowed', spell: 0xfff0b0 },
   warlock: { trainer: { piece: 't_hall_', name: 'The Slaughtered Lamb' }, blurb: 'Ranged · curses and a demon', bar: 'mana', weapons: ['ranged', 'quiver'], uses: RANGED_USES, quiver: 'Off hand', proc: 'Shadow Trance!', daze: 'Cowering', spell: 0xb070ff },

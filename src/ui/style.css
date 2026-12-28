@@ -425,9 +425,9 @@ body.menu #face { display: none; }
 /* Rage: a red bar under the green health bar. */
 .rage { height: 6px; border-radius: 1px; background: var(--trough); border: 0; box-shadow: var(--bezel); overflow: hidden; }
 .rage i { display: block; height: 100%; width: 0; background: var(--bar-rage); transition: width .15s; } /* (WoW's rage red) */
-.rage.focus i { background: var(--bar-focus); } /* (the Hunter's Focus: WoW's orange) */
+.rage.focus i { background: var(--bar-focus); } /* (the Hunter's and Rogue's Focus: WoW's orange) */
 .rage.mana i { background: var(--bar-mana); } /* (Mana: WoW's blue) */
-.rage.energy i { background: var(--bar-energy); } /* (the Rogue's Energy: WoW's yellow) */
+.rage.energy i { background: var(--bar-energy); } /* (the Druid's Energy as a cat: WoW's yellow) */
 .rage.dread i { background: var(--bar-dread); } /* (the Death Knight's Dread: cold grey-blue) */
 .xp { height: 3px; border-radius: 1px; background: #0d0b0c; overflow: hidden; }
 .xp i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
