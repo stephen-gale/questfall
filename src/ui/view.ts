@@ -341,6 +341,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   rockelemental: { coats: ['rockelemental', 'rockelemental_slag', 'elementalslave'], in: { hallsoflightning: 1, alterac: 2 } },
   drake: { coats: ['drake', 'drake_azure', 'skytalon'], in: { nexus: 1, oculus: 1, crystalsong: 1, dragonblight: 2 } },
   whelp: { coats: ['whelp', 'azurewhelp', 'whelp_twilight', 'whelp_veridian'], in: { obsidiansanctum: 2, oculus: 1, nexus: 1, bloodmyst: 3, swamp: 3 } },
+  bogbeast: { coats: ['bogbeast', 'bogbeast_magicbound'], in: { borean: 1 } }, // (the Magic-bound Ancients)
   borer: { coats: ['borer', 'borer_red', 'borer_teal', 'borer_green'], in: { ragefire: 1, sunkentemple: 2, desolace: 3 } }, // (Earthborers, Murk Worms, Rock Borers)
   threshadon: { coats: ['threshadon', 'threshadon_murk', 'threshadon_green', 'threshadon_deep'], in: { dustwallow: 1, lochmodan: 2, blackfathom: 3 } }, // (the Murk Threshers, the Loch's)
   scarab: { coats: ['scarab', 'scarab_spire', 'scarab_pink'], in: { lowerblackrock: 1, ahnruins: [2, 2, 0] } }, // (the Spire Scarabs, the Shriekers)
