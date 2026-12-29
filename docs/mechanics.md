@@ -3331,7 +3331,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 - **Armour** (Steve, 2026-12-24: "Names, plus the iconic pieces modelled"): 679 pieces of it, listed boss by boss in `docs/boss-armour.md`: WoW's names, on shapes the game has in their own colours, and fifty famous helms, shoulders and chests with models of their own.
 - **How often** (`RIFT_LOOT`): three quarters of the non-set pieces bosses leave are one of their own (`own`), the rest any epic (or rare, where there's no set).
 - **How good** (`bossItem`): a rare (1.5× a green's points) in the levelling dungeons, five levels above the dungeon's, and at Tier 0; past that an epic: a weapon, shield or orb with the points of the place's own set, armour between the set before's and its own. 60% go to your class's main attribute, the rest to Stamina.
-- **At the Meeting Stone**: Boss loot on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
+- **At the Meeting Stone**: Drops on a place's page goes boss by boss, the last one's too (Steve, 2026-12-29: "show sub boss loot as well as main boss loot"): those of his own your class can use, ticked once you've had them (`Recent.arms`), the set he leaves a piece of, and last which bosses leave only a random one (`dropsAt`, `src/ui/dungeonLeft.ts`). They don't count towards Completed.
 - **A Druid's staves**: the bosses' staves that were made for one in WoW (Hydrocane, Pillar of Ferocity and thirteen more: `both` in the tables) go to Druids as two-handers and to casters as ever.
 
 | Boss | Leaves |

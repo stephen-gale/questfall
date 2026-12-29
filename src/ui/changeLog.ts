@@ -7,7 +7,7 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',
     'Northrend\'s Runed Giants, Spores and Scourged Flamespitters look as they do in WoW',
-    'Class sets are armour alone, as in WoW: weapons, shields and orbs come from bosses',
+    'Class sets are armour alone; every boss\'s drops are listed at the Meeting Stone',
     'Choose your character\'s skin, hair, beard, piercings and horns, all WoW\'s own',
     'Undead look as they do in WoW: bare bones, claws and 25 rotting faces to pick from',
     'Dungeon and raid bosses all marked on the maps; loading screens closer, many with a boss',
