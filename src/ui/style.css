@@ -113,7 +113,9 @@ button { font-family: var(--body); }
 .card:is(.stone, .flight) .sfilter input { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: #1f4f8f; }
 .card.stone .list.road { height: 440px; flex: 0 1 auto; } .card.stone .list .none { margin: 40px 0; } .card.stone .list.road:has(.none) { height: 150px; }
 .card.stone .top { display: flex; justify-content: center; align-items: center; gap: 16px; } #questcard .card.stone .go { flex: none; min-height: 48px; }
-#questcard .card.stone .toarms { display: block; width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0 12px; font: 15px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); } .card.stone .rwinfo .by { margin: 0 0 6px; font: 500 15px var(--body); color: #5a4426; }
+#questcard .card.stone .toarms { display: block; width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0 12px; font: 15px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); }
+.card.stone .drops { margin: 14px 2px 0; } #questcard .card.stone .drops h3 { margin: 0 0 6px; font-size: 16px; color: #14386e; text-align: left; } #questcard .card.stone .drops .rewards { justify-content: flex-start; margin: 0; }
+#questcard .card.stone .drops p { margin: 4px 0 0; font: 500 15px var(--body); text-align: left; } #questcard .card.stone .drops .rwinfo { min-height: 0; margin: 8px 0 0; }
 .card.stone .left { margin: 12px 2px 0; } #questcard .card.stone .left p { display: flex; justify-content: space-between; margin: 0; padding: 4px 0; font: 500 15px var(--body); text-align: left; } #questcard .card.stone .left p.full { color: #6a5636; }
 body.menu #quests { display: none; }
 /* The Hearthstone: a round button on the right, in reach of the thumb; glowing while it's cast. */
@@ -129,7 +131,7 @@ body.menu #quests { display: none; }
 #bagbtn { position: fixed; left: calc(var(--pad) + 3px); bottom: calc(env(safe-area-inset-bottom) + var(--floor) + 69px); width: 54px; height: 54px; padding: 0; border-radius: 50%; z-index: 3;
   background: #140c06; border: 0; box-shadow: 0 0 0 3px #8a8270, 0 4px 10px #000a; }
 #bagbtn i { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; }
-#bagbtn img { width: 124%; height: 124%; margin: -10% -12%; display: block; pointer-events: none; } /* (the bag a little closer than in its painting) */
+#bagbtn img { width: 100%; height: 100%; display: block; pointer-events: none; } /* (as it is in the inventory, no closer: Steve 2026-12-29) */
 #bagbtn b { position: absolute; right: -14px; bottom: -6px; min-width: 22px; height: 20px; padding: 0 5px; white-space: nowrap; border-radius: 10px; font-size: 13px; line-height: 20px; text-align: center;
   color: #f4ead2; background: linear-gradient(#2a2418, #0e0a06); box-shadow: 0 1px 4px #000c; pointer-events: none; }
 #bagbtn.low b { color: #ffa040; }

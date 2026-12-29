@@ -4,7 +4,8 @@
 // 2026-12-28: "Set pieces yes but other drops are not required to collect"; "Companions and mounts should be needed too").
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from '../engine/companions';
 import { GUARDIANS, guardianIn, metBy, type GuardianId } from '../engine/guardians';
-import { SETS, type ClassId, type ItemKind, type SetTier } from '../engine/loot';
+import { armsAt, type BossArm } from '../engine/bossLoot';
+import { SETS, type ClassId, type ItemKind, type SetTier, type ShotWith } from '../engine/loot';
 import { MAPS, mapOf } from '../engine/maps';
 import { mapFor } from '../engine/maps/pact';
 import { mountDef, mountsFor } from '../engine/mounts';
@@ -26,6 +27,12 @@ export interface Tally { kind: LeftKind; got: number; of: number }
 
 /** A place's bosses, its last (its guardian) among them (for a side, those it meets). */
 export const bossesAt = (k: WildKind, side?: Faction): GuardianId[] => mapOf(k)?.bosses?.map(b => b[0] as GuardianId).filter(b => metBy(b, side)) ?? [guardianIn(k)!];
+/** What each of a place's bosses leaves of his own that `cls` can use (a Hunter who shoots with `shot`), in the order they're met, and those with
+ *  nothing of their own for them. */
+export function dropsAt(k: WildKind, cls: ClassId, side?: Faction, shot?: ShotWith): { own: [GuardianId, BossArm[]][]; rest: GuardianId[] } {
+  const all = bossesAt(k, side).map((g): [GuardianId, BossArm[]] => [g, armsAt([g], cls, shot)]);
+  return { own: all.filter(([, arms]) => arms.length), rest: all.filter(([, arms]) => !arms.length).map(([g]) => g) };
+}
 /** Companions named for no zone whose mobs live in just one all the same. */
 const ONLY: Partial<Record<CompanionId, WildKind>> = { corehound: 'blackrockdepths', mechanopeep: 'gnomeregan', crashin: 'gnomeregan' };
 /** Whether a find is this place's own: what also drops elsewhere never holds a dungeon open. */

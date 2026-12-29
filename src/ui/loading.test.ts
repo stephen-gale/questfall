@@ -13,6 +13,6 @@ test('every zone, dungeon, raid and city has its loading screen\'s picture, and 
 
 test('each picture\'s sight, by name, is one its place has', () => {
   const sights = (k: string) => (MAPS as Record<string, { marks: (string | number)[][] }>)[k]?.marks.filter(m => m[1]).map(m => m[0]);
-  const views = /^(town \w+|(bridge|dock) \d+ [ab]|lair|(square|hearth|landing|start) [nesw])$/;
+  const views = /^(town \w+|(bridge|dock) \d+ [ab]|lair|boss \w+|(square|hearth|landing|start) [nesw])$/;
   expect(Object.entries(taken).filter(([k, [name]]) => !views.test(name as string) && !sights(k)?.includes(name as string)).map(([k, [name]]) => `${k}: ${name}`)).toEqual([]);
 });
