@@ -494,7 +494,11 @@ if __name__ == '__main__':
     a = sys.argv[1:]; races = RACES
     if '-r' in a: i = a.index('-r'); races = a[i + 1].split(','); a = a[:i] + a[i + 2:]
     dir, out, *ask = a; os.makedirs(out, exist_ok=True)
-    for f in sorted(glob.glob(HERE + '/suits_*.py')): importlib.import_module(os.path.basename(f)[:-3])
+    for f in sorted(glob.glob(HERE + '/suits_*.py')):
+        try: importlib.import_module(os.path.basename(f)[:-3])
+        except Exception as e: # (someone else's file may be half written: only what's asked for has to be right)
+            if not ask: raise
+            print('!!', os.path.basename(f), type(e).__name__, e, 'line', getattr(e, 'lineno', None) or (e.__traceback__.tb_next or e.__traceback__).tb_lineno)
     from multiprocessing import Pool
     with Pool(4) as pool:
         for r in pool.imap_unordered(one, [(n, dir, out, races) for n in SUITS if not ask or n in ask]): print(r, flush=True)
