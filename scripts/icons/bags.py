@@ -213,11 +213,12 @@ def netherweave():
     B0 = lambda p: puff(side(p, *S((262, 60))[0], *S((372, 880))[0], .85), body, .36, .28) - .014 * np.sin(p[:, 0] * 8 + p[:, 1] * 5)
     F = lambda p: slab(p, flap, .13, .06, .4, 0, -.16, .75)
     def run(f, q, n=0, lift=.0): return on(f, S(*q), lift, n or None)
-    def tongue(y, w, d, x0=0.0): return [(x, y - d) for x in np.linspace(x0, w - .13, 6)] + [(w - .11 + .11 * math.sin(t), y - d * math.cos(t)) for t in np.linspace(0, math.pi, 11)] + [(x, y + d) for x in np.linspace(w - .13, x0, 6)]
-    rows = (.17, .47, .77); ovals = [S(*on_flap(*q)) for y in rows for q in both(tongue(y, .4, .115))]; inner = [S(*on_flap(*q)) for y in rows for q in both(tongue(y, .33, .05, .05))]; gems = [S(*on_flap((.5, y - .1), (.548, y), (.5, y + .1), (.452, y), (.5, y - .1))) for y in rows]
+    def egg(x, y, w, d, n=2.0): return [(x + w * math.copysign(abs(math.cos(t)) ** (2 / n), math.cos(t)), y + d * math.copysign(abs(math.sin(t)) ** (2 / n), math.sin(t))) for t in np.linspace(0, 2 * math.pi, 33)]  # (curved all the way round: Steve 2026-12-29)
+    way = np.cumsum([(math.sin(1.9 * math.cos(t)), math.cos(1.9 * math.cos(t))) for t in np.linspace(-math.pi / 2, 5.5 * math.pi, 90)], 0); way = (way - way.min(0)) / np.ptp(way, 0); wave = [(.05 + .36 * x, .03 + .9 * y) for x, y in way]  # (one thread winding down each half, never closed: closed rings look like holes)
+    rows = [.03 + .9 * k / 6 for k in (1, 3, 5)]; waves = [S(*on_flap(*q)) for q in both(wave)]; ovals = [S(*on_flap(*q)) for q in both([(.0, .0)] + wave + [(.0, .96)])]; inner = [S(*on_flap(*q)) for y in rows for q in both([(.19 + .15 * math.sin(t), y - .05 * math.cos(t)) for t in np.linspace(0, math.pi, 15)])]; gems = [S(*on_flap(*egg(.5, y, .014, .05))) for y in rows]
     g0 = np.linspace(-1.6, 1.6, 320); gx, gy = np.meshgrid(g0, g0); gd = np.min([poly(np.stack([gx.ravel(), gy.ravel()], -1), o) for o in ovals], 0).reshape(320, 320)
     def oval(p): c = (p[:, :2] + 1.6) / 3.2 * 319; return ndi.map_coordinates(gd, [c[:, 1], c[:, 0]], order=1, mode='nearest')
-    scroll = [on(F, o, .006) for o in ovals + gems]; fine = [on(F, o, .008) for o in inner]
+    scroll = [on(F, o, .006) for o in waves + gems]; fine = [on(F, o, .02) for o in inner]
     edge = on(F, [tuple(np.mean(flap, 0) + (np.array(q) - np.mean(flap, 0)) * .975) for q in flap + flap[:1]], .006); edge[:, 2] = np.maximum(edge[:, 2], .28)
     mouth = loop(S((108, 112), (150, 62), (262, 48), (268, 100), (235, 165), (140, 170)), 28); mz = lambda p: slab(p, mouth, .1, .04, .2); rim = on(mz, mouth + mouth[:1], .015)
     lside = run(B0, [(122, 160), (130, 340), (132, 560), (142, 720), (185, 860)], 16, .0); lside[:, 2] = np.maximum(lside[:, 2], -.1); corner = run(B0, [(330, 420), (352, 560), (372, 720), (380, 850)], 12, .0)
@@ -229,7 +230,7 @@ def netherweave():
     low = [curve([V(*S(q)[0], z) for q, z in zip(P, (.3, .3, .24, .2))], 12) for P in (((240, 845), (228, 900), (252, 950), (258, 1010)), ((290, 842), (312, 890), (300, 945), (304, 1010)), ((215, 850), (200, 890), (212, 930), (196, 975)))]
     t0, t1 = run(B0, [(255, 545), (280, 745)], 0, .03); gem = run(B0, [(238, 462)], 0, .03)[0]; sa, sb = V(*S((690, 170))[0], -.25), V(*S((1080, 20))[0], -.4)
     golds, seams, ends = threads((edge, .019), (rim, .017), *[(l, .0135) for l in scroll]), threads((lside, .014), (corner, .009)), threads(*[(t, .013) for t in bow + tails + low])
-    thick = lambda i: .014 + .032 * math.sin(math.pi * i / 19); moon = threads(*[(np.array([u, v]), round((thick(i) + thick(i + 1)) / 2, 3)) for i, (u, v) in enumerate(zip(crescent, crescent[1:]))], (hang, .017)); under = threads((line, .009)); lilac = threads(*[(l, .009) for l in fine])
+    thick = lambda i: .014 + .032 * math.sin(math.pi * i / 19); moon = threads(*[(np.array([u, v]), round((thick(i) + thick(i + 1)) / 2, 3)) for i, (u, v) in enumerate(zip(crescent, crescent[1:]))], (hang, .017)); under = threads((line, .009)); lilac = threads(*[(l, .012) for l in fine])
     def stitch(P, long, lean): return [np.array([a - m - (0, 0, .013), a + (0, 0, .015), a + m - (0, 0, .013)]) for i, a in enumerate(P) for t in [P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]] for t in [t / np.linalg.norm(t)] for m in [np.array([-t[1], t[0], 0]) * long + t * lean * long]]
     laced = threads(*[(q, .017) for q in stitch(lace, .055, .5) + stitch(foot, .045, .5)])
     def parts(p):
