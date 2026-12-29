@@ -10,6 +10,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Class sets are armour alone, as in WoW: weapons, shields and orbs come from bosses',
     'Choose your character\'s skin, hair, beard, piercings and horns, all WoW\'s own',
     'Bosses already standing in their lair no longer announce that they rise',
+    'Ambush hits hard on any enemy above 75% health, not only above 90%',
   ] },
   { day: '2026-12-28', lines: [
     'Stormwind rebuilt after WoW\'s; leaders like Thrall and Velen in cities; floors blend',
