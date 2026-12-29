@@ -9,6 +9,8 @@ One outside every town of every open zone, both sides' (`graveyardBy`, `src/engi
 as the zone is laid, so a new zone or town gets one by itself. **Release Spirit** puts you in the nearest one to where you fell (`graveyardFor`, `sim.ts`); in a city, still the tavern's door; in a dungeon, its way in.
 Models `lm_graveyard` (two bowed rows of dark headstones before a low curved wall) and `lm_graveyard_wild` (Grizzly Hills: heaps of earth inside a fence of logs).
 The **Spirit Healer** hovers over each, seen only by ghosts, as in WoW (`src/ui/spiritHealer.ts`): drawn as light, never solid. She's to be seen, not spoken to: you still run back to your body.
+**In every dungeon and raid** (Steve 2026-12-29: "Add a spirit healer at every dungeon spawn point") she hovers at the way in too, just up the screen from where Release Spirit puts you, clear of walls and furniture (`healersIn`, `src/engine/packs.ts`), with no graveyard under her: worked out from the way in, so a new one gets hers by itself. Old Hillsbrad has hers at the way in besides the two over its graveyards.
+Look at any with `node scripts/playtest/wayside.cjs <dist> <out> <dungeon>:rise`.
 
 ## Signposts
 

@@ -1,6 +1,7 @@
 // What stands by the roads (wayside.ts): a graveyard outside every town of every open zone, and signposts where roads part.
 import { describe, expect, it } from 'vitest';
-import { hasQuests } from './maps';
+import { hasQuests, isRift } from './maps';
+import { HEALER, healersIn, riftSpot } from './packs';
 import { seedFor, type Faction } from './sides';
 import { graveyardFor, step } from './sim';
 import { idle, newGame } from './testkit';
@@ -37,6 +38,15 @@ describe('by the roads', () => {
       }
     }
     expect(all).toBeGreaterThan(60);
+  }, 120000);
+  it('a Spirit Healer hovers by where a ghost rises in every dungeon and raid, clear of the walls', () => {
+    const places = ZONES.filter(isRift); expect(places.length).toBeGreaterThan(80);
+    for (const k of places) {
+      const seed = zoneSeed(seedFor(1234, 'alliance'), k), z = zone(seed), { at } = riftSpot(z), all = healersIn(z, seed, at), { healer } = all[0];
+      expect(healersIn(z, seed, { ...at }), k).toBe(all); expect(all.length, k).toBe(1 + (z.graveyards ?? []).length);
+      expect(Math.hypot(healer.x - at.x, healer.z - at.z), k).toBeLessThan(HEALER.far + 0.1); expect(standable(z, healer), k).toBe(true);
+      const p = { ...healer }; collide(seed, p, HEALER.body); expect(Math.hypot(p.x - healer.x, p.z - healer.z), `${k}: something stands in her`).toBeLessThan(0.05);
+    }
   }, 120000);
   it('Release Spirit puts you at the nearest graveyard', () => {
     const s = newGame(1, zoneSeed(seedFor(1234, 'alliance'), 'hillsbrad')), z = zone(s.worldSeed), last = z.graveyards![z.graveyards!.length - 1];

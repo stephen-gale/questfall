@@ -823,7 +823,7 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   only steps out).
 - **Falling** (2026-12-16, Steve: "run back to their corpse like in WoW") doesn't end it. You lie where you fell and
   everything that was after you gives up and walks home, healing (a boss too); "You died." and **Release Spirit**. You
-  rise as a **ghost** at the nearest graveyard (there's one outside every town, the Spirit Healer over it for the dead to see; in the city, the tavern's door), the world grey and
+  rise as a **ghost** at the nearest graveyard (there's one outside every town, the Spirit Healer over it for the dead to see; in a dungeon or raid, its way in, where one hovers too; in the city, the tavern's door), the world grey and
   cold, a pale see-through ghost of yourself, running **1.5×** your pace (`GHOST` in `tuning.ts`). Nothing sees you or
   wakes for you; no abilities, Hearthstone, quests or flights. The waypoint arrow (always, whatever Settings say) and a
   skull on the maps lead back to your body. Within **14 m** of it, **Resurrect** brings you back where you stand, with

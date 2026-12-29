@@ -36,6 +36,7 @@ import { DREAM, FOES, GUNSHIP, foeOf, SHIPS } from '../engine/encounters';
 import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, PUNCHES, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { lookOf } from '../engine/maps';
 import { CELL, campFire, cellProps, tarOf, sceneKind, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type Zone } from '../engine/world';
+import { healersIn } from '../engine/packs';
 import { SETTLEMENT } from '../engine/town';
 import type { Beast } from '../engine/peoples';
 import { QUESTS, con, killQuest, type Con, type QuestDef } from '../engine/talents';
@@ -1700,7 +1701,7 @@ export class View {
         if (this.lastStep.walked > (p1.mounted ? 1.1 : 1.4) && cur.phase === 'fight') { this.lastStep.walked = 0; const k = zoneKind(cur.worldSeed), deck = onDeck(px, pz), g = deck ? 'town' : stepOf(k, cur.place); if (!deck) this.heelDust(g, px, pz, p1.mounted, wet); if (wet > 0.3) { sfx.wade(p1.mounted); if (!inTar(px, pz)) this.fx.drops(px, pz, p1.mounted ? 0.6 : 0.35, p1.mounted ? 7 : 4); } else if (p1.mounted) sfx.ridden(g, this.steed?.kind.foot ?? 'hoof'); else sfx.step(g, scapeOf(k, cur.place).echo); }
       } else { this.lastStep.x = px; this.lastStep.z = pz; }
     } else this.lastStep = { x: px, z: pz, walked: 0 };
-    this.ghostly(cur); this.healers.update(cur.phase === 'ghost' ? zone(cur.worldSeed).graveyards ?? null : null, dt); this.playerShadow.visible = !this.ghosted && wet < SHADE_WET;
+    this.ghostly(cur); this.healers.update(cur.phase === 'ghost' ? healersIn(zone(cur.worldSeed), cur.worldSeed, cur.rift?.on ? cur.rift.at : undefined) : null, dt); this.playerShadow.visible = !this.ghosted && wet < SHADE_WET;
     this.lastDt = dt; this.animatePlayer(cur);
     if (this.twist?.fig !== this.player) { this.twist = new Twist(this.player); this.sheath = new Sheath(this.player); this.grip = new Grip(this.player.body); }
     this.twist.before(); this.grip!.before(); this.player.mixer.update(dt); this.twist.after(this.aside(cur), dt);

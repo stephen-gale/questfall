@@ -1,8 +1,8 @@
-// The Spirit Healer (docs/wayside.md): over each graveyard hovers WoW's great pale angel, seen only by the dead (Steve 2026-12-28, "Yes all";
+// The Spirit Healer (docs/wayside.md): over each graveyard, and at each dungeon's way in, hovers WoW's great pale angel, seen only by the dead (Steve 2026-12-28, "Yes all";
 // light is never solid: Steve 2026-12-27). She's drawn as light alone, thick at her edges and all but clear in the middle, her wings' ribbons
 // stirring. Fetched as you first rise a ghost.
 import * as THREE from 'three';
-import type { Graveyard } from '../engine/wayside';
+import type { HealerSpot } from '../engine/packs';
 import { OVER } from './glow';
 import { loadProp } from './world';
 
@@ -29,10 +29,10 @@ void main() {
 
 export class SpiritHealers {
   private on: THREE.Group | null = null;
-  private yards: Graveyard[] | null = null;
+  private yards: HealerSpot[] | null = null;
   constructor(private scene: THREE.Scene) {}
-  /** Each frame: the zone's graveyards while you're a ghost, nothing else. */
-  update(yards: Graveyard[] | null, dt: number) {
+  /** Each frame: where they hover (`healersIn`, packs.ts) while you're a ghost, nothing else. */
+  update(yards: HealerSpot[] | null, dt: number) {
     time.value += dt;
     if (yards === this.yards) return;
     this.yards = yards;

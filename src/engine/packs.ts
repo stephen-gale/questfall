@@ -7,7 +7,7 @@ import { route } from './nav';
 import { inTown } from './town';
 import { PASSIVE, PLAYER, RIFT } from './tuning';
 import type { Vec } from './types';
-import { BY_WATER, standable, type CampDef, type Zone, type ZoneKind } from './world';
+import { BY_WATER, collide, standable, type CampDef, type Zone, type ZoneKind } from './world';
 
 /** Where you step into a dungeon and which way you face. */
 export interface RiftSpot { at: Vec; face: number }
@@ -45,6 +45,33 @@ function findSpot(z: Zone): RiftSpot {
   const at = n >= 0 && apart(way[n], land) < RIFT.inside ? way[n] : land, on = way[Math.min(way.length - 1, Math.max(0, n) + 4)] ?? bossRoom(z);
   return { at: { ...at }, face: Math.atan2(on.x - at.x, on.z - at.z) };
 }
+/** Where a Spirit Healer hovers and how she's turned. */
+export interface HealerSpot { healer: Vec; rot: number }
+/** How far (m) from where a ghost rises the Spirit Healer hovers (least, most), the room she's given if there is any, and how far she's turned from the camera at most. */
+export const HEALER = { near: 2, far: 4.4, wings: 2.6, body: 0.9, turn: 0.55 };
+/** The Spirit Healer at a dungeon's or raid's way in (Steve 2026-12-29: "at every dungeon spawn point"): by where a ghost rises (`at`), up the screen from it as in a graveyard,
+ *  clear of walls and furniture, wings and all if there's room. */
+function healerBy(z: Zone, seed: number, at: Vec): HealerSpot {
+  const clear = (p: Vec, r: number) => { if (!roomy(z, p, r)) return false; const q = { ...p }; collide(seed, q, r); return apart(p, q) < 0.05; };
+  let best: Vec = { x: at.x, z: at.z - HEALER.near }, least = Infinity;
+  for (let d = HEALER.near; d <= HEALER.far; d += 0.4) for (let a = 0; a < 24; a++) {
+    const off = a * Math.PI / 12, p = { x: at.x + Math.sin(off) * d, z: at.z - Math.cos(off) * d };
+    // (Straight up the screen first, then a little further that way, then round to the sides; below you last of all.)
+    const cost = (1 - Math.cos(off)) * 4 + (d - HEALER.near) + (clear(p, HEALER.wings) ? 0 : clear(p, HEALER.body) ? 5 : 100);
+    if (cost < least - 1e-9) { least = cost; best = p; }
+  }
+  const to = Math.atan2(at.x - best.x, at.z - best.z);
+  return { healer: best, rot: Math.max(-HEALER.turn, Math.min(HEALER.turn, to)) };
+}
+const healers = new WeakMap<Zone, { at: Vec; all: HealerSpot[] }>();
+/** Every Spirit Healer in a place: over its graveyards and, in a dungeon or raid, where you rise (`at`: `Rift.at`). The same list each time it's asked. */
+export function healersIn(z: Zone, seed: number, at?: Vec): HealerSpot[] {
+  if (!at) return z.graveyards ?? NONE;
+  let h = healers.get(z);
+  if (!h || h.at.x !== at.x || h.at.z !== at.z) healers.set(z, h = { at: { ...at }, all: [healerBy(z, seed, at), ...(z.graveyards ?? [])] });
+  return h.all;
+}
+const NONE: HealerSpot[] = [];
 const wayIn = (z: Zone) => route(z, riftSpot(z).at, [bossRoom(z)])?.way ?? [];
 const beside = (way: Vec[], c: Vec) => way.some(p => apart(p, c) < RIFT.beside);
 
