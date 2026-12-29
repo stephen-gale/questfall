@@ -6,8 +6,9 @@
 #
 #   python3 scripts/faces/faces.py <questfall-models>/mobs [human_m dwarf_f ...]
 #
+# (BARE=1 nightelf_f: a Night Elf woman's without her markings, for those who choose others, as nightelf_f_bare.webp.)
 # Writes public/models/faces/<race>_<m|f>.bin (the mask: its points and normals, and what it takes the place of) and .webp (the
-# painting; its alpha says where the eyes are). All in the head bone's own space: x to the figure's left, y up, z out of the face.
+# painting; its alpha says where the eyes are, and more faintly the brows, which take the colour of the hair). All in the head bone's own space: x to the figure's left, y up, z out of the face.
 import os, re, sys, json, struct
 import numpy as np
 from PIL import Image
@@ -258,7 +259,7 @@ def paint(L, z, m, X, Y, side):
         e = mix(e, iris, ss(ir * 1.05, ir * 0.93, rad)); e = mix(e, np.array([0.03, 0.02, 0.02]), ss(ir * 0.52, ir * 0.42, rad))
         e = mix(e, np.ones(3), ss(0.0075, 0.005, np.hypot(X - np.sign(X) * L['eye'][0] - 0.008, Y - L['eye'][1] - 0.0095)) * 0.95)
     c = mix(c, e, m['open']); ink = rgb(L['lash_c']); c = mix(c, ink, np.clip(up, 0, 1) * 0.95); c = mix(c, ink, np.clip(dn, 0, 1) * 0.8); glow = glow * (1 - np.clip(up + dn, 0, 1))
-    if g('marks'): c = g('marks')(c, a, X, Y, ey, dict(ss=ss, bump=bump, line=line, mix=mix, rgb=rgb, noise=noise, open=m['open'], brows=m['brows'], lips=m['lips']))
+    if g('marks') and not os.environ.get('BARE'): c = g('marks')(c, a, X, Y, ey, dict(ss=ss, bump=bump, line=line, mix=mix, rgb=rgb, noise=noise, open=m['open'], brows=m['brows'], lips=m['lips']))
     # The brows, hair by hair.
     hd, hl = (rgb(h_) for h_ in g('brow_c', L['hair'])); h = mix(hd, hl, np.clip(0.45 + m['strand'] * 0.5 + top * 1.2, 0, 1)); c = mix(c, h, m['brows'] * 0.96)
     return np.clip(c, 0, 1), np.clip(glow, 0, 1)
@@ -341,16 +342,18 @@ def make(key, mobs):
     B = point(a, e); fr = at(seen, B[..., 0], B[..., 1]) * (B[..., 2] > 0.02); img = np.stack([at(c[..., k], B[..., 0], B[..., 1]) for k in range(3)], -1); gl = at(glow, B[..., 0], B[..., 1]) * fr
     if L.get('calm'):                                                                           # (plain skin below this height and round the jaw, where the flesh turns under and the painting's own lines would smear)
         q = L['calm']; fr = fr * ss(q - 0.035, q + 0.045, B[..., 1]) * (1 - ss(0.13, 0.22, abs(B[..., 0])) * ss(q + 0.2, q + 0.1, B[..., 1]))
+    if not own: fr = fr * (1 - ss(ey + 0.15, ey + 0.18, B[..., 1]) * ss(0.15, 0.19, abs(B[..., 0])))   # (its upper corners, where the sheet's edge left a dark spot: seen on a bald head)
+    br = at(m['brows'], B[..., 0], B[..., 1]) * ss(0.0, 0.7, fr) * (1 - np.clip(gl * 4, 0, 1))
     mid, dark = rgb(L['skin'][1]), rgb(L['skin'][0]); plain = np.ones_like(img) * mid; plain = mix(plain, dark * 0.75, ss(0.03, -0.03, B[..., 1]) * 0.75)[...] if True else plain
     if own: plain = hide(L, plain, B, a, e)
     if L.get('calm'): plain = mix(plain, rgb(L['skin'][2]), 0.34 * ss(0.0, 0.15, B[..., 2]) * ss(-0.01, 0.06, B[..., 1]) * ss(0.4, 0.3, B[..., 1]))
     img = mix(plain, img, ss(0.0, 0.7, fr)); img = mix(img, dark * 0.6, ss(0.012, -0.02, B[..., 1]) * 0.6)
     img = np.clip(img, 0, 1); os.makedirs(OUT, exist_ok=True)
-    Image.fromarray(np.concatenate([(img * 255), (255 - gl * 200)[..., None]], -1).round().astype('u1'), 'RGBA').save(f'{OUT}/{key}.webp', quality=88, method=6, exact=True)
+    Image.fromarray(np.concatenate([(img * 255), (255 - gl * 200 - br * 50)[..., None]], -1).round().astype('u1'), 'RGBA').save(f"{OUT}/{key}{'_bare' if os.environ.get('BARE') else ''}.webp", quality=88, method=6, exact=True)
     # The file: how many rows and columns and how many of the old points, then each point's place (2^14 to a unit), the
     # old points', and each point's normal. (What joins the points and where they are on the painting go by row and column.)
     bare = replaced(mobs, race, sex, own, size); q14 = lambda p: np.round(p * 2 ** 14).astype('i2').tobytes()
-    open(f'{OUT}/{key}.bin', 'wb').write(np.array([h, w, len(bare)], 'u4').tobytes() + q14(P) + bare.astype('i2').tobytes() + np.round(n * 127).astype('i1').tobytes())
+    if not os.environ.get('BARE'): open(f'{OUT}/{key}.bin', 'wb').write(np.array([h, w, len(bare)], 'u4').tobytes() + q14(P) + bare.astype('i2').tobytes() + np.round(n * 127).astype('i1').tobytes())
     print(key, len(P), 'points', len(tri), 'triangles', len(bare), 'old points', os.path.getsize(f'{OUT}/{key}.webp') // 1024, 'KB painting')
     if os.environ.get('SHEET'): Image.fromarray((np.clip(c, 0, 1) * 255).astype('u1')[::-1]).save(f"{os.environ['SHEET']}/{key}.png")
 

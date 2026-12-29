@@ -10,6 +10,7 @@ import { markSaved } from './cloud';
 import { RACE_HOME, raceOf, shotOf, type RaceId, type Sex } from './races';
 import type { ZoneKind } from '../engine/world';
 import type { Loadouts } from './loadout';
+import type { Look } from './groom';
 import { COMPANION_WAS, type CompanionId } from '../engine/companions';
 import { asRareMounts, foundOf, settleFinds, sharedFinds, together, type Found } from './sharedPool';
 import { asWorks, bagMore, type Works } from '../engine/professions';
@@ -58,6 +59,7 @@ export interface Profile {
   cls: ClassId; // Knight or Archer (characters from before classes are Knights)
   race?: RaceId; // how they look (src/ui/races.ts); none is Human (characters from before races)
   sex?: Sex; // man or woman; none: as their class's figure was before there was a choice (`bornAs`)
+  look?: Look; // the skin, hair, face and horns chosen (groom.ts); none: as their figure was modelled (characters from before 2026-12-29)
   level: number; xp: number; talents: Talents;
   worn: Partial<Record<GearSlot, Item>>; bag: Item[]; nextItem: number;
   runLevel?: number; bestRun?: number; // (no longer used)

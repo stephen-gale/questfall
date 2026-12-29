@@ -370,17 +370,17 @@ function glowOf(m: THREE.MeshStandardMaterial, at: number[]): number[] {
   if (Math.max(e.r, e.g, e.b) > 0) l.multiply(e); return l.multiplyScalar(1 / Math.max(0.01, l.r, l.g, l.b)).toArray();
 }
 /** A face's skin brought to its wearer's own (an ice troll's, a fel orc's, a ghost's), told from the atlas the rest of him is painted
- *  from: ask again when he's given another (a tribe's or a rare's coat). */
-export function complexion(mat: THREE.Material, map: THREE.Texture | null) {
+ *  from: ask again when he's given another (a tribe's or a rare's coat). `exact`: a player's choice, a shade off or not. */
+export function complexion(mat: THREE.Material, map: THREE.Texture | null, exact = false) {
   const f = mat.userData.face as FaceLook, c = coloursAt(map, f.at); if (!c.length) return;
   const his = new THREE.Color().setRGB(middle(c.map(q => q[0])) / 255, middle(c.map(q => q[1])) / 255, middle(c.map(q => q[2])) / 255, THREE.SRGBColorSpace), theirs = new THREE.Color(f.skin);
-  const by = [his.r / theirs.r, his.g / theirs.g, his.b / theirs.b]; f.by = by.every(k => Math.abs(k - 1) < 0.22) ? undefined : by.map(k => Math.min(3, k));
+  const by = [his.r / theirs.r, his.g / theirs.g, his.b / theirs.b]; f.by = !exact && by.every(k => Math.abs(k - 1) < 0.22) ? undefined : by.map(k => Math.min(3, k));
   // (Too far from his race's for a shade over it, a green Orc's gone grey or to a ghost: the painting's light and dark only, in his own skin's colour.)
   f.own = by.some(k => k > 3) ? [his.r, his.g, his.b].map(k => k / (0.2126 * theirs.r + 0.7152 * theirs.g + 0.0722 * theirs.b)) : undefined;
 }
 /** (On a face's material, as plain numbers, so a copy of it keeps them.) `of`: which painting; `inBody`: drawn with the body, by `meld`; `at`: where the old skin was on the atlas; `by`: how his skin
- *  differs from his race's; `own`: his skin's colour instead, over the painting's light and dark; `eyes`: the colour his shine, if not his race's. */
-export interface FaceLook { of: string; inBody?: boolean; shine: boolean; skin: string; at: number[]; by?: number[]; own?: number[]; eyes?: number[] }
+ *  differs from his race's; `own`: his skin's colour instead, over the painting's light and dark; `eyes`: the colour his shine, if not his race's; `brow`: his brows', likewise. */
+export interface FaceLook { of: string; inBody?: boolean; shine: boolean; skin: string; at: number[]; by?: number[]; own?: number[]; eyes?: number[]; brow?: number[] }
 
 /** A mesh's loose parts, each the points in it: points at one place are one, and triangles join them. */
 export function partsOf(at: THREE.Vector3[], x: THREE.BufferAttribute): Iterable<number[]> {
@@ -460,9 +460,9 @@ export const HAIR = {
 };
 /** A painted face's own shader: the eyes told by the painting's alpha, shining if they do; the skin brought to its wearer's (paint.ts). */
 export const FACE = {
-  uniforms: (f: FaceLook) => ({ tFace: { value: paints.get(f.of) ?? null }, uSkinBy: { value: new THREE.Vector3(...(f.by ?? [1, 1, 1])) }, uSkinOwn: { value: new THREE.Vector4(...(f.own ?? [1, 1, 1]) as [number, number, number], f.own ? 1 : 0) }, uEyes: { value: new THREE.Vector4(...(f.eyes ?? [1, 1, 1]), f.eyes ? 1 : 0) }, uShine: { value: f.shine ? 1.25 : 0 } }),
-  head: 'uniform vec3 uSkinBy; uniform vec4 uSkinOwn; uniform vec4 uEyes; uniform float uShine;\nfloat eyeshine = 0.0;',
-  body: `eyeshine = clamp((1.0 - diffuseColor.a) * 1.28, 0.0, 1.0); diffuseColor.a = opacity; diffuseColor.rgb = mix(uSkinOwn.a > 0.5 ? dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) * uSkinOwn.rgb : diffuseColor.rgb * uSkinBy, diffuseColor.rgb, eyeshine);
+  uniforms: (f: FaceLook) => ({ tFace: { value: paints.get(f.of) ?? null }, uSkinBy: { value: new THREE.Vector3(...(f.by ?? [1, 1, 1])) }, uSkinOwn: { value: new THREE.Vector4(...(f.own ?? [1, 1, 1]) as [number, number, number], f.own ? 1 : 0) }, uEyes: { value: new THREE.Vector4(...(f.eyes ?? [1, 1, 1]), f.eyes ? 1 : 0) }, uBrow: { value: new THREE.Vector4(...(f.brow ?? [1, 1, 1]), f.brow ? 1 : 0) }, uShine: { value: f.shine ? 1.25 : 0 } }),
+  head: 'uniform vec3 uSkinBy; uniform vec4 uSkinOwn; uniform vec4 uEyes; uniform vec4 uBrow; uniform float uShine;\nfloat eyeshine = 0.0;',
+  body: `eyeshine = clamp((0.78 - diffuseColor.a) * 1.8, 0.0, 1.0); float brow = clamp((1.0 - diffuseColor.a) * 5.1, 0.0, 1.0) * step(0.76, diffuseColor.a); diffuseColor.a = opacity; vec3 browed = uBrow.rgb * (0.45 + 2.6 * dot(diffuseColor.rgb, vec3(0.333))); diffuseColor.rgb = mix(uSkinOwn.a > 0.5 ? dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) * uSkinOwn.rgb : diffuseColor.rgb * uSkinBy, diffuseColor.rgb, eyeshine); diffuseColor.rgb = mix(diffuseColor.rgb, browed, brow * uBrow.a);
     diffuseColor.rgb = mix(diffuseColor.rgb, uEyes.rgb * (0.45 + 0.7 * dot(diffuseColor.rgb, vec3(0.333))), eyeshine * uEyes.a);`,
   // (in a body's own material: which points are the face's, and their colour off its painting)
   vertexIn: 'attribute vec3 faceUv;\nvarying vec3 vFaceUv;', vertexAt: 'vFaceUv = faceUv;', headIn: 'varying vec3 vFaceUv;\nuniform sampler2D tFace;',

@@ -28,6 +28,7 @@ import { GARRISON_TYPES, isGarrison, type GarrisonType } from '../engine/garriso
 import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
 import { VILLAIN_PEOPLE } from './villainPeople';
 import { BOSS_PEOPLE, FOE_PEOPLE } from './foePeople';
+import { groom, type Look } from './groom';
 import { dressPerson, personModel, waysOfPerson } from './costume';
 import { rivalGear } from './rivalGear';
 import { DREAM, FOES, GUNSHIP, foeOf, SHIPS } from '../engine/encounters';
@@ -1056,7 +1057,7 @@ export class View {
   /** Frames drawn (far mobs' animations step on some of them). */
   private frameN = 0;
 
-  constructor(canvas: HTMLCanvasElement, popLayer: HTMLElement, seed: number, cls: ClassId, figure: ModelKey) {
+  constructor(canvas: HTMLCanvasElement, popLayer: HTMLElement, seed: number, cls: ClassId, figure: ModelKey, look?: Look) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX.aa, stencil: true, powerPreference: 'high-performance' }); quickShaders(this.renderer);  // (each zone's ground cut at the seam to the next: world.ts) // (anti-aliasing: Settings → Graphics, from the next launch)
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1104,7 +1105,7 @@ export class View {
     this.looks = new SkillLooks(this.fx, () => this.player.root.position); this.skillFx = new SkillFx(this.scene, this.fx, this.looks, this.spot);
     this.warmer = new Warmer(this.renderer, this.scene, this.camera);
     this.cls = cls;
-    this.player = makeFigure(figure);
+    this.player = groom(makeFigure(figure), look);
     this.scene.add(this.player.root);
     this.standY = this.player.body.position.y;
     this.gryphon = makeFigure('gryphon', 3.3);
