@@ -12,7 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Undead look as they do in WoW: bare bones, claws and 25 rotting faces to pick from',
     'Loading screens closer, many with their boss; one already in his lair no longer "rises"',
     'Ambush hits hard above 75% health, not 90%, and its button glows while it will',
-    'Skill icons repainted for every class, closer to WoW’s and with more texture; leg armour’s show a whole pair of trousers',
+    'Skill icons redone, closer to WoW’s; leg armour’s show whole trousers',
   ] },
   { day: '2026-12-28', lines: [
     'Stormwind rebuilt after WoW\'s; leaders like Thrall and Velen in cities; floors blend',
