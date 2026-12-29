@@ -1,3 +1,4 @@
+import type { ClassId, GearSlot, SetTier } from '../engine/loot';
 // Which of the tailor's sheets each piece of bosses' own armour is on (src/engine/bossArmour.ts; scripts/suits/suits_boss_*.py): one drawing
 // for each piece, after WoW's own model of it, eight unrelated ones sharing a sheet. Named by slot, material and a number. A shape may
 // also be given three colours to be repainted in (repaint.ts), as costumes are (costume.ts).
@@ -121,4 +122,27 @@ export const HELMS: Record<string, string> = {
   cloth100: '', cloth101: '', cloth102: '', cloth103: 'hen', cloth104: '', cloth105: 'he', cloth106: 'he', cloth107: 'hen', cloth108: 'he',
   cloth109: 'hen', cloth110: 'hen', cloth111: 'hen', cloth150: '', cloth151: 'hen', cloth152: 'e', cloth153: '', cloth154: '', cloth155: 'hen',
   cloth156: '', cloth157: 'e', cloth158: 'e', cloth159: 'he', cloth160: 'e', cloth161: 'e', cloth162: 'hen', cloth163: 'hen',
+  // (the classes' own sets')
+  plate200: 'e', plate201: 'e', plate220: 'he', plate221: 'he', leather200: 'hen', leather201: 'hen', leather220: 'h', leather221: 'h', leather240: 'h', leather241: 'h',
+  cloth200: '', cloth201: '', cloth220: '', cloth221: '', cloth240: 'hen', cloth241: 'hen', cloth260: 'h', cloth261: 'h',
+  leather204: 'hen', leather224: 'hen', leather223: 'he', leather242: 'he', leather243: 'he', leather244: 'he', cloth202: 'he', cloth203: 'he',
 };
+
+/** Which pieces of each class's own sets the tailor has drawn after WoW's (scripts/suits/suits_set_*.py), by tier (SETS in loot.ts): a letter
+ *  each (`PIECE`). The rest, helms and shoulders mostly, are the models of scripts/blender/tiers.py, already WoW's in shape. */
+export const SET_SHEETS: Partial<Record<ClassId, Partial<Record<SetTier, string>>>> = {
+  knight: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'cwgblf', 4: 'cwgblf' },
+  paladin: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'scwgblf', 3: 'cwgblf', 4: 'cwgblf' },
+  rogue: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'scwgblf', 4: 'hscwgblf' },
+  druid: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'hcwgblf', 4: 'hscwgblf' },
+  archer: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hscwgblf', 3: 'hscwgblf', 4: 'hcwgblf' },
+  mage: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hcwgblf', 3: 'hcwgblf', 4: 'cwgblf' },
+  priest: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'scwgblf', 3: 'cwgblf', 4: 'cwgblf' },
+  warlock: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'cwgblf', 4: 'cwgblf' },
+  shaman: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'scwgblf', 3: 'cwgblf', 4: 'cwgblf' },
+};
+export const PIECE: Partial<Record<GearSlot, string>> = { head: 'h', shoulders: 's', chest: 'c', wrists: 'w', hands: 'g', waist: 'b', legs: 'l', feet: 'f' };
+/** The number of each class's first sheet: a set's is that and its tier. */
+export const SET_FIRST: Record<ClassId, number> = { knight: 200, paladin: 220, dreadknight: 240, rogue: 200, druid: 220, archer: 240, mage: 200, priest: 220, warlock: 240, shaman: 260 };
+/** The sheet a piece of a class's set is on (its number, of the class's kind of armour), if the tailor drew it. */
+export const setSheet = (cls: ClassId, tier: SetTier | undefined, slot: GearSlot): number | undefined => tier !== undefined && SET_SHEETS[cls]?.[tier]?.includes(PIECE[slot] ?? '-') ? SET_FIRST[cls] + tier : undefined;

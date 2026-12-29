@@ -98,3 +98,17 @@ def knee(m, e, y=56, r=1.0): pl(f'~{-20*r},{y-12*r}! 0,{y-16*r} {20*r},{y-12*r}!
 def shin(m, e, y0=68, y1=88): pl(f'~-22,{y0}! 0,{y0+4} 22,{y0}! 18,{y1} -18,{y1}!', m, e, t=5, b=4)
 def tasset(m, e, y=138, y1=178): P2(f'~34,{y}! 100,{y-4}! 104,{y+26} 84,{y1}! 44,{y1}! 32,{y+20}', m, t=5, b=4); I2(f'~34,{y} 32,{y+20} 44,{y1}', 1.8, e); I2(f'~100,{y-4} 104,{y+26} 84,{y1}', 1.8, e); Z2(f'~50,{y+6} 84,{y+4} 80,{y+28} 54,{y+30}', 1.3, 6)
 def cod(m, e, y=132, y1=176, w=22): pl(f'~{-w},{y}! {w},{y}! {w*0.8},{y+22} 0,{y1}! {-w*0.8},{y+22}', m, e, t=6, b=4)
+def banner(path, m, e, w=0.028, x=0.0, z=0.0, turn=90, thick=0.02, both=False, **k):
+    """A stiff flat sheet of a shape of its own, standing by itself ('out,up ...' in metres), its edge another stuff."""
+    from shapely.geometry import Polygon
+    o = [tuple(map(float, q.split(','))) for q in path.split()]; blade(path, e, x=x, z=z, turn=turn, thick=thick, both=both, **k); i = Polygon(o).buffer(-w, join_style=2, mitre_limit=2); i = max(i.geoms, key=lambda g: g.area) if i.geom_type != 'Polygon' else i
+    if not i.is_empty: c = list(i.exterior.coords)[:-1]; y0, y1 = min(q[1] for q in o), min(q[1] for q in c); blade(' '.join(f'{a:.4f},{b:.4f}' for a, b in c), m, x=x, z=z + (y1 - y0) * k.get('lean', 0.0), turn=turn, thick=thick + 0.014, both=both, **k)
+def skull(x, y, s, m, dark='black:140c08', horns=None, t=8, only=None):
+    """A little skull in metal or bone; horns: (out, up) of its horns' tips."""
+    f = lambda q, *p: '~' + ' '.join(f'{x+q*a*s:.1f},{y+b*s:.1f}{c}' for a, b, c in ((*u, '') if len(u) == 2 else u for u in p)); A = {} if only is None else {'only': only}
+    if horns: [P(f(q, (3, -7, '!'), (horns[0] * 0.6, horns[1] * 0.4 - 6), (horns[0], horns[1], '!'), (horns[0] * 0.5, horns[1] * 0.4 - 1), (6, -1, '!')), D(m, 0.9), t=t - 1, b=2, **A) for q in (1, -1)]
+    P(f(1, (0, -11), (8, -9), (10, -2), (8, 3, '!'), (5, 5), (5, 11, '!'), (0, 12), (-5, 11, '!'), (-5, 5), (-8, 3, '!'), (-10, -2), (-8, -9)), m, t=t, b=4, dome=True, **A)
+    [P(f(q, (1.8, -1, '!'), (6.5, -3.5), (7.5, 0, '!'), (4.5, 2.5)), dark, t=t + 1, b=0.8, **A) for q in (1, -1)]; P(f(1, (0, 2, '!'), (1.6, 5.2, '!'), (-1.6, 5.2, '!')), dark, t=t + 1, b=0.6, **A); [I(f'{x+a*s:.1f},{y+8*s:.1f} {x+a*s:.1f},{y+11.5*s:.1f}', 0.9 * s, dark) for a in (-2.6, 0, 2.6)]
+def key(x, y, s, m, w=2.4, flip=1):
+    """A square spiral, as a Greek key's."""
+    l1(' '.join(f'{x+flip*a*s:.1f},{y+b*s:.1f}' for a, b in ((-6, 6), (-6, -6), (6, -6), (6, 4), (-2, 4), (-2, -2), (2, -2), (2, 0.5))), w, m)

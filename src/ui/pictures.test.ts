@@ -5,8 +5,8 @@ import { expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { BLUE_SUITS, GREEN_SUITS } from '../engine/gearNames';
 import { BOSS_ARMS } from '../engine/bossLoot';
-import { ARMOUR_SLOTS } from '../engine/loot';
-import { HELMS, SKINS } from './armourSkins';
+import { ARMOUR_SLOTS, type ClassId, type SetTier } from '../engine/loot';
+import { HELMS, PIECE, SET_SHEETS, SKINS, setSheet } from './armourSkins';
 const rows = (f: string) => (readFileSync(f, 'utf8') as string).split('\n').filter(l => l && l[0] !== '#').map(l => l.split(' | '));
 /** The few with no picture but an icon, or Blizzard's painting: looked at by eye, and never to be added to. */
 const ICONS = 'bastion_purity blood_knight_shield bone_knuckles cell_keepers_claws citadel_door creepjacker fallenroot_bow pierces_pistol prophet_spine rimebane stonekeeper_spire'.split(' ');
@@ -18,7 +18,7 @@ it("draws every weapon and shield after WoW's own model", () => {
   expect([...from.keys()].filter(k => !models.includes(k)), 'a picture for no weapon').toEqual([]);
 });
 it("paints every piece of the shared suits after WoW's own, worn", () => {
-  const list = rows('scripts/suits/pictures.txt').filter(r => !r[1].startsWith('boss ')), from = new Map(list.map(([mat, suit, slot, name, pic]) => [`${mat} ${suit} ${slot}`, { name, pic }])), missing: string[] = [];
+  const list = rows('scripts/suits/pictures.txt').filter(r => !/^(boss|set) /.test(r[1])), from = new Map(list.map(([mat, suit, slot, name, pic]) => [`${mat} ${suit} ${slot}`, { name, pic }])), missing: string[] = [];
   for (const suits of [GREEN_SUITS, BLUE_SUITS]) for (const [mat, six] of Object.entries(suits)) for (const s of new Set(six)) for (const slot of ARMOUR_SLOTS)
     if (!/^(worn \d+|near \d+|style)$/.test(from.get(`${mat} ${s.name} ${slot}`)?.pic ?? '')) missing.push(`${mat} ${s.name} ${slot}`);
   expect(missing, 'a piece with no picture recorded in scripts/suits/pictures.txt').toEqual([]);
@@ -41,4 +41,19 @@ it("draws every boss's own piece by itself, after WoW's own model", () => {
   }
   expect(wrong).toEqual([]);
   expect(list.filter(r => r[4] === 'style').length, 'bosses\' pieces with no picture of one worn').toBeLessThanOrEqual(155);
+});
+it("draws the classes' own sets after WoW's own models", () => {
+  const from = new Map(rows('scripts/suits/pictures.txt').filter(r => r[1].startsWith('set ')).map(r => [`${r[1].slice(4)} ${r[2]}`, r[4]])), files = new Set(readdirSync('public/models/wear') as string[]), wrong: string[] = [];
+  const KIND: Record<ClassId, string> = { knight: 'plate', paladin: 'plate', dreadknight: 'plate', rogue: 'leather', druid: 'leather', archer: 'leather', mage: 'cloth', priest: 'cloth', warlock: 'cloth', shaman: 'cloth' };
+  for (const [cls, tiers] of Object.entries(SET_SHEETS) as [ClassId, Partial<Record<SetTier, string>>][]) for (const [tier, letters] of Object.entries(tiers)) {
+    const sheet = `${KIND[cls]}${setSheet(cls, +tier as SetTier, 'chest')}`, glb = readFileSync(`public/models/wear/${sheet}.glb`, 'latin1') as string;
+    for (const r of ['', '_bloodelf', '_deathless', '_draenei', '_dwarf', '_gnome', '_nightelf', '_orc', '_tauren', '_troll']) if (!files.has(`${sheet}${r}.glb`)) wrong.push(`${sheet}${r}.glb`);
+    for (const slot of ARMOUR_SLOTS) {
+      if (!letters.includes(PIECE[slot]!)) continue;
+      if (!/^(worn \d+|style)$/.test(from.get(`${sheet} ${slot}`) ?? '')) wrong.push(`${sheet} ${slot}: no picture recorded in scripts/suits/pictures.txt`);
+      if (!glb.includes(`"${sheet}_${slot}"`)) wrong.push(`${sheet} ${slot}: isn't on its sheet`);
+      if (slot === 'head' && HELMS[sheet] === undefined) wrong.push(`${sheet}: what its helm covers isn't in HELMS`);
+    }
+  }
+  expect(wrong).toEqual([]);
 });

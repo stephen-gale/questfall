@@ -15,7 +15,7 @@ import { armOf } from '../engine/bossLoot';
 import type { Figure } from './models';
 import { propGroup } from './world';
 import { ACHERUS, BLUE_SHIELDS, GREEN_SHIELDS, SOULBLADE, armFor, suitOf, type Suit } from '../engine/gearNames';
-import { HELMS, SKINS } from './armourSkins';
+import { HELMS, SKINS, setSheet } from './armourSkins';
 import type { Costume } from './costume';
 import { buildOf, heroOf } from './physique';
 import { repainted } from './repaint';
@@ -308,6 +308,8 @@ export const CLASS_SETS: Record<'plate' | 'leather' | 'cloth', Partial<Record<Cl
   leather: { rogue: { own: 5, epic: 8 }, archer: { own: 6, epic: 9 }, druid: { own: 7, epic: 10 } },
   cloth: { mage: { own: 5, epic: 9 }, priest: { own: 6, epic: 10 }, warlock: { own: 7, epic: 11 }, shaman: { own: 8, epic: 12 } }, // (the Shaman's mail: drawn on the cloth body)
 };
+/** The sheet a class set's piece was drawn on by the tailor, if it was (a costume shows its own). */
+const tailored = (it: Item | undefined, slot: GearSlot): number | undefined => { const cls = it && !costumeOf(it) ? classSet(it) : undefined; return cls && setSheet(cls, setTier(it), slot); };
 /** Whose class sets a figure shows: the class it was dressed as, or else the class an epic it wears belongs to. */
 function classOf(f: Figure, worn: Partial<Record<GearSlot, Item>>): ClassId | undefined {
   if (f.body.userData.cls) return f.body.userData.cls as ClassId;
@@ -324,8 +326,8 @@ export function setOf(worn: Partial<Record<GearSlot, Item>>, kind: 'plate' | 'le
     const it = worn[slot];
     const t = it && armourType(it);
     if (!it || (t !== kind && !(kind === 'cloth' && t === 'mail'))) continue;
-    const b = bracketOf(it.level), skin = costumeOf(it) ?? skinOf(it), shared = suitFor(it)?.set;
-    const n = skin ? +(SHARED_SHAPE.exec(skin[0])?.[2] ?? 0) : own && (setTier(it) ?? 0) >= 2 ? own.epic : shared ?? (own && b === 5 ? own.own : t === 'mail' ? (b === 5 ? 8 : MAIL_SETS + b) : b);
+    const b = bracketOf(it.level), skin = costumeOf(it) ?? skinOf(it), shared = suitFor(it)?.set, drawn = tailored(it, slot);
+    const n = drawn ?? (skin ? +(SHARED_SHAPE.exec(skin[0])?.[2] ?? 0) : own && (setTier(it) ?? 0) >= 2 ? own.epic : shared ?? (own && b === 5 ? own.own : t === 'mail' ? (b === 5 ? 8 : MAIL_SETS + b) : b));
     out[slot] = n;
   }
   return out;
@@ -341,7 +343,7 @@ export function setsWorn(worn: Partial<Record<GearSlot, Item>>, cls: ClassId): {
       const file = worn[slot] && fileOf(worn[slot]!, kind);
       if (file) { tiers.add(file); continue; }
       if (arm?.skin || costumeOf(worn[slot])) { shared.add(`${cutOf(worn[slot], kind)}${n}`); continue; }
-      const t = setTier(worn[slot]), tier = (t === undefined ? n === own : classSet(worn[slot]) === cls) ? tierFile(cls, slot, t) : undefined;
+      const t = setTier(worn[slot]), tier = tailored(worn[slot], slot) !== undefined ? undefined : (t === undefined ? n === own : classSet(worn[slot]) === cls) ? tierFile(cls, slot, t) : undefined;
       if (tier) tiers.add(cls + tier); else shared.add(`${kind}${n}`);
     }
   }
@@ -356,7 +358,7 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
   for (const slot of ARMOUR_SLOTS) {
     const t = setTier(worn[slot]), arm = worn[slot] && armOf(worn[slot]!), file = worn[slot] && set[slot] !== undefined ? fileOf(worn[slot]!, kind) : undefined;
     if (file) want[slot] = `@${file}`;
-    else if (arm?.skin || costumeOf(worn[slot])) { /* (a skin, below) */ }
+    else if (arm?.skin || costumeOf(worn[slot]) || tailored(worn[slot], slot) !== undefined) { /* (a skin, below, or a sheet of its own) */ }
     else if (cls && set[slot] !== undefined && (t === undefined ? set[slot] === own : classSet(worn[slot]) === cls)) want[slot] = tierFile(cls, slot, t);
   }
   const again = () => { if (f.body.userData.wearing === wearing) { dress(f, wearing.worn, wearing.style); f.redressed?.(); } };
@@ -378,7 +380,7 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
     const o = n === undefined ? undefined : f.body.getObjectByName(`${cutOf(worn[slot], kind)}${n}_${slot}`);
     if (!o) continue;
     o.visible = true;
-    const skin = skinOf(worn[slot]!), first = setTier(worn[slot]) === 1 ? classSet(worn[slot]) : undefined;
+    const skin = skinOf(worn[slot]!), first = setTier(worn[slot]) === 1 && tailored(worn[slot], slot) === undefined ? classSet(worn[slot]) : undefined;
     coat(f, o, skin?.[1] ? (map, piece) => repainted(`${slot} ${skin.join(' ')}`, map, piece, skin[1]!, slot === 'head') : first && (map => coatOf(first, map)));
   }
   underHem(f);

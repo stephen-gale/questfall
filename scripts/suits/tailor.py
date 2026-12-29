@@ -140,7 +140,8 @@ def horn(path, r, m, slot='head', on='head', both=True, sides=7, **k):
     """A horn, spike or feather's quill, modelled: its path in metres on the human ('out,up,forward ...'), its thickness at each of its points, its stuff."""
     NOW[0].pieces.append(dict(horn=[tuple(map(float, w.split(','))) for w in path.split()], r=r, m=m, slot=slot, on=on, both=both, sides=sides, **k))
 def blade(path, m, slot='head', on='head', both=False, thick=0.012, **k):
-    """A flat thing standing up in the front-to-back plane (a crest), its outline 'forward,up ...' in metres at `x` out."""
+    """A flat thing standing up in the front-to-back plane (a crest), its outline 'forward,up ...' in metres at `x` out.
+    turn: degrees round from there (90: it faces front, and 'forward' runs outwards), z: how far forward it then stands, lean: how far it tips forward as it rises."""
     NOW[0].pieces.append(dict(blade=[tuple(map(float, w.split(','))) for w in path.split()], m=m, slot=slot, on=on, both=both, thick=thick, **k))
 
 # ── Painting it ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -383,6 +384,7 @@ def rod(s, b, p):
         o = np.array(p['blade']); n = len(o); R = o; tri = earcut.triangulate_float64(R, np.array([n], np.uint32)).reshape(-1, 3); x = p.get('x', 0.0); L = np.stack([np.full(n, x + p['thick'] / 2), o[:, 1], o[:, 0]], 1); M = L - [p['thick'], 0, 0]; vv = (o[:, 1] - o[:, 1].min()) / np.ptp(o[:, 1]); q = uvof(np.full(n, 0.5), 1 - vv)
         V = np.concatenate([L, M, L, M]); T_ = np.concatenate([q] * 4); area = G.area(list(map(tuple, o))); F_ = [t if sgn(o, t) < 0 else t[::-1] for t in tri]; F_ = [tuple(t) for t in F_] + [tuple(t[::-1] + n) for t in F_]; F_ += [f for i in range(n) for j in [(i + 1) % n] for f in ([(2 * n + i, 2 * n + j, 3 * n + j), (2 * n + i, 3 * n + j, 3 * n + i)] if area > 0 else [(2 * n + i, 3 * n + j, 2 * n + j), (2 * n + i, 3 * n + i, 3 * n + j)])]; F_ = np.array(F_, int)
         e = np.roll(o, -1, 0) - np.roll(o, 1, 0); out = np.stack([e[:, 0] * 0, -e[:, 0], e[:, 1]], 1) * (1 if area > 0 else -1); out /= np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9); N = np.concatenate([np.tile([1., 0, 0], (n, 1)), np.tile([-1., 0, 0], (n, 1)), out, out])
+        if 'turn' in p or 'z' in p: a = math.radians(p.get('turn', 0)); R_ = np.array([[math.cos(a), 0, -math.sin(a)], [0, 1, 0], [math.sin(a), 0, math.cos(a)]]); at_ = np.array([x, 0, 0]); V = (V - at_) @ R_ + at_ + np.array([0, 0, p.get('z', 0.0)]); N = N @ R_; V[:, 2] += p.get('lean', 0.0) * (V[:, 1] - V[:, 1].min())
     else:
         L = np.array(p['horn'], float); n = len(L); t = np.linspace(0, 1, n); from scipy.interpolate import make_interp_spline; m = max(n, p.get('rings', 7)); L = make_interp_spline(t, L, k=min(3, n - 1))(np.linspace(0, 1, m)) if n > 2 else np.stack([np.interp(np.linspace(0, 1, m), t, L[:, i]) for i in range(3)], 1); r = np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(p['r'])), p['r']); sd = p['sides']
         D = np.gradient(L, axis=0); D /= np.linalg.norm(D, axis=1, keepdims=True); A = np.cross(D, [0, 0, 1.0]) if abs(D[0][2]) < 0.8 else np.cross(D, [0, 1.0, 0]); A /= np.linalg.norm(A, axis=1, keepdims=True); C = np.cross(D, A); an = np.linspace(0, 2 * math.pi, sd + 1); fl = p.get('flat', 1.0)
