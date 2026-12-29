@@ -10,7 +10,7 @@ type RGB = [number, number, number];
 export interface Worn { m: THREE.Mesh; shows: (k: number) => boolean; bare: boolean }
 
 // The trousers' own measurements: the sole of the leg at 0, its top at LEG, legs parted below FORK, the band's top at TOP.
-const LEG = 0.47, FORK = 0.37, HIP = 0.54, TOP = 0.7, BAND = 0.075, R = 0.108, WIDE = 0.222, WAIST = 0.196, DEEP = 0.135, CUFF = 0.5;
+const LEG = 0.47, FORK = 0.37, HIP = 0.54, TOP = 0.7, BAND = 0.075, R = 0.108, WIDE = 0.222, WAIST = 0.196, DEEP = 0.135;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Where a leg's middle runs, from its foot (0) to its top (LEG): apart at the knee, together at the fork. */
@@ -73,10 +73,10 @@ function bandPaint(stuff: Stuff, c0: RGB, trim: RGB, rnd: () => number): THREE.T
 }
 
 /** One side's cloth, waist to foot: half of the hips above, a whole leg below. */
-function half(s: number, stuff: Stuff, full: number): THREE.BufferGeometry {
+function half(s: number, stuff: Stuff, full: number, cuff: number): THREE.BufferGeometry {
   const rows = 64, cols = 48, at: number[] = [], uv: number[] = [], idx: number[] = [], soft = stuff === 'cloth' ? 1 : stuff === 'leather' ? 0.6 : 0;
   for (let r = 0; r <= rows; r++) {
-    const y = r / rows * (TOP - 0.01), up = smooth(FORK - 0.01, HIP, y), out = y > HIP ? mix(WIDE, WAIST, smooth(HIP, TOP, y)) : WIDE, cx = axis(y), rad = R * (full > 1 ? mix(0.93, full, smooth(LEG * (CUFF - 0.09), LEG * (CUFF - 0.02), y)) : full) * mix(0.9, 1, y / LEG);
+    const y = r / rows * (TOP - 0.01), up = full > 1 ? smooth(FORK - 0.01, HIP, y) : smooth(FORK + 0.045, HIP + 0.01, y), out = y > HIP ? mix(WIDE, WAIST, smooth(HIP, TOP, y)) : WIDE, cx = axis(y), rad = R * (full > 1 ? mix(0.93, full, smooth(LEG * (cuff - 0.09), LEG * (cuff - 0.02), y)) : full) * mix(0.9, 1, y / LEG);
     for (let k = 0; k <= cols; k++) {
       const a = k / cols, outer = a < 0.75, t = outer ? a / 0.75 : (a - 0.75) / 0.25;
       const phi = outer ? mix(-Math.PI / 4, Math.PI * 1.25, t) : mix(Math.PI * 1.25, Math.PI * 1.75, t); // (round the leg from the front of its inside)
@@ -96,7 +96,7 @@ function hoop(): THREE.BufferGeometry {
 }
 
 /** The set's own pieces as they're worn, moved on to the trousers' legs. `box`: the model's leg, by side: its foot, its top, its middle low and high, how thick it is. */
-function moved(w: Worn, legs: Leg[], plain: boolean): THREE.Mesh {
+function moved(w: Worn, legs: Leg[], cuff: number, ease: number): THREE.Mesh {
   const g = w.m.geometry, pos = g.getAttribute('position'), nor = g.getAttribute('normal'), idx = g.getIndex(), n = pos.count, out = new Float32Array(n * 3), nout = new Float32Array(n * 3), v = new THREE.Vector3(), e = new THREE.Vector3(), sk = w.m as THREE.SkinnedMesh, P: THREE.Vector3[] = [];
   const root = Array.from({ length: n }, (_, i) => i), find = (i: number): number => { while (root[i] !== i) i = root[i] = root[root[i]]; return i; }, seen = new Map<string, number>();
   for (let k = 0; k < n; k++) { const key = [pos.getX(k), pos.getY(k), pos.getZ(k)].map(q => q.toFixed(4)).join(); if (seen.has(key)) root[find(k)] = find(seen.get(key)!); else seen.set(key, k); P.push(sk.getVertexPosition(k, new THREE.Vector3()).applyMatrix4(w.m.matrixWorld)); }
@@ -106,7 +106,7 @@ function moved(w: Worn, legs: Leg[], plain: boolean): THREE.Mesh {
     const L = legs[(lo + hi) / 2 > 0 ? 0 : 1], y = (p.y - L.foot) / (L.top - L.foot) * LEG;
     if (lo < -0.05 && hi > 0.05) { const mid = (legs[0].hi.x + legs[1].hi.x) / 2, k = WAIST / 0.21 * 1.05, top = mix(TOP + 0.012, 0, 0); return p.set((p.x - mid) * k, top - (skirt - p.y) * 1.2, (p.z - (legs[0].hi.y + legs[1].hi.y) / 2) * k * 0.95); } // (one hung round the waist)
     const t = (p.y - L.foot) / (L.top - L.foot), k = R / L.thick, cx = mix(L.lo.x, L.hi.x, (t - 0.12) / 0.55), cz = mix(L.lo.y, L.hi.y, (t - 0.12) / 0.55), s = L === legs[0] ? 1 : -1;
-    return p.set(s * axis(y) + (p.x - cx) * k, y, (p.z - cz) * k);
+    return p.set(s * axis(y) + (p.x - cx) * k, y, (p.z - cz) * k + ease);
   };
   let skirt = -9; for (let k = 0; k < n; k++) { const s = span.get(find(k))!; if (s[0] < -0.05 && s[1] > 0.05) skirt = Math.max(skirt, P[k].y); }
   for (let k = 0; k < n; k++) {
@@ -116,7 +116,7 @@ function moved(w: Worn, legs: Leg[], plain: boolean): THREE.Mesh {
   }
   const G = g.clone(); G.deleteAttribute('skinIndex'); G.deleteAttribute('skinWeight'); G.morphAttributes = {}; G.setAttribute('position', new THREE.BufferAttribute(out, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nout, 3));
   // (a plain set's bare tube is cut away above the knee)
-  if (idx && plain) { const keep: number[] = [], groups: { start: number; count: number; materialIndex: number }[] = []; for (const gr of g.groups.length ? g.groups : [{ start: 0, count: idx.count, materialIndex: 0 }]) { const from = keep.length; for (let i = gr.start; i < gr.start + gr.count; i += 3) { const c = [0, 1, 2].map(j => idx.getX(i + j)), s = span.get(find(c[0]))!; if ((s[0] < -0.05 && s[1] > 0.05) || c.every(k => out[k * 3 + 1] < LEG * CUFF)) keep.push(...c); } groups.push({ start: from, count: keep.length - from, materialIndex: gr.materialIndex ?? 0 }); } G.setIndex(keep); G.clearGroups(); if (Array.isArray(w.m.material)) for (const q of groups) G.addGroup(q.start, q.count, q.materialIndex); }
+  if (idx && cuff) { const keep: number[] = [], groups: { start: number; count: number; materialIndex: number }[] = []; for (const gr of g.groups.length ? g.groups : [{ start: 0, count: idx.count, materialIndex: 0 }]) { const from = keep.length; for (let i = gr.start; i < gr.start + gr.count; i += 3) { const c = [0, 1, 2].map(j => idx.getX(i + j)), s = span.get(find(c[0]))!; if ((s[0] < -0.05 && s[1] > 0.05) || c.every(k => out[k * 3 + 1] < LEG * cuff)) keep.push(...c); } groups.push({ start: from, count: keep.length - from, materialIndex: gr.materialIndex ?? 0 }); } G.setIndex(keep); G.clearGroups(); if (Array.isArray(w.m.material)) for (const q of groups) G.addGroup(q.start, q.count, q.materialIndex); }
   const m = new THREE.Mesh(G, w.m.material); m.frustumCulled = false; return m;
 }
 interface Leg { foot: number; top: number; lo: THREE.Vector2; hi: THREE.Vector2; thick: number }
@@ -132,10 +132,11 @@ export function trousers(worn: Worn[], stuff: Stuff, inks: { set: RGB[]; leg: RG
   const trim = [...inks.set.slice(1), ...inks.leg].filter(c => far(c, hips) > 60).sort((a, b) => lum(b) - lum(a))[0] ?? (lum(hips) > 120 ? hips.map(v => v * 0.5) : hips.map(v => v + (255 - v) * 0.45)) as RGB;
   // (a set whose thighs are one plain colour, or rings, shows only its cuffs and knees: the folds and rings painted here are better than its bare tube)
   const plain = stuff === 'cloth' || stuff === 'mail' || (stuff === 'leather' && inks.set.length < 2);
+  const cuff = stuff === 'mail' ? 0.31 : 0.5; // (how far up the leg those are kept: mail's stand open above that)
   const leather: RGB = [92, 58, 34], skin = new THREE.MeshLambertMaterial({ map: painted(stuff, hips, stuff === 'plate' ? legC : hips, trim, rnd), side: THREE.DoubleSide });
-  for (const s of [1, -1]) out.add(new THREE.Mesh(half(s, stuff, plain ? 1.09 : 0.95), skin));
+  for (const s of [1, -1]) out.add(new THREE.Mesh(half(s, stuff, plain ? 1.09 : 0.93, cuff), skin));
   const bandC = stuff === 'plate' ? hips.map(v => v * 0.8) as RGB : stuff === 'cloth' ? hips.map(v => v * 0.8) as RGB : stuff === 'mail' ? leather : hips.map(v => v * 0.72) as RGB;
-  const legs = [measure(worn, 1), measure(worn, -1)], over = worn.filter(w => !w.bare).map(w => moved(w, legs, plain)); if (over.length) out.add(...over);
+  const legs = [measure(worn, 1), measure(worn, -1)], over = worn.filter(w => !w.bare).map(w => moved(w, legs, plain ? cuff : 0, stuff === 'leather' && !plain ? 0.016 : 0)); if (over.length) out.add(...over);
   const own = over.some(m => { m.geometry.computeBoundingBox(); return m.geometry.boundingBox!.max.y > TOP; }); // (a set with a skirt of its own round the waist needs no band)
   const well = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0x0b0806 })); well.scale.set(WAIST, DEEP, 1); well.rotation.x = -Math.PI / 2; well.position.y = TOP - BAND * 0.7; out.add(well); // (the dark inside)
   if (own) return out;
