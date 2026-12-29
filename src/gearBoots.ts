@@ -62,7 +62,7 @@ export function boot(worn: Worn[], stuff: Stuff, inks: { set: RGB[]; leg: RGB[] 
   const out = new THREE.Group(), parts = worn.map(w => still(w, right)).filter(m => m !== null); out.add(...parts);
   const pts = worn.filter(w => w.bare).flatMap(w => corners(still(w, right)));
   const b = new THREE.Box3().setFromPoints(pts), h = b.max.y - b.min.y, neck = new THREE.Box3().setFromPoints(pts.filter(p => p.y > b.min.y + h * 0.7)), A = (neck.max.x - neck.min.x) / 2 * 1.06, B = (neck.max.z - neck.min.z) / 2 * 1.06, x0 = (neck.min.x + neck.max.x) / 2, z0 = (neck.min.z + neck.max.z) / 2;
-  const { main, trim } = twoOf(inks);
+  const { main, trim } = twoOf(inks.set.length ? { set: inks.set, leg: [] } : { set: inks.leg.slice(0, 1), leg: [] }); // (not the leg's lining, which shows in the model's)
   const low = b.min.y + h * 0.42, top = b.max.y + A * 1.35, rise = Array.from({ length: 15 }, (_, k) => { const t = k / 14; return [mix(0.004, stuff === 'plate' ? 0.022 : 0.014, t) + (stuff === 'cloth' ? 0.005 * Math.sin(t * 17) * (1 - t) : 0), mix(low, top, t)]; });
   const paint = (m: THREE.Texture) => new THREE.MeshLambertMaterial({ map: m, side: THREE.DoubleSide }), lean = 0.1;
   out.add(new THREE.Mesh(lathe(rise, A, B, x0, z0, lean, low), paint(shaftPaint(stuff, main, trim, rnd))));

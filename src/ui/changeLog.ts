@@ -12,7 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Undead look as they do in WoW: bare bones, claws and 25 rotting faces to pick from',
     'Dungeon and raid bosses all marked on the maps; loading screens closer, many with a boss',
     'Dungeon and raid mobs are stronger than those outdoors, in smaller packs; Ambush eased',
-    'Skill icons redone, closer to WoW’s; leg armour’s show whole trousers',
+    'Skill icons redone, closer to WoW’s; armour’s laid out as WoW’s',
   ] },
   { day: '2026-12-28', lines: [
     'Stormwind rebuilt after WoW\'s; leaders like Thrall and Velen in cities; floors blend',
