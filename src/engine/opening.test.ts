@@ -16,7 +16,7 @@ describe('packs, and the opening (Steve 2026-12-23 and 25)', () => {
   it('out in the zones beasts and heavies stand alone, folk in twos and threes; in a dungeon packs grow with your level', () => {
     expect((['wolf', 'bear', 'ogre', 'kodo', 'treant'] as const).map(t => packSize(t, 60))).toEqual([1, 1, 1, 1, 1]);
     expect((['orc', 'quilboar', 'harpy', 'kobold', 'murloc', 'imp'] as const).map(t => packSize(t, 60))).toEqual([2, 2, 2, 3, 3, 3]);
-    expect([1, 19, 20, 60].map(l => packSize('wolf', l, true))).toEqual([3, 3, 4, 4]); expect(packSize('ogre', 60, true)).toBe(2); expect(packSize('hogger', 60, true)).toBe(1);
+    expect([1, 29, 30, 60].map(l => packSize('wolf', l, true))).toEqual([2, 2, 3, 3]); expect(packSize('ogre', 60, true)).toBe(2); expect(packSize('hogger', 60, true)).toBe(1);
   });
   const start = (seed: number, k: 'plains' | 'teldrassil' | 'dunmorogh' | 'durotar' | 'mulgore' | 'tirisfal' = 'plains') => byBoard(seed, k, { level: 1, xp: 0, cls: 'knight', trained: [], ranks: {} }, seedFor(7, questsFor(k, 'alliance') ? 'alliance' : 'horde'));
   it('a new character has one move, and in every starting zone three quests to slay or loot from the slain', () => {

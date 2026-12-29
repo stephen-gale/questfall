@@ -6,11 +6,14 @@ import { stoneAt } from '../../src/engine/sim';
 import { xpToNext } from '../../src/engine/talents';
 import { bossRoom, roadOf, type Step } from '../../src/engine/rifts';
 import { isRaid } from '../../src/engine/maps';
+import { ARPG, DEEP, TOUGH } from '../../src/engine/tuning';
 import { appendFileSync } from 'fs';
 const E = process.env, [part, of] = (E.PART ?? '0/1').split('/').map(Number), out = E.OUT ?? '/tmp/rift.jsonl';
 const CL = (E.CL ?? CLASSES.join()).split(',') as ClassId[], N = +(E.N ?? 3), PICK: Record<string, (st: Step) => boolean> = { all: () => true, stone: st => (st.set ?? 0) === 0, half: st => st.set === 1, raids: st => isRaid(st.zone), far: st => (st.set ?? 0) > 1 && !isRaid(st.zone) };
 const ROAD = roadOf(SIDE), Z = E.Z ?? 'all', ZN = PICK[Z] ? ROAD.filter(PICK[Z]) : ROAD.filter(st => Z.split(',').includes(st.id));
 const less = (how: string) => E.LESS && how.startsWith('set') ? how === 'set0' ? 'blue' : `set${+how.slice(3) - 1}` : how;
+// (To try a change before making it: HP=, BLOW= in place of DEEP's, PACK= 2,3 its two sizes, SHARE= × TOUGH.deep.)
+if (E.HP) DEEP.hp = +E.HP; if (E.BLOW) DEEP.blow = +E.BLOW; if (E.PACK) E.PACK.split(',').forEach((n, i) => { ARPG.pack[i][1] = +n; }); if (E.SHARE) for (const row of TOUGH.deep) row[1] *= +E.SHARE;
 let n = 0;
 for (let r = 0; r < N; r++) for (const c of CL) for (let z = 0; z < ZN.length; z++) {
   if (CL[(z + r) % CL.length] !== c || n++ % of !== part) continue;

@@ -2,12 +2,12 @@ import { barred } from './risen';
 import { BOSS_EASE } from './bossEase';
 import { armOf } from './bossLoot';
 import { describe, expect, it } from 'vitest';
-import { newGame as fresh, bountiesReady, tidyBounties, carryOver, flights, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
+import { blowOf, mobHp, newGame as fresh, bountiesReady, tidyBounties, carryOver, flights, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
 import { questsFor } from './maps/pact';
 import { ORDER, ROAD, roadOf, stepBefore, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, roadReached, sparePacks, stepOf, stepTier, stepOpen, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { mods } from './talents';
-import { ENEMIES, PASSIVE, RIFT, RIFT_LOOT, SHOOTERS, TICK, TOUGH, between } from './tuning';
+import { DEEP, ENEMIES, PASSIVE, RIFT, RIFT_LOOT, SHOOTERS, SHOT, TICK, TOUGH, between } from './tuning';
 import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, isSetPiece, setTier, SETS, rollItem, LOOT, usable, type Item } from './loot';
 import { guardianIn } from './guardians';
 import { rareNamed, rareType, ZONE_RARES } from './rares';
@@ -15,7 +15,7 @@ import { route } from './nav';
 import { ZONES, collide, standable, zone, zoneSeed } from './world';
 import { otherSide, seedFor, type Faction } from './sides';
 import { alongOf, hasQuests, isRift, MAPS } from './maps';
-import type { GameEvent, State } from './types';
+import type { Enemy, GameEvent, State } from './types';
 import type { ZoneKind } from './world';
 
 const RIFTS = ZONES.filter(isRift);
@@ -91,7 +91,21 @@ describe('the dungeons and raids', () => {
     expect(stepBefore('gnomeregan', 'horde')?.zone).not.toBe('stockade'); expect(stepOpen(17, {}, 'wailingcaverns', 'alliance')).toBe(true);
   });
 
-  it('you go into the one you pick, if it\'s open to you, its mobs as outside while levelling', () => {
+  it('an ordinary mob in any of them is stronger than its kind out in the zones (Steve 2026-12-29)', () => {
+    const base = newGame(5, zoneSeed(7, 'westfall'), { level: 60 });
+    for (const st of ROAD) for (const cls of ['knight', 'druid'] as const) {
+      const at = (k: ZoneKind): State => ({ ...base, worldSeed: zoneSeed(7, k), level: st.level, cls }), out = at('westfall'), deep = at(st.zone); deep.rift = { id: st.id, zone: st.zone, at: { x: 0, z: 0 }, face: 0, on: true };
+      for (const type of ['wolf', 'goblin', 'orc', 'ogre', 'skelmage'] as const) for (const more of [{}, { rare: 'x' }]) {
+        const e = { type, level: st.level, camp: 1, ...more } as Enemy;
+        expect(mobHp(deep, type, st.level) / mobHp(out, type, st.level), `${st.id} ${type}`).toBeGreaterThan(DEEP.hp - 0.01);
+        expect(blowOf(deep, e) / blowOf(out, e), `${st.id} ${type}`).toBeGreaterThan(DEEP.blow - 0.01);
+        expect(blowOf(deep, e, true) * SHOT.deep / blowOf(out, e, true), `${st.id} ${type}'s shot`).toBeGreaterThan(DEEP.blow - 0.01);
+      }
+    }
+    expect(Math.min(DEEP.hp, DEEP.blow)).toBeGreaterThan(1);
+  }, 30000);
+
+  it('you go into the one you pick, if it\'s open to you', () => {
     const s0 = (level: number) => { const s = atStone(level); delete s.recent.road; return s; };
     expect(dungeon(s0(12), 'wailingcaverns').state.rift).toBeUndefined(); expect(dungeon(s0(20), 'cave').state.rift).toBeUndefined(); expect(dungeon(s0(12), 'sunwell', true).state.rift?.on).toBe(true);
     const from = s0(20); from.recent.rifts = ['cave']; const r = dungeon(from, 'wailingcaverns'); let s = r.state;

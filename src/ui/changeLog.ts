@@ -11,7 +11,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Choose your character\'s skin, hair, beard, piercings and horns, all WoW\'s own',
     'Undead look as they do in WoW: bare bones, claws and 25 rotting faces to pick from',
     'Loading screens closer, many with their boss; one already in his lair no longer "rises"',
-    'Ambush hits hard above 75% health, not 90%, and its button glows while it will',
+    'Dungeon and raid mobs are stronger than those outdoors, in smaller packs; Ambush eased',
     'Skill icons repainted for every class, closer to WoW’s and with more texture',
   ] },
   { day: '2026-12-28', lines: [

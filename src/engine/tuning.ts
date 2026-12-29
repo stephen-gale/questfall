@@ -1375,12 +1375,12 @@ export const ENEMIES: Record<EnemyType, EnemyDef> = { ...MOBS, ...Object.fromEnt
 })) as Record<GuardianId, EnemyDef> };
 
 /** Last Stand's action pace (Steve 2026-12-19: Diablo 3's loop, all about slaying): each camp's slot is a pack of
- *  `pack` ([from your level, how many]: they grow as you do, Steve 2026-12-23, "power you can see"; the heavies, who can't be
- *  interrupted, stay at the first; each of a bigger pack's blows (first ÷ its size) to the power `ease` as hard); mobs have `hp` of their health and deal `damage` of their damage, and each gives `xp` of its XP (there are
+ *  `pack` ([from your level, how many]: they grow as you do, Steve 2026-12-23, "power you can see"; the heavies always two. Three, and four from 20, until each was
+ *  made stronger than one outdoors, DEEP); mobs have `hp` of their health and deal `damage` of their damage, and each gives `xp` of its XP (there are
  *  `pack` times as many); swings come `swing` times as often
  *  and `reach` m further, on their one target (Steve 2026-12-27: "We need the aoe abilities to mean something"); each kill gives back `heal` of your health; `gcd` is the global cooldown; a body by you gives up what's in it `loot` s
  *  after it falls (no Loot button). */
-export const ARPG = { pack: [[1, 3], [20, 4]] as [number, number][], out: 2, crowd: 3, ease: 0.5, hp: 0.45, damage: 0.55, xp: 4, kill: 11, boss: 2.5, swing: 0.6, reach: 0.6, heal: 0.08, loot: 0.5, lie: 2.3, // (lie: s from a green or better leaving a mob till it can be picked up: 1.25 in the air, the rest on the ground, its light seen (Steve 2026-12-20) and its name read)
+export const ARPG = { pack: [[1, 2], [30, 3]] as [number, number][], out: 2, crowd: 3, hp: 0.45, damage: 0.55, xp: 4, kill: 11, boss: 2.5, swing: 0.6, reach: 0.6, heal: 0.08, loot: 0.5, lie: 2.3, // (lie: s from a green or better leaving a mob till it can be picked up: 1.25 in the air, the rest on the ground, its light seen (Steve 2026-12-20) and its name read)
   /** Moves for packs (Steve 2026-12-20, "do all, as long as classes stay balanced and consistent"). `area`: Rain of Fire and Holy Nova hit everything within this many m of the target, `areaTalent` m more a rank of
    *  their Improved talents (the other Multi-Shot twins: ABILITIES.multishot.targets). `control`: Frost Trap, Frost
    *  Nova, Psychic Scream, Howl of Terror and Earthbind Totem deal this many shots' damage to all they catch. */
@@ -1404,7 +1404,11 @@ export const FIELD = { blow: [[1, 1.25], [10, 2.5]] as [number, number][], like:
  *  packs, have `deep` of it, [how hard the dungeon is (Step.hard), share], its bosses `boss` of theirs, and whoever fights beside a boss `aid`: in a set the skills do
  *  most of the work, and there are fewer of them now. A quest's boss has his own (bossHp). */
 export const TOUGH = { at: [[1, 3], [5, 4.6], [10, 4.1], [20, 4], [30, 4.95], [40, 7], [50, 8.8], [60, 10.3]] as [number, number][], like: 150, close: 0.4, pair: 0.72, three: 0.5, aid: [[1, 0.28], [10, 0.16], [30, 0.11]] as [number, number][],
-  deep: [[1, 0.34], [10, 0.22], [30, 0.17], [80, 0.155]] as [number, number][], boss: [[1, 0.5], [10, 0.4], [30, 0.36], [70, 0.34]] as [number, number][] };
+  deep: [[1, 0.34], [10, 0.29], [30, 0.23], [80, 0.205]] as [number, number][], boss: [[1, 0.5], [10, 0.4], [30, 0.36], [70, 0.34]] as [number, number][] };
+/** An ordinary mob in a dungeon or raid beside the same kind out in the zones at its level (Steve 2026-12-29: "Mobs in dungeons and raids should be
+ *  stronger than in outdoor zones"): never less than `hp` × its health or `blow` × its blows and shots. The harder places' own numbers (TOUGH.deep, RIFT) take over once
+ *  they're more, a blow or shot there `least` × as hard as those say: their packs were of four before, each softer. */
+export const DEEP = { hp: 1.2, blow: 1.2, least: 1.15 };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
   const k = at.findIndex(([l]) => l >= n);
@@ -1579,8 +1583,8 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  Where you step in: `clear` m off any camp and `tents` off the tents at the way in, no more than `inside` m from where
  *  you'd land. The portal home opens `near` m off you, and has to be `away` m clear of you before it
  *  takes you. `tap` m: the Meeting Stone's reach. `xp`: what a kill in one is worth of its XP
- *  outdoors, bosses aside: its packs stand so close that a level and a half came before the boss did (Steve 2026-12-25; 0.4 until kills everywhere were halved that evening). */
-export const RIFT = { level: 60, xp: 0.3, pack: 8, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.45, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [18, 24, 45], beside: 12, bare: 14, notice: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
+ *  outdoors, bosses aside: its packs stand so close that a level and a half came before the boss did (Steve 2026-12-25; 0.4 until kills everywhere were halved that evening; 0.3 till its packs were fewer and smaller, 2026-12-29). */
+export const RIFT = { level: 60, xp: 0.35, pack: 9, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.45, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [15, 22, 40], beside: 12, bare: 14, notice: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
  *  The boss's escort and helpers count as him. Each gates the next. (Hunter and Shaman had bonuses here, and the Mage a bigger one, until the bot playtest of 2026-12-25: they never lost.) */
 export const BOSS_CLASS: Partial<Record<import('./loot').ClassId | 'cat', { dealt?: number; taken?: number }>> = { mage: { dealt: 0.95, taken: 0.8 }, warlock: { dealt: 1.1, taken: 0.9 }, priest: { dealt: 1.2, taken: 1.4 }, paladin: { dealt: 1.2 }, dreadknight: { dealt: 1.25 }, cat: { dealt: 0.8 } };

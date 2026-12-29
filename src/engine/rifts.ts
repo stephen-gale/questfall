@@ -31,7 +31,7 @@ export const ORDER: readonly (readonly string[])[] = [
   ['icecrowncitadel', 'rubysanctum'],
 ];
 /** One step of the road. `id`: its place's, with a + the second time it comes; `set`: whose pieces its boss leaves;
- *  `level`: open from; `hard`: how hard, on the scale of riftHealth and riftBlow (1: as its mobs are outside). */
+ *  `level`: open from; `hard`: how hard, on the scale of riftHealth and riftBlow (1: no harder than its level; its ordinary mobs are always stronger than outside, DEEP). */
 export interface Step { id: string; zone: WildKind; set: SetTier | null; level: number; hard: number }
 /** How hard a set's places are, the `i`th of `n`: Tier 0's as outside; Tier 0.5's from RIFT.half to RIFT.half + RIFT.halfTo; then ten more a
  *  set, its first made to be had in the whole of the set before (Steve: "harder in difficult to require gear from the previous

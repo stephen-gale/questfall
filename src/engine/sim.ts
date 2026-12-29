@@ -9,7 +9,7 @@ import { clone } from './clone';
 import { greyFor } from './junk';
 import { rand } from './rng';
 import {
-  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, DEEP, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -3303,9 +3303,8 @@ function track(s: State, e: Enemy, dist: number): boolean {
 }
 
 /** How hard a mob hits beside others of its kind: a rare elite, a named villain, a guardian enraged; one of the opening's swarm
- *  hardly at all, one of a pack grown bigger than the first a little softer (ARPG.ease). */
-const might = (s: State, e: Enemy) => e.foe ? (e.blow ?? 1) * (e.raging ? enrageOf(e) : 1) : e.rare ? RARE.damage * (e.raging ? enrageOf(e) : 1) : e.named ? WANTED.damage * (e.raging ? enrageOf(e) : 1) : e.raging ? enrageOf(e) : e.weak ? Math.min(OPENING.damage, OPENING.blow / ENEMIES[e.type].damage)
-  : e.camp > 0 && grows(e.type) ? Math.min(1, ARPG.pack[0][1] / packSize(e.type, s.level, isRift(hereKind(s)))) ** ARPG.ease : 1;
+ *  hardly at all. */
+const might = (e: Enemy) => e.foe ? (e.blow ?? 1) * (e.raging ? enrageOf(e) : 1) : e.rare ? RARE.damage * (e.raging ? enrageOf(e) : 1) : e.named ? WANTED.damage * (e.raging ? enrageOf(e) : 1) : e.raging ? enrageOf(e) : e.weak ? Math.min(OPENING.damage, OPENING.blow / ENEMIES[e.type].damage) : 1;
 const enrageOf = (e: Enemy) => { const m = movesFor(e)?.find(m => m.kind === 'enrage'); return m?.kind === 'enrage' ? m.hit : 1; };
 
 /** A guardian's signature moves (guardians.ts), between his blows: whether he began one. `gap`: m between his edge and yours
@@ -3377,14 +3376,18 @@ const HOME_BY = 3; // (m from its spot that's near enough, when it can't get nea
 const HELPER = 0.6; // (a called-in helper's health beside its kind's)
 const RUSH = 14, RUSH_FOR = 3; // (m/s of a guardian's charge, and the s he keeps it up: long enough to catch you at a run from as far as he starts)
 const LEEWAY = 1.5; // (m past its reach a blow already begun still lands)
-/** How much harder an ordinary mob out in the zones hits you (FIELD): never a boss, his helpers or a rival. */
-const fieldBlow = (s: State, e: Enemy) => {
-  if (isRift(hereKind(s)) || isBoss(e.type) || e.camp === 0 || e.rival) return 1;
+/** How much harder an ordinary mob hits you (FIELD): never a boss, his helpers or a rival. In a dungeon or raid, as much as it takes
+ *  for its blow (`shot`: its shot, SHOT.deep) to be DEEP.blow of what one of its kind lands out in the zones, or DEEP.least where that's more. */
+const fieldBlow = (s: State, e: Enemy, shot = false) => {
+  if (isBoss(e.type) || e.camp === 0 || e.rival || e.foe) return 1;
+  return isRift(hereKind(s)) ? Math.max(DEEP.least, DEEP.blow * outBlow(s, e) / (riftHit(s) * (shot ? SHOT.deep : 1))) : outBlow(s, e);
+};
+const outBlow = (s: State, e: Enemy) => {
   const own = e.rare ? RARE.damage : e.named ? WANTED.damage : 1; // (theirs is in `might` already)
   return Math.max(1, between(FIELD.blow, mightOf(e)) * Math.min(1, FIELD.like / ENEMIES[e.type].damage) ** FIELD.close * (s.cls === 'druid' && s.style === 'shield' ? FIELD.bear : 1) / own);
 };
 /** What a mob's blow is worth against you, before your armour. */
-const blowOf = (s: State, e: Enemy) => fieldBlow(s, e) * ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(s, e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? (BOSS_CLASS[s.cls === 'druid' && s.style === 'two' ? 'cat' : s.cls ?? 'knight']?.taken ?? 1) * (BLOW_EASE[s.rift!.id] ?? 1) : 1);
+export const blowOf = (s: State, e: Enemy, shot = false) => fieldBlow(s, e, shot) * ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? (BOSS_CLASS[s.cls === 'druid' && s.style === 'two' ? 'cat' : s.cls ?? 'knight']?.taken ?? 1) * (BLOW_EASE[s.rift!.id] ?? 1) : 1);
 /** A guardian's move on you, for `share` of his blow: dodged or blocked as a shot would be, never parried. */
 function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
   const p = s.player, m = mods(s);
@@ -3421,7 +3424,7 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
   if (shot) {
     // (It follows you: updateShots.)
     e.bolting = false;
-    fire(s, { kind: e.type === 'wyrmkin' ? FLIGHT_BOLT[flightOf(zone(s.worldSeed).kind)] : shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: blowOf(s, e) * (isRift(hereKind(s)) && !isBoss(e.type) ? SHOT.deep : 1) }, ev);
+    fire(s, { kind: e.type === 'wyrmkin' ? FLIGHT_BOLT[flightOf(zone(s.worldSeed).kind)] : shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: blowOf(s, e, true) * (isRift(hereKind(s)) && !isBoss(e.type) ? SHOT.deep : 1) }, ev);
     return;
   }
   if (p.invuln > 0) return;
@@ -3665,7 +3668,7 @@ function spawnSlot(s: State, c: CampState, def: CampDef, k: number, ev: GameEven
   kinds.forEach((t, j) => spawnOne(s, c, def, k, ev, lying, rising, have + j, t));
   // Now and then a whole pack comes with a leader (LEADER), in the dungeons and raids alone: an open zone's only elites are
   // its rares and its quests' named bosses (Steve 2026-12-24).
-  if (isRift(hereKind(s)) && have === 0 && n >= 3 && s.level >= LEADER.level && !c.swarm) {
+  if (isRift(hereKind(s)) && have === 0 && n >= 2 && grows(def.enemies[k]) && s.level >= LEADER.level && !c.swarm) {
     [r, s.seed] = rand(s.seed);
     const e = s.enemies[s.enemies.length - n];
     if (r < LEADER.chance && !e.rare && !ENEMIES[e.type].rooted) { e.lead = true; e.hp = e.maxHp = Math.round(e.maxHp * LEADER.hp); }
@@ -3695,8 +3698,13 @@ const grows = (t: EnemyType) => !isBoss(t) && !PASSIVE.includes(t) && (!ENEMIES[
 export const packSize = (t: EnemyType, level: number, deep = false) => isBoss(t) || PASSIVE.includes(t) || ALONE.includes(t) ? 1
   : deep ? grows(t) ? ARPG.pack.filter(([l]) => level >= l).at(-1)![1] : ARPG.out
   : !grows(t) || lives(t) === 'alone' ? 1 : lives(t) === 'crowd' ? ARPG.crowd : ARPG.out;
-/** An ordinary mob's toughness here (TOUGH). */
-const toughHere = (s: State, t: EnemyType, level: number, n = 1) => tough(level, t) * (isRift(hereKind(s)) ? between(TOUGH.deep, hardIn(s)) : n > 2 ? TOUGH.three : n > 1 ? TOUGH.pair : 1);
+/** An ordinary mob's toughness here (TOUGH), one of `n` out in the zones: in a dungeon or raid never under DEEP.hp of what it is there. */
+const toughHere = (s: State, t: EnemyType, level: number, n = 1) => {
+  const out = n > 2 ? TOUGH.three : n > 1 ? TOUGH.pair : 1;
+  return tough(level, t) * (isRift(hereKind(s)) ? Math.max(between(TOUGH.deep, hardIn(s)), DEEP.hp * out / riftHp(s)) : out);
+};
+/** An ordinary mob's health here, of `level`. */
+export const mobHp = (s: State, t: EnemyType, level: number) => ENEMIES[t].hp * mobScale(level).hp * toughHere(s, t, level, packSize(t, s.level)) * riftHp(s);
 function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising: boolean, i: number, type = def.enemies[k]) {
   const a = (k / def.enemies.length) * Math.PI * 2 + 0.4 + i * 2.1;
   let r: number; [r, s.seed] = rand(s.seed);
