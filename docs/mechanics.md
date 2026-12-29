@@ -827,8 +827,8 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   cold, a pale see-through ghost of yourself, running **1.5×** your pace (`GHOST` in `tuning.ts`). Nothing sees you or
   wakes for you; no abilities, Hearthstone, quests or flights. The waypoint arrow (always, whatever Settings say) and a
   skull on the maps lead back to your body. Within **14 m** of it, **Resurrect** brings you back where you stand, with
-  **half** your health (rage, Focus and Mana as they were); the Hunter's pet comes to your side. No timer, no
-  rising at the Spirit Healer's hand, no sickness (nothing may run out with time). Each fall counts towards Deaths.
+  **half** your health (rage, Focus and Mana as they were); the Hunter's pet comes to your side. In a dungeon or raid you may do so within **6 m** of the Spirit Healer at its way in instead; what you've killed stays dead. No timer,
+  no sickness (nothing may run out with time). Each fall counts towards Deaths.
 - **Greens:** a cleared camp gives one **24%** of the time up to level 20, **18%** after (`LOOT.campChance`) (camps no longer count towards anything else); **10%** of those are a **blue** instead (`LOOT.blueChance`; quests give greens). Wherever a blue would drop (a camp, a rare elite, a chest, the board's reward), **10%** of the time it's an **epic** instead (`LOOT.epicShare`).
   **Gear is looted, not dropped on the ground** (Steve, 2026-12-17): the green goes into the body of the last of the camp
   to fall, a rare elite's blue and an epic into the killer's own body, and you take them with **Loot** along with any

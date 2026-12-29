@@ -41,6 +41,7 @@ import { assaultAt, assaultIn } from './assaults';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { chestSpots } from './chests';
 import { BLOW_EASE, BOSS_EASE } from './bossEase';
+import { healersIn } from './packs';
 import { riftBlow, riftHealth, riftLootTier, riftSpot, sparePacks, riftWorth, bossRoom, stepOf, stepOpen } from './rifts';
 import { fanOut, type Fanned } from './fan';
 import { patrolOf, placeOn, roundOf, type Patrol } from './patrols';
@@ -1714,8 +1715,10 @@ function fallen(s: State, input: Input, ev: GameEvent[]) {
   if (s.phase === 'ghost') updateCave(s, ev);
 }
 
-/** A ghost close enough to its corpse to come back to life. */
-export const canRevive = (s: State) => s.phase === 'ghost' && !!s.corpse && len(sub(s.player.pos, s.corpse)) <= GHOST.reach;
+/** A ghost who can come back to life: close enough to its corpse or, in a dungeon or raid, beside a Spirit Healer (Steve 2026-12-29: "Yes, at the way in"). */
+export const canRevive = (s: State) => s.phase === 'ghost' && !!s.corpse && (len(sub(s.player.pos, s.corpse)) <= GHOST.reach || byHealer(s));
+/** By one, that is, in a dungeon or raid. */
+export const byHealer = (s: State) => !!s.rift?.on && healersIn(zone(s.worldSeed), s.worldSeed, s.rift.at).some(h => len(sub(s.player.pos, h.healer)) <= GHOST.healer);
 
 // ---------------------------------------------------------------------------------------------------------------- player
 

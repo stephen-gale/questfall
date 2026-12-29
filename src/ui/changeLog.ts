@@ -11,7 +11,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Your character\'s skin, hair, beard, piercings and horns to choose; bosses wear WoW\'s too',
     'Undead look as they do in WoW: bare bones, claws and 25 rotting faces to pick from',
     'Dungeon and raid bosses all marked on the maps; loading screens closer, many with a boss',
-    'Zones and dungeons: roads and mobs as WoW\'s; harder dungeons, Spirit Healers; Ambush eased',
+    'Zones and dungeons: roads and mobs as WoW\'s; resurrect at a dungeon\'s way in; Ambush eased',
     'Icons closer to WoW’s; weapons and all armour, bosses’ too, remade after its own models',
   ] },
   { day: '2026-12-28', lines: [
