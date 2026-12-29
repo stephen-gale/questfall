@@ -17,8 +17,8 @@ import { pinOf, soft } from './mapPins';
 export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'board' | 'flight' | 'rare' | 'boss' | 'gather'; colour: string; glyph?: string; name?: string } // (name: what a tap on the zone's map says)
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
 export type Goal = Vec & { glyph?: string; name?: string }; // (name: a dungeon's last boss's)
-/** The medal of a dungeon's bosses before its last (his is red). */
-export const SUB_BOSS = '#d08a3c';
+/** The medals of a dungeon's bosses: those before its last, and the last. */
+export const SUB_BOSS = '#d08a3c', LAST_BOSS = '#d8482e';
 
 const PX = 2; // map pixels a metre
 const CLOCK = 0.83; // how far down the window the clock starts (#clock in style.css), from its middle (0) to its edge (1)
@@ -179,9 +179,9 @@ export class MiniMap {
       let x = (dx * c - dz * sn) * PX * k, y = (dx * sn + dz * c) * PX * k;
       const d = Math.hypot(x, y), edge = edgeAt(r, y / (d || 1));
       const far = d > edge - 9 * S / 100;
-      if (far) { const e = edge - 15 * S / 100; x *= e / d; y *= e / d; }
-      if (o.glyph) glyphMark(g, r + x, r + y, 19 * S / 100, o.glyph); else questMark(g, r + x, r + y, 14 * S / 100);
-      if (far) pointer(g, S, x / Math.hypot(x, y), y / Math.hypot(x, y), '#ffd24a');
+      if (far) { const e = edge - (o.name ? 20 : 15) * S / 100; x *= e / d; y *= e / d; }
+      if (o.glyph) glyphMark(g, r + x, r + y, 19 * S / 100, o.glyph); else if (o.name) mark(g, r + x, r + y, 12 * S / 100, { ...o, kind: 'boss', colour: LAST_BOSS }); else questMark(g, r + x, r + y, 14 * S / 100);
+      if (far) pointer(g, S, x / Math.hypot(x, y), y / Math.hypot(x, y), o.name ? LAST_BOSS : '#ffd24a');
     }
     // The bounty board with a quest to hand in, however far (Steve 2026-12-28): over all the rest.
     for (const m of marks) if (m.kind === 'board') { const b = beyond(m); if (b) atEdge(m, b); else inWindow(m); }
