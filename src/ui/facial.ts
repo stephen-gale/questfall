@@ -29,8 +29,9 @@ export interface Facial {
 export interface Mark { shape: readonly (readonly [number, number])[]; both?: true; colour?: number; strength?: number; soft?: number }
 const SILVER = 0xc6ccd4;
 const HAIR = [0.1875, 0.1];
-export function wearFacial(f: Figure, race: string, woman: boolean, style: Facial) {
-  const face = f.body.getObjectByName('Face') as THREE.SkinnedMesh | undefined, put = face?.userData.put as number[] | undefined, grid = face && maskOn(((face.material as THREE.Material).userData.face as { of: string }).of); if (!face || !put || !grid) return;
+/** What a style is made of, for this face (a mob's too: mobHair.ts). */
+export function facialMade(face: THREE.SkinnedMesh | undefined, race: string, woman: boolean, style: Facial): Made | undefined {
+  const put = face?.userData.put as number[] | undefined, grid = face && maskOn(((face.material as THREE.Material).userData.face as { of: string }).of); if (!face || !put || !grid) return;
   const by = toHead(face).multiply(new THREE.Matrix4().fromArray(put)), turn = new THREE.Matrix3().getNormalMatrix(by), mid = (grid.cols - 1) / 2, a = new THREE.Vector3(), n = new THREE.Vector3(), v = new THREE.Vector3();
   const spot = ([x, row, off, dx = 0, dy = 0, dz = 0]: On): [number, number, number] => {
     const c = Math.min(grid.cols - 1.001, Math.max(0, mid + x)), r = Math.min(grid.rows - 1.001, Math.max(0, row)), i = Math.floor(c), j = Math.floor(r); a.set(0, 0, 0); n.set(0, 0, 0);
@@ -46,6 +47,10 @@ export function wearFacial(f: Figure, race: string, woman: boolean, style: Facia
     for (let i = 0; i < P.length / 3; i++) { v.fromArray(P, i * 3).applyMatrix4(by); m.pos.push(v.x, v.y, v.z); m.uv.push(...HAIR); const round = U[i * 2] * 0.2 / 0.16; m.run.push(Math.sin(round), Math.cos(round), U[i * 2 + 1] * 0.3, 3); }
     for (const i of I) m.index.push(first + i);
   }
+  return m;
+}
+export function wearFacial(f: Figure, race: string, woman: boolean, style: Facial) {
+  const face = f.body.getObjectByName('Face') as THREE.SkinnedMesh | undefined, m = facialMade(face, race, woman, style); if (!face || !m) return;
   dressFace(f, race, woman, m, style.ring);
   if (style.feature) face.userData.coming = refaced(face, race, woman, style.feature);
   if (style.marks) void marked(face, `${race}_${woman ? 'f' : 'm'}`, style.marks);

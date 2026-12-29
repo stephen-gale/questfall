@@ -8,7 +8,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',
     'Northrend\'s Runed Giants, Spores and Scourged Flamespitters look as they do in WoW',
     'Class sets are armour alone; every boss\'s drops are listed at the Meeting Stone',
-    'Choose your character\'s skin, hair, beard, piercings and horns, all WoW\'s own',
+    'Your character\'s skin, hair, beard, piercings and horns to choose; bosses wear WoW\'s too',
     'Undead look as they do in WoW: bare bones, claws and 25 rotting faces to pick from',
     'Dungeon and raid bosses all marked on the maps; loading screens closer, many with a boss',
     'Ambush hits hard above 75% health, not 90%, and its button glows while it will',

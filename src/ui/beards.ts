@@ -32,17 +32,17 @@ export type Beard = keyof typeof STYLES;
 /** Who of the mobs and bosses has one, as WoW's picture of him; its colour is that of the hair he was modelled with, unless it's given. */
 export const BEARDS: Record<string, Beard | [Beard, number]> = {
   ironguard: ['belt', 0xe07428], irondwarf: ['belt', 0xa9adb6], ironrunner: ['belt', 0xb8662c],
-  kolurg: 'point', mokra: 'jaw', jergosh: 'braid', kelris: 'braid', vorpil: 'braid', folk_eitrigg_orc: 'braid', folk_kraggosh_orc: 'jaw', folk_neeru_orc: 'braid', folk_runthak_orc: 'jaw', folk_thrall_orc: 'jaw',
+  kolurg: 'point', folk_kraggosh_orc: 'jaw', folk_thrall_orc: 'jaw',
   servantdrakuru: ['point', 0xc89a3c], wushoolay: 'chin', dustwraith: 'point', sezzziz: 'chin', jammalan: 'chin',
-  bruegal: ['dwarf', 0x23234e], darkironambassador: 'belt', folk_greywhisker_dwarf: 'dwarf', folk_magellas_dwarf: 'dwarf', folk_magni_dwarf: ['dwarf', 0xe08a34], folk_rohan_dwarf: ['dwarf', 0x8f8d9a], folk_mekkatorque_gnome: 'full', folk_jepetto_gnome: 'full', folk_overspark_gnome: 'full',
-  mastrogonde: 'goatee', forgottenpeasant: 'goatee', wyrmculthewer: 'droop', tirisfalfarmer: 'goatee', deserter: 'goatee', dalaranworker: 'full', apothecary: 'goatee', unyieldingfootman: 'goatee',
-  scarletinfantry: 'long', scarletmarksman: 'full', scarletminer: 'full', scarletpeasant: 'goatee', valroth: 'full', caliph: 'chin', doane: 'full', naxcult: 'full', shadearan: 'long', moroess: 'shaven', fairbanks: 'shaven', nathanos: 'shaven', plaguebrewer: 'shaven', gravewarden: 'shaven', deathstalker: 'shaven', veras: 'goatee',
-  zalaphil: 'full', deathsworn: 'full', azshir: 'droop', minerjohnson: 'tuft', spellscribe: 'goatee', forresten: 'goatee', lorthander: ['chin', 0xc8702c],
-  folk_shaw_human: 'goatee', folk_benedictus_human: ['full', 0xd4d0c8], folk_topper_human: 'full', folk_trias_human: 'tuft', folk_staghelm_nightelf: 'long', folk_mordent_nightelf: 'goatee',
-  folk_faranell_deathless: 'shaven', folk_khadgar_human: ['long', 0xe0dedc], folk_rhonin_human: 'goatee', folk_vargoth_human: 'full',
-  cobrahn: 'droop', pythas: 'goatee', serpentis: 'long', silverlaine: ['goatee', 0xb4aca4], springvale: 'full', lorgusjett: 'goatee', loksey: ['moustache', 0x6a3c1c], mograine: 'full', krastinov: 'goatee', alexei: 'goatee', willey: ['moustache', 0x3a2820], galford: 'full', skarloc: 'full',
-  dalronn: 'long', urom: 'full', eadric: ['moustache', 0x9a968e], alerius: 'full', krick: 'full',
-  guarddwarf: ['dwarf', 0xc8642a], gundwarf: ['dwarf', 0x6e4a30], firebinder: ['belt', 0xd8702a], stoutbeard: 'belt', galgann: 'full', deepfury: 'belt', grebmar: 'dwarf', stilgiss: 'dwarf', fineous: 'dwarf', angerforge: 'dwarf', argelmach: 'dwarf', hurley: 'belt', doomrel: 'dwarf',
+  darkironambassador: 'belt', folk_greywhisker_dwarf: 'dwarf', folk_magellas_dwarf: 'dwarf', folk_mekkatorque_gnome: 'full', folk_jepetto_gnome: 'full', folk_overspark_gnome: 'full',
+  mastrogonde: 'goatee', wyrmculthewer: 'droop', apothecary: 'goatee', unyieldingfootman: 'goatee',
+  scarletinfantry: 'long', scarletmarksman: 'full', scarletminer: 'full', scarletpeasant: 'goatee', valroth: 'full', moroess: 'shaven', fairbanks: 'shaven', nathanos: 'shaven', plaguebrewer: 'shaven', gravewarden: 'shaven', deathstalker: 'shaven', veras: 'goatee',
+  zalaphil: 'full', lorthander: ['chin', 0xc8702c],
+  folk_benedictus_human: ['full', 0xd4d0c8], folk_staghelm_nightelf: 'long', 
+  folk_faranell_deathless: 'shaven', folk_khadgar_human: ['long', 0xe0dedc], folk_vargoth_human: 'full',
+  mograine: 'full', krastinov: 'shaven', 
+  dalronn: 'long', urom: 'full', alerius: 'full', krick: 'full',
+  gundwarf: ['dwarf', 0x6e4a30], firebinder: ['belt', 0xd8702a], stoutbeard: 'belt', 
 };
 
 /** Bald men with a fringe of hair round the back, which hung in the air beside the head. */
@@ -61,9 +61,9 @@ export async function bearded(k: string, body: THREE.Object3D) {
 
 let tile: Promise<HTMLImageElement> | undefined;
 /** The heroes' tile of locks (scripts/faces/hair.py): how light each is. */
-const locks = () => tile ??= new THREE.ImageLoader().loadAsync(asset('models/faces/hair.webp')).catch(e => { tile = undefined; throw e; });
+export const locks = () => tile ??= new THREE.ImageLoader().loadAsync(asset('models/faces/hair.webp')).catch(e => { tile = undefined; throw e; });
 let grey: THREE.Texture | undefined;
-function hairMap(img: HTMLImageElement) {
+export function hairMap(img: HTMLImageElement) {
   if (grey) return grey;
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(img, 0, 0, 256, 256);
   const d = g.getImageData(0, 0, 256, 256); for (let i = 0; i < d.data.length; i += 4) d.data.fill(Math.min(255, 40 + d.data[i] * 1.05 + (d.data[i + 2] - 128) * 0.3), i, i + 3); g.putImageData(d, 0, 0);
@@ -78,6 +78,7 @@ export async function wearBeard(body: THREE.Object3D, style: Beard, colour?: THR
   const tusks = faces.some(f => /^(orc|troll)/.test((f.material as THREE.Material).userData.face?.of ?? ''));
   let his: { colour: THREE.Color; at: number[] } | undefined; if (mob) for (const m of skins) his = (shave(m, 'cheeks' in STYLES[style], tusks) ?? (colour === undefined ? undefined : crown(m, new THREE.Color(colour)))) ?? his;
   if (style === 'shaven') return;
+  const brow = colour ?? his?.colour; if (mob && brow !== undefined) for (const f of faces) (f.material as THREE.Material).userData.face.brow = new THREE.Color(brow).toArray(); // (his brows are his beard's colour)
   for (const face of faces) {
     const of = ((face.material as THREE.Material).userData.face as { of: string }).of, grid = maskOn(of), put = face.userData.put as number[] | undefined; if (!grid || !put || face.parent!.getObjectByName('Beard')) continue;
     const g = geometryOf(grown(grid, STYLES[style])).applyMatrix4(new THREE.Matrix4().fromArray(put)), n = g.getAttribute('position').count, bone = headOf(face), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
@@ -130,7 +131,7 @@ function combed(m: THREE.SkinnedMesh) {
   for (const i of moved) at[i].applyMatrix4(home).toArray(all, used[i] * 3); m.geometry = m.geometry.clone(); m.geometry.setAttribute('position', new THREE.BufferAttribute(all, 3));
 }
 /** Whether a point is moved by the head's bone alone. */
-function onHeadOnly(m: THREE.SkinnedMesh) {
+export function onHeadOnly(m: THREE.SkinnedMesh) {
   const bone = headOf(m), si = m.geometry.getAttribute('skinIndex'), sw = m.geometry.getAttribute('skinWeight');
   return (i: number) => { let w = 0; for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === bone) w += sw.getComponent(i, k); return w > 0.9; };
 }
@@ -150,7 +151,7 @@ export function hairOf(map: THREE.Texture | null, at: number[]): THREE.Color | u
   const [r, g, b] = c[Math.floor(c.length * 0.7)]; return new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
 }
 /** The tufts he was modelled with taken off: loose parts hung on the head alone, before the face and under the nose. Gives their colour. */
-function shave(m: THREE.SkinnedMesh, cheeks: boolean, tusks: boolean): { colour: THREE.Color; at: number[] } | undefined {
+export function shave(m: THREE.SkinnedMesh, cheeks: boolean, tusks: boolean): { colour: THREE.Color; at: number[] } | undefined {
   const x = m.geometry.getIndex(); if (headOf(m) < 0 || !x) return;
   const g = m.geometry, p = g.getAttribute('position'), uv = g.getAttribute('uv'), by = toHead(m), off = new Set<number>(), box = new THREE.Box3(), on: number[] = [];
   const at = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(by)), held = onHeadOnly(m);
