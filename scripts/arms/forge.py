@@ -61,10 +61,10 @@ def stuff(m):
     a, _, h = m.partition(':'); c, s = STUFF[a]; c = int(h, 16) if h else c; return np.array([(c >> 16) & 255, (c >> 8) & 255, c & 255], float) / 255, s
 
 class Arm:
-    def __init__(self, name, grip=None, res=512, shaft=None, side=False, at=(0, 0, 100)):
+    def __init__(self, name, grip=None, res=512, shaft=None, side=False, at=(0, 0, 100), lay=None):
         x0, y0, x1 = at; self.at = (x0, y0, 100 / abs(x1 - x0), 1 if x1 > x0 else -1); u = lambda x: (x - x0) * self.at[2] * self.at[3]
         shaft = tuple(sorted(map(u, shaft))) if shaft else None; grip = u(grip) if grip is not None else None
-        self.name, self.res, self.shaft, self.side = name, res, shaft, side; self.parts = []; self.grip = grip; self.off = 0.0; self.stack = []
+        self.name, self.res, self.shaft, self.side, self.lay = name, res, shaft, side, lay; self.parts = []; self.grip = grip; self.off = 0.0; self.stack = []
         self.verts, self.faces = [], []
 ME = [None]
 class arm:
@@ -73,7 +73,7 @@ class arm:
     def __exit__(self, *e): ARMS[self.a.name] = self.a; ME[0] = None; return False
 def like(name, of, **recolour):
     """The same shape as another in other colours: recolour={'steel': 'gold', ...} by the stuff as written there."""
-    s = ARMS[of]; a = Arm(name, res=s.res); a.grip, a.shaft, a.side, a.at = s.grip, s.shaft, s.side, s.at; r = recolour.get('swap', recolour)
+    s = ARMS[of]; a = Arm(name, res=s.res); a.grip, a.shaft, a.side, a.at, a.lay = s.grip, s.shaft, s.side, s.at, s.lay; r = recolour.get('swap', recolour)
     def sw(x): return r.get(x, x) if isinstance(x, str) else tuple(sw(i) for i in x) if isinstance(x, tuple) else x
     a.parts = [{k: sw(v) if k in ('m', 'e', 'to', 'm2', 'pat', 'inlay') else v for k, v in p.items()} for p in s.parts]; ARMS[name] = a
 
@@ -111,6 +111,37 @@ def dots(path, r, m, twin=False, **k):
     for u, v, _ in pts(path)[1]:
         for w in ((v, -v) if twin else (v,)): ME[0].parts.append(dict(kind='patch', o=circle(u, w, r * ME[0].at[2], n=10), m=m, stud=True, **k))
 
+class both:
+    """`with both(x):` what's put down here is on the other side of x as well, turned about (a bow's limbs)."""
+    def __init__(self, x): self.x = x
+    def __enter__(self): self.n = len(ME[0].parts)
+    def __exit__(self, *e):
+        x0, _, z, way = ME[0].at; c = 2 * (self.x - x0) * z * way
+        for p in ME[0].parts[self.n:]:
+            q = dict(p)
+            if 'o' in q: q['o'] = [(c - w[0], w[1]) for w in reversed(q['o'])]
+            if 'L' in q: q['L'] = [(c - w[0], w[1]) for w in q['L']]
+            ME[0].parts.append(q)
+class wings:
+    """What stands out from both sides of a thing drawn side on (a crossbow's limbs), at height y: `with wings(y):`, last of all, x as on the
+    drawing and the other measure how far out it is. It is painted on a strip of its own under the rest."""
+    def __init__(self, y): self.y = y
+    def __enter__(self):
+        m = ME[0]; self.n = len(m.parts); lo = max([q[1] for p in m.parts for q in p.get('o', [])] + [q[1] + p['R'][i] for p in m.parts if p['kind'] == 'tube' for i, q in enumerate(p['L'])]) + 2
+        self.was = m.at; self.off = lo; self.v = (self.y - m.at[1]) * m.at[2]; m.at = (m.at[0], -lo / m.at[2], m.at[2], m.at[3])
+    def __exit__(self, *e):
+        m = ME[0]; m.at = self.was
+        for p in m.parts[self.n:]: p['wing'] = (self.v, self.off)
+def limbs(y, line, r, m, string=None, tie=None, more=None, flat=0.6):
+    """A crossbow's limbs: their line out from the stock ('x,how far out'), and the string from its end (or `tie`) to the stock at x."""
+    with wings(y):
+        c, Q = pts(line)
+        if string: k = 1 / ME[0].at[2]; e = line.replace('~', '').split()[-1].rstrip('!'); T(f'{e} {string[0]},0', string[1] if len(string) > 1 else 1.6, string[2] if len(string) > 2 else 'cloth:c8bca0', sides=4)
+        if more: more() # (barbs and plates, low, the limb over them)
+        T(line, r, m, flat=flat)
+def bow(name, x0, x1, y, **k):
+    """A bow lying on its back, its limbs from x0 to x1, the grip's middle at height y, the string above it."""
+    return arm(name, at=(x0, y, x1), lay='bow', **{'grip': (x0 + x1) / 2, **k})
 def spin(s, x, y, k, a):
     """A path drawn about 0,0 set down at (x, y), k times as large and turned a degrees."""
     c, n = math.cos(math.radians(a)) * k, math.sin(math.radians(a)) * k; out = []
@@ -296,9 +327,13 @@ def tidy(o, tol):
     q = list(p.simplify(tol).exterior.coords)[:-1]; return [tuple(c) for c in (q if area(q) > 0 else q[::-1])]
 def solid(a):
     """Its parts as triangles: (u, v, height) corners and faces, front and back."""
-    V, F = [], []
-    def add(vs, fs): b = len(V); V.extend(vs); F.extend([tuple(b + i for i in f) for f in fs])
+    V, F = [], [] # (each corner: where it is, u, v and height, then its place on the drawing)
+    def put(vs, fs): b = len(V); V.extend(vs); F.extend([tuple(b + i for i in f) for f in fs])
+    def add(vs, fs):
+        if not wing: return put([(*q[:3], q[0], q[1]) for q in vs], fs)
+        h, off = wing; put([(q[0], h + q[2], q[1] - off, q[0], q[1]) for q in vs], [f[::-1] for f in fs]); put([(q[0], h + q[2], off - q[1], q[0], q[1]) for q in vs], fs)
     for p in a.parts:
+        wing = p.get('wing')
         if p['kind'] == 'plate':
             o = tidy(p['o'], 0.09); n = len(o); t = p['top']; lo = p['low'] * 0.8 if p['low'] > 0.3 else 0
             if n < 3: continue
@@ -339,7 +374,7 @@ def build(a, out, final=None):
     V, F = solid(a); lo, hi = SPANS[a.name]; span = hi - lo; u0, u1 = V[:, 0].min(), V[:, 0].max(); s = span / (u1 - u0); g = a.grip if a.grip is not None else u0 - lo / s
     # colours spread a little past the outline, so no dark seam shows at the rim
     solidm = c.a > 0.6; idx = nd.distance_transform_edt(~solidm, return_distances=False, return_indices=True); rgb = c.rgb[idx[0], idx[1]]; gl = c.glow[idx[0], idx[1]]
-    grey = rgb.mean(2, keepdims=True); rgb = np.clip(grey + (rgb - grey) * 0.97, 0, 1); q = np.clip(gl, 0, 1)[..., None]; rgb = rgb * q + (rgb * (0.62 + 0.55 * np.clip(rgb.max(2, keepdims=True), 0, 1))) * (1 - q); c.rgb = c.rgb * 0 + rgb
+    grey = rgb.mean(2, keepdims=True); rgb = np.clip(grey + (rgb - grey) * 0.97, 0, 1); q = np.clip(gl, 0, 1)[..., None]; rgb = rgb * q + (rgb * (0.55 + 0.56 * np.clip(rgb.max(2, keepdims=True), 0, 1))) * (1 - q); c.rgb = c.rgb * 0 + rgb
     # the texture, a long plain shaft squeezed so the head has the room
     W = a.res; ks = 0.3; sh = a.shaft; k = lambda u: u
     if sh: tot = (c.u1 - c.u0) - (1 - ks) * (sh[1] - sh[0]); k = lambda u: np.interp(u, [c.u0, sh[0], sh[1], c.u1], [0, sh[0] - c.u0, sh[0] - c.u0 + ks * (sh[1] - sh[0]), tot])
@@ -348,8 +383,10 @@ def build(a, out, final=None):
     im = np.dstack([rgb, 1 - 0.75 * gl])[:, ix]; im = Image.fromarray((np.clip(im, 0, 1) * 255).astype('u1'), 'RGBA').resize((W, H), Image.LANCZOS)
     im = Image.merge('RGBA', [*im.convert('RGB').filter(ImageFilter.UnsharpMask(1.0, 70, 1)).split(), im.getchannel('A')])
     # glTF's frame: up +Y along it, +X its edge, its face toward +Z
-    pos = np.stack([V[:, 1] * s, (V[:, 0] - g) * s, V[:, 2] * s], 1).astype('f4'); uv = np.stack([k(V[:, 0]) / tot, (V[:, 1] - c.v0) / (c.v1 - c.v0)], 1).astype('f4')
+    pos = np.stack([V[:, 1] * s, (V[:, 0] - g) * s, V[:, 2] * s], 1).astype('f4'); uv = np.stack([k(V[:, 3]) / tot, (V[:, 4] - c.v0) / (c.v1 - c.v0)], 1).astype('f4')
     if a.side: pos = np.stack([V[:, 2] * s, -V[:, 1] * s, (V[:, 0] - g) * s], 1).astype('f4')
+    if a.lay == 'bow': pos = np.stack([(V[:, 0] - g) * s, V[:, 2] * s, V[:, 1] * s], 1).astype('f4') # (its limbs across, bent up the page to the string)
+    if a.lay == 'crossbow': pos = np.stack([-V[:, 1] * s, V[:, 2] * s, (V[:, 0] - g) * s], 1).astype('f4') # (seen from above)
     n = np.zeros_like(pos); T3 = pos[F]; fn = np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0]); ln = np.linalg.norm(fn, axis=1); F2 = F[ln > 1e-10]; fn = fn[ln > 1e-10]; un = fn / np.linalg.norm(fn, axis=1)[:, None]
     # corners shared where faces meet gently, split at a crease
     from collections import defaultdict

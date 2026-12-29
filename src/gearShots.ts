@@ -163,7 +163,7 @@ async function weaponIcon(name: string): Promise<string> {
 async function weaponFlat(name: string): Promise<string> {
   await ready;
   const kind = kindOf(name), g = await propGroup(`gw_${name}`), scene = new THREE.Scene(), turn = new THREE.Group(); lights(scene, 1.1); ours(g);
-  turn.add(g); scene.add(turn); if (kind === 'crossbow' || kind === 'bow') g.rotation.x = kind === 'bow' ? 0 : Math.PI / 2; else if (kind === 'gun') { g.rotation.y = Math.PI / 2; } else if (!['shield', 'orb', 'quiver'].includes(kind)) turn.rotation.z = -Math.PI / 2;
+  turn.add(g); scene.add(turn); if (kind === 'bow') g.rotation.x = Math.PI / 2; else if (kind === 'gun' || kind === 'crossbow') { g.rotation.y = Math.PI / 2; } else if (!['shield', 'orb', 'quiver'].includes(kind)) turn.rotation.z = -Math.PI / 2;
   const p = pictured(g); if (p) softly(scene); frame(scene, turn, 0.94, undefined, 0, undefined, undefined, p); return canvas.toDataURL('image/png');
 }
 /** The models' hands are closed blocks, which on their own read as nothing, so a glove's picture gets a loose fist's fingers and thumb,
