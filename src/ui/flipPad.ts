@@ -1,6 +1,6 @@
 // FlipPad mode (Steve 2026-12-28; Settings → Gameplay): the game played by the buttons of 8BitDo's FlipPad, or any controller the browser
 // knows. The D-pad runs, A is the big button (and whatever's by you: loot, a building, the board), B X Y and R1 the four slots, R2 whichever
-// pop-up is up, L1 the next target, L2 auto-run, Start the pause menu, Select the inventory (and shuts it). On any menu the D-pad moves a
+// pop-up is up, L1 the next target, L2 auto-run, Start the pause menu, Select the inventory or, held, the map (and shuts either). On any menu the D-pad moves a
 // gold frame, A presses, B goes back. How the page keeps clear of the pad: `FLIP`, layout.ts.
 
 export type Pad = 'up' | 'down' | 'left' | 'right' | 'a' | 'b' | 'x' | 'y' | 'l1' | 'r1' | 'l2' | 'r2' | 'start' | 'select';
@@ -58,6 +58,8 @@ export function nextTo(from: Box, all: readonly Box[], way: 'up' | 'down' | 'lef
   return best;
 }
 
+/** How long Select is held for the map (ms). */
+export const PAD_HOLD = 450;
 /** How long a direction's held on a menu before the frame goes on by itself, then how often (ms). */
 const REPEAT = { after: 380, every: 110 };
 const PRESSABLE = 'button:not([disabled]), summary, input, select, a[href], [data-worn], [data-item], [data-comp], [data-title], [data-mount], [data-col], [data-rep], [data-sell], [data-train], [data-tal], [data-mog], [data-giver]';
@@ -108,7 +110,7 @@ export class FlipPad {
     }
     if (fresh.includes('a')) this.press();
     else if (fresh.includes('b') || fresh.includes('start')) this.back(menu);
-    else if (fresh.includes('select') && menu.querySelector('#bagclose')) this.back(menu);
+    else if (fresh.includes('select') && (menu.id === 'worldmap' || menu.querySelector('#bagclose'))) this.back(menu);
   };
 
   /** Everything on `layer` that can be pressed and isn't hidden: on a tooltip, only its own. */

@@ -61,7 +61,7 @@ import { matsLine, professionsScreen, readyCount } from './ui/professions';
 import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
-import { FlipPad, flipModeOf, flipWanted, nextPress, padsIn, type FlipMode, type Pad } from './ui/flipPad';
+import { FlipPad, flipModeOf, flipWanted, nextPress, PAD_HOLD, padsIn, type FlipMode, type Pad } from './ui/flipPad';
 import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, CORNER, CLUSTER_AT, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, FLIP, FLIP_PAD, flipCover, flipSpots, setCovered, screenH, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
@@ -497,11 +497,12 @@ async function start() {
     // (The rest there is to go to: what the quests' own pictures and the flight master's wing don't show.)
     zoneMap.draw(state.worldSeed, zone(state.worldSeed), state.player.pos, state.player.facing, mapGoals().filter(o => o.glyph || !same(o, flight) && !quests.some(q => q.spots.some(p => same(p, o)))), mapMarks(), quests, mapPick, fogOf());
   };
-  $('minimap').addEventListener('click', () => {
+  const openMap = () => {
     if (paused || state.phase !== 'fight' || !worldmap.hidden) return;
     worldmap.hidden = false; mapZone = hereKind(state); mapPick = null; mapGoalsKey = ''; wmSay.hidden = true; if (state.givers.some(g => g.status === 'taken')) usedBuilding('map');
     showZoneMap(mapZone);
-  });
+  };
+  $('minimap').addEventListener('click', openMap);
   const closeMap = () => { worldmap.hidden = true; };
   worldmap.querySelector('.x')!.addEventListener('click', closeMap);
   worldmap.querySelector('.close')!.addEventListener('click', closeMap);
@@ -919,20 +920,24 @@ async function start() {
   const padMove = (b: Pad): AbilityId | undefined => (b === 'a' ? BIG : b === 'r2' ? popUp() : MY_ARC[(['b', 'x', 'y', 'r1'] as Pad[]).indexOf(b)]);
   const padHeld = new Map<Pad, AbilityId>();
   const card = (id: string) => { const e = $(id); return e.hidden ? null : e; };
+  let selectHeld = 0;
+  const flipPadMenu = () => overlay.querySelector<HTMLElement>('.confirm') ?? card('learned') ?? card('questcard') ?? card('worldmap') ?? (overlay.classList.contains('on') ? overlay : null) ?? card('deathbox');
   const flipPad = new FlipPad({
-    menu: () => overlay.querySelector<HTMLElement>('.confirm') ?? card('learned') ?? card('questcard') ?? card('worldmap') ?? (overlay.classList.contains('on') ? overlay : null) ?? card('deathbox'),
+    menu: flipPadMenu,
     run: way => { controls.flipMove = way; },
     down: b => {
       unlockAudio();
       if (b === 'start') { pauseBtn.click(); return; }
       if (paused || state.phase !== 'fight') return;
-      if (b === 'select') { if (!state.player.flight) openBag(); return; }
+      if (b === 'select') { clearTimeout(selectHeld); selectHeld = window.setTimeout(() => { selectHeld = 0; openMap(); }, PAD_HOLD); return; } // (held: the map; let go sooner: the inventory)
       if (b === 'l1') { controls.padCycle(1); return; }
       if (b === 'l2') { controls.setAutoRun(!controls.autoRun); return; }
       if (b === 'a' && padUse()) return;
       const id = padMove(b); if (id) { padHeld.set(b, id); controls.padPress(id); }
     },
-    up: b => { const id = padHeld.get(b); if (id) { padHeld.delete(b); controls.padLift(id); } },
+    up: b => {
+      if (b === 'select' && selectHeld) { clearTimeout(selectHeld); selectHeld = 0; if (flipOn() && worldmap.hidden && !flipPadMenu() && !state.player.flight) openBag(); return; }
+      const id = padHeld.get(b); if (id) { padHeld.delete(b); controls.padLift(id); } },
     swapped: flipSwap,
     found: there => document.documentElement.classList.toggle('padded', there), // (no pause button while there's one: Start is it)
   });
@@ -2675,7 +2680,7 @@ async function start() {
     wireBack(() => (from === 'pause' ? pauseMenu() : title()));
   };
   type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
-  const PAD_KEYS = [['D-pad', 'Move'], ['A', 'Primary, use, loot'], ['B X Y R1', 'Your four slots'], ['R2', 'Pop-up ability'], ['L1', 'Next target'], ['L2', 'Auto-run'], ['Start', 'Pause'], ['Select', 'Inventory']];
+  const PAD_KEYS = [['D-pad', 'Move'], ['A', 'Primary, use, loot'], ['B X Y R1', 'Your four slots'], ['R2', 'Pop-up ability'], ['L1', 'Next target'], ['L2', 'Auto-run'], ['Start', 'Pause'], ['Select', 'Inventory; hold for the map']];
   const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
     const again_ = () => settingsPage(page, from, true); settingsAgain = again_;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
