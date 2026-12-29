@@ -10,7 +10,7 @@ import { keepPaint } from './paint';
 
 /** `lip`: a moustache, and how far its ends hang by the mouth (m); `join`: it runs down into the beard; `chin`: half the chin's beard, in columns of the
  *  face (its mouth is 12); `cheeks`: along the jaw and up to the ears; `hang`: how far below the chin; `point`: how much it narrows to its end; `out`: how far it leans off his breast as it falls (a dwarf's stands out further than a man's). */
-interface Style { lip?: number; join?: boolean; chin?: number; cheeks?: boolean; hang?: number; point?: number; thick?: number; out?: number }
+export interface Shell { /** How much broader it grows as it falls. */ wide?: number; /** The row a chin's beard starts at, if not close under the lip. */ top?: number; /** Whiskers down before the ears to this row; and up the cheeks from this column to this row, the chin left bare. */ burns?: number; chops?: readonly [from: number, foot: number];  lip?: number; join?: boolean; chin?: number; cheeks?: boolean; hang?: number; point?: number; thick?: number; out?: number }
 export const STYLES = {
   full: { lip: 0.05, join: true, chin: 15, cheeks: true, hang: 0.06, point: 0.25 },
   long: { lip: 0.07, join: true, chin: 15, cheeks: true, hang: 0.22, point: 0.5, thick: 1.15 },
@@ -24,7 +24,7 @@ export const STYLES = {
   jaw: { chin: 15, hang: 0.07, point: 0.45 },
   braid: { chin: 15, hang: 0.26, point: 0.6 },
   point: { chin: 9, hang: 0.3, point: 0.85 },
-} satisfies Record<string, Style>;
+} satisfies Record<string, Shell>;
 export type Beard = keyof typeof STYLES;
 
 /** Who of the mobs and bosses has one, as WoW's picture of him; its colour is that of the hair he was modelled with, unless it's given. */
@@ -77,7 +77,7 @@ export async function wearBeard(body: THREE.Object3D, style: Beard, colour?: THR
   let his: { colour: THREE.Color; at: number[] } | undefined; if (mob) for (const m of skins) his = (shave(m, 'cheeks' in STYLES[style], tusks) ?? (colour === undefined ? undefined : crown(m, new THREE.Color(colour)))) ?? his;
   for (const face of faces) {
     const of = ((face.material as THREE.Material).userData.face as { of: string }).of, grid = maskOn(of), put = face.userData.put as number[] | undefined; if (!grid || !put || face.parent!.getObjectByName('Beard')) continue;
-    const g = grown(grid, STYLES[style]).applyMatrix4(new THREE.Matrix4().fromArray(put)), n = g.getAttribute('position').count, bone = headOf(face), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+    const g = geometryOf(grown(grid, STYLES[style])).applyMatrix4(new THREE.Matrix4().fromArray(put)), n = g.getAttribute('position').count, bone = headOf(face), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) { si[i * 4] = bone; sw[i * 4] = 1; }
     g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
     const mat = new THREE.MeshStandardMaterial({ map: hairMap(img), color: colour ?? his?.colour ?? 0x4a3020, roughness: 0.9, side: THREE.DoubleSide }); mat.name = 'beard_mane'; if (his) mat.userData.beardAt = his.at; // (where on the atlas its colour is: a coat brings its own, models.ts)
@@ -173,7 +173,8 @@ function shave(m: THREE.SkinnedMesh, cheeks: boolean, tusks: boolean): { colour:
 
 const smooth = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** The beard itself, in the head's own measure: rows down the face from the temple to under the jaw, drawn closer over the lip and round the chin. */
-function grown(grid: { rows: number; cols: number; points: Float32Array; normals: Float32Array }, s: Style): THREE.BufferGeometry {
+export interface Grid { rows: number; cols: number; points: Float32Array; normals: Float32Array }
+export function grown(grid: Grid, s: Shell): { P: number[]; U: number[]; I: number[] } {
   const { cols, points, normals } = grid, mid = (cols - 1) / 2, V: number[] = []; for (let v = 11; v < 26; v++) V.push(v); for (let v = 26; v < 29; v += 0.25) V.push(v); for (let v = 29; v < 33; v += 0.5) V.push(v); for (let v = 33; v <= 43; v += 0.5) V.push(v);
   const point = (from: Float32Array, c: number, v: number, to = new THREE.Vector3()) => { const r = Math.min(42, Math.floor(v)), f = v - r, a = (r * cols + c) * 3, b = a + cols * 3; return to.set(from[a] + (from[b] - from[a]) * f, from[a + 1] + (from[b + 1] - from[a + 1]) * f, from[a + 2] + (from[b + 2] - from[a + 2]) * f); };
   // How far down the face each row is (m), by the column beside the nose; and how far out each column.
@@ -188,20 +189,25 @@ function grown(grid: { rows: number; cols: number; points: Float32Array; normals
       m = Math.max(m, Math.min(y - top, foot - y - rag * 0.5, (15.6 - a) * wide, a > 11 ? 1 : 1));
       if (s.join) m = Math.max(m, Math.min(y - deep(27.5), (a - 11.7) * wide, (17 - a) * wide, deep(36) - y));
     }
-    if (s.chin) m = Math.max(m, Math.min(y - deep(32.4) - (a < 2.5 ? 0 : a < 11 ? 0.012 : 0) + rag * 0.4, (s.chin + (s.join ? 2.5 : 0) - a) * wide + (v > 36 ? 0.01 : 0), deep(43) - y));
+    if (s.chin) m = Math.max(m, Math.min(y - (s.top ? deep(s.top) : deep(32.4) + (a < 2.5 || a > 11 ? 0 : 0.012)) + rag * 0.4, (s.chin + (s.join ? 2.5 : 0) - a) * wide + (v > 36 ? 0.01 : 0), deep(43) - y));
     if (s.cheeks) { const top = a < 16 ? deep(32.4) : a < 25 ? deep(31 - (a - 16) * 1.1) : deep(21 - (a - 25) * 1.6); m = Math.max(m, Math.min(y - top + rag, (a - 11.8) * wide, deep(42.4) - y, (31.6 - a) * wide)); }
+    if (s.chops) { const [from, foot] = s.chops, top = a < 16 ? deep(31.5) : a < 25 ? deep(30.5 - (a - 16) * 1.05) : deep(21 - (a - 25) * 1.6); m = Math.max(m, Math.min(y - top + rag, (a - from) * wide - rag * 0.5, deep(foot) - y - rag, (31.6 - a) * wide)); }
+    if (s.burns) m = Math.max(m, Math.min(y - deep(21 - (a - 25) * 1.6) + rag, (a - 25 - Math.max(0, v - 24) * 0.42) * wide - rag * 0.3, deep(s.burns) - y - rag, (31.6 - a) * wide));
     return m;
   };
-  const pos: number[] = [], uv: number[] = [], inOf: number[] = [], index: number[] = [], p = new THREE.Vector3(), n = new THREE.Vector3(), chin = deep(38), reach = (s.chin ?? 0) + (s.cheeks ? 11 : s.join ? 3 : 0);
+  const pos: number[] = [], uv: number[] = [], inOf: number[] = [], index: number[] = [], p = new THREE.Vector3(), n = new THREE.Vector3(), chin = deep(38), reach = (s.chin ?? 0) + (s.cheeks || s.chops ? 11 : s.join ? 3 : 0);
   V.forEach((v, i) => { for (let c = 0; c < cols; c++) {
     const x = c - mid, m = inside(x, v, i), full = Math.min(1, Math.max(0, m / 0.028)), lock = Math.abs(Math.sin(x * 0.62 + 0.5 * Math.sin(v * 0.5 + x * 0.3))), up = m < 0 ? -0.012 : T * Math.sqrt(1 - (1 - full) ** 2) * (0.72 + 0.28 * lock) - 0.003;
     point(points, c, v, p); point(normals, c, v, n).normalize(); p.addScaledVector(n, up);
     const h = s.hang ? smooth(deep(33.5), chin, down[i]) * (1 - smooth(chin + 0.01, deep(43), down[i])) * full : 0;
-    if (h) { const out = Math.min(1, Math.abs(x) / Math.max(1, reach)), L = s.hang! * (1 - 0.65 * out * out) * (0.72 + 0.28 * lock) + 0.02; p.y -= L * h; p.z += L * h * (s.out ?? 0.22); p.x *= 1 - (s.point ?? 0) * h ** 1.5; }
+    if (h) { const out = Math.min(1, Math.abs(x) / Math.max(1, reach)), L = s.hang! * (1 - 0.65 * out * out) * (0.72 + 0.28 * lock) + 0.02; p.y -= L * h; p.z += L * h * (s.out ?? 0.22); p.x *= (1 + (s.wide ?? 0) * Math.min(1, h * 1.6)) * (1 - (s.point ?? 0) * h ** 1.5); }
     pos.push(p.x, p.y, p.z); uv.push(c * wide / 0.2, (down[i] + (h ? s.hang! * h : 0)) / 0.3); inOf.push(m);
   } });
   for (let r = 0; r < V.length - 1; r++) for (let c = 0; c < cols - 1; c++) { const a = r * cols + c, b = a + 1, d = a + cols, e = d + 1; if (Math.max(inOf[a], inOf[b], inOf[d], inOf[e]) <= 0) continue; if (c < mid) index.push(a, d, e, a, e, b); else index.push(a, d, b, b, d, e); }
   // (only the points it uses)
   const at = new Map<number, number>(), P: number[] = [], U: number[] = [], I = index.map(k => { let j = at.get(k); if (j === undefined) { at.set(k, j = P.length / 3); P.push(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]); U.push(uv[k * 2], uv[k * 2 + 1]); } return j; });
+  return { P, U, I };
+}
+function geometryOf({ P, U, I }: { P: number[]; U: number[]; I: number[] }) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }

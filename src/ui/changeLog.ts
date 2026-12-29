@@ -7,6 +7,7 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',
     'Class sets are armour alone, as in WoW: weapons, shields and orbs come from bosses',
+    'Choose your character\'s skin, hair, beard, piercings and horns, all WoW\'s own',
   ] },
   { day: '2026-12-28', lines: [
     'Stormwind rebuilt after WoW\'s; leaders like Thrall and Velen in cities; floors blend',

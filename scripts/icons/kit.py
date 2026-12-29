@@ -223,7 +223,7 @@ def solid(parts, rim='#ffffff', key=(-0.55, 0.62, 0.62), rimk=1.5, seed=1, keyc=
     col = np.zeros((S, S, 3), np.float32); col.reshape(-1, 3)[k] = out
     # soften the outline by a pixel
     a = ndi.gaussian_filter(a0, 0.7); col = ndi.gaussian_filter(col, (0.7, 0.7, 0)) / np.maximum(a, 1e-3)[..., None]; a = smooth(0.25, 0.8, a)
-    return Layer(col * a[..., None], a)
+    l = Layer(col * a[..., None], a); w = np.full(S * S, -1); w[np.flatnonzero(a0.ravel())] = which; l.which = w.reshape(S, S); return l  # (`which`: the part seen at each spot)
 
 
 # ---- the picture ----

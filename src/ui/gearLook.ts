@@ -5,6 +5,7 @@
 // style he's fighting in (a model per class and weapon type, tinted to the class's metal). Empty armour slots show
 // him unarmoured: bare-headed, a wool shirt (no cape), wool trousers, bare hands and leather boots (clothes.ts); empty
 // hands show the knight's own sword and round shield.
+import { underHelm } from './hairdo';
 import { figureHeights, keepPaint, paintFigure } from './paint';
 import { asset } from './asset';
 import { clothe, cutClothes } from './clothes';
@@ -114,7 +115,7 @@ function prepare(f: Figure): Dressing {
   const d: Dressing = { mats: {}, own: null };
   const mat = (slot: GearSlot, from: THREE.MeshStandardMaterial, part?: string) => {
     if (!d.mats[slot]) { const m = from.clone(); keepPaint(m); m.userData.metal = m.metalness; m.userData.rough = m.roughness; d.mats[slot] = m; f.materials.push(m); d.own ??= from.map; }
-    if (part) clothe(d.mats[slot]!, part, raceSkin(f).skin ?? BARE_SKIN);
+    if (part) clothe(d.mats[slot]!, part, (f.body.userData.ownSkin as number | undefined) ?? raceSkin(f).skin ?? BARE_SKIN);
     return d.mats[slot]!;
   };
   f.body.traverse(o => {
@@ -276,7 +277,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   const helm = f.body.getObjectByName('Knight_Helmet'), cape = f.body.getObjectByName('Knight_Cape');
   if (helm) helm.visible = !!worn.head && set.head === undefined;
   wearFace(f, 'plate', set.head, set.head === undefined && !!worn.head, !!worn.chest); // (his own helmet is a closed one)
-  if (!raceSkin(f).race && !heroOf(f.key)?.other) blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined); // (a race's hair is painted its own colour)
+  if (!raceSkin(f).race && !heroOf(f.key)?.other && !f.body.userData.dyedHair) blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined); // (a race's hair is painted its own colour)
   if (cape) cape.visible = !!worn.chest && set.chest !== 0 && set.chest !== 7 && set.chest !== 8 && !(set.chest === 5 && classOf(f, worn) === 'dreadknight'); // (the Tier 1 chests have capes of their own, and all the Death Knight's)
   // His own pieces mark where things go (three.js loads 'handslot.r' as 'handslotr'); the off-hand and two-handed
   // swords are only markers.
@@ -416,8 +417,8 @@ const COVERS: Record<'plate' | 'leather' | 'cloth', Covers> = {
 function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | undefined, closed = false, collar = false) {
   const own = f.body.userData.tierHelm as string | undefined; // (a helm of Tiers 2 to 3)
   const covered = (what: keyof Covers) => closed || (own !== undefined ? own.includes(what[0]) : n !== undefined && COVERS[kind][what].includes(n));
-  const show = (name: string, on: boolean) => { const o = f.body.getObjectByName(name); if (o) o.visible = on; };
-  const race = raceSkin(f).race;
+  const race = raceSkin(f).race, modelled = underHelm(f, race, covered('hair'), covered('ears'), covered('nose')); // (a player's own style, or what the figure was modelled with)
+  const show = (name: string, on: boolean) => { const o = f.body.getObjectByName(name); if (o) o.visible = on && (!o.userData.stowed || modelled && name === 'Race_Crest'); };
   // (A blood elf's hair falls down the back: a helm that comes down over the ears has it inside. A gnome man's is his moustache, under a mask.)
   show('Race_Beard', !covered('hair')); show('Race_Hair', !covered('hair') && !(race === 'bloodelf' && covered('ears')) && !(race === 'gnome' && covered('nose') && !heroOf(f.key)?.woman));
   if (race === 'bloodelf') f.body.getObjectByName('Race_Hair')?.traverse(o => {

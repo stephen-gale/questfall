@@ -12,11 +12,13 @@ Painted by `scripts/icons/bags.py` (`python3 scripts/icons/paint.py bags`) into 
 | Green Leather Bag (8) | `inv_misc_bag_03` | tipped, its dark left side showing; pale sea-green flap with sharp shoulders and a round lip; round amber button on a rose toggle; great red stitches along the foot |
 | Large Blue Sack (10) | `inv_misc_bag_10_blue` | fat and squat; deep folds running to a neck at the upper right; russet cord with a hanging end; ruffled mouth |
 | Large Knapsack (12) | `inv_misc_bag_07_red` | lid orange on top, folded over red to a cream stud; pale seam down its corner with stitches by it; a pocket on each side |
-| Traveler's Backpack (16) | `inv_misc_bag_08` | golden hide; great silver D buckle with its prong and red-brown leather in it, on a slanting strap with a rounded tip; flap with a pale edge; side pocket; saddle stitches |
+| Traveler's Backpack (16) | `inv_misc_bag_08` | close up: golden hide; great square silver buckle with rounded corners, red-brown leather in it, its pin over the rim at the lower left; strap down from the upper right, its rounded end below; pointed flap piped along its foot; brown side pocket with a pale edge and lacing; dark gusset with tabs down the left |
+| Mooncloth Bag (16) | `inv_misc_bag_14` | stiff box tipped to its side; two turquoise panels piped in white, a dark seam inside each, a zigzag dart down them, pearls at the corners; indigo side with a rolled pocket, lilac bands and marks; plum foot; pocket on the far side |
+| Netherweave Bag (16) | `inv_misc_bag_23_netherweave` | violet belly; lilac flap to a point, three purple ovals ringed in gold down each side, its halves mirrored (Steve); gold crescent and pin hung on a loop; gold thread laced round its edge; a burst of cord loops with hanging ends, more at its foot; side open at the top, a bronze tube and a dark stone in silver there; blue-violet strap; sparks in the dark |
 
-Steve chose the five and their order the same day ("Starting bag should be the small brown pouch. Then green leather bag. Then large blue sack. Then red large knapsack. Then travellers backpack"), replacing a first pick of Small Red Pouch, Blue Leather Bag, Large Green Sack, Traveler's Backpack and Imbued Netherweave Bag. They are in the order of their slots in WoW, a colour each.
+Steve chose these and their sizes the same day (8, 12, 16, 20, 24, 28, 32 slots here), replacing a first pick of five. A colour each: brown, green, blue, red, gold, turquoise, violet.
 
-What strays, on purpose: the backpack is shown whole, where WoW's picture is a close-up of its buckle; each has a faint glow of its own colour behind it, as our other icons do.
+What strays, on purpose: each has a faint glow of its own colour behind it, as our other icons do; the blue sack is a little taller than WoW's and stands smaller in its picture, and the backpack's buckle is square, not WoW's half-round (all Steve's).
 
 ## The census
 
@@ -51,13 +53,13 @@ Every bag for anything (not the ammunition, soul and profession bags) from WoW, 
 | `inv_misc_bag_11` | Troll-Hide Bag (14) |  |
 | `inv_misc_bag_12` | Snakeskin Bag (10), Tattered Hexcloth Sack (20) |  |
 | `inv_misc_bag_13` | Demon Hide Sack (16), Bottomless Bag (18), Sun Touched Satchel (20) |  |
-| `inv_misc_bag_14` | Mooncloth Bag (16), Panther Hide Sack (18) |  |
+| `inv_misc_bag_14` | Mooncloth Bag (16), Panther Hide Sack (18) | **Mooncloth Bag**, bag 6 |
 | `inv_misc_bag_17` | Thawpelt Sack (14), Halaani Bag (18), Supply Bag (18) |  |
 | `inv_misc_bag_19` | Explorer's Knapsack (14), Runecloth Bag (14) |  |
 | `inv_misc_bag_20` | Wayfarer's Knapsack (16) |  |
 | `inv_misc_bag_21` | Draenic Leather Pack (14) |  |
 | `inv_misc_bag_22` | Onyxia Hide Backpack (18), Enlarged Onyxia Hide Backpack (22) |  |
-| `inv_misc_bag_23_netherweave` | Netherweave Bag (16) |  |
+| `inv_misc_bag_23_netherweave` | Netherweave Bag (16) | **Netherweave Bag**, bag 7 |
 | `inv_misc_bag_24_netherweave_imbued` | Imbued Netherweave Bag (18) |  |
 | `inv_misc_bag_25_mooncloth` | Primal Mooncloth Bag (20) |  |
 | `inv_misc_bag_26_spellfire` | Papa's New Bag (20), Dragon Hide Bag (22), Papa's Brand New Bag (22) |  |

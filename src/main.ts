@@ -92,7 +92,9 @@ import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
 import { heroLine, hhmm, losses, parseStats, purse } from './ui/dashboard';
 import { CharStage, RACE_SCENE, stageAhead } from './ui/charStage';
-import { activeId, canMake, characters, changeRace, changeSex, deleteCharacter, dropTestCharacter, isStale, newborn, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
+import { FACE_WORD, choicesOf, fitting, randomLook, tidy, whoOf, type Look } from './ui/groom';
+import { HORN_COLOURS } from './ui/hairdo';
+import { activeId, canMake, characters, changeLook, changeRace, changeSex, deleteCharacter, dropTestCharacter, isStale, newborn, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
 
 /** A zone's level in words: the range it rises through with you, so it reads the same whatever level you are (Steve 2026-12-27). */
 const levelWords = (k: ZoneKind) => { const from = ZONE_LEVEL[k as WildKind], to = ZONE_TOP[k as WildKind] ?? from; return `Level ${to > from ? `${from}–${to}` : from}`; };
@@ -379,7 +381,7 @@ async function start() {
   { const on = setsWorn(shownWorn(me), me.cls), race = raceOf(me); await fetchWorn(on.shared, on.tiers, race === 'human' ? undefined : race, !!heroOf(hero)?.other); } // (what he has on: any other character's comes in as the home screen shows them)
   if (run) requestAhead(mobModels(zone(wakeAt)));
   await loadGround(); await loadClothes();
-  const view = new View(canvas, $('pops'), wakeAt, me.cls, hero); // (the zone he'll wake in, so it's built only once)
+  const view = new View(canvas, $('pops'), wakeAt, me.cls, hero, me.look); // (the zone he'll wake in, so it's built only once)
   const minimap = new MiniMap($('minimap') as HTMLCanvasElement), subzone = $('subzone');
   /** "Auto saving" under the place name, for SAVING.shown ms after each save that's shown (a save itself is instant). */
   let savingTimer = 0;
@@ -1633,7 +1635,7 @@ async function start() {
     faces = new Faces(Math.round(64 * Math.min(devicePixelRatio, 3)));
     els.forEach((el, k) => {
       const r = rows[k], p = heroes[k].profile;
-      faces!.add(el.querySelector('canvas')!, shownWorn(p), restStyle(p), figureFor(p), p.cls);
+      faces!.add(el.querySelector('canvas')!, shownWorn(p), restStyle(p), figureFor(p), p.cls, p.look);
       el.addEventListener('click', () => { if (r !== picked) { pick(r); sfx.select(); } });
       el.querySelector('.dashface')!.addEventListener('click', () => { sfx.select(); stageScreen(r); });
       el.querySelector('.dashedit')!.addEventListener('click', e => { e.stopPropagation(); editCharacter(r, rows.length, reloadHome); });
@@ -1656,7 +1658,7 @@ async function start() {
       <button id="go" class="start">Enter world</button></div>`);
     stage = new CharStage($('selcv') as HTMLCanvasElement);
     const fam = petShown(p), pet = fam ? { model: PET_FAMILIES[fam].model as ModelKey, height: PET_FAMILIES[fam].height, idle: idleClip(PET_FAMILIES[fam].model) } : undefined;
-    stage.show(figureFor(p), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race, p.cls, pet, p.petOut ?? undefined);
+    stage.show(figureFor(p), shownWorn(p), restStyle(p), CLASS_COLOUR[p.cls], race, p.cls, pet, p.petOut ?? undefined, p.look);
     $('back').addEventListener('click', () => title());
     enterButton(() => r);
   };
@@ -1763,7 +1765,7 @@ async function start() {
     $('titlebtn')?.addEventListener('click', () => { colTab = 'titles'; collectionsScreen(from); });
     $('profbtn')?.addEventListener('click', () => openProfessions(from));
     $('repbtn')?.addEventListener('click', () => reputationScreen(from));
-    portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureFor(profile) : dollKey, shownWorn(profile), style, profile.cls);
+    portrait = new Portrait($('doll3d') as HTMLCanvasElement, dollKey === 'knight' ? figureFor(profile) : dollKey, shownWorn(profile), style, profile.cls, profile.look);
     overlay.querySelectorAll<HTMLElement>('[data-worn]').forEach(el => el.addEventListener('click', () => wornTip(el, el.dataset.worn as GearSlot)));
     // Equip under a weapon: fight in its style (weapon and shield, two-handed, dual wield), now and in runs to come.
     overlay.querySelectorAll<HTMLElement>('[data-style]').forEach(el => el.addEventListener('click', () => {
@@ -2584,7 +2586,7 @@ async function start() {
       <div class="mog">${row('Your gear', ARMOUR_SLOTS.map(sl => pick(sl, 'own', profile.worn[sl])))}${tiersOf(profile.cls).map(tier => { const s = SETS[tier];
         return ARMOUR_SLOTS.some(sl => hasLook(profile, sl, tier)) ? row(esc(s[profile.cls].name), ARMOUR_SLOTS.map(sl => pick(sl, tier, hasLook(profile, sl, tier) ? setLook(sl, tier) : undefined))) : ''; }).join('')}</div>` : ''}
       <button id="back">Back</button>`, true, refresh);
-    portrait = new Portrait($('doll3d') as HTMLCanvasElement, figureFor(profile), shownWorn(profile), state.style, profile.cls);
+    portrait = new Portrait($('doll3d') as HTMLCanvasElement, figureFor(profile), shownWorn(profile), state.style, profile.cls, profile.look);
     overlay.querySelectorAll<HTMLElement>('[data-mog]').forEach(el => el.addEventListener('click', () => {
       const sl = el.dataset.mog as GearSlot, b = el.dataset.b!;
       profile.mog ??= {};
@@ -2748,13 +2750,14 @@ async function start() {
     const box = document.createElement('div'); box.className = 'confirm';
     const other: Sex = sexOf(r) === 'he' ? 'she' : 'he';
     const menu = () => {
-      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename" class="alt">Change name</button><button id="erace" class="alt">Change race</button><button id="esex" class="alt">Change gender</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
+      box.innerHTML = `<div><h2>${esc(nameOf(r))}</h2><button id="ename" class="alt">Change name</button><button id="erace" class="alt">Change race</button><button id="elook" class="alt">Change appearance</button><button id="esex" class="alt">Change gender</button>${count > 1 ? '<button id="edel" class="danger">Delete character</button>' : ''}<button id="eno" class="alt">Cancel</button></div>`;
       box.querySelector('#eno')!.addEventListener('click', () => box.remove());
       box.querySelector('#ename')!.addEventListener('click', () => { box.remove(); askName(nameOf(r), r.cls, raceOf(r), sexOf(r), name => { if (r.active) { profile.name = name; saveProfile(profile); } else renameCharacter(r.id, name); title(true); }); });
       box.querySelector('#erace')!.addEventListener('click', () => { box.remove(); raceScreen(r.cls, r.race, race => {
         if (race !== r.race) { saveStats(); if (r.active) { if (race === 'human') delete profile.race; else profile.race = race; saveProfile(profile); } else changeRace(r.id, race); freezeStats(); location.reload(); } // (a reload, to load the new race's figure)
         else title(true);
       }); });
+      box.querySelector('#elook')!.addEventListener('click', () => { box.remove(); lookScreen(r, look => { saveStats(); if (r.active) { profile.look = look; saveProfile(profile); } else changeLook(r.id, look); reload(); }); });
       box.querySelector('#esex')!.addEventListener('click', () => { saveStats(); if (r.active) { profile.sex = other; saveProfile(profile); } else changeSex(r.id, other); reload(); });
       box.querySelector('#edel')?.addEventListener('click', () => {
         saveStats(); const rows = characters(), gone = losses(rows.map(x => ({ profile: parseProfile(x.character), stats: parseStats(x.stats) })), rows.findIndex(x => x.id === r.id));
@@ -2787,30 +2790,64 @@ async function start() {
     $('back').addEventListener('click', () => pick ? title(true) : classScreen());
     for (const el of overlay.querySelectorAll<HTMLButtonElement>('.racepick:not(.no)')) el.addEventListener('click', () => pick ? pick(el.dataset.race as RaceId) : nameScreen(cls, el.dataset.race as RaceId));
   };
-  /** New character, then: man or woman, seen as they'll start out, and a name (a random one to start from; edit it, or roll another). */
+  /** The choices of a look, a row each (what it's called, what's chosen, and an arrow either side), wired up: each press changes `look` and tells `then`. */
+  const lookRows = (into: HTMLElement, who: string, look: Look, then: () => void) => {
+    const c = choicesOf(who), css = (n: number) => `#${n.toString(16).padStart(6, '0')}`, swatch = (n: number | undefined) => (n === undefined ? '' : `<i style="background:${css(n)}"></i>`);
+    const rows: { key: keyof Look; word: string; of: readonly (string | number)[]; shown: (v: string | number) => string }[] = [
+      { key: 'skin', word: /^tauren/.test(who) ? 'Fur' : 'Skin', of: c.skins.map((_, i) => i), shown: v => swatch(c.skins[v as number]) },
+      { key: 'hair', word: 'Hair', of: c.hairs, shown: v => String(v) },
+      { key: 'dye', word: 'Hair colour', of: c.dyes.map((_, i) => i), shown: v => swatch(c.dyes[v as number]) },
+      { key: 'face', word: FACE_WORD[who] ?? 'Beard', of: c.faces, shown: v => String(v) },
+      { key: 'horns', word: 'Horns', of: c.horns, shown: v => String(v) },
+      { key: 'horn', word: 'Horn colour', of: Array.from({ length: c.horn }, (_, i) => i), shown: v => swatch(HORN_COLOURS[v as number][1]) },
+    ];
+    const live = rows.filter(r => r.of.length), said = (r: typeof rows[number]) => { const v = look[r.key]; return v === undefined ? 'As now' : r.shown(v); };
+    into.innerHTML = live.map(r => `<div class="lookrow" data-key="${r.key}"><button class="alt" data-by="-1" aria-label="${r.word}: last">${BACK_ICON}</button><span>${r.word}</span><b>${said(r)}</b><button class="alt" data-by="1" aria-label="${r.word}: next">${BACK_ICON}</button></div>`).join('');
+    for (const r of live) { const row = into.querySelector<HTMLElement>(`[data-key="${r.key}"]`)!; for (const b of row.querySelectorAll<HTMLElement>('button')) b.addEventListener('click', () => {
+      const i = r.of.indexOf(look[r.key] as never), by = +b.dataset.by!; (look as Record<string, string | number>)[r.key] = r.of[i < 0 ? (by > 0 ? 0 : r.of.length - 1) : (i + by + r.of.length) % r.of.length]; row.querySelector('b')!.innerHTML = said(r); sfx.select(); then();
+    }); }
+  };
+  /** A character's looks changed (their cog): close to, bareheaded, in what they wear. */
+  const lookScreen = (r: Row, done: (look: Look) => void) => {
+    const p = profileOf(r), race = raceOf(p), sc = RACE_SCENE[race], who = whoOf(race, sexOf(p) === 'she'), look: Look = { ...fitting(p.look, who) }, worn = { ...shownWorn(p), head: undefined };
+    show(`<div class="charsel making" style="--cc:${CLASS_COLOUR[p.cls]};--sky:${sc.sky[0]};--hz:${sc.sky[1]}">
+      <button id="back" class="corner" aria-label="Back">${BACK_ICON}</button>
+      <div class="selstage"><canvas id="selcv"></canvas></div>
+      <div class="looks" id="looks"></div>
+      <button id="cmake">Save</button></div>`);
+    const dais = stage = new CharStage($('selcv') as HTMLCanvasElement, 10), draw = () => dais.show(figureFor(p), worn, restStyle(p), CLASS_COLOUR[p.cls], race, p.cls, undefined, undefined, look);
+    dais.setRace(race); lookRows($('looks'), who, look, draw); draw(); dais.close(true);
+    $('back').addEventListener('click', () => title(true));
+    $('cmake').addEventListener('click', () => done(tidy(look)));
+  };
+  /** New character, then: man or woman, seen as they'll start out, how they look, and a name (a random one to start from; edit it, or roll another). */
   const nameScreen = (cls: ClassId, race: RaceId) => {
     const sc = RACE_SCENE[race];
-    let sex = bornAs(cls), rolled = randomName(cls, race, sex);
+    let sex = bornAs(cls), rolled = randomName(cls, race, sex), look: Look = {};
     show(`<div class="charsel making" style="--cc:${CLASS_COLOUR[cls]};--sky:${sc.sky[0]};--hz:${sc.sky[1]}">
       <button id="back" class="corner" aria-label="Back">${BACK_ICON}</button>
       <div class="selstage"><canvas id="selcv"></canvas><div class="selwho"><span>${RACE_NAMES[race]} ${CLASS_NAMES[cls]}</span></div></div>
-      <div class="tabs">${(['he', 'she'] as const).map(x => `<button class="alt" data-sex="${x}">${SEX_NAMES[x]}</button>`).join('')}</div>
+      <div class="tabs sexes">${(['he', 'she'] as const).map(x => `<button class="alt" data-sex="${x}">${SEX_NAMES[x]}</button>`).join('')}<button id="clook" class="alt" aria-label="Another look">${DICE_ICON}</button></div>
+      <div class="looks" id="looks"></div>
       <div class="namerow"><input id="cname" maxlength="${NAME_MAX}" value="${esc(rolled)}" autocomplete="off" spellcheck="false" aria-label="Name"><button id="croll" class="alt" aria-label="Another name">${DICE_ICON}</button></div>
       <button id="cmake">Create</button></div>`);
     const input = $('cname') as HTMLInputElement, dais = stage = new CharStage($('selcv') as HTMLCanvasElement, 40);
     dais.setRace(race);
+    const draw = () => { const p = parseProfile(newborn(cls, race, sex)), was = sex; void request([figureFor(p)]).then(() => { if (stage === dais && sex === was) dais.show(figureFor(p), shownWorn(p), restStyle(p), CLASS_COLOUR[cls], race, cls, undefined, undefined, look); }).catch(() => { /* (offline and never fetched: the name can still be given) */ }); };
+    const relook = () => { const who = whoOf(race, sex === 'she'); look = randomLook(who, Math.random); lookRows($('looks'), who, look, () => { dais.close(true); draw(); }); draw(); };
     const pick = (to: Sex) => {
       sex = to;
       for (const b of overlay.querySelectorAll<HTMLElement>('[data-sex]')) { const on = b.dataset.sex === sex; b.classList.toggle('on', on); b.classList.toggle('alt', !on); }
-      const p = parseProfile(newborn(cls, race, sex));
-      void request([figureFor(p)]).then(() => { if (stage === dais && sex === to) dais.show(figureFor(p), shownWorn(p), restStyle(p), CLASS_COLOUR[cls], race, cls); }).catch(() => { /* (offline and never fetched: the name can still be given) */ });
+      relook();
     };
     const roll = () => { input.value = rolled = randomName(cls, race, sex, input.value); };
     for (const b of overlay.querySelectorAll<HTMLElement>('[data-sex]')) b.addEventListener('click', () => { const own = input.value !== rolled; pick(b.dataset.sex as Sex); if (!own) roll(); }); // (a name typed is kept)
     pick(sex);
+    $('clook').addEventListener('click', () => { sfx.select(); dais.close(true); relook(); });
+    let from = 0; $('selcv').addEventListener('pointerdown', e => { from = e.clientX; }); $('selcv').addEventListener('click', e => { if (Math.abs(e.clientX - from) < 8) dais.close(!dais.closer); }); // (tapped: close to, or whole)
     $('croll').addEventListener('click', roll);
     $('back').addEventListener('click', () => raceScreen(cls));
-    $('cmake').addEventListener('click', () => { /* (Straight into the world: Steve 2026-12-26.) */ session(ENTER_KEY, '1'); show(''); showLoading(...placeOf(cls === 'dreadknight' ? WAKING.zone : RACE_HOME[race], seedFor(0, homeSide(race)))); saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls, race, sex), race, sex); session(PICK_KEY, null); freezeStats(); location.reload(); });
+    $('cmake').addEventListener('click', () => { /* (Straight into the world: Steve 2026-12-26.) */ session(ENTER_KEY, '1'); show(''); showLoading(...placeOf(cls === 'dreadknight' ? WAKING.zone : RACE_HOME[race], seedFor(0, homeSide(race)))); saveStats(); newCharacter(cls, cleanName(input.value) || randomName(cls, race, sex), race, sex, look); session(PICK_KEY, null); freezeStats(); location.reload(); });
   };
   /** Change a name: a box over the screen, Save or Cancel. */
   const askName = (now: string, cls: ClassId, race: RaceId, sex: Sex, done: (name: string) => void) => {
@@ -2848,7 +2885,7 @@ async function start() {
   if (location.hash.includes('autotest')) (window as unknown as { __gearIcons: unknown }).__gearIcons = gearIcons;
   const refreshFace = () => {
     const k = `${state.style}|${Object.values(profile.worn).map(i => i?.id).join(',')}|${JSON.stringify(profile.mog ?? {})}`;
-    if (k !== faceKey) { faceKey = k; face.dressAs(shownWorn(profile), state.style, figureFor(profile), profile.cls); gearIcons.dressAs(shownWorn(profile), state.style, figureFor(profile), profile.cls); }
+    if (k !== faceKey) { faceKey = k; face.dressAs(shownWorn(profile), state.style, figureFor(profile), profile.cls, profile.look); gearIcons.dressAs(shownWorn(profile), state.style, figureFor(profile), profile.cls); }
     face.tick(); gearIcons.tick();
   };
   // The target frame, top middle: what you've targeted (its portrait, level coloured by how it compares with yours,
