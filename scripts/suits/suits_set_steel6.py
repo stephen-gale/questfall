@@ -1,12 +1,13 @@
 # The Warrior's, the Paladin's and the Death Knight's own sets, Tiers 6 to 10, after WoW's own models (pictures.txt): 208 to 212, 228 to 232 and 249 to 252.
 # A helm or shoulder not here is the model of scripts/blender/tiers.py, dread.py and their like, already WoW's in shape.
-from setkit import *
+from warkit import *
 with suit('plate208', 'knight'):   # Onslaught Battlegear
     K, B, DK, HOT, TL, RD = 'iron:4c4240', 'bronze:7c6450', 'iron:241c1c', 'glow:ffc020', 'steel:5c8480', 'leather:4c1810'
     b_ = lambda q, w=5: L3(q, w, B, 1.5)
     with helm(bulge=SNOUT(0.05, 200, 60)):   # Onslaught Battle-Helm: a smooth dark cap over two burning eyes, a long iron guard to the chest set with spikes
         X('head', -4, 118, 'iron:2c2428', t=4, b=6); P2('~50,150! 90,100! 304,112! 304,238! 44,238!', D(DK, 1.2), t=4, b=4); P('~-104,96! 0,88 104,96! 104,112! 0,104 -104,112!', K, t=8, b=4); P('~-96,112! 96,112! 100,150! -100,150!', 'black:0c0808', t=3, b=1); [P(f'~{s*12},138! {s*40},120! {s*78},120! {s*66},140! {s*36},147!', HOT, t=7, b=2) for s in (1, -1)]; P('~-100,150! -20,150! 0,130! 20,150! 100,150! 90,200 50,246 14,284! -14,284! -50,246 -90,200', K, t=9, b=6); ln('0,134 0,282', 5, D(K, 1.6)); [ln(f'~{s*100},150 {s*90},200 {s*50},246 {s*14},282', 4, B) for s in (1, -1)]
     [horn(f'{x},{y},{z} {x*1.35:.3f},{y+0.01},{z*1.16:.3f} {x*1.75:.3f},{y+0.05},{z*1.24:.3f}', [0.05, 0.036, 0.003], 'steel:8c8078', sides=4) for x, y, z in ((0.32, 1.72, 0.18), (0.30, 1.60, 0.24), (0.25, 1.49, 0.32), (0.13, 1.66, 0.42), (0.12, 1.53, 0.45), (0.10, 1.42, 0.45))]
+    beastpads(K, B, 'steel:8c8078', HOT)   # Onslaught Shoulderguards
     with ch(K, B, K, DK):   # Onslaught Breastplate: dark iron ridged across the belly, a lamp burning at the breast
         P2('~10,8! 40,-4! 80,-2! 86,34 50,54! 16,46!', D(K, 1.2), t=7, b=8); [b_(q) for q in two('~16,46 50,54 86,34', '~30,-4 20,10 26,30')]; P('~-17,8! 17,8! 20,24 12,40! -12,40! -20,24', B, t=9, b=4); P('~-12,12! 12,12! 14,24 8,35! -8,35! -14,24', HOT, t=12, b=4); [P(f'~{-46+i*3},{y}! 0,{y+10+i*2} {46-i*3},{y}! {44-i*3},{y+10}! 0,{y+22+i*2} {-44+i*3},{y+10}!', D(K, 1.3 - i * 0.12), t=7, b=5) for i, y in enumerate((52, 66, 80, 94))]; [b_(q, 4) for q in two('~52,60 70,70 90,60', '~50,84 70,92 90,82', '~48,106 70,114 90,106')]; back(K, B, DK)
     with sleeves(): X('arm', -4, 52, DK, t=2); [(P(f'~-73,{y}! 73,{y}! 70,{y+13}! 37,{y+20} 4,{y+13}! -73,{y+13}!', K, t=5, b=5), b_(f'~-73,{y+13} 4,{y+13} 37,{y+20} 70,{y+13}', 3.6)) for y in (-4, 14, 32)]
@@ -20,6 +21,7 @@ with suit('plate208', 'knight'):   # Onslaught Battlegear
 with suit('plate209', 'knight'):   # Valorous Dreadnaught Battlegear
     K, BL, GD, GR, DK, HOT = 'iron:20222c', 'steel:34465c', 'gold:9c8048', 'steel:707078', 'iron:101016', 'glow:ffc030'
     g_ = lambda q, w=5: L3(q, w, GD, 1.5)
+    deadhelm(K, GR, HOT, HOT, 'silver:9098a4'); deadpads(BL, GR, HOT, 'silver:9098a4')   # Valorous Dreadnaught Helmet and Shoulderplates
     with ch(K, GD, K, DK):   # Dreadnaught Breastplate: a screaming face of dark steel over the whole breast, its eyes alight, red down its throat
         P2('~26,2! 80,-4! 90,34! 64,60! 40,40', BL, t=6, b=7); [L3(q, 6, GR) for q in two('~40,10 60,30 56,54', '~64,2 76,24 86,34')]; P('~0,0! 30,12 38,40 26,66 24,100 0,122! -24,100 -26,66 -38,40 -30,12', 'dstone:504450', t=8, b=9); [g_(q, 4) for q in two('~0,-2 32,10 42,40 30,68 28,102')]; [(O(s * 15, 34, 13, DK), O(s * 15, 34, 9, HOT)) for s in (1, -1)]; [P(f'~{s*4},52! {s*8},60! {s*3},62!', DK, t=10, b=1) for s in (1, -1)]; P('~0,62! 16,72 18,92 0,116! -18,92 -16,72', DK, t=10, b=3); [P(f'~{x-3},{y}! {x+3},{y}! {x},{y+10}!', GR, t=13, b=2) for x, y in ((-11, 69), (-4, 66), (4, 66), (11, 69))]; P('~0,80! 9,94 0,112! -9,94', 'cloth:a01014', t=12, b=4); ln('~-7,96 0,84 7,96', 2.6, 'bone:c8b8a0'); [g_(q, 4) for q in two('~46,66 60,80 50,114', '~64,64 80,80 70,112')]; back(K, GD, BL)
     with sleeves(): X('arm', -4, 52, K, t=2); P('~-73,-4! 73,-4! 66,20! 37,34 8,20! -73,20!', BL, t=5, b=7); g_('~-73,20 8,20 37,34 66,20', 4); [L3(q, 4, GD) for q in ('~18,36 37,48 56,36',)]; ln('~22,42 37,52 52,42', 3, 'cloth:8c1410')
@@ -33,6 +35,7 @@ with suit('plate209', 'knight'):   # Valorous Dreadnaught Battlegear
 with suit('plate210', 'knight'):   # Siegebreaker Battlegear
     BR_, GD, CU, DK, RD, GEM = 'bronze:7c5430', 'gold:b08c4c', 'copper:9c4c20', 'leather:2c1c14', 'cloth:541810', 'gem:2c78d8'
     g_ = lambda q, w=5: L3(q, w, GD, 1.5)
+    ramhelm(BR_, GD, 'horn:b89868', 'glow:4090f0', DK); rampads(CU, GD, BR_, 'steel:645c58', DK, 'glow:f0c040')   # Siegebreaker Helmet and Shoulderplates
     with ch(BR_, GD, BR_, DK):   # Siegebreaker Breastplate: a ram's head in bronze and copper, curled horns, blue stones for eyes
         P2('~30,-4! 90,-4! 90,24 50,30!', 'steel:645c58', t=6, b=6); [O(s * x, y, 3, 'steel:a8a098') for s in (1, -1) for x, y in ((44, 6), (60, 14), (76, 8))]; P('~0,12! 34,28 56,54 46,92 0,122! -46,92 -56,54 -34,28', CU, t=6, b=6); [g_(q, 6) for q in two('~0,12 34,28 56,54 46,92 0,122')]; P('~-14,34! 0,28 14,34! 18,50 9,84! 0,92! -9,84! -18,50', D(GD, 1.2), t=11, b=8); [(ln(f'~{s*14},38 {s*34},34 {s*46},50 {s*40},72 {s*24},74 {s*22},60 {s*32},58', 9, D(GD, 0.95)), I(f'~{s*14},38 {s*34},34 {s*46},50 {s*40},72 {s*24},74', 2.4, D(GD, 1.5)), O(s * 10, 48, 4, GEM, set=DK)) for s in (1, -1)]; pl('~0,12! 8,20 0,29! -8,20', GEM, D(GD, 1.4), 12, 4, 4); [P(f'~{s*2},78! {s*6},76! {s*5},82!', DK, t=13, b=1) for s in (1, -1)]; P('~-10,96! 10,96! 0,114!', D(GD, 1.2), t=9, b=3); [L3(q, 4, 'steel:8c8078') for q in two('~60,70 80,78 90,72', '~54,96 76,104 90,98')]; back(BR_, GD, CU)
     with sleeves(): X('arm', -4, 52, D(CU, 0.7), t=2); P('~-73,-4! 73,-4! 66,18! 37,30 8,18! -73,18!', D(CU, 0.9), t=4, b=6); X('arm', 32, 52, 'steel:544840', t=6, b=5); [ln(f'~{x},36 {x+10},42 {x},48', 3, GD) for x in (-60, -30, 0, 32, 58)]
@@ -45,12 +48,14 @@ with suit('plate210', 'knight'):   # Siegebreaker Battlegear
     with bt('steel:544840', None, None, CUFF, (46, 58), DK): X('boot', 45, 58, GD, t=9, b=6); [P(f'~-30,{y}! 0,{y+8} 30,{y}! 28,{y+14}! 0,{y+22} -28,{y+14}!', D(BR_, 0.8 + i * 0.1), t=7 - i, b=5) for i, y in enumerate((62, 78))]; [L3(f'~{s*34},62 {s*50},78 {s*38},96', 4, GD) for s in (1, -1)]; lame(112, 'steel:544840', 5, 9); L3('~-16,140 -12,130 0,126 12,130 16,140', 4, GD); toe(D(BR_, 0.7), 142, 3)
 with suit('plate211', 'knight'):   # Wrynn's Battlegear
     lion('steel:20447c', 'gold:a88444', 'steel:949ca8', 'glow:90f0ff', 'cloth:1470a0', 'leather:3c3428')
+    lionhelm('steel:20447c', 'gold:a88444', 'glow:90f0ff', 'cloth:1470a0'); lionpads('steel:20447c', 'gold:a88444', 'steel:949ca8', 'glow:90f0ff', 'cloth:1470a0')
 with suit('plate212', 'knight'):   # Ymirjar Lord's Battlegear
     K, G_, YL, FU, DK = 'iron:2c302c', 'steel:747474', 'glow:e0c020', ('fur', 9), 'iron:141614'
     HB = 'horn:3c3228'; r_ = lambda *q, w=2.6: [(I(z, w + 3, D(K, 0.4)), I(z, w, YL)) for z in q]; s_ = lambda q, w=5: L3(q, w, G_, 1.5)
     with helm(bulge=CAP(0.03, 10)):   # Ymirjar Lord's Helmet: a dark cap and blades hung round the face, great ram's horns sweeping forward
         X('head', -4, 96, K, t=4, b=6); P2('~70,96! 304,96! 304,230! 120,230!', DK, t=4, pat=FU); P('~-30,-4! 30,-4! 44,60 26,112! 0,130! -26,112! -44,60', D(K, 1.4), t=9, b=6); s_('~-30,-4 -44,60 -26,112 0,130 26,112 44,60 30,-4', 4); r_('~-14,20 -24,60 -10,84 0,70 10,84 24,60 14,20', '~0,92 0,112', w=4); [O(s * x, 78, 4, G_) for s in (1, -1) for x in (64, 90, 116)]; P2('~26,98! 110,92! 112,124! 80,122 30,126!', K, t=8, b=5); [P(f'~{s*x0},122! {s*x1},122! {s*(x1-3)},{y-14}! {s*(x0+x1)/2:.0f},{y}! {s*(x0+3)},{y-14}!', D(G_, 0.6), t=7, b=5) for s in (1, -1) for x0, x1, y in ((56, 80, 250), (82, 108, 268))]; P('~-7,124! 7,124! 6,176! 0,186! -6,176!', D(G_, 0.7), t=9, b=4)
     horn('0.26,1.94,0.06 0.44,2.00,0.04 0.58,1.90,0.04 0.62,1.72,0.12 0.58,1.60,0.28 0.52,1.62,0.42', [0.13, 0.13, 0.12, 0.10, 0.07, 0.004], HB, rings=12)
+    lordpads('iron:283028', G_, YL, HB)   # Ymirjar Lord's Shoulderplates
     with ch(K, G_, K, DK):   # Ymirjar Lord's Battleplate: grey blades over a dark breast, runes burning yellow between them
         P2('~8,6! 46,-4! 86,4! 90,40! 50,58! 12,70!', D(K, 1.3), t=6, b=7); P('~-10,52! 0,40! 10,52! 24,84! 0,76! -24,84!', G_, t=10, b=5); pl('0,56 4,63 0,72 -4,63', 'crystal:c89c7c', None, 14, 3); [s_(q, 7) for q in two('~12,70 40,60 66,56 92,40', '~20,10 38,34 60,40')]; r_(*two('~8,20 18,40 34,48', '~30,4 44,24 62,26 70,12', '~46,34 58,46 76,40', '~14,30 22,50 40,54'), w=3); X('torso', 90, 104, D(DK, 1.8), t=6, b=6); P('~-60,84! 0,96 60,84! 60,100! 0,112 -60,100!', D(K, 1.2), t=8, b=6); r_('~-30,92 0,99 30,92', '~-24,98 0,105 24,98'); [S2(q, 7) for q in ('~64,64 70,84', '~78,60 84,80')]; back(K, G_, DK)
     with sleeves(): X('arm', -4, 52, K, t=2); [P(f'~{x-8},{y}! {x+8},{y}! {x},{y+26}!', 'crystal:7c645c', t=7, b=4) for x, y in ((24, 8), (50, 8), (-20, 12), (-52, 12))]; X('arm', 34, 52, 'leather:3c2c24', t=7, pat=FU)
@@ -105,6 +110,7 @@ with suit('plate230', 'knight'):   # Aegis Battlegear
     with bt(ST, None, None, CUFF, (46, 58), D(BZ, 0.4)): X('boot', 45, 57, BZ, t=9, b=6); P('~-28,60! 0,66 28,60! 24,86 0,98! -24,86', W_, t=6, b=7); z_('~-28,60 -24,86 0,98 24,86 28,60', 4); lame(112, W_, 5, 9); toe(D(BZ, 0.9), 130, 6)
 with suit('plate231', 'knight'):   # Turalyon's Battlegear
     lion('steel:a8a498', 'gold:b0842c', 'steel:c0bcb0', 'glow:b0f4ff', 'cloth:1470a0', 'steel:706c60', 'bronze:8c6420')
+    lionhelm('steel:a8a498', 'gold:b0842c', 'glow:b0f4ff', 'cloth:1470a0'); lionpads('steel:a8a498', 'gold:b0842c', 'steel:c0bcb0', 'glow:b0f4ff', 'cloth:1470a0')
 with suit('plate232', 'knight'):   # Lightsworn Battlegear
     G_, BZ, DK, FI, CU = 'steel:24483c', 'bronze:8c5c24', 'cloth:1c1814', 'glow:ff9820', 'copper:7c3818'
     z_ = lambda q, w=5: L3(q, w, BZ, 1.6); fl = lambda x, y, r=1.0, w=None: P(f'~{x},{y-9*r:.0f}! {x+5*r:.0f},{y+1*r:.0f} {x},{y+7*r:.0f} {x-5*r:.0f},{y+1*r:.0f}', FI, t=10, b=2)
@@ -146,6 +152,7 @@ with suit('plate250', 'knight'):   # Darkruned Battlegear
     with bt(D(G_, 0.6), None, None, CUFF, (46, 58), DK): X('boot', 45, 57, D(G_, 0.9), t=9, b=6); [P(f'~-30,{y}! 0,{y-5} 30,{y}! 28,{y+14}! 0,{y+18} -28,{y+14}!', D(K, 1.5 - i * 0.3), t=7 - i, b=6) for i, y in enumerate((64, 80))]; star(0, 72, 4, IC, 11); [S(f'~{s*36},62 {s*46},78 {s*36},96', 9) for s in (1, -1)]; lame(112, D(G_, 0.6), 5, 9); toe(D(G_, 0.7), 130, 5)
 with suit('plate251', 'knight'):   # Thassarian's Battlegear
     lion('steel:282858', 'bronze:8c7040', 'steel:5c6078', 'glow:80d8ff', 'cloth:1c5478', 'iron:28242c')
+    lionhelm('steel:282858', 'bronze:8c7040', 'glow:80d8ff', 'cloth:1c5478'); lionpads('steel:282858', 'bronze:8c7040', 'steel:5c6078', 'glow:80d8ff', 'cloth:1c5478')
 with suit('plate252', 'knight'):   # Scourgelord's Battlegear
     K, BL, G_, IC, DK = 'iron:283440', 'steel:384c60', 'steel:707c8c', 'glow:40d8f0', 'iron:12161c'
     s_ = lambda q, w=5: L3(q, w, G_, 1.5)

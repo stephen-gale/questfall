@@ -16,8 +16,7 @@ def valor(n, m, e, hi, stone, wear, cuff, blue):
         with pads(start=34, end=-62, long=0.36, wide=0.40, arch=0.19, spread=1.02):   # Spaulders of Valor: a dark dome with gold studs, a high gold collar, a gold rim torn into points
             P('~-50,62! 50,62! 56,80! 40,74 32,92! 14,80 4,90! -10,80 -26,94! -36,76 -56,82!', e, t=8, b=4); I('~-52,64 0,68 52,64', 2, hi); P('~-50,0 0,-4 50,0! 52,34! 50,64! 0,68 -50,64! -52,34!', m, t=6, b=6); Z('~-26,14 24,14 26,40 -26,40', 1.4, 9); [S(q, 7, 0.35, 0.45) for q in ('~-40,28 -10,20 30,30', '~-36,50 0,46 38,54')]
             P('~-54,-10! 0,-14 54,-10! 54,8! 0,3 -54,8!', e, t=11, b=4); I('~-52,-7 0,-11 52,-7', 2, hi); I('~-52,7 0,2 52,7', 1.8, D(e, 0.45)); [(O(x, y, 5.4, e, set='black:14100c'), O(x - 1, y - 1.5, 2, hi)) for x, y in ((0, 26), (26, 30), (-26, 30), (14, 50), (-14, 50), (38, 50), (-38, 50))]
-        for z in (0.17, -0.17): horn(f'0.25,1.27,{z*0.9} 0.20,1.38,{z} 0.16,1.52,{z}', [0.075, 0.055, 0.004], e, slot='shoulders', on='upperarm.l', flat=0.5, sides=5)
-        [horn(f'0.44,1.24,{z} 0.52,1.29,{z*1.2} 0.60,1.40,{z*1.3}', [0.055, 0.04, 0.003], e, slot='shoulders', on='upperarm.l', flat=0.6, sides=5) for z in (0.12, -0.12)]
+        banner('0.19,1.27 0.14,1.36 0.16,1.55 0.21,1.50 0.24,1.30', D(e, 0.8), e, 0.02, z=0.0, turn=90, thick=0.34, both=True, slot='shoulders', on='pad')
         with ch(m, e, None, D(m, 0.8)):   # Breastplate of Valor: a breast in two plates under a diamond, a stone in a ring at each side of the belly
             P2('~5,28! 24,18 62,16! 76,30 82,48 70,64! 40,72 12,64 5,50!', D(m, 1.25), t=5, b=6); P2('~4,76! 30,82 62,74! 66,96 60,122! 4,122!', D(m, 1.1), t=4, b=5); [S2(q, 7, 0.4, 0.4) for q in ('~22,34 44,28 66,36', '~14,92 20,108 16,120')]
             if blue: [ln(q, 2.6, blue, 0) for q in ('~18,36 34,26 58,34 64,50 48,46 40,56 26,50', '~14,88 26,96 22,112', '~44,84 50,98 40,112')]

@@ -1,10 +1,11 @@
 # The Warrior's and the Paladin's own sets, Tiers 3 to 5, after WoW's own models (pictures.txt): 205 to 207 and 225 to 227. A helm or shoulder not here is the model of
 # scripts/blender/tiers.py and its like, already WoW's in shape.
-from bosskit import *
+from warkit import *
 L3 = lambda q, w, m, h=1.7: (ln(q, w, m), I(q, w * 0.35, D(m, h)))
 def folds2(*q, w=9): [S2(x, w) for x in q]
 with suit('plate205', 'knight'):   # Dreadnaught's Battlegear
     K, G_, V, IC, DK = 'iron:3c3c50', 'steel:74748c', 'cloth:4c1470', 'glow:58c8e8', 'iron:1c1c28'
+    deadhelm(K, G_, IC, IC, 'iron:303044'); deadpads(K, G_, IC)   # Dreadnaught Helmet, Dreadnaught Pauldrons
     with ch(K, G_, K, DK):   # Dreadnaught Breastplate: blackened plates drawn round an icy collar, a violet lamp at the belly
         P('~-34,-4! 34,-4! 26,30 0,52! -26,30', 'steel:8894a8', t=8, b=5); P('~-14,-4! 14,-4! 12,22 0,34! -12,22', IC, t=10, b=4); ln('~-34,-4 -26,30 0,52 26,30 34,-4', 3, G_); P2('~30,16! 70,-2! 92,20! 84,56 50,70! 20,56!', D(K, 1.2), t=6, b=6); [L3(q, 4, G_) for q in ('~36,14 70,2 88,22 80,54 50,66', '~-36,14 -70,2 -88,22 -80,54 -50,66', '~0,58 24,66 40,84 36,120', '~0,58 -24,66 -40,84 -36,120', '~46,72 64,84 60,120', '~-46,72 -64,84 -60,120')]; P('~-18,78! 0,70 18,78! 22,110 14,122! -14,122! -22,110', DK, t=7, b=4); [P(f'~{-12-i*2},{y}! 0,{y-3} {12+i*2},{y}! {13+i*2},{y+9}! 0,{y+7} {-13-i*2},{y+9}!', G_ if i == 0 else D(K, 1.5), t=9, b=3) for i, y in enumerate((80, 91))]; P('~-15,103! 0,98 15,103! 13,122! -13,122!', V, t=11, b=6); [O(s * 62, 30, 3, G_) for s in (1, -1)]; back(K, G_, DK)
     with sleeves(): X('arm', -4, 52, V, t=2); P('~-73,-4! 73,-4! 68,22! 50,40 37,46! 24,40 -10,22! -73,20!', K, t=5, b=6); L3('~70,20 50,40 37,46 24,40 -8,22', 3.6, G_); P('~10,34! 37,48! 64,34! 60,52! 14,52!', D(K, 1.3), t=6, b=4)
@@ -37,9 +38,7 @@ with suit('plate207', 'knight'):   # Destroyer Battlegear
     K, GD, R, FI, V = 'iron:241c2c', 'copper:b4541c', 'leather:681c1c', 'glow:ffa820', 'iron:342838'
     f_ = lambda q, w=5: (ln(q, w, 'copper:d06018'), I(q, w * 0.4, 'gold:f0a030'))
     flame = lambda x, y, s, m='gold:e88c20', f=1, t=8: P(f'~{x},{y}! {x+f*7*s:.0f},{y-10*s:.0f} {x+f*2*s:.0f},{y-20*s:.0f} {x+f*9*s:.0f},{y-32*s:.0f}! {x+f*13*s:.0f},{y-20*s:.0f} {x+f*17*s:.0f},{y-12*s:.0f} {x+f*12*s:.0f},{y}!', m, t=t, b=2)
-    with pads(start=36, end=-58, long=0.40, wide=0.42, spread=1.14): P('~-50,0 0,-6 50,0! 56,54 44,84! 0,76 -44,84! -56,54', K, t=7, b=7); f_('~-54,54 -44,82 0,74 44,82 54,54'); [ln(f'~{x*.5:.0f},4 {x*.9:.0f},40 {x},72', 3, D(R, 1.2)) for x in (-32, -12, 12, 32)]   # Destroyer Shoulderguards: dark wings folded down the arms, fire standing on the shoulder
-    for i, (o, x) in enumerate((('-0.02,1.44 0.14,1.40 0.30,1.20 0.38,0.92 0.22,1.04 0.12,1.12', 0.42), ('-0.02,1.42 0.14,1.38 0.24,1.18 0.30,0.98 0.16,1.08 0.08,1.14', 0.36))): [banner(o, K if i == 0 else D(R, 0.7), 'copper:c05c1c', 0.02, x=x, z=z, turn=80, both=True, thick=0.03, slot='shoulders', on='pad') for z in ((-0.02,) if i == 0 else (0.12, -0.14))]
-    [horn(f'{x},1.36,{z} {x+0.01},1.48,{z} {x+0.05},1.62,{z*1.2}', [0.08, 0.06, 0.003], 'glow:ffb040', slot='shoulders', on='pad', sides=5) for x, z in ((0.24, 0.05), (0.30, -0.07), (0.36, 0.04))]
+    destroyer(K, R, 'copper:d06820', FI)   # Destroyer Shoulderguards
     with ch(K, GD, K, K):   # Destroyer Breastplate: dark plate split by fire, a burning mask at the heart
         P('~-40,-4! 40,-4! 56,30 40,76 0,122! -40,76 -56,30', R, t=5, b=5); [f_(q, 6) for q in ('~-40,-4 -20,14 0,20 20,14 40,-4', '~0,122 40,78 58,34 84,20', '~0,122 -40,78 -58,34 -84,20', '~34,92 56,96 72,80', '~-34,92 -56,96 -72,80')]; pl('~-20,30! 0,20 20,30! 22,52 8,74! -8,74! -22,52', 'copper:c04c14', 'gold:f0a030', 9, 6, 3); [P(f'~{s*4},46! {s*15},38! {s*13},50 {s*6},52!', FI, t=12, b=1) for s in (1, -1)]; [ln(f'{x},58 {x},70', 2.6, 'black:200804') for x in (-7, 0, 7)]; P('~-14,76! 0,84 14,76! 8,100 0,116! -8,100', FI, t=7, b=2); [(flame(s * 50, 112, 1.1, 'copper:c85018', s), flame(s * 70, 80, 1.1, 'copper:c85018', s)) for s in (1, -1)]; back(K, GD, R)
     with sleeves(): X('arm', -4, 52, V, t=3, pat=('scales', 8)); P('~-73,-4! 73,-4! 66,20! 37,34 8,20! -73,18!', K, t=6, b=6); f_('~-73,18 8,20 37,34 66,20 73,14', 4); [flame(x, 28, 0.9, 'copper:d06018', f, 9) for x, f in ((14, 1), (60, -1))]
