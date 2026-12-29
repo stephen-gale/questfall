@@ -1,0 +1,46 @@
+# The bosses' own mail, sheets 18 to 22 (cloth168 to cloth172).
+from bossmail import *
+
+with suit('cloth168', 'mage'):
+    DBL, DBH = 'leather:3c1c18', 'gold:8c7c58'
+    with pd(DBL, 'copper:6c4430', 2, 4, 'leather:301614', long=0.34, wide=0.38, start=20, end=-62): P('~-14,2! 14,2! 12,44! -12,44!', 'copper:5c3820', t=8, b=4); [ln(f'~-13,{y} 13,{y}', 3, 'copper:8c6440') for y in (12, 24, 36)]   # Dual-Bladed Pauldrons
+    blade('-0.18,1.20 0.20,1.20 0.22,1.36 0.10,1.44 0.02,1.60 -0.04,1.92 -0.10,1.60 -0.18,1.42', DBL, slot='shoulders', on='upperarm.l', both=True, x=0.215, thick=0.04); horn('0.23,1.40,0.17 0.26,1.26,0.22 0.24,1.08,0.21', [0.10, 0.09, 0.004], DBH, slot='shoulders', on='chest', sides=5, flat=0.4); [horn(q, [0.08, 0.07, 0.003], DBL, slot='shoulders', on='upperarm.l', sides=5, flat=0.4) for q in ('0.50,1.36,0.0 0.62,1.32,0.0 0.66,1.14,0.0', '0.46,1.30,0.12 0.56,1.22,0.14 0.60,1.06,0.12', '0.46,1.30,-0.12 0.56,1.22,-0.14 0.60,1.06,-0.13')]
+    toggled('cloth:34204a', 'copper:8c7050', 'leather:28281c')   # Carapace of Forgotten Kings
+    stonebands('leather:28201c', 'glow:40e040')   # Limb Regeneration Bracers
+    with gl('leather:63110b', None, 'leather:442c24', 'black:1c0a08', GCUFF, y=52): X('hand', 50, 68, 'leather:442c24', t=7, b=6, pat=('fur', 8)); [ln(f'~{x-8},74 {x},92 {x-2},100', 4, 'cloth:b32619') for x in (20, 36, 52, -20, -40, -60)]; [P(f'~{x-6},112! {x+6},112! {x+2},134 {x-3},134', 'leather:442c24', t=5, b=4) for x in (18, 37, 56)]; [P(f'~{x-5},146! {x+5},146! {x},168!', 'bone:c0a888', t=6, b=3) for x in (2, 25, 48)]   # Grips of the Beast God
+    with wb('leather:2c2814', 'leather:3c341c', w=4):   # Deathspeaker Disciple's Belt
+        [O(x, 121, 17, 'bone:6c6444', ry=14) for x in (0, 64, -64, 134, -134)]; [O(x, 121, 11, 'leather:3c3418', ry=9) for x in (0, 64, -64, 134, -134)]; [P(f'~{x},112! {x+7},116 {x+4},129 {x-4},129 {x-7},116', 'glow:a8f018', t=10, b=2) for x in (0, 64, -64, 134, -134)]; [ln(f'~{s*8},107 {s*14},121 {s*8},135', 2.6, 'copper:6c3020') for s in (1, -1)]
+    LB, LBB = 'cloth:351a36', 'bone:c6c3a2'
+    with hp(LB, None, band='leather:4c3828', pat=('mail', 9, 'black')): [P2(f'~{34+i*6},{y}! {104},{y-6}! {104},{y+4}! {38+i*6},{y+9}!', LBB, t=5, b=3) for i, y in enumerate((134, 150, 166))]; [O2(72, y, 2.4, 'copper:c99fa1') for y in (134, 150, 166)]; cod('leather:4c3828', LBB, 126, 162, 15)   # Leather-Braced Chain Leggings
+    with lg(LB, LBB, pat=('mail', 8, 'black')): [X('leg', y, y + 8, LBB, t=5, b=3) for y in (6, 34)]; [O(4, y + 4, 2.6, 'copper:c99fa1') for y in (6, 34)]; knee(LBB, 'copper:c99fa1', 60, 0.85)
+
+with suit('cloth169', 'mage'):
+    SI, SIB = 'leather:28300c', 'leather:5c3424'
+    with ch(SI, SIB, SI, SI):   # Chestguard of Siphoned Elements
+        X('torso', -4, 126, SI, t=2.4, b=2, pat=SCM(13)); P2('~4,-4! 60,-4! 40,12 0,18!', 'leather:4c2c1c', t=5, b=4); P('~-30,30! 0,14 30,30! 34,54 0,46 -34,54', SIB, t=7, b=6, dome=True); [ln(q, 3, 'cloth:6c1c14') for q in ('~-20,26 -12,44 -4,58', '~20,26 12,44 4,58', '0,18 0,46')]; O(0, 58, 18, 'bone:6c5c3c'); O(0, 58, 13, 'leather:3c3418'); P('~0,46! 8,56 6,66 0,70! -6,66 -8,56', 'glow:98e818', t=10, b=2); [P(f'~{x-8},{y}! {x},{y-5} {x+8},{y}! {x},{y+17}!', 'bone:7c6844', t=7 - i * 0.4, b=4) for i, (x, y) in enumerate(((0, 80), (-10, 90), (10, 90), (0, 102), (-10, 110), (10, 110)))]
+    with br('cloth:3c1420', None, y=(64, 111)): zig(64, 12, 'leather:4c4838', 9, -73, 73, 6, t=6, pat=('fur', 7)); [P(f'{x-3},{y} {x+22},{y} {x+22},{y+7} {x-3},{y+7}', 'cloth:4c1824', t=4, b=2.5) for i, y in enumerate((76, 86, 96)) for x in range(-72 + i * 9, 70, 27)]; [pl(f'{x-12},76 {x+12},76 {x+12},104 {x-12},104', 'steel:2c3440', 'cloth:541c28', 6, 3, 3, pat=('mail', 7, 'black')) for x in (-36,)]; rim('fore', 104, 111, 'leather:3c3428', 5)   # Gondria's Spectral Bracer
+    with gl('leather:241c14', None, 'leather:2c2016', 'leather:18120c', GDRUM, y=52): [rim('hand', a, b, 'leather:44342a', 5) for a, b in ((52, 62), (96, 106))]; [ln(q, 5, 'leather:44342a') for q in ('~-73,66 -30,80 0,66', '~0,66 37,92 73,66')]; pl('~37,68! 52,78 46,96! 28,96! 22,78', 'leather:1c1410', 'leather:54402e', 7, 4); [S(f'~8,{y} 37,{y+6} 66,{y}', 7) for y in (114, 126)]; [O(x, 57, 2.2, 'gold:7c6438') for x in range(-60, 73, 22)]   # Gauntlets of Dark Conversion
+    with wb('leather:3c2414', 'copper:6c4020', w=5): [P2(f'~{x-10},114! {x+10},114! {x+10},128! {x-10},128!', 'steel:2c4c5c', t=5, b=3) for x in (56, 88, 120, 152, 184)]; P('~-36,110! 0,106 36,110! 18,128 0,138! -18,128', 'copper:5c301c', t=8, b=5); P('~-22,114! 0,110 22,114! 10,126 0,133! -10,126', 'gem:1c7c70', t=10, b=4); ln('~-14,115 0,128 14,115', 3, 'copper:8c5438')   # Blood-Drinker's Girdle
+    KB, KBC = 'leather:291715', 'copper:986c54'
+    with hp(KB, KBC, band='leather:3c2420'): tasset(KBC, 'gold:d29445', 132, 176); cod(KBC, 'gold:d29445', 126, 166, 16); O(0, 142, 5, 'gem:a01c1c', set='gold:d29445')   # Leggings of the Bloodless Knight
+    with lg(KB, 'gold:d29445'): X('leg', -4, 40, KB, t=2.4, b=1, pat=('mail', 9, 'black')); knee(KBC, 'gold:d29445', 50); shin(KBC, 'gold:d29445', 66, 84)
+
+with suit('cloth170', 'mage'):
+    with br('steel:373b40', 'steel:909494', y=(64, 111), w=6, pat=('mail', 8, 'black')): [ring(x, 88, 7, 'steel:909494', 3.4, 9) for x in range(-66, 73, 11)]; [P(f'~{x},80! {x+5},90 {x},102! {x-5},90', 'crystal:67bbdd', t=8, b=2) for x in (37, -36, 0)]; zig(104, 9, 'crystal:67bbdd', 8, -73, 73, 7, t=7, b=2)   # Frost-Bound Chain Bracers
+    with gl('leather:181c20', None, 'steel:1c2c44', 'black:0c1014', GCUFF, y=52): rim('hand', 52, 60, 'steel:2c3c5c', 5); [P(f'{x},{y} {x+7},{y} {x+7},{y+5} {x},{y+5}', 'leather:3c3428', t=4, b=2) for i, y in enumerate((66, 74, 82, 90)) for x in range(4 + (i % 2) * 5, 68, 11)]; [P(f'~{x-15},62! {x+13},64! {x+10},92 {x-8},98! {x-16},80', 'stone:6c706c', t=6, b=5) for x in (-36,)]; [P(f'~{x+d},{y}! {x+d+4},{y+6} {x+d},{y+12}! {x+d-4},{y+6}', 'glow:40c0f0', t=8, b=1) for x in (-36,) for d, y in ((-4, 68), (5, 78))]; zig(102, 14, 'leather:4c2c1c', 8, -73, 73, 9, t=5, pat=('fur', 7)); [S(f'~8,{y} 37,{y+6} 66,{y}', 7) for y in (120, 132)]   # Mitts of Burning Hail
+    IL, ILS = 'steel:412f3a', 'silver:bfb8bd'
+    with hp(IL, None, band='gold:a79b77', pat=SCM(11)): P2('~34,130! 104,126! 104,150! 70,160! 38,152!', ILS, t=5, b=5); I2('~38,152 70,160 104,150', 2.6, 'gold:a79b77'); [S2(q, 7) for q in ('~50,136 66,142 90,136',)]   # Ironscale Leggings
+    with lg(IL, 'gold:a79b77', pat=SCM(10)): [P(f'~{-26+i*2},{y}! 4,{y-6} {36-i*2},{y}! {34-i*2},{y+11}! 4,{y+15} {-24+i*2},{y+11}!', ILS, t=7 - i * 0.5, b=4, dome=True) for i, y in enumerate((36, 50, 64))]
+
+with suit('cloth171', 'mage'):
+    with br('leather:1e3030', None, y=(64, 111)): X('fore', 64, 76, 'steel:a0b4bc', t=6, b=5, pat=('fur', 7)); [ln(f'~{x-16},104 {x},82 {x+16},104', 4, 'copper:b64d15') for x in (37, -36)]; [ln(f'~{x-10},108 {x},94 {x+10},108', 3, 'steel:a0b4bc') for x in (37, -36)]; I('-73,79 73,79', 2.4, 'copper:b64d15')   # Armbands of the Northern Stalker
+    with gl('leather:402e17', 'gold:c9b360', 'leather:402e17'): [ln(f'~{x-10},94 {x-10},80 {x},74 {x+8},80 {x+4},90 {x-3},86', 3, 'cloth:177e5c') for x in (37, 5, 69, -28, -60)]; pl('~37,106! 52,118 37,134! 22,118', 'gem:177e5c', 'gold:c9b360', 6, 3, 3)   # Gloves of the Azure Prophet
+    DC, DCE = 'steel:1c2220', 'steel:485048'
+    with hp(DC, None, band='steel:28302c'): P2('~50,130! 104,124! 104,170! 66,170!', 'steel:28283c', t=4, b=3, pat=('drake', 15, 16)); [P(f'~{-20+i*4},{y}! 0,{y+10} {20-i*4},{y}! 0,{y+24}!', DCE, t=7 - i * 0.4, b=4) for i, y in enumerate((126, 138))]; [ln(q, 3.6, DCE) for q in ('~18,128 44,146 34,178', '~50,128 62,150 60,178')]   # Darkcore Leggings
+    with lg(DC): P('~14,-6! 44,-6! 46,24! 24,18!', 'steel:30303f', t=4, b=3, pat=('drake', 12, 14)); ln('~-30,16 0,24 46,26', 4, DCE); pl('~-16,28! 4,22 24,28! 26,44 4,56! -18,44', 'steel:2c3a38', DCE, 7, 6, dome=True); [P(f'~{4+s*4},60! {4+s*13},56 {4+s*12},64! {4+s*6},66!', 'glow:60f020', t=8, b=1) for s in (1, -1)]; [ln(q, 3.4, DCE) for q in ('~-20,54 -10,70 -14,90', '~28,54 18,70 22,90', '~4,68 4,88')]
+
+with suit('cloth172', 'mage'):
+    with br('leather:1e3030', 'copper:b64d15', y=(66, 110), w=5): [ln(f'~{x-14},92 {x-10},80 {x},84 {x+8},78 {x+14},90 {x},98 {x-14},92', 2.8, 'steel:a0b4bc') for x in (37, -36, 0, 72, -72)]; [ln(f'{x-4},98 {x-7},106', 2, 'steel:a0b4bc') for x in (37, -36)]; [ln(f'{x+5},97 {x+2},106', 2, 'steel:a0b4bc') for x in (37, -36)]   # Bracers of Cloudy Omen
+    TD, TDB, TDR = 'leather:3c300c', 'copper:6c5038', 'cloth:4c1418'
+    with hp('leather:2c2024', None, None): X('torso', 116, 130, TDB, t=7, b=5); I('-200,123 200,123', 2, D(TDB, 0.5)); [P2(q, TDR, t=5, b=4) for q in ('~40,132! 104,130! 104,178! 60,178! 46,156!',)]; [ln(q, 6, TDB) for q in ('~24,130 44,150 104,146', '~36,130 64,140 104,132', '~44,150 56,178', '~60,164 104,162')]; O2(76, 154, 4, 'glow:f0c890', set=TDB)   # Legguards of the Twisted Dream
+    with lg(TD): P('~10,-6! 54,-6! 52,16! 6,12!', TDR, t=6, b=4); ln('~-34,10 6,14 52,18', 5, TDB); [S(q, 7) for q in ('~-20,18 -14,30 -18,44', '~0,20 4,32 0,46', '~22,20 26,32 20,46')]; X('leg', 48, 90, TDB, t=4, b=4); [X('leg', y, y + 5, D(TDB, 0.6), t=5, b=2) for y in (62, 78)]
