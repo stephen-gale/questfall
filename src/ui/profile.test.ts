@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../engine/loot';
 import { addItem, against, bagSize, canTrain, openStacks, sell, compare, equip, hasLook, learnLook, lookKey, parseProfile, shownWorn, worth, type Profile } from './profile';
-import { ARMOUR_OF, ARMOUR_SLOTS, CLASSES, epicItem, handsOf, levelScale, setTier, styleLevel } from '../engine/loot';
+import { ARMOUR_OF, ARMOUR_SLOTS, CLASSES, epicItem, handsOf, levelScale, rollItem, setTier, styleLevel } from '../engine/loot';
 import { BAG, STYLE_LEVEL } from '../engine/tuning';
 import { zone, zoneSeed } from '../engine/world';
 
@@ -46,7 +46,7 @@ describe('transmog', () => {
     const p = { cls: 'knight', level: 60, worn: { chest: ring(36, {}) }, bag: [] } as unknown as Profile;
     expect(learnLook(p, ring(36, {}))).toBe(false); // (not of a set)
     expect(learnLook(p, epicItem('mage', 'chest', 1, 2))).toBe(false); // (another class's)
-    expect(learnLook(p, epicItem('knight', 'one', 1, 2))).toBe(false); // (a weapon)
+    expect(learnLook(p, rollItem(3, 60, 1, 'epic', 60, 'knight', {}, false, [], undefined, true)[0])).toBe(false); // (a weapon)
     expect(learnLook(p, epicItem('knight', 'chest', 1, 0))).toBe(true); expect(learnLook(p, epicItem('knight', 'chest', 2, 0))).toBe(false);
     learnLook(p, epicItem('knight', 'chest', 3, 12));
     expect(p.looks).toEqual(['chest:t0', 'chest:t12']);

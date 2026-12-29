@@ -36,7 +36,7 @@ import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions
 import { companionIcon } from './ui/companion';
 import { KIND_ORDER, soldAt, soldIn, repFor, wouldSell, RACE_MOUNTS, classMount, isClassMount, ridingLevel, ridingPrice, mountsFor, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
-import { armsAt, bossItem } from './engine/bossLoot';
+import { armKey, armsAt, bossItem } from './engine/bossLoot';
 import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, canTrain, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellJunk, junkOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
@@ -943,8 +943,8 @@ async function start() {
   /** The XP bar's light, up as XP comes in and gone again (Steve 2026-12-27). */
   let xpLit: Animation | null = null;
   let acc = 0, hitstop = 0, slowmo = 0, paused = true;
-  /** The last boss slain, and a boss's name with its article ("The Chieftain", "The Lich"). */
-  let lastBoss: EnemyType = 'chieftain';
+  /** The last boss slain, and a boss's name with its article. */
+  let lastBoss: EnemyType = 'hogger';
   const bossName = (b: EnemyType) => (ENEMY_NAMES[b].startsWith('The ') || b in GUARDIANS ? ENEMY_NAMES[b] : `The ${ENEMY_NAMES[b]}`);
   view.reset(state);
   /** For the ambience: how far the nearest camp fire and church are. */
@@ -2083,7 +2083,7 @@ async function start() {
   const setLines = (it: Item) => {
     const cls = setOf(it), tier = setTier(it);
     if (!cls || tier === undefined) return '';
-    const mine = cls === profile.cls, n = mine ? setCount(kitOf(profile.worn, cls, profile.level, sk()), charFrom === 'pause' ? state.style : restStyle(profile), tier) : 0;
+    const mine = cls === profile.cls, n = mine ? setCount(kitOf(profile.worn, cls, profile.level, sk()), tier) : 0;
     return `<span class="setname">${esc(SETS[tier][cls].name)}${mine ? ` (${n})` : ''}</span>${BONUSES[tier][cls].map(b => `<span class="setbonus${n >= b.at ? ' on' : ''}">(${b.at}) ${b.line}</span>`).join('')}`;
   };
   /** An item's card; `price`: its sell price under it (as WoW's), in the bag and at the merchant. */
@@ -2281,7 +2281,7 @@ async function start() {
       q('.left').innerHTML = leftLines(tallies(st, found));
       const rep = REPUTATION.on ? repAt(st.zone, sideOf(state.townSeed)) : null; if (rep) q('.left').innerHTML += `<p>${esc(REPS[rep].name)}<b>${STANDINGS[standingWith(state.recent, rep)]}</b></p>`;
       // Its bosses' own gear your class can use, on a face of their own (only to look at: never counted, nor part of Completed, Steve 2026-12-28).
-      const arms = armsAt(bossesAt(st.zone, sideOf(state.townSeed)), profile.cls, shotOf(profile)), had = arms.filter(a => state.recent.arms?.includes(a.look));
+      const arms = armsAt(bossesAt(st.zone, sideOf(state.townSeed)), profile.cls, shotOf(profile)), had = arms.filter(a => state.recent.arms?.includes(armKey(a)));
       q('.toarms').hidden = !one || !arms.length;
       const got = set === null ? null : setGot(set);
       q('.setline').hidden = !got || face === 'all' || face === 'lore' || face === 'arms'; q('.setline').innerHTML = got ? `${got.name}<span>${got.n}</span>` : '';
@@ -2308,10 +2308,10 @@ async function start() {
         });
       } else if (face === 'pieces' && set !== null) {
         const kinds = Object.keys(SETS[set][profile.cls].pieces) as ItemKind[], full = profile.bag.length >= bagSize(profile);
-        list.innerHTML = `<div class="rewards">${kinds.map(k => { const it = epicItem(profile.cls, k, 0, set, shotOf(profile)); return `<button class="rw" data-piece="${k}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${gotPiece(k, set) ? '<i class="up">✓</i>' : ''}</button>`; }).join('')}</div><div class="rwinfo"></div><div class="foot"><button class="ok trade" disabled>${full ? 'Bag full' : `Trade ${price} tokens`}</button></div>`;
+        list.innerHTML = `<div class="rewards">${kinds.map(k => { const it = epicItem(profile.cls, k, 0, set); return `<button class="rw" data-piece="${k}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${gotPiece(k, set) ? '<i class="up">✓</i>' : ''}</button>`; }).join('')}</div><div class="rwinfo"></div><div class="foot"><button class="ok trade" disabled>${full ? 'Bag full' : `Trade ${price} tokens`}</button></div>`;
         let kind: ItemKind | null = null;
         for (const b of list.querySelectorAll<HTMLElement>('[data-piece]')) b.addEventListener('click', () => {
-          kind = b.dataset.piece as ItemKind; const it = epicItem(profile.cls, kind, 0, set, shotOf(profile)); sfx.pick();
+          kind = b.dataset.piece as ItemKind; const it = epicItem(profile.cls, kind, 0, set); sfx.pick();
           list.querySelectorAll('.rw').forEach(o => o.classList.toggle('sel', o === b)); list.querySelector('.rwinfo')!.innerHTML = itemCard(it) + versus(it);
           list.querySelector<HTMLButtonElement>('.trade')!.disabled = full || has < price;
         });
@@ -3286,7 +3286,7 @@ async function start() {
             if (e.type === 'riftIn') riftHop = e.id.endsWith('+') ? stepTier(stepOf(e.id)!, profile.cls)! : 'Dungeon';
             if (e.type === 'riftHome') riftHop = '';
             if (e.type === 'riftClear') { profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(() => showBanner(`${esc(BIOME_LABEL[e.zone])} complete`), 1600); setTimeout(keepRun, 0); }
-            if (e.type === 'bossRises') showBanner(`${bossName(state.enemies.find(x => x.id === e.id)?.type ?? 'chieftain')} rises!`);
+            if (e.type === 'bossRises') showBanner(`${bossName(state.enemies.find(x => x.id === e.id)?.type ?? 'hogger')} rises!`);
           }
           if (fx.hitstop > 0) { hitstop = fx.hitstop; acc = Math.min(acc, TICK * 0.5); break; }
         }

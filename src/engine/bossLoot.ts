@@ -15,6 +15,12 @@ export interface BossArm { look: string; name: string; kind: ItemKind; weapon?: 
 const ROWS: readonly ArmRow[] = [
   // Ragefire Chasm
   ['cursed_felblade', 'Cursed Felblade', 'one sword', 'taragamon'],
+  // The orbs held in the off hand
+  ['orb_violet', 'Enthralled Sphere', 'orb', 'gerstahn'],
+  ['orb_ember', 'Magmus Stone', 'orb', 'magmus'],
+  ['orb_moss', 'Cloud Stone', 'orb', 'landslide'],
+  ['orb_violet', 'Drakestone', 'orb', 'weaver dreamscythe morphaz hazzas'],
+  ['orb_ember', 'Blind-Seers Icon', 'orb', 'shadeakama'],
   // Wailing Caverns
   ['venomspit_bow', 'Venomstrike', 'ranged bow', 'serpentis'],
   ['stinging_viper', 'Stinging Viper', 'one mace', 'pythas'],
@@ -298,6 +304,8 @@ export const BOSS_ARMS: readonly BossArm[] = [...[...ROWS, ...FAR_ROWS].map(([lo
   return { look, name, kind: kind as ItemKind, material: material as ArmourType, skin: skin ?? look, from: from.split(' ') };
 })];
 const BY_NAME = new Map(BOSS_ARMS.map(a => [a.name, a]));
+/** What an arm is kept under once had (`Recent.arms`): its look, or its name if another of the same look is before it (WoW's orbs share a few pictures). */
+export const armKey = (a: BossArm) => (BOSS_ARMS.find(o => o.look === a.look) === a ? a.look : a.name);
 /** The boss's own piece an item is, if it's one. */
 export const armOf = (it: Pick<Item, 'name' | 'rarity'> & { suffixes?: string[] }): BossArm | undefined => (it.rarity === 'blue' || it.rarity === 'epic') && !it.suffixes?.length ? BY_NAME.get(it.name) : undefined;
 
@@ -309,11 +317,11 @@ export const armsFrom = (boss: string, cls: ClassId, level = 60, shot?: ShotWith
 /** And all of a place's bosses, each once. */
 export const armsAt = (bosses: readonly GuardianId[], cls: ClassId, shot?: ShotWith): BossArm[] => BOSS_ARMS.filter(a => a.from.some(b => (bosses as readonly string[]).includes(b)) && uses(cls, a, shot));
 
-/** One as it's left at a step of the road: a rare where the place leaves no set, or Tier 0; an epic past that, between the
- *  set before the place's and its own. Its points are in the class's main attribute and Stamina, as a set piece's. */
+/** One as it's left at a step of the road: a rare where the place leaves no set, or Tier 0; an epic past that: what goes in the hands, which no
+ *  set has, as good as the place's set, armour between it and the set before. Its points are in the class's main attribute and Stamina, as a set piece's. */
 export function bossItem(a: BossArm, cls: ClassId, id: number, st: Pick<Step, 'level' | 'set'>): Item {
   const kind = kindFor(cls, a), epic = !!st.set, level = st.set === null ? Math.min(EPIC.level, st.level + 5) : EPIC.level;
-  const up = epic ? Math.sqrt(EPIC.budget[st.set! - 1] * EPIC.budget[st.set!]) : LOOT.blue;
+  const up = !epic ? LOOT.blue : a.material ? Math.sqrt(EPIC.budget[st.set! - 1] * EPIC.budget[st.set!]) : EPIC.budget[st.set!];
   const points = Math.max(2, Math.round(LOOT.budget(level) * (LOOT.weight[kind] ?? 1) * up)), main = Math.round(points * 0.6);
   const item: Item = { id, kind, name: a.name, level, rarity: epic ? 'epic' : 'blue', suffixes: [], stats: { [PRIMARY[cls]]: main, sta: points - main } };
   if (a.weapon) { item.weapon = a.weapon; item.damage = ratingFor(level); } else { if (a.material) item.material = a.material; item.armour = armourFor(a.kind, level, a.material); }

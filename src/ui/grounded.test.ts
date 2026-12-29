@@ -57,7 +57,7 @@ describe('everything stands on the ground', () => {
         expect(c.group.children[0].position.y).toBe(0);
       });
       const t = new QuestThings(new THREE.Scene(), glow);
-      t.sync({ worldSeed: seed, nodes: { seed, list: spots.map((pos, id) => ({ id, quest: 'holywater', pos, done: false })) } } as unknown as State, 0);
+      t.sync({ worldSeed: seed, nodes: { seed, list: spots.map((pos, id) => ({ id, quest: 'stolenore', pos, done: false })) } } as unknown as State, 0);
       expect(t.group.children).toHaveLength(spots.length);
       for (const o of t.group.children) expect(o.position.y).toBe(0);
     });

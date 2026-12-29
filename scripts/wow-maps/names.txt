@@ -1,36 +1,13 @@
 # Every mob's name in the game, looked up in WoW's own creature tables (cmangos's classic-db, tbc-db and wotlk-db, `creature_template`), 2026-12-28.
-# src/ui/mobNames.test.ts reads it. `?` isn't in them: our own words for one of WoW's, or a mob WoW hasn't. Most of those are old ones no place has any more.
+# src/ui/mobNames.test.ts reads it. `?` isn't in them: the other side's guards and its players met in the wild, by our own words for WoW's.
 # Never add a `?`: a mob that isn't in WoW's tables isn't put in the game.
 ? Alliance Archer
-? Apatosaurus
-? Armabee
-? Captain Redbrine
-? Chieftain
-? Chieftain's Guard
-? Corsair
 ? Deathguard
 ? Deathstalker
-? Drowned Sailor
-? Finback
 ? Forsaken Apothecary
-? Fox
-? Frost Raider
-? Ghost
 ? Gnomeregan Guard
 ? Gnomish Mage
-? Grown Mushnub
-? Headless Gunner
-? Hedge Witch
 ? High Elf Guard
-? Jungle Tribesman
-? Keeper of the Grove
-? Mirefin
-? Monkroose
-? Mushnub
-? Old Thunderhoof
-? Parasaurolophus
-? Prickling
-? Reef Brute
 ? Rival Druid
 ? Rival Hunter
 ? Rival Mage
@@ -39,28 +16,7 @@
 ? Rival Shaman
 ? Rival Warlock
 ? Rival Warrior
-? Sea Tentacle
-? Shrikebill
-? Snowling
-? Stegosaurus
 ? Tauren Spiritwalker
-? The Bog Tyrant
-? The Ember Wyrm
-? The Hollow Hag
-? The Hollow King
-? The Jadefire Lord
-? The Lich
-? The Night Warden
-? The Rime Fiend
-? The Sand Reaver
-? The Storm Matriarch
-? The Tyrant King
-? The Vilebranch Warlord
-? The Witch Doctor
-? Thornhulk
-? Triceratops
-? Wild Bull
-? Wraith
 55-D Collect-a-tron
 Abomination
 Abyssal Flamebringer
@@ -78,9 +34,11 @@ Alliance Rifleman
 Altar Warden
 Amani Axe Thrower
 Amani Bear
+Amani Berserker
 Amani Crocolisk
 Amani Dragonhawk
 Amani Lynx
+Amani Shadowpriest
 Amani'shi Axe Thrower
 Amani'shi Berserker
 Amani'shi Medicine Man
@@ -136,6 +94,7 @@ Ashtongue Stalker
 Ashtongue Warrior
 Astromancer
 Atal'ai Corpse Eater
+Atal'ai Priest
 Atal'ai Warrior
 Atal'ai Witch Doctor
 Auchenai Death-Speaker
@@ -145,7 +104,6 @@ Auchenai Vindicator
 Avian Darkhawk
 Axxarien Hellcaller
 Azure Captain
-Azure Dragon
 Azure Drake
 Azure Enforcer
 Azure Inquisitor
@@ -174,11 +132,13 @@ Bile Spewer
 Bittertide Hydra
 Black Blood of Draenor
 Black Broodling
+Black Dragon Whelp
 Black Dragonspawn
 Black Drake
 Black Ooze
 Black Slayer
 Black Wyrmkin
+Blackened Ancient
 Blackened Basilisk
 Blackfang Tarantula
 Blackfathom Myrmidon
@@ -192,7 +152,6 @@ Blackpaw Gnoll
 Blackpaw Shaman
 Blackrock Grunt
 Blackrock Outrunner
-Blackrock Sentry
 Blackrock Shadowcaster
 Blackrock Slayer
 Blackrock Warlock
@@ -223,6 +182,7 @@ Blighted Surge
 Blightguard
 Blindlight Murloc
 Blindlight Oracle
+Blink Dragon
 Blistering Oozeling
 Blistering Steamrager
 Blisterpaw Hyena
@@ -258,6 +218,7 @@ Bloodwarder Falconer
 Bloodwarder Legionnaire
 Bloodwarder Protector
 Bloodwarder Slayer
+Blue Dragonspawn
 Blue Scalebane
 Bluegill Oracle
 Bluegill Raider
@@ -266,6 +227,7 @@ Bog Giant
 Bog Overlord
 Bogstrok Clacker
 Boiling Elemental
+Bone Crawler
 Bonechewer Backbreaker
 Bonechewer Evoker
 Bonechewer Ravener
@@ -296,6 +258,7 @@ Bristlelimb Ursa
 Bristlelimb Warrior
 Bristlelimb Windcaller
 Brittle Revenant
+Brittle Skeleton
 Broken Skeleton
 Brood of Nozdormu
 Brunnhildar Challenger
@@ -378,9 +341,9 @@ Congealed Void Horror
 Conquest Hold Berserker
 Constrictor Vine
 Converted Hero
+Copperpot Goon
 Coralshell Lurker
 Core Hound
-Corrosive Swamp Ooze
 Corrupt Force of Nature
 Corrupt Water Spirit
 Corrupted Rager
@@ -388,6 +351,7 @@ Corrupted Red Whelp
 Corrupted Treant
 Coyote
 Cracked Golem
+Cracked Skull Soldier
 Crag Boar
 Crag Coyote
 Crag Stalker
@@ -404,12 +368,14 @@ Crimson Guardsman
 Crimson Priest
 Crimson Whelp
 Crusher Tentacle
+Crushridge Mage
 Crushridge Ogre
 Crypt Crawler
 Crypt Fiend
 Crypt Reaver
 Crypt Slayer
 Crystal Flayer
+Crystal Wyrm
 Crystalcore Mechanic
 Crystalcore Sentinel
 Crystalline Frayer
@@ -425,6 +391,7 @@ Cursed Atal'ai
 Cursed Darkhound
 Cursed Mage
 Cursed Marine
+Cursed Sycamore
 Daggerspine Raider
 Daggerspine Shorehunter
 Daggerspine Shorestalker
@@ -437,9 +404,11 @@ Dampscale Basilisk
 Dappled Stag
 Dark Conclave Talonite
 Dark Iron Agent
+Dark Iron Demolitionist
 Dark Iron Dwarf
 Dark Iron Geologist
 Dark Iron Insurgent
+Dark Iron Saboteur
 Dark Iron Shadowcaster
 Dark Iron Slaver
 Dark Iron Spy
@@ -458,10 +427,12 @@ Dark Worg
 Darkclaw Bat
 Darkcrest Slaver
 Darkcrest Sorceress
+Darkeye Bonecaster
 Darkfallen Archmage
 Darkfallen Blood Knight
 Darkfallen Tactician
 Darkfang Spider
+Darkmist Spider
 Darkshore Thresher
 Darkwater Crocolisk
 Darkweb Recluse
@@ -512,7 +483,9 @@ Deeprot Stomper
 Deeprot Tangler
 Defendo-tank 66D
 Defias Captive
+Defias Conjurer
 Defias Cutpurse
+Defias Enchanter
 Defias Evoker
 Defias Insurgent
 Defias Night Runner
@@ -550,6 +523,7 @@ Dragon Turtle
 Dragonblight Mage Hunter
 Dragonbone Condor
 Dragonflayer Fanatic
+Dragonflayer Flamebinder
 Dragonflayer Heartsplitter
 Dragonflayer Hunting Hound
 Dragonflayer Huscarl
@@ -572,17 +546,22 @@ Drakkari Lancer
 Drakkari Oracle
 Drakkari Rhino
 Drakkari Shaman
+Drakkari Skullcrusher
 Drakkari Warrior
+Dread Ripper
 Dread Swoop
 Dread Weaver
 Dreadbeast
 Dreadbone Construct
+Dreadbone Invader
 Dreadbone Sentinel
 Dreadcaller
 Dreadfang Lurker
 Dreadlord
 Dreadmaul Ogre
+Dreadmaul Ogre Mage
 Dreadmaw Crocolisk
+Dreadsaber
 Dreadwarden
 Dreaming Whelp
 Dredge Striker
@@ -597,8 +576,10 @@ Dryad
 Drysnap Pincer
 Drywallow Snapper
 Drywhisker Kobold
+Drywhisker Surveyor
 Dune Smasher
 Dunemaul Enforcer
+Dunemaul Ogre Mage
 Durnholde Sentry
 Durnholde Tracking Hound
 Duskbat
@@ -607,6 +588,7 @@ Dust Devil
 Dust Howler
 Dust Stormer
 Dustbelcher Ogre
+Dustbelcher Ogre Mage
 Dustwind Harpy
 Dustwind Storm Witch
 Earthborer
@@ -620,6 +602,7 @@ Elder Black Bear
 Elder Cloud Serpent
 Elder Diemetradon
 Elder Dragonkin
+Elder Mesa Buzzard
 Elder Mistvale Gorilla
 Elder Mottled Boar
 Elder Thunder Lizard
@@ -637,6 +620,7 @@ Emerald Lasher
 Emerald Skytalon
 Emeraldon Boughguard
 Emeraldon Oracle
+Emeraldon Tree Warder
 Emperor Cobra
 En'kilah Gargoyle
 En'kilah Ghoul
@@ -645,12 +629,15 @@ Enraged Crusher
 Enraged Fire Spirit
 Enraged Mammoth
 Enraged Ravager
+Enraged Reef Crawler
+Enraged Stone Spirit
 Enraged Tempest
 Enraged Water Spirit
 Enslaved Minion
 Enslaved Proto-Drake
 Enslaved Servant
 Entropic Beast
+Entropic Ooze
 Eredar Deathbringer
 Eredar Soul-Eater
 Erekem Guard
@@ -692,6 +679,7 @@ Felguard Elite
 Felhound
 Felhound Defender
 Felpaw Wolf
+Felstalker
 Fen Creeper
 Fen Ray
 Feral Mountain Lion
@@ -703,11 +691,13 @@ Ferocious Grizzled Bear
 Fire Roc
 Fire Spirit
 Firegut Ogre
+Firegut Ogre Mage
 Firelord
 Firemane Flamecaller
 Firemane Scalebane
 Firemane Scout
 Firewing Bloodwarder
+Firewing Defender
 Fizzcrank Mechagnome
 Fjord Crawler
 Fjord Crow
@@ -722,6 +712,7 @@ Flamewaker Imp
 Flamewaker Priest
 Flamewaker Protector
 Flatland Prowler
+Fledgling Chimaera
 Flesh Eater
 Flesh Hunter
 Fleshbeast
@@ -729,6 +720,7 @@ Fleshfiend
 Fleshripper
 Forest Lurker
 Forest Moss Creeper
+Forest Ooze
 Forest Spider
 Forest Swarmer
 Foreststrider
@@ -789,6 +781,7 @@ Ghostly Priest
 Ghostpaw Runner
 Ghoul
 Ghoul Tormentor
+Giant Buzzard
 Giant Moss Creeper
 Gjalerhorn Worker
 Glacial Spirit
@@ -809,6 +802,7 @@ Gordok Mastiff
 Gordunni Back-Breaker
 Gordunni Brute
 Gordunni Elementalist
+Gordunni Ogre Mage
 Gore-Scythe Ravager
 Goretalon Roc
 Gorishi Reaver
@@ -816,12 +810,14 @@ Gorishi Wasp
 Gorishi Worker
 Gorloc Steam Belcher
 Gravelsnout Kobold
+Gravelsnout Surveyor
 Gray Bear
 Gray Forest Wolf
 Graymist Hunter
 Great Goretusk
 Greater Bogstrok
 Greater Crust Burster
+Greater Fleshripper
 Greater Kraul Bat
 Greater Lava Spider
 Greater Plainstrider
@@ -849,6 +845,7 @@ Grishna Falconwing
 Gritjaw Basilisk
 Grizzled Brown Bear
 Grizzly Bear
+Groddoc Ape
 Groddoc Thunderer
 Gronn-Priest
 Grovestalker Lynx
@@ -858,10 +855,13 @@ Gundrak Raptor
 Gurubashi Axe Thrower
 Gurubashi Berserker
 Gurubashi Blood Drinker
+Gusting Vortex
 Haal'eshi Talonguard
+Haal'eshi Windwalker
 Hakkari Frostwing
 Hakkari Priest
 Hardened Steel Reaver
+Hardknuckle Charger
 Hardknuckle Forager
 Harvest Collector
 Harvest Golem
@@ -937,6 +937,7 @@ Illidari Shadowstalker
 Illidari Shocktrooper
 Imp
 Imperial Eagle
+Incendosaur
 Infected Nightstalker Runt
 Infernal
 Infernal Sentry
@@ -963,7 +964,6 @@ Ironhide Devilsaur
 Ironjaw Basilisk
 Ironspine Gazer
 Irontree Stomper
-Irontree Wanderer
 Irradiated Mechano-Tank
 Irradiated Pillager
 Irradiated Slime
@@ -972,7 +972,6 @@ Jade Ooze
 Jadefire Felsworn
 Jadefire Hellcaller
 Jadefire Rogue
-Jadefire Satyr
 Jademir Boughguard
 Jademir Oracle
 Jademir Tree Warder
@@ -984,6 +983,7 @@ Jaedenar Legionnaire
 Jotunheim Warrior
 Kil'sorrow Deathsworn
 Kirin'Var Apprentice
+Kobold Digger
 Kobold Geomancer
 Kobold Miner
 Kodo Bull
@@ -996,12 +996,14 @@ Kor'kron Battle-Mage
 Kor'kron Reaver
 Kraul Bat
 Kurzen Jungle Fighter
+Kurzen Medicine Man
 Kvaldir Raider
 Lagoon Eel
 Lair Brute
 Lake Frenzy
 Lake Snapper
 Lake Spirit
+Land Rager
 Land Walker
 Landing Crawler
 Laughing Skull Rogue
@@ -1021,6 +1023,7 @@ Lesser Water Elemental
 Leviathan
 Ley Hunter
 Library Guardian
+Lich
 Lifeblood Elemental
 Lightning Sentry
 Lion Seal
@@ -1043,11 +1046,13 @@ Lykul Wasp
 Mad Servant
 Mage Hunter Initiate
 Mage Slayer
+Magic-bound Ancient
 Magma Elemental
 Magmoth Forager
 Magnataur Alpha
 Magnataur Huntress
 Magnataur Patriarch
+Magram Bonepaw
 Maiden of Discipline
 Makrinni Razorclaw
 Makrura Clacker
@@ -1074,7 +1079,6 @@ Marsh Lurker
 Marsh Oracle
 Marsh Walker
 Marshfang Ripper
-Marshlight Bleeder
 Marshrock Threshalisk
 Mature Netherwing Drake
 Mature Silkwing
@@ -1086,6 +1090,7 @@ Mechano-Tank
 Mesa Buzzard
 Mindless Ghoul
 Mindless Servant
+Minion of Omen
 Mire Hydra
 Mirefin Muckdweller
 Mirefin Oracle
@@ -1094,6 +1099,7 @@ Mistbat
 Mistress of Pain
 Mistvale Gorilla
 Mistwhisper Oracle
+Mistwing Rogue
 Mjordin Water Magus
 Mo'arg Doomsmith
 Mo'arg Engineer
@@ -1101,17 +1107,21 @@ Mo'arg Overseer
 Mo'arg Warp-Master
 Mo'arg Weaponsmith
 Mo'grosh Ogre
+Mo'grosh Shaman
 Molten Colossus
 Molten Elemental
 Molten Giant
 Molten War Golem
+Monstrous Plaguebat
 Monstrous Wight
 Moongraze Stag
 Moonkin
 Moonkin Oracle
 Moonrage Glutton
+Moonrage Whitescalp
 Moonrest Highborne
 Moonstalker
+Mosh'Ogg Spellcrafter
 Mosh'Ogg Warmonger
 Moss Stalker
 Mossflayer Cannibal
@@ -1158,6 +1168,7 @@ Myst Spinner
 Naga Explorer
 Nascent Val'kyr
 Naxxanar Caster
+Naxxanar Skeletal Mage
 Naxxramas Acolyte
 Naxxramas Cultist
 Nazzivus Rogue
@@ -1201,6 +1212,7 @@ Njorndar Spear-Sister
 Northsea Mercenary
 Northspring Harpy
 Northspring Windcaller
+Noxious Flayer
 Noxious Plaguebat
 Noxious Slime
 Oasis Snapjaw
@@ -1212,6 +1224,7 @@ Onslaught Death Knight
 Onslaught Deckhand
 Onslaught Footman
 Onslaught Harbor Guard
+Onslaught Raven Priest
 Onyx Blaze Mistress
 Onyx Brood General
 Onyx Flight Captain
@@ -1222,6 +1235,7 @@ Orc Prisoner
 Orgrimmar Grunt
 Outcast Necromancer
 Overmine Flayer
+Palemane Skinner
 Palemane Tanner
 Panther
 Patchwork Construct
@@ -1297,12 +1311,12 @@ Raging Moonkin
 Raging Skeleton
 Raging Thunder Lizard
 Rampaging Earth Elemental
-Rat
 Rattlecage Skeleton
 Ravaged Cadaver
 Ravager Specimen
 Ravasaur
 Raven's Wood Leafbeard
+Ravenclaw Champion
 Ravenclaw Guardian
 Ravenclaw Slave
 Ravenous Ghoul
@@ -1314,6 +1328,7 @@ Razorfen Earthbreaker
 Razorfen Thornweaver
 Razorfen Warrior
 Razormane Battleguard
+Razormane Dustrunner
 Razormane Geomancer
 Razormane Quilboar
 Razorthorn Ravager
@@ -1325,11 +1340,14 @@ Reanimated Corpse
 Reanimated Crusader
 Reanimated Frost Wyrm
 Reanimated Miner
+Red Dragonspawn
 Red Wyrmkin
 Redridge Basher
 Redridge Mystic
 Redstone Crystalhide
 Ridge Huntress
+Ridge Stalker Patriarch
+Ridgespine Stalker
 Ring-Lord Sorceress
 Ripfang Lynx
 Risen Bonewarder
@@ -1363,11 +1381,15 @@ Rock Stalker
 Rockjaw Trogg
 Rockwing Gargoyle
 Rogue Flame Spirit
+Rogue Vale Screecher
 Rogue Voidwalker
 Rookery Whelp
 Root Trapper
 Rot Hide Brute
+Rot Hide Gladerunner
 Rot Hide Gnoll
+Rot Hide Mystic
+Rot Hide Savage
 Rotlimb Marauder
 Rotted One
 Rotten Ghoul
@@ -1386,6 +1408,7 @@ Rumbling Exile
 Runed Giant
 Runeforged Sentry
 Sable Jaguar
+Salt Flats Scavenger
 Salt Flats Vulture
 Saltscale Oracle
 Saltspittle Puddlejumper
@@ -1396,6 +1419,7 @@ Sanctum Sentry
 Sand Skitterer
 Sand Turtle
 Sandfury Blood Drinker
+Sandfury Firecaller
 Sandfury Guardian
 Sandfury Hideskinner
 Sandfury Shadowhunter
@@ -1423,11 +1447,14 @@ Scarlet Adept
 Scarlet Captain
 Scarlet Centurion
 Scarlet Chaplain
+Scarlet Cleric
 Scarlet Crusader
 Scarlet Evoker
 Scarlet Fleet Defender
+Scarlet Friar
 Scarlet Hound
 Scarlet Infantryman
+Scarlet Invoker
 Scarlet Marksman
 Scarlet Medic
 Scarlet Miner
@@ -1441,6 +1468,7 @@ Scarlet Scryer
 Scarlet Torturer
 Scarlet Tracking Hound
 Scarlet Zealot
+Scarshield Grunt
 Scarshield Legionnaire
 Scholomance Necromancer
 Scion of Eternity
@@ -1460,6 +1488,7 @@ Scourge Champion
 Scourge Deathspeaker
 Scourge Hulk
 Scourge Technician
+Scourge Warder
 Scourgebeak Fleshripper
 Scourged Flamespitter
 Scourged Footman
@@ -1498,6 +1527,7 @@ Shadowforge Chanter
 Shadowforge Darkcaster
 Shadowforge Digger
 Shadowforge Ruffian
+Shadowforge Surveyor
 Shadowforge Warrior
 Shadowhide Warrior
 Shadowhoof Summoner
@@ -1511,8 +1541,6 @@ Shadowmoon Warlock
 Shadowpine Catlord
 Shadowpine Headhunter
 Shadowpine Hexxer
-Shadowpine Ripper
-Shadowpine Witch
 Shadowshard Rumbler
 Shadowsilk Poacher
 Shadowsword Deathbringer
@@ -1522,6 +1550,7 @@ Shadowsworn Drakonid
 Shadowsworn Enforcer
 Shadowsworn Thug
 Shadowwing Owl
+Shadowy Executioner
 Shadowy Necromancer
 Shaleskin Flayer
 Shandaral Warrior Spirit
@@ -1542,6 +1571,7 @@ Shoveltusk Calf
 Shoveltusk Stag
 Shrike Bat
 Sifreldar Runekeeper
+Silithid Creeper
 Silithid Grub
 Silithid Invader
 Silithid Ravager
@@ -1560,12 +1590,16 @@ Sister of Grief
 Sister of Torment
 Skadir Raider
 Skeletal Acolyte
+Skeletal Archmage
 Skeletal Berserker
+Skeletal Executioner
 Skeletal Footsoldier
 Skeletal Guardian
+Skeletal Horror
 Skeletal Mage
 Skeletal Miner
 Skeletal Smith
+Skeletal Sorcerer
 Skeletal Waiter
 Skeletal Warrior
 Skeletal Woodcutter
@@ -1632,6 +1666,7 @@ Spiteful Temptress
 Spitelash Myrmidon
 Spitelash Siren
 Spitting Cobra
+Splinter Fist Fire Weaver
 Splinter Fist Warrior
 Splinterbone Captain
 Splinterbone Centurion
@@ -1648,10 +1683,12 @@ Steam Rager
 Steam Surger
 Steelforged Defender
 Steeljaw Snapper
+Stinkhorn Striker
 Stitched Horror
 Stoic Mammoth
 Stolid Snapjaw
 Stone Behemoth
+Stone Giant
 Stone Golem
 Stone Guardian
 Stone Steward
@@ -1680,6 +1717,7 @@ Storming Vortex
 Stormscale Myrmidon
 Stormwind Champion
 Stormwind City Guard
+Stranded Thresher
 Stranglethorn Raptor
 Stranglethorn Tiger
 Strigid Owl
@@ -1706,9 +1744,14 @@ Sunseeker Botanist
 Surf Crawler
 Swamp Ooze
 Swarm Scarab
+Swirling Vortex
+Swoop
+Syndicate Conjuror
 Syndicate Footpad
 Syndicate Highwayman
+Syndicate Shadow Mage
 Syndicate Watchman
+Syndicate Wizard
 Tainted Ooze
 Talbuk Doe
 Talbuk Stag
@@ -1739,6 +1782,7 @@ Thistlefur Totemic
 Thistleshrub Dew Collector
 Thornvine Creeper
 Thunder Lizard
+Thunderhawk Cloudscraper
 Thunderhead Hippogryph
 Thundering Boulderkin
 Thuzadin Necromancer
@@ -1751,13 +1795,11 @@ Timber Worg
 Timberling Bark Ripper
 Timbermaw Shaman
 Timbermaw Ursa
-Timbermaw Warder
 Timberstrider
 Timberweb Recluse
 Tirisfal Farmer
 Titanium Siegebreaker
 Titanium Thunderer
-Toad
 Tomb Fiend
 Tomb Reaver
 Tormented Drakkari
@@ -1796,6 +1838,8 @@ Twilight Worshipper
 Tyrant Devilsaur
 Umbraglow Stinger
 Un'Goro Stomper
+Un'Goro Thunderer
+Unbound Ancient
 Unbound Devastator
 Unbound Dryad
 Unbound Ent
@@ -1841,7 +1885,9 @@ Venom Belcher
 Venom Mist Lurker
 Venom Stalker
 Venom Web Spider
+Venture Co. Deforester
 Venture Co. Enforcer
+Venture Co. Foreman
 Venture Co. Gemologist
 Venture Co. Laborer
 Venture Co. Logger
@@ -1850,6 +1896,8 @@ Venture Co. Ruffian
 Venture Co. Saboteur
 Venture Co. Shredder
 Venture Co. Straggler
+Venture Co. Taskmaster
+Venture Co. Tinkerer
 Venture Co. Worker
 Verdantine Boughguard
 Verdantine Oracle
@@ -1867,13 +1915,16 @@ Vile Fin Tidecaller
 Vile Larva
 Vile Scarab
 Vile Slime
+Vilebranch Axe Thrower
 Vilebranch Headhunter
 Vilebranch Raiding Wolf
+Vilebranch Witch Doctor
+Vilewing Chimaera
 Vir'aani Arcanist
-Viscous Oil
 Void Anomaly
 Void Sentinel
 Void Sentry
+Voidspawn
 Volatile Felfire Fiend
 Volatile Mutation
 Volatile Ooze
@@ -1939,6 +1990,7 @@ Witherbark Witch Doctor
 Withered Mistress
 Withered Troll
 Withered Warrior
+Withervine Rager
 Woodpaw Alpha
 Woodpaw Mystic
 Woodpaw Reaver
@@ -1985,6 +2037,7 @@ Zombie Chow
 Zombified Grimscale
 Zukk'ash Tunneler
 Zukk'ash Wasp
+Zukk'ash Worker
 Zul'Drak Bat
 Zul'Farrak Zombie
 Zulian Crocolisk

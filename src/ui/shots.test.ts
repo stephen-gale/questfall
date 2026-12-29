@@ -1,7 +1,8 @@
 // A Hunter shoots what her race does (Steve 2026-12-26: "have it so they don't have proficiency for it so it doesn't drop").
 import { describe, expect, it } from 'vitest';
 import { armsAt, BOSS_ARMS } from '../engine/bossLoot';
-import { epicItem, rollItem, setTier, starterGear, tiersOf, toShot, type ShotWith } from '../engine/loot';
+import { armOf } from '../engine/bossLoot';
+import { rollItem, starterGear, toShot, type ShotWith } from '../engine/loot';
 import { WEAPON_TYPES } from '../engine/tuning';
 import { parseProfile } from './profile';
 import { RACES_FOR, shotOf } from './races';
@@ -30,14 +31,6 @@ describe("a Hunter's weapon goes by her race", () => {
       expect(new Set(counts).size, `at ${level}: ${counts}`).toBe(1);
     }
   });
-  it('every set has one of each kind, known as a piece of it', () => {
-    for (const t of tiersOf('archer')) {
-      const all = KINDS.map(shot => epicItem('archer', 'ranged', 1, t, shot));
-      expect(all.map(i => i.weapon)).toEqual(KINDS);
-      expect(new Set(all.map(i => i.name)).size, all.map(i => i.name).join()).toBe(3);
-      for (const i of all) expect(setTier(i), i.name).toBe(t);
-    }
-  });
   it("a boss's page and his leavings show only what she can use", () => {
     const bosses = [...new Set(BOSS_ARMS.flatMap(a => a.from))] as Parameters<typeof armsAt>[0];
     for (const shot of KINDS) {
@@ -51,14 +44,15 @@ describe("a Hunter's weapon goes by her race", () => {
   });
   it("a Hunter from before finds her ordinary weapons turned, with the same stats; a boss's own stays", () => {
     const old = starterGear('archer').ranged!;
-    const blue = rollBow('blue'), set = epicItem('archer', 'ranged', 3, 2, 'bow');
+    const blue = rollBow('blue'), set = { ...rollBow('blue'), id: 3, rarity: 'epic', level: 60, weapon: 'bow', suffixes: [], name: "Dragonstalker's Bow" };
     const boss = { id: 4, kind: 'ranged', name: "Striker's Mark", level: 60, rarity: 'epic', weapon: 'bow', suffixes: [], stats: { agi: 20 } } as const;
     const p = parseProfile(JSON.stringify({ cls: 'archer', race: 'dwarf', cap60: true, xpScale: 10, level: 60, name: 'T', worn: { ranged: blue }, bag: [old, set, boss], skills: [] }));
     expect(p.worn.ranged).toMatchObject({ weapon: 'gun', stats: blue.stats, level: blue.level, rarity: 'blue' });
     expect(p.worn.ranged!.name).not.toBe(blue.name);
     const kept = p.bag.filter(i => i.kind === 'ranged');
     expect(kept.find(i => i.id === old.id)).toMatchObject({ weapon: 'gun', name: 'Old Blunderbuss' });
-    expect(setTier(kept.find(i => i.id === 3))).toBe(2); expect(kept.find(i => i.id === 3)!.weapon).toBe('gun');
+    // (One from when the sets had weapons, all made up, is a boss's of WoW's now.)
+    expect(armOf(kept.find(i => i.id === 3)!)).toBeTruthy();
     expect(kept.find(i => i.id === 4)).toMatchObject({ weapon: 'bow', name: "Striker's Mark" });
     expect(toShot(blue, 'bow', () => false)).toBe(blue); expect(toShot(blue, 'crossbow', () => false)).toBe(blue);
   });

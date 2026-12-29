@@ -113,11 +113,11 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   minehead: { r: 9, back: 6.5, mobs: ['kobold', 'rockcaller', 'goblin'] },
   mausoleum: { r: 9, back: 7, mobs: ['skelmage', 'brute', 'minion'] },
   graveyard: { r: 14, back: 10, mobs: ['zombie', 'minion', 'skelmage', 'brute', 'ghoul'] },
-  sunken: { r: 10, back: 7, mobs: ['murloc', 'tideseer', 'mirefin'], wet: true }, // (half sunk: in the shallows will do)
+  sunken: { r: 10, back: 7, mobs: ['murloc', 'tideseer'], wet: true }, // (half sunk: in the shallows will do)
   gnomewreck: { r: 9, back: 6.5, mobs: ['gnome', 'radguard', 'sparkwright'] },
   ziggurat: { r: 12, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] },
   emberaltar: { r: 8, back: 6, mobs: ['golem', 'golemling'] },
-  nagashrine: { r: 8, back: 6, mobs: ['naga', 'nagacaster', 'tentacle'], wet: true },
+  nagashrine: { r: 8, back: 6, mobs: ['naga', 'nagacaster'], wet: true },
   lookout: { r: 7, back: 5.5, mobs: ['buccaneer', 'magus'] },
   witchhut: { r: 7, back: 5.5, mobs: ['banshee', 'plaguebrewer'] }, // (the banshees haunt it since the witches went, 2026-12-17)
   furbolgden: { r: 8, back: 6.5, mobs: ['furbolg', 'furbolgshaman', 'deadfurbolg'] },
@@ -125,12 +125,12 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   beastbones: { r: 9, back: 6.5, mobs: ['kodo', 'thunderlizard', 'strider'] },
   waterhole: { r: 9, back: 6.5, mobs: ['strider', 'kodo', 'lion', 'lioness', 'hyena'] },
   wolfden: { r: 8, back: 6.5, mobs: ['wolf', 'canyonwolf'] }, // (the red canyons': in their red stone)
-  shrooms: { r: 8, back: 6, mobs: ['mushnub', 'mushbrute', 'tarooze'] }, // (the crater's fungal rock since 2026-12-16)
+  shrooms: { r: 8, back: 6, mobs: ['tarooze'] }, // (the crater's fungal rock since 2026-12-16)
   spidernest: { r: 7, back: 5.5, mobs: ['spider'] },
   bonepit: { r: 7, back: 5.5, mobs: ['ghoul'] },
   ritual: { r: 8, back: 6, mobs: ['skelmage', 'minion', 'brute'] },
   warcamp: { r: 10, back: 7, mobs: ['orc', 'orccaster', 'whelp', 'drake'] }, // (the Wetlands' Dragonmaw: the orcs and the red whelps they keep, 2026-12-17)
-  stilthut: { r: 7, back: 5.5, mobs: ['murloc', 'tideseer', 'frog', 'snake'], wet: true },
+  stilthut: { r: 7, back: 5.5, mobs: ['murloc', 'tideseer', 'snake'], wet: true },
   snowden: { r: 9, back: 7, mobs: ['furbolg', 'furbolgshaman'] }, // (Winterspring's Winterfall furbolgs, 2026-12-17)
   yeticave: { r: 8, back: 6.5, mobs: ['yeti'] },
   dinonest: { r: 7, back: 5.5, mobs: ['velociraptor', 'trex', 'pterrordax'] },
@@ -153,7 +153,7 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   barrow: { r: 9.5, back: 7, mobs: ['centaurcaster', 'centaur', 'centaurbrute'] },
   crystals: { r: 7, back: 5.5, mobs: ['troggcaster', 'trogg', 'rockelemental'] }, // (the red canyons' since the cave went: the troggs' crystal field)
   koboldcamp: { r: 7, back: 5.5, mobs: ['kobold'] },
-  mangrove: { r: 7, back: 5.5, mobs: ['crocolisk', 'serpent', 'snake', 'frog'], wet: true },
+  mangrove: { r: 7, back: 5.5, mobs: ['crocolisk', 'serpent', 'snake'], wet: true },
   oozepit: { r: 7, back: 5.5, mobs: ['crocolisk', 'ooze', 'tarooze', 'jadeooze'], wet: true },
   icespire: { r: 7, back: 5.5, mobs: ['frostsaber', 'chimaera'] }, // (Winterspring's Frostsaber Rock, 2026-12-17)
   gnomedrill: { r: 7, back: 5.5, mobs: ['gnome', 'radguard', 'sparkwright'] },
@@ -457,8 +457,8 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   templeoflife: { r: 9, back: 6, mobs: [] },
   cathedral: { r: 11, back: 7.5, mobs: [] },
   // What the second look found (lm_named3.py, lm_named4.py).
-  arkkoran: { r: 11, back: 7.5, mobs: ['murloc', 'tideseer', 'mirefin'] },
-  atalhakkar: { r: 10, back: 6, mobs: ['murloc', 'tideseer', 'mirefin'], wet: true },
+  arkkoran: { r: 11, back: 7.5, mobs: ['murloc', 'tideseer'] },
+  atalhakkar: { r: 10, back: 6, mobs: ['murloc', 'tideseer'], wet: true },
   blackfathom: { r: 9, back: 6, mobs: ['naga', 'satyr'], wet: true },
   internment: { r: 10, back: 7, mobs: ['bandit'] },
   farstriderlodge: { r: 10, back: 7.5, mobs: [] },

@@ -58,8 +58,7 @@ export const SOUTH = WORLD.hh - 16;
  *  the dead and spirits don't. */
 const FIRE_KIN = new Set<EnemyType>(['flamewaker', 'flamepriest', 'moltengiant', 'slaglord', 'flamerevenant', 'vrykul', 'drakkari', 'orc', 'orccaster', 'ogre', 'ogremage', 'hobgoblin', 'gnoll', 'gnollbrute', 'gnollmystic', 'quilboar', 'troll',
   'trollaxe', 'trollhexer', 'foresttroll', 'foresttrollaxe', 'sandtroll', 'sandtrollhexer', 'bandit', 'banditmage', 'woodbandit', 'kobold', 'goblin',
-  'goblincaster', 'tauren', 'taurencaster', 'trogg', 'troggcaster', 'mosscannibal', 'mossflayer', 'ironguard', 'firebinder', 'corsair', 'gunner',
-  'tribal', 'raider', 'duskzealot', 'duskdoomsayer', 'pactwarlock', 'pactenforcer', 'centaur', 'centaurbrute', 'centaurcaster', 'witchdoctor', 'icetroll', 'icetrollhexer', 'crusader', 'inquisitor', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletmedic', 'scarletminer', 'scarletpeasant', 'buccaneer', 'magus'] as EnemyType[]);
+  'goblincaster', 'tauren', 'taurencaster', 'trogg', 'troggcaster', 'mosscannibal', 'mossflayer', 'ironguard', 'firebinder', 'duskzealot', 'duskdoomsayer', 'pactwarlock', 'pactenforcer', 'centaur', 'centaurbrute', 'centaurcaster', 'icetroll', 'icetrollhexer', 'crusader', 'inquisitor', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletmedic', 'scarletminer', 'scarletpeasant', 'buccaneer', 'magus'] as EnemyType[]);
 /** Whether a camp has a fire in its middle (a fire pit the view lights and the sound crackles round). */
 export const campFire = (c: CampDef) => !c.boss && !c.cave && c.area === undefined && c.enemies.some(t => FIRE_KIN.has(t));
 
@@ -604,7 +603,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     const area = HOLD.area + held++, tier = holdTier(map, place);
     // (Hemmed in by the wilds' own camps, they stand nearer to them.)
     let packs = garrisonCamps(seed + area, spots, most, who, ok);
-    if (packs.length < 2) packs = garrisonCamps(seed + area, spots, most, who, p => ok(p, HOLD.tight));
+    if (packs.length < Math.min(4, most)) { const near = garrisonCamps(seed + area, spots, most, who, p => ok(p, HOLD.tight)); if (near.length > packs.length) packs = near; }
     for (const g of packs) spread.push({ id: spread.length + 1, x: g.x, z: g.z, enemies: [g.type], tier, area, cave: true, held: place });
   };
   let held = 0;
@@ -778,48 +777,24 @@ export type Scene = ZoneKind | Capital;
 /** Whose country a zone's light, sky, ground and sounds are: its own, but Orgrimmar's is Durotar's. */
 export const sceneKind = (seed: number): Scene => { const k = zoneKind(seed), c = k === 'town' && cityOf(seed); return !c ? k : c === 'orgrimar' ? 'durotar' : c; };
 
-/** The pirate cove's own: its tentacles' and naga's camps moved out into the shallows; the pirates' shacks behind some of their
- *  camps (each takes its cell: solid), with a cannon, barrels and chests about them; jetties running out from the shore
+/** The pirate cove's own: its naga's camps moved out into the shallows; jetties running out from the shore
  *  into the sea, a ship moored off it and a boat drawn up on the sand; and a heap of gold in the captain's lair. */
 function coveDressing(r: () => number, cave: Cave, camps: CampDef[], lair: Vec, cells: Map<string, Prop[]>) {
   const key = (cx: number, cz: number) => `${cx},${cz}`, cellOf = (p: Vec) => key(Math.floor(p.x / CELL), Math.floor(p.z / CELL));
   const mid = (k: string) => { const [cx, cz] = k.split(',').map(Number); return { x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }; };
   const put = (p: Prop) => { const k = cellOf(p); cells.set(k, [...(cells.get(k) ?? []), p]); };
   const start = cave.start, clearOf = (p: Vec, d: number) => Math.hypot(p.x - start.x, p.z - start.z) > d && Math.hypot(p.x - lair.x, p.z - lair.z) > 10;
-  // The tentacles reach up out of the shallows, and the naga keep to them: each such camp to the nearest stretch of
-  // them clear of the other camps.
+  // The naga keep to the shallows: each such camp to the nearest stretch of them clear of the other camps.
   const shallows = [...cave.water].sort().map(mid).filter(w => clearOf(w, 26));
   // (Since the pirates left (Steve, 2026-12-14: only mobs rebuilt WoW-style), the naga hold the whole cove: every other
   // naga camp keeps to the sand, so the shore's landmarks still have camps beside them.)
   let ashore = false;
   for (const c of camps) {
-    if (!c.enemies.includes('tentacle') && !c.enemies.includes('naga') && !c.enemies.includes('waterelemental')) continue;
-    if (!c.enemies.includes('waterelemental') && !c.enemies.includes('tentacle') && (ashore = !ashore)) continue;
+    if (!c.enemies.includes('naga') && !c.enemies.includes('waterelemental')) continue;
+    if (!c.enemies.includes('waterelemental') && (ashore = !ashore)) continue;
     let spot: Vec | null = null, bd = Infinity;
     for (const w of shallows) { const d = Math.hypot(w.x - c.x, w.z - c.z); if (d < bd && camps.every(o => o === c || Math.hypot(o.x - w.x, o.z - w.z) > 14)) { bd = d; spot = w; } }
     if (spot) { c.x = spot.x; c.z = spot.z; }
-  }
-  // Shacks behind (north of) about half the pirates' camps: a cell of sand, not the shallows, whose open neighbours
-  // still join up round it (so taking it cuts nothing off).
-  const RING = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
-  const cutsNothing = (cx: number, cz: number) => {
-    const on = RING.map(([dx, dz]) => cave.open.has(key(cx + dx, cz + dz))), part = Array<number>(8).fill(-1);
-    let n = 0;
-    for (let i = 0; i < 8; i++) if (on[i] && part[i] < 0) { for (let j = i; on[j % 8] && part[j % 8] < 0; j++) part[j % 8] = n; for (let j = i + 7; on[j % 8] && part[j % 8] < 0; j--) part[j % 8] = n; n++; }
-    return new Set([0, 2, 4, 6].filter(i => on[i]).map(i => part[i])).size <= 1;
-  };
-  for (const c of camps) {
-    if (!c.enemies.some(e => e === 'corsair' || e === 'finback' || e === 'jawbrute') || r() < 0.45) continue;
-    const at = { x: c.x + (r() - 0.5) * 6, z: c.z - 8 - r() * 3 }, k = cellOf(at), [cx, cz] = k.split(',').map(Number);
-    if (!cave.open.has(k) || cave.water.has(k) || !clearOf(mid(k), 20) || camps.some(o => Math.hypot(o.x - mid(k).x, o.z - mid(k).z) < 6) || !cutsNothing(cx, cz)) continue;
-    cave.open.delete(k);
-    cave.built.add(k);
-    const m = mid(k), face = Math.atan2(c.x - m.x, c.z - m.z), kind = pick(r(), ['pk_house_2', 'pk_house_2', 'pk_house_3']);
-    put({ kind, x: m.x, z: m.z, rot: face, scale: kind === 'pk_house_3' ? 0.62 : 0.85, r: 0 });
-    const by = (a: number, d: number) => ({ x: m.x + Math.sin(face + a) * d, z: m.z + Math.cos(face + a) * d });
-    put({ kind: 'pk_cannon', ...by(0.6, 4), rot: face + (r() - 0.5) * 0.6, scale: 1.3, r: 0 });
-    put({ kind: pick(r(), ['pk_barrel', 'pk_chest', 'pk_bucket']), ...by(-0.9, 3.4), rot: r() * 6.28, scale: 1.3, r: 0 });
-    put({ kind: 'pk_barrel', ...by(-1.2, 3.9), rot: r() * 6.28, scale: 1.3, r: 0 });
   }
   // Jetties: from shallows with the open sea straight north of them, running out over it.
   const shore = [...cave.water].sort().filter(k => { const [cx, cz] = k.split(',').map(Number); return [1, 2, 3].every(n => cave.lava.has(key(cx, cz - n))) && clearOf(mid(k), 20); });

@@ -31,7 +31,7 @@ const settled = (ev: GameEvent[]) => ev.some(e => OUTCOME.includes(e.type));
 describe('stepping aside saves nobody', () => {
   for (const how of Object.keys(STEPS)) {
     it(`a blow begun in reach lands (${how}), a quick one, a slow heavy one and a narrow thrust`, () => {
-      for (const type of ['goblin', 'brute', 'warlord'] as const) expect(stepping(facing(type, -1.6), how, settled).all.some(e => e.type === 'hurt'), type).toBe(true);
+      for (const type of ['goblin', 'brute'] as const) expect(stepping(facing(type, -1.6), how, settled).all.some(e => e.type === 'hurt'), type).toBe(true);
     });
     it(`a shot let go lands (${how})`, () => {
       for (const type of ['scarletmarksman', 'banditmage'] as const) expect(stepping(facing(type, -8), how, settled).all.some(e => e.type === 'hurt'), type).toBe(true);

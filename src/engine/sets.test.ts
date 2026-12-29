@@ -1,7 +1,7 @@
 // The class sets' bonuses (sets.ts): what counts towards them, and each changing its skill only with enough worn.
 import { describe, expect, it } from 'vitest';
 import { SUGGESTED } from '../ui/loadout';
-import { CLASSES, hasSet, tiersOf, SETS, epicItem, freshPiece, setTier, type SetTier, isRanged, kitOf, rollItem, setOf, type ClassId, type GearSlot, type Item, type ItemKind } from './loot';
+import { ARMOUR_KINDS, CLASSES, hasSet, tiersOf, SETS, epicItem, freshPiece, setTier, type SetTier, isRanged, kitOf, rollItem, setOf, type ClassId, type GearSlot, type Item, type ItemKind } from './loot';
 import { BONUSES, setCount } from './sets';
 import { newGame, setStyle, step } from './sim';
 import { mods } from './talents';
@@ -40,24 +40,24 @@ describe('the class sets', () => {
   it('are thirteen to a class, the Death Knight\'s only WoW\'s own four, Tiers 7 to 10 (Steve 2026-12-25)', () => {
     for (const cls of CLASSES) expect(tiersOf(cls), cls).toEqual(cls === 'dreadknight' ? [9, 10, 11, 12] : [...TIERS]);
   });
-  it('count the armour and the style’s own weapons, only of your own class’s set', () => {
+  it('count the armour, only of your own class’s set', () => {
     for (const cls of CLASSES) {
-      const last = tiersOf(cls).at(-1)!; expect(setCount(kitOf(wear(cls, 6, last), cls, 60), 'shield', last)).toBe(6);
+      const last = tiersOf(cls).at(-1)!; expect(setCount(kitOf(wear(cls, 6, last), cls, 60), last)).toBe(6);
       for (const tier of TIERS) for (const kind of Object.keys(SETS[tier][cls].pieces) as ItemKind[]) { const it = epicItem(cls, kind, 1, tier); expect([setOf(it), setTier(it)]).toEqual([cls, tier]); }
       for (let seed = 1; seed < 40; seed++) expect(setOf(rollItem(seed, 55, 1, 'epic', 60, cls)[0])).toBeUndefined();
     }
     // (Some of each: both counted, apart. One found when its set gave less is brought up.)
     const first = wear('mage', 10, 1), both = kitOf({ ...first, head: epicItem('mage', 'head', 9), chest: epicItem('mage', 'chest', 10) }, 'mage', 60);
-    expect([setCount(both, 'shield', 1), setCount(both, 'shield', 2)]).toEqual([8, 2]);
+    expect([setCount(both, 1), setCount(both, 2)]).toEqual([6, 2]);
     // (A piece saved under its set's old name is the same piece under WoW's.)
-    const was = { ...epicItem('rogue', 'one', 5), name: 'Nightsting, Fang of the Shadowveil' }; expect(freshPiece(was)).toEqual(epicItem('rogue', 'one', 5));
     expect(freshPiece({ ...epicItem('priest', 'legs', 6, 1), name: 'Hallowed Skirt' })).toEqual(epicItem('priest', 'legs', 6, 1));
     // (One from the hour Tier 0.5 was the blues' set: Tier 0's now.)
     const blue = epicItem('mage', 'chest', 4, 0); expect(blue.rarity).toBe('blue'); expect(freshPiece(blue)).toEqual(blue); expect(freshPiece({ ...epicItem('mage', 'chest', 4, 1), rarity: 'blue' })).toEqual(blue);
     const now = epicItem('mage', 'head', 9); expect(freshPiece({ ...now, stats: { int: 1 } })).toEqual(now); expect(now.stats.int!).toBeGreaterThan(first.head!.stats.int!);
-    const all = kitOf(wear('knight', 11), 'knight', 60);
-    expect(setCount(all, 'shield')).toBe(10); expect(setCount(all, 'two')).toBe(9);
-    expect(setCount(kitOf(wear('paladin', 6), 'knight', 60), 'shield')).toBe(0);
+    expect(setCount(kitOf(wear('knight', 11), 'knight', 60))).toBe(8); expect(setCount(kitOf(wear('paladin', 6), 'knight', 60))).toBe(0);
+  });
+  it('are armour alone: WoW\'s sets never had a weapon, shield, quiver or orb of their own (Steve 2026-12-28: "Also remove weapons, shields, quivers and orbs made up")', () => {
+    for (const tier of TIERS) for (const cls of tiersOf('knight').includes(tier) ? CLASSES : []) if (hasSet(cls, tier)) expect(Object.keys(SETS[tier][cls].pieces).sort(), `${cls} ${tier}`).toEqual([...ARMOUR_KINDS].sort());
   });
   it('change skills the class’s suggested sets take from: at the pieces each tier’s do', () => {
     for (const cls of CLASSES) for (const tier of TIERS) {
@@ -76,7 +76,7 @@ describe('the class sets', () => {
     if (b.heal) expect(withIt.s.player.hp / withIt.s.player.maxHp).toBeGreaterThan(without.s.player.hp / without.s.player.maxHp + 0.03);
   });
   it('drag enemies in close, but never a boss', () => {
-    for (const type of ['goblin', 'chieftain'] as const) {
+    for (const type of ['goblin', 'hogger'] as const) {
       const s = fight('knight', 6, [[0, -2], [6, 0]]); s.enemies[1].type = type;
       const e = use(s, 'whirlwind', 1.2).s.enemies[1], far = Math.hypot(e.pos.x - camp.x, e.pos.z - camp.z);
       if (type === 'goblin') { expect(far).toBeLessThan(3.2); expect(far).toBeGreaterThan(0.8); } else expect(far).toBeGreaterThan(5.5);

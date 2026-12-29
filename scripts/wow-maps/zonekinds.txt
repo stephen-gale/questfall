@@ -1,0 +1,1424 @@
+# Every kind of mob that may stand in each zone outdoors, and what WoW calls it there (Steve, 2026-12-28: "anything else made up"): each name found among WoW's own
+# spawns in that very zone. Camps had brought along others of their kind under some other zone's name (a Riverpaw Mystic in Mulgore). camps.py puts the kinds into the
+# maps, so none else is laid out; src/ui/zoneKinds.test.ts holds the names to it. A dungeon's are crowds.txt's.
+# `?`: WoW has it there by its pictures or its quests, but the spawn tables we read don't list it.
+
+@plains
+banditmage: Defias Rogue Wizard
+bear: Young Forest Bear
+boar: Stonetusk Boar
+gnoll: Riverpaw Outrunner
+kobold: Kobold Miner
+murloc: Murloc Forager
+rockcaller: Kobold Geomancer
+tarantula: Forest Spider
+wolf: Gray Forest Wolf
+woodbandit: Defias Cutpurse
+
+@haunted
+abomination: Plague Spreader
+banditmage: Defias Enchanter
+brute: Skeletal Horror
+ghoul: Flesh Eater
+minion: Skeletal Warrior
+ogre: Splinter Fist Warrior
+ogremage: Splinter Fist Fire Weaver
+skelmage: Skeletal Mage
+spider: Venom Web Spider
+wolf: Young Black Ravager
+woodbandit: Defias Night Runner
+worg: Starving Dire Wolf
+worgen: Nightbane Dark Runner
+worgencaster: Nightbane Shadow Weaver
+zombie: Rotted One
+
+@westfall
+airelemental: Dust Devil
+banditmage: Defias Conjurer
+boar: Young Goretusk
+canyonwolf: Coyote
+crab: Shore Crawler
+ghoul: Rotten Ghoul
+gnoll: Riverpaw Mongrel
+gnollbrute: Riverpaw Taskmaster
+gnollmystic: Riverpaw Mystic
+harvestgolem: Harvest Watcher
+harvestwatcher: Harvest Watcher
+kobold: Kobold Digger
+minion: Skeletal Miner
+murloc: Murloc Hunter
+roc: Greater Fleshripper
+tideseer: Murloc Oracle
+vulture: Fleshripper
+woodbandit: Defias Pillager
+zombie: Undead Excavator
+
+@redridge
+blackwhelp: Black Dragon Whelp
+boar: Great Goretusk
+gnoll: Redridge Basher
+gnollbrute: Shadowhide Warrior
+gnollmystic: Redridge Mystic
+murloc: Murloc Flesheater
+orc: Blackrock Outrunner
+orccaster: Blackrock Shadowcaster
+spiderlurker: Greater Tarantula
+tideseer: Murloc Minor Tidecaller
+vulture: Dire Condor
+
+@dunmorogh
+bear: Ice Claw Bear
+boar: Crag Boar
+frostsaber: Snow Leopard
+gnome: Leper Gnome
+icetroll: Frostmane Headhunter
+icetrollhexer: Frostmane Seer
+ironguard: Dark Iron Spy
+trogg: Rockjaw Trogg
+wolf: Ragged Timber Wolf
+yeti: Young Wendigo
+
+@lochmodan
+bear: Elder Black Bear
+boar: Mangy Mountain Boar
+crocolisk: Loch Crocolisk
+firebinder: Shadowforge Surveyor
+frenzy: Loch Frenzy
+ironguard: Shadowforge Digger
+kobold: Tunnel Rat Kobold
+ogre: Mo'grosh Ogre
+ogremage: Mo'grosh Shaman
+rockcaller: Tunnel Rat Geomancer
+spiderlurker: Cliff Lurker
+tarantula: Forest Lurker
+threshadon: Young Threshadon
+trogg: Stonesplinter Skullthumper
+troggcaster: Stonesplinter Seer
+vulture: Mountain Buzzard
+
+@wetlands
+banshee: Cursed Marine
+crocolisk: Wetlands Crocolisk
+dragonspawn: Red Dragonspawn
+fencreeper: Fen Creeper
+firebinder: Dark Iron Demolitionist
+gnoll: Mosshide Fenrunner
+gnollbrute: Mosshide Brute
+gnollmystic: Mosshide Mystic
+ironguard: Dark Iron Tunneler
+murloc: Bluegill Raider
+orc: Dragonmaw Raider
+orccaster: Dragonmaw Shadowwarder
+raptor: Highland Razormaw
+scalebane: Scalebane Royal Guard
+spider: Leech Stalker
+tarooze: Black Ooze
+tideseer: Bluegill Oracle
+whelp: Crimson Whelp
+wyrmkin: Red Wyrmkin
+
+@arathi
+buccaneer: Blackwater Deckhand
+firebinder: Dark Iron Shadowcaster
+footpad: Syndicate Highwayman
+foresttroll: Witherbark Headhunter
+foresttrollaxe: Witherbark Axe Thrower
+foresttrollhexer: Witherbark Witch Doctor
+golemling: Burning Exile
+ironguard: Dark Iron Saboteur
+kobold: Drywhisker Kobold
+naga: Daggerspine Raider
+nagacaster: Daggerspine Sorceress
+ogre: Boulderfist Brute
+ogremage: Boulderfist Magus
+raptor: Highland Strider
+roc: Elder Mesa Buzzard
+rockcaller: Drywhisker Surveyor
+rockelemental: Rumbling Exile
+shadowmage: Syndicate Conjuror
+spiderlurker: Plains Creeper
+vulture: Mesa Buzzard
+waterelemental: Cresting Exile
+
+@hillsbrad
+bear: Gray Bear
+footpad: Syndicate Watchman
+gnoll: Mudsnout Gnoll
+gnollmystic: Mudsnout Shaman
+lioness: Mountain Lion
+murloc: Torn Fin Coastrunner
+naga: Daggerspine Shorestalker
+nagacaster: Daggerspine Siren
+shadowmage: Syndicate Shadow Mage
+spiderlurker: Giant Moss Creeper
+tideseer: Torn Fin Oracle
+turtle: Snapjaw
+yeti: Cave Yeti
+
+@alterac
+bear: Gray Bear
+footpad: Dalaran Worker
+lioness: Mountain Lion
+murloc: Vile Fin Lakestalker
+ogre: Crushridge Ogre
+ogremage: Crushridge Mage
+pactwarlock: Argus Shadow Mage
+rockelemental: Elemental Slave
+shadowmage: Syndicate Wizard
+spiderlurker: Giant Moss Creeper
+tideseer: Vile Fin Tidecaller
+turtle: Snapjaw
+yeti: Mountain Yeti
+
+@hinterlands
+dragonspawn: Verdantine Tree Warder
+foresttroll: Vilebranch Headhunter
+foresttrollaxe: Vilebranch Axe Thrower
+foresttrollhexer: Vilebranch Witch Doctor
+gryphon: Razorbeak Gryphon
+jadeooze: Jade Ooze
+owlbeast: Primitive Owlbeast
+scalebane: Verdantine Boughguard
+silvermane: Silvermane Wolf
+spider: Witherbark Broodguard
+turtle: Saltwater Snapjaw
+wolf: Vilebranch Raiding Wolf
+wyrmkin: Verdantine Oracle
+
+@silverpine
+bear: Ferocious Grizzled Bear
+brute: Ravenclaw Champion
+fencreeper: Mist Creeper
+frenzy: Lake Frenzy
+ghoul: Ravenclaw Slave
+gnoll: Rot Hide Gladerunner
+gnollbrute: Rot Hide Savage
+gnollmystic: Rot Hide Mystic
+minion: Ravenclaw Guardian
+murloc: Vile Fin Lakestalker
+spiderlurker: Moss Stalker
+tideseer: Vile Fin Tidecaller
+turtle: Snapjaw
+waterelemental: Corrupt Water Spirit
+worg: Mottled Worg
+worgen: Moonrage Glutton
+worgencaster: Moonrage Whitescalp
+zombie: Rot Hide Brute
+
+@tirisfal
+banshee: Wailing Ancestor
+bat: Vampiric Duskbat
+brute: Cracked Skull Soldier
+crusader: Scarlet Zealot
+gnoll: Rot Hide Gnoll
+inquisitor: Scarlet Friar
+minion: Rattlecage Skeleton
+murloc: Vile Fin Muckdweller
+nightwing: Vampiric Duskbat
+scarletpeasant: Tirisfal Farmer
+skelmage: Darkeye Bonecaster
+spider: Night Web Spider
+tideseer: Vile Fin Minor Oracle
+wolf: Ragged Scavenger
+worg: Cursed Darkhound
+zombie: Rotting Dead
+
+@plague
+abomination: Rotting Behemoth
+banshee: Hungering Wraith
+bogbeast: Rotting Behemoth
+brute: Skeletal Executioner
+crusader: Scarlet Paladin
+ghoul: Searing Ghoul
+grub: Carrion Lurker
+inquisitor: Scarlet Invoker
+minion: Skeletal Acolyte
+ooze: Vile Slime
+plaguebear: Diseased Grizzly
+skelmage: Skeletal Sorcerer
+spider: Plague Lurker
+spiderlurker: Venom Mist Lurker
+wolf: Diseased Wolf
+zombie: Rotting Cadaver
+
+@epl
+abomination: Stitched Horror
+banshee: Cursed Mage
+bat: Noxious Plaguebat
+brute: Scourge Warder
+crusader: Scarlet Praetorian
+cryptfiend: Crypt Slayer
+gargoyle: Putrid Gargoyle
+ghoul: Cannibal Ghoul
+grub: Carrion Grub
+grubdevourer: Carrion Devourer
+inquisitor: Scarlet Cleric
+minion: Scourge Champion
+mosscannibal: Mossflayer Shadowhunter
+mossflayer: Dread Weaver
+necromancer: Death Singer
+nightwing: Monstrous Plaguebat
+ooze: Living Decay
+plagueboar: Plagued Swine
+plaguehound: Plaguehound
+waterelemental: Blighted Surge
+zombie: Mossflayer Zombie
+
+@badlands
+blackdrake: Scorched Guardian
+blackwhelp: Scalding Whelp
+canyonwolf: Crag Coyote
+dragonspawn: Scorched Guardian
+firebinder: Shadowforge Chanter
+ironguard: Shadowforge Warrior
+lion: Ridge Stalker Patriarch
+lioness: Ridge Huntress
+ogre: Dustbelcher Ogre
+ogremage: Dustbelcher Ogre Mage
+roc: Giant Buzzard
+rockelemental: Rock Elemental
+trogg: Stonevault Bonesnapper
+troggcaster: Stonevault Shaman
+vulture: Buzzard
+wargolem: Stone Golem
+
+@searinggorge
+duskdoomsayer: Twilight Geomancer
+duskzealot: Twilight Fire Guard
+firebinder: Dark Iron Geologist
+gnoll: Slave Worker
+golemling: Magma Elemental
+ironguard: Dark Iron Slaver
+orc: Scarshield Grunt
+sailback: Incendosaur
+spider: Glassweb Spider
+tarantula: Greater Lava Spider
+wargolem: Heavy War Golem
+waterelemental: Muck Splash
+woodbandit: Shadowsilk Poacher
+
+@peaks
+blackdrake: Black Drake
+blackwhelp: Black Broodling
+dragonspawn: Flamescale Dragonspawn
+firebinder: Thaurissan Firewalker
+golemling: Flamekin Torcher
+ironguard: Thaurissan Spy
+ogre: Firegut Ogre
+ogremage: Firegut Ogre Mage
+orc: Blackrock Slayer
+orccaster: Blackrock Warlock
+rockelemental: Rock Elemental
+scorpid: Deathlash Scorpid
+wargolem: War Reaver
+worg: Ember Worg
+wyrmkin: Flamescale Wyrmkin
+
+@swamp
+crab: Silt Crawler
+crocolisk: Sawtooth Crocolisk
+dragonspawn: Elder Dragonkin
+fencreeper: Tangled Horror
+frenzy: Sawfin Frenzy
+lostone: Lost One Muckdweller
+mossflayer: Mummified Atal'ai
+murloc: Marsh Inkspewer
+panther: Shadow Panther
+scalebane: Scalebane Captain
+snake: Murk Spitter
+spiderlurker: Deathstrike Tarantula
+tideseer: Marsh Oracle
+troll: Cursed Atal'ai
+trollhexer: Atal'ai Priest
+whelp: Dreaming Whelp
+wyrmkin: Wyrmkin Dreamwalker
+
+@blastedlands
+basilisk: Redstone Crystalhide
+boar: Ashmane Boar
+dreadlord: Dreadlord
+felguard: Felguard Elite
+felhound: Felhound
+helboar: Helboar
+hyena: Starving Snickerfang
+ogre: Dreadmaul Ogre
+ogremage: Dreadmaul Ogre Mage
+pactenforcer: Shadowsworn Thug
+pactwarlock: Shadowsworn Cultist
+scorpid: Scorpok Stinger
+vulture: Black Slayer
+
+@deadwind
+banshee: Wailing Spectre
+ogre: Deadwind Brute
+ogremage: Deadwind Ogre Mage
+pactwarlock: Deadwind Warlock
+phantomguest: Unliving Resident
+spectralpatron: Damned Soul
+vulture: Sky Shadow
+zombie: Unliving Caretaker
+
+@jungle
+banditmage: Kurzen Medicine Man
+basilisk: Ironjaw Basilisk
+buccaneer: Bloodsail Swashbuckler
+crocolisk: River Crocolisk
+frenzy: Sharptooth Frenzy
+goblin: Venture Co. Miner
+goblincaster: Venture Co. Tinkerer
+gorilla: Mistvale Gorilla
+hobgoblin: Venture Co. Foreman
+magus: Bloodsail Mage
+murloc: Murkgill Warrior
+naga: Naga Explorer
+ogre: Mosh'Ogg Warmonger
+ogremage: Mosh'Ogg Spellcrafter
+panther: Shadowmaw Panther
+raptor: Stranglethorn Raptor
+shredder: Venture Co. Shredder
+tideseer: Saltscale Oracle
+tiger: Stranglethorn Tiger
+troll: Bloodscalp Warrior
+trollaxe: Bloodscalp Axe Thrower
+trollhexer: Bloodscalp Witch Doctor
+waterelemental: Lesser Water Elemental
+woodbandit: Kurzen Jungle Fighter
+zombie: Zanzil Zombie
+
+@teldrassil
+boar: Young Thistle Boar
+frostsaber: Nightsaber
+furbolg: Gnarlpine Warrior
+furbolgshaman: Gnarlpine Shaman
+harpy: Bloodfeather Harpy
+harpycaster: Bloodfeather Sorceress
+imp: Grell
+owl: Strigid Owl
+spiderlurker: Webwood Spider
+treant: Timberling Bark Ripper
+voidwalker: Shadow Sprite
+
+@darkshore
+banshee: Writhing Highborne
+bear: Thistle Bear
+crab: Tide Crawler
+duskdoomsayer: Twilight Disciple
+duskzealot: Twilight Thug
+frostsaber: Moonstalker
+furbolg: Blackwood Warrior
+furbolgshaman: Blackwood Totemic
+imp: Wild Grell
+moonkin: Raging Moonkin
+moonkincaster: Moonkin Oracle
+murloc: Greymist Coastrunner
+naga: Stormscale Myrmidon
+nagacaster: Wrathtail Priestess
+pactenforcer: Jaedenar Enforcer
+pactwarlock: Dark Strand Fanatic
+rockelemental: Stone Behemoth
+satyr: Fallenroot Satyr
+strider: Foreststrider
+threshadon: Darkshore Thresher
+tideseer: Greymist Seer
+wargolem: Cracked Golem
+
+@moonwood
+banshee: Highborne Apparition
+bear: Ashenvale Bear
+crab: Spined Crawler
+dragonspawn: Emeraldon Tree Warder
+faerie: Blink Dragon
+felguard: Roaming Felguard
+felhound: Legion Hound
+furbolg: Foulweald Warrior
+furbolgshaman: Foulweald Totemic
+infernal: Searing Infernal
+murloc: Saltspittle Puddlejumper
+naga: Wrathtail Myrmidon
+nagacaster: Wrathtail Priestess
+ooze: Rotting Slime
+pactenforcer: Dark Strand Enforcer
+pactwarlock: Dark Strand Cultist
+satyr: Bleakheart Trickster
+satyrcaster: Xavian Hellcaller
+satyrrogue: Bleakheart Shadowstalker
+scalebane: Emeraldon Boughguard
+spiderlurker: Wildthorn Stalker
+stag: Wild Buck
+succubus: Mannoroc Lasher
+tideseer: Blackfathom Oracle
+treant: Shadethicket Bark Ripper
+treantcaster: Shadethicket Wood Shaper
+waterelemental: Befouled Water Elemental
+wolf: Ghostpaw Runner
+worgen: Terrowulf Fleshripper
+worgencaster: Terrowulf Shadow Weaver
+wyrmkin: Emeraldon Oracle
+
+@canyons
+basilisk: Blackened Basilisk
+chimaera: Fledgling Chimaera
+goblin: Venture Co. Logger
+goblincaster: Venture Co. Deforester
+golemling: Rogue Flame Spirit
+harpy: Bloodfury Harpy
+harpycaster: Bloodfury Windcaller
+jadeooze: Sap Beast
+kobold: Windshear Digger
+panther: Twilight Runner
+rockcaller: Windshear Geomancer
+rockelemental: Enraged Stone Spirit
+spiderlurker: Deepmoss Venomspitter
+stag: Antlered Courser
+tauren: Grimtotem Ruffian
+taurencaster: Grimtotem Sorcerer
+thunderlizard: Elder Thunder Lizard
+treant: Blackened Ancient
+trogg: Gogger Geomancer
+wyvern: Pridewing Wyvern
+
+@barrens
+buccaneer: Southsea Brigand
+centaur: Kolkar Marauder
+centaurbrute: Galak Mauler
+centaurcaster: Kolkar Stormer
+crocolisk: Dreadmaw Crocolisk
+earthcaller: Bristleback Geomancer
+giraffe: Barrens Giraffe
+goblin: Venture Co. Worker
+grub: Silithid Grub
+harpy: Witchwing Slayer
+harpycaster: Witchwing Harpy
+hobgoblin: Venture Co. Enforcer
+hyena: Hecklefang Hyena
+kodo: Barrens Kodo
+lion: Savannah Patriarch
+lioness: Savannah Prowler
+ooze: Devouring Ectoplasm
+pactenforcer: Burning Blade Bruiser
+quilboar: Bristleback Hunter
+raptor: Sunscale Screecher
+silithid: Silithid Swarmer
+silithidreaver: Silithid Creeper
+skycoil: Thunderhawk Cloudscraper
+snake: Deviate Lurker
+strider: Greater Plainstrider
+thunderlizard: Cliff Stormer
+turtle: Oasis Snapjaw
+windserpent: Greater Thunderhawk
+zhevra: Zhevra Runner
+
+@durotar
+boar: Elder Mottled Boar
+centaur: Kolkar Drudge
+crab: Surf Crawler
+crocolisk: Dreadmaw Crocolisk
+earthcaller: Razormane Dustrunner
+felhound: Felstalker
+golemling: Fire Spirit
+harpy: Dustwind Harpy
+harpycaster: Dustwind Storm Witch
+imp: Vile Familiar
+makrura: Makrura Clacker
+makrurabrute: Makrura Shellhide
+pactenforcer: Burning Blade Thug
+pactwarlock: Burning Blade Fanatic
+quilboar: Razormane Battleguard
+raptor: Bloodtalon Taillasher
+scorpid: Clattering Scorpid
+thunderlizard: Thunder Lizard
+
+@mulgore
+boar: Bristleback Battleboar
+canyonwolf: Prairie Wolf
+earthcaller: Bristleback Shaman
+gnoll: Palemane Tanner
+gnollmystic: Palemane Skinner
+goblin: Venture Co. Worker
+harpy: Windfury Matriarch
+harpycaster: Windfury Sorceress
+hobgoblin: Venture Co. Taskmaster
+kodo: Kodo Bull
+lioness: Flatland Prowler
+quilboar: Bristleback Quilboar
+roc: Swoop
+strider: Plainstrider
+vulture: Taloned Swoop
+
+@thousandneedles
+airelemental: Swirling Vortex
+basilisk: Saltstone Crystalhide
+centaur: Galak Wrangler
+centaurbrute: Galak Mauler
+centaurcaster: Galak Windchaser
+earthcaller: Razorfen Thornweaver
+harpy: Screeching Harpy
+harpycaster: Screeching Windcaller
+hyena: Pesterhide Hyena
+kobold: Gravelsnout Kobold
+lioness: Needles Cougar
+lynx: Crag Stalker
+quilboar: Razorfen Battleguard
+roc: Salt Flats Scavenger
+rockcaller: Gravelsnout Surveyor
+rockelemental: Thundering Boulderkin
+scorpid: Scorpid Terror
+silithid: Silithid Searcher
+silithidreaver: Silithid Invader
+skycoil: Elder Cloud Serpent
+tauren: Grimtotem Bandit
+taurencaster: Grimtotem Geomancer
+turtle: Sparkleshell Snapper
+vulture: Salt Flats Vulture
+waterelemental: Boiling Elemental
+windserpent: Elder Cloud Serpent
+wyvern: Highperch Wyvern
+
+@desolace
+airelemental: Whirlwind Shredder
+banshee: Ghostly Marauder
+basilisk: Gritjaw Basilisk
+borer: Rock Borer
+centaur: Gelkis Stamper
+centaurbrute: Kolkar Mauler
+centaurcaster: Gelkis Windchaser
+crab: Enraged Reef Crawler
+felguard: Doomwarder Captain
+felhound: Ley Hunter
+hyena: Magram Bonepaw
+infernal: Lesser Infernal
+kodo: Aged Kodo
+makrura: Drysnap Pincer
+naga: Slitherblade Myrmidon
+nagacaster: Slitherblade Sea Witch
+necromancer: Outcast Necromancer
+pactenforcer: Burning Blade Reaver
+pactwarlock: Burning Blade Felsworn
+roc: Dread Ripper
+rockelemental: Shadowshard Rumbler
+satyr: Hatefury Betrayer
+satyrcaster: Hatefury Hellcaller
+satyrrogue: Hatefury Shadowstalker
+scorpid: Scorpashi Snapper
+succubus: Nether Maiden
+thunderlizard: Raging Thunder Lizard
+vulture: Dread Swoop
+zombie: Undead Ravager
+
+@forest
+bear: Ironfur Bear
+dragonspawn: Jademir Tree Warder
+faerie: Sprite Dragon
+giant: Land Walker
+gnoll: Woodpaw Reaver
+gnollbrute: Woodpaw Alpha
+gnollmystic: Woodpaw Mystic
+gorilla: Groddoc Ape
+harpy: Northspring Harpy
+harpycaster: Northspring Windcaller
+hippogryph: Frayfeather Hippogryph
+hyena: Rabid Longtooth
+ogre: Gordunni Brute
+ogremage: Gordunni Ogre Mage
+scalebane: Jademir Boughguard
+seagiant: Shore Strider
+silithid: Zukk'ash Tunneler
+silithidreaver: Zukk'ash Worker
+silithidwasp: Zukk'ash Wasp
+silverback: Groddoc Thunderer
+tauren: Grimtotem Raider
+taurencaster: Grimtotem Naturalist
+treant: Cursed Sycamore
+waterelemental: Sea Spray
+windserpent: Rogue Vale Screecher
+wolf: Longtooth Runner
+wyrmkin: Jademir Oracle
+yeti: Feral Scar Yeti
+
+@dustwallow
+blackwhelp: Searing Hatchling
+crocolisk: Drywallow Snapper
+dragonspawn: Firemane Scout
+durnholde: Theramore Deserter
+fencreeper: Withervine Rager
+makrura: Muckshell Scrabbler
+makrurabrute: Muckshell Razorclaw
+murloc: Mirefin Muckdweller
+ooze: Swamp Ooze
+raptor: Bloodfen Raptor
+scalebane: Firemane Scalebane
+spider: Darkmist Spider
+spiderlurker: Darkfang Spider
+threshadon: Young Murk Thresher
+tideseer: Mirefin Oracle
+turtle: Mudrock Spikeshell
+windserpent: Noxious Flayer
+wyrmkin: Firemane Flamecaller
+
+@desert
+airelemental: Gusting Vortex
+bandit: Wastewander Bandit
+basilisk: Glasshide Gazer
+buccaneer: Southsea Freebooter
+fencreeper: Thistleshrub Dew Collector
+giant: Dune Smasher
+hyena: Blisterpaw Hyena
+ogre: Dunemaul Enforcer
+ogremage: Dunemaul Ogre Mage
+roc: Roc
+rockelemental: Land Rager
+sandtroll: Sandfury Hideskinner
+sandtrollhexer: Sandfury Firecaller
+scorpid: Scorpid Dunestalker
+seagiant: Coast Strider
+silithid: Hazzali Wasp
+silithidreaver: Hazzali Tunneler
+silithidwasp: Hazzali Stinger
+turtle: Steeljaw Snapper
+vulture: Fire Roc
+
+@crater
+golemling: Scorching Elemental
+gorilla: Un'Goro Stomper
+lasher: Bloodpetal Flayer
+ooze: Glutinous Ooze
+pterrordax: Frenzied Pterrordax
+rockelemental: Stone Guardian
+sailback: Elder Diemetradon
+silithid: Gorishi Worker
+silithidreaver: Gorishi Reaver
+silithidwasp: Gorishi Wasp
+silverback: Un'Goro Thunderer
+tarbeast: Tar Lurker
+thunderlizard: Plated Stegodon
+trex: Ironhide Devilsaur
+velociraptor: Ravasaur
+
+@silithus
+airelemental: Dust Stormer
+banshee: Tortured Sentinel
+borer: Dredge Striker
+drake: Brood of Nozdormu
+duskdoomsayer: Twilight Geolord
+duskzealot: Twilight Avenger
+rockelemental: Desert Rumbler
+scorpid: Stonelash Flayer
+silithid: Hive'Ashi Worker
+silithidreaver: Hive'Zora Reaver
+silithidwasp: Hive'Zora Wasp
+spider: Rock Stalker
+tarantula: Sand Skitterer
+zombie: Tortured Druid
+
+@cove
+banshee: Highborne Apparition
+bloodelfcaster: Blood Elf Surveyor
+chimaera: Mistwing Rogue
+dragonspawn: Blue Dragonspawn
+furbolg: Timbermaw Ursa
+furbolgshaman: Timbermaw Shaman
+giant: Cliff Walker
+hippogryph: Thunderhead Hippogryph
+hydra: Wavethrasher
+makrura: Arkkoran Clacker
+makrurabrute: Makrinni Razorclaw
+murloc: Arkkoran Muckdweller
+naga: Spitelash Myrmidon
+nagacaster: Spitelash Siren
+ooze: Forest Ooze
+satyr: Legashi Satyr
+satyrcaster: Legashi Hellcaller
+satyrrogue: Legashi Rogue
+scalebane: Blue Scalebane
+seagiant: Son of Arkkoroc
+spiderlurker: Timberweb Recluse
+stag: Mosshoof Stag
+tideseer: Arkkoran Oracle
+turtle: Coralshell Lurker
+wyrmkin: Draconic Mageweaver
+
+@felwood
+bogbeast: Warpwood Moss Flayer
+deadfurbolg: Deadwood Avenger
+felguard: Jaedenar Legionnaire
+felhound: Jaedenar Hound
+furbolg: Deadwood Den Watcher
+furbolgshaman: Thistlefur Totemic
+infernal: Infernal Sentry
+ooze: Tainted Ooze
+owl: Ironbeak Hunter
+pactenforcer: Jaedenar Enforcer
+pactwarlock: Jaedenar Darkweaver
+plaguebear: Angerclaw Bear
+satyr: Jadefire Felsworn
+satyrcaster: Jadefire Hellcaller
+satyrrogue: Jadefire Rogue
+treant: Irontree Stomper
+voidwalker: Entropic Beast
+waterelemental: Toxic Horror
+wolf: Felpaw Wolf
+
+@snow
+banshee: Suffering Highborne
+bear: Shardtooth Bear
+chimaera: Chillwind Ravager
+felhound: Hederine Manastalker
+frostsaber: Frostsaber
+furbolg: Winterfall Den Watcher
+furbolgshaman: Winterfall Shaman
+giant: Frostmaul Giant
+owl: Winterspring Owl
+owlbeast: Crazed Owlbeast
+scalebane: Cobalt Scalebane
+succubus: Hederine Initiate
+whelp: Cobalt Broodling
+wyrmkin: Cobalt Wyrmkin
+yeti: Ice Thistle Yeti
+
+@moonglade
+silvermane: Minion of Omen
+
+@borean
+abomination: Warsong Aberration
+airelemental: Enraged Tempest
+apparition: Vengeful Taunka Spirit
+arachnobot: Defendo-tank 66D
+bogbeast: Magic-bound Ancient
+borer: Scourged Flamespitter
+brute: Ziggurat Defender
+buccaneer: Northsea Mercenary
+compactbot: 55-D Collect-a-tron
+crab: Landing Crawler
+eagle: Oil-covered Hawk
+gargoyle: En'kilah Gargoyle
+ghoul: En'kilah Ghoul
+gnomebot: Sentry-bot 57-K
+goblin: Goblin Siege Engineer
+gorloc: Gorloc Steam Belcher
+harvestgolem: Harvest Collector
+iceelemental: Frozen Elemental
+kvaldir: Skadir Raider
+magnataur: Magnataur Huntress
+mammoth: Wooly Mammoth
+mammothcalf: Mammoth Calf
+manawyrm: Arcane Serpent
+mechagnome: Fizzcrank Mechagnome
+minion: Brittle Skeleton
+moth: Bloodspore Moth
+murloc: Winterfin Warrior
+necromancer: Naxxanar Caster
+nerubian: Nerub'ar Skitterer
+rhino: Wooly Rhino Bull
+rhinocalf: Wooly Rhino Calf
+shadowmage: Beryl Reclaimer
+skelmage: Naxxanar Skeletal Mage
+snobold: Magmoth Forager
+spectralfootman: Scourged Footman
+stag: Marsh Caribou
+taurencaster: Bloodspore Firestarter
+turtle: Sand Turtle
+vulture: Carrion Condor
+waterelemental: Steam Rager
+whelp: Nexus Drake Hatchling
+wolf: Tundra Wolf
+wyrmkin: Coldarra Spellbinder
+zombie: Risen Longrunner
+
+@howlingfjord
+apparition: Iron Rune Sage
+bat: Darkclaw Bat
+bear: Rabid Brown Bear
+bogbeast: Thornvine Creeper
+brute: Putrid Wight
+buccaneer: Crazed Northsea Slaver
+chimaera: Frostwing Chimaera
+crab: Fjord Crawler
+eagle: Fjord Hawk
+fencreeper: Thornvine Creeper
+footpad: Deranged Explorer
+gargoyle: Wildervar Sentry
+ghoul: Decomposing Ghoul
+giant: Stone Giant
+hippogryph: Spotted Hippogryph
+iceelemental: Ice Elemental
+irondwarf: Iron Rune Steelguard
+ironguard: Iron Rune Laborer
+ironrunner: Iron Rune Binder
+magnataur: Icehollow Behemoth
+murloc: Unstable Mur'ghoul
+necromancer: Necrotech
+protodrake: Proto-Drake
+ram: Frosthorn Ram
+rockelemental: Rampaging Earth Elemental
+seal: Lion Seal
+shoveltusk: Shoveltusk Stag
+snobold: Gjalerhorn Worker
+spider: Riven Widow
+tideseer: Chillmere Oracle
+treant: Spore
+tuskcalf: Shoveltusk Calf
+valkyr: Val'kyr Watcher
+vargul: Risen Vrykul Ancestor
+vrykul: Winterskorn Warrior
+vrykulmaiden: Winterskorn Shield-Maiden
+vrykulseer: Winterskorn Rune-Seer
+vulture: Fjord Crow
+wargolem: Iron Rune Destroyer
+wolf: Fanggore Worg
+wolvar: Howling Wolvar Lookout
+worg: Dragonflayer Hunting Hound
+
+@dragonblight
+abomination: Hulking Atrocity
+airelemental: Whispering Wind
+apparition: Moonrest Highborne
+bear: Arctic Grizzly
+bearcub: Arctic Grizzly Cub
+brute: Dreadbone Construct
+crusader: Onslaught Footman
+deathknight: Onslaught Death Knight
+drake: Emerald Skytalon
+drakkari: Tormented Drakkari
+frostgiant: Crystalline Ice Giant
+frostwyrm: Reanimated Frost Wyrm
+gargoyle: Frenzied Gargoyle
+geist: Vengeful Geist
+ghoul: Mindless Ghoul
+gnome: Leprous Servant
+golemling: Raging Flame
+harpy: Coldwind Witch
+iceelemental: Crystalline Ice Elemental
+inquisitor: Onslaught Raven Priest
+jormungar: Hulking Jormungar
+lasher: Emerald Lasher
+magnataur: Magnataur Patriarch
+mammoth: Emaciated Mammoth
+mammothcalf: Emaciated Mammoth Calf
+manawyrm: Arcane Wyrm
+minion: Dreadbone Invader
+necromancer: Burning Depths Necromancer
+nerubian: Anub'ar Slayer
+plaguebrewer: Scourge Technician
+ram: Arctic Ram
+scarletpeasant: Onslaught Deckhand
+shadowmage: Dragonblight Mage Hunter
+skelmage: Risen Wintergarde Mage
+spectralfootman: Forgotten Peasant
+stag: Snowfall Elk
+stonerevenant: Ice Revenant
+tuskarr: Deranged Indu'le Villager
+vargul: Angrathar Necrolord
+vulture: Dragonbone Condor
+waterelemental: Corrupted Rager
+wolf: Onslaught Bloodhound
+wolvar: Snowfall Glade Reaver
+zombie: Risen Wintergarde Mage
+
+@grizzly
+bear: Grizzly Bear
+drakkari: Diseased Drakkari
+drakkarioracle: Drakkari Oracle
+eagle: Imperial Eagle
+earthen: Earthen Warrior
+footpad: Silverbrook Hunter
+frostgiant: Runed Giant
+frostsaber: Duskhowl Prowler
+furbolg: Frostpaw Warrior
+furbolgshaman: Frostpaw Shaman
+goblin: Venture Co. Straggler
+havenhorse: Highland Mustang
+iceelemental: Iceshard Elemental
+irondwarf: Iron Rune-Smith
+ironrunner: Iron Rune-Shaper
+moth: Fern Feeder Moth
+necromancer: Scourge Deathspeaker
+ooze: Entropic Ooze
+orc: Conquest Hold Berserker
+ram: Frosthorn Ram
+serpent: Ice Serpent
+stag: Tallhorn Stag
+threshadon: River Thresher
+vrykul: Dragonflayer Huscarl
+vrykulseer: Dragonflayer Flamebinder
+wargolem: Lightning Sentry
+wolf: Fanggore Worg
+worg: Graymist Hunter
+zombie: Famished Scourge Troll
+
+@zuldrak
+abomination: Putrid Abomination
+apparition: Lost Drakkari Spirit
+banshee: Banshee Soulclaimer
+basilisk: Lurking Basilisk
+bat: Zul'Drak Bat
+bear: Icepaw Bear
+drakkari: Drakkari Skullcrusher
+drakkarioracle: Priest of Rhunok
+frostsaber: Male Frost Leopard
+geist: Blight Geist
+ghoul: Decaying Ghoul
+iceelemental: Icetouched Earthrager
+mammoth: Enraged Mammoth
+mossflayer: Servant of Drakuru
+nerubian: Hath'ar Necromagus
+ooze: Blood of Mam'toth
+rockelemental: Mossy Rampager
+runeconstruct: Guardian of Zim'Rhuk
+shade: Blightguard
+snobold: Mam'toth Disciple
+spider: Trapdoor Crawler
+stormrevenant: Altar Warden
+vargul: Vargul Slayer
+velociraptor: Gundrak Raptor
+waterelemental: Crazed Water Spirit
+windserpent: Scion of Quetz'lun
+wolvar: Rageclaw Berserker
+zombie: Withered Troll
+
+@sholazar
+brute: Monstrous Wight
+crocolisk: Mangal Crocolisk
+drake: Primordial Drake
+eagle: Goretalon Roc
+frostsaber: Dreadsaber
+ghoul: Snowblind Ghoul
+giraffe: Longneck Grazer
+goblin: Venture Co. Ruffian
+gorilla: Hardknuckle Forager
+gorloc: Sparktouched Warrior
+harpy: Frosthowl Screecher
+hydra: Bittertide Hydra
+mammoth: Shattertusk Mammoth
+necromancer: Cultist Infiltrator
+ravager: Bonescythe Ravager
+rhino: Shardhorn Rhino
+rockelemental: Lifeblood Elemental
+runeconstruct: Sholazar Guardian
+sapphirewasp: Sapphire Hive Drone
+serpent: Emperor Cobra
+silverback: Hardknuckle Charger
+stag: Longneck Grazer
+stormrevenant: Storm Revenant
+threshadon: Stranded Thresher
+treant: Servant of Freya
+waterelemental: Aqueous Spirit
+wolvar: Frenzyheart Hunter
+zombie: Risen Reaver
+
+@stormpeaks
+airelemental: Scion of Storm
+apparition: Niffelem Forefather
+arcaneelemental: Frostfloe Rift
+bear: Hyldsmeet Warbear
+eagle: Stormcrest Eagle
+earthen: Earthen Warder
+flamerevenant: Seething Revenant
+frostgiant: Niffelem Frost Giant
+gnoll: Snowblind Digger
+goblin: Goblin Sapper
+goblincaster: Copperpot Goon
+harpy: Frostfeather Screecher
+harpycaster: Frostfeather Witch
+irondwarf: ? Stormforged Raider
+ironrunner: Stormforged Magus
+jormungar: Roaming Jormungar
+mammoth: Stoic Mammoth
+mechagnome: Mechagnome Laborer
+protodrake: Wild Wyrm
+ram: Tundra Ram
+rhino: Ice Steppe Rhino
+snobold: ? Snowblind Follower
+spiderlurker: Crystalweb Weaver
+stonerevenant: Brittle Revenant
+valkyr: Nascent Val'kyr
+vrykul: Garm Watcher
+vrykulmaiden: Brunnhildar Challenger
+vrykulseer: Sifreldar Runekeeper
+wargolem: Library Guardian
+wolf: Frostworg
+yeti: Icemane Yeti
+
+@icecrown
+abomination: Hulking Horror
+apparition: Fallen Hero's Spirit
+bonewhelp: Frostbrood Whelp
+brute: Skeletal Footsoldier
+convertedhero: Converted Hero
+crusader: Onslaught Harbor Guard
+deathknight: Death Knight Initiate
+deathstalker: Blight Falconer
+fleshgiant: Lumbering Atrocity
+frostwyrm: Frostbrood Sentry
+gargoyle: Iceskin Sentry
+geist: Vile Creeper
+ghoul: Decomposed Ghoul
+jormungar: ? Hungry Jormungar
+minion: Reanimated Miner
+necromancer: Frostskull Magus
+nerubian: Forgotten Depths Slayer
+plaguebrewer: Damned Apothecary
+plaguehound: Hungering Plaguehound
+protodrake: Savage Proto-Drake
+shark: Ravenous Jaws
+skelmage: Skeletal Archmage
+valkyr: Val'kyr Taskmistress
+vargul: Valhalas Vargul
+voidwalker: Enslaved Minion
+vrykul: Jotunheim Warrior
+vrykulmaiden: Njorndar Spear-Sister
+vrykulseer: Mjordin Water Magus
+vulture: Scourgebeak Fleshripper
+wargolem: Aldur'thar Sentry
+waterelemental: Water Terror
+whelp: Frostbrood Whelp
+wolf: Sentry Worg
+zombie: Reanimated Crusader
+
+@crystalsong
+apparition: Shandaral Warrior Spirit
+arcaneelemental: Azure Manabeast
+brute: Skeletal Woodcutter
+drake: Crystal Wyrm
+dryad: Unbound Dryad
+iceelemental: Unbound Seer
+satyr: Unbound Trickster
+satyrcaster: Unbound Seer
+scalebane: Azure Scalebane
+stag: Dappled Stag
+treant: Unbound Ent
+treantcaster: Unbound Ancient
+wolf: Sinewy Wolf
+wyrmkin: Azure Spellweaver
+
+@wintergrasp
+airelemental: Whispering Wind
+apparition: Glacial Spirit
+flamerevenant: ? Flame Revenant
+golemling: ? Raging Flame
+lasher: Glacial Spirit
+orc: Warsong Champion
+rockelemental: Chilled Earth Elemental
+shade: Wandering Shadow
+stonerevenant: Earthbound Revenant
+stormrevenant: Tempest Revenant
+waterelemental: Water Revenant
+waterrevenant: Water Revenant
+
+@hellfire
+apparition: Ghostly Denizen
+arakkoa: Haal'eshi Talonguard
+arakkoamage: Haal'eshi Windwalker
+borer: Marauding Crust Burster
+broken: Dreghood Brute
+brokenseer: Dreghood Geomancer
+colossus: Raging Colossus
+crusader: Unyielding Footman
+dreadlord: Dreadcaller
+felguard: Forge Camp Legionnaire
+felhound: Netherhound
+felorc: Bonechewer Scavenger
+felorccaster: Bonechewer Evoker
+ganarg: Gan'arg Servant
+helboar: Hulking Helboar
+imp: Flamewaker Imp
+infernal: Infernal Warbringer
+moarg: Mo'arg Overseer
+ooze: Blistering Oozeling
+ravager: Quillfang Ravager
+rockflayer: Stonescythe Ambusher
+shivarra: Doomwhisperer
+succubus: Sister of Grief
+terrorfiend: Terrorfiend
+voidwalker: Rogue Voidwalker
+voidwraith: Collapsing Voidwalker
+windroc: Bonestripper Buzzard
+worg: Bleeding Hollow Worg
+
+@zangarmarsh
+basilisk: Ironspine Gazer
+bogstrok: Bogstrok Clacker
+broken: Dreghood Drudge
+eel: Lagoon Eel
+frenzy: Mudfin Frenzy
+fungalgiant: Fungal Giant
+hydra: Mire Hydra
+lostone: Feralfen Hunter
+marshstrider: Marsh Walker
+naga: Darkcrest Slaver
+nagacaster: Darkcrest Sorceress
+ogre: Ango'rosh Ogre
+ogremage: Warmaul Warlock
+ravager: Marshfang Ripper
+silithidwasp: Umbraglow Stinger
+sporebat: Greater Sporebat
+threshadon: Marshrock Threshalisk
+
+@terokkar
+apparition: Lost Spirit
+arakkoa: Shienor Talonite
+arakkoamage: Skettis Windwalker
+auchenai: Auchenai Initiate
+auchenaipriest: Auchenai Death-Speaker
+basilisk: Dampscale Basilisk
+bloodelf: Firewing Defender
+bloodelfcaster: Firewing Bloodwarder
+borer: Bone Crawler
+brokenseer: Wrekt Seer
+brute: Broken Skeleton
+clefthoof: Decrepit Clefthoof
+eel: Shimmerscale Eel
+ethereal: Ethereal Plunderer
+etherealcaster: Ethereal Arcanist
+felguard: Illidari Shocktrooper
+felorc: Bonechewer Backbreaker
+fungalgiant: Marsh Lurker
+lostone: Tuurem Hunter
+moth: Royal Teromoth
+ogre: Gordunni Back-Breaker
+ogremage: Gordunni Elementalist
+pactenforcer: Shadowy Executioner
+pactwarlock: Cabal Skirmisher
+ravager: Razorthorn Ravager
+scorpid: Scorpid Bonecrawler
+spiderlurker: Dreadfang Lurker
+treant: Infested Root-Walker
+warpstalker: Warp Stalker
+windroc: Bonelasher
+worg: Timber Worg
+zombie: Vengeful Husk
+
+@nagrand
+airelemental: Dust Howler
+broken: Murkblood Raider
+brokenseer: Vir'aani Arcanist
+clefthoof: Clefthoof Bull
+elekk: Wild Elekk
+felguard: Terrorguard
+ganarg: Gan'arg Tinkerer
+lostone: Windyreed Wretch
+moarg: Mo'arg Engineer
+ogre: Boulderfist Warrior
+ogremage: Boulderfist Mage
+ooze: Muck Spawn
+orcspirit: Agitated Orc Spirit
+pactwarlock: Kil'sorrow Deathsworn
+rhinocalf: Clefthoof Calf
+rockelemental: Enraged Crusher
+talbuk: Talbuk Stag
+voidwalker: Voidspawn
+waterelemental: Lake Spirit
+windroc: Ravenous Windroc
+worg: Dark Worg
+
+@bladesedge
+arakkoa: Grishna Falconwing
+arakkoamage: Ancient Raven-Priest
+basilisk: Scalded Basilisk
+beholder: Death's Watch
+blackwhelp: Wyrmcult Blackwhelp
+borer: Greater Crust Burster
+chimaera: Bladewing Bloodletter
+ethereal: Unbound Ethereal
+etherealcaster: Bash'ir Arcanist
+felguard: Wrath Corruptor
+felhound: Felhound Defender
+frostsaber: Grovestalker Lynx
+ganarg: Gan'arg Underling
+golemling: Searing Elemental
+helboar: Shard-Hide Boar
+imp: Scorch Imp
+infernal: Abyssal Flamebringer
+manawyrm: Phase Wyrm
+moarg: Deathforge Technician
+moth: Mature Silkwing
+netherdrake: Lesser Nether Drake
+netherray: Aether Ray
+ogre: Bladespire Brute
+ogremage: Bladespire Shaman
+pactwarlock: Fel Corrupter
+raptor: Bladespire Raptor
+ravager: Gore-Scythe Ravager
+rockflayer: Crystal Flayer
+serpent: Scalewing Serpent
+spiderlurker: Cavern Crawler
+terrorfiend: Fear Fiend
+treant: Raven's Wood Leafbeard
+warpstalker: Ridgespine Stalker
+windroc: Vekh'nir Dreadhawk
+woodbandit: Wyrmcult Hewer
+worg: Bloodmaul Dire Wolf
+
+@netherstorm
+apparition: Disembodied Protector
+arcaneelemental: Mana Wraith
+basilisk: Craghide Basilisk
+beholder: Eye of Culuthas
+bloodelf: Sunfury Guardsman
+bloodelfcaster: Sunfury Nethermancer
+crocolisk: Barbscale Crocolisk
+doomguard: Felblade Doomguard
+ethereal: Zaxxis Raider
+etherealcaster: Ethereum Nullifier
+felguard: Wrathbringer
+felhound: Hound of Culuthas
+fleshbeast: Fleshfiend
+frostsaber: Ripfang Lynx
+ganarg: Gan'arg Engineer
+lasher: Farahlon Lasher
+manawyrm: Phase Hunter
+moarg: Mo'arg Warp-Master
+moth: Shimmerwing Moth
+netherdrake: Nether Drake
+netherray: Nether Ray
+ooze: Seeping Sludge
+phantommage: Kirin'Var Apprentice
+raptor: Scythetooth Raptor
+rockelemental: Sundered Rumbler
+rockflayer: Shaleskin Flayer
+shivarra: Daughter of Destiny
+talbuk: Talbuk Doe
+terrorfiend: Congealed Void Horror
+voidwraith: Unstable Voidwraith
+warpstalker: Warp Chaser
+
+@shadowmoon
+airelemental: Enraged Air Spirit
+arakkoa: Dark Conclave Talonite
+blackdrakonid: Shadowsworn Drakonid
+bloodelf: Eclipsion Soldier
+bloodelfcaster: Eclipsion Spellbinder
+borer: Nethermine Burster
+broken: Ashtongue Warrior
+brokenseer: Ashtongue Shaman
+chimaera: Vilewing Chimaera
+demonhunter: Illidari Shadowstalker
+dreadlord: Dreadwarden
+elekk: Elekk Demolisher
+felguard: Illidari Overseer
+felorc: Shadowmoon Slayer
+felorccaster: Shadowmoon Darkweaver
+frostsaber: Blackwind Sabercat
+ganarg: Gan'arg Technician
+golemling: Enraged Fire Spirit
+helboar: Domesticated Felboar
+imp: Deathforge Imp
+infernal: Dormant Infernal
+moarg: Mo'arg Weaponsmith
+naga: Coilskar Myrmidon
+nagacaster: Coilskar Siren
+netherdrake: Mature Netherwing Drake
+netherray: Netherskate
+ooze: Black Blood of Draenor
+orc: Dragonmaw Enforcer
+orccaster: Dragonmaw Shaman
+owl: Shadowwing Owl
+pactwarlock: Shadow Council Felsworn
+ravager: Nethermine Ravager
+rockelemental: Son of Corok
+rockflayer: Overmine Flayer
+sailback: Felfire Diemetradon
+satyr: Shadowhoof Summoner
+scorpid: Scorchshell Pincer
+serpent: Coilskar Cobra
+terrorfiend: Mutant Horror
+waterelemental: Enraged Water Spirit
+
+@enclave
+crusader: Scarlet Crusader
+fleetdefender: Scarlet Fleet Defender
+havenhorse: Havenshire Stallion
+inquisitor: Scarlet Preacher
+scarletcaptain: Scarlet Captain
+scarletinfantry: Scarlet Infantryman
+scarletmarksman: Scarlet Marksman
+scarletmedic: Scarlet Medic
+scarletminer: Scarlet Miner
+scarletpeasant: Scarlet Peasant
+warhound: ? Scarlet Hound
+
+@eversong
+apparition: Angershade
+arcaneelemental: Mana Stalker
+arcaneguard: ? Arcane Patroller
+dragonhawk: Crazed Dragonhawk
+foresttroll: Amani Berserker
+foresttrollaxe: Amani Axe Thrower
+foresttrollhexer: Amani Shadowpriest
+ghoul: Rotlimb Marauder
+lynx: Springpaw Stalker
+manawyrm: Mana Serpent
+minion: Plaguebone Pillager
+murloc: Grimscale Forager
+nightelf: Darnassian Scout
+tideseer: Grimscale Seer
+treant: Feral Tender
+turtle: Lake Snapper
+wretched: ? Wretched Urchin
+
+@ghostlands
+apparition: Phantasmal Seeker
+arcaneguard: Arcane Reaver
+banshee: Wailer
+bat: Vampiric Mistbat
+foresttroll: Shadowpine Catlord
+foresttrollaxe: ? Shadowpine Headhunter
+foresttrollhexer: Shadowpine Hexxer
+gargoyle: Stonewing Slayer
+ghoul: Risen Hungerer
+gnoll: Blackpaw Gnoll
+gnollmystic: Blackpaw Shaman
+lynx: Ghostclaw Lynx
+manawyrm: Arcane Devourer
+minion: Dreadbone Sentinel
+mossflayer: Mummified Headhunter
+murloc: Zombified Grimscale
+necromancer: Deatholme Necromancer
+nerubian: Nerubis Centurion
+nightelf: Sentinel Infiltrator
+nightelfdruid: Darnassian Druid
+shade: Eye of Dar'Khan
+spider: Spindleweb Lurker
+turtle: Plagued Snapper
+
+@azuremyst
+bloodelf: Blood Elf Scout
+crab: Skittering Crawler
+furbolg: Bristlelimb Ursa
+furbolgshaman: Bristlelimb Windcaller
+goblin: Venture Co. Saboteur
+goblincaster: ? Venture Co. Gemologist
+lasher: Root Trapper
+moth: Vale Moth
+murloc: Siltfin Murloc
+naga: Wrathscale Myrmidon
+nagacaster: Wrathscale Siren
+owlbeast: Mutated Owlkin
+panther: Infected Nightstalker Runt
+proteanhorror: Volatile Mutation
+ravager: Ravager Specimen
+stag: Moongraze Stag
+strider: Timberstrider
+tideseer: Siltfin Oracle
+
+@bloodmyst
+bear: Grizzled Brown Bear
+bloodelf: Sunhawk Agent
+bloodelfcaster: Sunhawk Reclaimer
+furbolg: Bristlelimb Warrior
+furbolgshaman: Bristlelimb Shaman
+lasher: Thistle Lasher
+moth: Royal Blue Flutterer
+murloc: Blacksilt Shorestriker
+naga: ? Bloodcursed Voyager
+nagacaster: Bloodcursed Naga
+owlbeast: Irradiated Wildkin
+ravager: Enraged Ravager
+satyr: Nazzivus Satyr
+satyrcaster: Axxarien Hellcaller
+satyrrogue: Nazzivus Rogue
+silithidwasp: Stinkhorn Striker
+spider: Myst Spinner
+treant: Corrupted Treant
+voidwalker: Void Anomaly
+waterelemental: Fouled Water Spirit
+whelp: Veridian Whelp

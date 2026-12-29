@@ -296,15 +296,12 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   | Rattling Bones | collect | 10 skeleton bones | the crypt's skeletons (any kind) | 65% | 260 |
   | Goblin Trophies | collect | 12 goblin ears | goblin prospectors and fireslingers | 45% | 260 |
   | Grey Pelts | collect | 8 wolf pelts | Feralas' timber wolves | 50% | 260 |
-  | Rat Tails | collect | 10 rat tails | the cave's rats | 65% | 260 |
   | Spider Silk | collect | 5 silk glands | spiders of any kind | 70% | 260 |
-  | Wasp Stingers | collect | 10 stingers | the swamp's wasps | 60% | 260 |
   | Hood Scales | collect | 6 hood scales | the swamp's Bogscale Serpents | 60% | 260 |
   | Venom Fangs | collect | 6 adder fangs | the swamp's Bogscale Adders | 60% | 260 |
   | Rotting Hearts | collect | 8 rotting hearts | the Plaguelands' zombies (Rotting Dead) | 60% | 260 |
   | Ghoul Talons | collect | 10 ghoul talons | the crypt's Gravegnaw Ghouls | 60% | 260 |
   | Bandit Colours | collect | 10 bandit scarves | bandits (the desert's Dune Bandits, or the forest's Defias cutthroats and firebrands) | 55% | 260 |
-  | Cactus Spines | collect | 10 spines | the desert's pricklings | 65% | 260 |
   | Motes of Wind | collect | 6 motes of wind | the desert's Dustwhirl Elementals | 60% | 260 |
   | Crests of the Wind | collect | 8 serpent crests | the red canyons' wind serpents (Windfangs and Elder Skycoils) | 55% | 260 |
   | Chimaera Horns | collect | 8 chimaera horns | Winterspring's Cliffwing Chimaeras | 60% | 260 |
@@ -342,7 +339,6 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   | Plaguehound Fangs | collect | 8 plaguehound fangs | the Plaguelands' Runescar Plaguehounds | 55% | 260 |
   | Rotten Tusks | collect | 8 rotten tusks | the Plaguelands' Plagued Swine | 55% | 260 |
   | Yeti Furs | collect | 6 yeti furs | the snowfields' yetis | 60% | 260 |
-  | Raider Axes | collect | 10 raider axes | the snowfields' frost raiders | 55% | 260 |
   | Brass Knuckles | collect | 3 brass knuckles | goblin bruisers | 60% | 260 |
   | Ogre Hides | collect | 2 ogre hides | the forest's ogres (bruisers and twinmages) | 80% | 260 |
   | Bat Wings | collect | 10 bat wings | the haunted woods' bats (Gloomfang Bats and Pallid Nightwings) | 60% | 260 |
@@ -473,49 +469,33 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   | Sentinel Sigils | collect | 10 moonsilver sigils | Moonwood's night elves (sentinels and druids) | 55% | 260 |
   | Glowing Cogs | collect | 10 glowing cogs | the snowfields' leper gnomes (scrappers, sparkwrights and radguards) | 55% | 260 |
   | Gnoll Manes | collect | 10 mane tufts | Feralas' gnolls (scavengers, spirithowlers and maulers) | 55% | 260 |
-  | Mushnub Caps | collect | 10 mushnub caps | the cave's mushnubs (either kind) | 60% | 260 |
   | Oathbreaker | collect | 10 crimson insignia | the Scarlet Crusade (crusaders, inquisitors) | 55% | 260 |
   | Troll Tusks | collect | 10 troll tusks | trolls (the jungle's Bloodscalp, the Hinterland' Vilebranch, the desert's Sandfury, Winterspring's Frostmane) | 55% | 260 |
   | Murloc Fins | collect | 8 murloc fins | the swamp's murlocs (shorerunners and tideseers) | 55% | 260 |
   | Rusted Cogs | collect | 8 rusted cogs | Elwynn Forest's harvest golems (threshers and scarewatches) | 60% | 260 |
   | Centaur Tail Tufts | collect | 8 tail tufts | the Barrens' centaurs (warhoofs, windseers and ironhoofs) | 60% | 260 |
-  | Mirefin Scales | collect | 10 mirefin scales | the swamp's mirefins | 55% | 260 |
-  | Ectoplasm | collect | 8 ectoplasm | the haunted woods' ghosts and wraiths | 60% | 260 |
   | Wyrmkin Talons | collect | 8 wyrmblood talons | dragonspawn (warriors, oracles and scalebanes) | 60% | 260 |
   | Blood of the Wyrm | slay | 10 dragonspawn | dragonspawn (warriors, oracles and scalebanes) | | 200 |
   | Dragon Scales | collect | 8 dragon scales | the dragon peaks' whelps, drakes and drakonid | 60% | 260 |
   | Broodguard Sigils | collect | 6 brood sigils | the dragon peaks' drakonid (broodguards and flamecallers) | 60% | 260 |
   | Smouldering Ingots | collect | 8 smouldering ingots | the dragon peaks' Dark Iron dwarves (ironguards and firebinders) | 60% | 260 |
   | Smouldering Cores | collect | 8 smouldering cores | the dragon peaks' fire elementals (either kind) | 60% | 260 |
-  | Witches' Charms | collect | 6 witch charms | the haunted woods' hedge witches | 60% | 260 |
   | Forbidden Pages | collect | 8 forbidden pages | the Plaguelands' Cult of the Damned necromancers | 60% | 260 |
   | Plague Vials | collect | 8 plague vials | the haunted woods' deathless (wardens, plaguebrewers and deathstalkers) | 55% | 260 |
-  | Bull Horns | collect | 4 bull horns | the Barrens' bulls | 70% | 260 |
   | Bristly Manes | collect | 8 Bristly manes | the Barrens' Sniggerjaw Hyenas | 60% | 240 |
   | Lion Pelts | collect | 8 Sunhide pelts | the Barrens' Sunhide lions and huntresses | 60% | 260 |
   | Boar Tusks | collect | 8 boar tusks | Elwynn Forest's ridgeback boars | 55% | 260 |
   | Strider Beaks | collect | 8 strider beaks | the Barrens' tallgrass striders | 85% | 260 |
-  | Tribal Masks | collect | 8 tribal masks | the jungle's tribesmen | 55% | 260 |
-  | Bright Feathers | collect | 10 bright feathers | the jungle's shrikebills | 60% | 260 |
   | Harpy Plumes | collect | 10 crimson plumes | the red canyons' harpies (stormcallers too) | 55% | 260 |
   | Pterrordax Scales | collect | 10 pterrordax scales | Un'Goro Crater's Amberwing Pterrordaxes | 55% | 260 |
   | Sickle Claws | collect | 10 sickle claws | Un'Goro Crater's velociraptors | 55% | 260 |
-  | Stegosaur Plates | collect | 5 back plates | the jungle's stegosauruses | 70% | 260 |
   | Stolen Doubloons | collect | 12 doubloons | the pirate cove's crews (the Bloodsail buccaneers and magi; corsairs, finbacks, reef brutes) | 50% | 260 |
-  | Ink from the Deep | collect | 5 ink sacs | the pirate cove's sea tentacles | 70% | 260 |
   | Living Water | collect | 6 globes of living water | the pirate cove's Brinecrest Elementals | 60% | 260 |
   | Crawler Claws | collect | 8 crawler claws | the pirate cove's Saltshell Crawlers | 60% | 260 |
   | Black Pearls | collect | 8 black pearls | the pirate cove's naga (tidewardens and tidecallers) | 50% | 260 |
-  | Frog Legs | collect | 10 frog legs | the swamp's frogs | 65% | 260 |
-  | Thornhulk Heartwood | collect | 6 heartwood | the desert's thornhulks | 60% | 260 |
   | Carrion Feathers | collect | 10 carrion feathers | the desert's carrion birds (vultures and rocs) | 55% | 260 |
-  | Frost Tufts | collect | 10 frost tufts | the snowfields' snowlings | 65% | 260 |
   | Dusty Pelts | collect | 8 canyon wolf pelts | the red canyons' canyon wolves | 50% | 260 |
-  | Red Fox Brushes | collect | 4 fox brushes | Moonwood's foxes | 70% | 260 |
-  | Armabee Shells | collect | 8 armabee shells | the jungle's armabees | 60% | 260 |
-  | Monkroose Tails | collect | 4 striped tails | the jungle's monkrooses | 70% | 260 |
   | Thick Hides | collect | 8 thick hides | the jungle's big dinosaurs (triceratops, parasaurolophus, apatosaurus, stegosaurus, devilsaur) | 60% | 260 |
-  | Finback Fins | collect | 10 finback fins | the pirate cove's finbacks | 60% | 260 |
   | Moonbloom Seeds | collect | 8 moonbloom seeds | Moonwood's night elf druids | 60% | 260 |
   | Living Bark | collect | 6 strips of living bark | Feralas' Oldbough treants (stompers and tanglers) | 60% | 270 |
   | Bent Sawblades | collect | 5 bent sawblades | the jungle's goblin shredders | 60% | 260 |
@@ -528,7 +508,6 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   | The Hooded Ones | slay | slay 6 serpents | the swamp's Bogscale Serpents | every kill | 200 |
   | Cold Blood | slay | slay 8 adders | the swamp's Bogscale Adders | every kill | 200 |
   | Stand and Deliver | slay | slay 12 bandits | bandits (the desert's Dune Bandits, or the forest's Defias cutthroats and firebrands) | every kill | 200 |
-  | Raiders in the Snow | slay | slay 12 raiders | the snowfields' frost raiders | every kill | 200 |
   | Knuckle Down | slay | slay 6 goblin bruisers | goblin bruisers | every kill | 200 |
   | The Orcish Threat | slay | slay 10 orcs | orcs (the swamp's, the dragon peaks' and Ashenvale's) | every kill | 200 |
   | Restless Spirits | slay | lay 10 spirits to rest | the haunted woods' ghosts and wraiths | every kill | 200 |
@@ -546,11 +525,8 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   | The Late Guards of (place) | slay | slay 7 of the place's guards | the Forsaken's (Tarren Mill, Vengeance Landing...), for the Alliance | every kill | 260 |
   | The Pride of (place) | slay | slay 7 of the place's guards | the blood elves' (Falcon Watch, Sunreaver's Command), for the Alliance | every kill | 260 |
   | Root Them Out | slay | slay 10 boars | Elwynn Forest's ridgeback boars | every kill | 200 |
-  | Thin the Herd | slay | slay 4 bulls | the Barrens' bulls | every kill | 200 |
-  | Drums in the Jungle | slay | slay 10 tribesmen | the jungle's tribesmen | every kill | 200 |
   | Beware the Skies | slay | slay 12 pterrordaxes | Un'Goro Crater's Amberwing Pterrordaxes | every kill | 200 |
   | Clever Girls | slay | slay 12 velociraptors | Un'Goro Crater's velociraptors | every kill | 200 |
-  | Back to the Deep | slay | lay 10 drowned to rest | the pirate cove's drowned sailors and headless gunners | every kill | 200 |
   | Hush the Night | slay | slay 10 owls | Moonwood's owls | every kill | 200 |
   | Wings in the Canopy | slay | slay 10 faerie dragons | Feralas's faerie dragons (darters) | every kill | 200 |
   | Banish the Bound | slay | banish 10 Bound Voidwalkers | Felwood's Bound Voidwalkers | every kill | 200 |
@@ -732,21 +708,6 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   | The Ground Moves | slay | slay 8 borers | Stonemaw Borers | every kill | 200 |
   | Stripes on the Plain | slay | slay 6 zhevras | the Barrens' Sunstripe Zhevras | every kill | 200 |
   | The Young Trees | slay | slay 6 stags | Moonwood's Duskhorn Stags | every kill | 200 |
-  | The Chieftain | boss | defeat him in his lair | the forest's ruins | — | 520 |
-  | The Hollow King | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the cave's far chunk | — | 520 |
-  | The Lich | boss | defeat him in his lair (the Plaguelands' boss since 2026-12-15; the crypt's is never offered) | the Plaguelands' lair, The Lich's Barrow | — | 520 |
-  | The Bog Tyrant | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the swamp's far chunk | — | 520 |
-  | The Sand Reaver | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the desert's far chunk | — | 520 |
-  | The Rime Fiend | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the snowfields' far room | — | 520 |
-  | The Ember Wyrm | boss | defeat him in his lair | the dragon peaks' far quarter | — | 520 |
-  | The Hollow Hag | boss | not offered (not rebuilt WoW-style yet); defeat her in her lair | the haunted woods' far quarter | — | 520 |
-  | Captain Redbrine | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair (by his hoard) | the pirate cove's far quarter | — | 520 |
-  | The Night Warden | boss | defeat her in her lair | Moonwood's far quarter | — | 520 |
-  | The Vilebranch Warlord | boss | defeat him in his lair | the Hinterland' far quarter | — | 520 |
-  | The Jadefire Lord | boss | defeat him in his lair | Felwood's far quarter | — | 520 |
-  | The Storm Matriarch | boss | defeat her in her lair | the red canyons' far quarter | — | 520 |
-  | Old Thunderhoof | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the Barrens' far quarter | — | 520 |
-  | The Witch Doctor | boss | not offered (not rebuilt WoW-style yet); defeat him in his lair | the jungle's far chunk | — | 520 |
   | Recovered Goods | gather | 6 stolen crates | by raiders' camps (bandits, gnolls, goblins, raiders, pirates, murlocs) | — | 260 |
   | Ore Gone Missing | gather | 6 crates of stolen ore | by diggers' camps (kobolds, troggs, gnomes, dark iron dwarves) | — | 260 |
   | Something for the Vase | gather | 8 golden everblooms | the open country: Eversong Woods | — | 240 |
@@ -783,7 +744,7 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   rather than making up your own. Don't use timed quests"): kill (`slay`), kill and loot (`collect`), gather objects
   (`gather`: Milly's Harvest, Cactus Apple Surprise, Fungal Spores), use a quest item on something (`use`: Scarlet
   Diversions' command tent), explore (`explore`: The Northern Pylon), deliver and find-and-speak (`deliver`), and the
-  named boss. The ones made up earlier (snares, proclamations, graves, cauldrons, charges) are `off`. No timed quests;
+  named boss.  No timed quests;
   escorts (WoW has them, untimed) not yet.
   **Objects in the world** (`gather` and `use`, `NODE` in `tuning.ts`, laid out by `src/engine/errands.ts`): taking one
   lays its things out in the zone you're in (`State.nodes`, kept where they lie while the zone's the same map, as many as it still wants), each
@@ -825,30 +786,17 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   (`State.lying`); off to another wild zone, it comes with you as far as your bag has room (bodies from older builds give up what's in them wherever you are).
   A collect quest's items float up in quest yellow from the body as you loot it with a chime; the bar at the top counts them
   (Skeleton bones 3 / 10), or a slay quest's kills (Goblins slain 4 / 15); a slay quest ends on its last kill, with no
-  boss. A **boss quest** sends you to **his lair** on his own ground (the guide arrow leads there): the forest's boss in
-  the ruins, each zone's in its chunk the longest walk from the flight point. As you come within **48 m** of it he rises there
+  boss. A **boss quest** sends you to **his lair** on his own ground (the guide arrow leads there): each zone's guardian
+  in the place the longest walk from the flight point. As you come within **48 m** of it he rises there
   with **two escorts** either side of him (in front of and behind him if there isn't room beside him; always on open
   ground, never in a wall; at least 480 health each at level 1, by their level); the banner names him and the bar
   shows his health. They **wait in the lair** like a camp and come for you within 7.5 m (giving up past 22 m and
   walking back, healing). Leave him be and go **64 m** away and they sink back, to rise again whole when you return.
-  He's a strong mob like any other (60 XP, no drop of his own); defeating him completes the quest (hand it in to its giver). Each fights his own
-  way:
+  He's a strong mob like any other (60 XP, no drop of his own); defeating him completes the quest (hand it in to its giver).
 
-  | Where | Boss | Escort | How he fights |
-  |---|---|---|---|
-  | The forest | The Chieftain | two Chieftain's Guards | the plain heavy hitter: a giant armoured skeleton, a slow, hard falchion |
-  | The cave | The Hollow King | two Shadeweb Widows | slow, with a huge, wide slam (3.2 m, a broad arc) |
-  | The crypt | The Lich | two brutes | stands off about 9 m and hurls fireballs: parry them back |
-  | The swamp | The Bog Tyrant | two mire snakes | a long, narrow lunge (3.6 m) |
-  | The desert | The Sand Reaver | two thornhulks | quick: short wind-ups and lighter hits, coming often |
-  | The snowfields | The Rime Fiend | two yetis | the toughest: a wide, crushing blow |
-  | Moonwood | The Night Warden | two Night Elf Sentinels | the sentinels' captain, a sentinel grown huge: a long, sweeping glaive slash (3.2 m, a broad arc) |
-  | The Hinterlands | The Vilebranch Warlord | two Vilebranch Headhunters | the forest trolls' warlord, a headhunter grown huge: a long, heavy spear thrust (3.4 m) that hits hard |
-  | Felwood | The Jadefire Lord | two Bleakheart Ravagers | the satyrs' lord, a ravager grown huge: both claws raked through a wide arc (3 m) |
-
-  **Guardians** (Steve 2026-12-23; `src/engine/guardians.ts`, the whole list in `docs/guardians.md`): a zone with a guardian of
-  its own has him in its lair in place of the boss above, for a quest of his own there. He's a boss like them, with **signature
-  moves** between his blows (the older bosses none): an **area** move (a coloured circle round him fills as it comes; one hit, never parried), a
+  **Guardians** (Steve 2026-12-23; `src/engine/guardians.ts`, the whole list in `docs/guardians.md`): each zone has its guardian
+  in its lair, for a quest of his own there, with **signature
+  moves** between his blows: an **area** move (a coloured circle round him fills as it comes; one hit, never parried), a
   **charge** when you're far off, a **cast** or a **heal** (a named cast bar: an interrupt or a stun breaks it off; your blows
   don't push it back), and an **enrage** near the end. Those who summon, hatch or are joined by help in their own fight in WoW **call** it in as their health falls (with 60% of its kind's health); the rest never do (Steve 2026-12-27: not "a general rule that they all do"). Going home, he forgets the
   lot. Each one's numbers are in his row of the enemies' table.
@@ -944,7 +892,7 @@ Mere (a mere in open grass, as Elwynn's Crystal Lake), which every layout deals 
 Then the census (every Classic zone's creature list against ours, the Claude Doc "Zone mob census against Classic WoW";
 Steve took the musts): Feralas gained gorillas (Feralas's Ironfur gorillas); the Swamp of Sorrows got Sludgeroot Creepers (fen creepers), red
 whelps and drakes (Dustwallow's and the Wetlands' red flight) and raptors; the Burning Steppe' dragonkin are all black
-(Black Broodlings, Drakes, Broodguards and Flamecallers, and the Ember Wyrm drawn black to match), red in the Fen alone;
+(Black Broodlings, Drakes, Broodguards and Flamecallers, drawn black to match), red in the Fen alone;
 the desert got hyenas; the haunted woods zombies; Winterspring Frostsabers (frostsabers) and moonkin; the Sorrowtide
 Coast satyrs (Azshara's Haldarr); the canyons centaurs (Desolace's Kolkar), kodos back and troggs; the crater silithids
 (Un'Goro's hive) and a new model, the Elder Diemetradon (Un'Goro's diemetradons); the Hinterland Emerald Oozes (Jade Oozes), Syndicate Footpads and Mystics (the Syndicate) and
@@ -1268,20 +1216,9 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
 ## The biomes' zones: the cave, the crypt, the swamp, the desert, the snowfields, the dragon peaks, the haunted woods, the wild plains, the jungle, the pirate cove, the red canyons, Moonwood and the Plaguelands
 - **These are the looks** the zones and dungeons share (`docs/zone-maps.md` says which has which). What's said below of where
   each kind of mob or landmark lives is from when each look was one zone (before 2026-12-23): the maps decide now.
-- **Only mobs rebuilt WoW-style are laid in camps** (Steve, 2026-12-14, "remove mobs we haven't wowified"; the mob list's
-  rows marked done). Out of every camp for now, though their stats, models and quests stay in the code for when they're
-  rebuilt: the cave's rats, mushnubs and spiked oozes; the swamp's frogs, wasps, snakes, bog oozes and mirefins (the
-  swamp is the murlocs' alone); the desert's pricklings and thornhulks; the haunted woods' ghosts, wraiths and hedge
-  witches; the jungle's tribesmen, shrikebills, armabees, monkrooses and plant-eating dinosaurs (the Bloodscalp trolls,
-  velociraptors and devilsaurs stay, and Duskclaw Panthers prowl there since 2026-12-14); the snowfields' snowlings and frost raiders (leper gnomes and grizzlies stay; the yetis came back rebuilt);
-  the wild plains' bulls (boars, tallgrass striders and centaurs stay); the pirate cove's pirates, the drowned and the sea
-  tentacles (the naga and the Brinecrest Elementals hold it, every other naga camp on the sand, so no shacks are built);
-  Moonwood's foxes (its stags came back rebuilt). Where a description below names them, they're out for now. Quests whose mobs are out
-  aren't offered. **Bosses** too (Steve, the same evening): only those drawn with rebuilt models are offered (the
-  Chieftain, a Skeletal Guardian; the Ember Wyrm; the Storm Matriarch; the Night Warden). The Hollow King, Bog Tyrant,
-  Sand Reaver, Rime Fiend, Hollow Hag, Old Thunderhoof, Witch Doctor and Captain Redbrine (and the Lich) are kept in
-  the code but their quests are `off`, so those zones have no boss for now (their escorts, should they come back: a
-  murloc, a Sandfury Shadowhunter, a grizzly, a zombie, a centaur, a Bloodscalp Headhunter and a Daggerspine Shorehunter).
+- **Only WoW's own mobs, and only where WoW has them** (Steve 2026-12-28, of the Skeletal Archer: "Also remind me if there's anything else made up as we will likely remove any of that too"): a zone's camps hold only
+  the kinds in its list, `scripts/wow-maps/zonekinds.txt`, each with the WoW creature it stands for there (`zoneKinds.test.ts`); a dungeon's are its `kinds`. The old invented mobs (mushnubs, snowlings, thornhulks, pirates' tentacles, the Chieftain and the other
+  bosses by look) are gone, with their models and quests. **Moonglade** has no fighting mobs in WoW: ours has Omen and his Minions alone.
 - Each is a zone of its own: the whole 7 × 6 grid one walled-in box of its **open ground** (Steve, 2026-12-14: no more
   rooms and tunnels anywhere, so every zone has room for landmarks), inside a wavy rim 1–3 cells deep. Each has its own
   things standing in it to walk round, laid as random walks over the cells (none within 20 m of the flight point; a way
@@ -1350,18 +1287,13 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   **The sea** runs all along its south and west edges (Steve, 2026-12-17: Booty Bay's cape; the north before), wherever
   its map has it (a zone's `sea` sides are open water): the sea runs on past them to the
   zone's edge and the open sea is drawn on to the horizon beyond (no mountains out on it); inlets and lagoons reach in
-  from the chunks: you can't walk on it. The landing stands back from the beach, by the road east. The sand along the water is **the shallows** (walkable, a pale turquoise), where the naga, the sea tentacles and the Brinecrest water elementals keep. Saltshell Crawlers (crabs) scuttle on the sand in twos and threes in every tier (2026-12-14), as the crawlers of Westfall, Darkshore and Durotar, and by the jetties. Shoalback Snapjaws (2026-12-14) lie up on the sand in twos and threes, as the snapjaws of Classic's coasts. Reefclaw makrura (2026-12-14), the lobster-men, clack about the sand in every tier, two to four together: pinchers, and a heavy shellback among the later ones, as the makrura of Classic's Durotar coast, Desolace and Azshara.
+  from the chunks: you can't walk on it. The landing stands back from the beach, by the road east. The sand along the water is **the shallows** (walkable, a pale turquoise), where the naga and the Brinecrest water elementals keep. Saltshell Crawlers (crabs) scuttle on the sand in twos and threes in every tier (2026-12-14), as the crawlers of Westfall, Darkshore and Durotar, and by the jetties. Shoalback Snapjaws (2026-12-14) lie up on the sand in twos and threes, as the snapjaws of Classic's coasts. Reefclaw makrura (2026-12-14), the lobster-men, clack about the sand in every tier, two to four together: pinchers, and a heavy shellback among the later ones, as the makrura of Classic's Durotar coast, Desolace and Azshara.
   Walled by palms, rocks and sea cliffs (low rocks and palms on the side facing the camera, palms and rocks at the
   sides, tall palms and cliffs to the north), with big bones and skull heaps to walk round, and barrels, chests,
-  buckets, bombs, cannonballs, anchors and skulls on the sand. **Shacks** stand behind about half the pirates' camps (each
-  takes a cell, solid, never one that would cut anything off), a cannon, barrels and chests by them; up to five
+  buckets, bombs, cannonballs, anchors and skulls on the sand. Up to five
   **jetties** run out over the sea, a ship moored off the first and boats drawn up by the others; and the captain's
-  hoard (a chest of gold, a bag and coins) stands in his lair. Corsair crews and finback gangs (a reef brute leading
-  the later ones), the drowned (sailors and headless gunners), **sea tentacles** and **naga**: the tentacles' and the
-  naga's camps are moved out to the nearest shallows (14 m from any other camp, 26 m from the flight point), where the
-  tentacles reach up and stay put and the naga stand guard (tidewardens with tridents, and from the start a tidecaller
-  or two among them hurling seawater from range). Its boss
-  is Captain Redbrine.
+  hoard (a chest of gold, a bag and coins) stands in his lair. The **naga's**
+  camps are moved out to the nearest shallows (14 m from any other camp, 26 m from the flight point), where they stand guard.
 - **The red canyons** (`canyons` in the code, `savanna` till 2026-12-15; open ground; after WoW's Stonetalon Mountains and the Barrens' rocky
   edges; the rugged one of the two, the wild plains the grassy one): red-brown dirt under a hot, low sun and a dusty
   red haze. **Mesas, ridges and crags** of red sandstone stand all over it (`sv_*` scenery: the KayKit rocks and the Pirate
@@ -1418,10 +1350,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   Owlbeasts** and **Silvermane Wolves** (all three moved here from the plains' highlands). Its boss is **the Vilebranch
   Warlord** (a forest troll headhunter drawn 3.8 m tall), two headhunters rising with him.
 - **The jungle** (open ground among dense thickets of palms, willows and bamboo): a mossy floor in a steamy green shade, walled by palms, bamboo,
-  willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Tribesmen's war
-  parties, Bloodscalp troll war bands (headhunters, axe throwers, witch doctors), shrikebills, armabees and monkrooses; and **dinosaurs** (Quaternius's animated dinosaurs): herds of
-  plant-eaters that leave you be until one is hit (parasaurolophus and triceratops near the flight point, stegosauruses
-  further in, apatosauruses deepest), Thornstripe tigers in pairs and threes (2026-12-14) and Mosscrest gorilla troops (2026-12-15: two or three, a Silverback leading the later ones). Its velociraptors, devilsaurs, pterrordaxes and Blackpitch Lurkers moved to Un'Goro Crater (2026-12-16), leaving the jungle Stranglethorn's.
+  willows and bushes, with flowers, ferns, mushrooms, vines, skull totems and pots, and torches. Bloodscalp troll war bands (headhunters, axe throwers, witch doctors), Thornstripe tigers in pairs and threes (2026-12-14) and Mosscrest gorilla troops (2026-12-15: two or three, a Silverback leading the later ones). Its velociraptors, devilsaurs, pterrordaxes and Blackpitch Lurkers moved to Un'Goro Crater (2026-12-16), leaving the jungle Stranglethorn's.
 - **Un'Goro Crater** (`crater`; open ground; 2026-12-16, Steve's zone plan: Un'Goro split from the jungle; settlement
   Pathfinder's Refuge): an open crater floor of ochre earth and moss under a bright hazy sky, tree ferns and palms in
   brakes, low ferns, red, gold, blue and green crystal clusters, steam vents, and black **tar pools** (the deck's
@@ -2497,7 +2426,7 @@ Spirit (regen) are the same for both.
 | Tier | What it is | From |
 |---|---|---|
 | Uncommon (green) | one suffix | level 1 |
-| Rare (blue) | two suffixes, a name of its own, 1.5× a green's points; from level 50 a piece of Tier 0 while there's any you've yet to find | level 1 |
+| Rare (blue) | two suffixes, a name of its own, 1.5× a green's points; from level 50 a piece of Tier 0 while there's any you've yet to find, or something for the hands | level 1 |
 | Epic (purple) | a better rare: two suffixes, 1.75× a green's points; no effect on skills (Standalone epics, below) | level 1 |
 | Set piece (blue for Tier 0, purple above) | one of your class's sets; enough worn change your skills (Class sets, below) | level 50; from Tier 0.5 level 60, dungeons and raids |
 | Legendary (orange) | not in the game: WoW had only a handful, so few, and later | end game |
@@ -2586,7 +2515,8 @@ Steve 2026-12-23: "Standalone epics are just better rares", "Include standalone 
 can drop more than once (`isSetPiece` tells the two apart).
 
 ## Class sets (from level 50)
-Each class but the Death Knight has **thirteen sets**, one piece in each for every kind it wears (`SETS` in `loot.ts`). WoW's **Tier 0 is the set of levels 50 to 60**; the rest come only from **the
+Each class but the Death Knight has **thirteen sets**, eight pieces of armour each (`SETS` in `loot.ts`), and never a weapon, shield, quiver or orb, as in WoW (Steve 2026-12-28: "Also remove weapons, shields, quivers and orbs made up"; the 254 there were went).
+What goes in the hands is a boss's own (Bosses' own loot, below), as good at each tier as its set's pieces. WoW's **Tier 0 is the set of levels 50 to 60**; the rest come only from **the
 bosses of dungeons and raids**: Tier 0.5 at level 60 from the old world's last nine dungeons, picked harder, then set after set along the road of dungeons and raids (Steve 2026-12-24: "have progression match wows"; the table under Dungeons and raids; "Do a census of all
 tiers from vanilla and build them", "Put them in the game every 10 rifts", "build armour tiers for outland and northrend, and add set bonuses", "No epic sets to come from questing,
 although it can drop standalone epics"). Tier 0's pieces are blue, the others' purple; what sets them apart is that **wearing enough of one changes
@@ -2597,9 +2527,9 @@ leaves him two pieces of no set, one of them an epic as good as the set's pieces
 His achievements, collections, wardrobe and count on the character select are of those four (`achievementsOf`).
 
 All go by WoW's own names, a letter or a word changed only where it can't be (Steve 2026-12-23): Cenarion for Cenarion and Stormsage for Stormrage, whose names are
-characters of WoW's. Tier 9's are named after characters too. Tier 7 has WoW's Valorous before it, being Tier 3's sets again. WoW's Tier 2.5 has no gloves, bracers or belt, nor Tiers 4, 5 and 7 to 10 bracers or belts, nor most of Tiers 4 to 10 boots, so ours are named with the rest of their set. The weapons, which WoW's sets have none of, are named to match. Pieces saved under the old names are renamed as they load (`WERE`).
+characters of WoW's. Tier 9's are named after characters too. Tier 7 has WoW's Valorous before it, being Tier 3's sets again. WoW's Tier 2.5 has no gloves, bracers or belt, nor Tiers 4, 5 and 7 to 10 bracers or belts, nor most of Tiers 4 to 10 boots, so ours are named with the rest of their set. Pieces saved under the old names are renamed as they load (`WERE`); a set's weapon from before becomes a boss's of WoW's, of its kind and tier, as strong as it was (`SET_ARMS`, `renames.ts`).
 
-**Tier 0** (levels 50 to 60), 3 and 6 pieces; its look is the class's own of item levels 51 to 60 (Gear, below), its weapons a blue's:
+**Tier 0** (levels 50 to 60), 3 and 6 pieces; its look is the class's own of item levels 51 to 60 (Gear, below):
 
 | Class | Set | 3 pieces | 6 pieces |
 |---|---|---|---|
@@ -2801,75 +2731,75 @@ brick red and orange for the Shaman (Five Thunders):
 
 | Class | Tier 0's pieces |
 |---|---|
-| Warrior | Helm of Valor, Spaulders of Valor, Breastplate of Valor, Bracers of Valor, Gauntlets of Valor, Belt of Valor, Legplates of Valor, Boots of Valor, Blade of Valor, Shield of Valor, Greatsword of Valor |
-| Hunter | Beaststalker's Cap, Beaststalker's Mantle, Beaststalker's Tunic, Beaststalker's Bindings, Beaststalker's Gloves, Beaststalker's Belt, Beaststalker's Pants, Beaststalker's Boots, Beaststalker's Bow, Beaststalker's Quiver |
-| Mage | Magister's Crown, Magister's Mantle, Magister's Robes, Magister's Bindings, Magister's Gloves, Magister's Belt, Magister's Leggings, Magister's Boots, Magister's Staff, Magister's Orb |
-| Rogue | Shadowcraft Cap, Shadowcraft Spaulders, Shadowcraft Tunic, Shadowcraft Bracers, Shadowcraft Gloves, Shadowcraft Belt, Shadowcraft Pants, Shadowcraft Boots, Shadowcraft Dagger |
-| Priest | Devout Crown, Devout Mantle, Devout Robe, Devout Bracers, Devout Gloves, Devout Belt, Devout Skirt, Devout Sandals, Devout Staff, Devout Orb |
-| Warlock | Dreadmist Mask, Dreadmist Mantle, Dreadmist Robe, Dreadmist Bracers, Dreadmist Wraps, Dreadmist Belt, Dreadmist Leggings, Dreadmist Sandals, Dreadmist Staff, Dreadmist Orb |
-| Paladin | Lightforge Helm, Lightforge Spaulders, Lightforge Breastplate, Lightforge Bracers, Lightforge Gauntlets, Lightforge Belt, Lightforge Legplates, Lightforge Boots, Lightforge Mace, Lightforge Shield, Lightforge Maul |
-| Shaman | Coif of Elements, Pauldrons of Elements, Vest of Elements, Bindings of Elements, Gauntlets of Elements, Cord of Elements, Kilt of Elements, Boots of Elements, Staff of Elements, Orb of Elements |
-| Druid | Wildheart Cowl, Wildheart Spaulders, Wildheart Vest, Wildheart Bracers, Wildheart Gloves, Wildheart Belt, Wildheart Kilt, Wildheart Boots, Wildheart Mace, Wildheart Maul |
+| Warrior | Helm of Valor, Spaulders of Valor, Breastplate of Valor, Bracers of Valor, Gauntlets of Valor, Belt of Valor, Legplates of Valor, Boots of Valor |
+| Hunter | Beaststalker's Cap, Beaststalker's Mantle, Beaststalker's Tunic, Beaststalker's Bindings, Beaststalker's Gloves, Beaststalker's Belt, Beaststalker's Pants, Beaststalker's Boots |
+| Mage | Magister's Crown, Magister's Mantle, Magister's Robes, Magister's Bindings, Magister's Gloves, Magister's Belt, Magister's Leggings, Magister's Boots |
+| Rogue | Shadowcraft Cap, Shadowcraft Spaulders, Shadowcraft Tunic, Shadowcraft Bracers, Shadowcraft Gloves, Shadowcraft Belt, Shadowcraft Pants, Shadowcraft Boots |
+| Priest | Devout Crown, Devout Mantle, Devout Robe, Devout Bracers, Devout Gloves, Devout Belt, Devout Skirt, Devout Sandals |
+| Warlock | Dreadmist Mask, Dreadmist Mantle, Dreadmist Robe, Dreadmist Bracers, Dreadmist Wraps, Dreadmist Belt, Dreadmist Leggings, Dreadmist Sandals |
+| Paladin | Lightforge Helm, Lightforge Spaulders, Lightforge Breastplate, Lightforge Bracers, Lightforge Gauntlets, Lightforge Belt, Lightforge Legplates, Lightforge Boots |
+| Shaman | Coif of Elements, Pauldrons of Elements, Vest of Elements, Bindings of Elements, Gauntlets of Elements, Cord of Elements, Kilt of Elements, Boots of Elements |
+| Druid | Wildheart Cowl, Wildheart Spaulders, Wildheart Vest, Wildheart Bracers, Wildheart Gloves, Wildheart Belt, Wildheart Kilt, Wildheart Boots |
 
 | Class | Tier 0.5's pieces |
 |---|---|
-| Warrior | Helm of Heroism, Spaulders of Heroism, Breastplate of Heroism, Bracers of Heroism, Gauntlets of Heroism, Belt of Heroism, Legplates of Heroism, Boots of Heroism, Blade of Heroism, Shield of Heroism, Greatsword of Heroism |
-| Hunter | Beastmaster's Cap, Beastmaster's Mantle, Beastmaster's Tunic, Beastmaster's Bindings, Beastmaster's Gloves, Beastmaster's Belt, Beastmaster's Pants, Beastmaster's Boots, Beastmaster's Bow, Beastmaster's Quiver |
-| Mage | Sorcerer's Crown, Sorcerer's Mantle, Sorcerer's Robes, Sorcerer's Bindings, Sorcerer's Gloves, Sorcerer's Belt, Sorcerer's Leggings, Sorcerer's Boots, Sorcerer's Staff, Sorcerer's Orb |
-| Rogue | Darkmantle Cap, Darkmantle Spaulders, Darkmantle Tunic, Darkmantle Bracers, Darkmantle Gloves, Darkmantle Belt, Darkmantle Pants, Darkmantle Boots, Darkmantle Dagger |
-| Priest | Virtuous Crown, Virtuous Mantle, Virtuous Robe, Virtuous Bracers, Virtuous Gloves, Virtuous Belt, Virtuous Skirt, Virtuous Sandals, Virtuous Staff, Virtuous Orb |
-| Warlock | Deathmist Mask, Deathmist Mantle, Deathmist Robe, Deathmist Bracers, Deathmist Wraps, Deathmist Belt, Deathmist Leggings, Deathmist Sandals, Deathmist Staff, Deathmist Orb |
-| Paladin | Soulforge Helm, Soulforge Spaulders, Soulforge Breastplate, Soulforge Bracers, Soulforge Gauntlets, Soulforge Belt, Soulforge Legplates, Soulforge Boots, Soulforge Mace, Soulforge Shield, Soulforge Maul |
-| Shaman | Coif of The Five Thunders, Pauldrons of The Five Thunders, Vest of The Five Thunders, Bindings of The Five Thunders, Gauntlets of The Five Thunders, Cord of The Five Thunders, Kilt of The Five Thunders, Boots of The Five Thunders, Staff of The Five Thunders, Orb of The Five Thunders |
-| Druid | Feralheart Cowl, Feralheart Spaulders, Feralheart Vest, Feralheart Bracers, Feralheart Gloves, Feralheart Belt, Feralheart Kilt, Feralheart Boots, Feralheart Mace, Feralheart Maul |
+| Warrior | Helm of Heroism, Spaulders of Heroism, Breastplate of Heroism, Bracers of Heroism, Gauntlets of Heroism, Belt of Heroism, Legplates of Heroism, Boots of Heroism |
+| Hunter | Beastmaster's Cap, Beastmaster's Mantle, Beastmaster's Tunic, Beastmaster's Bindings, Beastmaster's Gloves, Beastmaster's Belt, Beastmaster's Pants, Beastmaster's Boots |
+| Mage | Sorcerer's Crown, Sorcerer's Mantle, Sorcerer's Robes, Sorcerer's Bindings, Sorcerer's Gloves, Sorcerer's Belt, Sorcerer's Leggings, Sorcerer's Boots |
+| Rogue | Darkmantle Cap, Darkmantle Spaulders, Darkmantle Tunic, Darkmantle Bracers, Darkmantle Gloves, Darkmantle Belt, Darkmantle Pants, Darkmantle Boots |
+| Priest | Virtuous Crown, Virtuous Mantle, Virtuous Robe, Virtuous Bracers, Virtuous Gloves, Virtuous Belt, Virtuous Skirt, Virtuous Sandals |
+| Warlock | Deathmist Mask, Deathmist Mantle, Deathmist Robe, Deathmist Bracers, Deathmist Wraps, Deathmist Belt, Deathmist Leggings, Deathmist Sandals |
+| Paladin | Soulforge Helm, Soulforge Spaulders, Soulforge Breastplate, Soulforge Bracers, Soulforge Gauntlets, Soulforge Belt, Soulforge Legplates, Soulforge Boots |
+| Shaman | Coif of The Five Thunders, Pauldrons of The Five Thunders, Vest of The Five Thunders, Bindings of The Five Thunders, Gauntlets of The Five Thunders, Cord of The Five Thunders, Kilt of The Five Thunders, Boots of The Five Thunders |
+| Druid | Feralheart Cowl, Feralheart Spaulders, Feralheart Vest, Feralheart Bracers, Feralheart Gloves, Feralheart Belt, Feralheart Kilt, Feralheart Boots |
 
 | Class | Tier 1's pieces |
 |---|---|
-| Warrior | Helm of Might, Pauldrons of Might, Breastplate of Might, Bracers of Might, Gauntlets of Might, Belt of Might, Legplates of Might, Sabatons of Might, Kingsbane, Blade of Might, Bulwark of Might, Ashfall, Warhammer of Might |
-| Hunter | Giantstalker's Helmet, Giantstalker's Epaulets, Giantstalker's Breastplate, Giantstalker's Bracers, Giantstalker's Gloves, Giantstalker's Belt, Giantstalker's Leggings, Giantstalker's Boots, Thunderstring, Giantstalker's Bow, Giantstalker's Quiver |
-| Mage | Arcanist Crown, Arcanist Mantle, Arcanist Robes, Arcanist Bindings, Arcanist Gloves, Arcanist Belt, Arcanist Leggings, Arcanist Boots, Astralis, Arcanist Staff, Arcanist Orb |
-| Rogue | Nightslayer Cover, Nightslayer Shoulder Pads, Nightslayer Chestpiece, Nightslayer Bracelets, Nightslayer Gloves, Nightslayer Belt, Nightslayer Pants, Nightslayer Boots, Nightsting, Nightslayer Dagger |
-| Priest | Circlet of Prophecy, Mantle of Prophecy, Robes of Prophecy, Vambraces of Prophecy, Gloves of Prophecy, Girdle of Prophecy, Pants of Prophecy, Boots of Prophecy, Lightbinder, Staff of Prophecy, Orb of Prophecy |
-| Warlock | Felheart Horns, Felheart Shoulder Pads, Felheart Robes, Felheart Bracers, Felheart Gloves, Felheart Belt, Felheart Pants, Felheart Slippers, Soulwick, Felheart Staff, Felheart Orb |
-| Paladin | Lawbringer Helm, Lawbringer Spaulders, Lawbringer Chestguard, Lawbringer Bracers, Lawbringer Gauntlets, Lawbringer Belt, Lawbringer Legplates, Lawbringer Boots, Dawnmaul, Lawbringer Hammer, Aegis of the Lawbringer, Dawnforge, Lawbringer Greathammer |
-| Shaman | Earthfury Helmet, Earthfury Epaulets, Earthfury Vestments, Earthfury Bracers, Earthfury Gauntlets, Earthfury Belt, Earthfury Legguards, Earthfury Boots, Stormroot, Earthfury Staff, Earthfury Orb |
-| Druid | Cenarion Helm, Cenarion Spaulders, Cenarion Vestments, Cenarion Bracers, Cenarion Gloves, Cenarion Belt, Cenarion Leggings, Cenarion Boots, Thornclaw, Cenarion Mace, Moonbough, Cenarion Greatmaul |
+| Warrior | Helm of Might, Pauldrons of Might, Breastplate of Might, Bracers of Might, Gauntlets of Might, Belt of Might, Legplates of Might, Sabatons of Might |
+| Hunter | Giantstalker's Helmet, Giantstalker's Epaulets, Giantstalker's Breastplate, Giantstalker's Bracers, Giantstalker's Gloves, Giantstalker's Belt, Giantstalker's Leggings, Giantstalker's Boots |
+| Mage | Arcanist Crown, Arcanist Mantle, Arcanist Robes, Arcanist Bindings, Arcanist Gloves, Arcanist Belt, Arcanist Leggings, Arcanist Boots |
+| Rogue | Nightslayer Cover, Nightslayer Shoulder Pads, Nightslayer Chestpiece, Nightslayer Bracelets, Nightslayer Gloves, Nightslayer Belt, Nightslayer Pants, Nightslayer Boots |
+| Priest | Circlet of Prophecy, Mantle of Prophecy, Robes of Prophecy, Vambraces of Prophecy, Gloves of Prophecy, Girdle of Prophecy, Pants of Prophecy, Boots of Prophecy |
+| Warlock | Felheart Horns, Felheart Shoulder Pads, Felheart Robes, Felheart Bracers, Felheart Gloves, Felheart Belt, Felheart Pants, Felheart Slippers |
+| Paladin | Lawbringer Helm, Lawbringer Spaulders, Lawbringer Chestguard, Lawbringer Bracers, Lawbringer Gauntlets, Lawbringer Belt, Lawbringer Legplates, Lawbringer Boots |
+| Shaman | Earthfury Helmet, Earthfury Epaulets, Earthfury Vestments, Earthfury Bracers, Earthfury Gauntlets, Earthfury Belt, Earthfury Legguards, Earthfury Boots |
+| Druid | Cenarion Helm, Cenarion Spaulders, Cenarion Vestments, Cenarion Bracers, Cenarion Gloves, Cenarion Belt, Cenarion Leggings, Cenarion Boots |
 
 | Class | Tier 2's pieces |
 |---|---|
-| Warrior | Helm of Wrath, Pauldrons of Wrath, Breastplate of Wrath, Bracelets of Wrath, Gauntlets of Wrath, Waistband of Wrath, Legplates of Wrath, Sabatons of Wrath, Blade of Wrath, Shield of Wrath, Warhammer of Wrath |
-| Hunter | Dragonstalker's Helm, Dragonstalker's Spaulders, Dragonstalker's Breastplate, Dragonstalker's Bracers, Dragonstalker's Gauntlets, Dragonstalker's Belt, Dragonstalker's Legguards, Dragonstalker's Greaves, Dragonstalker's Bow, Dragonstalker's Quiver |
-| Mage | Netherwind Crown, Netherwind Mantle, Netherwind Robes, Netherwind Bindings, Netherwind Gloves, Netherwind Belt, Netherwind Pants, Netherwind Boots, Netherwind Staff, Netherwind Orb |
-| Rogue | Bloodfang Hood, Bloodfang Spaulders, Bloodfang Chestpiece, Bloodfang Bracers, Bloodfang Gloves, Bloodfang Belt, Bloodfang Pants, Bloodfang Boots, Bloodfang Dagger |
-| Priest | Halo of Transcendence, Pauldrons of Transcendence, Robes of Transcendence, Bindings of Transcendence, Handguards of Transcendence, Belt of Transcendence, Leggings of Transcendence, Boots of Transcendence, Staff of Transcendence, Orb of Transcendence |
-| Warlock | Nemesis Skullcap, Nemesis Spaulders, Nemesis Robes, Nemesis Bracers, Nemesis Gloves, Nemesis Belt, Nemesis Leggings, Nemesis Boots, Nemesis Staff, Nemesis Orb |
-| Paladin | Judgement Crown, Judgement Spaulders, Judgement Breastplate, Judgement Bindings, Judgement Gauntlets, Judgement Belt, Judgement Legplates, Judgement Sabatons, Judgement Hammer, Judgement Shield, Judgement Greathammer |
-| Shaman | Helmet of Ten Storms, Epaulets of Ten Storms, Breastplate of Ten Storms, Bracers of Ten Storms, Gauntlets of Ten Storms, Belt of Ten Storms, Legplates of Ten Storms, Greaves of Ten Storms, Staff of Ten Storms, Orb of Ten Storms |
-| Druid | Stormrage Cover, Stormrage Pauldrons, Stormrage Chestguard, Stormrage Bracers, Stormrage Handguards, Stormrage Belt, Stormrage Legguards, Stormrage Boots, Stormrage Mace, Stormrage Greatmaul |
+| Warrior | Helm of Wrath, Pauldrons of Wrath, Breastplate of Wrath, Bracelets of Wrath, Gauntlets of Wrath, Waistband of Wrath, Legplates of Wrath, Sabatons of Wrath |
+| Hunter | Dragonstalker's Helm, Dragonstalker's Spaulders, Dragonstalker's Breastplate, Dragonstalker's Bracers, Dragonstalker's Gauntlets, Dragonstalker's Belt, Dragonstalker's Legguards, Dragonstalker's Greaves |
+| Mage | Netherwind Crown, Netherwind Mantle, Netherwind Robes, Netherwind Bindings, Netherwind Gloves, Netherwind Belt, Netherwind Pants, Netherwind Boots |
+| Rogue | Bloodfang Hood, Bloodfang Spaulders, Bloodfang Chestpiece, Bloodfang Bracers, Bloodfang Gloves, Bloodfang Belt, Bloodfang Pants, Bloodfang Boots |
+| Priest | Halo of Transcendence, Pauldrons of Transcendence, Robes of Transcendence, Bindings of Transcendence, Handguards of Transcendence, Belt of Transcendence, Leggings of Transcendence, Boots of Transcendence |
+| Warlock | Nemesis Skullcap, Nemesis Spaulders, Nemesis Robes, Nemesis Bracers, Nemesis Gloves, Nemesis Belt, Nemesis Leggings, Nemesis Boots |
+| Paladin | Judgement Crown, Judgement Spaulders, Judgement Breastplate, Judgement Bindings, Judgement Gauntlets, Judgement Belt, Judgement Legplates, Judgement Sabatons |
+| Shaman | Helmet of Ten Storms, Epaulets of Ten Storms, Breastplate of Ten Storms, Bracers of Ten Storms, Gauntlets of Ten Storms, Belt of Ten Storms, Legplates of Ten Storms, Greaves of Ten Storms |
+| Druid | Stormrage Cover, Stormrage Pauldrons, Stormrage Chestguard, Stormrage Bracers, Stormrage Handguards, Stormrage Belt, Stormrage Legguards, Stormrage Boots |
 
 | Class | Tier 2.5's pieces |
 |---|---|
-| Warrior | Conqueror's Crown, Conqueror's Spaulders, Conqueror's Breastplate, Conqueror's Bracers, Conqueror's Gauntlets, Conqueror's Girdle, Conqueror's Legguards, Conqueror's Greaves, Conqueror's Blade, Conqueror's Shield, Conqueror's Warhammer |
-| Hunter | Striker's Diadem, Striker's Pauldrons, Striker's Hauberk, Striker's Bracers, Striker's Gauntlets, Striker's Belt, Striker's Leggings, Striker's Footguards, Striker's Bow, Striker's Quiver |
-| Mage | Enigma Circlet, Enigma Shoulderpads, Enigma Robes, Enigma Bindings, Enigma Gloves, Enigma Sash, Enigma Leggings, Enigma Boots, Enigma Staff, Enigma Orb |
-| Rogue | Deathdealer's Helm, Deathdealer's Spaulders, Deathdealer's Vest, Deathdealer's Bracers, Deathdealer's Gloves, Deathdealer's Belt, Deathdealer's Leggings, Deathdealer's Boots, Deathdealer's Dagger |
-| Priest | Tiara of the Oracle, Mantle of the Oracle, Vestments of the Oracle, Bindings of the Oracle, Gloves of the Oracle, Cord of the Oracle, Trousers of the Oracle, Footwraps of the Oracle, Staff of the Oracle, Orb of the Oracle |
-| Warlock | Doomcaller's Circlet, Doomcaller's Mantle, Doomcaller's Robes, Doomcaller's Bindings, Doomcaller's Gloves, Doomcaller's Cord, Doomcaller's Trousers, Doomcaller's Footwraps, Doomcaller's Staff, Doomcaller's Orb |
-| Paladin | Avenger's Crown, Avenger's Pauldrons, Avenger's Breastplate, Avenger's Bracers, Avenger's Gauntlets, Avenger's Girdle, Avenger's Legguards, Avenger's Greaves, Avenger's Hammer, Avenger's Shield, Avenger's Greathammer |
-| Shaman | Stormcaller's Diadem, Stormcaller's Pauldrons, Stormcaller's Hauberk, Stormcaller's Bracers, Stormcaller's Gauntlets, Stormcaller's Girdle, Stormcaller's Leggings, Stormcaller's Footguards, Stormcaller's Staff, Stormcaller's Orb |
-| Druid | Genesis Helm, Genesis Shoulderpads, Genesis Vest, Genesis Wristguards, Genesis Gloves, Genesis Waistguard, Genesis Trousers, Genesis Boots, Genesis Mace, Genesis Greatmaul |
+| Warrior | Conqueror's Crown, Conqueror's Spaulders, Conqueror's Breastplate, Conqueror's Bracers, Conqueror's Gauntlets, Conqueror's Girdle, Conqueror's Legguards, Conqueror's Greaves |
+| Hunter | Striker's Diadem, Striker's Pauldrons, Striker's Hauberk, Striker's Bracers, Striker's Gauntlets, Striker's Belt, Striker's Leggings, Striker's Footguards |
+| Mage | Enigma Circlet, Enigma Shoulderpads, Enigma Robes, Enigma Bindings, Enigma Gloves, Enigma Sash, Enigma Leggings, Enigma Boots |
+| Rogue | Deathdealer's Helm, Deathdealer's Spaulders, Deathdealer's Vest, Deathdealer's Bracers, Deathdealer's Gloves, Deathdealer's Belt, Deathdealer's Leggings, Deathdealer's Boots |
+| Priest | Tiara of the Oracle, Mantle of the Oracle, Vestments of the Oracle, Bindings of the Oracle, Gloves of the Oracle, Cord of the Oracle, Trousers of the Oracle, Footwraps of the Oracle |
+| Warlock | Doomcaller's Circlet, Doomcaller's Mantle, Doomcaller's Robes, Doomcaller's Bindings, Doomcaller's Gloves, Doomcaller's Cord, Doomcaller's Trousers, Doomcaller's Footwraps |
+| Paladin | Avenger's Crown, Avenger's Pauldrons, Avenger's Breastplate, Avenger's Bracers, Avenger's Gauntlets, Avenger's Girdle, Avenger's Legguards, Avenger's Greaves |
+| Shaman | Stormcaller's Diadem, Stormcaller's Pauldrons, Stormcaller's Hauberk, Stormcaller's Bracers, Stormcaller's Gauntlets, Stormcaller's Girdle, Stormcaller's Leggings, Stormcaller's Footguards |
+| Druid | Genesis Helm, Genesis Shoulderpads, Genesis Vest, Genesis Wristguards, Genesis Gloves, Genesis Waistguard, Genesis Trousers, Genesis Boots |
 
 | Class | Tier 3's pieces |
 |---|---|
-| Warrior | Dreadnaught Helmet, Dreadnaught Pauldrons, Dreadnaught Breastplate, Dreadnaught Bracers, Dreadnaught Gauntlets, Dreadnaught Waistguard, Dreadnaught Legplates, Dreadnaught Sabatons, Dreadnaught Blade, Dreadnaught Shield, Dreadnaught Warhammer |
-| Hunter | Cryptstalker Headpiece, Cryptstalker Spaulders, Cryptstalker Tunic, Cryptstalker Wristguards, Cryptstalker Handguards, Cryptstalker Girdle, Cryptstalker Legguards, Cryptstalker Boots, Cryptstalker Bow, Cryptstalker Quiver |
-| Mage | Frostfire Circlet, Frostfire Shoulderpads, Frostfire Robe, Frostfire Bindings, Frostfire Gloves, Frostfire Belt, Frostfire Leggings, Frostfire Sandals, Frostfire Staff, Frostfire Orb |
-| Rogue | Bonescythe Helmet, Bonescythe Pauldrons, Bonescythe Breastplate, Bonescythe Bracers, Bonescythe Gauntlets, Bonescythe Waistguard, Bonescythe Legplates, Bonescythe Sabatons, Bonescythe Dagger |
-| Priest | Circlet of Faith, Shoulderpads of Faith, Robe of Faith, Bindings of Faith, Gloves of Faith, Belt of Faith, Leggings of Faith, Sandals of Faith, Staff of Faith, Orb of Faith |
-| Warlock | Plagueheart Circlet, Plagueheart Shoulderpads, Plagueheart Robe, Plagueheart Bindings, Plagueheart Gloves, Plagueheart Belt, Plagueheart Leggings, Plagueheart Sandals, Plagueheart Staff, Plagueheart Orb |
-| Paladin | Redemption Headpiece, Redemption Spaulders, Redemption Tunic, Redemption Wristguards, Redemption Handguards, Redemption Girdle, Redemption Legguards, Redemption Boots, Redemption Hammer, Redemption Shield, Redemption Greathammer |
-| Shaman | Earthshatter Headpiece, Earthshatter Spaulders, Earthshatter Tunic, Earthshatter Wristguards, Earthshatter Handguards, Earthshatter Girdle, Earthshatter Legguards, Earthshatter Boots, Earthshatter Staff, Earthshatter Orb |
-| Druid | Dreamwalker Headpiece, Dreamwalker Spaulders, Dreamwalker Tunic, Dreamwalker Wristguards, Dreamwalker Handguards, Dreamwalker Girdle, Dreamwalker Legguards, Dreamwalker Boots, Dreamwalker Mace, Dreamwalker Greatmaul |
+| Warrior | Dreadnaught Helmet, Dreadnaught Pauldrons, Dreadnaught Breastplate, Dreadnaught Bracers, Dreadnaught Gauntlets, Dreadnaught Waistguard, Dreadnaught Legplates, Dreadnaught Sabatons |
+| Hunter | Cryptstalker Headpiece, Cryptstalker Spaulders, Cryptstalker Tunic, Cryptstalker Wristguards, Cryptstalker Handguards, Cryptstalker Girdle, Cryptstalker Legguards, Cryptstalker Boots |
+| Mage | Frostfire Circlet, Frostfire Shoulderpads, Frostfire Robe, Frostfire Bindings, Frostfire Gloves, Frostfire Belt, Frostfire Leggings, Frostfire Sandals |
+| Rogue | Bonescythe Helmet, Bonescythe Pauldrons, Bonescythe Breastplate, Bonescythe Bracers, Bonescythe Gauntlets, Bonescythe Waistguard, Bonescythe Legplates, Bonescythe Sabatons |
+| Priest | Circlet of Faith, Shoulderpads of Faith, Robe of Faith, Bindings of Faith, Gloves of Faith, Belt of Faith, Leggings of Faith, Sandals of Faith |
+| Warlock | Plagueheart Circlet, Plagueheart Shoulderpads, Plagueheart Robe, Plagueheart Bindings, Plagueheart Gloves, Plagueheart Belt, Plagueheart Leggings, Plagueheart Sandals |
+| Paladin | Redemption Headpiece, Redemption Spaulders, Redemption Tunic, Redemption Wristguards, Redemption Handguards, Redemption Girdle, Redemption Legguards, Redemption Boots |
+| Shaman | Earthshatter Headpiece, Earthshatter Spaulders, Earthshatter Tunic, Earthshatter Wristguards, Earthshatter Handguards, Earthshatter Girdle, Earthshatter Legguards, Earthshatter Boots |
+| Druid | Dreamwalker Headpiece, Dreamwalker Spaulders, Dreamwalker Tunic, Dreamwalker Wristguards, Dreamwalker Handguards, Dreamwalker Girdle, Dreamwalker Legguards, Dreamwalker Boots |
 
 - Item level **60**, fixed stats: **1.5×** a green's points for Tier 0 (as any blue), **2.2×** for Tier 0.5, **3.1×** for Tier 1, **4.2×** for Tier 2, **5.6×** for Tier 2.5, **7.3×** for Tier 3, then **9.4×**, **12×**, **15×**, **18.7×**, **23.2×**, **28.8×** and **35.7×** for Tiers 4 to 10: each about 1.3× the damage and 1.2× the health of the last, so it's needed for what comes next (`EPIC.budget`). Chance to crit past 100%, as the last of them give, goes to a crit's damage instead,
   60% your main attribute and 40% Stamina; the level's armour or weapon rating. A piece found when its set gave less is
@@ -2884,8 +2814,8 @@ brick red and orange for the Shaman (Five Thunders):
 ## Transmog (the wardrobe)
 Class sets only (Steve, 2026-12-23): every piece of **your class's set armour** (any tier) you pick up **collects its look
 for good** (`looks` on the character: the slot and the set's tier), even once it's sold or discarded; what's worn and in
-the bag count too. Other armour, and the sets' weapons, shields, quivers and orbs, have no look to collect.
-- **The first set piece** you find (a weapon too) brings a card, once per character (`setCard`): that set's name and
+the bag count too. Other armour, weapons, shields, quivers and orbs have no look to collect.
+- **The first set piece** you find brings a card, once per character (`setCard`): that set's name and
   bonuses, and that the city's Blacksmith transmogs. A character already holding one gets it as they next come into the world.
 - **The Blacksmith lights up** from the first look collected till you've opened the Wardrobe with one (`hints`: `wardrobe`); not before, and not again.
 - **The Wardrobe** (tap the city's blacksmith; every city has one: the Wizard's Sanctum never takes its place): the doll,
@@ -3176,9 +3106,7 @@ shields are models of their own (`EPIC_LOOK`); Tiers 2 to 10 share Tier 1's, WoW
 | Quiver, blue | Quiver of the Night Watch | the same | the same | the same | Ancient Sinew Wrapped Lamina | the same |
 | Orb, blue | Orb of Soran'ruk | the same | the same | Orb of the Forgotten Seer | Orb of Noh'Orahil | Fordring's Seal |
 
-A character's first weapons keep their worn models (`worn_*`). Epics: Kingsbane (after Thunderfury), Ashfall (after Doomhammer), the Bulwark (Might's shield),
-Dawnmaul and Dawnforge (Lawbringer's hammers), the Aegis (a sun-faced kite), Nightsting, Thunderstring (after Rhok'delar), Thornclaw and
-Moonbough, Astralis (after Atiesh), Lightbinder (after Benediction), Soulwick and Stormroot.
+A character's first weapons keep their worn models (`worn_*`).
 
 **The suits by level** (2026-12-25): greens wear the first, blues (and epics of no set) the second, each by its pieces' own names in WoW ("Black
 Mageweave Headband", "Cowl of Doan"). At 51 to 60 a class's own Tier 0 drops as a set.
@@ -3401,7 +3329,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 
 - **Armour** (Steve, 2026-12-24: "Names, plus the iconic pieces modelled"): 679 pieces of it, listed boss by boss in `docs/boss-armour.md`: WoW's names, on shapes the game has in their own colours, and fifty famous helms, shoulders and chests with models of their own.
 - **How often** (`RIFT_LOOT`): three quarters of the non-set pieces bosses leave are one of their own (`own`), the rest any epic (or rare, where there's no set).
-- **How good** (`bossItem`): a rare (1.5× a green's points) in the levelling dungeons, five levels above the dungeon's, and at Tier 0; past that an epic, its points between the set before the place's and its own. 60% go to your class's main attribute, the rest to Stamina.
+- **How good** (`bossItem`): a rare (1.5× a green's points) in the levelling dungeons, five levels above the dungeon's, and at Tier 0; past that an epic: a weapon, shield or orb with the points of the place's own set, armour between the set before's and its own. 60% go to your class's main attribute, the rest to Stamina.
 - **At the Meeting Stone**: Boss loot on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
 - **A Druid's staves**: the bosses' staves that were made for one in WoW (Hydrocane, Pillar of Ferocity and thirteen more: `both` in the tables) go to Druids as two-handers and to casters as ever.
 
@@ -3452,15 +3380,19 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Noxxion (Maraudon) | Noxious Shooter (wand) |
 | Celebras the Cursed (Maraudon) | Claw of Celebras (fist weapon) |
 | Tinkerer Gizlock (Maraudon) | Inventor's Focal Sword (one-handed sword), Megashot Rifle (gun) |
+| Landslide (Maraudon) | Cloud Stone (orb) |
 | Rotgrip (Maraudon) | Gatorbite Axe (two-handed axe) |
 | Princess Theradras (Maraudon) | Princess Theradras' Scepter (two-handed mace), Blade of Eternal Darkness (dagger) |
-| Hazzas (The Temple of Atal'Hakkar) | Smoldering Claw (spear) |
+| Dreamscythe, Weaver, Morphaz (The Temple of Atal'Hakkar) | Drakestone (orb) |
+| Hazzas (The Temple of Atal'Hakkar) | Smoldering Claw (spear), Drakestone (orb) |
 | Avatar of Hakkar (The Temple of Atal'Hakkar) | Spire of Hakkar (staff) |
 | Shade of Eranikus (The Temple of Atal'Hakkar) | Dragon's Call (one-handed sword), Dire Nail (dagger) |
+| High Interrogator Gerstahn (Blackrock Depths) | Enthralled Sphere (orb) |
 | Houndmaster Grebmar (Blackrock Depths) | Houndmaster's Bow (bow), Houndmaster's Rifle (gun) |
 | Gorosh the Dervish (Blackrock Depths) | Flarethorn (dagger) |
 | Pyromancer Loregrain (Blackrock Depths) | Kindling Stave (staff) |
 | Phalanx (Blackrock Depths) | Bloodfist (fist weapon) |
+| Magmus (Blackrock Depths) | Magmus Stone (orb) |
 | Emperor Dagran Thaurissan (Blackrock Depths) | Ironfoe (one-handed mace), Dreadforge Retaliator (two-handed axe), Lefty's Brass Knuckle (fist weapon) |
 | Shadow Hunter Vosh'gajin (Lower Blackrock Spire) | Blackcrow (crossbow) |
 | Overlord Wyrmthalak (Lower Blackrock Spire) | Fang of the Crystal Spider (dagger), Chillpike (spear), Bashguuder (one-handed mace), Trindlehaven Staff (staff), Relentless Scythe (two-handed sword), Hurd Smasher (fist weapon), Burstshot Harquebus (gun) |
@@ -3613,6 +3545,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 | Archimonde (Hyjal Summit) | Antonidas's Aegis of Rapt Concentration (shield), Apostle of Argus (staff), Bristleblitz Striker (bow), Cataclysm's Edge (two-handed sword), Tempest of Chaos (one-handed sword) |
 | High Warlord Naj'entus (The Black Temple) | Halberd of Desolation (spear), Rising Tide (one-handed axe), The Maelstrom's Fury (dagger) |
 | Supremus (The Black Temple) | Legionkiller (crossbow), The Brutalizer (one-handed axe) |
+| Shade of Akama (The Black Temple) | Blind-Seers Icon (orb) |
 | Teron Gorefiend (The Black Temple) | Soul Cleaver (two-handed axe), Rifle of the Stoic Guardian (gun) |
 | Gurtogg Bloodboil (The Black Temple) | Messenger of Fate (dagger), Wand of Prismatic Focus (wand) |
 | Reliquary of Souls (The Black Temple) | Torch of the Damned (two-handed mace) |
@@ -4134,7 +4067,6 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Venture Co. Laborer | 84 | 6 | 0.85 s | 2 | The jungle's (Venture Co., moved from the forest 2026-12-15, then from the red canyons 2026-12-17): a wiry green goblin with huge ears, a hooked nose and a toothy grin, in a mustard work vest, swinging a pickaxe; fast, in crews. Hitting it interrupts its swing |
 | Blackwing Technician | 90 | 13 | 1 s | 3 | The goblin crews' caster (rust-orange vest, goggles, a satchel of bombs): keeps about 9 m away and hurls fireballs. Hitting it interrupts it |
 | Timber Wolf | 66 | 5 | 0.7 s | 2 | Feralas': grey, very fast, in packs, a short bite. Hitting it interrupts it |
-| Rat | 45 | 4 | 0.6 s | 1 | The cave's: quick, in swarms, a nip. Hitting it interrupts it |
 | Dust Devil | 200 | 13 | 0.85 s | 4 | The desert's air elementals: a hooded body of dust-laden wind on a vortex, streaks of wind wound round it, yellow eyes, clawed fists in iron bracers; quick, in twos and threes from the second tier on, a hard punch. Hitting it interrupts it |
 | Cloud Serpent | 120 | 10 | 0.8 s | 3 | The red canyons' wind serpents, in twos and threes: always on the wing, a long green serpent hanging upright under big wings of scale-feathers paling to gold, a pale ridged belly, a crown of spiky plumes; it rears back and strikes in with a bite (1.7 m). Hitting it interrupts it |
 | Elder Cloud Serpent | 250 | 18 | 1.1 s | 6 | The wind serpent drawn half as big again in lilac and white, among the serpents from the second tier on: keeps about 9 m away and breathes lightning. Can't be interrupted |
@@ -4159,15 +4091,11 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Green Recluse | 200 | 14 | 1 s | 4 | The smooth, long-legged spider, wherever WoW's zones have it, in that zone's colours: black with a red mark (Duskwood, Tirisfal, Howling Fjord), pale (the Hinterlands, Deadwind, the Western Plaguelands), amber (the Wetlands, Silithus), green (Dustwallow), blue glass (Searing Gorge, Lower Blackrock Spire), black and ember (Zul'Drak); a slow venomous lunge. Can't be interrupted |
 | Wildthorn Lurker | 260 | 16 | 0.95 s | 5 | The spider with thick, spiky legs, in its zone's colours as WoW's: lime (Teldrassil, Stonetalon, the Swamp of Sorrows, Hillsbrad and the rest), grey (Ashenvale, Moonglade, Arathi), orange (Redridge, Dustwallow), dark red (Loch Modan, Silverpine, Azshara), bone (Icecrown); a heavy lunge. Can't be interrupted |
 | Tarantula | 270 | 16 | 0.95 s | 5 | The round, shaggy spider: orange (Elwynn), molten (Searing Gorge), maroon (Silithus, Loch Modan); a heavy lunge. Can't be interrupted |
-| Toad | 70 | 6 | 0.7 s | 1 | The swamp's: hops in, a tongue-lash. Hitting it interrupts it |
-| Marshlight Bleeder | 50 | 5 | 0.55 s | 2 | The swamp's: very fast and fragile, a sting. Hitting it interrupts it |
 | Deviate Adder | 140 | 13 | 0.95 s | 4 | The swamp's adders, in twos and threes: a long banded ground snake (brick red, cream rings edged black), the front raised, a broad viper's head; draws back and lunges (a 1.9 m reach). Hitting it interrupts it |
 | Emperor Cobra | 250 | 17 | 1 s | 5 | The swamp's hooded serpents, one or two with the adders: rears 2.6 m tall into a huge ribbed hood edged with a flame-coloured frill of spines, a crested lizard's head on top; draws the hood back and strikes down (a 2.3 m reach). Can't be interrupted |
 | Rotting Dead | 150 | 11 | 1 s | 3 | The zombie, the Plaguelands': gaunt and green, long black hair, its mouth agape, a torn rust vest, shins bound in rags; slow and sturdy, shambling, both fists brought down overhead. Hitting it interrupts it |
 | Rotting Ghoul | 100 | 9 | 0.7 s | 3 | The ghoul, the crypt's: quick and frail, hunched and long-armed, pale, its ribs bare, white hair hanging, long dark red claws, in packs; it lopes in and rakes with both claws (1.5 m). Lies on the floor in the crypt till you come close. Hitting it interrupts it |
 | Wastewander Bandit | 95 | 8 | 0.8 s | 2 | The desert's: long dark hair and a chin beard, a tan vest open at the throat, puffed shoulders, arms bound in grey cloth, a short sword; quick, in gangs. Hitting it interrupts it |
-| Prickling | 60 | 5 | 0.65 s | 1 | The desert's: a small biting cactus. Hitting it interrupts it |
-| Thornhulk | 330 | 20 | 1.2 s | 5 | The desert's heavy: a hulking cactus with a slow punch. Can't be interrupted |
 | Buzzard | 90 | 8 | 0.75 s | 2 | The desert's carrion birds, in flocks: always on the wing, hovering on huge black wings, a bald red head over a cream ruff, long red legs; it rears up, then swoops in and rakes with its talons (1.6 m). Hitting it interrupts it |
 | Roc | 280 | 17 | 1 s | 5 | The vulture drawn half as big again in crimson, from the third tier on, among the vulture flocks: a heavier, wider rake (2.1 m). Can't be interrupted |
 | Irontree Stomper | 400 | 22 | 1.2 s | 6 | Feralas' treants, in groves of two to four: a walking tree the knight's height (Steve, 2026-12-15), olive-gold bark in long ridges, the trunk flaring at the foot into clawed roots, a long calm face of wood with glowing pale eyes in deep sockets and a beard of bark ridges round a small mouth, bare crooked branches rising from its crown, twigs at its wrists, three long claws on each hand, an amulet on a cord; slow, a clawed swipe (1.6 m). Can't be interrupted |
@@ -4197,10 +4125,8 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Vampiric Duskbat | 240 | 15 | 0.9 s | 5 | The bat drawn bigger in ash grey with pale pink wings, from the third tier on, among the bat flocks and in pairs: a heavier bite (1.9 m). Can't be interrupted |
 | Skeletal Warrior | 120 | 9 | 0.95 s | 2 | The crypt's bare skeletons, a rusty sword in hand. Rise from the ground. Hitting it interrupts its swing |
 | Skeletal Guardian | 390 | 24 | 1.3 s | 5 | The crypt's heavy: a bigger skeleton in a horned helm, spiked pauldrons and a navy tabard, a leaping falchion chop. Can't be interrupted: block, parry or charge it |
-| Snowling | 60 | 5 | 0.65 s | 1 | The snowfields': a little yeti, in swarms, a bite. Hitting it interrupts it |
 | Coyote | 80 | 6 | 0.7 s | 2 | The red canyons': the timber wolf in light brown, very fast, in packs, a little tougher than the forest's. Hitting it interrupts it |
 | Silvermane Wolf | 90 | 7 | 0.7 s | 2 | The Hinterlands' (the Hinterlands' wolves): the timber wolf in silver-white, very fast, in packs, a touch tougher than the canyons'. Hitting it interrupts it |
-| Frost Raider | 110 | 9 | 0.85 s | 2 | The snowfields': axe-men in war parties. Hitting it interrupts it |
 | Worg | 200 | 13 | 0.75 s | 4 | The haunted woods' worgs, in packs of two to four: a wolf grown huge, a great black mane over the whole forequarters, thick forelegs, jaws agape, pale glowing eyes; quick, a lunging bite. Hitting it interrupts it |
 | Plaguehound | 170 | 12 | 0.7 s | 4 | The Plaguelands' plague dogs (its darkhounds), in packs of two to four: a lean, deep-chested slate-grey hound on long legs, a long snout bared in a grin of teeth, tall swept-back ears, a ragged bone-white mane, glowing green rune circles on its shoulders and haunches, its paws wrapped in green plague fire; a snapping bite. Hitting it interrupts it |
 | Felhound | 210 | 14 | 0.75 s | 5 | Felwood's demon hounds, in pairs, threes further in: a low orange-red scaly hound netted with dark cracks, an eyeless jaw full of teeth, two bone horns sweeping forward, a black-and-bone banded back with a fringe of quills and two tentacles arching over its head, each ending in a red star; quick, a savage bite. Hitting it interrupts it |
@@ -4269,7 +4195,6 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Imp | 80 | 11 | 0.85 s | 3 | Small pale-grey demons with long ridged horns swept back, broad ears and a grin of little teeth, their legs wreathed in yellow fire and a flame in one hand; in Felwood's later covens, by the satyrs' fel circle (a hellcaller with them, or a pack on their own): keep about 9 m away and throw firebolts. Hitting it interrupts it |
 | Bleakheart Hellcaller | 115 | 14 | 1 s | 4 | The satyrs' casters, grey-white in a violet pelt, in the later covens: keep about 9 m away and hurl fireballs. Hitting it interrupts it |
 | Dryad | 120 | 13 | 0.9 s | 4 | Moonwood's dryads, in glades: green-skinned maidens to the waist on a dappled fawn's body, red hair, little antlers, long ears, a top of autumn leaves, slim grey legs. Keeps about 9 m away and throws spears. Hitting it interrupts it |
-| Keeper of the Grove | 150 | 13 | 0.8 s | 4 | The dryads' fighters, golden-haired on a moss-green fawn's body, as Maraudon's, among the later glades: closes in and stabs with her long spear. Hitting it interrupts it |
 | Dreadlord | 640 | 26 | 1 s | 9 | A dreadlord, one of the Legion's nathrezim lords, in Felwood, each with felguards at his command: tall and lean, great violet bat's wings held high, long horns swept back from a gaunt pale lilac face with glowing green eyes and fangs, long pointed ears; dark teal plate (huge spiked pauldrons with green gems, a high collar, bracers), a violet tabard with a skull, goat legs on cloven hooves. Rakes with long claws, both hands (2.3 m). Shrugs off most knockback; hitting him doesn't interrupt him |
 | Felguard | 420 | 24 | 1.2 s | 6 | A felguard, the Burning Legion's foot soldier, Felwood's to come and by Felwood's fel circle for now: a tall, athletic blue demon (a tall waist plate up to his pecs) with glowing green eyes, a crest of red horns and two great spines rising behind his head, in blood-red plate trimmed in jagged gold (a huge spiked pauldron, spiked knees, flared greaves); a great axe brought down two-handed (2.4 m, a wide arc). Shrugs off most knockback; hitting him doesn't interrupt him |
 | Succubus | 130 | 12 | 0.8 s | 4 | A succubus of the Burning Legion, in Felwood: a dark bob, small ringed horns, bat wings, a dark laced corset, plated shins on cloven hooves and a barbed tail; a long whip cracked down across from her shoulder (2.6 m, a narrow arc). Hitting it interrupts it |
@@ -4487,19 +4412,12 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Rock Borer | 210 | 15 | 1 s | 4 | Burrowing worms, as WoW's borers and dredge strikers: reared up from a ringed tail, pale plates down the front, a beaked face under a pointed cowl. Slate; red in Ragefire Chasm, teal in the Sunken Temple, green in Desolace. Coils back, then stabs from 2.2 m. Hitting it interrupts it |
 | Zhevra Runner | 180 | 14 | 0.95 s | 4 | The Barrens' unicorn zebras, as WoW's: cream with red-brown stripes, a ridged horn, a shaggy dark mane and chin tuft, dark stockings. Leaves you be till hit. Can't be interrupted |
 | Wild Buck | 190 | 15 | 1.05 s | 4 | Moonwood's deer, in herds of their own: a slim russet stag with a dark shaggy mane hanging from the throat, a long face with big dark eyes and a great bushy crown of leaf-bladed antlers; fast, a hard antler charge. Leaves you be till one of its herd is hit. Can't be interrupted |
-| Fox | 50 | 4 | 0.6 s | 1 | Moonwood's: quick and weak, in skulks of their own. Hitting it interrupts it |
 | Mottled Raptor | 90 | 7 | 0.65 s | 2 | The red canyons': very fast biters, in packs. Hitting it interrupts it |
 | Tainted Ooze | 120 | 9 | 0.85 s | 3 | The swamp's oozes, in twos and threes: a slumped, glossy green mound leaning forward like a slug over a wide lobed puddle, a fanged skull half-sunk in its crown, bone spines down its back, a sword hilt and arrows stuck in it from those it ate; rears back and slams down (a 1.6 m reach). Slow. Hitting it interrupts it |
 | Jade Ooze | 120 | 9 | 0.85 s | 3 | The Hinterlands' oozes, as the Hinterlands' jade oozes (2026-12-17): the Tainted Ooze in bright jade (`ooze-jade`). |
 | Black Ooze | 170 | 12 | 0.9 s | 4 | The Tainted Ooze in black, banded silver, a little bigger and tougher: among the swamp's oozes from the second tier on. Hitting it interrupts it |
-| Corrosive Swamp Ooze | 110 | 9 | 0.8 s | 2 | The cave's: spiny blobs, in clusters. Hitting it interrupts it |
-| Mushnub | 55 | 5 | 0.65 s | 1 | The cave's: little fungi, in clumps. Hitting it interrupts it |
-| Grown Mushnub | 340 | 20 | 1.2 s | 5 | The cave's heavy fungus, with mushnubs round it. Can't be interrupted |
 | Murloc Coastrunner | 95 | 8 | 0.8 s | 2 | The swamp's: hunched frog-fish folk with a crest of fins and a mouthful of needle teeth, in shoals of three to six; a quick jab of a fishing spear (1.5 m). Hitting it interrupts it |
 | Murloc Oracle | 95 | 12 | 1 s | 3 | The murlocs' casters, in the later shoals: blue, with a clam-topped staff and a glowing pearl; keep about 9 m away and fling bolts of seawater. Hitting it interrupts it |
-| Mirefin | 120 | 9 | 0.85 s | 2 | The swamp's: fishmen in shoals, a club. Hitting it interrupts it |
-| Ghost | 100 | 9 | 0.9 s | 2 | The haunted woods': drifting spirits, a cold touch. Hitting it interrupts it |
-| Wraith | 220 | 16 | 1.1 s | 4 | The haunted woods': a flying skull wreathed in spirit, a hard butt. Can't be interrupted |
 | Crimson Whelp | 85 | 11 | 0.95 s | 3 | The dragon peaks': small dragons that keep about 8 m away and spit fire |
 | Black Broodling | 85 | 11 | 0.95 s | 3 | Burning Steppes' whelps since 2026-12-17 (Steve: black there, as Blackrock's brood; the red ones went to the Swamp of Sorrows, as Grim Batol's): the whelp in black scales (`whelp-black`). |
 | Bloodfeather Harpy | 120 | 10 | 0.85 s | 2 | The red canyons': pale women in flocks, hovering, their arms great black-feathered wings, long black talons, a wide two-winged swipe. Hitting it interrupts it |
@@ -4518,12 +4436,10 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Burning Exile | 190 | 12 | 0.9 s | 2 | The dragon peaks': a brute of living flame (a broad burning chest, black-bronze bracers, a tail of fire), in twos and threes; a hard punch. Hitting it interrupts it |
 | Molten War Golem | 460 | 26 | 1.4 s | 5 | The dragon peaks': floating slabs of basalt veined with lava, further in; a slow two-fisted slam, very hard to move. Can't be interrupted |
 | Infernal | 420 | 24 | 1.3 s | 6 | Felwood's, often by the Infernal Crater: a demon of separate grey boulders held together by fel fire, each stone glowing green where it faces the joint, a small skull sunk between huge shoulder stones under a crown of green flame, a Y of fel light down its chest; one alone at first, then beside the satyrs' hellcallers, two together further in. A slow two-fisted smash; can't be interrupted |
-| Hedge Witch | 115 | 14 | 1 s | 3 | The haunted woods': keeps about 9 m away and hurls fire |
 | Deathguard Elite | 160 | 13 | 0.95 s | 3 | As WoW's Deathguards: the free risen dead in a violet hood, a shaggy grey mantle, pale spiked shoulders and scale mail, bones breaking through at elbow and knee; a cleaver (1.6 m), in bands of three or more. Hitting it interrupts it |
 | Scholomance Necromancer | 120 | 15 | 1.05 s | 4 | A living cultist of the plague (after Classic's Cult of the Damned), among the Plaguelands' skeletons and zombies: a woman in a red hood and a gold gown, blades of dark steel at the shoulder, a spear in one hand and a ring of green fire in the other. She stands among the dead she raised (they lie in the ground, she doesn't), keeps about 9 m back and throws shadow bolts. Hitting it interrupts it |
 | Naxxramas Acolyte | 115 | 15 | 1 s | 3 | The deathless's casters, in the later bands: stooped, in a straps-and-skullcap harness, spiked copper shoulders, a wide black robe with a violet panel, a flask in hand; keep about 9 m away and throw flasks of green plague. Hitting it interrupts it |
 | Deathstalker | 125 | 11 | 0.75 s | 3 | The deathless's rogues, from the first bands on: blue-white and gaunt, bones bare at elbow and knee, a strapped grey vest and violet breeches, a cleaver in each hand; quick, a quick stab. Hitting it interrupts it |
-| Wild Bull | 380 | 22 | 1.2 s | 5 | Elwynn Forest's heavy: fast, a heavy charge. Can't be interrupted |
 | Kolkar Marauder | 240 | 16 | 1 s | 5 | The Barrens': a man in red leather plates and a spiked cap on a horse's body with shaggy fetlocks, in war bands; rears up as the sword goes back and stamps down as it lands (2.1 m, a wide arc). Quick. Can't be interrupted |
 | Kolkar Windchaser | 150 | 15 | 1 s | 4 | The centaurs' casters, in the later war bands: pale lilac, fair-haired, blue feathers and long striped bracers; keep about 9 m away and hurl bolts of lightning. Hitting it interrupts it |
 | Kolkar Mauler | 340 | 24 | 1.2 s | 7 | The centaurs' brutes, in the later war bands: bald with a topknot, blue leather from breast to fetlock, and a maul like a tree stump; rears as it goes up and slams it down (2.3 m, a wide arc). Slow. Can't be interrupted |
@@ -4534,7 +4450,6 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Carrion Devourer | 260 | 17 | 1 s | 5 | The bigger, tougher grub among the later broods: the same maggot half as big again, in amber and blood-brown. Hitting it interrupts it |
 | Plagued Swine | 140 | 10 | 0.85 s | 2 | The Plaguelands' plagued boars, in sounders of three to five: the boar corpse-grey, dark hollows round its eyes, its ribs bare through rotted hide, a few sores; a dip of the head and a hooking toss of the tusks. Hitting it interrupts it |
 | Plainstrider | 115 | 9 | 0.85 s | 2 | The Barrens' plainstriders: big flightless birds, an egg of a body on long banded legs, a long red-and-blue neck, a tall blue casque and a hooked beak, in flocks of two to five; leave you be till one of their flock is hit, then rear the neck back and stab down with the beak (1.6 m). Hitting it interrupts it |
-| Armabee | 90 | 7 | 0.7 s | 2 | The jungle's: armoured bees, quick, in swarms. Hitting it interrupts it |
 | Bloodscalp Headhunter | 140 | 12 | 0.9 s | 3 | The jungle's trolls: lanky, stooped and tusked, sky-blue with a red crest, a stone club and a planked shield, in war bands of three to six; a chop that reaches 2.2 m. Hitting it interrupts it |
 | Bloodscalp Axe Thrower | 110 | 12 | 0.9 s | 3 | In the Bloodscalp war bands, a bound topknot and maroon leathers: keeps about 8 m away and hurls spinning axes. Hitting it interrupts it |
 | Bloodscalp Witch Doctor | 110 | 15 | 1.05 s | 3 | In the later Bloodscalp war bands: a tall bristled mask, a red skirt hemmed with fur; keeps about 9 m away and casts bolts of green hex. Hitting it interrupts it |
@@ -4545,20 +4460,8 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Sandfury Witch Doctor | 120 | 16 | 1.05 s | 3 | With the Sandfury headhunters: a woman in blue plaits and a lavender skirt; casts bolts of green hex from about 9 m. Hitting it interrupts it |
 | Frostmane Headhunter | 150 | 13 | 0.85 s | 3 | Winterspring's ice trolls (Frostmane), in their own area and at Frostmane Hollow: broad, bright blue, a tall blue crest, a dark vest, an axe of ice. Hitting it interrupts it |
 | Frostmane Seer | 120 | 15 | 1.05 s | 3 | With the Frostmane headhunters: broad and blue, a great crest, a dark gown edged in teal, throwing bolts of frost from about 9 m. Hitting it interrupts it |
-| Jungle Tribesman | 130 | 10 | 0.85 s | 2 | The jungle's: spearmen in war parties. Hitting it interrupts it |
-| Monkroose | 370 | 22 | 1.25 s | 5 | The jungle's heavy: a big, wide swipe. Can't be interrupted |
-| Shrikebill | 60 | 5 | 0.6 s | 1 | The jungle's: quick, fragile pecking birds, in flocks. Hitting it interrupts it |
 | Ravasaur | 95 | 7 | 0.65 s | 2 | The jungle's: quick hunters in packs, a snapping lunge. Hitting it interrupts it |
 | Tyrant Devilsaur | 540 | 28 | 1.3 s | 8 | The jungle's: a hunter, alone or leading raptors; a slow, huge bite. Can't be interrupted |
-| Parasaurolophus | 110 | 8 | 0.85 s | 2 | The jungle's: crested plant-eaters in herds; leaves you be until its herd is hit. Hitting it interrupts it |
-| Triceratops | 340 | 20 | 1.15 s | 5 | The jungle's: a hard horn butt; leaves you be until its herd is hit. Can't be interrupted |
-| Stegosaurus | 330 | 18 | 1.2 s | 5 | The jungle's: a wide sweep of its spiked tail; leaves you be until its herd is hit. Can't be interrupted |
-| Apatosaurus | 680 | 30 | 1.5 s | 10 | The jungle's: enormous and slow, a crushing stamp; leaves you be until its herd is hit. Can't be interrupted |
-| Corsair | 115 | 9 | 0.85 s | 2 | The pirate cove's: axe-women in crews. Hitting it interrupts it |
-| Finback | 90 | 7 | 0.75 s | 2 | The pirate cove's: shark-folk deckhands, quick, in gangs, a cutlass. Hitting it interrupts it |
-| Reef Brute | 390 | 22 | 1.25 s | 5 | The pirate cove's heavy: a hulking shark-man with a cleaver, leading the later crews. Can't be interrupted |
-| Drowned Sailor | 120 | 9 | 0.9 s | 2 | The pirate cove's: skeletons with daggers. Hitting it interrupts it |
-| Headless Gunner | 110 | 14 | 1 s | 3 | The pirate cove's: a headless skeleton that keeps about 9 m away and lobs lit bombs |
 | Grimtotem Brute | 300 | 20 | 1.15 s | 4 | The red canyons': hulking, hunched bull-folk (Classic's Grimtotem) with charcoal fur, a bone-white painted face, great horns and a stone maul, in twos to fives; a huge overhead two-handed slam (2.1 m). Can't be interrupted |
 | Grimtotem Geomancer | 170 | 16 | 1.05 s | 4 | The red canyons' tauren shamans, in banded violet robes with a red woven panel and a wand, in the later Grimtotem bands: keep about 9 m away and hurl lightning. Hitting it interrupts it |
 | Razormane Quilboar | 120 | 11 | 0.9 s | 3 | The red canyons': hunched boar-folk brutes with a crest of quills, tusks and a thorn club, in war bands of three to six; an overhead club chop (1.5 m). Hitting it interrupts it |
@@ -4572,7 +4475,8 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Daggerspine Siren | 120 | 15 | 1.05 s | 3 | The pirate cove's: slim teal naga sirens, an orange fin on spines from brow to tail, a short staff, among the tidewardens; keep about 9 m away and hurl bolts of seawater |
 | Shore Crawler | 190 | 13 | 0.9 s | 3 | The pirate cove's crabs, in twos and threes on the sand: a wide tan shell with a row of points along its edge, long pale legs, eyestalks, one big pincer and one small that snap down together (a 1.6 m reach). Passive: they leave you be until you hit one (then its camp comes). Can't be interrupted |
 | Daggerspine Shorehunter | 150 | 12 | 0.95 s | 3 | The pirate cove's: serpent-folk on coiled tails, in twos to fours out in the shallows, a long trident thrust (1.9 m). Hitting it interrupts it |
-| Sea Tentacle | 300 | 18 | 1.15 s | 4 | The pirate cove's: rooted in the shallows (never moves, can't be pushed or knocked back; you go to it), a long, sweeping slap (3.4 m). Sinks back under when it dies. Can't be interrupted |
+| Arcane Wyrm | 1550 | 36 | 1.6 s | 60 | The body the great dragons are built on, never met by itself: a huge, wide bite. Can't be interrupted |
+| Lich | 1000 | 26 | 1.2 s | 60 | The body WoW's liches are built on, never met by itself: keeps about 9 m away and hurls fireballs. Can't be interrupted |
 | Hogger | 1100 | 24 | 1.1 s | 60 | Elwynn Forest's guardian. **Rushing Charge** (from 5 m or further, 1.2×, every 12 s); **Head Crack** (4 m all round, 1.4× a blow, 1.4 s to come, every 11 s); **Eating** (below 50% health, a 3 s cast for 6% of it back, every 25 s); **Summon Minions** (3 run in at 70%, 35% health). Blows can't be interrupted |
 | Stitches | 1450 | 30 | 1.35 s | 60 | Duskwood's guardian. **Aura of Rot** (5 m all round, 1× a blow, 1.6 s to come, every 9 s); **Frenzy** (below 30% health: 1.3× as hard and as fast). Blows can't be interrupted |
 | King Bangalash | 1150 | 24 | 0.85 s | 60 | Stranglethorn Vale's guardian. **Leaping Rush** (from 4.5 m or further, 1.3×, every 9 s); **Mangle** (3.4 m all round, 1.5× a blow, 1.2 s to come, every 10 s); **Call of the Pride** (2 run in at 35% health). Blows can't be interrupted |
@@ -5134,23 +5038,6 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Falric | 1150 | 25 | 1.2 s | 60 | One of Halls of Reflection's bosses: **Quivering Strike**, **Defiling Horror**, **Impending Despair**, **Hopelessness**. Blows can't be interrupted |
 | Nefarian | 2800 | 40 | 1.35 s | 60 | Blackwing Lair's guardian: **Shadow Flame**, **Bellowing Roar**, **Veil of Shadow**, **The Bone Constructs** (4 run in at 20% health). Blows can't be interrupted |
 | Onyxia | 2700 | 39 | 1.35 s | 60 | Onyxia's Lair's guardian: **Deep Breath**, **Wing Buffet**, **Bellowing Roar**, **Onyxian Whelps** (6 run in at 65%, 40% health). Blows can't be interrupted |
-| Captain Redbrine | 1300 | 27 | 1.1 s | 60 | The pirate cove's boss: quick on his feet, a wide cutlass sweep; two reef brutes rise with him. Can't be interrupted |
-| The Night Warden | 1250 | 27 | 1.05 s | 60 | Moonwood's boss: the sentinels' captain, a sentinel drawn 3.8 m tall, a long sweeping glaive slash (3.2 m); two sentinels rise with her. Can't be interrupted |
-| The Tyrant King | 1450 | 34 | 1.45 s | 60 | Un'Goro Crater's boss: the oldest devilsaur in the crater, a Tyrant Devilsaur drawn 6.2 m tall, a slow sweeping bite (4 m); two velociraptors rise with him. Can't be interrupted |
-| The Vilebranch Warlord | 1300 | 30 | 1.15 s | 60 | The Hinterlands' boss: the forest trolls' warlord, a headhunter drawn 3.8 m tall, a long, heavy spear thrust (3.4 m); two headhunters rise with him. Can't be interrupted |
-| The Jadefire Lord | 1300 | 28 | 1 s | 62 | Felwood's boss: the satyrs' lord, a Bleakheart Satyr drawn 3.8 m tall, both claws raked through a wide arc (3 m); two satyrs rise with him. Can't be interrupted |
-| The Storm Matriarch | 1150 | 24 | 1 s | 60 | The red canyons' boss: the harpies' queen, keeping her distance and hurling lightning; two harpy raiders rise with her. Can't be interrupted |
-| The Ember Wyrm | 1550 | 36 | 1.6 s | 60 | The dragon peaks' boss: the hardest hitter, a huge, wide bite. Can't be interrupted |
-| The Hollow Hag | 1050 | 20 | 0.9 s | 60 | The haunted woods' boss: keeps about 8 m away and throws fire quickly. Can't be interrupted |
-| Old Thunderhoof | 1350 | 30 | 1.2 s | 60 | The Barrens' boss: a great bull that charges in from far off, often. Can't be interrupted |
-| The Witch Doctor | 1250 | 26 | 1.1 s | 60 | The jungle's boss: quick for his size, a wide sweep. Can't be interrupted |
-| Chieftain | 1300 | 30 | 1.4 s | 60 | The forest's boss: waits in the ruins for his quest. Can't be interrupted |
-| The Hollow King | 1400 | 32 | 1.6 s | 60 | The cave's boss: a huge, wide slam. Can't be interrupted |
-| The Lich | 1000 | 26 | 1.2 s | 60 | The crypt's boss: keeps about 9 m away and hurls fireballs. Can't be interrupted |
-| The Bog Tyrant | 1300 | 30 | 1.3 s | 60 | The swamp's boss: a long, narrow lunge. Can't be interrupted |
-| The Sand Reaver | 1150 | 22 | 0.95 s | 60 | The desert's boss: quick, short wind-ups, often. Can't be interrupted |
-| The Rime Fiend | 1500 | 34 | 1.5 s | 60 | The snowfields' boss: the toughest, a wide, crushing blow. Can't be interrupted |
-| Chieftain's Guard | 480 | 18 | 1.2 s | 10 | Two rise with the Chieftain, either side of him (the other bosses bring two of their ground's toughest, with at least as much health). Can't be interrupted |
 | Skeletal Mage | 135 | 16 | 1.1 s | 3 | Keeps about 9 m away and throws slow, heavy fireballs |
 | Rival Warrior | 900 | 18 | 0.8 s | 16 | A rival adventurer (melee); his moves under Rival adventurers |
 | Rival Hunter | 760 | 16 | 0.8 s | 16 | A rival adventurer (shoots); his moves under Rival adventurers |
@@ -5175,7 +5062,7 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
   | Skull (no number) | 10+ above | ×0.25 | ×4 | — you won't live to see it |
 
   With your level's power keeping pace (×1.5 damage every six levels), a fight with mobs of your own level takes
-  about the same hits at every level. Camp mobs have three times the health they had; the Chieftain and his guards
+  about the same hits at every level. Camp mobs have three times the health they had, bosses
   twice. Quests have their zone's level, and their XP goes by the same colours.
 
 - At most **7** enemies attack at once, fanned out round you; the rest stand behind them, waiting their turn.

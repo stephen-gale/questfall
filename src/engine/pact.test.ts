@@ -113,7 +113,7 @@ it("has a quest board in every settlement, both sides': near where you land, wit
     expect(at, why).toBeTruthy(); expect(inTown(z.town!, at), why).toBe(true); const far = Math.hypot(at.x - land.x, at.z - land.z); expect(far, why).toBeGreaterThan(2.3); expect(far, why).toBeLessThan(20);
     const read = { x: at.x, z: at.z + 1.8 }, there = { ...read }; collide(s.worldSeed, there, 0.45); expect(Math.hypot(there.x - read.x, there.z - read.z), why).toBeLessThan(0.05);
     expect(route(z, land, [read]), why).toBeTruthy();
-    tidyBounties(s); expect(s.givers.length, why).toBe(3); expect(s.givers.every(g => g.where === k), why).toBe(true);
+    tidyBounties(s); expect(s.givers.length, why).toBe(k === 'moonglade' ? 2 : 3); expect(s.givers.every(g => g.where === k), why).toBe(true);
   }
 }, 120000);
 

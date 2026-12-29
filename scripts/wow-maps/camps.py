@@ -1,6 +1,6 @@
 """The groups of mobs WoW has and our maps lacked (each `groups.txt`'s `+` lines, by groups.py), put straight into the maps as their
 `bands`: small camps on WoW's own spots, besides the big `pockets` build2.py picks. The dungeons' and raids' are `crowds.txt`'s (crowds.py), with the `kinds` that
-may stand in each. Needs no source maps; run it after pack.py or redun.py."""
+may stand in each; outdoors those are `zonekinds.txt`'s. Needs no source maps; run it after pack.py or redun.py."""
 import os,re,json,math,itertools
 HERE=os.path.dirname(os.path.abspath(__file__))+'/';MAPS=HERE+'../../src/engine/maps/'
 # Water the shore folk need where the zone's trace has none (middle, half its width and depth; cells): Borean Tundra's Winterfin murlocs' cove.
@@ -23,6 +23,9 @@ for l in open(HERE+'crowds.txt'):
     elif l[0]=='+':
         for c in l.split(' | ')[1:]:
             tier,*spots=c.split();CROWDS.setdefault(z,[]).append([l.split()[1],int(tier),[[int(v) for v in s.split(',')] for s in spots]])
+for l in open(HERE+'zonekinds.txt'): # (outdoors: every kind that may stand there, by WoW's name for it)
+    if l[0]=='@':KINDS[z:=l[1:].strip()]=[]
+    elif l[0] not in '#\n':KINDS[z].append(l.split(':')[0])
 for table,data in(('','data'),('outland/','outland'),('northrend/','northrend'),('newlands/','newlands'),(None,'raids')):
     B={};z=None
     for l in open(HERE+table+'groups.txt') if table is not None else ():
@@ -31,7 +34,7 @@ for table,data in(('','data'),('outland/','outland'),('northrend/','northrend'),
             tier,*spots=l.split(' | ')[1].split()
             at=[[int(v) for v in s.split(',')] for s in spots];B.setdefault(z,[]).append([l.split()[1],int(tier),TOLD.get((z,l.split()[1],*at[0]),at)])
     out=re.sub(r'^    (bands|kinds): .*\n','',open(MAPS+data+'.ts').read(),flags=re.M);n=0
-    here={m[1] for m in re.finditer(r"^  '?(\w+)'?: \{$",out,re.M)};B|={k:CROWDS.get(k,[]) for k in KINDS if k in here}
+    here={m[1] for m in re.finditer(r"^  '?(\w+)'?: \{$",out,re.M)};B|={k:CROWDS.get(k) or B.get(k,[]) for k in KINDS if k in here}
     for z,b in B.items():
         at=re.search(r"^  '?%s'?: \{$"%re.escape(z),out,re.M).end();m=re.compile(r'^    pockets: .*\n',re.M).search(out,at)
         out=out[:m.end()]+('    bands: %s,\n'%json.dumps(b,separators=(',',':')) if b else '')+('    kinds: %s,\n'%json.dumps(KINDS[z],separators=(',',':')) if z in KINDS else '')+out[m.end():];n+=len(b)

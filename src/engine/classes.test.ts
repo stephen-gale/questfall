@@ -454,7 +454,7 @@ describe('the Death Knight', () => {
     const r = run(s, secs(0.8), press('gravegrip'));
     expect(r.events.some(e => e.type === 'grip')).toBe(true); expect(gap(r.s)).toBeLessThan(3.5); expect(gap(r.s)).toBeGreaterThan(0.8);
     expect(Math.hypot(r.s.player.pos.x - s.player.pos.x, r.s.player.pos.z - s.player.pos.z)).toBeLessThan(0.5); expect(r.s.player.rage).toBeGreaterThan(0);
-    const b = knight(4, ['chieftain', 0, -9]); b.enemies[0].hp = b.enemies[0].maxHp = 99999; expect(gap(run(b, secs(0.4), press('gravegrip')).s)).toBeGreaterThan(5);
+    const b = knight(4, ['hogger', 0, -9]); b.enemies[0].hp = b.enemies[0].maxHp = 99999; expect(gap(run(b, secs(0.4), press('gravegrip')).s)).toBeGreaterThan(5);
   });
   it('his thrall rises at level 10 and fights beside him', () => {
     expect(run(knight(9), secs(0.1)).s.pet ?? null).toBeNull();

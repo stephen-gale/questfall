@@ -647,6 +647,12 @@ def tangle():
 def oakleaf():
     p = Pic('#2c3018', '#080a04', seed=1134); x, y = turn(X, Y, -45); x, y = -y * 1 + 0, x; u = (X + .92) * -.0; a = ((X - .95) * -.74 + (Y + 1.0) * .67) / 2.35; b = (X - .95) * .67 + (Y + 1.0) * .74 - .16 * np.sin(np.clip(a, 0, 1) * 3); a = np.clip(a, 0, 1); W = .52 * np.clip(np.sin(a ** .8 * math.pi), 0, 1) ** .6 * (.34 + .66 * np.abs(np.sin(a * 11 - np.abs(b) * 2.6)) ** .6); s = np.abs(np.sin(a * 11 - np.abs(b) * 2.6 + 1.57)); n = fbm(X * 4, Y * 4, 5); hole = np.minimum.reduce([np.hypot(X - q, Y - w) - r for q, w, r in ((.02, .3, .07), (.3, .0, .06), (-.02, -.12, .06), (.4, .3, .05))]) + .03 * (n - .5)
     d = np.minimum(W - np.abs(b), hole); c = ramp(np.clip(.2 + .5 * n + .25 * (b < 0) + .15 * a, 0, 1), (0, '#3c4c08'), (.5, '#9cac18'), (1, '#f0ec70')); c = mix(c, full('#f4f0a0'), np.exp(-(b / .022) ** 2) * .9); c = mix(c, full('#e0e080'), smooth(.93, 1, 1 - s) * .5); c = mix(c, full('#5a4408'), smooth(.06, .0, d) * .8); p.lay(skin(c, .25 * np.clip(W - np.abs(b), 0, .4) + .06 * s + .05 * n, outlined(d, .012) * (a > 0) * (a < 1), 1.2, .35, 14), shadow=1, halo='#a0b020', halok=.3); return p
+@junk('misc_herb_13')
+def violet():
+    p = Pic('#241630', '#050308', seed=1138); F = ('#200858', '#5c28bc', '#b084f0'); leafed(p, ((-.02, .04, -1.06, .5, .34), (-.02, .04, 1.02, .82, .4), (-.02, .04, 1.08, -.36, .36), (-.02, .04, -.8, -.92, .36), (-.02, .04, .34, -1.1, .36)), F, 4, '#f0dcff', wid=.03, sh=1); p.dim(np.exp(-((X + .02) ** 2 + (Y - .04) ** 2) / .03), .6)
+    d, w = _line(np.array([(0, .04), (-.1, .4), (-.26, .78)])); p.dim(smooth(.1, .02, d), .5); p.paint(ramp(np.clip(1.2 - d / .05, 0, 1), (0, '#6c4a10'), (.6, '#e0b040'), (1, '#fff0a8')), np.clip(1.6 - d / .03, 0, 1))
+    for k, (x, y) in enumerate(((-.3, .92), (-.16, .88), (-.4, .78), (-.24, .74), (-.1, .72), (-.34, 1.02))): p.lay(solid(lambda q, x=x, y=y: [(ball(q, (x, y, .2), (.075, .075, .075)), _J('#e8b838', 1, dark='#6a3c08'))], '#fff4c0'), shadow=.6)
+    p.add(flare('#c890ff', (-.0, .04), .3, .5)); return p
 @junk('misc_herb_15')
 def vine():
     p = Pic('#33291c', '#0b0805', seed=1135)

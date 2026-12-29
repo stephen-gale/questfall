@@ -5,8 +5,8 @@ import * as THREE from 'three';
 import type { Figure } from './models';
 
 const list = (s: string) => new Set<string>(s.split(' '));
-const GRAZERS = list('rhinocalf mammothcalf tuskcalf stag kodo zhevra talbuk ram clefthoof elekk mammoth giraffe shoveltusk boar helboar havenhorse bull rhino thunderlizard parasaurolophus triceratops stegosaurus apatosaurus strider marshstrider turtle');
-const SNIFFERS = list('wolf worg bear bearcub warbear plaguebear hyena lion lioness lynx tiger panther fox plaguehound felhound corehound warhound raptor velociraptor warpstalker');
+const GRAZERS = list('rhinocalf mammothcalf tuskcalf stag kodo zhevra talbuk ram clefthoof elekk mammoth giraffe shoveltusk boar helboar havenhorse rhino thunderlizard strider marshstrider turtle');
+const SNIFFERS = list('wolf worg bear bearcub warbear plaguebear hyena lion lioness lynx tiger panther plaguehound felhound corehound warhound raptor velociraptor warpstalker');
 
 /** `near`: how close you are when they look up (m), `far`: and when they go back to it; `down`, `up`: how long they keep their heads down and up (s); `ease`: how fast the head goes
  *  (a second); `turn`: how far round it looks (rad); `lift`: how far up (rad); `sniff`: how much of the way down a hunter's nose goes; `off`: past this far from you nobody sees (m). */

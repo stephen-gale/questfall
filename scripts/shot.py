@@ -114,7 +114,7 @@ with sync_playwright() as p:
         pg.evaluate(f"__tp({(q['x'] + q['w'] / 2) * 4}, {(q['z'] + q['h']) * 4 - 2})"); pg.wait_for_timeout(1800); pg.screenshot(path=f'shots/{k}.png')
         if k == 'crypt':
             # A crypt camp: the skeletons lying among the bones, then getting up as you walk in.
-            cc = pg.evaluate("__zone().camps.find(c => c.enemies.every(e => e !== 'ghost' && e !== 'wraith'))")
+            cc = pg.evaluate("__zone().camps.find(c => c.enemies.includes('minion'))")
             pg.evaluate("__set(s => { s.enemies = []; for (const c of s.camps) c.status = 'dormant'; })")
             pg.evaluate(f"__tp({cc['x']}, {cc['z'] + 12})"); pg.wait_for_timeout(1500); pg.screenshot(path='shots/crypt-lying.png')
             pg.evaluate(f"__tp({cc['x']}, {cc['z'] + 8})"); pg.wait_for_timeout(1100); pg.screenshot(path='shots/crypt-awaken.png')
@@ -123,21 +123,9 @@ with sync_playwright() as p:
             for name, js in [('canyons-harpies', "[...__zone().camps].sort((a, b) => a.z - b.z).find(c => c.enemies.includes('harpy'))"), ('canyons-raptors', "__zone().camps.find(c => c.enemies.includes('raptor'))")]:
                 c = pg.evaluate(js)
                 if c: pg.evaluate(f"__tp({c['x']}, {c['z'] + 9})"); pg.wait_for_timeout(2200); pg.screenshot(path=f'shots/{name}.png')
-        if k == 'cove':
-            # A pirates' camp by its shack, a tentacle camp in the shallows, a jetty and the ship moored off the shore.
-            for name, js in [('cove-crew', "__zone().camps.find(c => c.enemies.includes('corsair'))"), ('cove-tentacles', "__zone().camps.find(c => c.enemies.includes('tentacle'))"),
-                             ('cove-drowned', "__zone().camps.find(c => c.enemies.includes('gunner'))"), ('cove-jetty', "[...__zone().siteCells.values()].flat().find(p => p.kind === 'pk_ship_large')")]:
-                c = pg.evaluate(js)
-                if not c: continue
-                dz = 30 if name == 'cove-jetty' else 9
-                pg.evaluate(f"__tp({c['x']}, {c['z'] + dz})"); pg.wait_for_timeout(2200); pg.screenshot(path=f'shots/{name}.png')
     fl = pg.evaluate("__zone().flight.at"); pg.evaluate(f"__tp({fl['x']}, {fl['z'] + 2})"); pg.wait_for_timeout(600)
     pg.evaluate(f"__fly('town')"); pg.wait_for_timeout(4500); pg.screenshot(path='shots/flown-home.png')
     pg.evaluate("__fly('forest')"); pg.wait_for_timeout(4500)
-    # The bosses, one to each kind of ground, in a line.
-    for i, group in enumerate([['chieftain', 'sporeking', 'lich'], ['bogtyrant', 'sandreaver', 'rimefiend']]):
-        pg.evaluate("""([g, i]) => __set(s => { s.enemies = g.map((type, k) => ({ id: 700 + 10 * i + k, type, level: 1, camp: 0, home: { ...s.player.pos }, pos: { x: s.player.pos.x + (k - 1) * 3.4, z: s.player.pos.z - 4.5 }, knock: { x: 0, z: 0 }, facing: 0, hp: 100, maxHp: 100, state: 'stunned', t: 99, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 })); })""", [group, i])
-        pg.wait_for_timeout(1500); pg.screenshot(path=f'shots/bosses-{i + 1}.png')
     # The forest's newer mobs in a line: a woodland bandit, an ogre, a rock elemental (and a hobgoblin for size).
     pg.evaluate("__set(s => { s.enemies = ['woodbandit', 'ogre', 'bat'].map((type, k) => ({ id: 760 + k, type, level: 1, camp: 0, home: { ...s.player.pos }, pos: { x: s.player.pos.x + (k - 1) * 3.2, z: s.player.pos.z - 5 }, knock: { x: 0, z: 0 }, facing: 0, hp: 100, maxHp: 100, state: 'stunned', t: 99, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 })); })")
     pg.wait_for_timeout(1500); pg.screenshot(path='shots/forest-mobs.png')

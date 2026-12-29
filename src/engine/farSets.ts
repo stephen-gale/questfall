@@ -90,7 +90,7 @@ export const FAR_SETS: readonly Record<ClassId, FarSet | null>[] = [
     priest: ["Crimson Acolyte's Regalia", 'Crimson Acolyte *', 'Cowl', 'Mantle', 'Raiments', 'Cuffs', 'Handwraps', 'Cord', 'Pants', 'Treads'],
     warlock: ["Dark Coven's Regalia", 'Dark Coven *', 'Hood', 'Shoulderpads', 'Robe', 'Bracers', 'Gloves', 'Cord', 'Leggings', 'Boots'],
     shaman: ["Frost Witch's Regalia", "Frost Witch's *", 'Helm', 'Shoulderpads', 'Hauberk', 'Bracers', 'Gloves', 'Girdle', 'Kilt', 'Treads'],
-    dreadknight: ["Scourgelord's Battlegear", "Scourgelord's *", 'Helmet', 'Pauldrons', 'Battleplate', 'Bracers', 'Gauntlets', 'Girdle', 'Legplates', 'Sabatons'],
+    dreadknight: ["Scourgelord's Battlegear", 'Scourgelord *', 'Helmet', 'Pauldrons', 'Battleplate', 'Bracers', 'Gauntlets', 'Girdle', 'Legplates', 'Sabatons'],
   },
 ];
 

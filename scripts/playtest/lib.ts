@@ -6,17 +6,24 @@ import { TICK, TWIN, ABILITIES, ENEMIES, isBoss, PASSIVE, type AbilityId } from 
 import { suggested, setFor } from '../../src/ui/loadout';
 import { popsOf } from '../../src/ui/classes';
 import { CELL, standable, zone, zoneSeed, type ZoneKind } from '../../src/engine/world';
-import { GUARDIANS, movesFor } from '../../src/engine/guardians';
+import { GUARDIANS, guardianIn, movesFor } from '../../src/engine/guardians';
+import { armsAt, bossItem } from '../../src/engine/bossLoot';
+import { ROAD } from '../../src/engine/rifts';
+import { mapOf } from '../../src/engine/maps';
 import { route, along, detour, townWay } from '../../src/engine/nav';
 import { seedFor, withCity, type City } from '../../src/engine/sides';
 import type { State, GameEvent, Vec } from '../../src/engine/types';
 
 const gears: any = {};
+const bossesIn = (k: any): any[] => mapOf(k)?.bosses?.map(b => b[0]) ?? [guardianIn(k)!];
 export const gear = (cls: ClassId, level: number, style: string, how = 'green') => gears[[cls, level, style, how].join()] ??= kitOf(wornFor(cls, level, style, how), cls, level);
 /** What such a character has on, piece by piece. */
 export function wornFor(cls: ClassId, level: number, style: string, how = 'green') {
   const worn: any = {}; let seed = 1234;
   if (/^set\d+$/.test(how)) { let id = 1; for (const k of Object.keys(SETS[1][hasSet(cls, 1) ? cls : 'knight'].pieces).filter(k => hasSet(cls, 1) || k !== 'shield')) { const set = +how.slice(3) as 0, own = hasSet(cls, set), it = own ? epicItem(cls, k as any, id++, set) : { ...epicItem('knight', k as any, id++, set), name: 'Of no set' }; worn[({ one: 'main', orb: 'quiver' } as any)[k] ?? k] = it; } }
+  // (A set is armour alone: what's in the hands is off that tier's bosses, or the tier before's.)
+  if (/^set\d+$/.test(how)) for (let set = +how.slice(3), id = 50; set >= 0; set--) for (const st of ROAD.filter(x => x.set === set)) for (const a of armsAt(bossesIn(st.zone), cls)) { if (a.material) continue; const it = bossItem(a, cls, id++, st);
+    if (!usable(cls, it, level)) continue; for (const sl of slotsFor(it.kind)) { if (sl === 'off' && style !== 'dual') continue; if (!worn[sl]) { worn[sl] = it; break; } } }
   for (let n = 0; n < 2500; n++) { let it: any; [it, seed] = rollItem(seed, Math.max(1, level - 2), n + 100, how === 'blue' ? 'blue' : 'green', level, cls);
     if (!usable(cls, it, level)) continue;
     for (const sl of slotsFor(it.kind)) { if (sl === 'off' && style !== 'dual') continue; if (!worn[sl]) { worn[sl] = it; break; } } }

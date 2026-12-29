@@ -67,7 +67,7 @@ export const sure = (s: State) => { for (const e of s.enemies) e.level = s.level
 /** A character of `level` (abilities known by level), in the arena. */
 export const at = (level: number, ...placed: [EnemyType, number, number][]) => { const s = arena(...placed); s.level = level; for (const e of s.enemies) e.level = level; return s; };
 /** Take a quest from the first giver (the others' left on offer), `have` of it done already. */
-export const take = (s: State, id: QuestId, have = 0, where: ZoneKind = QUESTS.find(q => q.id === id)!.ground ?? 'forest') => { s.questZone = where; s.givers = [{ ...s.givers[0], quest: id, have, status: 'taken', where, at: 0 }, ...s.givers.slice(1).map((g, k) => ({ ...g, status: 'offer' as const, where, at: k + 1 }))]; return s; };
+export const take = (s: State, id: QuestId, have = 0, where: ZoneKind = QUESTS.find(q => q.id === id)!.in ?? 'forest') => { s.questZone = where; s.givers = [{ ...s.givers[0], quest: id, have, status: 'taken', where, at: 0 }, ...s.givers.slice(1).map((g, k) => ({ ...g, status: 'offer' as const, where, at: k + 1 }))]; return s; };
 /** In the quest zone (or another, `to`), as if flown there. */
 export const there = (s: State, to = s.questZone) => { if (zone(s.worldSeed).kind !== to) { s.worldSeed = zoneSeed(s.townSeed, to); s.camps = []; s.loot = []; } return s; };
 export const home = (s: State) => { if (zone(s.worldSeed).kind !== 'town') { s.worldSeed = zoneSeed(s.townSeed, 'town'); s.camps = []; s.loot = []; } return s; };

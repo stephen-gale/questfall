@@ -9,7 +9,7 @@ import { figureHeights, keepPaint, paintFigure } from './paint';
 import { asset } from './asset';
 import { clothe, cutClothes } from './clothes';
 import * as THREE from 'three';
-import { ARMOUR_SLOTS, EPIC_SETS, armourType, bracketOf, isSetPiece, setOf as classSet, setTier, type ClassId, type GearSlot, type Item, type Style, type WeaponType } from '../engine/loot';
+import { ARMOUR_SLOTS, armourType, bracketOf, setOf as classSet, setTier, type ClassId, type GearSlot, type Item, type Style } from '../engine/loot';
 import { armOf } from '../engine/bossLoot';
 import type { Figure } from './models';
 import { propGroup } from './world';
@@ -134,16 +134,8 @@ const plainly = (f: Figure, d: Dressing) => { if (!f.body.userData.partly && Obj
 
 // ── Weapons ──────────────────────────────────────────────────────────────────────────────────────────────────────
 // (which model each green and blue is: src/engine/gearNames.ts; all our own, scripts/blender/weapons.py, docs/mechanics.md, Weapon looks)
-/** The classes' epic weapons and shields, each its own model (by the first word of its name). */
-const EPIC_LOOK: Record<string, string> = {
-  Kingsbane: 'kingsbane', Ashfall: 'ashfall', Bulwark: 'ashen_bulwark', Dawnmaul: 'dawnmaul', Dawnforge: 'dawnforge', Aegis: 'sunward_aegis',
-  Nightsting: 'nightsting', Thunderstring: 'thunderstring', Thornclaw: 'thornclaw', Moonbough: 'moonbough',
-  Astralis: 'astralis', Lightbinder: 'lightbinder', Soulwick: 'soulwick', Stormroot: 'stormroot',
-};
-/** A Hunter's sets' weapon where their race shoots no bow. */
-const SET_SHOTS: Partial<Record<WeaponType, string>> = { crossbow: 'xbow_carver', gun: 'core_marksman' };
-/** The Death Knight's runeblades, in one hand and in two (scripts/blender/weapons_dread.py): his sets' swords, and the ordinary ones of his last class. */
-const RUNEBLADES = { set: ['ramskull_runeblade', 'ebon_greatsword'], plain: ['runed_soulsaber', 'runed_soulblade'] } as const;
+/** The Death Knight's runeblades, in one hand and in two (scripts/blender/weapons_dread.py): the ordinary ones of his last class. */
+const RUNEBLADES = ['runed_soulsaber', 'runed_soulblade'] as const;
 /** A rare (blue) or epic one of the last two classes is drawn bigger: the super-sized look is kept for the end game's. */
 const RARE_SIZE = 1.12;
 /** Shields beside his own round shield's size (a buckler): drawn bigger, as WoW's: a heater from his shoulder to his knee. */
@@ -171,11 +163,7 @@ export function lookOf(it: Item): { key: string; scale: number } {
   const b = bracketOf(it.level), arm = armOf(it);
   if (arm) return { key: `gw_${arm.look}`, scale: b >= 4 ? RARE_SIZE : 1 };
   const w = it.weapon ?? 'sword';
-  const cls = classSet(it), tier = setTier(it) ?? 0, twin = cls && cls !== 'dreadknight' && tier > 2 ? EPIC_SETS[cls].pieces[it.kind]?.name : it.name; // (Tiers 2 to 10 share Tier 1's weapons, WoW's having none)
-  const epic = isSetPiece(it) && twin ? cls === 'dreadknight' ? RUNEBLADES.set[it.kind === 'two' ? 1 : 0] : EPIC_LOOK[twin.split(/[ ,]/)[0]]
-    : w === 'sword' && it.name.startsWith(SOULBLADE) ? RUNEBLADES.plain[it.kind === 'two' ? 1 : 0] : undefined;
-  if (it.weapon && SET_SHOTS[it.weapon] && isSetPiece(it)) return { key: `gw_${SET_SHOTS[it.weapon]}`, scale: b >= 4 ? RARE_SIZE : 1 };
-  if (epic) return { key: `gw_${epic}`, scale: b >= 4 ? RARE_SIZE : 1 };
+  if (w === 'sword' && it.name.startsWith(SOULBLADE)) return { key: `gw_${RUNEBLADES[it.kind === 'two' ? 1 : 0]}`, scale: b >= 4 ? RARE_SIZE : 1 };
   if (it.rarity === 'poor' && (w === 'bow' || w === 'gun')) return { key: w === 'bow' ? 'gw_worn_bow' : 'gw_old_blunderbuss', scale: 1 }; // (what a Hunter starts with)
   const fine = fineOf(it), row = it.kind === 'shield' ? (fine ? BLUE_SHIELDS : GREEN_SHIELDS)[b] : undefined;
   const [look] = row?.find(([, name]) => it.name.startsWith(name)) ?? armFor(it.kind, b, w, fine, it.id);
@@ -672,9 +660,8 @@ function orbOn(f: Figure, it: Item | undefined) {
 /** Where the orb sits in her left hand (its frame). */
 export const ORB = { x: 0, y: 0.08, z: 0.02 };
 
-/** Quivers, by class. */
 /** A quiver's or an orb's model. */
-export const offLook = (it: Item) => `gw_${armFor(it.kind, bracketOf(it.level), undefined, fineOf(it), it.id)[0]}`;
+export const offLook = (it: Item) => `gw_${armOf(it)?.look ?? armFor(it.kind, bracketOf(it.level), undefined, fineOf(it), it.id)[0]}`;
 
 /** Her quiver, on her back (on the chest bone, behind and over her left shoulder). */
 function quiverOn(f: Figure, it: Item | undefined) {
