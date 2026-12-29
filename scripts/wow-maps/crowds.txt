@@ -17,8 +17,8 @@
 = snake 26 Deviate Python, Deviate Viper, Deviate Adder
 = windserpent 24 Deviate Dreadfang, Deviate Venomwing
 = bogbeast 22 Deviate Shambler
-= crocolisk 14 Deviate Crocolisk
-= ooze 12 Evolving Ectoplasm
++ crocolisk 14 Deviate Crocolisk | 1 98,65 100,68 | 0 35,49 38,47
++ ooze 12 Evolving Ectoplasm | 3 136,54 138,57 | 0 39,44 37,41
 
 @cave
 : banditmage buccaneer goblin goblincaster shredder woodbandit
@@ -27,7 +27,7 @@
 = buccaneer 40 Defias Pirate
 = goblincaster 6 Goblin Engineer
 = magus 1 Defias Squallshaper
-= shredder 1 Sneed's Shredder
+- shredder 1 Sneed's Shredder
 
 @shadowfang
 : banshee bat voidwalker worg worgen worgencaster zombie
@@ -35,7 +35,7 @@
 = banshee 35 Haunted Servitor, Wailing Guardsman, Tormented Officer
 = worg 18 Slavering Worg, Bleak Worg, Wolfguard Worg
 = worgencaster 14 Shadowfang Moonwalker
-= zombie 8 Lupine Horror, Deathsworn Captain
++ zombie 8 Lupine Horror, Deathsworn Captain | 1 129,79 127,76
 = bat 2 Vile Bat, Blood Seeker
 
 @blackfathom
@@ -46,11 +46,16 @@
 = duskdoomsayer 23 Twilight Aquamancer, Twilight Shadowmage, Twilight Elementalist
 = murloc 22 Blindlight Murloc, Murkshallow Snapclaw, Blindlight Muckdweller
 = duskzealot 20 Twilight Reaver, Twilight Loreseeker
-= satyrrogue 14 Fallenroot Shadowstalker
++ satyrrogue 14 Fallenroot Shadowstalker | 2 76,88 73,86 | 2 42,86 44,83
 = turtle 13 Aku'mai Snapjaw, Aku'mai Fisher
-= satyrcaster 11 Fallenroot Hellcaller
-+ threshadon 8 Deep Pool Threshfin | 2 92,102 95,104
++ satyrcaster 11 Fallenroot Hellcaller | 2 76,100 74,103
++ threshadon 8 Deep Pool Threshfin | 3 104,117 107,119
 = tideseer 5 Blindlight Oracle
+- gelihast 1 Gelihast
+- ghamoora 1 Ghamoo-ra
+- kelris 1 Twilight Lord Kelris
+- sarevess 1 Lady Sarevess
+- serrakis 1 Old Serra'kis
 
 @stockade
 : banditmage footpad ironguard woodbandit
@@ -61,12 +66,12 @@
 : gnome gnomebot gnomestrider gnometank ironguard ooze radguard sparkwright trogg troggcaster
 = gnome 118 Leprous Assistant, Leprous Machinesmith
 = trogg 80 Caverndeep Burrower, Caverndeep Ambusher, Irradiated Pillager
-= gnomestrider 46 Mechanized Sentry, Mechano-Flamewalker
-+ ironguard 35 Dark Iron Agent, Dark Iron Ambassador | 3 40,93 38,90 | 3 25,73 27,70
-= gnomebot 24 Arcane Nullifier X-21
++ gnomestrider 46 Mechanized Sentry, Mechano-Flamewalker | 0 98,44 101,42 | 3 71,113 74,111 | 2 130,92 133,94
+= ironguard 35 Dark Iron Agent, Dark Iron Ambassador
++ gnomebot 24 Arcane Nullifier X-21 | 3 35,93 32,91 | 3 26,66 24,63
 = sparkwright 24 Leprous Technician
-= ooze 19 Irradiated Slime
-= gnometank 11 Mechano-Tank, Peacekeeper Security Suit
++ ooze 19 Irradiated Slime | 0 126,35 128,32 | 0 110,49 107,47
++ gnometank 11 Mechano-Tank, Peacekeeper Security Suit | 2 59,71 56,69
 = radguard 9 Leprous Defender
 = troggcaster 9 Caverndeep Reaver
 
@@ -83,7 +88,7 @@
 = banshee 49 Unfettered Spirit, Haunting Phantasm
 = inquisitor 16 Scarlet Torturer, Scarlet Scryer
 = zombie 13 Anguished Dead
-= minion 6 Fallen Champion
++ minion 6 Fallen Champion | 2 58,59 62,59
 = crusader 2 Scarlet Sentry
 
 @scarletlibrary
@@ -108,12 +113,12 @@
 = brute 30 Splinterbone Centurion
 = ghoul 28 Boneflayer Ghoul, Thorn Eater Ghoul
 = zombie 18 Withered Reaver, Withered Spearhide
-+ banshee 15 Frozen Soul, Freezing Spirit | 2 81,68 79,71 | 2 18,89 21,87
++ banshee 15 Frozen Soul, Freezing Spirit | 2 79,67 77,70 | 2 23,86 20,84
 = skelmage 14 Skeletal Frostweaver, Skeletal Summoner, Splinterbone Captain
-= earthcaller 10 Death's Head Necromancer
++ earthcaller 10 Death's Head Necromancer | 3 117,47 120,45
 = plagueboar 10 Withered Battle Boar, Battle Boar Horror
-= quilboar 5 Death's Head Geomancer
-= abomination 1 Glutton
++ quilboar 5 Death's Head Geomancer | 1 65,41 68,43
+- abomination 1 Glutton
 
 @uldaman
 : basilisk bat earthen firebinder ironguard rockelemental scorpid trogg troggcaster wargolem
@@ -121,20 +126,20 @@
 = trogg 67 Stonevault Rockchewer, Stonevault Brawler, Stonevault Cave Lurker
 = scorpid 44 Cleft Scorpid, Deadly Cleft Scorpid, Venomlash Scorpid
 = troggcaster 38 Stonevault Oracle, Stonevault Geomancer, Stonevault Flameweaver
-= rockelemental 20 Stone Steward, Stone Keeper, Vault Warder
++ rockelemental 20 Stone Steward, Stone Keeper, Vault Warder | 2 71,47 74,45 | 2 35,104 32,106
 = ironguard 12 Shadowforge Relic Hunter, Shadowforge Geologist, Shadowforge Archaeologist
-= bat 8 Shrike Bat
-= basilisk 4 Jadespine Basilisk
++ bat 8 Shrike Bat | 2 44,88 46,85
++ basilisk 4 Jadespine Basilisk | 1 67,92 64,94
 = firebinder 2 Shadowforge Darkcaster
-= wargolem 1 Ancient Stone Keeper
+- wargolem 1 Ancient Stone Keeper
 
 @zulfarak
 : basilisk sandtroll sandtrollhexer scarab serpent zombie
 = sandtroll 103 Sandfury Blood Drinker, Sandfury Shadowhunter, Sandfury Executioner
 = scarab 70 Scarab
 = sandtrollhexer 57 Sandfury Shadowcaster, Sandfury Witch Doctor, Witch Doctor Zum'rah
-= basilisk 27 Sul'lithuz Sandcrawler, Sul'lithuz Hatchling, Sul'lithuz Abomination
-+ serpent 4 Sandfury Guardian | 1 72,47 76,47
++ basilisk 27 Sul'lithuz Sandcrawler, Sul'lithuz Hatchling, Sul'lithuz Abomination | 2 124,39 125,43 | 2 22,53 26,54
+= serpent 4 Sandfury Guardian
 - ironguard 1 Murta Grimgut
 
 @maraudon
@@ -145,17 +150,17 @@
 = grub 56 Vile Larva
 = ooze 51 Noxious Slime, Creeping Sludge
 = crocolisk 31 Subterranean Diemetradon
-+ turtle 26 Stolid Snapjaw | 2 51,87 48,89 | 3 40,144 43,146
-= satyr 22 Putridus Trickster
-+ dryad 18 Sister of Celebrian, Celebrian Dryad | 1 39,52 37,55 | 0 86,27 88,24
-= giant 16 Primordial Behemoth
-= satyrcaster 16 Putridus Satyr
-= fencreeper 13 Cavern Lurker, Cavern Shambler
-= treant 12 Deeprot Stomper
-= hydra 11 Thessala Hydra
-= treantcaster 10 Deeprot Tangler
-= rockelemental 8 Theradrim Guardian, Meshlok the Harvester
-= satyrrogue 7 Putridus Shadowstalker
+= turtle 26 Stolid Snapjaw
++ satyr 22 Putridus Trickster | 1 85,74 83,71 | 1 51,57 53,60
+= dryad 18 Sister of Celebrian, Celebrian Dryad
++ giant 16 Primordial Behemoth | 3 77,136 74,134 | 2 66,108 69,110
++ satyrcaster 16 Putridus Satyr | 0 103,58 105,55 | 0 82,45 85,43
++ fencreeper 13 Cavern Lurker, Cavern Shambler | 1 55,62 53,59 | 1 65,48 63,51
++ treant 12 Deeprot Stomper | 0 87,52 85,49 | 1 64,71 66,74
++ hydra 11 Thessala Hydra | 3 41,111 39,108
++ treantcaster 10 Deeprot Tangler | 1 86,64 90,62
++ rockelemental 8 Theradrim Guardian, Meshlok the Harvester | 3 86,156 83,154
++ satyrrogue 7 Putridus Shadowstalker | 1 69,64 73,64
 - banshee 1 Spirit of Veng
 - centaur 1 Spirit of Maraudos
 
@@ -164,24 +169,24 @@
 = grub 75 Slime Maggot
 = scalebane 72 Nightmare Scalebane
 = troll 58 Atal'ai Warrior, Atal'ai Slave
-+ borer 40 Murk Worm | 1 90,25 92,22 | 2 36,102 39,100 | 1 88,22 93,27
+= borer 40 Murk Worm
 = trollhexer 40 Atal'ai Witch Doctor, Atal'ai High Priest
 = mossflayer 16 Atal'ai Deathwalker, Unliving Atal'ai
-= ooze 15 Saturated Ooze, Oozeling
-+ windserpent 7 Hakkari Frostwing, Spawn of Hakkar | 1 90,25 92,22
++ ooze 15 Saturated Ooze, Oozeling | 3 36,118 33,116 | 3 28,68 31,66
+= windserpent 7 Hakkari Frostwing, Spawn of Hakkar
 = mosscannibal 4 Atal'ai Corpse Eater
 - zombie 1 Ogom the Wretched
 
 @blackrockdepths
 : borer duskdoomsayer duskzealot firebinder firehound golem golemling ironguard wargolem
 = ironguard 631 Anvilrage Reservist, Anvilrage Guardsman, Anvilrage Footman
-= firehound 102 Bloodhound, Bloodhound Mastiff
++ firehound 102 Bloodhound, Bloodhound Mastiff | 0 59,118 59,113 | 0 66,147 69,149 | 0 29,111 32,113
 = golemling 75 Fireguard Destroyer, Blazing Fireguard, Fireguard
 = firebinder 72 Anvilrage Medic, Doomforge Arcanasmith, Shadowforge Flame Keeper
-= duskdoomsayer 31 Twilight Emissary, Twilight's Hammer Ambassador, Ambassador Flamelash
-= duskzealot 29 Twilight's Hammer Torturer, Twilight Bodyguard
++ duskdoomsayer 31 Twilight Emissary, Twilight's Hammer Ambassador, Ambassador Flamelash | 3 138,23 136,26 | 1 79,125 69,127
++ duskzealot 29 Twilight's Hammer Torturer, Twilight Bodyguard | 0 58,143 60,140 | 1 82,84 81,80
 = wargolem 28 Warbringer Construct, Ragereaver Golem, Wrath Hammer Construct
-= golem 12 Molten War Golem, Ironhand Guardian
++ golem 12 Molten War Golem, Ironhand Guardian | 2 68,51 65,49 | 3 127,24 118,24
 
 @lowerblackrock
 : ogre ogremage orc orccaster scarab scorpid spider troll trollaxe trollhexer worg
@@ -192,10 +197,10 @@
 = spider 19 Spire Spiderling, Spire Spider
 = troll 18 Smolderthorn Headhunter, Smolderthorn Berserker
 = ogre 17 Spirestone Reaver, Spirestone Warlord, Spirestone Enforcer
-= scarab 14 Spire Scarab
++ scarab 14 Spire Scarab | 0 46,61 48,58 | 1 92,45 96,45
 = ogremage 13 Spirestone Ogre Magus, Spirestone Battle Mage, Spirestone Mystic
 = trollaxe 9 Smolderthorn Axe Thrower
-+ scorpid 6 Spire Scorpid | 0 66,28 68,25
++ scorpid 6 Spire Scorpid | 1 26,101 29,99
 
 @upperblackrock
 : blackdrake blackflamecaller blackwhelp dragonspawn drakonid firebinder orc orccaster scalebane worg wyrmkin
@@ -204,29 +209,29 @@
 = dragonspawn 21 Rage Talon Dragonspawn
 = scalebane 13 Rage Talon Dragon Guard, Rage Talon Captain
 = wyrmkin 10 Rage Talon Flamescale
-= blackflamecaller 8 Rage Talon Fire Tongue
++ blackflamecaller 8 Rage Talon Fire Tongue | 2 132,54 129,56
 = firebinder 7 Blackhand Incarcerator
 = drakonid 2 Chromatic Elite Guard
 
 @diremauleast
 : imp lasher ogre satyr satyrcaster satyrrogue treant treantcaster
 = lasher 165 Whip Lasher, Phase Lasher, Death Lash
-= treant 43 Warpwood Treant, Warpwood Crusher, Warpwood Guardian
++ treant 43 Warpwood Treant, Warpwood Crusher, Warpwood Guardian | 0 48,97 46,100 | 3 86,18 89,16 | 2 59,47 62,49
 = satyr 21 Wildspawn Satyr, Wildspawn Trickster
 = imp 20 Wildspawn Imp
 = satyrcaster 17 Wildspawn Betrayer, Wildspawn Felsworn, Wildspawn Hellcaller
 = satyrrogue 16 Wildspawn Rogue, Wildspawn Shadowstalker
-= treantcaster 6 Warpwood Tangler
++ treantcaster 6 Warpwood Tangler | 1 62,98 59,100
 
 @diremaulwest
 : apparition arcaneelemental minion nightelf nightelfdruid treant zombie
 = arcaneelemental 97 Arcane Feedback, Mana Remnant, Arcane Aberration
 = apparition 60 Eldreth Spirit, Eldreth Apparition, Eldreth Seether
-= minion 36 Skeletal Highborne, Rotting Highborne
++ minion 36 Skeletal Highborne, Rotting Highborne | 0 118,32 121,30 | 1 95,72 96,68
 = treant 31 Petrified Treant, Ironbark Protector, Petrified Guardian
 = nightelf 18 Highborne Summoner
 = nightelfdruid 9 Eldreth Darter
-= zombie 1 Tsu'zee
+- zombie 1 Tsu'zee
 
 @diremaulnorth
 : hyena lasher ogre ogremage scarab treant
@@ -242,8 +247,8 @@
 = ghoul 25 Diseased Ghoul
 = whelp 22 Plagued Hatchling
 = minion 19 Risen Guard, Splintered Skeleton, Risen Warrior
-= banshee 17 Spectral Tutor, Spectral Researcher, Spectral Teacher
-= abomination 12 Risen Construct
++ banshee 17 Spectral Tutor, Spectral Researcher, Spectral Teacher | 0 84,58 81,56 | 3 33,106 30,104
++ abomination 12 Risen Construct | 1 37,80 42,80 | 1 22,66 24,69
 = skelmage 4 Risen Bonewarder
 - felguard 1 Blood Steward of Kirtonos
 
@@ -254,23 +259,23 @@
 = minion 48 Skeletal Guardian
 = brute 44 Skeletal Berserker
 = inquisitor 39 Crimson Conjuror, Crimson Sorcerer, Crimson Battle Mage
-+ banshee 18 Spectral Citizen, Ghostly Citizen | 0 96,29 93,27 | 0 136,35 134,38
-= ghoul 18 Plague Ghoul
-= abomination 3 Patchwork Horror
++ banshee 18 Spectral Citizen, Ghostly Citizen | 1 136,35 134,38 | 1 80,27 84,27
++ ghoul 18 Plague Ghoul | 0 132,41 129,43 | 1 81,27 85,27
++ abomination 3 Patchwork Horror | 1 128,31 125,29
 - barthilas 1 Magistrate Barthilas
 
 @stratholmedead
 : abomination abomspewer banshee brute cryptfiend deathknight gargoyle ghoul minion necromancer skelmage zombie
 = ghoul 53 Plague Ghoul, Ghoul Ravener, Fleshflayer Ghoul
-+ necromancer 33 Thuzadin Necromancer, Thuzadin Acolyte | 0 80,108 78,111 | 1 105,69 110,69
-= banshee 31 Shrieking Banshee, Spectral Citizen, Wailing Banshee
+= necromancer 33 Thuzadin Necromancer, Thuzadin Acolyte
++ banshee 31 Shrieking Banshee, Spectral Citizen, Wailing Banshee | 0 52,82 49,80 | 2 82,41 84,44
 = zombie 29 Ravaged Cadaver, Mangled Cadaver, Stonespine
 = minion 21 Skeletal Guardian
 = brute 19 Skeletal Berserker
 = skelmage 14 Thuzadin Shadowcaster
-= cryptfiend 13 Crypt Crawler, Crypt Beast
++ cryptfiend 13 Crypt Crawler, Crypt Beast | 2 77,44 80,46 | 0 85,78 87,75
 = abomspewer 9 Venom Belcher
-= gargoyle 7 Rockwing Gargoyle
++ gargoyle 7 Rockwing Gargoyle | 1 97,73 94,75
 = abomination 6 Bile Spewer, Patchwork Horror
 - unforgiven 1 The Unforgiven
 
@@ -283,7 +288,6 @@
 = geist 12 Frenzied Geist
 = worg 6 Savage Worg
 = vrykulmaiden 4 Dragonflayer Heartsplitter
-- brute 1 Skarvald the Constructor
 - keleseth 1 Prince Keleseth
 
 @utgardepinnacle
@@ -303,13 +307,13 @@
 : arcaneelemental dragonspawn drake footpad frayer manawyrm shadowmage treant treantcaster whelp wyrmkin
 = frayer 44 Crystalline Frayer
 = arcaneelemental 38 Crazed Mana-Wraith, Crazed Mana-Surge, Chaotic Rift
-= treant 17 Crystalline Keeper, Crystalline Protector
++ treant 17 Crystalline Keeper, Crystalline Protector | 1 129,82 133,82 | 0 126,125 123,127
 = shadowmage 15 Mage Hunter Ascendant, Mage Hunter Initiate
-= whelp 14 Azure Enforcer
++ whelp 14 Azure Enforcer | 3 102,15 106,15 | 2 69,56 66,58
 = footpad 11 Mage Slayer, Steward
-+ manawyrm 9 Crazed Mana-Wyrm | 3 104,26 106,23
-= treantcaster 8 Crystalline Tender
-+ drake 6 Azure Skyrazor | 3 134,34 137,36
+= manawyrm 9 Crazed Mana-Wyrm
++ treantcaster 8 Crystalline Tender | 0 125,126 127,123
++ drake 6 Azure Skyrazor | 2 114,48 111,50
 = wyrmkin 6 Azure Scale-Binder
 = dragonspawn 4 Azure Warder
 
@@ -318,7 +322,7 @@
 = drake 38 Azure Ring Guardian
 = whelp 35 Azure Ley-Whelp, Greater Ley-Whelp
 = shadowmage 14 Ring-Lord Conjurer, Ring-Lord Sorceress
-= centrifuge 10 Centrifuge Construct
++ centrifuge 10 Centrifuge Construct | 3 86,146 84,143
 = wyrmkin 7 Azure Spellbinder
 = dragonspawn 6 Azure Inquisitor
 
@@ -327,7 +331,7 @@
 = scarab 35 Skittering Swarmer
 = nerubian 32 Anub'ar Brood Keeper, Anub'ar Warrior, Anub'ar Skirmisher
 = crusher 1 Anub'ar Crusher
-= cryptfiend 1 Anub'ar Crypt Fiend
+- cryptfiend 1 Anub'ar Crypt Fiend
 
 @ahnkahet
 : airelemental duskdoomsayer duskzealot faceless fleshgiant fungalgiant geist golemling nerubian scarab skelmage spiderlurker waterelemental
@@ -336,14 +340,14 @@
 = spiderlurker 21 Deep Crawler, Ahn'kahar Web Winder
 = geist 20 Plundering Geist, Bonegrinder
 = nerubian 19 Ahn'kahar Spell Flinger, Ahn'kahar Slasher
-+ skelmage 7 Frostbringer | 2 98,50 100,53
+= skelmage 7 Frostbringer
 = duskdoomsayer 6 Twilight Darkcaster
 = fungalgiant 6 Savage Cave Beast
-+ airelemental 5 Bound Air Elemental | 2 78,94 80,91
++ airelemental 5 Bound Air Elemental | 1 103,80 100,82
 = fleshgiant 4 Plague Walker
-+ golemling 4 Bound Fire Elemental | 2 78,94 80,91
++ golemling 4 Bound Fire Elemental | 2 88,70 86,67
 = faceless 3 Forgotten One
-+ waterelemental 3 Bound Water Elemental | 2 78,94 80,91
++ waterelemental 3 Bound Water Elemental | 1 103,81 106,79
 - taldaram 1 Prince Taldaram
 
 @draktharon
@@ -353,11 +357,10 @@
 = spiderlurker 9 Darkweb Recluse, Darkweb Hatchling
 = velociraptor 9 Drakkari Gutripper, Drakkari Scytheclaw
 = bat 7 Drakkari Bat
-= ghoul 6 Ghoul Tormentor
++ ghoul 6 Ghoul Tormentor | 1 64,37 66,40
 = abomination 5 Flesheating Ghoul, Wretched Belcher
 = drakkarioracle 3 Drakkari Shaman
 = brute 2 Risen Drakkari Soulmage
-- zombie 1 Trollgore
 
 @violethold
 : arakkoa corehound dragonspawn scalebane voidwalker waterelemental wyrmkin
@@ -365,15 +368,15 @@
 @gundrak
 : diretroll drakkari drakkarioracle frenzy rhino ruinsdweller runeconstruct serpent snake waterelemental
 = snake 98 Fanged Pit Viper, Spitting Cobra
-+ frenzy 24 Drakkari Frenzy | 3 51,113 53,116 | 2 102,98 105,100
+= frenzy 24 Drakkari Frenzy
 = drakkari 13 Drakkari Lancer, Drakkari God Hunter, Drakkari Inciter
 = serpent 12 Unyielding Constrictor
 = drakkarioracle 9 Drakkari Fire Weaver, Drakkari Medicine Man
 = waterelemental 9 Living Mojo
 = ruinsdweller 6 Ruins Dweller
-= diretroll 4 Drakkari Earthshaker
++ diretroll 4 Drakkari Earthshaker | 2 49,66 51,69
 = rhino 4 Drakkari Rhino
-+ runeconstruct 3 Drakkari Golem | 2 76,92 74,89
++ runeconstruct 3 Drakkari Golem | 2 74,105 76,102
 
 @hallsofstone
 : irondwarf irongiant ironrunner runeconstruct shardling
@@ -382,7 +385,6 @@
 = runeconstruct 14 Unrelenting Construct, Lightning Construct, Raging Construct
 = irondwarf 13 Dark Rune Warrior, Dark Rune Worker
 = irongiant 4 Dark Rune Giant
-- vrykulmaiden 1 Maiden of Grief
 
 @hallsoflightning
 : flamerevenant golemling irondwarf irongiant ironrunner ironvrykul rockelemental runeconstruct stormrevenant waterelemental
@@ -391,11 +393,11 @@
 = irondwarf 20 Stormforged Tactician, Stormforged Sentinel, Stormforged Lieutenant
 = ironrunner 15 Stormforged Runeshaper, Stormforged Mender
 = runeconstruct 15 Hardened Steel Reaver, Stormforged Construct
-+ golemling 14 Slag | 1 100,86 102,89 | 2 113,86 116,88
+= golemling 14 Slag
 = waterelemental 13 Blistering Steamrager
 = flamerevenant 9 Unbound Firestorm
 = stormrevenant 3 Stormfury Revenant, Storming Vortex
-= irongiant 2 Stormforged Giant
+- irongiant 2 Stormforged Giant
 
 @culling
 : abomination abomspewer cryptfiend ghoul infinite infinitecaster necromancer zombie
@@ -406,21 +408,21 @@
 @forgeofsouls
 : apparition brute necromancer skelmage soulreaper voidwraith
 = apparition 70 Spiteful Apparition (Ambient), Soul Horror, Spiteful Apparition
-= necromancer 10 Soulguard Bonecaster, Soulguard Adept
-= skelmage 8 Soulguard Animator
-= voidwraith 8 Soulguard Watchman
-= soulreaper 6 Soulguard Reaper
-= brute 3 Spectral Warden
++ necromancer 10 Soulguard Bonecaster, Soulguard Adept | 0 118,135 120,138
++ skelmage 8 Soulguard Animator | 1 122,111 124,114
++ voidwraith 8 Soulguard Watchman | 1 106,104 108,101
++ soulreaper 6 Soulguard Reaper | 1 90,117 87,119
++ brute 3 Spectral Warden | 3 62,28 59,26
 
 @pitofsaron
 : brute fleshgiant gargoyle geist ghoul minion necromancer protodrake skelmage
 = minion 56 Skeletal Slave, Wrathbone Laborer, Wrathbone Siegesmith
-= necromancer 16 Deathwhisper Necrolyte, Deathwhisper Shadowcaster, Deathwhisper Torturer
++ necromancer 16 Deathwhisper Necrolyte, Deathwhisper Shadowcaster, Deathwhisper Torturer | 0 40,116 42,122 | 2 68,77 65,75
 = gargoyle 15 Stonespine Gargoyle
 = brute 11 Wrathbone Skeleton
 = fleshgiant 5 Plagueborn Horror
-= geist 5 Geist Ambusher
-+ ghoul 4 Hungering Ghoul | 0 30,119 32,116
++ geist 5 Geist Ambusher | 2 74,79 75,83
++ ghoul 4 Hungering Ghoul | 0 47,111 49,114
 = protodrake 2 Iceborn Proto-Drake
 - stonerevenant 1 Disturbed Glacial Revenant
 
@@ -428,7 +430,7 @@
 : abomination apparition ghostlypriest ghoul mossflayer phantommage spectralfootman
 
 @icecrowncitadel
-: abomination bloodknight bonewhelp bonyconstruct brute cryptfiend cultadherent cultzealot darkmage fleshbeast fleshgiant gargoyle geist ooze orc orccaster plaguegnome pusthorror tactician thedamned throneservant valkyr ymirjar ymirjarseer
+: abomination bloodknight bonewhelp bonyconstruct brute cryptfiend cultadherent cultzealot darkmage fleshbeast fleshgiant gargoyle geist ooze orc orccaster plaguegnome tactician thedamned throneservant valkyr ymirjar ymirjarseer
 = bonewhelp 34 Frostwing Whelp
 = bloodknight 19 Darkfallen Blood Knight, Darkfallen Commander, Darkfallen Lieutenant
 = thedamned 17 The Damned
@@ -437,16 +439,16 @@
 = throneservant 11 Servant of the Throne
 = geist 10 Vengeful Fleshreaper
 = ymirjar 10 Ymirjar Warlord, Ymirjar Huntress, Ymirjar Battle-Maiden
-+ brute 8 Ancient Skeletal Soldier | 0 24,120 21,118
-= cryptfiend 8 Nerub'ar Broodkeeper
-+ tactician 8 Darkfallen Tactician | 3 111,39 109,42
-= abomination 6 Frenzied Abomination, Blighted Abomination, Abomination Wing Orange Gas Stalker
+= brute 8 Ancient Skeletal Soldier
++ cryptfiend 8 Nerub'ar Broodkeeper | 0 28,100 26,103
++ tactician 8 Darkfallen Tactician | 3 108,62 108,66
++ abomination 6 Frenzied Abomination, Blighted Abomination, Abomination Wing Orange Gas Stalker | 2 97,90 95,87
 = gargoyle 6 Spire Gargoyle
 = plaguegnome 6 Plague Scientist
 = ymirjarseer 6 Ymirjar Frostbinder, Frostwarden Handler
-+ bonyconstruct 4 Deathbound Ward | 0 24,120 21,118
-= cultzealot 4 Deathspeaker Zealot
-= pusthorror 2 Pustulating Horror
++ bonyconstruct 4 Deathbound Ward | 0 33,99 35,102
++ cultzealot 4 Deathspeaker Zealot | 0 29,123 26,121
+- pusthorror 2 Pustulating Horror
 = valkyr 2 Val'kyr Herald
 = fleshgiant 1 Decaying Colossus
 
@@ -458,7 +460,7 @@
 = scalebane 6 Onyx Flight Captain
 = talonguard 6 Onyx Sanctum Guardian
 = wyrmkin 6 Onyx Blaze Mistress
-= talonwing 4 Onyx Brood General
++ talonwing 4 Onyx Brood General | 0 90,64 87,62
 
 @eyeofeternity
 : eternityscion nexuslord powerspark
@@ -480,7 +482,7 @@
 @ulduar
 : arachnobot bomberbot compactbot constellation duskdoomsayer duskzealot faceless flamerevenant frayer iceelemental irondwarf ironrunner ironvrykul jormungar lasher leafent mechagnome panther powerspark runeconstruct stonerevenant titankeeper
 = irondwarf 551 Steelforged Defender, Dark Rune Commoner, Dark Rune Warbringer
-+ jormungar 65 Winter Jormungar, Jormungar Behemoth | 2 74,43 72,46 | 2 70,43 73,38
+= jormungar 65 Winter Jormungar, Jormungar Behemoth
 = runeconstruct 64 Runeforged Sentry, Iron Construct, Rune Etched Sentry
 = lasher 48 Forest Swarmer, Nature's Blade, Ironroot Lasher
 = bomberbot 24 Boomer XP-500
@@ -489,16 +491,16 @@
 = mechagnome 14 Clockwork Sapper, Clockwork Mechanic, Parts Recovery Technician
 = titankeeper 11 Storm Tempered Keeper, Chamber Overseer
 = arachnobot 7 Arachnopod Destroyer
-= flamerevenant 7 Magma Rager, Enslaved Fire Elemental
++ flamerevenant 7 Magma Rager, Enslaved Fire Elemental | 0 43,117 43,113
 = compactbot 6 Mechagnome Battletank, XD-175 Compactobot, XB-488 Disposalbot
-= iceelemental 6 Winter Rumbler
++ iceelemental 6 Winter Rumbler | 2 90,48 88,45
 = duskzealot 5 Twilight Guardian, Twilight Slayer
-= frayer 4 Guardian Lasher
-= leafent 4 Mangrove Ent
++ frayer 4 Guardian Lasher | 3 66,26 63,28
++ leafent 4 Mangrove Ent | 3 73,21 73,25
 = panther 4 Sanctum Sentry
 = faceless 3 Faceless Horror
 = ironvrykul 2 Dark Rune Ravager
-= stonerevenant 2 Winter Revenant
+- stonerevenant 2 Winter Revenant
 - frostgiant 1 Ancient Rune Giant
 
 @ramparts
@@ -518,9 +520,9 @@
 
 @shatteredhalls
 : felorc felorccaster jadeooze warhound
-= felorc 143 Shattered Hand Savage, Shattered Hand Gladiator, Shattered Hand Zealot
+= felorc 142 Shattered Hand Savage, Shattered Hand Gladiator, Shattered Hand Zealot
 = jadeooze 40 Creeping Oozeling, Creeping Ooze
-= warhound 8 Rabid Warhound
++ warhound 8 Rabid Warhound | 2 102,60 99,58
 = felorccaster 1 Shadowmoon Acolyte
 
 @slavepens
@@ -529,7 +531,7 @@
 = bogstrok 33 Greater Bogstrok, Bogstrok
 = nagacaster 21 Coilfang Enchantress, Coilfang Tempest, Coilfang Scale-Healer
 = broken 13 Wastewalker Worker
-= fenray 4 Coilfang Ray
++ fenray 4 Coilfang Ray | 3 122,62 120,65
 
 @underbog
 : boglurker broken brokenseer fenray fungalgiant naga nagacaster sapphirewasp silithidwasp underbat
@@ -538,11 +540,11 @@
 = broken 29 Murkblood Tribesman, Murkblood Spearman
 = fenray 26 Fen Ray
 = fungalgiant 14 Bog Giant, Underbog Shambler, Underbog Lord
-= naga 14 Wrathfin Warrior, Wrathfin Myrmidon
++ naga 14 Wrathfin Warrior, Wrathfin Myrmidon | 3 131,67 134,65 | 3 113,46 115,49
 = brokenseer 13 Murkblood Healer, Murkblood Oracle
 = boglurker 11 Underbog Lurker
-+ silithidwasp 8 Lykul Wasp, Lykul Stinger | 2 71,39 74,37
-= nagacaster 2 Wrathfin Sentry
++ silithidwasp 8 Lykul Wasp, Lykul Stinger | 2 80,43 82,46
+- nagacaster 2 Wrathfin Sentry
 
 @steamvault
 : broken fungalgiant gnome naga nagacaster sparkwright waterelemental
@@ -552,14 +554,14 @@
 = broken 15 Dreghood Slave
 = waterelemental 15 Steam Surger, Tidal Surger
 = sparkwright 12 Coilfang Engineer
-+ fungalgiant 5 Bog Overlord | 0 43,38 45,35
+= fungalgiant 5 Bog Overlord
 
 @manatombs
 : ethereal etherealcaster manawyrm voidwraith
 = etherealcaster 79 Ethereal Sorcerer, Ethereal Spellbinder, Ethereal Priest
 = ethereal 32 Ethereal Crypt Raider, Ethereal Scavenger, Nexus Stalker
 = manawyrm 24 Mana Leech
-= voidwraith 9 Nexus Terror
++ voidwraith 9 Nexus Terror | 2 108,88 111,90
 
 @auchenai
 : auchenai auchenaipriest brute minion
@@ -573,7 +575,7 @@
 = arakkoamage 49 Sethekk Oracle, Time-Lost Scryer, Sethekk Prophet
 = arakkoa 44 Sethekk Initiate, Sethekk Guard, Sethekk Talon Lord
 = eagle 33 Avian Ripper, Avian Darkhawk, Avian Warhawk
-= windserpent 4 Cobalt Serpent
++ windserpent 4 Cobalt Serpent | 1 101,133 104,135
 
 @shadowlab
 : felguard imp minion pactenforcer pactwarlock shivarra
@@ -581,8 +583,8 @@
 = minion 68 Tortured Skeleton
 = pactenforcer 55 Cabal Deathsworn, Cabal Zealot, Cabal Fanatic
 = felguard 12 Fel Overseer
-= imp 10 Cabal Familiar
-= shivarra 3 Malicious Instructor
++ imp 10 Cabal Familiar | 0 49,28 46,26
++ shivarra 3 Malicious Instructor | 1 51,83 48,81
 
 @mechanar
 : bloodelf bloodelfcaster ganarg moarg tempestgolem
@@ -598,12 +600,12 @@
 = bloodelfcaster 65 Sunseeker Gene-Splicer, Sunseeker Researcher, Bloodwarder Greenkeeper
 = frayer 43 Frayer Wildling, Frayer, Greater Frayer
 = bloodelf 26 Bloodwarder Protector, Bloodwarder Steward
-= proteanhorror 12 Mutate Horror, Mutate Fear-Shrieker
++ proteanhorror 12 Mutate Horror, Mutate Fear-Shrieker | 2 61,100 64,98
 = eagle 8 Bloodfalcon, Bloodwarder Falconer
 = satyrcaster 8 Nethervine Inciter
-+ lasher 6 Mutate Fleshlasher | 3 33,94 36,96
++ lasher 6 Mutate Fleshlasher | 3 41,96 44,98
 = satyrrogue 5 Nethervine Reaper
-= tempestgolem 4 Tempest-Forge Peacekeeper
++ tempestgolem 4 Tempest-Forge Peacekeeper | 0 129,62 132,64
 = satyr 2 Nethervine Trickster
 
 @arcatraz
@@ -612,32 +614,32 @@
 = bloodelf 7 Arcatraz Warder, Arcatraz Defender
 = tempestgolem 5 Arcatraz Sentinel
 = voidwraith 5 Negaton Screamer, Negaton Warp-Master
-= deathwatcher 4 Death Watcher
++ deathwatcher 4 Death Watcher | 1 155,88 153,91
 = doomguard 4 Unchained Doombringer, Unbound Devastator
 = ethereal 4 Ethereum Slayer
 = etherealcaster 4 Ethereum Life-Binder, Ethereum Wave-Caster
 = eredar 3 Eredar Soul-Eater, Eredar Deathbringer
 = shivarra 3 Skulking Witch
 - infernal 2 Gargantuan Abyssal
-= satyrcaster 2 Sargeron Hellcaller
-= satyrrogue 2 Sargeron Archer
+- satyrcaster 2 Sargeron Hellcaller
+- satyrrogue 2 Sargeron Archer
 = succubus 1 Spiteful Temptress
 
 @oldhillsbrad
 : bear durnholde infinite infinitecaster lioness orc spiderlurker turtle wolf
 = bear 128 Vicious Gray Bear
 = lioness 111 Feral Mountain Lion
-= spiderlurker 66 Forest Moss Creeper
++ spiderlurker 66 Forest Moss Creeper | 2 109,80 113,80 | 2 25,121 27,118 | 0 46,35 48,32
 = durnholde 63 Durnholde Sentry, Durnholde Rifleman, Durnholde Warden
 = turtle 29 Snapjaw
-= orc 21 Orc Prisoner
-+ wolf 7 Durnholde Tracking Hound | 3 139,79 142,77
++ orc 21 Orc Prisoner | 3 130,103 132,106 | 3 117,93 113,94
++ wolf 7 Durnholde Tracking Hound | 3 132,99 134,102
 
 @blackmorass
 : crocolisk infinite panther tarantula
 = tarantula 72 Blackfang Tarantula
 = crocolisk 56 Darkwater Crocolisk
-= panther 35 Sable Jaguar
++ panther 35 Sable Jaguar | 2 109,82 111,85 | 1 17,45 19,48
 
 @magisters
 : bloodelf bloodelfcaster ethereal manawyrm succubus tempestgolem wretched
@@ -645,7 +647,7 @@
 = bloodelfcaster 33 Sunblade Magister, Sunblade Warlock, Sunblade Physician
 = bloodelf 28 Sunblade Blood Knight, Sunblade Mage Guard
 = wretched 14 Wretched Skulker, Wretched Husk, Wretched Bruiser
-= succubus 6 Sister of Torment
++ succubus 6 Sister of Torment | 1 114,127 112,124
 = ethereal 4 Ethereum Smuggler
 = tempestgolem 3 Sunblade Sentinel
 
@@ -656,22 +658,22 @@
 = manawyrm 60 Syphoner, Mana Feeder
 = arcaneelemental 28 Mana Warp, Arcane Anomaly, Chaotic Sentience
 + spider 24 Coldmist Stalker, Coldmist Widow | 0 54,104 52,101 | 0 48,129 48,125
-+ succubus 23 Wanton Hostess | 1 67,82 65,79
+= succubus 23 Wanton Hostess
 + apparition 21 Spell Shade | 1 74,45 76,42
-+ minion 16 Skeletal Waiter, Skeletal Usher | 1 77,92 77,96 | 0 54,88 51,86
++ minion 16 Skeletal Waiter, Skeletal Usher | 0 47,98 47,102 | 0 54,88 51,86
 = spectralcharger 15 Spectral Charger, Spectral Stallion
 = fleshbeast 14 Fleshbeast, Greater Fleshbeast
-= homunculus 14 Homunculus, Shadow Pillager
-= bat 13 Shadowbat
++ homunculus 14 Homunculus, Shadow Pillager | 2 98,47 103,49
++ bat 13 Shadowbat | 0 46,103 48,116
 + ethereal 11 Ethereal Thief | 2 79,30 77,27
 = operaplayer 11 Spectral Performer, Phantom Stagehand
 + plaguehound 11 Dreadbeast, Shadowbeast | 0 54,104 52,101
-= arcaneguard 8 Arcane Protector
-= nightwing 6 Greater Shadowbat, Vampiric Shadowbat
++ arcaneguard 8 Arcane Protector | 1 67,73 63,72
++ nightwing 6 Greater Shadowbat, Vampiric Shadowbat | 0 48,116 46,103
 + phasehound 6 Phase Hound | 0 45,135 45,139
 
 @gruulslair
-: gronnpriest lairbrute
+: lairbrute
 = lairbrute 12 Lair Brute
 
 @magtheridonslair
@@ -687,7 +689,7 @@
 = tideseer 27 Tidewalker Depth-Seer
 = nagacaster 20 Coilfang Priestess, Coilfang Fathom-Witch
 = fungalgiant 9 Underbog Colossus
-= sporebat 6 Serpentshrine Sporebat
++ sporebat 6 Serpentshrine Sporebat | 0 54,113 50,111
 = boglurker 2 Serpentshrine Lurker
 
 @tempestkeep
@@ -710,30 +712,30 @@
 = succubus 152 Charming Courtesan, Temple Concubine, Sister of Pleasure
 = felorc 135 Bonechewer Worker, Bonechewer Spectator, Shadowmoon Grunt
 = banshee 54 Angered Soul Fragment, Hungering Soul Fragment, Suffering Soul Fragment
-+ orc 40 Dragonmaw Sky Stalker, Dragonmaw Wyrmcaller, Dragonmaw Wind Reaver | 1 22,74 25,76 | 0 28,80 24,84 | 1 25,72 20,77
-+ waterelemental 34 Aqueous Spawn, Aqueous Lord | 0 27,115 30,117 | 0 20,113 23,115
-= brokenseer 31 Ashtongue Mystic, Ashtongue Primalist, Ashtongue Channeler
++ orc 40 Dragonmaw Sky Stalker, Dragonmaw Wyrmcaller, Dragonmaw Wind Reaver | 0 33,90 30,88 | 1 34,78 32,75 | 0 24,82 22,79
++ waterelemental 34 Aqueous Spawn, Aqueous Lord | 0 26,102 28,105 | 0 37,116 35,113
++ brokenseer 31 Ashtongue Mystic, Ashtongue Primalist, Ashtongue Channeler | 1 67,95 63,95 | 1 67,75 69,78
 = felorccaster 29 Shadowmoon Blood Mage, Illidari Defiler, Shadowmoon Houndmaster
 = bloodelfcaster 26 Illidari Blood Lord, Illidari Battle-mage, Illidari Heartseeker
 = bloodelf 24 Illidari Boneslicer, Spellbound Attendant, Illidari Assassin
-= broken 23 Ashtongue Stalker, Ashtongue Battlelord
++ broken 23 Ashtongue Stalker, Ashtongue Battlelord | 1 68,95 71,97 | 1 68,76 70,73
 = naga 15 Coilskar Wrangler, Coilskar General, Coilskar Harpooner
-= warhound 13 Mutant War Hound, Shadowmoon War Hound
-+ felguard 10 Illidari Centurion | 1 22,74 25,76
++ warhound 13 Mutant War Hound, Shadowmoon War Hound | 2 94,81 96,84 | 2 82,73 78,73
++ felguard 10 Illidari Centurion | 1 63,79 66,81
 = dragonturtle 7 Leviathan, Dragon Turtle
-+ scarletpeasant 7 Enslaved Servant | 3 125,54 128,56
++ scarletpeasant 7 Enslaved Servant | 2 66,64 68,67
 = arcaneguard 6 Promenade Sentinel
 = nagacaster 6 Coilskar Sea-Caller, Coilskar Soothsayer
-+ doomguard 4 Illidari Fearbringer | 1 22,74 25,76
++ doomguard 4 Illidari Fearbringer | 0 38,88 34,89
 
 @zulaman
 : crocolisk dragonhawk gurubashaxe gurubashberserker gurubashi hakkaripriest lynx warbear
 = gurubashi 126 Amani'shi Savage, Amani'shi Guardian, Amani'shi Handler
 = lynx 44 Amani Lynx Cub, Amani Lynx, Amani Elder Lynx
 = hakkaripriest 26 Amani'shi Flame Caster, Amani'shi Wind Walker, Amani'shi Medicine Man
-= dragonhawk 21 Amani Dragonhawk
++ dragonhawk 21 Amani Dragonhawk | 2 96,85 99,87
 = crocolisk 15 Amani Crocolisk, Tamed Amani Crocolisk
-= warbear 10 Amani Bear, Amani'shi Warbringer
++ warbear 10 Amani Bear, Amani'shi Warbringer | 1 66,83 68,79
 = gurubashaxe 8 Amani'shi Axe Thrower
 = gurubashberserker 4 Amani'shi Berserker
 
@@ -742,11 +744,11 @@
 = bloodelfcaster 55 Sunblade Arch Mage, Sunblade Dusk Priest, Sunblade Cabalist
 = bloodelf 27 Sunblade Vindicator, Sunblade Scout, Sunblade Slayer
 = homunculus 25 Volatile Fiend
-= shivarra 15 Priestess of Torment, Oblivion Mage, Painbringer
-= arcaneguard 11 Sunblade Protector
++ shivarra 15 Priestess of Torment, Oblivion Mage, Painbringer | 2 117,21 120,23 | 1 99,33 103,36
++ arcaneguard 11 Sunblade Protector | 0 79,59 81,56
 = doomguard 6 Apocalypse Guard
 = doomfire 3 Doomfire Destroyer
-= dragonhawk 3 Sunblade Dragonhawk
++ dragonhawk 3 Sunblade Dragonhawk | 1 47,73 51,73
 = corehound 2 Cataclysm Hound
 = deathwatcher 2 Chaos Gazer
 
@@ -757,38 +759,38 @@
 = naxcult 78 Necropolis Acolyte, Naxxramas Cultist, Naxxramas Worshipper
 = plaguebrewer 67 Surgical Assistant, Naxxramas Acolyte, Mad Scientist
 = grub 60 Rotting Maggot, Diseased Maggot, Mutated Grub
-= gargoyle 52 Plagued Gargoyle, Stoneskin Gargoyle
-+ plaguehound 51 Plagued Deathhound | 3 108,75 106,72 | 3 24,24 27,27
++ gargoyle 52 Plagued Gargoyle, Stoneskin Gargoyle | 0 69,83 67,86 | 3 47,24 50,22 | 3 24,84 24,88
+= plaguehound 51 Plagued Deathhound
 = naxxknight 39 Deathknight, Dark Touched Warrior, Death Touched Warrior
 = bat 36 Plagued Bat
 = nightwing 36 Frenzied Bat
 = ooze 25 Embalming Slime, Plague Slime
-+ banshee 20 Spirit of Naxxramas, Shade of Naxxramas | 0 49,78 52,76 | 3 106,39 109,41
-+ eyetentacle 20 Eye Stalk | 2 99,78 101,81 | 2 97,81 102,76
++ banshee 20 Spirit of Naxxramas, Shade of Naxxramas | 0 49,80 52,78 | 3 106,38 104,35
++ eyetentacle 20 Eye Stalk | 2 96,82 96,86
 = naxxcaptain 20 Deathknight Captain, Deathknight Vindicator
 = fleshgiant 19 Bile Retcher, Stitched Spewer
-= patchgolem 16 Patchwork Golem
++ patchgolem 16 Patchwork Golem | 0 58,56 54,56 | 0 42,65 39,63
 = unholyaxe 14 Unholy Axe, Unholy Staff
 = skelmage 12 Necro Knight Guardian
-= cavalier 9 Deathknight Cavalier
++ cavalier 9 Deathknight Cavalier | 1 41,85 38,83
 = cryptfiend 8 Crypt Reaver, Tomb Horror, Crypt Guard
 = necroknight 7 Necro Knight
-= bonyconstruct 5 Bony Construct
-= livingmonstrosity 5 Living Monstrosity
++ bonyconstruct 5 Bony Construct | 0 55,81 58,79
++ livingmonstrosity 5 Living Monstrosity | 0 48,66 46,63
 = minion 4 Skeletal Smith
 
 @moltencore
-: corehound flamepriest flamewaker golemling imp moltengiant slaglord
+: corehound flamepriest golemling imp moltengiant slaglord
 = golemling 66 Lava Elemental, Firewalker, Flameguard
 = imp 50 Flame Imp
 = corehound 42 Core Hound, Ancient Core Hound, Core Rager
 = slaglord 37 Lava Annihilator
 = moltengiant 22 Molten Giant, Molten Destroyer
-= flamepriest 4 Flamewaker Priest
-= flamewaker 2 Flamewaker Protector
++ flamepriest 4 Flamewaker Priest | 3 141,121 141,125
+- flamewaker 2 Flamewaker Protector
 
 @blackwinglair
-: dragonspawn goblincaster orc orccaster scalebane talonguard talonwing whelp wyrmkin
+: dragonspawn goblincaster orc orccaster scalebane talonguard whelp wyrmkin
 = whelp 160 Corrupted Bronze Whelp, Corrupted Blue Whelp, Corrupted Red Whelp
 = goblincaster 69 Blackwing Technician
 = orccaster 22 Blackwing Warlock, Blackwing Spellbinder
@@ -797,7 +799,7 @@
 = scalebane 9 Death Talon Overseer
 = talonguard 7 Death Talon Wyrmguard
 = dragonspawn 3 Death Talon Seether
-= talonwing 2 Death Talon Captain
+- talonwing 2 Death Talon Captain
 
 @onyxiaslair
 : blackwhelp dragonspawn scalebane
@@ -812,29 +814,29 @@
 = tiger 48 Zulian Tiger, Zulian Cub, Zulian Stalker
 = spiderlurker 46 Razzashi Venombrood, Razzashi Skitterer, Razzashi Broodwidow
 = bat 42 Bloodseeker Bat
-+ crocolisk 41 Zulian Crocolisk | 1 104,69 102,72 | 0 59,54 57,51 | 1 92,42 89,40
++ crocolisk 41 Zulian Crocolisk | 1 106,68 104,65 | 0 61,52 64,54 | 1 95,41 93,38
 = gurubashaxe 34 Gurubashi Axe Thrower
 = raptor 32 Razzashi Raptor
-+ frenzy 30 Hooktooth Frenzy | 1 101,67 104,69 | 0 59,58 56,56
+= frenzy 30 Hooktooth Frenzy
 = witheredmistress 29 Withered Mistress
-= sonofhakkar 21 Son of Hakkar
-= gurubashberserker 18 Gurubashi Berserker
-+ imp 14 Mad Servant | 2 125,60 115,64 | 2 116,78 113,76
++ sonofhakkar 21 Son of Hakkar | 1 100,59 97,61 | 1 84,44 81,46
++ gurubashberserker 18 Gurubashi Berserker | 1 94,46 97,48 | 3 131,111 134,109
++ imp 14 Mad Servant | 3 125,60 129,60 | 2 116,77 116,73
 = snake 13 Razzashi Adder, Razzashi Cobra
-+ windserpent 9 Soulflayer | 1 100,59 102,56
++ windserpent 9 Soulflayer | 1 101,57 104,59
 
 @ahnruins
 : anubisath frenzy grub obsidian ooze qirajiwarrior scarab silithid silithidreaver silithidwasp swarmguard
 = scarab 103 Silicate Feeder, Shrieker Scarab, Spitting Scarab
 = silithidwasp 50 Hive'Zara Wasp, Hive'Zara Stinger
-+ frenzy 30 Canal Frenzy | 1 62,68 59,66 | 2 31,67 29,64
+= frenzy 30 Canal Frenzy
 = qirajiwarrior 28 Qiraji Warrior, Qiraji Gladiator
-= swarmguard 28 Swarmguard Needler, Qiraji Swarmguard
++ swarmguard 28 Swarmguard Needler, Qiraji Swarmguard | 0 88,75 86,72 | 0 102,35 105,37
 = silithid 18 Hive'Zara Drone, Hive'Zara Collector, Hive'Zara Tail Lasher
 = silithidreaver 18 Hive'Zara Sandstalker, Hive'Zara Soldier
-= obsidian 9 Obsidian Destroyer
++ obsidian 9 Obsidian Destroyer | 0 77,73 80,75
 = anubisath 8 Anubisath Guardian
-+ ooze 5 Flesh Hunter | 0 62,60 59,62
++ ooze 5 Flesh Hunter | 2 119,110 121,113
 - woodbandit 1 Colonel Zerran
 
 @ahntemple
@@ -844,7 +846,7 @@
 = mindslayer 46 Qiraji Mindslayer, Qiraji Champion, Qiraji Brainwasher
 = swarmguard 35 Vekniss Guardian
 = silithidwasp 24 Vekniss Wasp, Vekniss Stinger
-+ scarab 23 Qiraji Scarab | 3 60,135 64,135 | 3 58,138 58,132
++ scarab 23 Qiraji Scarab | 3 64,135 61,133
 = anubisath 17 Anubisath Sentinel, Anubisath Defender, Anubisath Warder
 = silithidreaver 15 Vekniss Soldier, Vekniss Warrior, Sartura's Royal Guard
-= obsidian 11 Obsidian Nullifier, Obsidian Eradicator
++ obsidian 11 Obsidian Nullifier, Obsidian Eradicator | 3 34,143 31,141

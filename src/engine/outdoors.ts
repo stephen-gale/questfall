@@ -13,7 +13,7 @@ export const UNLIKE_THE_REST: Partial<Record<ZoneId, string[]>> = {
   scarletgraveyard: ['The Whispering Gate', "The Pilgrims' Corridor", 'The Chamber of Atonement', 'The Cloister'],
   razorfendowns: ["The Caller's Chamber", "Plaguemaw's Hall", 'The Hog Barrow', 'The Webbed Barrow'],
   diremauleast: ["Pusillin's Run", "Hydrospawn's Hall"],
-  diremaulwest: ["The Athenaeum of Eldre'Thalas", 'The North Gallery', 'The South Gallery', "The Prison of Immol'thor", 'The Hall of Whispers'],
+  diremaulwest: ["The Athenaeum of Eldre'Thalas", 'The North Gallery', 'The Northwest Pylon', "The Prison of Immol'thor", 'The Hall of Whispers'],
   diremaulnorth: ["Captain Kromcrush's Hall", 'The Sealed Archive'],
   stratholmeliving: ['The Hall of Lights', 'The Hall of the High Command', 'The Crimson Throne Way', "Balnazzar's Chamber"],
   stratholmedead: ["Rivendare's Hall"],

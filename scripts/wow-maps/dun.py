@@ -3,9 +3,32 @@ import paths
 """The dungeons, from our own plans of them (dungeons.txt, in % of the Atlas map) -> zones/<key>.json in the same shape as the outdoor ones."""
 from build2 import *
 from draw import *
+from collections import Counter,defaultdict
+from pack import ID
 from dunplan import DUN,F as PX,traced
 MR=defaultdict(lambda:5,MR) # (a set piece not built yet)
 OPEND=6600
+def spotted():
+    """spots.txt: where WoW has each boss, and each kind of mob by its crowds, in the plan's units"""
+    out={};z=None
+    for l in open(HERE+'spots.txt') if os.path.exists(HERE+'spots.txt') else ():
+        t=l.split();p=lambda s:tuple(map(float,s.split('*')[0].split(',')))
+        if l[0]=='@':z=out[t[0][1:]]=dict(b={},m=[])
+        elif t[0]=='b':z['b'][t[1]]=p(t[2])
+        elif t[0]=='m':z['m']+=[(t[1],int((s.split('*')+['1'])[1]),*p(s)) for s in t[3:]]
+    z=None
+    for l in open(HERE+'crowds.txt'): # (only the kinds that may stand there)
+        if l[0]=='@':z=l[1:].strip()
+        elif l[0]==':' and z in out:may=set(l.split()[1:]);out[z]['m']=[q for q in out[z]['m'] if q[0] in may]
+    return out
+SPOTS=spotted()
+def lasts():
+    out={};z=None
+    for l in open(HERE+'dungeonbosses.txt'):
+        if l[0]=='@':z=l[1:].strip()
+        elif l.startswith('last '):out[z]=l.split()[1]
+    return out
+LAST=lasts()
 def geom(d):
     t=traced(d)
     if t: # (what's traced of it, and the camp)
@@ -48,7 +71,8 @@ def rast(d,S,shapes=None):
     if hot is not None:lava|=hot;water|=shal
     return walk,lava|deep,water&~deep,X,Y,W,H,poly,paved,soft,deep
 def builddun(k):
-    d=DUN[k];x0,y0,x1,y1=geom(d)
+    d=DUN[k];x0,y0,x1,y1=geom(d);zid=k if paths.SET else ID.get(k,k);spot=SPOTS.get(zid,dict(b={},m=[]));last=d.get('last') or LAST.get(zid)
+    d=dict(d,boss=spot['b'].get(last,d['boss']),bosses=[(n,*spot['b'].get(n,(x,y))) for n,x,y in d.get('bosses',[])]) # (where WoW has them)
     lim=d.get('wide',172)-28;S=min(1.9,lim/(x1-x0),lim/(y1-y0))
     while True:
         walk,lava,water,X,Y,W,H,poly,paved,soft,deep=rast(d,S);a=walk.sum()-lava.sum()
@@ -123,12 +147,16 @@ def builddun(k):
     PK=[];good=ok&~water&~keep&(np.hypot(xx+.5-lair[0],yy+.5-lair[1])>4)&~((abs(xx+.5-sx)<11)&(abs(yy+.5-sy)<9))
     for _,x,y in BS:good&=np.hypot(xx+.5-x,yy+.5-y)>4
     dd=np.array([np.nan_to_num(wd[int(min(max(m[3],0),H-1)),int(min(max(m[2],0),W-1))],posinf=0) for m in M]);order=dd.argsort().argsort()/max(1,len(dd)-1)
+    near={i:Counter() for i in rm};by=defaultdict(list) # WoW's mobs in each room: a crowd is the smallest room's it stands in, else the nearest's within 8 cells
+    for m,n,x,y in spot['m']:
+        cx,cy=X(x),Y(y);c=min((0,rm[i].sum(),i) if rm[i][min(H-1,max(0,int(cy))),min(W-1,max(0,int(cx)))] else (float(np.hypot(*(np.argwhere(rm[i])-(cy,cx)).T).min()) if rm[i].any() else 99,0,i) for i in rm)
+        if c[0]<8:near[c[2]][m]+=n;by[c[2],m].append((n,cx,cy))
     for i,r in enumerate(d['rooms']):
         if r['mob']=='-':continue
-        kinds=r['mob'].split('+') # (`a+b`: two bands share the room)
+        kinds=r['mob'].rstrip('!').split('+') # (`a+b`: two bands share the room; who they are is WoW's to say, where it has any there, but for `a!`: kept, so its rare or its kind has a room)
+        if near[i] and r['mob'][-1]!='!':top=near[i].most_common(len(kinds));kinds=[m for m,n in top if n>=top[0][1]*.34]
         assert all(m in NAMES for m in kinds),r['mob']
-        g=rm[i]&good
-        if r['mob']=='murloc':g=rm[i]&good
+        l,n=nd.label(nd.binary_dilation(rm[i],np.ones((3,3)),2)&ok);g=rm[i]&good;g&=l==max(range(1,n+1),key=lambda j:(g&(l==j)).sum(),default=0) # (never both sides of a wall)
         c=np.argwhere(g)
         if len(c)<8:print(k,'no room for pocket',r['name']);continue
         mid=c.mean(0);s0=c[np.argmin(np.hypot(c[:,0]-mid[0],c[:,1]-mid[1]))];sp=[(int(s0[1]),int(s0[0]))]
@@ -137,7 +165,13 @@ def builddun(k):
             if q[j]<3.5:break
             sp.append((int(c[j][1]),int(c[j][0])))
         if len(sp)<len(kinds):print(k,'no room for all of',r['mob'],'in',r['name']);kinds=kinds[:len(sp)]
-        for n,m in enumerate(kinds):h=sp[n::len(kinds)];PK.append(dict(mob=m,x=h[0][0],y=h[0][1],_wow=r['name'],homes=h,tier=min(3,int(order[i]*4))))
+        for n,m in enumerate(kinds):
+            h=sp[n::len(kinds)];own=[] # (where WoW has them, the biggest crowds first; what's over stands as it fell)
+            for _,cx,cy in sorted(by[i,m],reverse=True):
+                q=np.hypot(c[:,1]+.5-cx,c[:,0]+.5-cy);j=int(q.argmin());e=(int(c[j][1]),int(c[j][0]))
+                if q[j]<6 and len(own)<len(h) and all(math.hypot(e[0]-a,e[1]-b_)>=3.5 for a,b_ in own+[p for o in PK if o['_wow']==r['name'] for p in o['homes']]):own.append(e)
+            h=(own+[p for p in h if all(math.hypot(p[0]-a,p[1]-b_)>=3.5 for a,b_ in own)])[:len(h)]
+            PK.append(dict(mob=m,x=h[0][0],y=h[0][1],_wow=r['name'],homes=h,tier=min(3,int(order[i]*4))))
     CH=[];cg=ok&~water&(nd.distance_transform_edt(ok)>=1.2)&(nd.distance_transform_edt(ok)<=3)&good
     c=np.argwhere(cg);rs=np.random.RandomState(seed)
     if len(c):

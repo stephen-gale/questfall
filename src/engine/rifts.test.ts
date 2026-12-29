@@ -401,7 +401,7 @@ describe('XP in a dungeon', () => {
       s = run(s, 1).s;
             const e = boss ? s.enemies.find(e => e.id === s.boss)! : s.enemies.find(e => e.state !== 'dead' && !PASSIVE.includes(e.type))!;
       s.enemies = [e]; e.state = 'chase'; e.t = 0; e.hp = 1; s.player.pos = { x: e.pos.x + 1.6, z: e.pos.z }; if (!on) delete s.rift;
-      return fell(s, 600, s => s.kills > 0).ev.filter(e => e.type === 'xp').map(e => (e as { amount: number }).amount).at(-1)!; // (the kill's: a place found on the way pays too)
+      const paid = fell(s, 600, s => s.kills > 0).ev.filter(e => e.type === 'xp').map(e => (e as { amount: number }).amount); return boss ? Math.max(...paid) : paid.at(-1)!; // (the kill's: a place found on the way pays too)
     };
     expect(kill(false, true) / kill(false, false)).toBeCloseTo(RIFT.xp, 1);
     expect(kill(true, true)).toBe(kill(true, false));

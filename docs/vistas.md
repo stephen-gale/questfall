@@ -88,7 +88,7 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 | Shadowfang Keep | Archmage Arugal, at The Courtyard |
 | Blackfathom Deeps | Aku'mai, at Moonshrine Ruins |
 | The Stockade | Bazil Thredd, at The Riot Cells |
-| Gnomeregan | Mekgineer Thermaplugg, at Thermaplugg's Platform |
+| Gnomeregan | Mekgineer Thermaplugg, at The Tinkers' Court |
 | Razorfen Kraul | Charlga Razorflank, at The Bramble Gate |
 | Scarlet Monastery Graveyard | The Honor's Tomb |
 | Scarlet Monastery Library | The Athenaeum |

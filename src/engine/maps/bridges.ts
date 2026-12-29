@@ -69,7 +69,7 @@ export const BRIDGES: Partial<Record<ZoneId, Plan[]>> = {
     { kind: 'troll', at: [81, 65.5, 89, 65.5] }, { kind: 'troll', at: [77.5, 69, 77.5, 77] }, { kind: 'troll', at: [77.5, 54, 77.5, 62] },
   ],
   culling: [{ kind: 'stone', at: [76.5, 141.5, 76.5, 149.5], reach: 30 }],
-  oldhillsbrad: [{ kind: 'timber', at: [73, 71.5, 81, 71.5], reach: 26 }],
+  oldhillsbrad: [{ kind: 'timber', at: [67.1, 89.7, 71.5, 96.3], reach: 26 }],
   slavepens: [{ kind: 'gangway', at: [84, 50.5, 84, 58.5] }, { kind: 'gangway', at: [85.5, 65, 85.5, 73] }],
   steamvault: [{ kind: 'gangway', at: [93.8, 77, 101.8, 77] }],
   serpentshrine: [
@@ -162,7 +162,7 @@ export const DOCKS: Partial<Record<ZoneId, Plan[]>> = {
     { kind: 'wharf', at: [22.2, 123.5, 24.5, 132.2], ship: 'human', side: -1 },
   ],
   oldhillsbrad: [
-    { kind: 'dock', at: [46.5, 121.8, 46.5, 128.8], name: 'Southshore', cut: [{ along: [[37, 132], [58, 132]], wide: 13, deep: true }] },
+    { kind: 'dock', at: [38.5, 124.5, 38.5, 131.5], name: 'Southshore', cut: [{ along: [[29, 134], [50, 134]], wide: 13, deep: true }] },
   ],
   icecrown: [
     { kind: 'wharf', at: [8, 40.6, 3.5, 48.4], ship: 'scarlet', side: -1 },

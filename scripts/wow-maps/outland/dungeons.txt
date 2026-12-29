@@ -11,9 +11,9 @@ c 5 70,57 75,57
 c 6 86,51 91,46 97,45
 o 101,44,6,6 felorc|The Spiral Tower
 c 6 104,48 107,45
-r 111,32,12,10,32 warhound|The Warhound Pens|dg_hfr_kennel
+r 111,32,12,10,32 warhound|The Beastmaster's Yard|dg_hfr_warmachine
 o 117,44,8,9 warhound|The Hound Runs
-o 102,54,10,6 felorc|The Beastmaster's Yard|dg_hfr_warmachine
+o 102,54,10,6 felorc|The Warhound Pens|dg_hfr_kennel
 c 7 108,52 114,48
 c 6 74,52 66,38 62,30
 o 58,20,10,9.6 felorccaster|Omor's Platform|dg_hfr_felcircle
@@ -191,12 +191,12 @@ boss 126,44.5
 @manatombs|Mana-Tombs|Ravaged Entry|haunted|sunk|ManaTombs|WoW's Mana-Tombs
 camp 50,12
 c 6 50,14 50,26 60,28
-o 67,29,9,10.5 ethereal|The Ravaged Crypts|dg_mnt_sarcophagus
+o 67,29,9,10.5 ethereal|The Crescent Hall|dg_mnt_sarcophagus
 c 5 74,28.5 84,28.5
 r 91,28,8,11.5 etherealcaster|The Smugglers' Crypt|dg_mnt_beacon
 o 91,16,5,4.5 manawyrm|The Leeches' Alcove
 c 5 91,38 91,49
-o 91,54,9,6 etherealcaster|The Crescent Hall
+o 91,54,9,6 etherealcaster|The Ravaged Crypts
 o 82,61,5,7 manawyrm|The Drained Bier
 c 7 83,66 88,70
 o 91,72,8.5,5.6 voidwraith|Tavarok's Vault|dg_mnt_crystal
@@ -267,35 +267,65 @@ o 121,38.5,9.6,9.4 -|Murmur's Prison|dg_shl_seal
 boss 121,38.5
 @oldhillsbrad|Old Hillsbrad Foothills|Keeper's Cave|plains||CoTHillsbradFoothills|WoW's Old Hillsbrad Foothills
 camp 40,50
-c 9 41,51 46,57 56,57 66,54
-o 44,58,9,6 bear|Hillsbrad Fields
-o 57,56,7,6 lioness|Azurelode Mine|dg_ohb_cart
-c 8 54,58 53,72 51,82
-o 51,72,7,8 spiderlurker|The Moss Hollow
-o 53,86,8,5.5 durnholde|Southshore|dg_ohb_docks
-w 53,91,7,3
-c 9 66,54 77,60 90,66 102,70
-o 78,68,9,7 bear|Nethander Stead
-w 74,62,3.6,3
-w 68,68,3.6,3.6
-w 63,76,3,5
-o 86,60,8,6 lioness|The River Road
-o 68,76,8,7 turtle|The Lower River
-c 8 102,70 106,66
-o 111,62,11.4,9.4 durnholde|Durnholde Keep|dg_ohb_keep
-o 106,56,6,5 orc|The Prisoners' Yard|dg_ohb_cells
-o 116,67,6,4.4 durnholde|The Armory Court|dg_ohb_barrels
-c 9 65,53 62.5,42 62.5,31
-o 60,41,6,9 lioness|The Hillside
-o 61,27,6,6 spiderlurker|The Mill Wood
-w 73,48,3,3.6
-o 73,47,7,6 turtle|The Mill Pond
-c 7 67,49 72,42
-c 8 62,31 71,31
-o 77,32,9,7.4 infinite|Tarren Mill|dg_ohb_mill
-o 79,41,6,5 infinite|The Mill Field|dg_ohb_hourglass
-c 7 77,38 74,44
-boss 77,32
+c 9 41,51 48,58 56,66 62,70
+o 48,60,8,6 lioness|The Hillside
+o 48,73,6.5,5.5 lioness|Azurelode Mine|dg_ohb_cart
+c 7 48,64 48,71
+o 62,72,9,6.5 bear|Hillsbrad Fields
+c 8 60,75 55,85 54,95
+o 55,86,7,7 spiderlurker|The Moss Hollow
+o 54,98,9,6 durnholde|Southshore|dg_ohb_docks
+w 53,103,7,2.6
+c 9 63,70 68,64 72,58
+o 72,57,9,7.4 infinite!|Tarren Mill|dg_ohb_mill
+c 7 70,54 65,48
+o 63,47,6,5 infinite!|The Mill Field|dg_ohb_hourglass
+c 8 73,52 74,43
+o 74,41,7,6 spiderlurker|The Mill Wood
+c 7 79,57 85,57
+o 86,57,5.6,7 turtle|The Mill Pond
+w 87,57,2.8,4.6
+c 9 66,73 74,83 81,87 90,85 96,83
+o 78,86,8,6 bear|Nethander Stead
+c 7 86,62 85,72 82,82
+o 85,72,5,6 turtle|The Lower River
+w 86,71,2.4,3.6
+o 91,86,7,5.6 lioness|The River Road
+o 104,82,11.4,10 durnholde|Durnholde Keep|dg_ohb_keep
+o 98,77,6,5 orc|The Prisoners' Yard|dg_ohb_cells
+o 109,88,6,4.4 durnholde|The Armory Court|dg_ohb_barrels
+c 7 86,62 85,66 84,71 82,76 78,79 74,81.5 70,85 66,89 63,93 61,98
+w 86.0,62.0,1.9,1.9
+w 85.7,63.3,1.9,1.9
+w 85.3,64.7,1.9,1.9
+w 85.0,66.0,1.9,1.9
+w 84.7,67.7,1.9,1.9
+w 84.3,69.3,1.9,1.9
+w 84.0,71.0,1.9,1.9
+w 83.3,72.7,1.9,1.9
+w 82.7,74.3,1.9,1.9
+w 82.0,76.0,1.9,1.9
+w 80.7,77.0,1.9,1.9
+w 79.3,78.0,1.9,1.9
+w 78.0,79.0,1.9,1.9
+w 76.7,79.8,1.9,1.9
+w 75.3,80.7,1.9,1.9
+w 74.0,81.5,1.9,1.9
+w 72.7,82.7,1.9,1.9
+w 71.3,83.8,1.9,1.9
+w 70.0,85.0,1.9,1.9
+w 68.7,86.3,1.9,1.9
+w 67.3,87.7,1.9,1.9
+w 66.0,89.0,1.9,1.9
+w 65.0,90.3,1.9,1.9
+w 64.0,91.7,1.9,1.9
+w 63.0,93.0,1.9,1.9
+w 62.3,94.7,1.9,1.9
+w 61.7,96.3,1.9,1.9
+w 59.5,100.5,1.9,1.9
+w 58,102.5,1.9,1.9
+w 56.5,104,1.9,1.9
+boss 72,57
 @blackmorass|The Black Morass|Keeper's Steps|swamp||CoTTheBlackMorass|WoW's The Black Morass
 camp 75,17
 c 10 75,18 74,26 67,30
@@ -478,14 +508,16 @@ x 1 80,64 86,64
 + 3 77,42 83,51
 f Karazhan3 -5,68,.75,.75
 r 79,42,11,3 phantomguest|The Grand Ballroom|dg_kz_ballroom
-o 119,49,5,7 spectralpatron|The Banquet Hall|dg_kz_banquet
-o 128,49,3.6,5 -|Moroes's Table
-b 126,49 moroess
++ r 66,59,9,7.6
+r 66,59,9,7.6 spectralpatron|The Banquet Hall|dg_kz_banquet
+b 61,60 moroess
+c 5 69,52 73,44
+o 121,49,5,7 -|The Maiden's Rest|dg_kz_shrine
 o 82,68,4,3.5 spider|Servants' Quarters|dg_kz_scullery
 b 83,69 hyakkis
 r 101,31,7,3 spectralpatron|The Guest Chambers
-o 121,25,3.5,4 -|The Maiden's Rest|dg_kz_shrine
-b 121,27 maidenvirtue
+o 121,25,3.5,4 spectralpatron|The Far Chamber
+b 126,49 maidenvirtue
 o 48,36,8,7 phantomguest|The Opera Hall|dg_kz_stage
 b 47,41 bigbadwolf
 r 27,35,5,4.5 operaplayer|Behind the Curtain|dg_kz_backstage

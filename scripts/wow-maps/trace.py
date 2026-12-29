@@ -8,7 +8,7 @@ which room is which). In dungeons.txt, under a dungeon:
     = / , / ~ / ! / v / . <r|o> ...   paved, soft ground (grass or earth inside built halls), shallows, lava, deep water, plain floor again, where it's floor (each over the ones before it)
     | x,y x,y ...             a wall along those points, through what the tracing ran together
     ink <word ...>            how to read this map (`lava`: its orange is lava; `water`: its blue is shallows; `grass`: its green is soft;
-                              `keep`: the small holes are pillars, not labels; `wide <n>`: look so far (%) round the rooms; `plain`: no tracing, only `+`; `drawn`: no tracing, the rooms and ways as written, `+` and `-`; `tight`: the parchment itself leaks in, so take less; `pale <n>`: floor is what's lighter than n and its rocks aren't)
+                              `keep`: the small holes are pillars, not labels; `wide <n>`: look so far (%) round the rooms; `walls`: the dark between rooms drawn close together is rock, which the tracing would run together; `plain`: no tracing, only `+`; `drawn`: no tracing, the rooms and ways as written, `+` and `-`; `tight`: the parchment itself leaks in, so take less; `pale <n>`: floor is what's lighter than n and its rocks aren't)
     python3 trace.py --again <zone ...>   only its `+` and `x` lines put on to the trace it has (a room added or a wall cut later), with no need of the maps
     python3 trace.py [zone ...]   (WOW_SET as everywhere; the maps in $WOW_MAPS/maps/dungeons and $WOW_MAPS/dun; look at $WOW_MAPS/traced/)"""
 import os,sys
@@ -85,6 +85,11 @@ def trace(k):
         n,l,st,_=cv2.connectedComponentsWithStats(1-M,connectivity=4)
         for i in range(1,n):
             if st[i,4]<(1 if 'keep' in ink else 5)*PX*PX:M[l==i]=1
+    if 'walls' in ink: # (the dark between two rooms is rock, however close the map draws them: what's far darker than the floor, but for the ways through it)
+        q=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(n*PX)|1,int(n*PX)|1));g=cv2.cvtColor(cv2.GaussianBlur(im,(0,0),.25*PX),cv2.COLOR_BGR2HSV)[...,2];t=min(62,.5*np.median(g[M>0]));V=cv2.morphologyEx(((g<t)&(M>0)).astype(np.uint8),cv2.MORPH_OPEN,q(1.1));old=M.copy()
+        n,l,st,_=cv2.connectedComponentsWithStats(V);V=np.isin(l,[i for i in range(1,n) if st[i,4]>(4 if 'keep' in ink else 9)*PX*PX]);M[V]=0
+        for w,c in d['cor']:cv2.polylines(M,[np.round((np.array(c)-o)*PX).astype(np.int32)],False,1,max(2,int(min(w,3.4)*PX)))
+        M&=old
     if 'pale' in ink: # (sand among brown rocks)
         q=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(n*PX)|1,int(n*PX)|1));M=((cv2.GaussianBlur(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY),(0,0),1.2)>float(ink[ink.index('pale')+1]))&on).astype(np.uint8);M=cv2.morphologyEx(cv2.morphologyEx(M,cv2.MORPH_CLOSE,q(1.2)),cv2.MORPH_OPEN,q(1.2))
     M[fill(d,o,sh,d['add'])]=1;M[fill(d,o,sh,d['cut'])&(not parch)]=0;M[fill(d,o,sh,d['hole'])]=0

@@ -542,12 +542,6 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   const shore = shoreOf(cave);
   // (A water-side area with no shore in reach of any of its spots: they move to the nearest shore, a few cells apart.)
   const cells = [...shore].map(k => { const [cx, cz] = k.split(',').map(Number); return { k, x: (cx + 0.5) * CELL, z: (cz + 0.5) * CELL }; });
-  for (const area of new Set(camps.map(c => c.area))) {
-    const mine = camps.filter(c => c.area === area);
-    if (!mine[0].enemies.some(e => BY_WATER.includes(e)) || mine.some(c => cells.filter(q => cave.open.has(q.k) && Math.hypot(q.x - c.x, q.z - c.z) < SPREAD.reach).length > 12)) continue;
-    const free = cells.filter(q => cave.open.has(q.k) && !cave.water.has(q.k) && !cave.lava.has(q.k) && !cave.road?.has(q.k) && !siteClear.has(q.k) && !nearYard(yard, q) && !(L.rival && nearYard(L.rival.yard, q)));
-    for (const c of mine) { const to = free.filter(q => mine.every(o => o === c || Math.hypot(o.x - q.x, o.z - q.z) > 3 * CELL)).reduce<Vec | null>((b, q) => (!b || Math.hypot(q.x - c.x, q.z - c.z) < Math.hypot(b.x - c.x, b.z - c.z) ? q : b), null); if (to) { c.x = to.x; c.z = to.z; } }
-  }
   // How far each cell round a spot is on foot (m), out to SPREAD.walk (Infinity past it).
   const bx = L.box.cx0 - 1, bz = L.box.cz0 - 1, bw = L.box.cx1 - bx + 2, bh = L.box.cz1 - bz + 2, dry = new Uint8Array(bw * bh);
   for (const k of cave.open) { const [cx, cz] = k.split(',').map(Number); if (cx > bx && cz > bz && cx < bx + bw - 1 && cz < bz + bh - 1 && !cave.lava.has(k)) dry[(cz - bz) * bw + cx - bx] = 1; }
@@ -562,6 +556,13 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     }
     return far[cellAt(p)];
   };
+  // (But Blackfathom's by Gelihast's Shrine, who stand dry as WoW has them: the nearest shore is another room's.)
+  if (kind !== 'blackfathom') for (const area of new Set(camps.map(c => c.area))) {
+    const mine = camps.filter(c => c.area === area);
+    if (!mine[0].enemies.some(e => BY_WATER.includes(e)) || mine.some(c => cells.filter(q => cave.open.has(q.k) && Math.hypot(q.x - c.x, q.z - c.z) < SPREAD.reach).length > 12)) continue;
+    const free = cells.filter(q => cave.open.has(q.k) && !cave.water.has(q.k) && !cave.lava.has(q.k) && !cave.road?.has(q.k) && !siteClear.has(q.k) && !nearYard(yard, q) && !(L.rival && nearYard(L.rival.yard, q)));
+    for (const c of mine) { const to = free.filter(q => mine.every(o => o === c || Math.hypot(o.x - q.x, o.z - q.z) > 3 * CELL)).reduce<Vec | null>((b, q) => (!b || Math.hypot(q.x - c.x, q.z - c.z) < Math.hypot(b.x - c.x, b.z - c.z) ? q : b), null); if (to) { c.x = to.x; c.z = to.z; } }
+  }
   const posts = (map.posts ?? []).map(p => L.places.find(q => q.name === p.at)!);
   /** Whether a mob may stand there: open ground off the roads, clear of the landmarks' footings, the towns and the lairs. */
   const free = (p: Vec, k = key(p)) => cave.open.has(k) && !cave.lava.has(k) && !cave.built.has(k) && !nearRoad(cave.road, p) && !siteClear.has(k) && !nearYard(yard, p) && !(L.rival && nearYard(L.rival.yard, p))
@@ -576,7 +577,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     // (The same country as its spot: the shallows or dry ground, the farmland or not, so the naga keep to the water and
     // the harvest golems to the fields.)
     if (cave.water.has(k) !== cave.water.has(h) || !!cave.farm?.cells.has(k) !== !!cave.farm?.cells.has(h)) return false;
-    if (home.enemies.some(e => BY_WATER.includes(e)) && !shore.has(k)) return false;
+    if (home.enemies.some(e => BY_WATER.includes(e)) && !shore.has(k) && (kind !== 'blackfathom' || shore.has(h))) return false;
     // (Nor through a wall: a spot close by in a straight line but a long way round on foot is another room's.)
     return onFoot(home, p) <= Math.hypot(home.x - p.x, home.z - p.z) * SPREAD.round + 2 * CELL;
   });
