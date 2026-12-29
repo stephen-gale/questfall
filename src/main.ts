@@ -61,7 +61,7 @@ import { matsLine, professionsScreen, readyCount } from './ui/professions';
 import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
-import { FlipPad, flipModeOf, flipWanted, padsIn, type FlipMode, type Pad } from './ui/flipPad';
+import { FlipPad, flipModeOf, flipWanted, nextPress, padsIn, type FlipMode, type Pad } from './ui/flipPad';
 import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, CORNER, CLUSTER_AT, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, FLIP, FLIP_PAD, flipCover, flipSpots, setCovered, screenH, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
@@ -131,9 +131,9 @@ type MoveMode = 'drag' | 'pad' | 'arrows';
 const moveMode = (): MoveMode => (isTablet(innerWidth, innerHeight) ? 'pad' : 'drag'); // (Last Stand, Steve 2026-12-19: one-handed as Questfall: drag anywhere, or drag the big button, to move)
 /** FlipPad mode (`src/ui/flipPad.ts`): by itself, on or off, how much of the screen the pad hides (a share of its width) and whether A and B are swapped. */
 const FLIP_KEY = 'laststand-flippad', FLIP_COVER_KEY = 'laststand-flippad-cover', FLIP_SWAP_KEY = 'laststand-flippad-swap';
-let padIn = padsIn().length > 0;
+let padIn = padsIn().length > 0, folded = false; // (`folded`: still plugged in, but folded away from the screen)
 const flipMode = (): FlipMode => flipModeOf(localStorage.getItem(FLIP_KEY));
-const flipOn = () => flipWanted(flipMode(), padIn) && !isTablet(innerWidth, innerHeight), flipSwap = () => localStorage.getItem(FLIP_SWAP_KEY) === '1';
+const flipOn = () => flipWanted(flipMode(), padIn) && !folded && !isTablet(innerWidth, innerHeight), flipSwap = () => localStorage.getItem(FLIP_SWAP_KEY) === '1';
 const flipShare = () => { const v = Number(localStorage.getItem(FLIP_COVER_KEY) ?? FLIP.cover); return Number.isFinite(v) ? Math.min(FLIP.max, Math.max(FLIP.min, v)) : FLIP.cover; };
 /** The page stopped above the pad, before anything asks how big it is. */
 const fitFlip = () => { const px = flipOn() ? flipCover(innerWidth, innerHeight, flipShare()) : 0; setCovered(px); document.documentElement.style.setProperty('--cover', `${px}px`); document.documentElement.classList.toggle('flip', flipOn()); };
@@ -940,7 +940,23 @@ async function start() {
   const fitPads = () => { fitFlip(); flipPad.set(flipOn()); dispatchEvent(new Event('resize')); };
   // (Plugged in, once a button's pressed, or pulled out: the mode comes and goes by itself.)
   let settingsAgain = () => {};
-  const padChanged = () => { const was = flipOn(); padIn = padsIn().length > 0; if (flipOn() === was) return; fitPads(); if (document.getElementById('sflip')) settingsAgain(); };
+  const padFits = (change: () => void) => {
+    const was = flipOn(); change(); if (flipOn() === was) return;
+    fitPads(); if (!overlay.classList.contains('on')) return; // (a closed screen's words stay on the page)
+    if (document.getElementById('sflip')) settingsAgain(); else if (document.getElementById('resume')) pauseMenu();
+  };
+  // Folded away while it's plugged in, which nothing tells us (Steve 2026-12-29): a tap where it was, on words it hides while it's there, brings
+  // the whole screen back, and a press on it FlipPad mode.
+  let unwatch = () => {};
+  const fold = (away: boolean) => { unwatch(); padFits(() => { folded = away; }); if (away) unwatch = nextPress(() => fold(false)); };
+  document.documentElement.append($('unfold')); // (out of the page, which ends above it)
+  $('unfold').addEventListener('click', () => fold(true));
+  const padChanged = () => {
+    const was = flipOn(), had = padIn, there = padsIn().length > 0;
+    if (!there) unwatch();
+    padFits(() => { padIn = there; if (!there) folded = false; });
+    if (had && !there && was && live && !paused && state.phase === 'fight' && fighting()) pauseBtn.click(); // (come loose in a fight: Steve 2026-12-29)
+  };
   addEventListener('gamepadconnected', padChanged); addEventListener('gamepaddisconnected', padChanged);
   controls.lookAbove = () => (view.cameraMode === 'behind' ? Infinity : -1); // (from behind, a drag anywhere off the button, or a tablet's joystick, turns the camera; the high view doesn't turn)
   controls.bigOnly = moveMode() === 'drag'; document.body.classList.toggle('bigonly', controls.bigOnly); // (Last Stand: the big button is the only stick)
@@ -2683,7 +2699,7 @@ async function start() {
     on('stips', () => localStorage.setItem(TIPS_KEY, tipsOn() ? '0' : '1'));
     on('shints', () => { done.clear(); keepHints(done); movedFor = 0; profile.hints = profile.hints?.filter(h => h !== 'cool' && h !== 'short' && h !== 'run'); saveProfile(profile); localStorage.setItem(TIPS_KEY, '1'); }); // (each shown again as it's next needed, helper tips back on for them)
     on('slefty', () => { localStorage.setItem(LEFTY_KEY, lefty() ? '0' : '1'); placeButtons(); });
-    const flipTo = (key: string, v: string) => { localStorage.setItem(key, v); fitPads(); };
+    const flipTo = (key: string, v: string) => { localStorage.setItem(key, v); if (folded) fold(false); fitPads(); };
     const coverBy = (d: number) => flipTo(FLIP_COVER_KEY, String(Math.round(Math.min(FLIP.max, Math.max(FLIP.min, flipShare() + d)) * 100) / 100));
     on('sflip', () => flipTo(FLIP_KEY, { auto: 'on', on: 'off', off: 'auto' }[flipMode()])); on('fless', () => coverBy(-FLIP.step)); on('fmore', () => coverBy(FLIP.step)); on('sswap', () => flipTo(FLIP_SWAP_KEY, flipSwap() ? '0' : '1'));
     on('spad', () => { // (Drag → Joystick → Arrows; a tablet has no Drag)

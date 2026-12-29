@@ -29,6 +29,18 @@ export const flipWanted = (mode: FlipMode, there: boolean): boolean => mode === 
 /** Every controller plugged in that the browser tells of: it tells of none until one of its buttons is pressed. */
 export const padsIn = (): Gamepad[] => [...(navigator.getGamepads?.() ?? [])].filter((g): g is Gamepad => !!g?.connected);
 
+/** Calls `then` once at the next fresh press on a controller (what's held now has to be let go first). Gives back how to call it off. */
+export function nextPress(then: () => void): () => void {
+  let was = true, raf = 0;
+  const look = () => {
+    const is = padsIn().some(gp => held(gp).size > 0);
+    if (is && !was) { then(); return; }
+    was = is; raf = requestAnimationFrame(look);
+  };
+  raf = requestAnimationFrame(look);
+  return () => cancelAnimationFrame(raf);
+}
+
 export interface Box { left: number; top: number; right: number; bottom: number }
 const mid = (b: Box) => ({ x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 });
 /** Which of `all` lies next from `from` that way: the nearest, one in line with it before one off to the side. -1: none. */
