@@ -125,21 +125,26 @@ export const HELMS: Record<string, string> = {
   // (the classes' own sets')
   plate200: 'e', plate201: 'e', plate220: 'he', plate221: 'he', leather200: 'hen', leather201: 'hen', leather220: 'h', leather221: 'h', leather240: 'h', leather241: 'h',
   cloth200: '', cloth201: '', cloth220: '', cloth221: '', cloth240: 'hen', cloth241: 'hen', cloth260: 'h', cloth261: 'h',
+  plate206: 'hen', leather206: 'e', leather247: 'hen', cloth206: '', cloth207: 'he',
+  plate208: 'hen', plate211: 'hen', plate212: 'he', plate229: 'hen', plate231: 'hen', plate251: 'hen',
+  leather209: 'n', leather229: 'hen', leather232: 'hen', leather248: 'he', leather250: 'hen', leather252: 'he',
+  cloth208: '', cloth211: 'hen', cloth212: 'hen', cloth230: 'n', cloth231: 'hen', cloth248: 'hen', cloth249: 'hen', cloth251: 'hen', cloth270: 'hen', cloth272: 'hen',
   leather204: 'hen', leather224: 'hen', leather223: 'he', leather242: 'he', leather243: 'he', leather244: 'he', cloth202: 'he', cloth203: 'he',
 };
 
 /** Which pieces of each class's own sets the tailor has drawn after WoW's (scripts/suits/suits_set_*.py), by tier (SETS in loot.ts): a letter
  *  each (`PIECE`). The rest, helms and shoulders mostly, are the models of scripts/blender/tiers.py, already WoW's in shape. */
 export const SET_SHEETS: Partial<Record<ClassId, Partial<Record<SetTier, string>>>> = {
-  knight: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'cwgblf', 4: 'cwgblf' },
-  paladin: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'scwgblf', 3: 'cwgblf', 4: 'cwgblf' },
-  rogue: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'scwgblf', 4: 'hscwgblf' },
-  druid: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'hcwgblf', 4: 'hscwgblf' },
-  archer: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hscwgblf', 3: 'hscwgblf', 4: 'hcwgblf' },
-  mage: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hcwgblf', 3: 'hcwgblf', 4: 'cwgblf' },
-  priest: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'scwgblf', 3: 'cwgblf', 4: 'cwgblf' },
-  warlock: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'cwgblf', 4: 'cwgblf' },
-  shaman: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'scwgblf', 3: 'cwgblf', 4: 'cwgblf' },
+  knight: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'cwgblf', 4: 'cwgblf', 5: 'cwgblf', 6: 'hscwgblf', 7: 'scwgblf', 8: 'hcwgblf', 9: 'cwgblf', 10: 'cwgblf', 11: 'hcwgblf', 12: 'hcwgblf' },
+  paladin: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'scwgblf', 3: 'cwgblf', 4: 'cwgblf', 5: 'cwgblf', 6: 'scwgblf', 7: 'cwgblf', 8: 'cwgblf', 9: 'hcwgblf', 10: 'cwgblf', 11: 'hcwgblf', 12: 'cwgblf' },
+  dreadknight: { 9: 'cwgblf', 10: 'cwgblf', 11: 'hcwgblf', 12: 'cwgblf' },
+  rogue: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'scwgblf', 4: 'hscwgblf', 5: 'cwgblf', 6: 'hscwgblf', 7: 'cwgblf', 8: 'cwgblf', 9: 'hscwgblf', 10: 'cwgblf', 11: 'cwgblf', 12: 'cwgblf' },
+  druid: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'hcwgblf', 4: 'hscwgblf', 5: 'cwgblf', 6: 'cwgblf', 7: 'cwgblf', 8: 'cwgblf', 9: 'hcwgblf', 10: 'cwgblf', 11: 'cwgblf', 12: 'hcwgblf' },
+  archer: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hscwgblf', 3: 'hscwgblf', 4: 'hcwgblf', 5: 'scwgblf', 6: 'cwgblf', 7: 'hcwgblf', 8: 'hcwgblf', 9: 'cwgblf', 10: 'hcwgblf', 11: 'cwgblf', 12: 'hcwgblf' },
+  mage: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hcwgblf', 3: 'hcwgblf', 4: 'cwgblf', 5: 'cwgblf', 6: 'hcwgblf', 7: 'hscwgblf', 8: 'hcwgblf', 9: 'cwgblf', 10: 'cwgblf', 11: 'hcwgblf', 12: 'hcwgblf' },
+  priest: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'scwgblf', 3: 'cwgblf', 4: 'cwgblf', 5: 'cwgblf', 6: 'cwgblf', 7: 'cwgblf', 8: 'cwgblf', 9: 'cwgblf', 10: 'hcwgblf', 11: 'hcwgblf', 12: 'cwgblf' },
+  warlock: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'cwgblf', 4: 'cwgblf', 5: 'cwgblf', 6: 'cwgblf', 7: 'cwgblf', 8: 'hcwgblf', 9: 'hcwgblf', 10: 'cwgblf', 11: 'hcwgblf', 12: 'cwgblf' },
+  shaman: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'scwgblf', 3: 'cwgblf', 4: 'cwgblf', 5: 'cwgblf', 6: 'scwgblf', 7: 'cwgblf', 8: 'cwgblf', 9: 'cwgblf', 10: 'hcwgblf', 11: 'cwgblf', 12: 'hcwgblf' },
 };
 export const PIECE: Partial<Record<GearSlot, string>> = { head: 'h', shoulders: 's', chest: 'c', wrists: 'w', hands: 'g', waist: 'b', legs: 'l', feet: 'f' };
 /** The number of each class's first sheet: a set's is that and its tier. */
