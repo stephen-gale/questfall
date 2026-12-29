@@ -929,14 +929,14 @@ async function start() {
       unlockAudio();
       if (b === 'start') { pauseBtn.click(); return; }
       if (paused || state.phase !== 'fight') return;
-      if (b === 'select') { clearTimeout(selectHeld); selectHeld = window.setTimeout(() => { selectHeld = 0; openMap(); }, PAD_HOLD); return; } // (held: the map; let go sooner: the inventory)
+      if (b === 'select') { clearTimeout(selectHeld); selectHeld = window.setTimeout(() => { selectHeld = 0; if (!state.player.flight) openBag(); }, PAD_HOLD); return; } // (held: the inventory; let go sooner: the map)
       if (b === 'l1') { controls.padCycle(1); return; }
       if (b === 'l2') { controls.setAutoRun(!controls.autoRun); return; }
       if (b === 'a' && padUse()) return;
       const id = padMove(b); if (id) { padHeld.set(b, id); controls.padPress(id); }
     },
     up: b => {
-      if (b === 'select' && selectHeld) { clearTimeout(selectHeld); selectHeld = 0; if (flipOn() && worldmap.hidden && !flipPadMenu() && !state.player.flight) openBag(); return; }
+      if (b === 'select' && selectHeld) { clearTimeout(selectHeld); selectHeld = 0; if (flipOn() && !flipPadMenu()) openMap(); return; }
       const id = padHeld.get(b); if (id) { padHeld.delete(b); controls.padLift(id); } },
     swapped: flipSwap,
     found: there => document.documentElement.classList.toggle('padded', there), // (no pause button while there's one: Start is it)
@@ -2680,7 +2680,7 @@ async function start() {
     wireBack(() => (from === 'pause' ? pauseMenu() : title()));
   };
   type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
-  const PAD_KEYS = [['D-pad', 'Move'], ['A', 'Primary, use, loot'], ['B X Y R1', 'Your four slots'], ['R2', 'Pop-up ability'], ['L1', 'Next target'], ['L2', 'Auto-run'], ['Start', 'Pause'], ['Select', 'Inventory; hold for the map']];
+  const PAD_KEYS = [['D-pad', 'Move'], ['A', 'Primary, use, loot'], ['B X Y R1', 'Your four slots'], ['R2', 'Pop-up ability'], ['L1', 'Next target'], ['L2', 'Auto-run'], ['Start', 'Pause'], ['Select', 'Map; hold for the inventory']];
   const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
     const again_ = () => settingsPage(page, from, true); settingsAgain = again_;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };

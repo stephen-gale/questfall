@@ -1,6 +1,6 @@
 // FlipPad mode (Steve 2026-12-28; Settings → Gameplay): the game played by the buttons of 8BitDo's FlipPad, or any controller the browser
 // knows. The D-pad runs, A is the big button (and whatever's by you: loot, a building, the board), B X Y and R1 the four slots, R2 whichever
-// pop-up is up, L1 the next target, L2 auto-run, Start the pause menu, Select the inventory or, held, the map (and shuts either). On any menu the D-pad moves a
+// pop-up is up, L1 the next target, L2 auto-run, Start the pause menu, Select the map or, held, the inventory (and shuts either). On any menu the D-pad moves a
 // gold frame, A presses, B goes back. How the page keeps clear of the pad: `FLIP`, layout.ts.
 
 export type Pad = 'up' | 'down' | 'left' | 'right' | 'a' | 'b' | 'x' | 'y' | 'l1' | 'r1' | 'l2' | 'r2' | 'start' | 'select';
@@ -58,7 +58,7 @@ export function nextTo(from: Box, all: readonly Box[], way: 'up' | 'down' | 'lef
   return best;
 }
 
-/** How long Select is held for the map (ms). */
+/** How long Select is held for the inventory (ms). */
 export const PAD_HOLD = 450;
 /** How long a direction's held on a menu before the frame goes on by itself, then how often (ms). */
 const REPEAT = { after: 380, every: 110 };
