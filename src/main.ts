@@ -920,23 +920,37 @@ async function start() {
   const padMove = (b: Pad): AbilityId | undefined => (b === 'a' ? BIG : b === 'r2' ? popUp() : MY_ARC[(['b', 'x', 'y', 'r1'] as Pad[]).indexOf(b)]);
   const padHeld = new Map<Pad, AbilityId>();
   const card = (id: string) => { const e = $(id); return e.hidden ? null : e; };
-  let selectHeld = 0;
+  // Start and Select each do two things: one let go at once, the other held `PAD_HOLD`.
+  let holding: { b: Pad; t: number; quick: () => void } | null = null;
+  const orHold = (b: Pad, quick: () => void, held: () => void) => { if (holding) clearTimeout(holding.t); holding = { b, quick, t: window.setTimeout(() => { holding = null; held(); }, PAD_HOLD) }; };
   const flipPadMenu = () => overlay.querySelector<HTMLElement>('.confirm') ?? card('learned') ?? card('questcard') ?? card('worldmap') ?? (overlay.classList.contains('on') ? overlay : null) ?? card('deathbox');
+  // The map, the inventory and the character, side by side: L1 and R1 go between them (Steve 2026-12-29), and a strip above the pad says which.
+  const TABS = ['map', 'bag', 'char'] as const;
+  let tabWas = '';
+  const tabOf = (m: HTMLElement | null): typeof TABS[number] | null => (!m || !live || state.phase !== 'fight' || state.player.flight ? null : m === worldmap ? 'map'
+    : m !== overlay || charFrom !== 'pause' ? null : m.querySelector('#bagclose') ? 'bag' : m.querySelector('#chclose') ? 'char' : null);
   const flipPad = new FlipPad({
-    menu: flipPadMenu,
+    menu: () => { const m = flipPadMenu(), t = tabOf(m) ?? ''; if (t !== tabWas) { tabWas = t; if (t) document.body.dataset.tab = t; else delete document.body.dataset.tab; } return m; },
+    turn: by => {
+      const m = flipPadMenu(), at = tabOf(m); if (!at) return;
+      const to = TABS[(TABS.indexOf(at) + by + TABS.length) % TABS.length]; sfx.pick();
+      if (at === 'map') { closeMap(); paused = true; keepRun(); void pushNow(); } else if (at === 'bag') seenBag(); else seenWorn();
+      if (to === 'bag') bagScreen('pause'); else if (to === 'char') characterScreen('pause'); else { portrait?.dispose(); portrait = null; resumeGame(); openMap(); }
+    },
     run: way => { controls.flipMove = way; },
     down: b => {
       unlockAudio();
-      if (b === 'start') { pauseBtn.click(); return; }
+      if (b === 'start' && state.phase !== 'fight') { pauseBtn.click(); return; }
       if (paused || state.phase !== 'fight') return;
-      if (b === 'select') { clearTimeout(selectHeld); selectHeld = window.setTimeout(() => { selectHeld = 0; if (!state.player.flight) openBag(); }, PAD_HOLD); return; } // (held: the inventory; let go sooner: the map)
+      if (b === 'start') { orHold(b, () => pauseBtn.click(), () => { if (!state.player.flight) useHearth(); }); return; }
+      if (b === 'select') { orHold(b, openMap, () => { if (!state.player.flight) openBag(); }); return; }
       if (b === 'l1') { controls.padCycle(1); return; }
       if (b === 'l2') { controls.setAutoRun(!controls.autoRun); return; }
       if (b === 'a' && padUse()) return;
       const id = padMove(b); if (id) { padHeld.set(b, id); controls.padPress(id); }
     },
     up: b => {
-      if (b === 'select' && selectHeld) { clearTimeout(selectHeld); selectHeld = 0; if (flipOn() && !flipPadMenu()) openMap(); return; }
+      if (holding?.b === b) { const { t, quick } = holding; clearTimeout(t); holding = null; if (flipOn() && !flipPadMenu()) quick(); return; }
       const id = padHeld.get(b); if (id) { padHeld.delete(b); controls.padLift(id); } },
     swapped: flipSwap,
     found: there => document.documentElement.classList.toggle('padded', there), // (no pause button while there's one: Start is it)
@@ -1434,7 +1448,8 @@ async function start() {
   procs.append(lootBtn); // (in the pop-ups' arc: placeLoot)
   lootBtn.addEventListener('click', () => { if (!paused && state.phase === 'fight') pendingLoot = true; });
   deathBox.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('button') || paused) return; if (state.phase === 'dead') pendingRelease = true; else if (canRevive(state)) pendingRevive = true; });
-  holdTip(hearthBtn, hearthTip, () => { if (!paused && state.phase === 'fight') { pendingHearth = true; controls.setAutoRun(false); } });
+  const useHearth = () => { if (!paused && state.phase === 'fight') { pendingHearth = true; controls.setAutoRun(false); } };
+  holdTip(hearthBtn, hearthTip, useHearth);
 
   const pauseBtn = $('pause'), statsBtn = $('statsbtn');
   // Stats: a bar-chart button in the top right of the home screen.
@@ -1760,6 +1775,10 @@ async function start() {
     const name = `<b class="cname">${!worn && honourRank() ? `${honourRank()} ` : ''}${esc(nameOf(profile))}</b>`;
     return any ? `<button id="titlebtn">${worn ? withTitle(name, profile.title, profile.cls) : `${name}<b class="ctitle none">Choose a title</b>`}</button>` : name;
   };
+  /** Leaving the Character screen: what's new on the character has been seen (what's new in the bag waits for the bag). */
+  const seenWorn = () => { if (profile.fresh?.some(id => !profile.bag.some(i => i.id === id))) { profile.fresh = profile.fresh.filter(id => profile.bag.some(i => i.id === id)); saveProfile(profile); } };
+  /** Leaving the bag: whatever was new in it has been seen, so the dot goes. */
+  const seenBag = () => { if (bagNews(profile)) { profile.upgrade = false; profile.fresh = profile.fresh?.filter(id => !profile.bag.some(i => i.id === id)); saveProfile(profile); } };
   const characterScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     charFrom = from;
     statsBtn.classList.add('hidden');
@@ -1812,8 +1831,7 @@ async function start() {
     }));
     $('chclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => {
-      // Leaving the Character screen: what's new on the character has been seen (what's new in the bag waits for the bag).
-      if (profile.fresh?.some(id => !profile.bag.some(i => i.id === id))) { profile.fresh = profile.fresh.filter(id => profile.bag.some(i => i.id === id)); saveProfile(profile); }
+      seenWorn();
       // Opened in the game (by the portrait): back to the game, not the pause menu (Steve 2026-12-18).
       if (from === 'pause') { portrait?.dispose(); portrait = null; resumeGame(); } else title();
     });
@@ -1847,8 +1865,7 @@ async function start() {
     });
     $('bagclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => {
-      // Leaving the bag: whatever was new in it has been seen, so the dot goes.
-      if (bagNews(profile)) { profile.upgrade = false; profile.fresh = profile.fresh?.filter(id => !profile.bag.some(i => i.id === id)); saveProfile(profile); }
+      seenBag();
       if (bagFromChar) characterScreen(from); else if (from === 'pause') resumeGame(); else title();
     });
   };
@@ -2680,7 +2697,7 @@ async function start() {
     wireBack(() => (from === 'pause' ? pauseMenu() : title()));
   };
   type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
-  const PAD_KEYS = [['D-pad', 'Move'], ['A', 'Primary, use, loot'], ['B X Y R1', 'Your four slots'], ['R2', 'Pop-up ability'], ['L1', 'Next target'], ['L2', 'Auto-run'], ['Start', 'Pause'], ['Select', 'Map; hold for the inventory']];
+  const PAD_KEYS = [['D-pad', 'Move'], ['A', 'Primary, use, loot'], ['B X Y R1', 'Your four slots'], ['R2', 'Pop-up ability'], ['L1', 'Next target'], ['L2', 'Auto-run'], ['Start', 'Pause; hold for the Hearthstone'], ['Select', 'Map; hold for the inventory']];
   const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
     const again_ = () => settingsPage(page, from, true); settingsAgain = again_;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
