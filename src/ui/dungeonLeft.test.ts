@@ -1,7 +1,8 @@
 // What's left to do in a dungeon or raid, and when it's completed (dungeonLeft.ts).
 import { describe, expect, it } from 'vitest';
 import { ZONE_VILLAINS, villainsIn } from '../engine/villains';
-import { completed, doneOf, tallies, zoneTallies, type Found } from './dungeonLeft';
+import { bossesAt, completed, doneOf, dropsAt, tallies, zoneTallies, type Found } from './dungeonLeft';
+import { CLASSES } from '../engine/loot';
 import { ROAD, stepOf } from '../engine/rifts';
 import { hasQuests, mapOf } from '../engine/maps';
 import { mapFor } from '../engine/maps/pact';
@@ -60,5 +61,13 @@ describe("what's left in a zone", () => {
   });
   it('is never 100% with one thing missing', () => {
     expect(doneOf([{ kind: 'places', got: 299, of: 300 }])).toBe(99);
+  });
+  it("lists every boss's drops, not only the last's", () => {
+    for (const st of ROAD) for (const cls of CLASSES) {
+      const { own, rest } = dropsAt(st.zone, cls);
+      expect([...own.map(([g]) => g), ...rest].sort(), st.id).toEqual([...bossesAt(st.zone)].sort());
+      for (const [g, arms] of own) for (const a of arms) expect(a.from, a.name).toContain(g);
+    }
+    expect(dropsAt('cave', 'knight').own.length).toBeGreaterThan(3); // (The Deadmines)
   });
 });

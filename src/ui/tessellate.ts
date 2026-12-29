@@ -112,6 +112,7 @@ export function tessellate(geo: THREE.BufferGeometry): THREE.BufferGeometry {
   for (const g of geo.groups) out.addGroup(g.start * 4, g.count * 4, g.materialIndex);
   out.boundingBox = geo.boundingBox?.clone() ?? null; out.boundingSphere = geo.boundingSphere?.clone() ?? null;
   out.userData = { ...geo.userData };
+  const whole = geo.userData.whole as (() => THREE.BufferGeometry) | undefined; let had: THREE.BufferGeometry | undefined; if (whole) out.userData.whole = () => (had ??= tessellate(whole())); // (what it was before its cape was taken off: capes.ts)
   return out;
 }
 

@@ -2,7 +2,7 @@ import { barred } from './risen';
 import { BOSS_EASE } from './bossEase';
 import { armOf } from './bossLoot';
 import { describe, expect, it } from 'vitest';
-import { newGame as fresh, bountiesReady, tidyBounties, carryOver, flights, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
+import { newGame as fresh, bossesUp, bountiesReady, tidyBounties, carryOver, flights, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
 import { questsFor } from './maps/pact';
 import { ORDER, ROAD, roadOf, stepBefore, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, roadReached, sparePacks, stepOf, stepTier, stepOpen, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
@@ -196,6 +196,17 @@ describe('the dungeons and raids', () => {
     expect(questWay(s)!.target).toEqual(bossRoom(z));
   });
 
+  it('its bosses besides the last are marked on the maps till they\'re down, in dungeons and raids alike (Steve 2026-12-29)', () => {
+    expect(bossesUp(newGame(5, zoneSeed(7, 'westfall')))).toEqual([]);
+    for (const k of ['blackrockdepths', 'moltencore', 'utgardekeep', 'icecrowncitadel'] as const) { // (that every place's bosses are camps of theirs: maps.test.ts)
+      const s = atStone(); s.rift = { id: k, zone: k, ...riftSpot(zone(zoneSeed(7, k))) };
+      const f = enter(s, 'in').state, rooms = zone(f.worldSeed).camps.filter(c => c.boss && c.enemies[0] !== guardianIn(k)), up = bossesUp(f);
+      expect(up.map(b => b.type).sort(), k).toEqual(rooms.map(c => c.enemies[0]).sort());
+      expect(up.length, k).toBeGreaterThan(0);
+      const c = f.camps.find(c => c.id === up[0].camp)!; c.status = 'cleared'; c.down = { 0: RIFT.gone };
+      expect(bossesUp(f).length, k).toBe(up.length - 1);
+    }
+  });
   it('earns its faction the same by the pack whatever its size, a rare more; what you kill stays dead', () => {
     expect(riftWorth('goblin', 6, false) * 6).toBe(RIFT.pack); expect(riftWorth('goblin', 3, false) * 3).toBe(RIFT.pack);
     expect(riftWorth('goblin', 1, true)).toBe(RIFT.rare); expect(riftWorth('stag', 1, false)).toBe(RIFT.passive);
