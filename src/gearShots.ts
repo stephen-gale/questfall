@@ -2,6 +2,7 @@
 // icons of the bag (`weaponIcon`, `armourIcon`), each a weapon or a piece of armour on a dark painted ground in its own colours, as
 // WoW's are. Opened as gear.html on the dev server by scripts/gear-shots.mjs. Not part of the game's build.
 import { BOSS_ARMS, bossItem } from './engine/bossLoot';
+import { aim, kindOf, TURN } from './gearArms';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { dress, ours } from './ui/gearLook';
@@ -77,7 +78,7 @@ const S = 96, BIG = S * 4; // px (drawn four times the size, then brought down)
 let seed = 7;
 const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 /** The drawn piece on its painted ground: dark, in the piece's own hue, lighter behind it, with loose brush strokes; a soft shadow under it. */
-function paint(ground?: [number, number]): string {
+function paint(ground?: [number, number], piece: HTMLCanvasElement = canvas): string {
   const small = document.createElement('canvas'); small.width = small.height = S;
   const g = small.getContext('2d', { willReadFrequently: true })!; g.imageSmoothingQuality = 'high'; g.drawImage(canvas, 0, 0, S, S);
   const px = g.getImageData(0, 0, S, S).data, sum = [0, 0, 0]; let wt = 0;
@@ -98,9 +99,30 @@ function paint(ground?: [number, number]): string {
     o.beginPath(); o.moveTo(x, y); o.quadraticCurveTo(x + l * 0.5, y - l * 0.2, x + l, y - l * 0.7); o.stroke();
   }
   o.shadowColor = 'rgb(0 0 0 / 0.75)'; o.shadowBlur = BIG * 0.05; o.shadowOffsetX = BIG * 0.015; o.shadowOffsetY = BIG * 0.025;
-  o.filter = `brightness(${lift})`; o.drawImage(canvas, 0, 0, BIG, BIG);
+  o.filter = `brightness(${lift})`; o.drawImage(piece, 0, 0, BIG, BIG);
   const fin = document.createElement('canvas'); fin.width = fin.height = S; const e = fin.getContext('2d')!; e.imageSmoothingQuality = 'high'; e.drawImage(out, 0, 0, S, S);
   return fin.toDataURL('image/png');
+}
+/** What's drawn, its broad flat faces given a painter's marks, for close up they're bare: mottled light and dark, worn and scratched, its outline darker. */
+let marks: HTMLCanvasElement | undefined;
+function handled(): HTMLCanvasElement {
+  const make = () => { const c = document.createElement('canvas'); c.width = c.height = BIG; return c; };
+  if (!marks) {
+    marks = make(); const m = marks.getContext('2d')!; m.fillStyle = 'rgb(128 128 128)'; m.fillRect(0, 0, BIG, BIG); seed = 11; m.lineCap = 'round';
+    for (const [n, r, a] of [[60, 60, 0.12], [260, 26, 0.13], [900, 9, 0.16]]) for (let k = 0; k < n; k++) { // (blots, from broad to small)
+      const x = rnd() * BIG, y = rnd() * BIG, q = r * (0.5 + rnd()), c = rnd() < 0.5 ? 255 : 0, f = m.createRadialGradient(x, y, 0, x, y, q); f.addColorStop(0, `rgb(${c} ${c} ${c} / ${a})`); f.addColorStop(1, `rgb(${c} ${c} ${c} / 0)`); m.fillStyle = f; m.fillRect(x - q, y - q, q * 2, q * 2);
+    }
+    for (let k = 0; k < 170; k++) { // (nicks and scratches, each with its lit lip)
+      const x = rnd() * BIG, y = rnd() * BIG, l = 8 + rnd() * 34, t = 0.6 + (rnd() - 0.5) * 1.1, dx = Math.cos(t) * l, dy = -Math.sin(t) * l; m.lineWidth = 1.2 + rnd() * 2.2;
+      for (const [c, off, a] of [[0, 0, 0.3], [255, 2, 0.28]]) { m.strokeStyle = `rgb(${c} ${c} ${c} / ${a})`; m.beginPath(); m.moveTo(x + off, y + off); m.lineTo(x + dx + off, y + dy + off); m.stroke(); }
+    }
+  }
+  const out = make(), o = out.getContext('2d')!, edge = make(), e = edge.getContext('2d')!;
+  o.drawImage(canvas, 0, 0, BIG, BIG); o.globalCompositeOperation = 'overlay'; o.globalAlpha = 0.8; o.drawImage(marks, 0, 0); o.globalAlpha = 1;
+  e.fillStyle = '#000'; e.fillRect(0, 0, BIG, BIG); e.globalCompositeOperation = 'destination-out'; e.drawImage(canvas, 0, 0, BIG, BIG); // (all but the piece, whose shadow falls inward)
+  o.globalCompositeOperation = 'source-over'; o.shadowColor = 'rgb(0 0 0 / 0.8)'; o.shadowBlur = BIG * 0.03; o.drawImage(edge, 0, 0); o.shadowColor = 'transparent';
+  o.globalCompositeOperation = 'destination-in'; o.drawImage(canvas, 0, 0, BIG, BIG);
+  return out;
 }
 /** Draw what's in `scene` filling the frame, looked at from straight ahead. `fill`: how much of it the piece takes (over 1, it's cropped,
  *  `toHead` of the way from its middle to its top right corner), or `just` a square of it: where its middle is, and half its width. */
@@ -123,15 +145,14 @@ function frame(scene: THREE.Scene, of: THREE.Object3D, fill = 0.9, dir = new THR
 const GAP = new THREE.MeshBasicMaterial({ color: 0x0b0806 });
 const HIDDEN = new THREE.MeshBasicMaterial({ visible: false });
 
-/** One of our weapons (public/models/props/gw_<name>), laid from the bottom left to the top right as WoW's icons are. */
-async function weaponIcon(name: string, how: 'long' | 'pole' | 'shield' | 'bow' | 'crossbow' | 'gun' | 'orb' | 'quiver'): Promise<string> {
+/** One of our weapons (public/models/props/gw_<name>), laid from the bottom left to the top right, close up as WoW's icons are (src/gearArms.ts). */
+async function weaponIcon(name: string): Promise<string> {
   await ready;
-  const g = await propGroup(`gw_${name}`), scene = new THREE.Scene(), turn = new THREE.Group(); lights(scene, 1.1); ours(g);
-  turn.add(g); scene.add(turn);
-  const e = { long: [0, 0.35, -Math.PI / 4], pole: [0, 0.35, -Math.PI / 4], bow: [-1.3, 0, Math.PI / 4], shield: [0.05, 0.45, 0], crossbow: [Math.PI / 2 - 0.5, 0, -Math.PI / 4], gun: [0, Math.PI / 2 - 0.35, Math.PI / 4], orb: [0.1, 0.4, 0], quiver: [0, 0.5, -0.5] }[how];
-  g.rotation.y = e[1]; g.rotation.x = e[0]; turn.rotation.z = e[2];
-  frame(scene, turn, how === 'long' ? 1.02 : how === 'pole' ? 1.75 : 0.9, undefined, how === 'pole' ? 0.42 : 0);
-  return paint();
+  const kind = kindOf(name); if (!kind) throw new Error(`${name} is in none of the game's lists of weapons (src/gearArms.ts)`);
+  const g = await propGroup(`gw_${name}`), scene = new THREE.Scene(), turn = new THREE.Group(), e = TURN[kind]; lights(scene, 1.1); ours(g);
+  turn.add(g); scene.add(turn); g.rotation.x = e[0]; g.rotation.y = e[1]; turn.rotation.z = e[2]; if (kind === 'sword' || kind === 'dagger') turn.scale.x = kind === 'sword' ? 1.35 : 1.25; // (blades broader for their length than they are, as WoW's icons draw them, or they're a sliver)
+  frame(scene, turn, 1, undefined, 0, undefined, aim(turn, kind));
+  return paint(undefined, handled());
 }
 /** The models' hands are closed blocks, which on their own read as nothing, so a glove's picture gets a loose fist's fingers and thumb,
  *  in the glove's own colour, size and stuff (`hard`: plate, its joints squarer). Gives back what puts them away. */
