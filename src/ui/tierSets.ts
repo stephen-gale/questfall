@@ -10,6 +10,7 @@ import { loadGltf, type Figure } from './models';
 import { gnaw } from './barebones';
 import { figureHeights, paintFigure } from './paint';
 import { cloaked } from './cloak';
+import { BARE, caped, uncapeSet } from './capes';
 import { buildOf, heroOf, skin } from './physique';
 import { tessellateScene } from './tessellate';
 import { ARMOUR_SLOTS, type ClassId, type GearSlot, type SetTier } from '../engine/loot';
@@ -68,7 +69,7 @@ function fetchSet(set: string, race?: string, other = false): Promise<void> {
       const mat = m.material as THREE.MeshStandardMaterial;
       mat.map = map; if (/_glow$/.test(mat.name)) mat.emissiveIntensity = GLOW;
     });
-    if (race === 'deathless') gnaw(g.scene); figureHeights(g.scene); skin(g.scene, buildOf(race, !/^(knight|paladin|dreadknight|plate_)/.test(set) !== other, other)); // (cut for KayKit's figure: drawn to its wearer's)
+    uncapeSet(set, g.scene); if (race === 'deathless') gnaw(g.scene); figureHeights(g.scene); skin(g.scene, buildOf(race, !/^(knight|paladin|dreadknight|plate_)/.test(set) !== other, other)); // (cut for KayKit's figure: drawn to its wearer's)
     sets.set(key, g.scene);
   });
   p.catch(() => { asked.delete(key); atlases.delete(set); }); // (offline or a bad fetch: asked for again the next time it's put on)
@@ -87,11 +88,13 @@ export function wearTiers(f: Figure, cls: ClassId | undefined, race: string | un
     if (!set || !id || on[slot]) continue;
     const from = sets.get(id);
     if (!from) { waiting.add(slot); loads.add(fetchSet(set, race, other)); continue; }
-    on[slot] = { id, parts: bind(f, from.getObjectByName(`Tier_${slot}`), slot === 'head' && BEARDED.has(set) && !!heroOf(f.key)?.woman) };
+    on[slot] = { id, parts: bind(f, pieceOf(f, from, `Tier_${slot}`), slot === 'head' && BEARDED.has(set) && !!heroOf(f.key)?.woman) };
   }
   if (loads.size) void Promise.all(loads).then(again, () => { /* (the set it stands in for stays on) */ });
   return waiting;
 }
+/** A set's piece as this figure wears it: a player's chest has no cape. */
+const pieceOf = (f: Figure, from: THREE.Object3D, name: string) => (caped(f) ? undefined : from.getObjectByName(name + BARE)) ?? from.getObjectByName(name);
 /** A piece's meshes on the figure's own bones (`shaven`: without its beard). */
 function bind(f: Figure, piece: THREE.Object3D | undefined, shaven = false): THREE.Object3D[] {
   const out: THREE.Object3D[] = [], bones = (f.body.userData.bones ??= boneMap(f.body)) as Map<string, THREE.Bone>;
@@ -101,10 +104,10 @@ function bind(f: Figure, piece: THREE.Object3D | undefined, shaven = false): THR
     const mat = (m.material as THREE.MeshStandardMaterial).clone();
     if (!/_glow$/.test(mat.name)) { mat.emissive = new THREE.Color(0, 0, 0); paintFigure(mat); f.materials.push(mat); } // (as makeFigure's: a glow keeps its light, and stays out of the hit flash)
     const s = new THREE.SkinnedMesh(m.geometry, mat);
-    s.name = piece.name; s.castShadow = true; s.frustumCulled = false;
+    s.name = piece.name.replace(BARE, ''); s.castShadow = true; s.frustumCulled = false;
     f.body.add(s);
     s.bind(new THREE.Skeleton(m.skeleton.bones.map(b => bones.get(b.name)!), m.skeleton.boneInverses), m.bindMatrix);
-    if (/chest$/.test(piece.name)) cloaked(f.body, s); // (its cape blows about: cloak.ts)
+    if (caped(f) && /chest$/.test(piece.name)) cloaked(f.body, s); // (its cape blows about: cloak.ts)
     out.push(s);
   });
   return out;
@@ -124,7 +127,7 @@ function fetchShared(set: SharedSet, race?: string, other = false): Promise<void
       const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
       for (const slot of (mat?.userData.atlas ?? []) as ('map' | 'emissiveMap')[]) mat![slot] = map;
     });
-    if (race === 'deathless') gnaw(g.scene); figureHeights(g.scene); skin(g.scene, buildOf(race, !set.startsWith('plate') !== other, other));
+    uncapeSet(set, g.scene); if (race === 'deathless') gnaw(g.scene); figureHeights(g.scene); skin(g.scene, buildOf(race, !set.startsWith('plate') !== other, other));
     tessellateScene(g.scene); // (the first plate, whose parts are plain ones; the rest are left as they are)
     sets.set(key, g.scene);
   });
@@ -139,7 +142,7 @@ export function hangShared(f: Figure, set: SharedSet, slot: GearSlot, race: stri
   const other = !!heroOf(f.key)?.other, from = sets.get(setKey(set, race, other));
   if (!from) return fetchShared(set, race, other);
   const piece = new THREE.Group(); piece.name = name; piece.visible = false; f.body.add(piece);
-  piece.add(...bind(f, from.getObjectByName(name)));
+  piece.add(...bind(f, pieceOf(f, from, name)));
   return null;
 }
 /** Fetch the sets a character wears, so they're on from the first frame. */

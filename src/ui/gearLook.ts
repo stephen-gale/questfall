@@ -19,6 +19,7 @@ import { SKINS } from './armourSkins';
 import type { Costume } from './costume';
 import { buildOf, heroOf } from './physique';
 import { repainted } from './repaint';
+import { caped } from './capes';
 import { coversOf, TIER_COVERS, hangShared, tierFile, wearTiers, type SharedSet } from './tierSets';
 
 // ── Armour ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -278,7 +279,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   if (helm) helm.visible = !!worn.head && set.head === undefined;
   wearFace(f, 'plate', set.head, set.head === undefined && !!worn.head, !!worn.chest); // (his own helmet is a closed one)
   if (!raceSkin(f).race && !heroOf(f.key)?.other && !f.body.userData.dyedHair) blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined); // (a race's hair is painted its own colour)
-  if (cape) cape.visible = !!worn.chest && set.chest !== 0 && set.chest !== 7 && set.chest !== 8 && !(set.chest === 5 && classOf(f, worn) === 'dreadknight'); // (the Tier 1 chests have capes of their own, and all the Death Knight's)
+  if (cape) cape.visible = caped(f) && !!worn.chest && set.chest !== 0 && set.chest !== 7 && set.chest !== 8 && !(set.chest === 5 && classOf(f, worn) === 'dreadknight'); // (the Tier 1 chests have capes of their own, and all the Death Knight's)
   // His own pieces mark where things go (three.js loads 'handslot.r' as 'handslotr'); the off-hand and two-handed
   // swords are only markers.
   const sword = f.body.getObjectByName('1H_Sword'), shield = f.body.getObjectByName('Round_Shield');
@@ -586,7 +587,7 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
   const hood = f.body.getObjectByName('Rogue_Head_Hooded'), head = f.body.getObjectByName('Rogue_Head'), cape = f.body.getObjectByName('Rogue_Cape');
   if (hood) hood.visible = false;
   if (head) head.visible = true;
-  if (cape) cape.visible = !!mine(worn.chest) && set.chest === undefined; // (each leather set's chest has a cape of its own)
+  if (cape) cape.visible = caped(f) && !!mine(worn.chest) && set.chest === undefined; // (each leather set's chest has a cape of its own)
   // Her own pieces mark where things go: her off-hand knife (the bow's hand) and two-handed crossbow; none show.
   const knife = f.body.getObjectByName('Knife'), offRef = f.body.getObjectByName('Knife_Offhand');
   const cb1 = f.body.getObjectByName('1H_Crossbow'), cb2 = f.body.getObjectByName('2H_Crossbow');
@@ -620,7 +621,7 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   wearFace(f, 'cloth', set.head, false, !!worn.chest);
   const hat = f.body.getObjectByName('Mage_Hat'), cape = f.body.getObjectByName('Mage_Cape');
   if (hat) hat.visible = false;
-  if (cape) cape.visible = !!mine(worn.chest) && set.chest === undefined; // (each cloth or mail set's chest has a cape of its own)
+  if (cape) cape.visible = caped(f) && !!mine(worn.chest) && set.chest === undefined; // (each cloth or mail set's chest has a cape of its own)
   // Her staff or wand (her own models), the one she fights with showing, in its class's colours and size.
   const r = worn.ranged?.kind === 'ranged' && (worn.ranged.weapon === 'staff' || worn.ranged.weapon === 'wand') ? worn.ranged : undefined;
   const by = heldBy(raceSkin(f).race), own = !r; // (nothing worn there: her model's own wand)
