@@ -381,7 +381,34 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
     const skin = skinOf(worn[slot]!), first = setTier(worn[slot]) === 1 ? classSet(worn[slot]) : undefined;
     coat(f, o, skin?.[1] ? (map, piece) => repainted(`${slot} ${skin.join(' ')}`, map, piece, skin[1]!, slot === 'head') : first && (map => coatOf(first, map)));
   }
+  underHem(f);
   if (late.size) void Promise.all(late).then(again, () => { /* (offline: what he had on stays) */ });
+}
+/** Where a robe's or a kilt's skirt is on the tailor's taller sheets (scripts/suits/tailor.py, `SHEET`, `TALL_ROBE`), from its top. */
+const SKIRT = { sheet: 2282 / 1024, from: 1645 / 2282, to: 1985 / 2282 };
+/** Boots under a long skirt: only what's below its hem, as in WoW, where a wide cuff came out through it. */
+const cutBoots = new WeakMap<THREE.BufferGeometry, Map<number, THREE.BufferGeometry>>();
+function underHem(f: Figure) {
+  const on = (slot: GearSlot) => { const out: THREE.SkinnedMesh[] = []; for (const o of f.body.children) if (o.visible && o.name.endsWith(`_${slot}`)) o.traverse(x => { if ((x as THREE.SkinnedMesh).isSkinnedMesh) out.push(x as THREE.SkinnedMesh); }); return out; };
+  // (Each piece's points are packed to their own scale: how high one is, is asked of the hips.)
+  const heights = (m: THREE.SkinnedMesh) => { const e = m.skeleton.boneInverses[m.skeleton.bones.findIndex(b => b.name === 'hips')]?.elements, p = m.geometry.getAttribute('position'); return (i: number) => e ? e[1] * p.getX(i) + e[5] * p.getY(i) + e[9] * p.getZ(i) + e[13] : 0; };
+  let hem = Infinity;
+  for (const m of [...on('chest'), ...on('legs')]) {
+    const map = (m.material as THREE.MeshStandardMaterial).map?.image as { width: number; height: number } | undefined, uv = m.geometry.getAttribute('uv');
+    if (!map || !uv || Math.abs(map.height / map.width - SKIRT.sheet) > 0.01) continue;
+    hem = Math.min(hem, (m.geometry.userData.hem ??= (() => { const y = heights(m); let low = Infinity; for (let i = 0; i < uv.count; i++) if (uv.getY(i) > SKIRT.from && uv.getY(i) < SKIRT.to) low = Math.min(low, y(i)); return low; })()) as number);
+  }
+  for (const m of on('feet')) {
+    const whole = (m.userData.whole ??= m.geometry) as THREE.BufferGeometry, idx = whole.getIndex();
+    if (hem === Infinity || !idx) { m.geometry = whole; continue; }
+    m.geometry = whole; const by = cutBoots.get(whole) ?? cutBoots.set(whole, new Map()).get(whole)!, at = Math.round(hem * 200); let cut = by.get(at);
+    if (!cut) {
+      const y = heights(m), kept: number[] = []; for (let i = 0; i < idx.count; i += 3) { const t = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)]; if (t.some(k => y(k) < hem + 0.04)) kept.push(...t); }
+      cut = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(whole.attributes)) cut.setAttribute(k, a);
+      cut.setIndex(kept); cut.boundingBox = whole.boundingBox; cut.boundingSphere = whole.boundingSphere; by.set(at, cut);
+    }
+    m.geometry = cut;
+  }
 }
 /** A class's Tier 0.5 set's atlas: its Tier 0 look repainted in WoW's Tier 0.5 colours (scripts/tier05.py), fetched as it's first worn. */
 const coats = new Map<ClassId, THREE.Texture>();
@@ -451,6 +478,8 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
   }
   const whole = (head.name === 'Mage_Head' ? head.geometry : head.userData.whole ??= head.geometry) as THREE.BufferGeometry;
   head.geometry = !covered('nose') ? whole : race === 'gnome' ? noseless(whole) : race === 'tauren' ? flatFaced(whole) : race === 'orc' || race === 'troll' && (kind === 'plate' || n! >= 20) ? tusksIn(whole) : whole;
+  const mask = race === 'troll' ? f.body.getObjectByName('Face') as THREE.Mesh | undefined : undefined; // (the painted face, faces.ts)
+  if (mask) { const own = (mask.userData.whole ??= mask.geometry) as THREE.BufferGeometry; mask.geometry = covered('nose') && n! >= 100 ? shortNosed(own) : own; }
   if (race === 'dwarf' && covered('ears')) head.geometry = flattened(whole); // (his thick hair came through a hood's side)
 }
 
@@ -508,6 +537,16 @@ function tusksIn(g: THREE.BufferGeometry): THREE.BufferGeometry {
   for (const i of ivory) pos.setXYZ(i, pos.getX(i) * 0.6, low + (pos.getY(i) - low) * 0.3, pos.getZ(i) * 0.85);
   sheathed.set(g, out); return out;
 }
+/** A Troll's face behind a mask that lies close: the end of the long nose drawn in, where its tip came through. Worked out once per face. */
+const snubbed = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+function shortNosed(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const had = snubbed.get(g); if (had) return had;
+  const out = g.clone(), pos = out.attributes.position; let min = Infinity, max = -Infinity;
+  for (let i = 0; i < pos.count; i++) { min = Math.min(min, pos.getZ(i)); max = Math.max(max, pos.getZ(i)); }
+  const far = min + SNUB.from * (max - min); for (let i = 0; i < pos.count; i++) if (pos.getZ(i) > far) pos.setZ(i, far + SNUB.keep * (pos.getZ(i) - far));
+  snubbed.set(g, out); return out;
+}
+const SNUB = { from: 0.6, keep: 0.35 };
 /** A woman's head with her fringe drawn back off her eyes, up into the helm. Worked out once per head. */
 const swept = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 function fringeless(g: THREE.BufferGeometry): THREE.BufferGeometry {
