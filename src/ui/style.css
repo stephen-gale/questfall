@@ -1602,6 +1602,8 @@ i.lock { flex: none; width: 24px; height: 24px; background: url('./img/lock.svg'
 .looks .lookrow > span { padding-left: 6px; font-size: 14px; text-align: left; color: #c9b99a; } .looks .lookrow > b { font: 700 15px var(--title); text-align: center; line-height: 1.05; }
 .looks .lookrow i { display: block; height: 20px; width: 64px; margin: 0 auto; border: 1px solid var(--bronze-hi); border-radius: 3px; box-shadow: inset 0 0 0 1px #0006; }
 #overlay .looks button { min-width: 48px; width: 48px; min-height: 44px; height: 44px; margin: 0; padding: 0; display: grid; place-items: center; } .looks button svg { width: 20px; height: 20px; fill: currentColor; } .looks button[data-by="1"] svg { transform: scaleX(-1); }
+/* (FlipPad's page is short: two rows and the top of the next, the rest scrolled to, so the face shows.) */
+html.flip .charsel.making { padding-bottom: 10px; gap: 6px; } html.flip .looks { max-height: 104px; }
 /* FlipPad mode: the moves laid out as the pad's buttons are (places in layout.ts, `flipSpots`), each with its button's letter, and the gold frame the D-pad moves on menus. */
 html.flip #buttons :is(.ab, .ab.big) { width: calc(50px * var(--flipk, 1)); height: calc(50px * var(--flipk, 1)); }
 html.flip #buttons .strike { width: calc(50px * var(--flipk, 1)); height: calc(50px * var(--flipk, 1)); }
