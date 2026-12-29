@@ -1812,9 +1812,9 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 | Eviscerate | 16 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Kick | 12 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
 | Slice and Dice | 8 | 20 | Her next 40 auto attacks come 40% faster, landed or not, kept till used (Steve 2026-12-28; about 12 s of blows with a blade in each hand, 24 with one); the number left is on its button, and pressed again, there are 40 again. Every button that counts blows shakes at each of the last few (`lastFew`, `skills.ts`: 5 of 40 or more, 3 of 10) |
-| Ambush | 18 | 25 | 2 units; 2.3 times that above 90% health, or from Vanish. 4 s cooldown |
+| Ambush | 18 | 25 | 2 units; 2.3 times that above 75% health, or from Vanish. 4 s cooldown |
 | Instant Poison | 20 | 20 | Coats her weapons (Steve 2026-12-27): her next 100 auto attacks that land do 40% more, all they catch included; the blows left are counted on its button. Kept from fight to fight till used, never by the clock; put on again there are 100 again |
-| Vanish | 22 | 0 | Everything after her loses her for 6 s or till she strikes, and stands where it is; shots in the air at her are lost. Ambush is ready at once and hits as on an unhurt enemy. If it runs out, those within half the usual distance (and any boss) find her again, the rest go home. 20 s cooldown |
+| Vanish | 22 | 0 | Everything after her loses her for 6 s or till she strikes, and stands where it is; shots in the air at her are lost. Ambush is ready at once and hits as on a healthy enemy. If it runs out, those within half the usual distance (and any boss) find her again, the rest go home. 20 s cooldown |
 | Envenom | 24 | 25 | 1.8 units; +1.6 units if her Garrote is on it. 4 s cooldown |
 | Gouge | 30 | 10 | 1.5 units; stunned 4 s (not bosses). 10 s cooldown |
 | Shadowstep | 36 | +30 | 1.4 units; stunned 0.6 s (not bosses); you appear behind it. Range 12 m. 5 s cooldown, 2 charges |

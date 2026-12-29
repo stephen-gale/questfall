@@ -202,21 +202,23 @@ def mooncloth():
 
 
 def netherweave():
-    """Netherweave Bag: a full violet belly under a lilac flap, the flap set with purple ovals ringed in gold and coming to a point; a
+    """Netherweave Bag: a full violet belly under a deep purple flap, the flap worked in a pattern of gold and lilac thread, its halves alike; a
     gold crescent and pin hung from it on a loop, gold thread laced round the belly's edge, a burst of cord loops with hanging ends;
     its side open at the top, a bronze tube and a dark stone in silver there; a blue-violet strap behind, sparks in the dark."""
     S = spots(515, 505, 545); body = loop(S((120, 110), (255, 70), (640, 60), (800, 260), (905, 400), (945, 560), (905, 690), (770, 800), (560, 870), (330, 900), (190, 870), (140, 700), (125, 350)), 60)
     def on_flap(*q):  # (spots on the flap by its own width and depth, 0 to 1 each, so its two halves mirror each other: Steve 2026-12-29)
         c = [np.array(a, float) for a in ((252, 78), (652, 26), (362, 430), (884, 330))]; return [tuple(c[0] * (1 - u) * (1 - v) + c[1] * u * (1 - v) + c[2] * (1 - u) * v + c[3] * u * v) for u, v in q]
     both = lambda q: [q, [(1 - u, v) for u, v in q]]; half = [(.5, -.01), (.25, -.03), (.0, -.05), (.015, .3), (.02, .6), (.0, 1.0), (.25, 1.02), (.42, 1.05), (.5, 1.09)]; flap = S(*on_flap(*(half + [(1 - u, v) for u, v in half[-2:0:-1]])))
-    mag, pale, inlay, dark, gold = _c('#9a14c8', .25, dark='#2c0448', amount=1.4), _c('#a878e4', .3, dark='#481684', amount=1.3), _c('#5c18a4', .25, dark='#200648', amount=1.3), _c('#440c78', .12, dark='#100220', amount=1.4), _c('#986428', .4, 'metal', 22, dark='#2c1406', edge=.9)
+    mag, pale, inlay, dark, gold = _c('#9a14c8', .25, dark='#2c0448', amount=1.4), _c('#4c067e', .1, dark='#160228', amount=1.5), _c('#54088a', .12, dark='#180330', amount=1.5), _c('#440c78', .12, dark='#100220', amount=1.4), _c('#986428', .4, 'metal', 22, dark='#2c1406', edge=.9)
     B0 = lambda p: puff(side(p, *S((262, 60))[0], *S((372, 880))[0], .85), body, .36, .28) - .014 * np.sin(p[:, 0] * 8 + p[:, 1] * 5)
     F = lambda p: slab(p, flap, .13, .06, .4, 0, -.16, .75)
     def run(f, q, n=0, lift=.0): return on(f, S(*q), lift, n or None)
-    ovals = [loop(S(*on_flap(*[(x + .165 * math.cos(t), y + .12 * math.sin(t)) for t in np.linspace(0, math.tau, 12, endpoint=False)])), 24) for y in (.18, .48, .78) for x in (.2, .8)]
+    def egg(x, y, w, d, n=2.0): return [(x + w * math.copysign(abs(math.cos(t)) ** (2 / n), math.cos(t)), y + d * math.copysign(abs(math.sin(t)) ** (2 / n), math.sin(t))) for t in np.linspace(0, 2 * math.pi, 33)]  # (curved all the way round: Steve 2026-12-29)
+    way = np.cumsum([(math.sin(1.9 * math.cos(t)), math.cos(1.9 * math.cos(t))) for t in np.linspace(-math.pi / 2, 5.5 * math.pi, 90)], 0); way = (way - way.min(0)) / np.ptp(way, 0); wave = [(.05 + .36 * x, .03 + .9 * y) for x, y in way]  # (one thread winding down each half, never closed: closed rings look like holes)
+    rows = [.03 + .9 * k / 6 for k in (1, 3, 5)]; waves = [S(*on_flap(*q)) for q in both(wave)]; ovals = [S(*on_flap(*q)) for q in both([(.0, .0)] + wave + [(.0, .96)])]; inner = [S(*on_flap(*q)) for y in rows for q in both([(.19 + .15 * math.sin(t), y - .05 * math.cos(t)) for t in np.linspace(0, math.pi, 15)])]; gems = [S(*on_flap(*egg(.5, y, .014, .05))) for y in rows]
     g0 = np.linspace(-1.6, 1.6, 320); gx, gy = np.meshgrid(g0, g0); gd = np.min([poly(np.stack([gx.ravel(), gy.ravel()], -1), o) for o in ovals], 0).reshape(320, 320)
     def oval(p): c = (p[:, :2] + 1.6) / 3.2 * 319; return ndi.map_coordinates(gd, [c[:, 1], c[:, 0]], order=1, mode='nearest')
-    scroll = [on(F, o + o[:1], .0) for o in ovals]; knot = [run(F, on_flap(*q), 14, .01) for q in both([(.5, .96), (.43, .93), (.385, .8), (.375, .66), (.44, .74), (.485, .86), (.5, .96)]) + [[(.5, .96), (.455, .76), (.455, .56), (.5, .42), (.545, .56), (.545, .76), (.5, .96)]]]
+    scroll = [on(F, o, .006) for o in waves + gems]; fine = [on(F, o, .02) for o in inner]
     edge = on(F, [tuple(np.mean(flap, 0) + (np.array(q) - np.mean(flap, 0)) * .975) for q in flap + flap[:1]], .006); edge[:, 2] = np.maximum(edge[:, 2], .28)
     mouth = loop(S((108, 112), (150, 62), (262, 48), (268, 100), (235, 165), (140, 170)), 28); mz = lambda p: slab(p, mouth, .1, .04, .2); rim = on(mz, mouth + mouth[:1], .015)
     lside = run(B0, [(122, 160), (130, 340), (132, 560), (142, 720), (185, 860)], 16, .0); lside[:, 2] = np.maximum(lside[:, 2], -.1); corner = run(B0, [(330, 420), (352, 560), (372, 720), (380, 850)], 12, .0)
@@ -227,20 +229,20 @@ def netherweave():
     tails = [W((0, 0, 0), (.03, -.16, .08), (.02, -.38, .05), (.03, -.58, .02)), W((0, 0, 0), (.09, -.14, .08), (.15, -.34, .05), (.19, -.6, .02)), W((0, 0, 0), (.12, -.08, .07), (.18, -.22, .06), (.18, -.36, .04))]
     low = [curve([V(*S(q)[0], z) for q, z in zip(P, (.3, .3, .24, .2))], 12) for P in (((240, 845), (228, 900), (252, 950), (258, 1010)), ((290, 842), (312, 890), (300, 945), (304, 1010)), ((215, 850), (200, 890), (212, 930), (196, 975)))]
     t0, t1 = run(B0, [(255, 545), (280, 745)], 0, .03); gem = run(B0, [(238, 462)], 0, .03)[0]; sa, sb = V(*S((690, 170))[0], -.25), V(*S((1080, 20))[0], -.4)
-    golds, seams, ends = threads((edge, .019), (rim, .017), *[(l, .011) for l in scroll], *[(l, .014) for l in knot]), threads((lside, .014), (corner, .009)), threads(*[(t, .013) for t in bow + tails + low])
-    thick = lambda i: .014 + .032 * math.sin(math.pi * i / 19); moon = threads(*[(np.array([u, v]), round((thick(i) + thick(i + 1)) / 2, 3)) for i, (u, v) in enumerate(zip(crescent, crescent[1:]))], (hang, .017)); under = threads((line, .009))
+    golds, seams, ends = threads((edge, .019), (rim, .017), *[(l, .0135) for l in scroll]), threads((lside, .014), (corner, .009)), threads(*[(t, .013) for t in bow + tails + low])
+    thick = lambda i: .014 + .032 * math.sin(math.pi * i / 19); moon = threads(*[(np.array([u, v]), round((thick(i) + thick(i + 1)) / 2, 3)) for i, (u, v) in enumerate(zip(crescent, crescent[1:]))], (hang, .017)); under = threads((line, .009)); lilac = threads(*[(l, .012) for l in fine])
     def stitch(P, long, lean): return [np.array([a - m - (0, 0, .013), a + (0, 0, .015), a + m - (0, 0, .013)]) for i, a in enumerate(P) for t in [P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]] for t in [t / np.linalg.norm(t)] for m in [np.array([-t[1], t[0], 0]) * long + t * lean * long]]
     laced = threads(*[(q, .017) for q in stitch(lace, .055, .5) + stitch(foot, .045, .5)])
     def parts(p):
         q = rot(p - (sa + sb) / 2, z=21); st = box(q, (0, 0, 0), (.44, .15, .03), .03); se = np.minimum(rod(q, (-.44, .15, .03), (.44, .15, .03), .012), rod(q, (-.44, -.15, .03), (.44, -.15, .03), .012))
-        A, Z = S((262, 60), (372, 880)); left = p[:, 0] < A[0] + (A[1] - p[:, 1]) * (Z[0] - A[0]) / (A[1] - Z[1]); b = B0(p); f = F(p); o = oval(p); f = f + .022 * smooth(.01, -.03, o)
+        A, Z = S((262, 60), (372, 880)); left = p[:, 0] < A[0] + (A[1] - p[:, 1]) * (Z[0] - A[0]) / (A[1] - Z[1]); b = B0(p); f = F(p); o = oval(p); f = f - .008 * smooth(.01, -.04, o)
         tq = rot(p - (t0 + t1) / 2, z=-7); rr = np.hypot(tq[:, 0], tq[:, 2]); tb = np.hypot(np.maximum(rr - .115, 0), np.maximum(np.abs(tq[:, 1]) - .215, 0)) - .015
         pin = np.minimum(rod(p, C + (-.19, .02, .05), C + (-.03, .07, .07), .02, .042), rod(p, C + (.1, .07, .03), C + (.19, .1, .02), .026, .014))
         g2 = rot(p - gem, z=8); stone = ball(g2, (0, 0, 0), (.068, .1, .06)); leaf = np.minimum.reduce([horn(g2, [V(x, -.03, .03), V(x * 1.15, .07, .05), V(x * .3, .15, .02)], .014, .003, 6, .01) for x in (-.07, .0, .07)])
         return [(np.where(left, 9, b), mag), (np.where(o < 0, 9, f), pale), (np.where(left, b, 9), dark), (np.where(o < 0, f, 9), inlay), (golds(p), gold), (seams(p), _c('#9a6440', .4, dark='#34140c')),
                 (laced(p), _c('#b07448', .4, 'metal', 20, dark='#3c1412')), (np.minimum(moon(p), pin), _c('#a8742c', .8, 'metal', 28, dark='#2c1404', edge=1.1)), (np.minimum(ends(p), ball(p, N + (0, 0, .03), .03)), gold),
-                (tb * .8, _c('#5c3e20', .25, 'metal', 14, dark='#1a0c06')), (stone, _c('#101c1c', 1.6, 'none', 34, dark='#020406')), (leaf * .8, _c('#606c70', .7, 'metal', 24, dark='#141a1c')), (mz(p), _c('#0c0610', 0, dark='#020104')), (under(p), _c('#400868', .1, dark='#14021c')), (st, _c('#4c34b0', .2, dark='#120838', amount=1.4)), (se, _c('#7c6288', .3, dark='#2c1c38'))]
-    p = show(parts, ('#2c0e5c', '#0a0218'), 717, '#ff90ff', '#ffb8ff', '#7018b0', .97, (.0, .0), (4, 5, 6, 7, 8, 9, 10, 11), over=(1, 3, 4, 7, 8, 9), scuff=.5, heat=.7, tilt=(1, 2), tints=((-.05, .74, .3, .34, 0, '#ecd4ff', .5, (1,)), (-.05, .24, .75, .24, 0, '#7820c8', .75, (1,)), (.4, .32, .3, .2, -10, '#7820c8', .55, (1,)), (-.5, -.4, .3, .8, 0, '#280450', .5, (2,)), (.4, -.1, .6, .45, 20, '#d010dc', .8, (0,)), (.3, -.55, .6, .25, 20, '#8a28c8', .4, (0,))))
+                (tb * .8, _c('#5c3e20', .25, 'metal', 14, dark='#1a0c06')), (stone, _c('#101c1c', 1.6, 'none', 34, dark='#020406')), (leaf * .8, _c('#606c70', .7, 'metal', 24, dark='#141a1c')), (mz(p), _c('#0c0610', 0, dark='#020104')), (under(p), _c('#400868', .1, dark='#14021c')), (st, _c('#4c34b0', .2, dark='#120838', amount=1.4)), (se, _c('#7c6288', .3, dark='#2c1c38')), (lilac(p), _c('#a050c8', .3, dark='#401060'))]
+    p = show(parts, ('#2c0e5c', '#0a0218'), 717, '#ff90ff', '#ffb8ff', '#7018b0', .97, (.0, .0), (4, 5, 6, 7, 8, 9, 10, 11), over=(1, 3, 7, 8, 9), scuff=.5, heat=.6, tilt=(1, 2), tints=((.0, .8, .4, .25, 0, '#9030d8', .4, (1, 3)), (-.5, -.4, .3, .8, 0, '#280450', .5, (2,)), (.4, -.1, .6, .45, 20, '#d010dc', .8, (0,)), (.3, -.55, .6, .25, 20, '#8a28c8', .4, (0,))))
     for x, y, r in ((-.78, .97, .07), (-.92, -.5, .06), (-.8, -.88, .06), (.86, -.86, .1), (-.25, .98, .05)): p.c = p.c + rgb('#f0a8f0') * (np.exp(-np.hypot(X - x, Y - y) / (r * .35)) * .9)[..., None]
     return p
 

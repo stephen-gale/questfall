@@ -26,7 +26,7 @@ export interface Skill {
   quick?: { n: number; haste: number }; // your next `n` auto attacks come this much faster (Steve 2026-12-28: counted, never by the clock)
   poison?: { n: number; bonus: number }; // your next `n` auto attacks that land do this much more, kept till used; put on again, there are `n` again
   vanish?: number; // whatever's after you loses you for this long (s), or till you strike
-  fresh?: number; // this much more damage on a target still above nine tenths of its health, or struck from Vanish
+  fresh?: number; // this much more damage on a target still above `FRESH_OVER` of its health, or struck from Vanish
   renew?: true; // every damage over time of yours on the target starts again
   ground?: GroundDef;
   move?: 'leap' | 'step' | 'back'; // rush in, appear behind the target, or spring away from it
@@ -40,6 +40,9 @@ export const lastFew = (n: number) => Math.min(5, Math.round(n / 4));
 export const SKILL_FALL = 0.4;
 /** What a Primary puts in the bar, at rank 1: most of what fills it (RAGE, tuning.ts). */
 export const GIVES = 30;
+/** A target with more than this share of its health left is still one to open on (`fresh`: Ambush). Low enough that a few auto
+ *  attacks first, or Cheap Shot, don't spoil it (Steve 2026-12-29). */
+export const FRESH_OVER = 0.75;
 const table = <T extends Record<string, Skill>>(t: T) => t;
 
 export const SKILLS = table({
@@ -69,7 +72,7 @@ export const SKILLS = table({
   meteor: { fall: true, name: 'Meteor', level: 50, rage: 35, aim: 'target', radius: 5, damage: 5, stun: 1, cooldown: 15, line: 'Damages and stuns your target and all enemies near it' },
   // The Rogue's.
   sliceanddice: { name: 'Slice and Dice', level: 8, rage: 20, aim: 'self', quick: { n: 40, haste: 0.4 }, line: 'Increases attack speed' },
-  ambush: { name: 'Ambush', level: 18, rage: 25, aim: 'target', damage: 2, fresh: 1.3, cooldown: 4, line: 'Deals greatly increased damage to unhurt enemies, or from Vanish' },
+  ambush: { name: 'Ambush', level: 18, rage: 25, aim: 'target', damage: 2, fresh: 1.3, cooldown: 4, line: 'Deals greatly increased damage to healthy enemies, or from Vanish' },
   instantpoison: { name: 'Instant Poison', level: 20, rage: 20, aim: 'self', poison: { n: 100, bonus: 0.4 }, line: 'Coats your weapons in poison, increasing auto attack damage' },
   vanish: { name: 'Vanish', level: 22, rage: 0, aim: 'self', vanish: 6, cooldown: 20, line: 'Hides you from all enemies until you attack. Readies Ambush' },
   envenom: { name: 'Envenom', level: 24, rage: 25, aim: 'target', damage: 1.8, perDot: 1.6, cooldown: 4, line: 'Damages your target. Deals more if it is bleeding from Garrote' },
