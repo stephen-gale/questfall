@@ -51,10 +51,10 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
 const ANY: readonly Weapon[] = ['sword', 'axe', 'mace', 'spear', 'dagger', 'fist'], ROGUES: readonly Weapon[] = ['dagger', 'sword', 'axe', 'mace', 'fist'], KNIGHTS: readonly Weapon[] = ['sword', 'axe', 'mace', 'spear']; // (KNIGHTS: the Paladin and the Death Knight)
 /** The moves that show the weapon in hand, and the kinds each has a picture for (what its class fights with), the first
  *  shown for any other. The rest have one picture: those that are always a dagger (Ambush, Gouge, Fan of Knives) or a
- *  hammer of Light too, and those whose own in WoW shows no weapon, or always the same (Expose Armor, Obliterate). All painted by `scripts/icons/paint.py`. */
+ *  hammer of Light too, and those whose own in WoW shows no weapon, or always the same (Sinister Strike, Expose Armor, Obliterate). All painted by `scripts/icons/paint.py`. */
 export const WITH_WEAPON: Partial<Record<AbilityId, readonly Weapon[]>> = {
   charge: ANY, heroic: ANY, cleave: ANY, rend: ANY, overpower: ANY, execute: ANY, whirlwind: ANY, victoryrush: ANY, mortalstrike: ANY, bladestorm: ANY, pummel: ANY,
-  sinister: ROGUES, bladeflurry: ROGUES, riposte: ROGUES, eviscerate: ROGUES, envenom: ROGUES, sliceanddice: ROGUES, killingspree: ROGUES,
+  bladeflurry: ROGUES, riposte: ROGUES, eviscerate: ROGUES, envenom: ROGUES, sliceanddice: ROGUES, killingspree: ROGUES,
   reckoning: KNIGHTS, divinestorm: KNIGHTS, crusaderstrike: KNIGHTS,
   marrowcleave: KNIGHTS, grimanswer: KNIGHTS, gravehunger: KNIGHTS,
 };

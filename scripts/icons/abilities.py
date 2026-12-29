@@ -552,13 +552,28 @@ def wandspec():
 
 # ---- the Rogue ----
 
-@kinds(ROG)
-def _sinister(w):
-    p = Pic('#7a18e0', '#10022c', seed=50, streak=90); p.add(streaks('#8a30ff', 90, 6, .9)); mottle(p, '#12042c', 5); _arm(p, w, 45, 1.1, {'dagger': ('scalpel', 1.5), 'axe': ('havocs_call', 1.42)}, rim='#d0a0ff', tint='#c8c8d0', tintk=.75, light=1.1, halo='#8020ff', halok=.9); return p
+@icon
+def sinister():  # (WoW's: a broad curved dagger, its back cut into teeth and its edge scooped, a gold guard curling both ways; its gauntlet left out, as no fists)
+    p = Pic('#7a18e0', '#10022c', seed=50, streak=90); p.add(streaks('#8a30ff', 90, 6, .9)); mottle(p, '#12042c', 5)
+    steel, edge, gold, grip = stuff('#74767e', 1.0, 26, 'metal', dark='#20202a', edge=1.2, amount=1.5), stuff('#d0d2da', 1.4, 30, 'metal', dark='#50525e', edge=1.2), stuff('#d8a048', 1.2, 26, 'metal', dark='#5a3008', edge=1.0), stuff('#3a3040', .4, 12, 'wood')
+    back = [(.24, -.5), (.27, -.3), (.42, -.24), (.31, -.08), (.33, .04), (.46, .1), (.33, .25), (.34, .37), (.45, .43), (.3, .57), (.29, .68), (.38, .74), (.21, .87), (.17, .98), (.23, 1.04), (.02, 1.2)]
+    belly = [(-.4, 1.56), (-.36, 1.24), (-.36, .98), (-.32, .76), (-.2, .56), (-.17, .4), (-.24, .22), (-.31, .04), (-.27, -.12), (-.16, -.26), (-.15, -.5)]
+    inner = [(.15, -.5), (.19, -.1), (.21, .3), (.15, .65), (0, .98), (-.26, 1.28), (-.24, .98), (-.19, .74), (-.08, .54), (-.05, .38), (-.12, .2), (-.18, .04), (-.14, -.12), (-.05, -.28), (-.05, -.5)]
+    def dagger(q): return [(plate(q, back + belly, .1, .8), edge), (plate(q, inner, .13, .5), steel), (horn(q, [(0, -.58, .06), (.26, -.6, .08), (.48, -.48, .08), (.56, -.26, .06)], .085, .03), gold), (horn(q, [(0, -.58, .06), (-.26, -.56, .08), (-.48, -.68, .08), (-.56, -.9, .06)], .085, .03), gold), (ball(q, V(0, -.58, .1), .13), gold), (rod(q, (0, -.6, 0), (0, -2.2, 0), .11), grip)]
+    p.lay(solid(dagger, '#d8b0ff', zoom=.93, at=(.24, -.26), spin=41, tilt=(0, 10)), halo='#8020ff', halok=1.0, shadow=.7); return p
 
 @icon
-def cheapshot():
-    p = Pic('#b07038', '#2c1208', seed=60); _eye(p, '#3a86e0', (-.1, .1), 1.08, look=(-.05, .03)); p.lay(model('deadly_kris', 1.5, (.88, -.84), 45, rim='#ffe0c0', shine=.9)); p.add(star('#ffffff', (.2, -.16), .34, 1.0)); return p
+def cheapshot():  # (WoW's own is a blade at a staring eye, too odd to have as the biggest button (Steve 2026-12-29): the studded cudgel of its Sap, the Rogue's other stun, as it lands)
+    p = Pic('#a85c20', '#1c0a04', seed=60, glow=(-.35, .35), size=1.3); p.add(rays('#ffb050', (-.5, .5), 15, 9, .1, .75)); mottle(p, '#1c0a04', 7, .5, .5)
+    iron, stud, brass, wood = stuff('#5c6470', 1.1, 26, 'metal', dark='#181c24', edge=1.1, amount=1.4), stuff('#c0c8d4', 1.4, 30, 'metal', dark='#404854'), stuff('#c89444', 1.2, 26, 'metal', dark='#4c2c08', edge=1.0), stuff('#7a4820', .4, 12, 'wood', dark='#2c1406')
+    def drum(q, y0, y1, r, sides=0):  # (a flat-ended barrel about its length, eight-sided if asked)
+        rad = np.hypot(q[:, 0], q[:, 2]) if not sides else np.max([q[:, 0] * math.sin(a) + q[:, 2] * math.cos(a) for a in np.arange(sides) * math.tau / sides], 0)
+        return np.maximum(rad - r, np.maximum(y0 - q[:, 1], q[:, 1] - y1)) - .015
+    def cosh(q):
+        out = [(drum(q, a, b, r, 8), iron) for a, b, r in ((-.5, -.06, .27), (-.02, .4, .3), (.44, .84, .33))] + [(drum(q, -.6, .8, .25), wood), (rod(q, (0, -.4, 0), (0, -2.4, 0), .15), wood)]
+        out += [(drum(q, a, b, r), brass) for a, b, r in ((-.64, -.52, .31), (.86, .94, .37), (.96, 1.02, .3))]
+        return out + [(ball(q, V(math.sin(a) * r, y, math.cos(a) * r), .062), stud) for y, r in ((-.28, .285), (.19, .315), (.64, .345)) for a in np.arange(8) * math.tau / 8]
+    p.lay(solid(cosh, '#ffe0b0', zoom=1.0, at=(.1, -.1), spin=45, tilt=(-14, 12)), halo='#ffa040', halok=.6, shadow=.7); p.add(star('#ffffff', (-.62, .5), .4, 1.1)); return p
 
 @kinds(ROG)
 def _bladeflurry(w):
@@ -609,8 +624,12 @@ def _sliceanddice(w):
     _arm(p, w, 45, 1.05, {'dagger': ('kingsfall', 1.3)}, k=.95, rim='#ffe080', shine=.9, light=1.05, shadow=.85); return p
 
 @icon
-def ambush():
-    p = blaze(58); p.lay(model('unrequited', 1.75, (.42, -.42), 45, rim='#fff0d0', shine=1.0), halo='#ff8030', halok=.6); return p
+def ambush():  # (WoW's: the end of one thick straight blade, a dark panel down it cut with pale runes, driving out of the light)
+    p = blaze(58, (.98, -.98)); edge, face = stuff('#dcdce4', 1.4, 30, 'metal', dark='#666874', edge=1.2), stuff('#84868e', 1.0, 26, 'metal', dark='#2c2e38', amount=1.5)
+    def blade(q): return [(plate(q, [(0, 1.24), (.26, .56), (.44, -.12), (.5, -2.4), (-.5, -2.4), (-.44, -.12), (-.26, .56)], .13, .9), edge), (plate(q, [(0, .88), (.16, .46), (.3, -.14), (.35, -2.4), (-.35, -2.4), (-.3, -.14), (-.16, .46)], .16, .5), face)]
+    p.lay(solid(blade, '#fff0d0', zoom=1.0, spin=45), halo='#ffb040', halok=1.1, shadow=.6)
+    x, y = turn(X, Y, 45); d = np.abs(x) - np.clip((.46 - y) * .4, -1, .215); p.paint(np.broadcast_to(rgb('#e8e8f0'), (S, S, 3)), smooth(.03, .015, d) * (x > 0)); p.paint(np.broadcast_to(rgb('#1c1816'), (S, S, 3)), smooth(.008, -.008, d))
+    p.paint(np.broadcast_to(rgb('#f4e4b4'), (S, S, 3)), _runes(45, (.36, -.36), 4, .13, 11) * smooth(-.02, -.05, d)); return p
 
 @icon
 def instantpoison():

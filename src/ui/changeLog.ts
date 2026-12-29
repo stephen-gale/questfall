@@ -12,6 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Undead look as they do in WoW: bare bones, claws and 25 rotting faces to pick from',
     'Bosses already standing in their lair no longer announce that they rise',
     'Ambush hits hard above 75% health, not 90%, and its button glows while it will',
+    'New icons for Cheap Shot, Sinister Strike and Ambush',
   ] },
   { day: '2026-12-28', lines: [
     'Stormwind rebuilt after WoW\'s; leaders like Thrall and Velen in cities; floors blend',
