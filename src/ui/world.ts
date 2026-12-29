@@ -4,7 +4,7 @@ import { asset } from './asset';
 import { doorwayMaterial, splitDoorways } from './doorway';
 import { vapourCards, vapourMaterial, vapoursOf } from './vapours';
 import { LIGHT, flameMaterial, lightOf, livingMaterial, splitLiving } from './living';
-import { isGear, paintDetail, leafy, paintRole, paintHeights } from './paint';
+import { isGear, paintDetail, leafy, paintRole, paintHeights, PAINTED } from './paint';
 // The world on screen: a painted ground (grass, with the path and clearings worn to dirt) and scenery streamed in
 // chunks around the warrior, built when you come near and thrown away once you're well past. The trees, rocks and ruins
 // are instanced meshes, one per kind of model for the whole zone, holding only the pieces on the screen (cull.ts).
@@ -334,6 +334,8 @@ const WHITE = new THREE.Color(1, 1, 1);
 const AIRY = /^(flames|vapour)$/;
 /** The bridges you walk over (maps/bridges.ts). */
 const BRIDGE = /^lm_bridge_/;
+/** A weapon drawn by hand (scripts/arms): its own picture is all its paint, whatever its name sounds like (a Spinebreaker is no pine). */
+const hand = (m: THREE.Material) => m.name === PAINTED;
 const partsCache = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4; hides?: Hides; tall?: number; wide?: number }[]>();
 function parts(kind: string, g: GLTF) {
   let p = partsCache.get(kind);
@@ -361,7 +363,7 @@ function parts(kind: string, g: GLTF) {
     if (!m.geometry.attributes.normal) { material = material.clone(); (material as THREE.MeshStandardMaterial).flatShading = true; }
     material = matt(material);
     // (Painted detail over the flat colours: paint.ts. Its own material per kind, as built and grown things differ.)
-    const role = paintRole(bare(kind), al?.file ?? kind), painted = !isGear(bare(kind));
+    const role = paintRole(bare(kind), al?.file ?? kind), painted = !isGear(bare(kind)) && !hand(m.material as THREE.Material);
     if (painted) { material = material.clone(); paintDetail(material, role, bare(kind), top * (al?.squash?.[1] ?? 1) > 0.25 && !/grass|tuft|field|furrow|circle|_ring|floor|_inlay|_lair_/.test(kind) && !AFLOAT.test(kind) && !BRIDGE.test(kind)); }
     const dungeon = kind.startsWith('dg_');
     if (dungeon) glowing(material);
@@ -385,10 +387,11 @@ function parts(kind: string, g: GLTF) {
     else if (rest) list.push({ geometry: rest, material, matrix });
   });
   { const cards = vapourCards(vapoursOf(aliasOf(kind)?.file ?? kind)); if (cards) list.push({ geometry: cards, material: vapourMaterial(), matrix: new THREE.Matrix4() }); } // (its steam, smoke and spray: vapours.ts)
-  if (/tree|oak|pine|palm|birch|willow|acacia|orchard|dead_|yew/.test(kind) && !/shrine|stump|log|^dg_|t_grove/.test(kind) && paintRole(bare(kind), aliasOf(kind)?.file ?? kind) === 'plant')
+  const arm = list.length > 0 && list.every(p => hand(p.material));
+  if (!arm && /tree|oak|pine|palm|birch|willow|acacia|orchard|dead_|yew/.test(kind) && !/shrine|stump|log|^dg_|t_grove/.test(kind) && paintRole(bare(kind), aliasOf(kind)?.file ?? kind) === 'plant')
     for (const p of list) if (!leafy(p.material)) { const g = rooted(p, kind.length); if (g) p.geometry = g; } // (feet.ts)
-  if (!isGear(kind)) paintHeights(list);
-  if (crowned(`${bare(kind)} ${aliasOf(kind)?.file ?? kind}`) && paintRole(bare(kind), aliasOf(kind)?.file ?? kind) === 'plant') markCrown(list.filter(p => !AIRY.test(p.material.name)));
+  if (!isGear(kind) && !arm) paintHeights(list);
+  if (!arm && crowned(`${bare(kind)} ${aliasOf(kind)?.file ?? kind}`) && paintRole(bare(kind), aliasOf(kind)?.file ?? kind) === 'plant') markCrown(list.filter(p => !AIRY.test(p.material.name)));
   const light = lightOf(aliasOf(kind)?.file ?? kind); if (light) list.push({ geometry: light, material: flameMaterial(), matrix: new THREE.Matrix4() }); // (what's only light: living.ts)
   const role = paintRole(bare(kind), aliasOf(kind)?.file ?? kind), k = aliasOf(kind)?.lift ? 1 + LIFT_AT * (LIFT_BY - 1) : 1;
   if (BRIDGE.test(kind)) for (const p of list) p.material.defines = { ...p.material.defines, ...NO_DECK }; // (its deck is its own: it isn't lifted by it again)
