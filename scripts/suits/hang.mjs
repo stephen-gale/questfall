@@ -27,7 +27,13 @@ for (const f of files.filter(wants)) {
     const to = q.names.map(n => { const i = joints.indexOf(n); if (i < 0) throw new Error(`${f}: no bone ${n}`); return i; });
     const p = doc.createPrimitive().setMaterial(mat).setAttribute('POSITION', acc('VEC3', new Float32Array(q.V))).setAttribute('NORMAL', acc('VEC3', new Float32Array(q.N))).setAttribute('TEXCOORD_0', acc('VEC2', new Float32Array(q.T)))
       .setAttribute('JOINTS_0', acc('VEC4', new Uint8Array(q.J.map((j, i) => q.W[i] ? to[j] : 0)))).setAttribute('WEIGHTS_0', acc('VEC4', new Float32Array(q.W))).setIndices(acc('SCALAR', new Uint32Array(q.F)));
-    const n = doc.createNode(`${set}_${slot}`).setMesh(doc.createMesh(`${set}_${slot}`).addPrimitive(p)).setSkin(skin); rig ? rig.addChild(n) : root.getDefaultScene().addChild(n);
+    const mesh = doc.createMesh(`${set}_${slot}`).addPrimitive(p), l = q.light;
+    if (l) { // (light itself: its colour and how strong it is at each corner; drawn see-through, tierSets.ts)
+      const its = l.names.map(n => joints.indexOf(n)), k = l.V.length / 3;
+      mesh.addPrimitive(doc.createPrimitive().setMaterial(doc.createMaterial('gw_light').setAlphaMode('BLEND').setDoubleSided(true)).setAttribute('POSITION', acc('VEC3', new Float32Array(l.V))).setAttribute('NORMAL', acc('VEC3', new Float32Array(k * 3).map((_, i) => i % 3 === 1 ? 1 : 0)))
+        .setAttribute('COLOR_0', acc('VEC4', new Float32Array(l.C))).setAttribute('JOINTS_0', acc('VEC4', new Uint8Array(l.J.map((j, i) => l.W[i] ? its[j] : 0)))).setAttribute('WEIGHTS_0', acc('VEC4', new Float32Array(l.W))).setIndices(acc('SCALAR', new Uint32Array(l.F))));
+    }
+    const n = doc.createNode(`${set}_${slot}`).setMesh(mesh).setSkin(skin); rig ? rig.addChild(n) : root.getDefaultScene().addChild(n);
   }
   root.getDefaultScene().setExtras({ span: await spanOf(hero, race) });
   await doc.transform(prune({ keepAttributes: true, keepLeaves: true }), meshopt({ encoder: MeshoptEncoder, level: 'high' }));

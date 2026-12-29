@@ -61,6 +61,14 @@ helm = lambda **k: piece('head', 'head', **{'off': 0.025, **k})
 class robe(piece):
     """The skirts of a robe: y 0 the belt, 125 the ankle. open: how far apart its front edges are is painted; wide: how far out its hem stands (m); fold: how deep."""
     def __init__(s, wide=0.10, fold=0.05, **k): super().__init__('chest', 'skirt', **{'off': 0.03, **k}); s.wide, s.fold = wide, fold; NOW[0].tall = TALL_ROBE
+class form(piece):
+    """A plate of any shape, painted as flat as the rest: a collar, a fin, a flange, a jaw, a skull's brow. rows: its surface as points in the air, 'out,up,forward ...' in
+    metres on the human, one string a row; a row runs over the painting's x (-50 to 50), the rows down its y (0 to 80), curved between them (hard=True: straight, creased at
+    each row and point). What's painted (P, S, L3 ...) is what there is of it: paint a jagged edge and it's jagged. slot, on ('pad', 'head', 'chest', ...), both: as a horn's.
+    turned: relief and light on the other face (it's painted on both)."""
+    def __init__(s, *rows, slot='shoulders', on='pad', both=True, thick=0.02, hard=False, turned=False, off=0.0, **k):
+        NOW[0].forms = getattr(NOW[0], 'forms', 0) + 1; w = f'form{NOW[0].forms}:{NOW[0].name}'; SHEET[w] = ('pad', -50, 50, -4, 84, 2.56, 0, 0)
+        super().__init__(slot, w, off, **{'thick': thick, 'rise': 0.45, **k}); s.rows = [[tuple(map(float, q.split(','))) for q in r.split()] for r in rows]; s.on, s.both, s.hard, s.turned = on, both, hard, turned
 class pads(piece):
     """A shoulder plate on the left shoulder, and its mirror: x -50 its front, 50 its back; y 0 where it springs from by the neck, 80 its outer end. at: where that is
     (m: out, up, forward, on the human); start, end: the way it sets out and ends, degrees (0 straight out, 90 up, -90 down); wide: its width; arch: how far its front
@@ -139,6 +147,19 @@ def helmet(m, trim, slit=5, point=266, nape=238, e=9, band=True, **k):
 def horn(path, r, m, slot='head', on='head', both=True, sides=7, **k):
     """A horn, spike or feather's quill, modelled: its path in metres on the human ('out,up,forward ...'), its thickness at each of its points, its stuff."""
     NOW[0].pieces.append(dict(horn=[tuple(map(float, w.split(','))) for w in path.split()], r=r, m=m, slot=slot, on=on, both=both, sides=sides, **k))
+def ar(out, up, low, deep, lean=0.0, n=7, sq=1.0, back=1.0):
+    """A row for `form` that arches over the shoulder from front to back: its top at out,up; its ends down at low, `deep` before and behind; lean: how much further out
+    the ends are; sq: under 1 squarer, over 1 more pointed; back: how deep it is behind, against before."""
+    g = lambda q: f'{out + lean * abs(math.sin(q)) ** 2:.3f},{low + (up - low) * max(math.cos(q), 0) ** sq:.3f},{deep * math.sin(q) * (back if q < 0 else 1):.3f}'; return ' '.join(g(q) for q in np.linspace(math.pi / 2, -math.pi / 2, n))
+def ray(a, b, w, m, slot='shoulders', on='pad', both=True, alpha=0.75, tip=1.6, **k):
+    """A ray of light: see-through, brightest at `a`, gone at `b` ('out,up,forward'). w: its half width at `a`; tip: how much wider it ends; m: its colour, 'ffd070'."""
+    a, b = [np.array(tuple(map(float, q.split(',')))) for q in (a, b)]; NOW[0].pieces.append(dict(light='ray', a=a, b=b, w=w, tip=tip, m=m, alpha=alpha, slot=slot, on=on, both=both, **k))
+def halo(at, r, m, slot='shoulders', on='pad', both=True, alpha=0.8, **k):
+    """A soft glow in the air round a point, brightest in the middle."""
+    NOW[0].pieces.append(dict(light='halo', a=np.array(tuple(map(float, at.split(',')))), r=r, m=m, alpha=alpha, slot=slot, on=on, both=both, **k))
+def flame(at, h, w, m, slot='shoulders', on='pad', both=True, alpha=0.9, lean='0,0,0', **k):
+    """A tongue of fire, see-through and pointed: from `at` up by h, half as wide as w. Several, of two colours, make a fire."""
+    NOW[0].pieces.append(dict(light='flame', a=np.array(tuple(map(float, at.split(',')))), h=h, w=w, m=m, alpha=alpha, lean=np.array(tuple(map(float, lean.split(',')))), slot=slot, on=on, both=both, **k))
 def blade(path, m, slot='head', on='head', both=False, thick=0.012, **k):
     """A flat thing standing up in the front-to-back plane (a crest), its outline 'forward,up ...' in metres at `x` out.
     turn: degrees round from there (90: it faces front, and 'forward' runs outwards), z: how far forward it then stands, lean: how far it tips forward as it rises."""
@@ -201,17 +222,28 @@ def painted(s, where):
     im = Image.merge('RGBA', [*im.convert('RGB').filter(ImageFilter.UnsharpMask(1.0, 60, 1)).split(), im.getchannel('A')])
     H = nd.gaussian_filter(np.where(c.a > 0.5, c.H, 0), c.k * 1.6) / np.maximum(nd.gaussian_filter((c.a > 0.5) * 1.0, c.k * 1.6), 0.05)
     return im, H, c.k, shape
+def swatch(m, z=128):
+    """A horn's or a crest's own stuff, worn: u across it, v from its root down to its tip."""
+    c, st = G.stuff(m); g = np.linspace(0, 1, z)[:, None] * np.ones((1, z)); x = np.linspace(0, 1, z)[None] * np.ones((z, 1)); q = lambda a, b, k: G.noise((z, z), a, b, k)[:z, :z]; rg = np.random.default_rng(sum(map(ord, m)))
+    if st == 'glow': r = np.dstack([np.clip(c[None, None] * (0.86 + 0.3 * g + 0.06 * q(9, 9, 1))[..., None], 0, 1), np.full((z, z), 0.25)]); return Image.fromarray((r * 255).astype('u1'), 'RGBA')
+    t = 0.70 + 0.38 * g + 0.10 * q(1.4, 1.4, 1) + 0.13 * np.clip(q(11, 11, 2), -2, 2) * 0.7 + 0.16 * np.clip((x - 0.72) / 0.28, 0, 1) - 0.16 * np.clip((0.22 - x) / 0.22, 0, 1)
+    if st in ('bone', 'horn'): k = (g * 13 + 0.35 * np.sin(x * 5) + 0.12 * q(14, 14, 3)) % 1; t += 0.16 * k - 0.24 * np.exp(-((k - 0.02) / 0.09) ** 2) + 0.10 * q(1.2, 26, 4)
+    else:
+        t += 0.05 * q(1.2, 22, 5)
+        for i in range(16): # (scratches: a dark line, a light one by it)
+            a, b_, l, w = rg.uniform(0, z), rg.uniform(0, z), rg.uniform(8, 34), rg.uniform(-0.7, 0.7); u = np.arange(z); Y, X = np.mgrid[0:z, 0:z]; d = (X - b_) - w * (Y - a); on = (Y > a) & (Y < a + l); t += np.where(on, 0.16 * np.exp(-((d - 1.4) / 0.9) ** 2) - 0.20 * np.exp(-(d / 0.8) ** 2), 0) * rg.uniform(0.4, 1)
+    r = c[None, None] * np.clip(t, 0.25, 1.9)[..., None] + (np.clip(t - 1.12, 0, 1) * 0.35)[..., None]; return Image.fromarray((np.clip(np.dstack([r, np.ones((z, z))]), 0, 1) * 255).astype('u1'), 'RGBA')
 STUFFS = {}
 def sheet(s):
     """The whole of a suit's painting, and each place's (height, scale, outline)."""
+    solids = list(dict.fromkeys(p['m'] for p in s.pieces if isinstance(p, dict) and 'light' not in p)); fs = [p for p in s.pieces if isinstance(p, form)]; y0 = s.tall
+    for i, p in enumerate(fs): SHEET[p.where] = SHEET[p.where][:6] + (i % 4 * 256, y0 + i // 4 * 226)
+    y0 += (len(fs) + 3) // 4 * 226; s.tall = y0 + (len(solids) + 7) // 8 * 128
     im = Image.new('RGBA', (WIDE, s.tall), (60, 50, 44, 255)); at = {}
     for w in dict.fromkeys(p.where for p in s.pieces if not isinstance(p, dict)): q, H, k, shape = painted(s, w); im.paste(q, SHEET[w][6:8]); at[w] = (H, k, shape)
-    x0, y0 = SHEET['extra'][6:8]; n = 0; s.solid = {} # (what horns and crests are made of, a square each)
-    for p in s.pieces:
-        if isinstance(p, dict) and p['m'] not in s.solid:
-            c, st = G.stuff(p['m']); z = 26; g = np.linspace(0, 1, z)[:, None] * np.ones((1, z)); t = 0.72 + 0.4 * g + 0.10 * G.noise((z, z), 1.6, 1.6, 1)[:z, :z]
-            if st == 'bone': t += 0.12 * np.sin(g * 40)
-            r = np.dstack([np.clip(c[None, None] * t[..., None], 0, 1), np.full((z, z), 0.25 if st == 'glow' else 1.0)]); X, Y = x0 + n % 3 * 27, y0 + n // 3 * 27; im.paste(Image.fromarray((r * 255).astype('u1'), 'RGBA'), (X, Y)); s.solid[p['m']] = (X + 2, Y + 2, z - 4); n += 1
+    s.solid = {} # (what horns and crests are made of, a square each)
+    for n, m in enumerate(solids): X, Y = n % 8 * 128, y0 + n // 8 * 128; im.paste(swatch(m), (X, Y)); s.solid[m] = (X + 5, Y + 5, 118)
+    n = 0; x0, y0 = SHEET['extra'][6:8]
     if 'head' in at: X, Y = x0 + n % 3 * 27, y0 + n // 3 * 27; im.paste((34, 27, 23, 255), (X, Y, X + 26, Y + 26)); s.lining = (X + 13, Y + 13) # (a helm's inside)
     return im, at
 
@@ -306,6 +338,35 @@ def pad_lattice(b, p):
     # on to this body: with the shoulder, let out for a broader arm
     big = b.big = getattr(b, 'big', None) or shoulder(b); d = (Pt - np.array([0.212, 1.107, 0])) * big; Q = Rx(b.bend.get('upperarm.l', 0.0)); Pt = b.B['upperarm.l'] + d @ Q.T
     N = np.cross(np.gradient(Pt, axis=0), np.gradient(Pt, axis=1)); N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9); m = X * 0 + p.k.get('chest', 0.5); return xs, ys, Pt, N, {'upperarm.l': 1 - m, 'chest': m}
+def form_lattice(b, p):
+    from scipy.interpolate import make_interp_spline
+    n = max(len(r) for r in p.rows); fit = lambda A, t, k: make_interp_spline(np.linspace(0, 1, len(A)), A, k=k)(t); G_ = np.stack([np.array(r) if len(r) == n else fit(np.array(r), np.linspace(0, 1, n), 1) for r in p.rows]); m = len(G_)
+    xs, ys = np.linspace(-50, 50, 21), np.linspace(-4, 84, 23); kx, ky = (1, 1) if p.hard else (min(3, n - 1), min(3, m - 1)); H_ = fit(G_, np.clip(ys / 80, 0, 1), ky); Pt = np.moveaxis(fit(np.moveaxis(H_, 1, 0), (xs + 50) / 100, kx), 0, 1)
+    for i, y in enumerate(ys): # (on past its first and last rows, straight)
+        if not 0 <= y <= 80: j = 1 if y < 0 else -2; e = int(np.argmin(np.abs(ys - (0 if y < 0 else 80)))) ; Pt[i] = Pt[i] + (Pt[i] - Pt[i + (2 if y < 0 else -2)]) * 0.35
+    N = np.cross(np.gradient(Pt, axis=0), np.gradient(Pt, axis=1)); N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9); c = {'pad': (0.30, 1.107, 0), 'head': (0, 1.65, 0.02)}.get(p.on, (0, REF.get(p.on, (0, 0.9))[1], 0)); s = 1 if ((Pt - np.array(c)) * N).sum() > 0 else -1; s = -s if p.turned else s
+    sh = Pt.shape; V, N, w = place(b, Pt.reshape(-1, 3), N.reshape(-1, 3) * s, p.on); return xs, ys, V.reshape(sh), N.reshape(sh), {k: np.full(sh[:2], q[0]) for k, q in w.items()}
+def place(b, V, N, on):
+    """Points in the air on the human, put on this body: with its shoulder, its head or the bone they're named for."""
+    if on == 'head': sc, fwd, up = b.helm; Q = Rx(b.bend.get('head', 0.0)); V = b.B['head'] + ((V - REF['head']) * sc + np.array([0, up, fwd])) @ Q.T; w = {'head': np.ones(len(V))}
+    elif on == 'pad': b.big = getattr(b, 'big', None) or shoulder(b); Q = Rx(b.bend.get('upperarm.l', 0.0)); V = b.B['upperarm.l'] + ((V - REF['upperarm.l']) * b.big) @ Q.T; w = {'upperarm.l': np.full(len(V), 0.5), 'chest': np.full(len(V), 0.5)}
+    else: Q = Rx(b.bend.get(on, 0.0)); V = b.B[on] + (V - REF[on]) @ Q.T; w = {on: np.ones(len(V))}
+    return V, N @ Q.T, w
+def lit(b, p):
+    """A light's sheets on one body: corners, colours (their strength in the alpha), weights, faces."""
+    c = np.array([int(p['m'].split(':')[-1][i:i + 2], 16) / 255 for i in (0, 2, 4)]) ** 2.2; a = p['a']; V, A, F_ = [], [], []
+    def sheet_(P, al):
+        o = sum(map(len, V)); n, m = P.shape[:2]; V.append(P.reshape(-1, 3)); A.append(al.reshape(-1)); F_.extend((o + i * m + j, o + i * m + j + 1, o + (i + 1) * m + j + 1) for i in range(n - 1) for j in range(m - 1)); F_.extend((o + i * m + j, o + (i + 1) * m + j + 1, o + (i + 1) * m + j) for i in range(n - 1) for j in range(m - 1))
+    if p['light'] == 'halo':
+        an = np.linspace(0, 2 * math.pi, 17); rr = np.array([0, 0.2, 0.45, 0.72, 1.0]); fall = np.array([1, 0.62, 0.26, 0.08, 0]) * p['alpha'] * 0.6
+        for u, v in (((1, 0, 0), (0, 1, 0)), ((0, 0, 1), (0, 1, 0)), ((0.7, 0, 0.7), (0, 1, 0))): sheet_(a + p['r'] * rr[:, None, None] * (np.cos(an)[None, :, None] * np.array(u) + np.sin(an)[None, :, None] * np.array(v)), fall[:, None] * np.ones((1, 17)))
+    else:
+        t = np.linspace(0, 1, 8)
+        if p['light'] == 'ray': d = p['b'] - a; line = a + d * t[:, None]; w = p['w'] * (1 + (p['tip'] - 1) * t); al = p['alpha'] * (1 - t) ** 1.2 * np.clip(t * 9 + 0.5, 0, 1)
+        else: d = np.array([0, p['h'], 0]) + p['lean']; line = a + d * t[:, None] + np.sin(t * 5)[:, None] * np.array([p['w'] * 0.25, 0, 0]); w = p['w'] * 0.5 * np.interp(t, [0, 0.28, 0.6, 1], [0.55, 1, 0.55, 0.03]); al = p['alpha'] * np.interp(t, [0, 0.15, 0.7, 1], [0.35, 1, 0.75, 0.15])
+        u = np.cross(d, [0, 0, 1.0]); u = u / max(np.linalg.norm(u), 1e-9); v = np.cross(d, u); v /= np.linalg.norm(v); k = np.array([-1, -0.5, 0, 0.5, 1]); fall = np.array([0, 0.45, 1, 0.45, 0])
+        for q in (u, v): sheet_(line[:, None] + (w[:, None] * k)[..., None] * q, al[:, None] * fall)
+    V = np.concatenate(V); V, _, w = place(b, V, V * 0, p['on']); return V, np.concatenate([np.tile(c, (len(V), 1)), np.concatenate(A)[:, None]], 1), w, np.array(F_, int)
 HUMAN = {}
 def shoulder(b):
     r = np.linalg.norm(lattice(b, 'arm')[2][8] - lattice(b, 'arm')[2][8].mean(0), axis=-1).mean(); k = HUMAN.setdefault(b.hero, None) or r
@@ -317,7 +378,7 @@ STEP = dict(torso=(14.3, 11), belt=(10, 9), collar=(14, 10), leg=(12, 10), boot=
 def polys(g): return [] if g.is_empty else [g] if g.geom_type == 'Polygon' else [q for h in getattr(g, 'geoms', []) for q in polys(h)]
 def cutout(shape, where):
     """The outline as triangles on a grid: flat points, faces, and its edges in order."""
-    dx, dy = STEP[where]; x0, y0, x1, y1 = shape.bounds; pts, tri, ids = [], [], {}
+    dx, dy = STEP.get(where, (8, 7)); x0, y0, x1, y1 = shape.bounds; pts, tri, ids = [], [], {}
     def pid(q):
         k = (round(q[0], 3), round(q[1], 3))
         if k not in ids: ids[k] = len(pts); pts.append(k)
@@ -349,7 +410,7 @@ def cut_piece(s, b, p, at):
     H, k, whole = at[p.where]; key = (s.name, id(p)); B = SHEET[p.where]
     if key not in FLAT:
         own = unary_union([Polygon(q['o']).buffer(0) if q['kind'] == 'plate' else Polygon(G.ribbon(q['L'], q['R'])).buffer(0) for q in p.arm.parts if q['kind'] in ('plate', 'tube')]); FLAT[key] = cutout(own.buffer(0.25).buffer(-0.25).intersection(sbox(B[1], B[3], B[2], B[4])).simplify(0.22), p.where)
-    Q, F_, rim = FLAT[key]; xs, ys, Pt, N, W = robe_lattice(b, p) if isinstance(p, robe) else collar_lattice(b, p) if p.where == 'collar' else pad_lattice(b, p) if isinstance(p, pads) else lattice(b, B[0], bool(p.k.get('snug') or p.k.get('tight'))); x, y = Q[:, 0], Q[:, 1]
+    Q, F_, rim = FLAT[key]; xs, ys, Pt, N, W = robe_lattice(b, p) if isinstance(p, robe) else collar_lattice(b, p) if p.where == 'collar' else pad_lattice(b, p) if isinstance(p, pads) else form_lattice(b, p) if isinstance(p, form) else lattice(b, B[0], bool(p.k.get('snug') or p.k.get('tight'))); x, y = Q[:, 0], Q[:, 1]
     pos, nor = bil(xs, ys, Pt, x, y), bil(xs, ys, N, x, y); nor /= np.maximum(np.linalg.norm(nor, axis=1, keepdims=True), 1e-9)
     hx, hy = np.clip((x - B[1]) * k, 0, H.shape[1] - 1).astype(int), np.clip((y - B[3]) * k, 0, H.shape[0] - 1).astype(int); up = H[hy, hx] * U * p.k.get('rise', 0.55) + p.off
     if p.flare: up = up + np.interp(y, [q[0] for q in p.flare], [q[1] for q in p.flare])
@@ -359,7 +420,7 @@ def cut_piece(s, b, p, at):
     if B[0] == 'torso' and p.slot == 'chest' and p.where == 'torso': up = up + 0.014 * np.clip(1 - y / 12, 0, 1); pos = pos + np.array([0, 1, 0]) * (np.clip(1 - y / 12, 0, 1) * 0.03 * (np.abs(x) > 60))[:, None] # (up over the tunic's neck)
     top = pos + nor * up[:, None]; w = {n: bil(xs, ys, A, x, y) for n, A in W.items()}
     if p.where == 'torso' and p.slot == 'legs': top = top - np.array([0, 1, 0]) * (np.clip(y - 164, 0, 11) * 0.0032)[:, None] # (down over the hem of the tunic under it)
-    thick = p.pad['thick'] if isinstance(p, pads) else p.k.get('thick', 0.016); solid = isinstance(p, (pads, robe)) or p.where == 'collar' or p.flare; low = top - nor * thick
+    thick = p.pad['thick'] if isinstance(p, pads) else p.k.get('thick', 0.016); solid = isinstance(p, (pads, robe, form)) or p.where == 'collar' or p.flare; low = top - nor * thick
     uv = np.stack([B[6] + (x - B[1]) * B[5], B[7] + (y - B[3]) * B[5]], 1) / [WIDE, s.tall]; n = len(Q)
     # the way out of the top, from its own faces
     Fw = F_[:, ::-1] if not isinstance(p, pads) else F_[:, ::-1]; fn = np.cross(top[Fw[:, 1]] - top[Fw[:, 0]], top[Fw[:, 2]] - top[Fw[:, 0]]); flip = (fn * nor[Fw[:, 0]]).sum() < 0
@@ -398,10 +459,15 @@ def rod(s, b, p):
 def sgn(o, t): a, b, c = o[t[0]], o[t[1]], o[t[2]]; return (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
 def mirror(q): V, N, T_, w, F_ = q; k = np.array([-1., 1, 1]); return V * k, N * k, T_, {n.replace('.l', '.#').replace('.r', '.l').replace('.#', '.r'): x for n, x in w.items()}, F_[:, ::-1]
 def make(s, b, at):
-    slots = {}
+    slots, lights = {}, {}
     for p in s.pieces:
-        d = isinstance(p, dict); q = rod(s, b, p) if d else cut_piece(s, b, p, at); slot = p['slot'] if d else p.slot; slots.setdefault(slot, []).append(q)
-        if (p['both'] if d else p.where in ('arm', 'gown', 'fore', 'hand', 'leg', 'boot', 'pad')): slots[slot].append(mirror(q))
+        d = isinstance(p, dict)
+        if d and 'light' in p:
+            q = lit(b, p); lights.setdefault(p['slot'], []).append(q)
+            if p['both']: V, C, w, F_ = q; lights[p['slot']].append((V * [-1, 1, 1], C, {n.replace('.l', '.#').replace('.r', '.l').replace('.#', '.r'): x for n, x in w.items()}, F_))
+            continue
+        q = rod(s, b, p) if d else cut_piece(s, b, p, at); slot = p['slot'] if d else p.slot; slots.setdefault(slot, []).append(q)
+        if (p['both'] if d else p.both if isinstance(p, form) else p.k.get('both', True) and p.where in ('arm', 'gown', 'fore', 'hand', 'leg', 'boot', 'pad')): slots[slot].append(mirror(q))
     out = {}
     for slot, qs in slots.items():
         names = sorted({n for q in qs for n in q[3]}); o = 0; V, N, T_, F_, W = [], [], [], [], []
@@ -409,6 +475,10 @@ def make(s, b, at):
         W = np.concatenate(W); top = np.argsort(-W, 1)[:, :4]; ww = np.take_along_axis(W, top, 1); ww = np.clip(ww, 0, None); ww[ww < 0.02] = 0; ww /= ww.sum(1, keepdims=True)
         if top.shape[1] < 4: k = 4 - top.shape[1]; top = np.pad(top, ((0, 0), (0, k))); ww = np.pad(ww, ((0, 0), (0, k)))
         out[slot] = dict(names=names, V=np.concatenate(V).round(5).ravel().tolist(), N=np.concatenate(N).round(3).ravel().tolist(), T=np.concatenate(T_).round(5).ravel().tolist(), F=np.concatenate(F_).ravel().tolist(), J=top.ravel().tolist(), W=ww.round(4).ravel().tolist())
+    for slot, qs in lights.items():
+        names = sorted({n for q in qs for n in q[2]}); W = np.concatenate([np.stack([q[2].get(n, np.zeros(len(q[0]))) for n in names] + [np.zeros(len(q[0]))] * (4 - len(names)), 1) for q in qs]); o = 0; F_ = []
+        for q in qs: F_.append(q[3] + o); o += len(q[0])
+        out[slot]['light'] = dict(names=names, V=np.concatenate([q[0] for q in qs]).round(5).ravel().tolist(), C=np.concatenate([q[1] for q in qs]).round(4).ravel().tolist(), J=(np.tile([0, 1, 2, 3], (len(W), 1)) * (W > 0)).ravel().tolist(), W=W.round(4).ravel().tolist(), F=np.concatenate(F_).ravel().tolist())
     return out
 def one(a):
     name, dir, out, races = a
