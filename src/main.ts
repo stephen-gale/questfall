@@ -2311,7 +2311,7 @@ async function start() {
         const l = by.get(at) ?? []; if (!l.includes(name)) l.push(name); by.set(at, l);
       }
       const here = ROAD[at].zone;
-      return `<p class="leftby">${[...by].sort(([a], [b]) => +(b === here) - +(a === here)).map(([k, who]) => `<b>${esc(BIOME_LABEL[k as WildKind])}</b> ${who.map(esc).join(', ')}`).join('<br>')}</p>`;
+      return `<p class="leftby">${[...by].sort(([a], [b]) => +(b === here) - +(a === here)).map(([k, who]) => `${who.map(esc).join(', ')} (${esc(BIOME_LABEL[k as WildKind])})`).join('<br>')}</p>`;
     };
     if (stepsOpen(state.level, state.recent, SIDE) !== (profile.stoneOpen ?? 0)) { profile.stoneOpen = stepsOpen(state.level, state.recent, SIDE); saveProfile(profile); }
     const r = state.rift, open = (st: Step) => riftsAny() || stepOpen(state.level, state.recent, st.id, SIDE);
