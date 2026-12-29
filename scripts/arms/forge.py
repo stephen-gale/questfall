@@ -25,7 +25,7 @@ def pts(s):
     x0, y0, K, way = ME[0].at
     c = s.lstrip().startswith('~'); out = []
     for w in s.replace('~', ' ').split():
-        k = w.endswith('!'); a = w.rstrip('!').split(','); out.append(((float(a[0]) - x0) * K * way, (float(a[1]) - y0) * K, k or not c))
+        k = w.endswith('!'); a = [float(q) for q in w.rstrip('!').split(',')]; a = a[::-1] if ME[0].lay == 'fist' else a; out.append(((a[0] - x0) * K * way, (a[1] - y0) * K * (-1 if ME[0].lay == 'fist' else 1), k or not c))
     return c, out
 def curve(P, closed, n=5):
     N = len(P); out = []
@@ -52,7 +52,7 @@ def turn(P, a, u=0, v=0):
 # ── What things are made of ───────────────────────────────────────────────────────────────────────────────────────────
 STUFF = { # name: (colour, how it's painted)
     'steel': (0xa9b1bd, 'metal'), 'bright': (0xd9dfe8, 'metal'), 'dark': (0x4a505c, 'metal'), 'black': (0x2a2a33, 'metal'), 'iron': (0x6d7480, 'metal'), 'gold': (0xd09a34, 'metal'), 'pale': (0xe8cf8c, 'metal'),
-    'bronze': (0x94653a, 'metal'), 'copper': (0xb8683c, 'metal'), 'brass': (0xa98236, 'metal'), 'rust': (0x7a4b35, 'metal'), 'blued': (0x55708e, 'metal'),
+    'silver': (0xcfd3da, 'polish'), 'bronze': (0x94653a, 'metal'), 'copper': (0xb8683c, 'metal'), 'brass': (0xa98236, 'metal'), 'rust': (0x7a4b35, 'metal'), 'blued': (0x55708e, 'metal'),
     'wood': (0x7c5030, 'wood'), 'dwood': (0x4a3022, 'wood'), 'lwood': (0xa97a48, 'wood'), 'bark': (0x5c4630, 'wood'), 'leather': (0x6b4229, 'hide'), 'dleather': (0x3a2620, 'hide'), 'cloth': (0x8c2f26, 'hide'),
     'bone': (0xd9caa4, 'bone'), 'obone': (0xa58d66, 'bone'), 'horn': (0x5b4a3c, 'bone'), 'stone': (0x7d7c7a, 'stone'), 'dstone': (0x4e4d52, 'stone'), 'crystal': (0x7fc4ee, 'crystal'), 'flesh': (0x9b4a3c, 'flesh'), 'glow': (0x7fe9ff, 'glow'), 'gem': (0xc7263a, 'gem'),
 }
@@ -75,7 +75,7 @@ def like(name, of, **recolour):
     """The same shape as another in other colours: recolour={'steel': 'gold', ...} by the stuff as written there."""
     s = ARMS[of]; a = Arm(name, res=s.res); a.grip, a.shaft, a.side, a.at, a.lay = s.grip, s.shaft, s.side, s.at, s.lay; r = recolour.get('swap', recolour)
     def sw(x): return r.get(x, x) if isinstance(x, str) else tuple(sw(i) for i in x) if isinstance(x, tuple) else x
-    a.parts = [{k: sw(v) if k in ('m', 'e', 'to', 'm2', 'pat', 'inlay') else v for k, v in p.items()} for p in s.parts]; ARMS[name] = a
+    a.parts = [{k: sw(v) if k in ('m', 'e', 'to', 'm2', 'pat', 'inlay', 'wrap', 'rings', 'set') else v for k, v in p.items()} for p in s.parts]; ARMS[name] = a
 
 def P(path, m, t=8, b=8, e=None, sym=False, twin=False, **k):
     """A plate: its outline, stuff, half-thickness and how broad its bevel is. e: its edge's own stuff, or (stuff, width). to: the
@@ -93,7 +93,9 @@ def T(path, r, m, sides=6, twin=False, **k):
     if twin: ME[0].parts.append({**q, 'L': [(u, 2 * SYM[0] - v) for u, v in L]})
 def O(u, v, r, m, ry=None, set=None, twin=False, n=12, **k):
     """A ball, stud or stone; set: the stuff of the ring it sits in."""
-    x0, y0, z, way = ME[0].at; u, v = (u - x0) * z * way, (v - y0) * z; c = lambda a, b: circle(u, w, a * z, b * z, n=n)
+    x0, y0, z, way = ME[0].at
+    if ME[0].lay == 'fist': u, v = v, 2 * y0 - u; r, ry = ry or r, r
+    u, v = (u - x0) * z * way, (v - y0) * z; c = lambda a, b: circle(u, w, a * z, b * z, n=n)
     for w in ((v, -v) if twin else (v,)):
         if set: P(c(r * 1.45, (ry or r) * 1.45), set, t=2, b=r * 0.4, lift=2)
         P(c(r, ry or r), m, t=k.get('t', r * 0.8), b=min(r, ry or r), dome=True, lift=k.get('lift', r * 0.45), **{a: b for a, b in k.items() if a not in ('t', 'lift')})
@@ -142,6 +144,14 @@ def limbs(y, line, r, m, string=None, tie=None, more=None, flat=0.6):
 def bow(name, x0, x1, y, **k):
     """A bow lying on its back, its limbs from x0 to x1, the grip's middle at height y, the string above it."""
     return arm(name, at=(x0, y, x1), lay='bow', **{'grip': (x0 + x1) / 2, **k})
+def fist(name, y0, y1, x, grip, **k):
+    """A fist weapon seen from above, its blades down the page from y0 to y1, its middle at x, the closed hand at `grip`. Its body goes round the hand: t 45 or so.
+    How long it is comes from how wide the hand's part must be (0.36 or so)."""
+    return arm(name, at=(y0, x, y1), lay='fist', grip=grip, **k)
+def mitt(m, k=1.0, **q):
+    """What the hand itself is in, under everything else, so no skin shows: round the closed fist and a little of the wrist."""
+    a = ME[0]; lo, hi = SPANS[a.name]; f = 100 / (hi - lo); g = a.grip; ring = [(-0.23, 0.15), (-0.12, 0.145), (-0.05, 0.16), (0.06, 0.165), (0.12, 0.14), (0.15, 0.08)]
+    a.parts.append(dict(kind='tube', L=[(g + y * f * k, 0.0) for y, _ in ring], R=[w * f * k for _, w in ring], s=[i / 5 for i in range(6)], m=m, sides=10, **q))
 def spin(s, x, y, k, a):
     """A path drawn about 0,0 set down at (x, y), k times as large and turned a degrees."""
     c, n = math.cos(math.radians(a)) * k, math.sin(math.radians(a)) * k; out = []
@@ -194,21 +204,24 @@ class Canvas:
         return np.asarray(im.resize((self.w, self.h), Image.BOX), float) / 255
     def paint(self, m, base, style, nx, ny, edge, extra=0.0):
         """Colour `base` of `style`, lit from the upper left by the slope (nx, ny), its worn edge `edge` 0-1."""
-        lit = np.clip(-(nx * 0.5 + ny * 0.86), -1, 1); f, md, br, al, ac = self.fine, self.mid, self.broad, self.along, self.across
+        lit = np.clip(-(nx * 0.5 + ny * 0.86), -1, 1); f, md, br, al, ac = self.fine, self.mid, self.broad, self.along, self.across; sw = np.sin(2 * np.pi * (self.U / max(np.ptp(self.U), 1e-6) * 1.15 + self.V / max(np.ptp(self.V), 1e-6) * 0.35 + 0.1)) # (the slow sweep of light down a blade)
         c = np.broadcast_to(base, (self.h, self.w, 3)).copy() if base.ndim == 1 else base.copy()
         if style == 'metal':
-            tone = 1 + 0.07 * br + 0.045 * md + 0.02 * al + 0.015 * f; c *= tone[..., None]
+            tone = 1 + 0.07 * br + 0.045 * md + 0.02 * al + 0.015 * f; c *= (tone * (1 + 0.13 * sw))[..., None]
             c += (np.clip(lit, 0, 1) ** 1.5 * 0.42)[..., None] * (0.55 + 0.45 * c); c *= (1 - np.clip(-lit, 0, 1) * 0.5)[..., None]
             cold = np.clip(br, 0, 2)[..., None] * np.array([-0.012, 0.0, 0.022]); c += cold; c += (np.clip(edge * (0.2 + 0.1 * md), 0, 1))[..., None] * (0.3 + c) * (1.15 - 0.6 * c)
+        elif style == 'polish': # (a bright blade: a broad sheen down it, barely worn)
+            c *= (1.06 + 0.035 * br + 0.02 * md + 0.012 * al + 0.09 * sw)[..., None]; c += (np.clip(lit, 0, 1) ** 1.3 * 0.4)[..., None] * (0.6 + 0.4 * c); c *= (1 - np.clip(-lit, 0, 1) * 0.3)[..., None]
+            c += np.clip(br, 0, 2)[..., None] * np.array([-0.01, 0.0, 0.02]); c += (np.clip(edge * 0.25, 0, 1))[..., None] * (0.3 + c) * (1.15 - 0.6 * c)
         elif style == 'wood':
             g = np.clip(al * 0.5 + 0.5 * np.sin(self.V * 9 + br * 3 + al), -1.6, 1.6); c *= (1 + 0.17 * g + 0.06 * md)[..., None]; c *= (1 + 0.45 * np.clip(lit, 0, 1) - 0.5 * np.clip(-lit, 0, 1))[..., None]; c += (edge * 0.1)[..., None]
         elif style == 'hide':
             c *= (1 + 0.12 * md + 0.06 * f + 0.08 * br)[..., None]; c *= (1 + 0.5 * np.clip(lit, 0, 1) - 0.5 * np.clip(-lit, 0, 1))[..., None]; c += (edge * 0.09)[..., None]
         elif style in ('bone', 'flesh'):
-            pit = np.clip(md - 0.9, 0, 1); c *= (1 + 0.07 * br + 0.07 * al - 0.3 * pit)[..., None]; warm = np.clip(-br, 0, 2)[..., None] * np.array([0.0, -0.03, -0.05]); c += warm
+            pit = np.clip(md - 0.9, 0, 1); c *= (1 + 0.07 * br + 0.13 * sw + (0.07 if style == 'bone' else 0.02) * al - (0.3 if style == 'bone' else 0.08) * pit)[..., None]; warm = np.clip(-br, 0, 2)[..., None] * np.array([0.0, -0.03, -0.05]); c += warm
             c *= (1 + 0.38 * np.clip(lit, 0, 1) - 0.55 * np.clip(-lit, 0, 1))[..., None]; c += (edge * (0.12 if style == 'bone' else 0.18))[..., None]
         elif style == 'stone':
-            crack = np.exp(-(md + 0.4 * br) ** 2 * 60); c *= (1 + 0.13 * br + 0.1 * md + 0.06 * f - 0.35 * crack)[..., None]; c *= (1 + 0.4 * np.clip(lit, 0, 1) - 0.5 * np.clip(-lit, 0, 1))[..., None]; c += (edge * 0.17)[..., None]
+            crack = np.exp(-(md + 0.4 * br) ** 2 * 60); c *= (1 + 0.13 * br + 0.1 * md + 0.05 * f - 0.09 * crack)[..., None]; c *= (1 + 0.4 * np.clip(lit, 0, 1) - 0.5 * np.clip(-lit, 0, 1))[..., None]; c += (edge * 0.17)[..., None]
         elif style in ('crystal', 'gem'):
             q = self.facets; c *= (1 + 0.42 * q * (1 if style == 'crystal' else 0.3))[..., None]; c *= (1 + 0.75 * np.clip(lit, 0, 1) - 0.55 * np.clip(-lit, 0, 1))[..., None]; c += (edge * 0.3)[..., None] + (np.clip(lit - 0.55, 0, 1) * 1.1)[..., None]
         elif style == 'glow':
@@ -337,9 +350,11 @@ def solid(a):
         if p['kind'] == 'plate':
             o = tidy(p['o'], 0.09); n = len(o); t = p['top']; lo = p['low'] * 0.8 if p['low'] > 0.3 else 0
             if n < 3: continue
-            b = min(p['b'], 40); rim = p.get('rim', 0.12 if not p.get('dome') else 0.0) * t
+            thick = a.lay == 'fist' and t * (SPANS[a.name][1] - SPANS[a.name][0]) / 100 > 0.09 # (what the hand is in: closed at the sides, and rounded off)
+            if thick: lo = 0
+            b = min(max(p['b'], t * 0.75) if thick and p.get('dome') else p['b'], 40); rim = p.get('rim', 0.12 if not p.get('dome') else 0.0) * t
             if p.get('dome'):
-                A, k1 = shrink(o, b * 0.35); B, k2 = shrink(o, b * 0.72) if n > 6 else (None, 0); rings = [(o, max(lo, rim)), (A, lo + (t - lo) * 0.74)] + ([(B, lo + (t - lo) * 0.97)] if B is not None else [])
+                A, k1 = shrink(o, b * 0.35); B, k2 = shrink(o, b * 0.72) if n > 6 else (None, 0); rings = [(o, max(lo, rim, t * 0.3 if thick else 0)), (A, lo + (t - lo) * 0.74)] + ([(B, lo + (t - lo) * 0.97)] if B is not None else [])
             else: A, _ = shrink(o, b); rings = [(o, max(rim, lo)), (A, t)]
             for s in (1, -1):
                 vs = [(q[0], q[1], s * z) for r, z in rings for q in r]; fs = []
@@ -352,7 +367,11 @@ def solid(a):
             z = rings[0][1]
             if lo == 0 and z > 0: add([(*q, z) for q in o] + [(*q, -z) for q in o], [f for i in range(n) for j in [(i + 1) % n] for f in ((i, i + n, j + n), (i, j + n, j))])
         elif p['kind'] == 'tube':
-            L, R, sd = [np.array(q, float) for q in p['L']], p['R'], p['sides']; keep = [0]
+            L, R, sd = [np.array(q, float) for q in p['L']], list(p['R']), p['sides']; keep = [0]
+            for s0 in a.shaft or (): # (a ring where the shaft's squeezed painting starts and ends, or what's painted there slides along)
+                for i in range(len(L) - 1):
+                    x0, x1 = L[i][0], L[i + 1][0]
+                    if min(x0, x1) + 0.6 < s0 < max(x0, x1) - 0.6: f = (s0 - x0) / (x1 - x0); L.insert(i + 1, L[i] + (L[i + 1] - L[i]) * f); R.insert(i + 1, R[i] + (R[i + 1] - R[i]) * f); break
             for i in range(1, len(L) - 1): # (bends and swellings kept, straight runs not)
                 j = keep[-1]; d1, d2 = L[i] - L[j], L[i + 1] - L[i]; an = abs(math.atan2(d1[0] * d2[1] - d1[1] * d2[0], d1 @ d2)); 
                 if an > 0.12 or abs(R[i] - R[j]) > 0.12 * max(R): keep.append(i)
@@ -385,8 +404,10 @@ def build(a, out, final=None):
     # glTF's frame: up +Y along it, +X its edge, its face toward +Z
     pos = np.stack([V[:, 1] * s, (V[:, 0] - g) * s, V[:, 2] * s], 1).astype('f4'); uv = np.stack([k(V[:, 3]) / tot, (V[:, 4] - c.v0) / (c.v1 - c.v0)], 1).astype('f4')
     if a.side: pos = np.stack([V[:, 2] * s, -V[:, 1] * s, (V[:, 0] - g) * s], 1).astype('f4')
+    if a.lay == 'fist': pos[:, 2] *= 1.14
     if a.lay == 'bow': pos = np.stack([(V[:, 0] - g) * s, V[:, 2] * s, V[:, 1] * s], 1).astype('f4') # (its limbs across, bent up the page to the string)
     if a.lay == 'crossbow': pos = np.stack([-V[:, 1] * s, V[:, 2] * s, (V[:, 0] - g) * s], 1).astype('f4') # (seen from above)
+    if not a.side and a.lay != 'crossbow': F = F[:, ::-1] # (those frames are mirrored: turned outside out again)
     n = np.zeros_like(pos); T3 = pos[F]; fn = np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0]); ln = np.linalg.norm(fn, axis=1); F2 = F[ln > 1e-10]; fn = fn[ln > 1e-10]; un = fn / np.linalg.norm(fn, axis=1)[:, None]
     # corners shared where faces meet gently, split at a crease
     from collections import defaultdict
