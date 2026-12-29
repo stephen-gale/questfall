@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { held, nextTo, wayOf } from './flipPad';
+import { flipModeOf, flipWanted, held, nextTo, wayOf } from './flipPad';
 import { EDGE, FLIP, FLIP_PAD, flipCover, flipSpots } from './layout';
 
 const pad = (down: number[], axes: number[] = []) => ({ axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: down.includes(i), value: +down.includes(i) })) });
@@ -8,6 +8,10 @@ describe('FlipPad mode', () => {
   it('reads the buttons by the standard numbering, A and B the other way round if swapped', () => {
     expect([...held(pad([0, 5, 12]))].sort()).toEqual(['a', 'r1', 'up']);
     expect([...held(pad([0, 2]), true)].sort()).toEqual(['b', 'y']);
+  });
+  it('comes and goes with the controller unless it is set on or off', () => {
+    expect([null, '1', '0', 'on', 'off'].map(flipModeOf)).toEqual(['auto', 'auto', 'auto', 'on', 'off']);
+    expect((['auto', 'on', 'off'] as const).map(m => [flipWanted(m, false), flipWanted(m, true)])).toEqual([[false, true], [true, true], [false, false]]);
   });
   it('runs eight ways at one speed, from a D-pad that comes as buttons or as a stick', () => {
     const way = wayOf(held(pad([12, 15])))!;

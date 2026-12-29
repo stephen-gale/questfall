@@ -61,7 +61,7 @@ import { matsLine, professionsScreen, readyCount } from './ui/professions';
 import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
-import { FlipPad, type Pad } from './ui/flipPad';
+import { FlipPad, flipModeOf, flipWanted, padsIn, type FlipMode, type Pad } from './ui/flipPad';
 import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, CORNER, CLUSTER_AT, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, FLIP, FLIP_PAD, flipCover, flipSpots, setCovered, screenH, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
@@ -129,9 +129,11 @@ const GUIDE_UNTIL = 3;
 const PAD_KEY = 'laststand-joystick';
 type MoveMode = 'drag' | 'pad' | 'arrows';
 const moveMode = (): MoveMode => (isTablet(innerWidth, innerHeight) ? 'pad' : 'drag'); // (Last Stand, Steve 2026-12-19: one-handed as Questfall: drag anywhere, or drag the big button, to move)
-/** FlipPad mode (`src/ui/flipPad.ts`): on or off, how much of the screen the pad hides (a share of its width) and whether A and B are swapped. */
+/** FlipPad mode (`src/ui/flipPad.ts`): by itself, on or off, how much of the screen the pad hides (a share of its width) and whether A and B are swapped. */
 const FLIP_KEY = 'laststand-flippad', FLIP_COVER_KEY = 'laststand-flippad-cover', FLIP_SWAP_KEY = 'laststand-flippad-swap';
-const flipOn = () => localStorage.getItem(FLIP_KEY) === '1' && !isTablet(innerWidth, innerHeight), flipSwap = () => localStorage.getItem(FLIP_SWAP_KEY) === '1';
+let padIn = padsIn().length > 0;
+const flipMode = (): FlipMode => flipModeOf(localStorage.getItem(FLIP_KEY));
+const flipOn = () => flipWanted(flipMode(), padIn) && !isTablet(innerWidth, innerHeight), flipSwap = () => localStorage.getItem(FLIP_SWAP_KEY) === '1';
 const flipShare = () => { const v = Number(localStorage.getItem(FLIP_COVER_KEY) ?? FLIP.cover); return Number.isFinite(v) ? Math.min(FLIP.max, Math.max(FLIP.min, v)) : FLIP.cover; };
 /** The page stopped above the pad, before anything asks how big it is. */
 const fitFlip = () => { const px = flipOn() ? flipCover(innerWidth, innerHeight, flipShare()) : 0; setCovered(px); document.documentElement.style.setProperty('--cover', `${px}px`); document.documentElement.classList.toggle('flip', flipOn()); };
@@ -935,6 +937,11 @@ async function start() {
     found: there => document.documentElement.classList.toggle('padded', there), // (no pause button while there's one: Start is it)
   });
   flipPad.set(flipOn());
+  const fitPads = () => { fitFlip(); flipPad.set(flipOn()); dispatchEvent(new Event('resize')); };
+  // (Plugged in, once a button's pressed, or pulled out: the mode comes and goes by itself.)
+  let settingsAgain = () => {};
+  const padChanged = () => { const was = flipOn(); padIn = padsIn().length > 0; if (flipOn() === was) return; fitPads(); if (document.getElementById('sflip')) settingsAgain(); };
+  addEventListener('gamepadconnected', padChanged); addEventListener('gamepaddisconnected', padChanged);
   controls.lookAbove = () => (view.cameraMode === 'behind' ? Infinity : -1); // (from behind, a drag anywhere off the button, or a tablet's joystick, turns the camera; the high view doesn't turn)
   controls.bigOnly = moveMode() === 'drag'; document.body.classList.toggle('bigonly', controls.bigOnly); // (Last Stand: the big button is the only stick)
   controls.lookAboveAuto = () => Infinity; // (auto-running: a drag anywhere steers, Steve 2026-12-19)
@@ -2654,10 +2661,10 @@ async function start() {
   type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
   const PAD_KEYS = [['D-pad', 'Move'], ['A', 'Primary, use, loot'], ['B X Y R1', 'Your four slots'], ['R2', 'Pop-up ability'], ['L1', 'Next target'], ['L2', 'Auto-run'], ['Start', 'Pause'], ['Select', 'Inventory']];
   const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
-    const again_ = () => settingsPage(page, from, true);
+    const again_ = () => settingsPage(page, from, true); settingsAgain = again_;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
-      game: `<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="shints" class="alt"${tipsOn() && !done.size ? ' disabled' : ''}>${tipsOn() && !done.size ? 'Hints reset' : 'Reset hints'}</button><button id="slefty" class="alt">Left hand mode: ${lefty() ? 'On' : 'Off'}</button>${isTablet(innerWidth, innerHeight) ? '' : `<button id="sflip" class="alt">FlipPad mode: ${flipOn() ? 'On' : 'Off'}</button>`}${flipOn() ? `<div class="row zoom"><button id="fless" class="alt" aria-label="Less room for the pad">−</button><span>Pad height ${Math.round(flipShare() / FLIP.cover * 100)}%</span><button id="fmore" class="alt" aria-label="More room for the pad">+</button></div><button id="sswap" class="alt">A and B: ${flipSwap() ? 'Swapped' : 'Normal'}</button><div class="padkeys">${PAD_KEYS.map(([k, does]) => `<b>${k}</b><span>${does}</span>`).join('')}</div>` : ''}<button id="srifts" class="alt">Dungeons: ${riftsAny() ? 'All open' : 'As you reach them'}</button>`,
+      game: `<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="shints" class="alt"${tipsOn() && !done.size ? ' disabled' : ''}>${tipsOn() && !done.size ? 'Hints reset' : 'Reset hints'}</button><button id="slefty" class="alt">Left hand mode: ${lefty() ? 'On' : 'Off'}</button>${isTablet(innerWidth, innerHeight) ? '' : `<button id="sflip" class="alt">FlipPad mode: ${{ auto: 'Auto', on: 'On', off: 'Off' }[flipMode()]}</button>`}${flipOn() ? `<div class="row zoom"><button id="fless" class="alt" aria-label="Less room for the pad">−</button><span>Pad height ${Math.round(flipShare() / FLIP.cover * 100)}%</span><button id="fmore" class="alt" aria-label="More room for the pad">+</button></div><button id="sswap" class="alt">A and B: ${flipSwap() ? 'Swapped' : 'Normal'}</button><div class="padkeys">${PAD_KEYS.map(([k, does]) => `<b>${k}</b><span>${does}</span>`).join('')}</div>` : ''}<button id="srifts" class="alt">Dungeons: ${riftsAny() ? 'All open' : 'As you reach them'}</button>`,
       camera: `${BEHIND_VIEW ? `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button>` : ''}<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
@@ -2676,9 +2683,9 @@ async function start() {
     on('stips', () => localStorage.setItem(TIPS_KEY, tipsOn() ? '0' : '1'));
     on('shints', () => { done.clear(); keepHints(done); movedFor = 0; profile.hints = profile.hints?.filter(h => h !== 'cool' && h !== 'short' && h !== 'run'); saveProfile(profile); localStorage.setItem(TIPS_KEY, '1'); }); // (each shown again as it's next needed, helper tips back on for them)
     on('slefty', () => { localStorage.setItem(LEFTY_KEY, lefty() ? '0' : '1'); placeButtons(); });
-    const flipTo = (key: string, v: string) => { localStorage.setItem(key, v); fitFlip(); flipPad.set(flipOn()); dispatchEvent(new Event('resize')); };
+    const flipTo = (key: string, v: string) => { localStorage.setItem(key, v); fitPads(); };
     const coverBy = (d: number) => flipTo(FLIP_COVER_KEY, String(Math.round(Math.min(FLIP.max, Math.max(FLIP.min, flipShare() + d)) * 100) / 100));
-    on('sflip', () => flipTo(FLIP_KEY, flipOn() ? '0' : '1')); on('fless', () => coverBy(-FLIP.step)); on('fmore', () => coverBy(FLIP.step)); on('sswap', () => flipTo(FLIP_SWAP_KEY, flipSwap() ? '0' : '1'));
+    on('sflip', () => flipTo(FLIP_KEY, { auto: 'on', on: 'off', off: 'auto' }[flipMode()])); on('fless', () => coverBy(-FLIP.step)); on('fmore', () => coverBy(FLIP.step)); on('sswap', () => flipTo(FLIP_SWAP_KEY, flipSwap() ? '0' : '1'));
     on('spad', () => { // (Drag → Joystick → Arrows; a tablet has no Drag)
       const m = moveMode(), next: MoveMode = m === 'drag' ? 'pad' : m === 'pad' ? 'arrows' : isTablet(innerWidth, innerHeight) ? 'pad' : 'drag';
       localStorage.setItem(PAD_KEY, next === 'arrows' ? 'arrows' : next === 'pad' ? '1' : '0'); fitPad();

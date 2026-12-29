@@ -22,7 +22,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Every boss of WoW\'s raids and dungeons, 250 of them new, many since reshaped',
     '195 more of WoW\'s mounts, each race\'s sold in its own city; others need Exalted, as in WoW',
     'Villains count towards zones; Ragefire and The Stockade are one side\'s; new bar filling',
-    'FlipPad mode: play with real buttons, menus and all (Settings, Gameplay)',
+    'FlipPad mode: play with real buttons, menus and all; comes on by itself when plugged in',
   ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',

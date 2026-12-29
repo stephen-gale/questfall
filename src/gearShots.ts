@@ -221,7 +221,7 @@ function madeIcon(slot: 'legs' | 'feet' | 'chest', root: THREE.Object3D, meshes:
 function buckle(root: THREE.Object3D, belt: THREE.Mesh[]): { at: THREE.Vector3; half: number } {
   const back = root.matrixWorld.clone().invert(), pts: THREE.Vector3[] = []; for (const m of belt) for (let k = 0; k < m.geometry.getAttribute('position').count; k++) if (matAt(m, k) !== HIDDEN) pts.push(m.getVertexPosition(k, new THREE.Vector3()).applyMatrix4(m.matrixWorld).applyMatrix4(back));
   const b = new THREE.Box3().setFromPoints(pts), behind = new THREE.Box3().setFromPoints(pts.filter(p => p.z < b.min.z + (b.max.z - b.min.z) * 0.3)), wide = behind.max.x - behind.min.x; // (its back has nothing hung on it, so says how high the band lies)
-  if (behind.max.y - behind.min.y > wide * 0.35) return { at: root.localToWorld(new THREE.Vector3((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, b.max.z)), half: wide * 0.62 }; // (one that's all skirt is shown whole)
+  if (behind.max.y - behind.min.y > wide * 0.35) return { at: root.localToWorld(new THREE.Vector3((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2)), half: wide * 0.6 }; // (one that's all skirt is shown whole)
   return { at: root.localToWorld(new THREE.Vector3((b.min.x + b.max.x) / 2 + wide * 0.06, Math.max((behind.min.y + behind.max.y) / 2, behind.max.y - wide * 0.14), b.max.z)), half: wide * 0.27 };
 }
 /** Whether any of a mesh is to be drawn. */

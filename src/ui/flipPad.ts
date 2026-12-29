@@ -21,6 +21,14 @@ export function wayOf(on: ReadonlySet<Pad>): { x: number; z: number } | null {
   return d ? { x: x / d, z: z / d } : null;
 }
 
+/** FlipPad mode's setting (Steve 2026-12-29: "auto switch to that mode"): Auto, on while there's a controller; or always on, or off.
+ *  What was kept before there was an Auto ('1', '0') is Auto. */
+export type FlipMode = 'auto' | 'on' | 'off';
+export const flipModeOf = (kept: string | null): FlipMode => (kept === 'on' || kept === 'off' ? kept : 'auto');
+export const flipWanted = (mode: FlipMode, there: boolean): boolean => mode === 'on' || (mode === 'auto' && there);
+/** Every controller plugged in that the browser tells of: it tells of none until one of its buttons is pressed. */
+export const padsIn = (): Gamepad[] => [...(navigator.getGamepads?.() ?? [])].filter((g): g is Gamepad => !!g?.connected);
+
 export interface Box { left: number; top: number; right: number; bottom: number }
 const mid = (b: Box) => ({ x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 });
 /** Which of `all` lies next from `from` that way: the nearest, one in line with it before one off to the side. -1: none. */
@@ -65,17 +73,17 @@ export class FlipPad {
   set(on: boolean) {
     if (on === this.on) return;
     this.on = on; cancelAnimationFrame(this.raf);
-    if (on) this.raf = requestAnimationFrame(this.tick); else { this.letGo(); this.frame(null); this.seen(false); }
+    // (What's held as it comes on, the press that woke the controller, does nothing: it was made on a screen that has just changed.)
+    if (on) { for (const gp of padsIn()) for (const p of held(gp, this.hooks.swapped())) this.before.add(p); this.raf = requestAnimationFrame(this.tick); } else { this.letGo(); this.frame(null); this.seen(false); }
   }
   private seen(there: boolean) { if (there !== this.there) { this.there = there; this.hooks.found(there); } }
   private letGo() { for (const p of this.before) this.hooks.up(p); this.before.clear(); this.hooks.run(null); }
 
   private tick = (now: number) => {
     this.raf = requestAnimationFrame(this.tick);
-    const pads = navigator.getGamepads?.() ?? [], on = new Set<Pad>();
-    let there = false;
-    for (const gp of pads) if (gp?.connected) { there = true; for (const p of held(gp, this.hooks.swapped())) on.add(p); }
-    this.seen(there);
+    const pads = padsIn(), on = new Set<Pad>();
+    for (const gp of pads) for (const p of held(gp, this.hooks.swapped())) on.add(p);
+    this.seen(pads.length > 0);
     const fresh = [...on].filter(p => !this.before.has(p)), gone = [...this.before].filter(p => !on.has(p));
     this.before = on;
     const menu = this.hooks.menu();
