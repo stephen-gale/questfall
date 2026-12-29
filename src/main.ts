@@ -37,6 +37,8 @@ import { companionIcon } from './ui/companion';
 import { KIND_ORDER, soldAt, soldIn, repFor, wouldSell, RACE_MOUNTS, classMount, isClassMount, ridingLevel, ridingPrice, mountsFor, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
 import { armKey, bossItem } from './engine/bossLoot';
+import { leaversOf } from './engine/setDrops';
+import { rareId, ZONE_RARES } from './engine/rares';
 import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, canTrain, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellJunk, junkOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
@@ -2301,6 +2303,16 @@ async function start() {
    *  and raids ("default on the dungeon list"), filtered, at the last you ran or the furthest you've reached; tap one for what's left there, its set and
    *  tokens, and Enter, the arrows stepping along those listed. Its other faces: its lore, and that set's pieces to trade for. */
   const openStone = () => {
+    /** Who leaves a piece of a set, by place: those of the place you're looking at first. */
+    const leftBy = (set: SetTier, kind: ItemKind) => {
+      const by = new Map<string, string[]>();
+      for (const d of leaversOf(set, kind, profile.cls)) {
+        const at = d.at, name = d.who.startsWith('trash:') ? 'Other enemies' : d.who.startsWith('rare:') ? (ZONE_RARES[at] ?? []).find(r => rareId(r.name) === d.who)?.name ?? '' : ENEMY_NAMES[d.who as EnemyType];
+        const l = by.get(at) ?? []; if (!l.includes(name)) l.push(name); by.set(at, l);
+      }
+      const here = ROAD[at].zone;
+      return `<p class="leftby">${[...by].sort(([a], [b]) => +(b === here) - +(a === here)).map(([k, who]) => `<b>${esc(BIOME_LABEL[k as WildKind])}</b> ${who.map(esc).join(', ')}`).join('<br>')}</p>`;
+    };
     if (stepsOpen(state.level, state.recent, SIDE) !== (profile.stoneOpen ?? 0)) { profile.stoneOpen = stepsOpen(state.level, state.recent, SIDE); saveProfile(profile); }
     const r = state.rift, open = (st: Step) => riftsAny() || stepOpen(state.level, state.recent, st.id, SIDE);
     const furthest = ROAD.reduce((at, st, i) => stepOpen(state.level, state.recent, st.id, SIDE) ? i : at, 0);
@@ -2349,16 +2361,16 @@ async function start() {
       else if (face === 'arms') {
         // Boss by boss, the last one's too (Steve 2026-12-29: "show sub boss loot as well as main boss loot"): their own gear your class can use, only to
         // look at (never counted, nor part of Completed, Steve 2026-12-28). What you tap opens under its own boss.
-        const { own, rest } = dropsAt(st.zone, profile.cls, sideOf(state.townSeed), shotOf(profile)), last = guardianIn(st.zone), items: Item[] = [];
-        const ofSet = (g: string) => g === last && got ? `<p>${got.name} piece and token</p>` : '', any = st.set === null ? 'A random rare or epic' : 'A random epic';
-        const group = (who: string, html: string) => `<section class="drops"><h3>${who}</h3>${html}</section>`;
-        const others = rest.filter(g => !ofSet(g));
-        list.innerHTML = own.map(([g, arms]) => group(esc(ENEMY_NAMES[g]), `<div class="rewards">${arms.map(a => {
-          const it = bossItem(a, profile.cls, items.length, st); items.push(it);
-          return `<button class="rw" data-arm="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${state.recent.arms?.includes(armKey(a)) ? '<i class="up">✓</i>' : ''}</button>`;
-        }).join('')}</div>${ofSet(g)}`)).join('')
-          + rest.filter(ofSet).map(g => group(esc(ENEMY_NAMES[g]), `<p>${any}</p>${ofSet(g)}`)).join('')
-          + (others.length ? group(any, `<p>${others.map(g => esc(ENEMY_NAMES[g])).join(', ')}</p>`) : '');
+        // (The rare elites who roam it and its ordinary mobs after them; set pieces first, by who leaves them: Steve 2026-12-29, setDrops.ts.)
+        const last = guardianIn(st.zone), items: Item[] = [], all = dropsAt(st, profile.cls, sideOf(state.townSeed), shotOf(profile));
+        const cell = (it: Item, had: boolean) => { items.push(it); return `<button class="rw" data-arm="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${had ? '<i class="up">✓</i>' : ''}</button>`; };
+        const group = (who: string, html: string) => `<section class="drops"><h3>${who}</h3>${html}</section>`, any = st.set === null ? 'A random rare or epic' : 'A random epic';
+        const others = all.filter(l => l.as === 'boss' && l.who !== last && !l.arms.length && !l.pieces.length);
+        list.innerHTML = all.filter(l => !others.includes(l)).map(l => {
+          const cells = [...l.pieces.map(d => cell(epicItem(profile.cls, d.kind, items.length, d.set), gotPiece(d.kind, d.set))), ...l.arms.map(a => cell(bossItem(a, profile.cls, items.length, st), !!state.recent.arms?.includes(armKey(a))))].join('');
+          return group(esc(l.as === 'boss' ? ENEMY_NAMES[l.who as EnemyType] : l.as === 'rare' ? l.who : 'Other enemies'), (cells ? `<div class="rewards">${cells}</div>` : '')
+            + (l.as === 'boss' && !l.arms.length ? `<p>${any}</p>` : '') + (l.who === last && got ? `<p>${got.name} token</p>` : ''));
+        }).join('') + (others.length ? group(any, `<p>${others.map(l => esc(ENEMY_NAMES[l.who as EnemyType])).join(', ')}</p>`) : '');
         const info = document.createElement('div'); info.className = 'rwinfo';
         for (const b of list.querySelectorAll<HTMLElement>('[data-arm]')) b.addEventListener('click', () => {
           const it = items[+b.dataset.arm!]; sfx.pick();
@@ -2371,7 +2383,7 @@ async function start() {
         let kind: ItemKind | null = null;
         for (const b of list.querySelectorAll<HTMLElement>('[data-piece]')) b.addEventListener('click', () => {
           kind = b.dataset.piece as ItemKind; const it = epicItem(profile.cls, kind, 0, set); sfx.pick();
-          list.querySelectorAll('.rw').forEach(o => o.classList.toggle('sel', o === b)); list.querySelector('.rwinfo')!.innerHTML = itemCard(it) + versus(it);
+          list.querySelectorAll('.rw').forEach(o => o.classList.toggle('sel', o === b)); list.querySelector('.rwinfo')!.innerHTML = leftBy(set, kind) + itemCard(it) + versus(it);
           list.querySelector<HTMLButtonElement>('.trade')!.disabled = full || has < price;
         });
         list.querySelector('.trade')!.addEventListener('click', () => { if (kind) { pendingTrade = { set, kind }; closeQuest(); } });

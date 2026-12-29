@@ -21,7 +21,7 @@ describe("a Hunter's weapon goes by her race", () => {
       const counts = KINDS.map(shot => {
         let s = 7 + level, n = 0; const seen = new Set<string>();
         for (let i = 0; i < 400; i++) {
-          let it; [it, s] = rollItem(s, level, i, i % 3 ? 'green' : 'blue', level, 'archer', undefined, false, undefined, shot);
+          let it; [it, s] = rollItem(s, level, i, i % 3 ? 'green' : 'blue', level, 'archer', undefined, false, shot);
           if (it.kind === 'ranged') { n++; seen.add(it.weapon!); }
         }
         expect([...seen].sort(), `${shot} at ${level}`).toEqual(FINDS[shot]);

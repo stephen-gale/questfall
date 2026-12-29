@@ -12,6 +12,7 @@ const FAMILIES: Record<string, string> = {
   "Velan's": "Velen's", "Kel'Thuzar's": "Kel'Thuzad's", "Nobunda's": "Nobundo's", "Thassarion's": "Thassarian's",
 };
 const ITEMS: Record<string, string> = {
+  "Sabatons of the Flamewaker": "Sabatons of the Flamewalker", "Mish'undar, Circlet of the Mind Flayer": "Mish'undare, Circlet of the Mind Flayer",
   "Belt of Arrugal": "Belt of Arugal", "Mantle of Doane": "Mantle of Doan", "Herrod's Shoulder": "Herod's Shoulder",
   "Whitemayne's Chapeau": "Whitemane's Chapeau", "Carapace of Tuten'kesh": "Carapace of Tuten'kash", "Reveloshe's Spaulders": "Revelosh's Spaulders",
   "Noxion's Shackles": "Noxxion's Shackles", "Eye of Theradris": "Eye of Theradras", "Atal'allarion's Tusk Ring": "Atal'alarion's Tusk Ring",

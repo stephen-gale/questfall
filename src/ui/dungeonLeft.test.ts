@@ -31,7 +31,7 @@ describe("what's left in a dungeon", () => {
     for (const st of ROAD) expect(kinds(st.id).places, st.id).toBeUndefined();
     expect(kinds('gnomeregan').pets).toBe(3); // (Lil' Smoky's, the Mechanopeep and Crashin' Thrashin' Robot)
     expect(kinds('stockade').mounts).toBeUndefined(); expect(kinds('stratholmedead').mounts).toBe(1);
-    expect(kinds('blackrockdepths').set).toBeGreaterThan(0); expect(kinds('icecrowncitadel').bosses).toBeGreaterThan(5);
+    expect(kinds('blackrockdepths').set).toBeUndefined(); expect(kinds('stratholmedead').set).toBe(3); /* (legs, gauntlets and belt) */ expect(kinds('icecrowncitadel').bosses).toBeGreaterThan(5);
   });
   it('one thing missing leaves it uncompleted: a set piece, a companion, a mount, a raid\'s boss, or its second time round', () => {
     const mc = stepOf('moltencore')!;
@@ -62,12 +62,14 @@ describe("what's left in a zone", () => {
   it('is never 100% with one thing missing', () => {
     expect(doneOf([{ kind: 'places', got: 299, of: 300 }])).toBe(99);
   });
-  it("lists every boss's drops, not only the last's", () => {
+  it("lists every boss's drops, not only the last's, with the set pieces they and the packs leave", () => {
     for (const st of ROAD) for (const cls of CLASSES) {
-      const { own, rest } = dropsAt(st.zone, cls);
-      expect([...own.map(([g]) => g), ...rest].sort(), st.id).toEqual([...bossesAt(st.zone)].sort());
-      for (const [g, arms] of own) for (const a of arms) expect(a.from, a.name).toContain(g);
+      const all = dropsAt(st, cls);
+      expect(all.filter(l => l.as === 'boss').map(l => l.who).sort(), st.id).toEqual([...bossesAt(st.zone)].sort());
+      for (const l of all) if (l.as === 'boss') for (const a of l.arms) expect(a.from, a.name).toContain(l.who);
+      expect(new Set(all.flatMap(l => l.pieces.map(d => `${d.set} ${d.kind}`))).size, st.id).toBe(tallies(st, { ...none(), cls }).find(t => t.kind === 'set')?.of ?? 0);
     }
-    expect(dropsAt('cave', 'knight').own.length).toBeGreaterThan(3); // (The Deadmines)
+    expect(dropsAt(stepOf('cave')!, 'knight').filter(l => l.arms.length).length).toBeGreaterThan(3); // (The Deadmines)
+    expect(dropsAt(stepOf('stratholmeliving')!, 'mage').filter(l => l.as !== 'boss').map(l => l.who)).toEqual(['Skul', 'Hearthsinger Forresten', 'trash']);
   });
 });

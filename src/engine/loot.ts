@@ -275,14 +275,10 @@ const DROPS: Record<ClassId, [ItemKind, number][]> = {
   dreadknight: [['head', 1], ['shoulders', 1], ['chest', 1], ['wrists', 1], ['hands', 1], ['waist', 1], ['legs', 1], ['feet', 1], ['one', 1.5], ['two', 1.3]],
 };
 
-/** How often a drop is something for the hands (a weapon, a shield, a quiver or an orb), by class. */
-const handShare = (cls: ClassId) => { const of = (l: [ItemKind, number][]) => l.reduce((a, [, x]) => a + x, 0); return of(DROPS[cls].filter(([k]) => !ARMOUR_KINDS.includes(k))) / of(DROPS[cls]); };
-
 /** The class sets, thirteen a class, one piece of each kind of armour, item level 60, fixed stats (`budget` × a green's points,
  *  by set) and bonuses for wearing enough of one (sets.ts). WoW's Tier 0 is the set of levels 50 to 60 (Steve 2026-12-23):
- *  its pieces are the blues that drop from level `from` (rollItem). The rest are epics, only from the bosses at the Meeting Stone from level 60, a set
- *  after a set along the road of dungeons and raids (ORDER in rifts.ts). A piece you hold (worn, in the bag
- *  or picked up this run) is out of the pool, so none drops twice. `bracket`: the class each counts as, above the greens'. */
+ *  its pieces are blue, from level `from`; the rest are epics, from level 60, a set after a set along the road of dungeons and raids
+ *  (ORDER in rifts.ts). Who leaves which: setDrops.ts. `bracket`: the class each counts as, above the greens'. */
 export const EPIC = { level: 60, from: 50, budget: [1.5, 2.2, 3.1, 4.2, 5.6, 7.3, 9.4, 12, 15, 18.7, 23.2, 28.8, 35.7], bracket: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] };
 interface SetDef { name: string; pieces: Partial<Record<ItemKind, { name: string }>> }
 type Eight = [string, string, string, string, string, string, string, string];
@@ -398,11 +394,6 @@ export const isSetPiece = (it: Item) => !!pieceOf(it);
 export const heldBracket = (it: Item) => { const p = pieceOf(it); return p ? EPIC.bracket[p.tier] : bracketOf(it.level); };
 /** A set piece's key, as its look is collected under (profile.looks). */
 export const pieceKey = (kind: string, tier: SetTier) => `${kind}:t${tier}`;
-/** The pieces of a class's set still to find: those it doesn't hold (`have`: haveOf), nor better, less any in `skip`; and, with
- *  `looks` (every armour piece ever found), those never found, however good what you wear now (Steve 2026-12-24: "a reason to
- *  replay earlier rift levels - to collect missing set pieces", rifts then). */
-export const epicsLeft = (cls: ClassId, have: Partial<Record<ItemKind, number>> = {}, skip: ItemKind[] = [], tier: SetTier = 2, looks?: string[]): ItemKind[] =>
-  (Object.keys(SETS[tier][cls].pieces) as ItemKind[]).filter(k => ((have[k] ?? -1) < EPIC.bracket[tier] || (!!looks && ARMOUR_KINDS.includes(k) && !looks.includes(pieceKey(k, tier)))) && !skip.includes(k));
 /** A set piece as it's made now: one saved under its set's old name, or found when its set gave less, brought up. (For an hour
  *  Tier 0.5 was the blue set of levels 50 to 60: a blue piece of it is Tier 0's now.) */
 export const freshPiece = (it: Item): Item => {
@@ -486,19 +477,14 @@ export function setProgress(items: (Item | undefined)[], cls: ClassId, level: nu
 }
 /** `charLevel`: two-handed weapons only drop once you can use them (two-handed is learned at level 10). `cls`: whose
  *  run it is: every drop is made for that class. `have`: the best class of each kind you hold (haveOf): kinds missing
- *  in the dropping item's class come `LOOT.missing` times as often. From level EPIC.from a blue is a piece of the class's Tier 0
- *  you don't hold, then (`looks`: every armour piece ever found) one never found though you wear better, till you've had all of them. */
-export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight', have?: Partial<Record<ItemKind, number>>, starter = false, looks?: string[], shot?: ShotWith, only?: boolean): [Item, number] {
+ *  in the dropping item's class come `LOOT.missing` times as often. `only`: something for the hands. A set's pieces are never
+ *  among them: those are its dungeons' own (setDrops.ts). */
+export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight', have?: Partial<Record<ItemKind, number>>, starter = false, shot?: ShotWith, only?: boolean): [Item, number] {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const pick = <T>(xs: T[]) => xs[Math.floor(r() * xs.length)];
   const forCls = cls;
   const rolled = Math.min(MAX_LEVEL, Math.max(1, base) + Math.floor(r() * 6)); // (from the bottom of the mobs' band: mobBase)
-  if (rarity === 'blue' && charLevel >= EPIC.from && bracketOf(base + 5) === bracketOf(EPIC.level)) {
-    // (Unless it's for the hands, as often as any drop: the set is armour alone.)
-    const need = epicsLeft(cls, have, [], 0), left = need.length ? need : epicsLeft(cls, have, [], 0, looks);
-    if (left.length && !(only ??= r() < handShare(cls))) return [epicItem(cls, pick(left), id, 0), s];
-  }
   const level = starter ? Math.min(rolled, LOOT.starterBelow - 1) : rolled; // (`starter`: a Recruit's piece, one you're missing if any)
   const want = bracketOf(level);
   const all = DROPS[forCls].filter(([k]) => dropsAt(k, charLevel) && !(only && ARMOUR_KINDS.includes(k)));

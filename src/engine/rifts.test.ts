@@ -8,7 +8,7 @@ import { ORDER, ROAD, roadOf, stepBefore, riftBlow, riftHealth, bossRoom, riftSp
 import { idle, newGame, run } from './testkit';
 import { mods } from './talents';
 import { DEEP, ENEMIES, PASSIVE, RIFT, RIFT_LOOT, SHOOTERS, SHOT, TICK, TOUGH, between } from './tuning';
-import { ARMOUR_KINDS, EPIC, EPIC_SETS, pieceKey, isSetPiece, setTier, SETS, rollItem, LOOT, usable, type Item } from './loot';
+import { EPIC, pieceKey, isSetPiece, setTier, SETS, LOOT, usable, type Item } from './loot';
 import { guardianIn } from './guardians';
 import { rareNamed, rareType, ZONE_RARES } from './rares';
 import { route } from './nav';
@@ -268,12 +268,11 @@ describe('the dungeons and raids', () => {
     expect(boss('naxxramas+') / boss('naxxramas')).toBeCloseTo(riftHealth(stepOf('naxxramas+')!.hard) / riftHealth(40) * BOSS_EASE['naxxramas+'] / BOSS_EASE.naxxramas * between(TOUGH.boss, stepOf('naxxramas+')!.hard) / between(TOUGH.boss, 40), 1); expect(riftBlow(10)).toBeGreaterThan(3);
   });
 
-  it('always leaves a piece of its own set, any of them, had already or not, and a token of it (Steve 2026-12-24)', () => {
-    const of = (go: () => State, n: number, set: number, mind?: (s: State) => void) => sets(go, n, mind).filter(i => setTier(i) === set);
-    const best = Object.fromEntries(Object.keys(EPIC_SETS.knight.pieces).map(k => [k, EPIC.bracket[12]])), looks = ORDER.flatMap((_, t) => Object.keys(SETS[t].knight.pieces).map(k => pieceKey(k, t as never)));
-    for (const [level, id, set] of [[58, 'crypt', 0], [60, 'crypt', 0], [60, 'stratholmedead+', 1], [60, 'moltencore', 2], [60, 'onyxiaslair', 3]] as const) {
-      const got = of(() => dungeon(atStone(level), id).state, 6, set, s => { s.have = { ...best }; s.looks = [...looks]; });
-      expect(got.length, id).toBe(6); expect(new Set(got.map(i => i.kind)).size, id).toBeGreaterThan(1);
+  it('its last boss always leaves the piece that\'s his in WoW, had already or not, and a token; one with none, no piece (Steve 2026-12-29: "Do they drop from the right sub bosses?")', () => {
+    const looks = ORDER.flatMap((_, t) => Object.keys(SETS[t].knight.pieces).map(k => pieceKey(k, t as never)));
+    for (const [level, id, set, kind] of [[58, 'crypt', 0, 'head'], [60, 'stratholmedead+', 1, 'legs'], [60, 'moltencore', 3, 'legs'], [60, 'onyxiaslair', 3, 'head'], [60, 'blackwinglair', 3, 'chest'], [60, 'blackrockdepths', null, null]] as const) {
+      const got = sets(() => dungeon(atStone(level), id).state, 3, s => { for (const c of s.camps) c.status = 'cleared'; s.looks = [...looks]; }).filter(isSetPiece);
+      expect(got.map(i => [setTier(i), i.kind]), id).toEqual(set === null ? [] : Array(3).fill([set, kind]));
     }
     // (No set there: a rare, now and then an epic; at 60 a piece of the set, the token and a piece of none.)
     const low = sets(() => dungeon(atStone(20), 'wailingcaverns').state, 30, s => { for (const c of s.camps) c.status = 'cleared'; }), epics = low.filter(i => i.rarity === 'epic').length;
@@ -303,14 +302,6 @@ describe('the dungeons and raids', () => {
     const r = go(RIFT_LOOT.price + 1); expect(r.state.recent.tokens).toEqual({ 2: 1 });
     const it = r.events.find(e => e.type === 'pickup') as { item: Item }; expect([setTier(it.item), it.item.kind]).toEqual([2, 'head']);
     for (const no of [go(RIFT_LOOT.price - 1), go(9, { bagRoom: 0 }), go(9, {}, 40), go(9, { trade: { set: 2, kind: 'junk' } })]) expect(no.events.some(e => e.type === 'pickup')).toBe(false);
-  });
-
-  it('any blue armour from level 50 is a Tier 0 piece you lack, then one never found though you wear better (Steve 2026-12-24: "ensure players can go back and collect all sets")', () => {
-    const best = Object.fromEntries(Object.keys(SETS[0].knight.pieces).map(k => [k, EPIC.bracket[12]])), all = Object.keys(SETS[0].knight.pieces).filter(k => ARMOUR_KINDS.includes(k as never)).map(k => pieceKey(k, 0));
-    const blue = (have: typeof best, looks: string[], seed = 5) => { for (;; seed += 101) { const it = rollItem(seed, 55, 1, 'blue', 60, 'knight', have, false, looks)[0]; if (ARMOUR_KINDS.includes(it.kind as never)) return it; } }; // (or, some of the time, one for the hands, which no set has)
-    for (const miss of all) { const it = blue(best, all.filter(k => k !== miss)); expect(pieceKey(it.kind, setTier(it)!)).toBe(miss); }
-    expect(setTier(blue(best, all))).toBeUndefined();
-    for (let n = 1; n < 20; n++) expect(blue({ ...best, legs: 0 }, [], n).kind).toBe('legs');
   });
 
   it('a raid\'s other bosses wait in their rooms and leave an epic of no set, no token (Steve 2026-12-24)', () => {

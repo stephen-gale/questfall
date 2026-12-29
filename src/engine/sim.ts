@@ -17,7 +17,7 @@ import {
   PROFESSIONS, TRAINER_CALL, PROC_STUN, ENRAGE, FLURRY, WOUND } from './tuning';
 import { GUARDIANS, type GuardianId, guardianIn, metBy, movesFor } from './guardians';
 import { DREAM, FIGHTS, FOES, foeOf, GUNSHIP, isFight, SHIPS, teamOf, WORK, type Fight, type FightId } from './encounters';
-import { ZONE_RARES, rareNamed, rareType, type ZoneRare } from './rares';
+import { ZONE_RARES, rareId, rareNamed, rareType, type ZoneRare } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
 import { FRESH_OVER, IDENTITY, SYNERGY, ownBleed, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
 import type { CampState, RareRoll, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
@@ -27,13 +27,14 @@ import { gatherSpots } from './gather';
 import { leavings, mat, tierHere, type Mats } from './professions';
 import { allFx, freed, readies, talentBonuses, EASY, crushing, glancing, hitTable, outgrownXp, MOB, MAX_LEVEL, QUESTS, XP, killPay, killQuest, type QuestDef, type QuestId, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
-import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, type ItemKind, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, styleIn, stylesOf, usable } from './loot';
+import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, styleIn, stylesOf, usable } from './loot';
 import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
 import { CITIES, cityOf, closedTo, otherSide, sideOf, withCity, type City } from './sides';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
 import { armKey, armOf, armsFrom, bossItem } from './bossLoot';
+import { piecesFrom } from './setDrops';
 import { hasQuests, isRaid, mapOf, isRift, lookOf, MAPS, WORLD_AT } from './maps';
 import { questsFor } from './maps/pact';
 import { assaultAt, assaultIn } from './assaults';
@@ -628,7 +629,7 @@ function rollRewards(s: State): Item[] {
   for (let n = 0; n < CHAIN.rewards; n++) {
     let item!: Item;
     for (let t = 0; t < 8; t++) {
-      [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId, 'green', s.level, s.cls ?? 'knight', s.have, s.level < LOOT.starterBelow, undefined, s.shot); // (below level 6: Recruit's pieces you're missing, the first set)
+      [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId, 'green', s.level, s.cls ?? 'knight', s.have, s.level < LOOT.starterBelow, s.shot); // (below level 6: Recruit's pieces you're missing, the first set)
       if (!out.some(o => o.kind === item.kind)) break;
     }
     s.nextId++; out.push(item);
@@ -1028,9 +1029,9 @@ function rollDrop(s: State, blueChance = 0, starter = false, b?: number, hands?:
   let item: Item;
   if (b === undefined) [b, s.seed] = rand(s.seed);
   if (s.rift?.on && blueChance < 1) blueChance *= 1 + RIFT_LOOT.blue * (riftLootTier(hardIn(s)) - 1);
-  const have = { ...s.have }, looks = [...(s.looks ?? [])]; // (a set piece on the ground is as good as held)
-  for (const { item: i } of [...s.loot, ...(s.lying?.loot ?? [])]) { const t = setTier(i); if (t !== undefined) { have[i.kind] = Math.max(have[i.kind] ?? -1, heldBracket(i)); looks.push(pieceKey(i.kind, t)); } }
-  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', have, starter, looks, s.shot, hands);
+  const have = { ...s.have }; // (a set piece on the ground is as good as held)
+  for (const { item: i } of [...s.loot, ...(s.lying?.loot ?? [])]) { const t = setTier(i); if (t !== undefined) have[i.kind] = Math.max(have[i.kind] ?? -1, heldBracket(i)); }
+  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', have, starter, s.shot, hands);
   return item;
 }
 
@@ -1183,11 +1184,18 @@ function updateRift(s: State, ev: GameEvent[]) {
 }
 /** A raid's other boss come within `near` m of, then left `gone` m behind, is one you're leaving be. */
 const PASSED = { near: 22, gone: 45 };
-/** A piece of a set into a boss's body: any of them, had already or not. */
-function setPiece(s: State, body: Enemy, set: SetTier, ev: GameEvent[]) {
-  const cls = s.cls ?? 'knight', all = Object.keys(SETS[set][cls].pieces) as ItemKind[];
-  intoBody(s, body, epicItem(cls, all[Math.floor(rnd(s) * all.length)], s.nextId++, set), ev);
+/** One of the set pieces that are `who`'s to leave here (setDrops.ts), had already or not, `chance` of the time (null: not this time, or he has none for your class). */
+function setPiece(s: State, who: string, chance: number): Item | null {
+  const st = stepOf(s.rift?.id), cls = s.cls ?? 'knight'; if (!st || leaves(s) === null) return null;
+  const all = piecesFrom(st, who, cls).filter(d => !d.needs || stepOpen(s.level, s.recent, d.needs, sideOf(s.townSeed))); if (!all.length) return null;
+  if (chance < 1 && rnd(s) >= chance * all[0].share) return null;
+  const d = all[Math.floor(rnd(s) * all.length)]; return epicItem(cls, d.kind, s.nextId++, d.set);
 }
+/** What a boss who isn't the last leaves: something of no set, and now and then his piece of one. */
+const bossLeaves = (s: State, body: Pick<Enemy, 'type'>): Item[] => {
+  const set = leaves(s), piece = setPiece(s, body.type, RIFT_LOOT.piece), own = ownArm(s, body, RIFT_LOOT.own) ?? (set !== null ? loneEpic(s, set) : rareOrEpic(s));
+  return piece ? [piece, own] : [own];
+};
 /** An epic of no set. Where the place has one for your class it's something for the hands, which no set has, as good as the set; else as good as a piece of
  *  the set before, or as `worth`. */
 function loneEpic(s: State, set: SetTier, worth = Math.max(0, set - 1)): Item {
@@ -1198,7 +1206,7 @@ function loneEpic(s: State, set: SetTier, worth = Math.max(0, set - 1)): Item {
 /** Where there's no set, what any boss leaves: a rare, now and then an epic. */
 const rareOrEpic = (s: State) => rollDrop(s, 1, false, rnd(s) < RIFT_LOOT.epic ? 0 : 0.999);
 /** One of a boss's own pieces, for your class, `chance` of the time (null: not this time, or he has none for you). */
-function ownArm(s: State, body: Pick<Enemy, 'type'>, chance: number): Item | null {
+function ownArm(s: State, body: { type: string }, chance: number): Item | null {
   const cls = s.cls ?? 'knight', arms = armsFrom(body.type, cls, s.level, s.shot), st = stepOf(s.rift?.id);
   if (!arms.length || !st || rnd(s) >= chance) return null;
   return bossItem(arms[Math.floor(rnd(s) * arms.length)], cls, s.nextId++, leaves(s) === null ? { ...st, set: null } : st);
@@ -1221,7 +1229,7 @@ const leaves = (s: State): SetTier | null => s.level >= EPIC.from ? stepOf(s.rif
 function endRift(s: State, body: Enemy, ev: GameEvent[]) {
   const r = s.rift!, set = leaves(s);
   if (set !== null) {
-    if (hasSet(s.cls ?? 'knight', set)) { setPiece(s, body, set, ev); giveToken(s, body, set, ev); }
+    if (hasSet(s.cls ?? 'knight', set)) { const piece = setPiece(s, body.type, 1); if (piece) intoBody(s, body, piece, ev); giveToken(s, body, set, ev); }
     else intoBody(s, body, loneEpic(s, set, set), ev); // (a class with no set of the tier: an epic as good as its pieces)
     intoBody(s, body, ownArm(s, body, RIFT_LOOT.own) ?? loneEpic(s, set), ev); // (Steve 2026-12-24: "bosses should drop a set piece and a non set piece")
   } else intoBody(s, body, ownArm(s, body, RIFT_LOOT.own) ?? rareOrEpic(s), ev);
@@ -1383,8 +1391,7 @@ function wonFight(s: State, f: Fight, ev: GameEvent[]) {
   const xp = Math.round(XP[f.boss] * killPay(s.level) * (ARPG.boss / ARPG.kill) * mobScale(as).xp * xpFor(s.level, s.level) * outgrownCut(s)); if (xp > 0) gainXp(s, xp, at, ev);
   ev.push({ type: 'fight', what: 'won', boss: f.boss, pos: { ...at } });
   bossFell(s, { type: f.boss, pos: at }, ev);
-  const set = leaves(s), item = ownArm(s, { type: f.boss }, RIFT_LOOT.own) ?? (set !== null ? loneEpic(s, set) : rareOrEpic(s));
-  dropItem(s, at, ev, 0, false, false, item); s.loot[s.loot.length - 1].lie = ARPG.lie;
+  bossLeaves(s, { type: f.boss }).forEach((item, k) => { dropItem(s, k ? { x: at.x + 0.9, z: at.z } : at, ev, 0, false, false, item); s.loot[s.loot.length - 1].lie = ARPG.lie; });
 }
 
 /** The camp a rival adventurer and his pet belong to (none of the zone's). */
@@ -2883,8 +2890,9 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     // It comes back on its own spot a while later, wherever you are (CAMP.respawn).
     const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
     if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = s.rift?.on || isBoss(e.type) ? RIFT.gone : CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)
-    if (e.rare) { // (a rare elite: always a blue, or the odd epic; and gone from the maps)
-      intoBody(s, e, rollDrop(s, 1), ev);
+    if (e.rare) { // (a rare elite: always a blue, or the odd epic, or in a dungeon something of his own; and gone from the maps)
+      const id = rareId(e.rare), piece = setPiece(s, id, 1); if (piece) intoBody(s, e, piece, ev);
+      intoBody(s, e, ownArm(s, { type: id }, RIFT_LOOT.own) ?? rollDrop(s, 1), ev);
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
       (s.rares ??= {})[hereKind(s)] = { tick: s.tick, got: true }; // (not another at once)
     }
@@ -2929,7 +2937,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       if (s.rift?.on) endRift(s, e, ev);
     } else if (isBoss(e.type) && e.camp > 0) { // (a raid's, in his room)
       bossFell(s, e, ev);
-      if (s.rift?.on) { const set = leaves(s); intoBody(s, e, ownArm(s, e, RIFT_LOOT.own) ?? (set !== null ? loneEpic(s, set) : rareOrEpic(s)), ev); }
+      if (s.rift?.on) for (const it of bossLeaves(s, e)) intoBody(s, e, it, ev);
     }
     return;
   }
@@ -3807,6 +3815,13 @@ function updateCamps(s: State, ev: GameEvent[]) {
         // (A lone wanderer's area cheers once all of it is down.)
         const area = def.area, whole = area === undefined || s.camps.every(o => o.status === 'cleared' || defs.get(o.id)!.area !== area);
         if (whole) ev.push({ type: 'campCleared', id: c.id, boss: !!def.boss });
+        // A dungeon's: now and then a set piece its ordinary mobs have, as likely in all as RIFT_LOOT.trash says of each over a full clear.
+        if (s.rift?.on && !def.boss && !def.rare) {
+          const who = `trash:${s.rift.zone}`, kinds = piecesFrom(stepOf(s.rift.id)!, who, s.cls ?? 'knight').length, z = zone(s.worldSeed), spare = sparePacks(z);
+          const piece = kinds ? setPiece(s, who, RIFT_LOOT.trash * kinds / Math.max(1, z.camps.filter(o => !o.boss && !o.rare && !spare.has(o.id)).length)) : null;
+          const body = piece && s.enemies.filter(e => e.camp === c.id && e.state === 'dead').sort((a, b) => a.t - b.t)[0];
+          if (piece && body) intoBody(s, body, piece, ev); else if (piece) dropItem(s, def, ev, 0, false, false, piece);
+        }
         // Sometimes a green (now and then a blue).
         let r: number; [r, s.seed] = rand(s.seed);
         if (r < LOOT.campChance(s.level) * (area !== undefined ? SPREAD.loot : 1)) {

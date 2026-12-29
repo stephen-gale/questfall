@@ -249,7 +249,7 @@ export function forge(cls: ClassId, kind: ItemKind, level: number, seed: number,
   if (level >= MAX_LEVEL || !CLASS_GEAR[cls].kinds.includes(kind)) return null;
   let s = seed, it: Item, any: Item | null = null;
   for (let n = 0; n < 900; n++) {
-    [it, s] = rollItem(s, Math.max(1, level - 2), id, 'blue', level, cls, undefined, false, undefined, shot);
+    [it, s] = rollItem(s, Math.max(1, level - 2), id, 'blue', level, cls, undefined, false, shot);
     if (it.kind !== kind) continue;
     any ??= it;
     if (Object.keys(it.stats).every(k => k === PRIMARY[cls] || k === 'sta') && it.stats[PRIMARY[cls]]) return it; // (made for you: nothing on it you've no use for)

@@ -114,7 +114,7 @@ button { font-family: var(--body); }
 .card.stone .list.road { height: 440px; flex: 0 1 auto; } .card.stone .list .none { margin: 40px 0; } .card.stone .list.road:has(.none) { height: 150px; }
 .card.stone .top { display: flex; justify-content: center; align-items: center; gap: 16px; } #questcard .card.stone .go { flex: none; min-height: 48px; }
 #questcard .card.stone .toarms { display: block; width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0 12px; font: 15px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); }
-.card.stone .drops { margin: 14px 2px 0; } #questcard .card.stone .drops h3 { margin: 0 0 6px; font-size: 16px; color: #14386e; text-align: left; } #questcard .card.stone .drops .rewards { justify-content: flex-start; margin: 0; }
+.card.stone .drops { margin: 14px 2px 0; } #questcard .card.stone .leftby { margin: 0 2px 8px; font: 500 14px/1.35 var(--body); text-align: left; } #questcard .card.stone .drops h3 { margin: 0 0 6px; font-size: 16px; color: #14386e; text-align: left; } #questcard .card.stone .drops .rewards { justify-content: flex-start; margin: 0; }
 #questcard .card.stone .drops p { margin: 4px 0 0; font: 500 15px var(--body); text-align: left; } #questcard .card.stone .drops .rwinfo { min-height: 0; margin: 8px 0 0; }
 .card.stone .left { margin: 12px 2px 0; } #questcard .card.stone .left p { display: flex; justify-content: space-between; margin: 0; padding: 4px 0; font: 500 15px var(--body); text-align: left; } #questcard .card.stone .left p.full { color: #6a5636; }
 body.menu #quests { display: none; }

@@ -359,6 +359,7 @@ export const SKINS: Record<string, readonly [shape: string, colours: string]> = 
   wac6: ['cloth7', 'a4a4a4 484746 b23f25'],
   wac7: ['cloth11', '621973 b2aab4 b68abd'],
   wac8: ['cloth10', '5e422f cab453 cbb477'],
+  wac9: ['cloth9', '2c6a7c 6b5e58 9fdcea'],
   wal0: ['leather0', '7e5223 81705a ccc7b8'],
   wal1: ['leather9', '9a651a 422814 e3da57'],
   wal2: ['leather2', '7e3b09 c0942a ce7d15'],

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_LEVEL } from './tuning';
-import { ARMOUR_KINDS, ARMOUR_OF, tiersOf, CLASSES, armourType, epicItem, heldBracket, rollItem, SETS, isSetPiece, setOf, setTier, starterGear, usable, type Item, type ItemKind } from './loot';
+import { ARMOUR_KINDS, ARMOUR_OF, tiersOf, CLASSES, armourType, epicItem, heldBracket, rollItem, SETS, isSetPiece, starterGear, usable, type Item, type ItemKind } from './loot';
 
 // Steve (2026-12-15): nothing a class can't use ever drops for it (no plate for the Mage): every loot pool, every class.
 describe('loot pools hold only usable items', () => {
@@ -16,7 +16,7 @@ describe('loot pools hold only usable items', () => {
   });
 });
 
-/** All of Tier 0 held, so blues are any (from level 50 they're its pieces till then). */
+/** The best of everything held. */
 const all = Object.fromEntries((['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'one', 'shield', 'two', 'ranged', 'quiver', 'orb'] as ItemKind[]).map(k => [k, 6]));
 
 // Drops once stopped at item level 30, the cap before 60.
@@ -46,15 +46,7 @@ it('an epic off a set is a blue with more points at any level, and not a set pie
   expect(isSetPiece(epicItem('mage', 'chest', 1))).toBe(true);
 });
 
-// Steve 2026-12-23: "50-60: tier 0".
-it('from level 50 each blue is a piece of the class’s Tier 0 it lacks, till it has them all, or one for the hands, which no set has', () => {
-  for (const cls of CLASSES) {
-    const kinds = Object.keys(SETS[0][cls].pieces) as ItemKind[], have: Partial<Record<ItemKind, number>> = {}; let seed = 11, it: Item, hands = 0;
-    for (let k = 0; k < 200 && Object.keys(have).length < kinds.length; k++) { [it, seed] = rollItem(seed, 48, k, 'blue', 50, cls, have); if (!ARMOUR_KINDS.includes(it.kind)) { expect(isSetPiece(it)).toBe(false); hands++; continue; }
-      expect([setOf(it), setTier(it), it.rarity]).toEqual([cls, 0, 'blue']); expect(have[it.kind]).toBeUndefined(); have[it.kind] = heldBracket(it); }
-    if (kinds.length) expect(hands, cls).toBeGreaterThan(0);
-    expect(Object.keys(have).sort()).toEqual([...kinds].sort());
-    for (const [base, lvl, held] of [[48, 50, have], [47, 49, {}], [20, 60, {}]] as const) for (let k = 0; k < 30; k++) { [it, seed] = rollItem(seed, base, k, 'blue', lvl, cls, held); expect(isSetPiece(it)).toBe(false); }
-    for (const r of ['green', 'epic'] as const) for (let k = 0; k < 30; k++) { [it, seed] = rollItem(seed, 58, k, r, 60, cls, {}); expect(isSetPiece(it)).toBe(false); }
-  }
+// Steve 2026-12-29: set pieces come from their own bosses and packs (setDrops.ts), never from any mob about.
+it('no roll is a piece of a set', () => {
+  for (const cls of CLASSES) { let seed = 11, it: Item; for (const r of ['green', 'blue', 'epic'] as const) for (let k = 0; k < 60; k++) { [it, seed] = rollItem(seed, 55, k, r, 60, cls, {}); expect(isSetPiece(it)).toBe(false); } }
 });

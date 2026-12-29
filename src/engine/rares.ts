@@ -19,6 +19,8 @@ export { ZONE_RARES };
 const NAMED = new Map(Object.values(ZONE_RARES).flat().map(r => [r.name, r]));
 /** The rare elite of that name. */
 export const rareNamed = (name: string): ZoneRare | undefined => NAMED.get(name);
+/** What he's called in the tables of who leaves what (bossLoot.ts, setDrops.ts). */
+export const rareId = (name: string) => `rare:${name.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '_')}`;
 /** What it is. */
 export const rareType = (r: ZoneRare): EnemyType => r.as ?? r.of;
 
