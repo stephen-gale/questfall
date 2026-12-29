@@ -5,7 +5,8 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 **The rule:** each picture is of the sight a WoW player knows the place by, big enough to tell at a glance on a phone, with the ground, trees and sky the place is known for round it. It isn't whatever happened to look well.
 - Where two places share a sight, only one has it: the Dark Portal is the Blasted Lands' (and The Black Morass's own), so Hellfire Peninsula has Hellfire Citadel; Shattrath's dome is the city's, so Terokkar Forest has Auchindoun; the Black Temple is the raid's, so Shadowmoon Valley has the Hand of Gul'dan.
 - A town is the sight where players remember the town (Booty Bay, Gadgetzan, The Crossroads, Everlook).
-- A dungeon's is its best-known room, which is as often a set piece as its last boss's: VanCleef's ship, the stair at Zul'Farrak, Karazhan's opera.
+- A dungeon's or raid's is its boss, where he's what a player remembers (Ragnaros, Onyxia, C'Thun, Illidan), else its best-known room or set piece: VanCleef's ship, the stair at Zul'Farrak, Karazhan's opera. A zone's may be its creatures: Stonetalon's spiders (Steve 2026-12-29: "more iconic than the hut").
+- **It fills the picture** (Steve 2026-12-29, of Stormwind's: "mostly sky with the statues looking small"): `take` finds its top and foot and closes in on it by itself (`vistas_frame.py`); where that goes wrong (a rise in front, a sight with wings) give it its own `lens`.
 - Nothing stands in the way, nobody's back fills it, no quest mark or lit building shows.
 
 **How one's chosen and taken:** `scripts/vistas.cjs`: `try` pictures every view of a place by name, `look` a few framings side by side, `take` the one in `scripts/vistas.json`. Look at each one taken. Anything outdoors that the Horde alone may enter, and the Horde's towns in the Barrens and the like, want `SIDE=horde`.
@@ -39,7 +40,7 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 | Teldrassil | Shadowglen |
 | Darkshore | The Master's Glaive |
 | Ashenvale | Astranaar |
-| Stonetalon Mountains | Stonetalon Peak |
+| Stonetalon Mountains | Sishir Canyon, its webs and giant spiders |
 | The Barrens | The Crossroads |
 | Durotar | Orgrimmar |
 | Mulgore | Thunder Bluff |
@@ -171,7 +172,7 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 | Darnassus | the Temple of the Moon |
 | The Exodar | O'ros among his crystals |
 | Ironforge | the Great Forge |
-| Stormwind | the Valley of Heroes |
+| Stormwind | the Valley of Heroes: two of its statues, the gate behind |
 | Orgrimmar | its tower houses under the red cliffs |
 | Shattrath | the Terrace of Light |
 | Silvermoon City | Sunfury Spire |
