@@ -254,10 +254,6 @@ describe('a run', () => {
     expect(r.s.boss).toBeNull();
   });
 
-<<<<<<< HEAD
-  it('a boss quest: he waits in his lair with two of his kind, rising as you near it; defeating him finishes it, and the run goes on', () => {
-    const q = QUESTS.find(x => x.id === 'guardian_edana')!, z = zone(7);
-=======
   it('only a boss who climbs out of the ground is said to rise; the rest are standing there', () => {
     expect(['araj', 'thelzan', 'lich'].every(b => climbsOut(b as EnemyType))).toBe(true);
     expect(['hogger', 'mosh', 'stitches', 'volchan'].some(b => climbsOut(b as EnemyType))).toBe(false);
@@ -268,9 +264,8 @@ describe('a run', () => {
     expect(r.s.enemies.find(e => e.id === r.s.boss)).toMatchObject({ type: 'edana', state: 'idle' });
   });
 
-  it('a boss quest: he waits in his lair (the forest\'s in the ruins) with two guards, rising as you near it; defeating him finishes it, and the run goes on', () => {
-    const q = QUESTS.find(x => x.id === 'bossForest')!, z = zone(7);
->>>>>>> origin/main
+  it('a boss quest: he waits in his lair with two of his kind, there as you near it; defeating him finishes it, and the run goes on', () => {
+    const q = QUESTS.find(x => x.id === 'guardian_edana')!, z = zone(7);
     const s = take(newGame(1, 7), q.id);
     s.camps.forEach(c => { c.status = 'cleared'; c.timer = 999; });
     const far = run(s, 2);
@@ -278,7 +273,7 @@ describe('a run', () => {
     expect(objective(far.s)!.target).toEqual(z.lairs.forest!); // the arrow leads to his lair
     s.player.pos = { x: z.lairs.forest!.x, z: z.lairs.forest!.z + 20 };
     let r = run(s, 2);
-    expect(r.events.some(e => e.type === 'bossRises')).toBe(true);
+    expect(r.events.some(e => e.type === 'bossRises')).toBe(false); // (a harpy: she climbs out of nothing)
     const boss = r.s.enemies.find(e => e.id === r.s.boss)!;
     expect(boss.type).toBe('edana');
     expect(Math.hypot(boss.pos.x - z.lairs.forest!.x, boss.pos.z - z.lairs.forest!.z)).toBeLessThan(10);
