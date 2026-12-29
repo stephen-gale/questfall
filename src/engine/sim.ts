@@ -15,7 +15,7 @@ import {
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
   BOSS_CLASS,
   PROFESSIONS, TRAINER_CALL, PROC_STUN, ENRAGE, FLURRY, WOUND } from './tuning';
-import { GUARDIANS, guardianIn, metBy, movesFor } from './guardians';
+import { GUARDIANS, type GuardianId, guardianIn, metBy, movesFor } from './guardians';
 import { DREAM, FIGHTS, FOES, foeOf, GUNSHIP, isFight, SHIPS, teamOf, WORK, type Fight, type FightId } from './encounters';
 import { ZONE_RARES, rareNamed, rareType, type ZoneRare } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
@@ -1064,9 +1064,13 @@ function updateLoot(s: State, ev: GameEvent[], all = false, bagFull = false) {
 const fits = (z: ReturnType<typeof zone>, c: Vec, r: number) =>
   standable(z, c) && [[r, 0], [-r, 0], [0, r], [0, -r]].every(([dx, dz]) => standable(z, { x: c.x + dx, z: c.z + dz }));
 
-/** A boss quest's boss rises in his lair (as you come within sight of it), an escort either side, and waits there for
- *  you like a camp. (`waiting`: a dungeon's, there from the start.) */
-function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyType; escort: EnemyType }, lair: Vec, waiting = false) {
+/** The bosses who climb up out of the ground: the skeletons (whose clips in view.ts have a `spawn`). Nobody else is said to rise (Steve 2026-12-29). */
+const CLIMBS: EnemyType[] = ['lich', 'minion', 'skelmage', 'brute'];
+export const climbsOut = (boss: EnemyType) => CLIMBS.includes(boss in GUARDIANS ? GUARDIANS[boss as GuardianId].base : boss);
+
+/** A boss quest's boss, in his lair as you come near it, an escort either side, waiting there for you like a camp: already
+ *  standing, unless he climbs out of the ground. (`waiting`: a dungeon's, there from the start.) */
+function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyType; escort: EnemyType }, lair: Vec, waiting = !climbsOut(boss)) {
   const z = zone(s.worldSeed);
   let at = { ...lair };
   for (let k = 0; k < 24 && !fits(z, at, ENEMIES[boss].radius); k++) at = { x: lair.x + Math.sin(k * 2.4) * (1 + k * 0.4), z: lair.z + Math.cos(k * 2.4) * (1 + k * 0.4) };
@@ -1076,7 +1080,7 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
     state: waiting ? 'idle' : 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   s.boss = id;
   if (!waiting) ev.push({ type: 'spawn', id }, { type: 'bossRises', id, pos: { ...at } });
-  // His escort rises either side of him: two of his ground's toughest, never softer than 480.
+  // His escort, either side of him: two of his ground's toughest, never softer than 480.
   const g = ENEMIES[escort], glevel = bossLevel(questLevelOf(s), true), ghp = Math.round(Math.max(g.hp, 480) * mobScale(glevel).hp * tough(glevel, escort) * between(TOUGH.aid, hardIn(s)) * riftHp(s) * easeOf(s));
   for (const side of [-1, 1]) {
     // Either side of him if there's room; in a narrow tunnel, in front of or behind him instead; never inside a wall.
@@ -1094,8 +1098,8 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
 /** Whether you're in a raid: its bosses each stand in their own room, quest or no, till they fall (and are back when you next come in). */
 const raidHere = (s: State) => hereKind(s) !== 'town' && !!MAPS[hereKind(s) as WildKind].bosses;
 
-/** A boss quest: its boss rises in his lair as you come within sight of it, and (if you leave him be) sinks back once
- *  you're well away, to rise again when you return, whole. */
+/** A boss quest: its boss is in his lair as you come within sight of it, and (if you leave him be) gone once you're
+ *  well away, to be there again when you return, whole. */
 function updateLair(s: State, ev: GameEvent[]) {
   const g = s.givers.find(g => g.status === 'taken' && g.where === hereKind(s) && questDef(s, g.quest).kind === 'boss');
   if (!g || s.phase !== 'fight' || s.rift?.on || raidHere(s)) return; // (a raid's bosses are always in)

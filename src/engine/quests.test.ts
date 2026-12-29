@@ -1,6 +1,6 @@
 // Quests, levelling and the board (every zone's own quests: maps.test.ts).
 import { describe, expect, it } from 'vitest';
-import { questLevelOf, tidyBounties, hearthSpot, hereKind, homeOf, trainerOf, fixCounts, boardAt, boardCalls, zoneLock, carryOver, bountyZones, questWay, questSpots, exploredIn, zoneQuests, objective, objectives, questDef, townOf } from './sim';
+import { climbsOut, questLevelOf, tidyBounties, hearthSpot, hereKind, homeOf, trainerOf, fixCounts, boardAt, boardCalls, zoneLock, carryOver, bountyZones, questWay, questSpots, exploredIn, zoneQuests, objective, objectives, questDef, townOf } from './sim';
 import { type QuestId, MOB, QUESTS, RUN, con, dealtBy, mobScale, takenFrom, xpFor, XP, mods, weaponFactor, xpToNext, killPay } from './talents';
 import { EPIC, EPIC_SETS, epicItem, epicsLeft, isSetPiece, setTier, OWN_RATING, kitOf, ratingFor, usable, type Item } from './loot';
 import { doorOf } from './town';
@@ -9,7 +9,7 @@ import { questsFor } from './maps/pact';
 import { CELL, ZONES, standable, zone, zoneSeed, type ZoneKind } from './world';
 import { landingPlace, placeAt, placesOf } from './explore';
 import { rareNamed, rareType } from './rares';
-import { MONEY, ARPG, BOUNTY, LEVELLING, pace, HEARTH, QUEST, ENEMIES } from './tuning';
+import { MONEY, ARPG, BOUNTY, LEVELLING, pace, HEARTH, QUEST, ENEMIES, type EnemyType } from './tuning';
 import type { Enemy, State } from './types';
 import { byBoard, finish, newGame, O, arena, run, secs, kill, killLoot, sure, take, there, home, flyTo } from './testkit';
 
@@ -254,8 +254,23 @@ describe('a run', () => {
     expect(r.s.boss).toBeNull();
   });
 
+<<<<<<< HEAD
   it('a boss quest: he waits in his lair with two of his kind, rising as you near it; defeating him finishes it, and the run goes on', () => {
     const q = QUESTS.find(x => x.id === 'guardian_edana')!, z = zone(7);
+=======
+  it('only a boss who climbs out of the ground is said to rise; the rest are standing there', () => {
+    expect(['araj', 'thelzan', 'lich'].every(b => climbsOut(b as EnemyType))).toBe(true);
+    expect(['hogger', 'mosh', 'stitches', 'volchan'].some(b => climbsOut(b as EnemyType))).toBe(false);
+    const s = take(newGame(1, 7), 'guardian_edana'), lair = zone(7).lairs.forest!;
+    s.player.pos = { x: lair.x, z: lair.z + 20 };
+    const r = run(s, 0.1);
+    expect(r.events.some(e => e.type === 'bossRises')).toBe(false);
+    expect(r.s.enemies.find(e => e.id === r.s.boss)).toMatchObject({ type: 'edana', state: 'idle' });
+  });
+
+  it('a boss quest: he waits in his lair (the forest\'s in the ruins) with two guards, rising as you near it; defeating him finishes it, and the run goes on', () => {
+    const q = QUESTS.find(x => x.id === 'bossForest')!, z = zone(7);
+>>>>>>> origin/main
     const s = take(newGame(1, 7), q.id);
     s.camps.forEach(c => { c.status = 'cleared'; c.timer = 999; });
     const far = run(s, 2);
