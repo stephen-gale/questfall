@@ -22,10 +22,10 @@ ARMS = {}
 def pts(s):
     """The points of a path as written: (curve?, [(u, v, corner?)])."""
     if not isinstance(s, str): return False, [(p[0], p[1], True) for p in s]
-    x0, y0, K, way = ME[0].at
+    x0, y0, K, way = ME[0].at; rc, rs = ME[0].rot
     c = s.lstrip().startswith('~'); out = []
     for w in s.replace('~', ' ').split():
-        k = w.endswith('!'); a = [float(q) for q in w.rstrip('!').split(',')]; a = a[::-1] if ME[0].lay == 'fist' else a; out.append(((a[0] - x0) * K * way, (a[1] - y0) * K * (-1 if ME[0].lay == 'fist' else 1), k or not c))
+        k = w.endswith('!'); a = [float(q) for q in w.rstrip('!').split(',')]; a = [x0 + (a[0] - x0) * rc + (a[1] - y0) * rs, y0 - (a[0] - x0) * rs + (a[1] - y0) * rc] if rs else a; a = a[::-1] if ME[0].lay == 'fist' else a; out.append(((a[0] - x0) * K * way, (a[1] - y0) * K * (-1 if ME[0].lay == 'fist' else 1), k or not c))
     return c, out
 def curve(P, closed, n=5):
     N = len(P); out = []
@@ -41,6 +41,7 @@ def outline(s, sym=False, n=5):
     if not isinstance(s, str) and not isinstance(s[0], str): return list(s)
     _, P = pts(s)
     if sym: # (the upper half, from left to right; its mirror closes it)
+        if ME[0].lay == 'shield' and sum(q[1] for q in P) > 0: P = [(u, -v, *k) for u, v, *k in P]
         half = curve(P, False, n); q = Polygon([(u, min(v, 0.0) if P[0][1] <= 0.5 else v) for u, v in half] + [(half[-1][0], 0), (half[0][0], 0)]).buffer(0.005); m = q.union(Polygon([(u, -v) for u, v in q.exterior.coords]) if q.geom_type == 'Polygon' else q).buffer(0)
         m = max(m.geoms, key=lambda g: g.area) if m.geom_type != 'Polygon' else m; r = list(m.simplify(0.01).exterior.coords)[:-1]; return r if area(r) > 0 else r[::-1]
     return curve(P, True, n)
@@ -61,7 +62,9 @@ def stuff(m):
     a, _, h = m.partition(':'); c, s = STUFF[a]; c = int(h, 16) if h else c; return np.array([(c >> 16) & 255, (c >> 8) & 255, c & 255], float) / 255, s
 
 class Arm:
-    def __init__(self, name, grip=None, res=512, shaft=None, side=False, at=(0, 0, 100), lay=None):
+    def __init__(self, name, grip=None, res=512, shaft=None, side=False, at=(0, 0, 100), lay=None, dome=0, back='dwood', deep=2.0):
+        self.rot = (1.0, 0.0); self.dome, self.back, self.deep = dome, back, deep
+        if len(at) == 4: d = math.dist(at[:2], at[2:]); self.rot = ((at[2] - at[0]) / d, (at[3] - at[1]) / d or 1e-9); at = (at[0], at[1], at[0] + d) # (a shield: from its foot to its top, however it lay)
         x0, y0, x1 = at; self.at = (x0, y0, 100 / abs(x1 - x0), 1 if x1 > x0 else -1); u = lambda x: (x - x0) * self.at[2] * self.at[3]
         shaft = tuple(sorted(map(u, shaft))) if shaft else None; grip = u(grip) if grip is not None else None
         self.name, self.res, self.shaft, self.side, self.lay = name, res, shaft, side, lay; self.parts = []; self.grip = grip; self.off = 0.0; self.stack = []
@@ -73,7 +76,7 @@ class arm:
     def __exit__(self, *e): ARMS[self.a.name] = self.a; ME[0] = None; return False
 def like(name, of, **recolour):
     """The same shape as another in other colours: recolour={'steel': 'gold', ...} by the stuff as written there."""
-    s = ARMS[of]; a = Arm(name, res=s.res); a.grip, a.shaft, a.side, a.at, a.lay = s.grip, s.shaft, s.side, s.at, s.lay; r = recolour.get('swap', recolour)
+    s = ARMS[of]; a = Arm(name, res=s.res); a.grip, a.shaft, a.side, a.at, a.lay = s.grip, s.shaft, s.side, s.at, s.lay; a.rot, a.dome, a.back, a.deep = s.rot, s.dome, s.back, s.deep; r = recolour.get('swap', recolour)
     def sw(x): return r.get(x, x) if isinstance(x, str) else tuple(sw(i) for i in x) if isinstance(x, tuple) else x
     a.parts = [{k: sw(v) if k in ('m', 'e', 'to', 'm2', 'pat', 'inlay', 'wrap', 'rings', 'set') else v for k, v in p.items()} for p in s.parts]; ARMS[name] = a
 
@@ -95,7 +98,7 @@ def O(u, v, r, m, ry=None, set=None, twin=False, n=12, **k):
     """A ball, stud or stone; set: the stuff of the ring it sits in."""
     x0, y0, z, way = ME[0].at
     if ME[0].lay == 'fist': u, v = v, 2 * y0 - u; r, ry = ry or r, r
-    u, v = (u - x0) * z * way, (v - y0) * z; c = lambda a, b: circle(u, w, a * z, b * z, n=n)
+    rc, rs = ME[0].rot; u, v = ((u - x0) * rc + (v - y0) * rs) * z * way, (-(u - x0) * rs + (v - y0) * rc) * z; c = lambda a, b: circle(u, w, a * z, b * z, n=n)
     for w in ((v, -v) if twin else (v,)):
         if set: P(c(r * 1.45, (ry or r) * 1.45), set, t=2, b=r * 0.4, lift=2)
         P(c(r, ry or r), m, t=k.get('t', r * 0.8), b=min(r, ry or r), dome=True, lift=k.get('lift', r * 0.45), **{a: b for a, b in k.items() if a not in ('t', 'lift')})
@@ -387,10 +390,71 @@ def solid(a):
             add(vs, fs)
     return np.array(V), np.array(F, int)
 
+def shell(a):
+    """A shield: its face as any plate, its back one flat board, the whole bowed out by `dome`. As solid(), and which corners are the back's: 1 board, 2 strap."""
+    from shapely.ops import unary_union
+    V, F, K = [], [], []; B = a.deep
+    def put(vs, fs, k=0): b = len(V); V.extend(vs); K.extend([k] * len(vs)); F.extend([tuple(b + i for i in f) for f in fs])
+    whole = []; tubes = []
+    for p in a.parts:
+        if p['kind'] == 'tube': tubes.append({**p, 'up': p.get('up', 0)}); continue
+        if p['kind'] != 'plate': continue
+        o = tidy(p['o'], 0.12); n = len(o); t = p['top']; lo = p['low'] * 0.8 if p['low'] > 0.3 else 0
+        if n < 3: continue
+        b = min(p['b'], 40); rim = p.get('rim', 0.12 if not p.get('dome') else 0.0) * t
+        if p.get('dome'):
+            A, _ = shrink(o, b * 0.35); C, _ = shrink(o, b * 0.72) if n > 6 else (None, 0); rings = [(o, max(lo, rim)), (A, lo + (t - lo) * 0.74)] + ([(C, lo + (t - lo) * 0.97)] if C is not None else [])
+        else: A, _ = shrink(o, b); rings = [(o, max(rim, lo)), (A, t)]
+        vs = [(q[0], q[1], z, q[0], q[1]) for r, z in rings for q in r]; fs = []
+        for r in range(len(rings) - 1):
+            for i in range(n): j = (i + 1) % n; f = (r * n + i, r * n + j, (r + 1) * n + j, (r + 1) * n + i); fs += [(f[0], f[1], f[2]), (f[0], f[2], f[3])]
+        R = np.array(rings[-1][0], float); tri = earcut.triangulate_float64(R, np.array([n], np.uint32)).reshape(-1, 3); base = (len(rings) - 1) * n
+        for x in tri: ar = (R[x[1]][0] - R[x[0]][0]) * (R[x[2]][1] - R[x[0]][1]) - (R[x[2]][0] - R[x[0]][0]) * (R[x[1]][1] - R[x[0]][1]); x = x if ar > 0 else x[::-1]; fs.append(tuple(base + int(i) for i in x))
+        put(vs, fs); q = Polygon(o); q = q if q.is_valid else q.buffer(0)
+        if not whole or not unary_union(whole).buffer(0.2).contains(q):
+            z = rings[0][1]; whole.append(q); put([(*q2, z, *q2) for q2 in o] + [(*q2, -B, *q2) for q2 in o], [f for i in range(n) for j in [(i + 1) % n] for f in ((i, i + n, j + n), (i, j + n, j))])
+    g = unary_union(whole).simplify(0.15)
+    for h in (g.geoms if g.geom_type != 'Polygon' else [g]):
+        rs = [list(r.coords)[:-1] for r in (h.exterior, *h.interiors)]; R = np.array([q for r in rs for q in r], float); tri = earcut.triangulate_float64(R, np.cumsum([len(r) for r in rs]).astype(np.uint32)).reshape(-1, 3); fs = []
+        for x in tri: ar = (R[x[1]][0] - R[x[0]][0]) * (R[x[2]][1] - R[x[0]][1]) - (R[x[2]][0] - R[x[0]][0]) * (R[x[1]][1] - R[x[0]][1]); fs.append(tuple(int(i) for i in (x[::-1] if ar > 0 else x)))
+        put([(*q, -B, *q) for q in R], fs, 1)
+    lo, hi = SPANS[a.name]; m = -lo / (hi - lo) * 100; x = [(u, v, z) for z in (-B - 3.4, -B + 0.5) for u, v in ((m - 3, -11), (m + 3, -11), (m + 3, 11), (m - 3, 11))]
+    if g.buffer(1).contains(Polygon([q[:2] for q in x[:4]])): put([(*q, q[0], q[1]) for q in x], [(2, 1, 0), (3, 2, 0), (0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5), (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7)], 2)
+    for p in tubes: s = Arm(a.name); s.lay = None; s.parts = [p]; v, f = solid(s); v[:, 2] += p['up'] * a.at[2]; put([tuple(q) for q in v], [tuple(q) for q in f])
+    V, F, K = np.array(V, float), np.array(F, int), np.array(K, int)
+    if not a.dome: return V, F, K
+    while True: # (long sides halved, so the face can bow)
+        L = lambda i, j: np.hypot(*(V[i, :2] - V[j, :2])) > 13; new, V2, K2, mid = [], list(map(tuple, V)), list(K), {}
+        def half(i, j):
+            k = (min(i, j), max(i, j))
+            if k not in mid: mid[k] = len(V2); V2.append(tuple((V[i] + V[j]) / 2)); K2.append(K[i])
+            return mid[k]
+        for f in F:
+            i, j, k = map(int, f); e = [L(i, j), L(j, k), L(k, i)]; c = sum(e)
+            if c == 0: new.append((i, j, k))
+            elif c == 3: x, y, z = half(i, j), half(j, k), half(k, i); new += [(i, x, z), (x, j, y), (z, y, k), (x, y, z)]
+            else:
+                while not (e[0] and not (c == 2 and not e[1])): i, j, k = j, k, i; e = e[1:] + e[:1]
+                x = half(i, j)
+                if c == 1: new += [(i, x, k), (x, j, k)]
+                else: y = half(j, k); new += [(x, j, y), (i, x, y), (i, y, k)]
+        if len(new) == len(F): break
+        V, F, K = np.array(V2, float), np.array(new, int), np.array(K2, int)
+    D = a.dome * a.at[2]; w = max(30, min(50, np.abs(V[:, 1]).max())); V[:, 2] += D * (0.5 - ((V[:, 0] - 50) / 50) ** 2 * 0.6 - (V[:, 1] / w) ** 2 * 0.6); return V, F, K
+
+def board(a, W, H):
+    """What a shield's back is painted as: boards along it (or plain metal), and at the foot of the strip its strap's leather."""
+    c, st = stuff(a.back); y, x = np.mgrid[0:H, 0:W].astype(float); h = H - 20; g = 0.62 + 0.10 * noise((H, W), 2, 24 if st == 'wood' else 8, 5)
+    if st == 'wood': q = (y / h * 6) % 1; g *= 1 - 0.45 * np.exp(-(np.minimum(q, 1 - q) * h / 6 / 1.1) ** 2) + 0.05 * np.sin(np.floor(y / h * 6) * 2.3)
+    im = c[None, None] * g[..., None]; l, _ = stuff('leather'); im[h:] = l * (0.8 + 0.12 * noise((H, W), 3, 3, 8)[h:, :, None]); return np.clip(im, 0, 1)
+
 def build(a, out, final=None):
     c = Canvas(a)
     for p in a.parts: getattr(c, {'plate': 'plate', 'tube': 'tube', 'line': 'line', 'patch': 'patch'}[p['kind']])(p)
-    V, F = solid(a); lo, hi = SPANS[a.name]; span = hi - lo; u0, u1 = V[:, 0].min(), V[:, 0].max(); s = span / (u1 - u0); g = a.grip if a.grip is not None else u0 - lo / s
+    K = None
+    if a.lay == 'shield': V, F, K = shell(a)
+    else: V, F = solid(a)
+    lo, hi = SPANS[a.name]; span = hi - lo; u0, u1 = V[:, 0].min(), V[:, 0].max(); s = span / (u1 - u0); g = a.grip if a.grip is not None else u0 - lo / s
     # colours spread a little past the outline, so no dark seam shows at the rim
     solidm = c.a > 0.6; idx = nd.distance_transform_edt(~solidm, return_distances=False, return_indices=True); rgb = c.rgb[idx[0], idx[1]]; gl = c.glow[idx[0], idx[1]]
     grey = rgb.mean(2, keepdims=True); rgb = np.clip(grey + (rgb - grey) * 0.97, 0, 1); q = np.clip(gl, 0, 1)[..., None]; rgb = rgb * q + (rgb * (0.55 + 0.56 * np.clip(rgb.max(2, keepdims=True), 0, 1))) * (1 - q); c.rgb = c.rgb * 0 + rgb
@@ -401,13 +465,16 @@ def build(a, out, final=None):
     H = min(512, max(32, int(round(W * (c.v1 - c.v0) / tot / 8)) * 8)); grid = np.linspace(c.u0, c.u1, 4000); xs = np.interp((np.arange(W * 2) + 0.5) / (W * 2) * tot, k(grid), grid); ix = np.clip(((xs - c.u0) * c.k), 0, c.w - 1).astype(int)
     im = np.dstack([rgb, 1 - 0.75 * gl])[:, ix]; im = Image.fromarray((np.clip(im, 0, 1) * 255).astype('u1'), 'RGBA').resize((W, H), Image.LANCZOS)
     im = Image.merge('RGBA', [*im.convert('RGB').filter(ImageFilter.UnsharpMask(1.0, 70, 1)).split(), im.getchannel('A')])
+    if K is not None: # (its back's strip, under the face)
+        S = 96; b = Image.fromarray((np.dstack([board(a, W, S), np.ones((S, W))]) * 255).astype('u1'), 'RGBA'); both_ = Image.new('RGBA', (W, H + S)); both_.paste(im, (0, 0)); both_.paste(b, (0, H)); im = both_
     # glTF's frame: up +Y along it, +X its edge, its face toward +Z
     pos = np.stack([V[:, 1] * s, (V[:, 0] - g) * s, V[:, 2] * s], 1).astype('f4'); uv = np.stack([k(V[:, 3]) / tot, (V[:, 4] - c.v0) / (c.v1 - c.v0)], 1).astype('f4')
+    if K is not None: y = uv[:, 1].copy(); uv[:, 1] = np.where(K == 1, (H + 2 + y * (S - 26)) / (H + S), np.where(K == 2, (H + S - 16 + y * 12) / (H + S), y * H / (H + S)))
     if a.side: pos = np.stack([V[:, 2] * s, -V[:, 1] * s, (V[:, 0] - g) * s], 1).astype('f4')
     if a.lay == 'fist': pos[:, 2] *= 1.14
     if a.lay == 'bow': pos = np.stack([(V[:, 0] - g) * s, V[:, 2] * s, V[:, 1] * s], 1).astype('f4') # (its limbs across, bent up the page to the string)
     if a.lay == 'crossbow': pos = np.stack([-V[:, 1] * s, V[:, 2] * s, (V[:, 0] - g) * s], 1).astype('f4') # (seen from above)
-    if not a.side and a.lay != 'crossbow': F = F[:, ::-1] # (those frames are mirrored: turned outside out again)
+    if not a.side and a.lay not in ('crossbow',): F = F[:, ::-1] # (those frames are mirrored: turned outside out again)
     n = np.zeros_like(pos); T3 = pos[F]; fn = np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0]); ln = np.linalg.norm(fn, axis=1); F2 = F[ln > 1e-10]; fn = fn[ln > 1e-10]; un = fn / np.linalg.norm(fn, axis=1)[:, None]
     # corners shared where faces meet gently, split at a crease
     from collections import defaultdict
