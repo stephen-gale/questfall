@@ -139,6 +139,10 @@ describe('the later skills', () => {
     const plain = fight('rogue', 60); plain.enemies[0].hp = plain.enemies[0].maxHp * 0.5; plain.player.swingT = plain.player.offT = 9;
     expect(big).toBeGreaterThan(hits(run(plain, 0.4, 'ambush').events)[0].damage * 1.5);
   });
+  it('Ambush: still a strong opener after a few auto attacks, down to three quarters of its target\'s health (Steve 2026-12-29)', () => {
+    const at = (share: number) => { const s = fight('rogue', 60); s.enemies[0].hp = s.enemies[0].maxHp * share; s.player.swingT = s.player.offT = 9; return hits(run(s, 0.4, 'ambush').events)[0].damage; };
+    expect(at(0.8)).toBeGreaterThan(at(0.7) * 1.5); expect(at(0.8)).toBeGreaterThan(at(1) * 0.7);
+  });
   it('Vanish wearing off: one far away gives up', () => {
     const v = run(fight('rogue', 60), 0.1, 'vanish').s; v.enemies[0].camp = 1; v.player.pos = { x: v.player.pos.x, z: v.player.pos.z + 12 };
     expect(run(v, SKILLS.vanish.vanish).s.enemies[0].state).not.toBe('chase');

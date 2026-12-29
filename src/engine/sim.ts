@@ -19,7 +19,7 @@ import { GUARDIANS, type GuardianId, guardianIn, metBy, movesFor } from './guard
 import { DREAM, FIGHTS, FOES, foeOf, GUNSHIP, isFight, SHIPS, teamOf, WORK, type Fight, type FightId } from './encounters';
 import { ZONE_RARES, rareNamed, rareType, type ZoneRare } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
-import { IDENTITY, SYNERGY, ownBleed, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
+import { FRESH_OVER, IDENTITY, SYNERGY, ownBleed, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
 import type { CampState, RareRoll, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
@@ -2290,7 +2290,7 @@ function landSkill(s: State, id: SkillId, e: Enemy | null, at: Vec, ev: GameEven
     if (k.damage) {
       const x = k.damage + (k.perDot ? k.perDot * dotsOn(o) : 0), big = x >= 1.5;
       if (k.pet) ev.push({ type: 'petBite', target: o.id });
-      damageEnemy(s, o, unit * part * x * (k.fresh && (p.unseen || o.hp > o.maxHp * 0.9) ? 1 + k.fresh : 1), norm(sub(o.pos, p.pos)), STRIKE.knock * (big ? 1.5 : 0.7), big, k.pet ? 'pet' : big ? 'heroic' : k.radius ? 'clap' : 'strike', n || part < 1 ? 0 : STRIKE.hitstop * (big ? 1.4 : 0.8), ev, { crit: (m.archer ? m.shotCrit : 0) + x9.crit, early });
+      damageEnemy(s, o, unit * part * x * (k.fresh && (p.unseen || o.hp > o.maxHp * FRESH_OVER) ? 1 + k.fresh : 1), norm(sub(o.pos, p.pos)), STRIKE.knock * (big ? 1.5 : 0.7), big, k.pet ? 'pet' : big ? 'heroic' : k.radius ? 'clap' : 'strike', n || part < 1 ? 0 : STRIKE.hitstop * (big ? 1.4 : 0.8), ev, { crit: (m.archer ? m.shotCrit : 0) + x9.crit, early });
     }
     if (!alive(o)) continue;
     if ((k.stun || x9.stun) && !isBoss(o.type)) { o.state = 'stunned'; o.t = (k.stun ?? 0) + x9.stun; o.token = false; }
