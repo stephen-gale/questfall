@@ -181,7 +181,7 @@ def noise(shape, sx, sy, seed):
     g = np.random.default_rng(seed).standard_normal((1100, 1100)); g = nd.gaussian_filter(g, (sy, sx), mode='wrap'); g = NOISE[sx, sy] = g / (g.std() + 1e-9); return g[:shape[0], :shape[1]]
 class Canvas:
     def __init__(self, a):
-        us, vs = [], []
+        us, vs = [], []; self.fist = a.lay == 'fist'
         for p in a.parts:
             if p['kind'] == 'plate': us += [q[0] for q in p['o']]; vs += [q[1] for q in p['o']]
             if p['kind'] == 'tube':
@@ -269,6 +269,7 @@ class Canvas:
 
     def plate(self, p):
         m = self.mask(p['o']); base, st = stuff(p['m']); d = nd.distance_transform_edt(m > 0.5) / self.k; b = p['b']; hi, lo = self.under(m); self.gl = np.zeros_like(m)
+        if (self.fist or p.get('thin')) and hi > p['t'] and (self.H[m > 0.5] > p['t']).mean() < 0.6: hi = lo = 0.0 # (a blade that only comes out of the hand's part isn't as deep as the hand)
         if p.get('dome'): r = max(d.max(), 1e-3); f = np.sqrt(np.clip(1 - (1 - np.clip(d / r, 0, 1)) ** 2, 0, 1))
         else: f = np.clip(d / max(b, 1e-3), 0, 1)
         t = max(p['t'], hi + p.get('lift', 0.35)); p['top'], p['low'] = t, lo; h = f * (t if p.get('dome') else b * 0.9); sm = 1.1 if not p.get('dome') else 2.2
