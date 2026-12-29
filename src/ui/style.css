@@ -1627,5 +1627,7 @@ html.flip #err { top: 30%; } html.flip :is(#banner, #banner.levelup, #banner.sta
 #pmute { display: inline-flex; align-items: center; justify-content: center; gap: 9px; } #pmute svg { width: 22px; height: 22px; fill: currentColor; }
 .padkey { display: none; position: absolute; z-index: 4; transform: translate(-50%, 50%); min-width: 17px; padding: 0 4px; border-radius: 9px; font: 700 11px/16px var(--body); text-align: center; color: #f4ead2; background: #0e0a06; box-shadow: 0 0 0 1px #8a8270; pointer-events: none; }
 html.flip .padkey:not([hidden]) { display: block; }
+#unfold { display: none; } /* (only the middle: a thumb at the pad's side mustn't press it) */
+html.flip.padded #unfold { display: block; position: fixed; left: 15%; right: 15%; bottom: 0; height: var(--cover); margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--muted); font: 16px var(--body); }
 .padat { outline: 3px solid #ffd86a !important; outline-offset: 1px; box-shadow: 0 0 14px #ffd86a99 !important; }
 .padkeys { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; text-align: left; font: 14px var(--body); color: #d8ccb0; } .padkeys b { color: var(--gold); font-weight: 400; }
