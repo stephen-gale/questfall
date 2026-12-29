@@ -3187,7 +3187,7 @@ Tracker's, Druid Grand; `namer` in `src/engine/loot.ts`).
 Since 2026-12-23 (Steve, on the plate's remake: "Much better!") these are built of layers too (`scripts/blender/leatherkit.py`): panels
 with a thickness, piped and stitched along their edges, lapping over a softer layer; a laced jerkin with a yoke and a waist
 cincher, a buckled belt and strap, panels hanging over the hips; stiff pads lapping down the arm; strapped bracers and a guard on
-the hand; boots with a folded cuff, laces, a toe cap and a sole; hoods with a rolled edge; fur in locks. Each has a cape of its own
+the hand; boots with a folded cuff, laces, a toe cap and a sole; hoods with a rolled edge; fur in locks. Each has a cape of its own (players' capes are off for now: `src/ui/capes.ts`)
 in its colours (it hides hers). Atlas and fit to the races as the plate's; not rounded off in the game either.
 
 

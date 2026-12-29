@@ -3,6 +3,7 @@
 // painted over in the new one, as much lighter or darker than its middle as it was. Once per look, as it's first worn, at
 // half the atlas's size.
 import * as THREE from 'three';
+import { capeIn } from './cloak';
 
 const W = 512, H = 256, ACROSS = 8, DOWN = 4; // (every atlas is 8 swatches by 4)
 type RGB = [number, number, number];
@@ -11,11 +12,16 @@ const lum = (r: number, g: number, b: number) => r * 0.3 + g * 0.55 + b * 0.15;
 const place = (r: number, g: number, b: number): RGB => { const l = lum(r, g, b), k = 1 / (l + 0.25); return [(r - l) * k * 1.6, (b - l) * k * 1.6, l * 0.35]; };
 const far = (a: RGB, b: RGB) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 
+/** A part with the cape that's been taken off it (capes.ts), cut finer as it would be to blow about: every colour's share is what it was. */
+function wholeOf(m: THREE.Mesh): THREE.BufferGeometry {
+  const g = (m.geometry.userData.whole as (() => THREE.BufferGeometry) | undefined)?.(); if (!g) return m.geometry;
+  capeIn(g, (m as THREE.SkinnedMesh).skeleton?.bones.findIndex(b => b.name === 'chest') ?? -1); return g;
+}
 /** How much of the piece each swatch covers. */
 function swatches(meshes: THREE.Mesh[]): number[] {
   const out = new Array<number>(ACROSS * DOWN).fill(0), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   for (const m of meshes) {
-    const p = m.geometry.getAttribute('position'), uv = m.geometry.getAttribute('uv'), idx = m.geometry.getIndex(), n = idx ? idx.count : p.count, at = (i: number) => (idx ? idx.getX(i) : i);
+    const g = wholeOf(m), p = g.getAttribute('position'), uv = g.getAttribute('uv'), idx = g.getIndex(), n = idx ? idx.count : p.count, at = (i: number) => (idx ? idx.getX(i) : i);
     for (let i = 0; i < n; i += 3) {
       const [x, y, z] = [at(i), at(i + 1), at(i + 2)];
       a.fromBufferAttribute(p, x); b.fromBufferAttribute(p, y).sub(a); c.fromBufferAttribute(p, z).sub(a);

@@ -39,7 +39,7 @@ function fine(g: THREE.BufferGeometry, hung: Float32Array) {
 }
 
 /** Where on a cape each corner is, as `aCape`: how far down it hangs (0: not on it; 1: its hem) and how far across (-1 to 1); false if there's no cape in the piece. */
-function capeIn(g: THREE.BufferGeometry, chest: number): boolean {
+export function capeIn(g: THREE.BufferGeometry, chest: number): boolean {
   if (g.userData.cape !== undefined) return g.userData.cape as boolean;
   const P = g.attributes.position, n = P.count, p = new Float32Array(n * 3), J = g.attributes.skinIndex, W = g.attributes.skinWeight, hung = new Float32Array(n), across = new Float32Array(n);
   for (let i = 0; i < n * 3; i++) p[i] = P.getComponent((i / 3) | 0, i % 3);

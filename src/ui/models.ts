@@ -16,6 +16,7 @@ import { figureHeights, paintFigure } from './paint';
 import { asset } from './asset';
 import { loadMoves, moveOf } from './moves';
 import { joinParts } from './bodies';
+import { tuckHero } from './capes';
 import { WEARS } from './kin';
 import { buildOf, heroOf, settle, shape, type Build } from './physique';
 
@@ -397,6 +398,7 @@ function loadOne(k: ModelKey): Promise<void> {
     // (The mounts' tack, both sides' in the model: mounts.ts.)
     g.scene.traverse(o => { if (/^tack_/.test(o.name)) o.visible = false; });
     if (boned(k)) { gnaw(g.scene); addBones(g.scene, builtAs(k)!); }
+    if (HERO.test(k)) tuckHero(g.scene);
     figureHeights(g.scene); // (for the painted grain and shading: paint.ts)
     if (!HERO.test(k) && !/^mount/.test(k)) { joinParts(g.scene); meld(g.scene); } // (a hero's parts are put on and off, and a mount's tack)
     build(k, g);
