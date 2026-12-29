@@ -49,7 +49,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   styles are learned, unless something's already in them) (the main hand serves both weapon and shield and dual wield;
   the slots the style in use lit), then stats (health, damage bonus, crit, armour and what it takes off a hit from
   your level, dodge, parry, block; Strength,
-  Stamina, Agility and Spirit: your level's, and gear's in green). The **inventory** (**12** slots to start) has a screen of its
+  Stamina, Agility and Spirit: your level's, and gear's in green). The **inventory** (**8** slots to start) has a screen of its
   own, opened by the **bag** button above the Hearthstone (its picture the biggest bag bought, items in it / slots on it, e.g. 3/12, a
   red dot for something new; Loot shows the same bag): the bag's name and slots, your money, then a grid of every slot,
   item icons, each with a green ▲ or red ▼ when it's worth more or less than what's worn in its slot (for a one-handed
@@ -84,9 +84,9 @@ stats. Everything is saved in the browser (`warrior-character`).
   ("4c") and into your money.
 - **Loot feed:** above the bag, the last four things looted (coins, and gear and junk in their rarity's colour), each
   line fading after a few seconds (`#lootfeed`).
-- **Bags:** the inventory holds **12** (the **Small Brown Pouch** you start with; 24 until 2026-12-18); a city's merchant sells bags one after another, each adding slots for good: Green
-  Leather Bag +4 (10 silver, level 1), Large Blue Sack +6 (40 silver, level 14), Large Knapsack +8 (1.5 gold, level 28),
-  Traveler's Backpack +8 (4 gold, level 42): 38 in all. Each is one of WoW's own, a colour a bag (brown, green, blue, red, gold; `docs/bags.md`). The shop shows the size you'd have and the one you've now ("22 slots, up from 16"; Steve 2026-12-28). A character already carrying more than the bag holds keeps it all
+- **Bags:** the inventory holds **8** (the **Small Brown Pouch** you start with; Steve 2026-12-28, now junk stacks); a city's merchant sells bags one after another, each adding 4 slots for good: Green
+  Leather Bag 12 (10 silver, level 1), Large Blue Sack 16 (30 silver, level 10), Large Knapsack 20 (70 silver, level 20), Traveler's Backpack 24 (1 gold 20 silver, level 30),
+  Mooncloth Bag 28 (1 gold 70 silver, level 40), Netherweave Bag 32 (2 gold, level 50): 6 gold in all, as before. A character from before then has as many as they had bought, at the new sizes (Steve 2026-12-28). Each is one of WoW's own, a colour a bag (brown, green, blue, red, gold, turquoise, violet; `docs/bags.md`). The shop shows the size you'd have and the one you've now ("16 slots, up from 12"; Steve 2026-12-28). A character already carrying more than the bag holds keeps it all
   (nothing is lost), but picks up nothing more till there's room.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and riding, each
