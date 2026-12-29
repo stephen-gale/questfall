@@ -790,6 +790,8 @@ body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none;
 body.menu #overlay { background: radial-gradient(ellipse at 50% 28%, #1e1c22 0%, #100f12 55%, #070709 100%); }
 /* Screens that scroll from the top (Character, Talents). */
 #overlay.page { background: #0b0a0cf6; align-content: start; overflow: hidden auto; touch-action: pan-y; padding-top: calc(env(safe-area-inset-top) + 20px); padding-bottom: 30px; }
+/* (One column, the width of the page less its padding: left to size itself it grew to fit the widest row, all of it to the right.) */
+#overlay.page, #overlay.sheet > .scroll { grid-template-columns: minmax(0, 1fr); }
 /* Their title held on a dark band across the top, the page scrolling under it and the close button (Steve, 2026-12-18). */
 #overlay.page > h1 { position: sticky; top: calc(-1 * (env(safe-area-inset-top) + 20px)); z-index: 2; justify-self: stretch;
   margin: calc(-1 * (env(safe-area-inset-top) + 20px)) -20px 0; padding: calc(env(safe-area-inset-top) + 20px) 20px 12px;

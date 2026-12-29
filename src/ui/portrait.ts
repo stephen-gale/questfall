@@ -59,8 +59,9 @@ export class Portrait {
     // Frame the whole figure.
     const box = new THREE.Box3().setFromObject(f.root, true), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
     const dist = (size.y * 0.62) / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-    this.camera.position.set(mid.x, mid.y + size.y * 0.08, mid.z + dist);
-    this.camera.lookAt(mid.x, mid.y, mid.z);
+    // (Across, on the spot he stands on and spins round, never the middle of him and his weapons: a long blade pushed him off centre.)
+    this.camera.position.set(0, mid.y + size.y * 0.08, mid.z + dist);
+    this.camera.lookAt(0, mid.y, mid.z);
     // (He stands on a round of worn stone, his shadow on it: Steve, 2026-12-23, gear that feels premium.)
     const r = Math.max(0.6, size.y * 0.35), top = new THREE.CanvasTexture(plinth()); top.colorSpace = THREE.SRGBColorSpace; top.anisotropy = 4;
     const stone = new THREE.MeshLambertMaterial({ map: top }), side = new THREE.MeshLambertMaterial({ color: 0x3e3832 });
