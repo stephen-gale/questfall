@@ -35,12 +35,14 @@ export function fitting(look: Look | undefined, who: string): Look | undefined {
 }
 /** A colour of WoW's as it must be painted to look the same here: our light and paint deepen it (`k`: how much of its strength is kept; `dim`: the Orcs' and Tauren's faces are painted lighter than their skin). */
 function asLit(hex: number, k: number, dim = 1): number { const c = [hex >> 16, (hex >> 8) & 255, hex & 255], m = light(c[0], c[1], c[2]); return c.reduce((n, v) => n * 256 + Math.round((m + (v - m) * k) * dim), 0); }
+/** Hair's: the fairer it is, the more our light washes it out, so the deeper it's painted. */
+const hairLit = (hex: number) => { const pale = Math.min(1, Math.max(0, (light(hex >> 16, (hex >> 8) & 255, hex & 255) - 90) / 90)); return asLit(hex, 0.75 + 0.25 * pale, 1 - 0.24 * pale); };
 export const whoOf = (race: string | undefined, woman: boolean) => `${race ?? 'human'}_${woman ? 'f' : 'm'}`;
 
 /** Give a hero just made the look chosen for them. Before they're dressed. */
 export function groom(f: Figure, look: Look | undefined): Figure {
   const hero = heroOf(f.key), who = whoOf(hero?.race, !!hero?.woman), l = hero ? fitting(look, who) : undefined; if (!hero || !l) return f;
-  const race = hero.race ?? 'human', skin = l.skin === undefined ? undefined : asLit(SKIN_COLOURS[who][l.skin], 0.82, race === 'orc' ? 0.84 : race === 'tauren' ? 0.9 : 1), hair = l.dye === undefined ? undefined : asLit(HAIR_COLOURS[who][l.dye], 0.75);
+  const race = hero.race ?? 'human', skin = l.skin === undefined ? undefined : asLit(SKIN_COLOURS[who][l.skin], 0.82, race === 'orc' ? 0.84 : race === 'tauren' ? 0.9 : 1), hair = l.dye === undefined ? undefined : hairLit(HAIR_COLOURS[who][l.dye]);
   if (l.hair !== undefined) dressHair(f, race, hero.woman, HAIRSTYLES[who][l.hair]);
   if (l.face !== undefined) wearFacial(f, race, hero.woman, FACIAL[who][l.face]);
   if (l.horns !== undefined || l.horn !== undefined && race === 'tauren') dressHorns(f, race, hero.woman, HORNS[who][l.horns ?? Object.keys(HORNS[who])[0]], l.horn, skin);

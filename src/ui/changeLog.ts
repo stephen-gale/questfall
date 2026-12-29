@@ -4,9 +4,12 @@
 export interface LogDay { /** London's date, as 2026-12-27. */ day: string; lines: string[] }
 
 export const CHANGE_LOG: LogDay[] = [
+  { day: '2026-12-29', lines: [
+    'Choose your character\'s skin, hair, beard, piercings and horns, all WoW\'s own',
+  ] },
   { day: '2026-12-28', lines: [
-    'Stormwind rebuilt after WoW\'s; leaders in cities; icons, bags, junk and weather as WoW\'s',
-    'Choose skin, hair, beards, piercings and horns, all WoW\'s own; new faces, rippling capes',
+    'Stormwind rebuilt after WoW\'s; leaders like Thrall and Velen in cities; floors blend',
+    'New faces and hair, rippling capes; ability icons, bags, junk and weather as WoW\'s',
     '1,000 more mob camps, 64 new mobs, 58 more rare elites, WoW\'s villains and critters',
     'Over 80 bridges, 28 docks, lifts, signposts, graveyards; a ? on the maps for hand-ins',
     'Every boss of WoW\'s raids and dungeons, 250 of them new, many since reshaped',
