@@ -15,6 +15,7 @@ import { trousers, type Stuff, type Waist, type Worn } from './gearTrousers';
 import { boot } from './gearBoots';
 import { chest } from './gearChests';
 import { propGroup } from './ui/world';
+import { PAINTED } from './ui/paint';
 import { armourType, epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Style } from './engine/loot';
 
 const canvas = document.createElement('canvas');
@@ -105,7 +106,7 @@ function paint(ground?: [number, number], piece: HTMLCanvasElement = canvas): st
 }
 /** What's drawn, its broad flat faces given a painter's marks, for close up they're bare: mottled light and dark, worn and scratched, its outline darker. */
 let marks: HTMLCanvasElement | undefined;
-function handled(): HTMLCanvasElement {
+function handled(marked = 0.8): HTMLCanvasElement {
   const make = () => { const c = document.createElement('canvas'); c.width = c.height = BIG; return c; };
   if (!marks) {
     marks = make(); const m = marks.getContext('2d')!; m.fillStyle = 'rgb(128 128 128)'; m.fillRect(0, 0, BIG, BIG); seed = 11; m.lineCap = 'round';
@@ -118,7 +119,7 @@ function handled(): HTMLCanvasElement {
     }
   }
   const out = make(), o = out.getContext('2d')!, edge = make(), e = edge.getContext('2d')!;
-  o.drawImage(canvas, 0, 0, BIG, BIG); o.globalCompositeOperation = 'overlay'; o.globalAlpha = 0.8; o.drawImage(marks, 0, 0); o.globalAlpha = 1;
+  o.drawImage(canvas, 0, 0, BIG, BIG); o.globalCompositeOperation = 'overlay'; o.globalAlpha = marked; o.drawImage(marks, 0, 0); o.globalAlpha = 1;
   e.fillStyle = '#000'; e.fillRect(0, 0, BIG, BIG); e.globalCompositeOperation = 'destination-out'; e.drawImage(canvas, 0, 0, BIG, BIG); // (all but the piece, whose shadow falls inward)
   o.globalCompositeOperation = 'source-over'; o.shadowColor = 'rgb(0 0 0 / 0.8)'; o.shadowBlur = BIG * 0.03; o.drawImage(edge, 0, 0); o.shadowColor = 'transparent';
   o.globalCompositeOperation = 'destination-in'; o.drawImage(canvas, 0, 0, BIG, BIG);
@@ -126,7 +127,7 @@ function handled(): HTMLCanvasElement {
 }
 /** Draw what's in `scene` filling the frame, looked at from straight ahead. `fill`: how much of it the piece takes (over 1, it's cropped,
  *  `toHead` of the way from its middle to its top right corner), or `just` a square of it: where its middle is, and half its width. */
-function frame(scene: THREE.Scene, of: THREE.Object3D, fill = 0.9, dir = new THREE.Vector3(0, 0, 1), toHead: number | [number, number] = 0, side?: THREE.Plane, just?: { at: THREE.Vector3; half: number }) {
+function frame(scene: THREE.Scene, of: THREE.Object3D, fill = 0.9, dir = new THREE.Vector3(0, 0, 1), toHead: number | [number, number] = 0, side?: THREE.Plane, just?: { at: THREE.Vector3; half: number }, plain = false) {
   of.updateMatrixWorld(true);
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 60), up = new THREE.Vector3(0, 1, 0), pts: THREE.Vector3[] = [], v = new THREE.Vector3();
   cam.position.copy(dir).multiplyScalar(20); cam.up.copy(up); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(true);
@@ -140,19 +141,30 @@ function frame(scene: THREE.Scene, of: THREE.Object3D, fill = 0.9, dir = new THR
   const b = new THREE.Box3().setFromPoints(seen), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()); let half = Math.max(s.x, s.y) / 2 / fill;
   const [tx, ty] = typeof toHead === 'number' ? [toHead, toHead] : toHead; c.x += s.x / 2 * tx; c.y += s.y / 2 * ty; if (just) { c.copy(just.at).applyMatrix4(cam.matrixWorldInverse); half = just.half; }
   cam.left = c.x - half; cam.right = c.x + half; cam.bottom = c.y - half; cam.top = c.y + half; cam.updateProjectionMatrix();
-  renderer.setSize(BIG, BIG, false); renderer.toneMappingExposure = 1.55; renderer.render(scene, cam);
+  renderer.setSize(BIG, BIG, false); renderer.toneMappingExposure = 1.55; const tone = renderer.toneMapping; if (plain) renderer.toneMapping = THREE.NoToneMapping; renderer.render(scene, cam); renderer.toneMapping = tone;
 }
 const GAP = new THREE.MeshBasicMaterial({ color: 0x0b0806 });
 const HIDDEN = new THREE.MeshBasicMaterial({ visible: false });
 
+/** Whether a weapon has a picture of its own on it (scripts/arms/forge.py), light and wear and all. */
+const pictured = (g: THREE.Object3D) => { let is = false; g.traverse(o => { is ||= ((o as THREE.Mesh).material as THREE.Material | undefined)?.name === PAINTED; }); return is; };
+/** Lit as it is in the game by day, near enough: its own picture shows. */
+function softly(scene: THREE.Scene) { for (const l of scene.children.filter(o => (o as THREE.Light).isLight)) scene.remove(l); const sun = new THREE.DirectionalLight(0xfff4e0, 1.5); sun.position.set(-3, 5, 6); scene.add(new THREE.AmbientLight(0xffffff, 2.0), sun); }
 /** One of our weapons (public/models/props/gw_<name>), laid from the bottom left to the top right, close up as WoW's icons are (src/gearArms.ts). */
 async function weaponIcon(name: string): Promise<string> {
   await ready;
   const kind = kindOf(name); if (!kind) throw new Error(`${name} is in none of the game's lists of weapons (src/gearArms.ts)`);
   const g = await propGroup(`gw_${name}`), scene = new THREE.Scene(), turn = new THREE.Group(), e = TURN[kind]; lights(scene, 1.1); ours(g);
   turn.add(g); scene.add(turn); g.rotation.x = e[0]; g.rotation.y = e[1]; turn.rotation.z = e[2]; if (kind === 'sword' || kind === 'dagger') turn.scale.x = kind === 'sword' ? 1.35 : 1.25; // (blades broader for their length than they are, as WoW's icons draw them, or they're a sliver)
-  frame(scene, turn, 1, undefined, 0, undefined, aim(turn, kind));
-  return paint(undefined, handled());
+  const p = pictured(g); if (p) softly(scene); frame(scene, turn, 1, undefined, 0, undefined, aim(turn, kind), p);
+  return paint(undefined, handled(p ? 0.15 : 0.8)); // (painted already)
+}
+/** The same, whole and lying flat on nothing, to set beside WoW's own model of it (scripts/item-icons.mjs, FLAT=<dir>). */
+async function weaponFlat(name: string): Promise<string> {
+  await ready;
+  const kind = kindOf(name), g = await propGroup(`gw_${name}`), scene = new THREE.Scene(), turn = new THREE.Group(); lights(scene, 1.1); ours(g);
+  turn.add(g); scene.add(turn); if (kind === 'bow') g.rotation.x = Math.PI / 2; else if (kind === 'gun' || kind === 'crossbow') { g.rotation.y = Math.PI / 2; } else if (!['shield', 'orb', 'quiver'].includes(kind)) turn.rotation.z = -Math.PI / 2;
+  const p = pictured(g); if (p) softly(scene); frame(scene, turn, 0.94, undefined, 0, undefined, undefined, p); return canvas.toDataURL('image/png');
 }
 /** The models' hands are closed blocks, which on their own read as nothing, so a glove's picture gets a loose fist's fingers and thumb,
  *  in the glove's own colour, size and stuff (`hard`: plate, its joints squarer). Gives back what puts them away. */
@@ -321,4 +333,4 @@ async function statue(o: Hero, stance: Stance): Promise<{ tall: number; at: numb
   });
   freeFigure(f.root); return out;
 }
-Object.assign(window, { gear: { hero, weaponIcon, armourIcons, statue } });
+Object.assign(window, { gear: { hero, weaponIcon, weaponFlat, armourIcons, statue } });

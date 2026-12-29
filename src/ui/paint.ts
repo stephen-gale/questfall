@@ -375,13 +375,16 @@ export const GLEAM = { value: 0 };
 const GLINT = `
   { float g = fract(uGlintT * 0.22) * 5.0 - 1.0, at = dot(vFigP, vec3(0.35, 0.9, 0.35)); totalGlint = uGlint * smoothstep(0.16, 0.0, abs(at - g)); }`;
 
+/** The weapons drawn by hand (scripts/arms/forge.py): each has one picture of its own, and how much of it shines by itself is what its alpha lacks. */
+export const PAINTED = 'gw_painted';
 /** A figure's material painted: a fine grain and soft mottle that stay on the body as it moves (laid by where each
  *  point is in the model at rest), and darker, cooler towards the feet, lighter at the head and shoulders. */
 export function paintFigure(mat: THREE.Material, gear = false) {
   const [, b] = textures();
   mat.userData.fig = gear ? 'gear' : true; painted.add(mat);
   // (Gear: a lighter grain, and only a little darker at the grip than at the tip.)
-  const grain = gear ? [0.22, 0.16] : [0.4, 0.3], foot = gear ? 'vec3(0.86, 0.87, 0.92)' : 'vec3(0.6, 0.62, 0.74)', top = gear ? '1.04' : '1.1';
+  const pictured = mat.name === PAINTED; // (it has its light and dark, wear and grain in its own picture)
+  const grain = pictured ? [0.1, 0.06] : gear ? [0.22, 0.16] : [0.4, 0.3], foot = gear ? 'vec3(0.86, 0.87, 0.92)' : 'vec3(0.6, 0.62, 0.74)', top = gear ? '1.04' : '1.1';
   const gnawed = !!mat.userData.gnawed; if (gnawed) mat.side = THREE.DoubleSide; // (into a sleeve torn off at the elbow you see: barebones.ts)
   const hair = !!mat.userData.hair, face = !!mat.userData.face, metal = isMetal(mat), glint = gear && mat.userData.glint !== undefined;
   const before = mat.onBeforeCompile.bind(mat), key = mat.customProgramCacheKey.bind(mat);
@@ -422,10 +425,14 @@ export function paintFigure(mat: THREE.Material, gear = false) {
     }
     if (metal) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${POLISH}`).replace('#include <common>', '#include <common>\nvec3 polish = vec3(0.0);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += polish;');
+    if (pictured) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvec3 lit = vec3(0.0);')
+      .replace('#include <map_fragment>', '#include <map_fragment>\n  { float g = clamp((1.0 - diffuseColor.a) / 0.75, 0.0, 1.0); lit = pow(diffuseColor.rgb, vec3(1.35)) * g * 0.95; diffuseColor.rgb *= 1.0 - g * 0.8; diffuseColor.a = 1.0; }')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  normal = normalize(normal + normalize(vViewPosition) * 0.7);') // (its shading's mostly painted: the light only touches it)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += lit;');
     if (glint) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uGlint; uniform float uGlintT; vec3 totalGlint = vec3(0.0);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>${GLINT}\n  totalEmissiveRadiance += totalGlint;`);
     before(sh, r);
   };
-  mat.customProgramCacheKey = () => key() + (gear ? '-gear' : '-fig') + (metal ? '-metal' : '') + (hair ? '-hair' : '') + (face ? (mat.userData.face as FaceLook).inBody ? '-facein' : '-face' : '') + (glint ? '-glint' : '') + (gnawed ? '-gnawed' : '');
+  mat.customProgramCacheKey = () => key() + (gear ? '-gear' : '-fig') + (pictured ? '-pictured' : '') + (metal ? '-metal' : '') + (hair ? '-hair' : '') + (face ? (mat.userData.face as FaceLook).inBody ? '-facein' : '-face' : '') + (glint ? '-glint' : '') + (gnawed ? '-gnawed' : '');
   mat.needsUpdate = true;
 }
