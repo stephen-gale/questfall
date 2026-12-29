@@ -49,6 +49,8 @@ for (const [skin, l] of Object.entries(looks)) jobs[`b_${skin}`] = { boss: l };
 
 const ONLY = process.env.ONLY;
 if (ONLY) for (const [k, j] of Object.entries(jobs)) if (j.boss ? j.boss.slot !== ONLY : j.fn !== 'armourIcons') delete jobs[k]; else if (!j.boss) j.args[1] = { [ONLY]: j.args[1][ONLY] };
+const WAIST = Object.fromEntries(Object.entries(JSON.parse(readFileSync('scripts/leg-waists.json', 'utf8'))).flatMap(([w, on]) => on.split(' ').map(k => [k, w]))); // (each piece's waist, after its own icon in WoW: src/gearTrousers.ts)
+for (const j of Object.values(jobs)) if (j.fn === 'armourIcons') j.args[3] = WAIST[j.out];
 const [part, of] = (process.env.SHARD ?? '0/1').split('/').map(Number);
 const want = (process.argv.length > 2 ? process.argv.slice(2).flatMap(k => k === 'bosses' ? Object.keys(jobs).filter(j => jobs[j].boss) : [k]) : Object.keys(jobs)).filter((_, i) => i % of === part);
 mkdirSync(OUT, { recursive: true });
@@ -62,7 +64,7 @@ try {
   const bosses = want.filter(k => jobs[k]?.boss), groups = [];
   for (const k of bosses) { const b = jobs[k].boss, g = groups.find(g => g.material === b.material && !g.of[b.slot]) ?? groups[groups.push({ material: b.material, of: {} }) - 1]; g.of[b.slot] = k; }
   for (const { material, of } of groups) {
-    const [cls, race] = ON[material], got = await page.evaluate(([c, w, r]) => window.gear.armourIcons(c, w, r), [cls, Object.fromEntries(Object.entries(of).map(([s, k]) => [s, `@${jobs[k].boss.id}`])), race]);
+    const [cls, race] = ON[material], got = await page.evaluate(([c, w, r, t]) => window.gear.armourIcons(c, w, r, t), [cls, Object.fromEntries(Object.entries(of).map(([s, k]) => [s, `@${jobs[k].boss.id}`])), race, WAIST[of.legs]]);
     for (const [s, k] of Object.entries(of)) await sharp(png(got[s])).webp({ quality: 82, effort: 6 }).toFile(`${OUT}/${k}.webp`);
   }
   for (const k of want) {
