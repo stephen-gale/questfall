@@ -12,13 +12,13 @@ Painted by `scripts/icons/bags.py` (`python3 scripts/icons/paint.py bags`) into 
 | Green Leather Bag (8) | `inv_misc_bag_03` | tipped, its dark left side showing; pale sea-green flap with sharp shoulders and a round lip; round amber button on a rose toggle; great red stitches along the foot |
 | Large Blue Sack (10) | `inv_misc_bag_10_blue` | fat and squat; deep folds running to a neck at the upper right; russet cord with a hanging end; ruffled mouth |
 | Large Knapsack (12) | `inv_misc_bag_07_red` | lid orange on top, folded over red to a cream stud; pale seam down its corner with stitches by it; a pocket on each side |
-| Traveler's Backpack (16) | `inv_misc_bag_08` | close up: golden hide; great silver buckle, square to the right and round to the left, red-brown leather in it, its pin over the rim at the lower left; strap down from the upper right, its rounded end below; pointed flap piped along its foot; brown side pocket with a pale edge and lacing; dark gusset with tabs down the left |
+| Traveler's Backpack (16) | `inv_misc_bag_08` | close up: golden hide; great square silver buckle with rounded corners, red-brown leather in it, its pin over the rim at the lower left; strap down from the upper right, its rounded end below; pointed flap piped along its foot; brown side pocket with a pale edge and lacing; dark gusset with tabs down the left |
 | Mooncloth Bag (16) | `inv_misc_bag_14` | stiff box tipped to its side; two turquoise panels piped in white, a dark seam inside each, a zigzag dart down them, pearls at the corners; indigo side with a rolled pocket, lilac bands and marks; plum foot; pocket on the far side |
-| Netherweave Bag (16) | `inv_misc_bag_23_netherweave` | violet cloth; pale ribbed flap looped and edged in gold; gold crescent and pin; gold lacing round its foot; bow with hanging ends; bronze tube and dark stone at its side; strap behind |
+| Netherweave Bag (16) | `inv_misc_bag_23_netherweave` | violet belly; lilac flap to a point, purple ovals ringed in gold on it; gold crescent and pin hung on a loop; gold thread laced round its edge; a burst of cord loops with hanging ends, more at its foot; side open at the top, a bronze tube and a dark stone in silver there; blue-violet strap; sparks in the dark |
 
 Steve chose these and their sizes the same day (8, 12, 16, 20, 24, 28, 32 slots here), replacing a first pick of five. A colour each: brown, green, blue, red, gold, turquoise, violet.
 
-What strays, on purpose: each has a faint glow of its own colour behind it, as our other icons do; the blue sack is a little taller than WoW's (Steve asked for it taller).
+What strays, on purpose: each has a faint glow of its own colour behind it, as our other icons do; the blue sack is a little taller than WoW's and stands smaller in its picture, and the backpack's buckle is square, not WoW's half-round (all Steve's).
 
 ## The census
 

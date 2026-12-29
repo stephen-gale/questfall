@@ -124,7 +124,7 @@ PETS = dict(wolf=_pet('wolf', 'steel', 1.12, (.08, -.02)), bear=_pet('bear', 'ea
 # ---- the Hearthstone (its button, main.ts) ----
 
 def _hearthstone():
-    p = Pic('#1c4470', '#0a1626', seed=71); p.add(rays('#50a0f0', (0, 0), 14, k=.45)); s = solid(hearthstone(), '#a0d4ff', zoom=.79, at=(0, .01), spin=30, tilt=(-24, 18), keyk=1.0)
+    p = Pic('#1c4470', '#0a1626', seed=71); p.add(rays('#50a0f0', (0, 0), 14, k=.45)); s = solid(hearthstone(), '#a0d4ff', zoom=1.02, at=(0, .01), spin=30, tilt=(-24, 18), keyk=1.0)
     dull = s.col[..., 2] < s.col[..., 0] * 1.3; n = fbm(X * 5, Y * 5, 5)  # (the stone and not the whorl: mottled, darker away from the light, cracked in from its edge)
     k = (1 - .55 * smooth(-.2, .7, (X - Y) * .6 + (n - .5) * .5)) * (.68 + .6 * smooth(.3, .7, n)) * (1 - .35 * smooth(.6, .72, fbm(X * 16, Y * 16, 8, 3)))
     for a, b, w, i in (((-.62, .16), (-.3, -.06), .02, 3), ((-.3, -.5), (-.2, -.24), .02, 5), ((.62, .42), (.42, .24), .02, 9), ((-.2, .47), (-.1, .36), .016, 4)):

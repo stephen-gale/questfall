@@ -26,6 +26,14 @@ def on(f, pts, lift=0.0, n=None):
     for _ in range(90): P[:, 2] -= f(P) * .7
     P[:, 2] = np.clip(P[:, 2], -.2, 1.5) + lift; return P
 def cord(p, P, r): return np.minimum.reduce([rod(p, a, b, r) for a, b in zip(P, P[1:])])
+def threads(*many):
+    """Many fine cords at once, each (line, thickness), found by the nearest of the spots along them: quick however many."""
+    from scipy.spatial import cKDTree
+    sets = {}
+    for P, r in many:
+        P = np.asarray(P, float); L = np.linalg.norm(np.diff(P, axis=0), axis=1); t = np.r_[0, np.cumsum(L)]; k = np.linspace(0, t[-1], max(2, int(t[-1] / r * 2.5))); sets.setdefault(r, []).append(np.stack([np.interp(k, t, P[:, i]) for i in range(3)], -1))
+    trees = [(r, cKDTree(np.concatenate(v))) for r, v in sets.items()]
+    return lambda p: np.minimum.reduce([t.query(p, workers=1)[0].astype(np.float32) - r for r, t in trees])
 def twist(p, P, r, turns=9):
     """Two strands laid round each other along a line."""
     P = np.array(P, float); n = len(P); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; u = np.cross(d, V(0, 0, 1)); u /= np.maximum(np.linalg.norm(u, axis=1), 1e-3)[:, None]; w = np.cross(d, u)
@@ -61,7 +69,7 @@ def aged(l, hot, seed, k=1.0, grain=1.0, at=(-.35, .45), scuff=1.0):
 def show(parts, ground, seed, hot, rim, halo, zoom, at, extra=(), scuff=1.0, over=(), heat=1.0, grain=1.0, tints=(), **k):
     """The bag aged and laid on its ground; `extra`: what's metal, bone or thread, laid on again unworn; `over`: what throws a shadow on the rest."""
     p = Pic(*ground, seed=seed); a = solid(lambda q: parts(q), key=KEY, rim=rim, zoom=zoom, at=at, seed=seed % 9, **k); w = aged(a, hot, seed, heat, grain, scuff=scuff)
-    def only(those): t = solid(lambda q: [(d, stuff('#ffffff' if i in those else '#000000', 0, 9, 'none', glow=1, edge=0)) for i, (d, _) in enumerate(parts(q))], zoom=zoom, at=at, rimk=0, keyk=0, under='#000000', **k); return smooth(.12, .3, t.col[..., 0])
+    def only(those): return ndi.gaussian_filter(np.isin(a.which, those).astype(np.float32), .7)
     for x, y, rx, ry, ang, col, tk, those in tints:  # (a patch of another colour painted into some of the parts, its edges lost)
         u, v = turn(X - x, Y - y, ang); m = smooth(1, .15, np.hypot(u / rx, v / ry) + .5 * (fbm(X * 4, Y * 4, seed + 51, 4) - .5)) * tk * (only(those) if those else 1); w.col = w.col * (1 - m[..., None]) + (w.col @ V(.5, .4, .1))[..., None] * rgb(col) * 2.6 * m[..., None]
     if extra: m = only(extra)[..., None]; w.col = w.col * (1 - m) + a.col * m
@@ -122,7 +130,7 @@ def sack():
     r1, r2 = ring(-.04, .185), ring(.05, .175); K = N + A * .12 + V(.02, -.02, .16); tail = curve([K, K + V(.15, -.1, .05), K + V(.27, -.36, .0), K + V(.34, -.66, -.02), K + V(.3, -.82, .0)], 26)
     cordm = _c('#c06a34', .4, dark='#401404')
     def parts(p): return [(b(p), blue), (m(p), cloth), (np.minimum(twist(p, r1, .05, 9), twist(p, r2, .048, 9)), cordm), (np.minimum(twist(p, tail, .036, 11), np.minimum(ball(p, K, .075), ball(p, tail[-1], .042))), cordm)]
-    return show(parts, ('#14224a', '#03050f'), 713, '#c8b8ff', '#a8c8ff', '#3050c0', .84, (-.08, -.04), (2, 3), scuff=.5, over=(2, 3), heat=.8, grain=.8, tints=((-.42, -.1, .5, .5, 0, '#8878ff', .55, (0,)), (.4, -.6, .5, .3, 0, '#2888c0', .5, (0,)), (-.1, -.85, .7, .16, 0, '#30a0c8', .5, (0,))))
+    return show(parts, ('#14224a', '#03050f'), 713, '#c8b8ff', '#a8c8ff', '#3050c0', .72, (-.07, -.04), (2, 3), scuff=.5, over=(2, 3), heat=.8, grain=.8, tints=((-.42, -.1, .5, .5, 0, '#8878ff', .55, (0,)), (.4, -.6, .5, .3, 0, '#2888c0', .5, (0,)), (-.1, -.85, .7, .16, 0, '#30a0c8', .5, (0,))))
 
 
 def knapsack():
@@ -144,8 +152,8 @@ def knapsack():
 
 
 def backpack():
-    """Traveler's Backpack: close up, as WoW's: golden hide, its strap coming down from the upper right through a great silver
-    buckle, square to the right and round to the left, its pin over the rim and its rounded end hanging below; a pointed flap piped
+    """Traveler's Backpack: close up, as WoW's: golden hide, its strap coming down from the upper right through a great square silver
+    buckle, its corners rounded, its pin over the rim and its rounded end hanging below; a pointed flap piped
     along its foot, a side pocket with its piping and lacing, a dark gusset down the left."""
     S = spots(425, 425, 440); hide, flapm, strap, brown = _c('#bc822c', .16, dark='#40200a', amount=1.4), _c('#cc9840', .2, dark='#4a300c', amount=1.4), _c('#d0a044', .3, dark='#5a300a', amount=1.4), _c('#7c4c18', .15, dark='#241004', amount=1.4)
     silver, pipe = _c('#7e8486', 1.0, 'metal', 34, dark='#0e1114', edge=1.2), _c('#d8b468', .3, dark='#6a4414')
@@ -155,12 +163,12 @@ def backpack():
     F = lambda p: np.minimum(b(p), t(p)); run = lambda f, q, n=0, lift=.0: on(f, S(*q), lift, n or None)
     lip = run(w, [(512, 428), (610, 400), (705, 355), (840, 280), (930, 255)], 16, .02); fold = run(w, [(572, 205), (690, 262), (800, 290)], 10); ppipe = run(k, [(930, 332), (845, 345), (745, 402), (677, 495), (638, 640), (615, 870)], 20, .02); gp = run(b, [(205, 20), (212, 250), (170, 480)], 12)
     lace = run(F, [(590, 575), (560, 640), (545, 705), (580, 770)], 0, .02); lac2 = run(k, [(705, 500), (690, 575), (690, 650), (680, 730)], 0, .01); tabs = run(g, [(125, 115), (95, 290), (75, 420), (60, 560)], 0, .0)
-    BK = S((215, 300), (258, 245), (335, 225), (425, 265), (515, 320), (470, 425), (398, 585), (335, 550), (262, 505), (208, 455), (195, 375)); BK = [tuple(a) for a in np.concatenate([curve(BK[9:] + BK[:4], 18), np.array(BK[4:7]), curve(BK[6:10], 8)[1:-1]])]
+    BK = V2 = [np.array(q) for q in S((262, 218), (518, 322), (402, 588), (176, 486))]; r4 = (.13, .05, .05, .13); BK = [tuple(q + (o - q) / np.linalg.norm(o - q) * r * (1 - t) ** 2 + (n - q) / np.linalg.norm(n - q) * r * t ** 2) for q, o, n, r in zip(V2, V2[-1:] + V2[:-1], V2[1:] + V2[:1], r4) for t in np.linspace(0, 1, 6)]  # (four straight sides, its corners rounded: Steve, no D)
     up = loop(S((455, 60), (560, 15), (650, 90), (600, 180), (520, 330), (420, 480), (330, 520), (270, 440), (330, 290), (400, 150)), 40); tip = loop(S((250, 505), (330, 520), (345, 580), (300, 640), (205, 675), (130, 655), (112, 595), (160, 530)), 32); z = .56
     lo = run(lambda p: slab(p, tip, .11, .1, .5), [(122, 600), (150, 655), (215, 665), (300, 632), (340, 585)], 12)
     P0, P1 = V(*S((222, 540))[0], z + .16), V(*S((300, 435))[0], z + .16)
     def parts(p):
-        ring = np.hypot(poly(p, BK), (p[:, 2] - z - .05) * .85); bar = rod(p, V(*S((505, 325))[0], z + .07), V(*S((400, 578))[0], z + .07), .088, .095); pin = np.minimum(rod(p, P0, P1, .05, .042), ball(p, P1, .06))
+        ring = np.hypot(poly(p, BK), (p[:, 2] - z - .05) * .85); bar = rod(p, V(*S((512, 332))[0], z + .06), V(*S((406, 578))[0], z + .06), .074, .078); pin = np.minimum(rod(p, P0, P1, .05, .042), ball(p, P1, .06))
         s = slab(p, up, .14, .12, .42, .05, -.05); inside = poly(p, BK) < 0
         return [(b(p), hide), (t(p), flapm), (g(p), brown), (np.where(inside, 9, s), strap), (np.where(inside, s, 9), _c('#b85a1c', .2, dark='#3c1804', amount=1.5)), (w(p), flapm), (k(p), brown), (slab(p, tip, .11, .1, .5), strap),
                 (np.minimum.reduce([cord(p, lip, .024), cord(p, ppipe, .026), cord(p, fold, .01), cord(p, gp, .014)] + [ball(p, a, (.06, .04, .05)) for a in tabs]), pipe), (np.minimum(sewn(p, lace, .022, .06, .03), sewn(p, lac2, .02, .055, .03)), _c('#5a2c0c', .3, dark='#1c0a02')), (cord(p, lo, .02), _c('#a04c14', .3, dark='#3c1404')), (np.minimum(np.minimum((ring - .058) * .8, bar), pin), silver)]
@@ -194,29 +202,45 @@ def mooncloth():
 
 
 def netherweave():
-    """Netherweave Bag: soft violet cloth, its ribbed flap pale and looped in gold cord, a gold crescent and pin to hold it, gold
-    lacing all round its foot with a bow and hanging ends, a bronze tube and a dark stone at its side, its strap behind."""
-    S = spots(465, 440, 500); body = loop(S((250, 90), (560, 60), (740, 270), (805, 470), (765, 600), (560, 660), (345, 715), (190, 745), (120, 640), (110, 300), (130, 110)), 48)
-    flap = S((228, 58), (330, 42), (440, 48), (545, 22), (590, 110), (650, 205), (765, 288), (650, 300), (540, 325), (420, 345), (308, 368), (285, 300), (255, 180)); skirt = loop(S((140, 640), (345, 690), (590, 630), (800, 480), (780, 640), (640, 750), (400, 800), (190, 780)), 40)
-    mag, pale, dark, gold = _c('#9014b8', .22, dark='#240438', amount=1.4), _c('#b47ce4', .3, dark='#481684', amount=1.3), _c('#480c80', .15, dark='#120224', amount=1.4), _c('#c48c38', .6, 'metal', 24, dark='#4a2408')
-    B0 = lambda p: puff(side(p, *S((262, 90))[0], *S((345, 720))[0], .9), body, .34, .22) - .012 * np.sin(p[:, 0] * 8 + p[:, 1] * 5)
-    def rib(p): return .022 * np.sin((p[:, 1] + p[:, 0] * -.05) * 2 * math.pi / .16)
-    F = lambda p: (slab(p, flap, .14, .08, .36, 0, -.12, .75) - rib(p) * .8); K = lambda p: slab(p, skirt, .2, .1, -.02)
+    """Netherweave Bag: a full violet belly under a lilac flap, the flap set with purple ovals ringed in gold and coming to a point; a
+    gold crescent and pin hung from it on a loop, gold thread laced round the belly's edge, a burst of cord loops with hanging ends;
+    its side open at the top, a bronze tube and a dark stone in silver there; a blue-violet strap behind, sparks in the dark."""
+    S = spots(515, 505, 545); body = loop(S((120, 110), (255, 70), (640, 60), (800, 260), (905, 400), (945, 560), (905, 690), (770, 800), (560, 870), (330, 900), (190, 870), (140, 700), (125, 350)), 60)
+    flap = S((252, 78), (300, 55), (420, 62), (520, 50), (645, 22), (672, 60), (690, 140), (760, 235), (892, 328), (800, 362), (690, 372), (590, 405), (470, 412), (362, 432), (330, 350), (292, 270), (268, 170))
+    mag, pale, inlay, dark, gold = _c('#9a14c8', .25, dark='#2c0448', amount=1.4), _c('#a878e4', .3, dark='#481684', amount=1.3), _c('#5c18a4', .25, dark='#200648', amount=1.3), _c('#440c78', .12, dark='#100220', amount=1.4), _c('#986428', .4, 'metal', 22, dark='#2c1406', edge=.9)
+    B0 = lambda p: puff(side(p, *S((262, 60))[0], *S((372, 880))[0], .85), body, .36, .28) - .014 * np.sin(p[:, 0] * 8 + p[:, 1] * 5)
+    F = lambda p: slab(p, flap, .13, .06, .4, 0, -.16, .75)
     def run(f, q, n=0, lift=.0): return on(f, S(*q), lift, n or None)
-    edge = on(F, flap + flap[:1], .0); edge[:, 2] = np.maximum(edge[:, 2], .3); loops = [run(F, [(x0, y), (x0 + 110, y - 3), (x0 + 165, y + 22), (x0 + 105, y + 46), (x0 + 12, y + 50)], 12, .005) for x0, y in ((255, 112), (272, 192), (290, 268))]; loops += [run(F, [(565, 95), (490, 100), (470, 130), (520, 150), (600, 140)], 10, .005), run(F, [(655, 215), (520, 200), (480, 235), (540, 265), (690, 262)], 12, .005)]
-    seam = run(B0, [(262, 370), (300, 520), (345, 700)], 10); lside = run(B0, [(125, 130), (112, 300), (122, 600), (185, 735)], 12, .0); lside[:, 2] = np.maximum(lside[:, 2], -.1)
-    lace = run(B0, [(770, 330), (795, 420), (795, 510), (755, 580), (665, 622), (560, 645), (450, 675), (340, 703), (190, 735)], 21, .02); lace[:, 2] = np.maximum(lace[:, 2], .06)
-    C = run(B0, [(590, 415)], 0, .08)[0]; crescent = [C + V(math.cos(t) * .155, math.sin(t) * .165, 0) for t in np.linspace(math.radians(-150), math.radians(105), 18)]
-    N = run(B0, [(400, 575)], 0, .06)[0]; W = lambda *q: [N + V(x, y, z) for x, y, z in q]
-    bow = [curve(W((0, 0, 0), (-.13, .06, .05), (-.21, -.06, .04), (-.13, -.16, .03), (0, 0, .02)), 16), curve(W((0, 0, 0), (.08, .13, .05), (.2, .09, .04), (.17, -.0, .03), (0, 0, .02)), 16)]; tails = [curve(W((0, 0, 0), (-.1, -.2, .07), (-.13, -.4, .02), (-.2, -.56, .0)), 16), curve(W((0, 0, 0), (.05, -.22, .08), (.03, -.42, .04), (.08, -.6, .0)), 16), curve(W((0, 0, 0), (.13, -.16, .06), (.17, -.38, .02), (.2, -.52, .0)), 16)]
-    t0, t1 = run(B0, [(205, 490), (222, 640)], 0, .04); gem = run(B0, [(198, 395)], 0, .03)[0]; sa, sb = V(*S((620, 130))[0], -.25), V(*S((900, 30))[0], -.4)
+    ovals = [loop(S(*q), 20) for q in (((276, 178), (300, 138), (380, 140), (480, 162), (498, 192), (440, 218), (330, 218)), ((296, 276), (322, 240), (420, 238), (498, 256), (505, 290), (440, 318), (340, 316)), ((338, 366), (366, 338), (460, 334), (556, 342), (566, 376), (480, 396), (370, 402)), ((545, 110), (580, 80), (640, 74), (664, 112), (640, 146), (575, 148)), ((574, 198), (620, 164), (676, 164), (712, 200), (670, 232), (590, 236)))]
+    g0 = np.linspace(-1.6, 1.6, 320); gx, gy = np.meshgrid(g0, g0); gd = np.min([poly(np.stack([gx.ravel(), gy.ravel()], -1), o) for o in ovals], 0).reshape(320, 320)
+    def oval(p): c = (p[:, :2] + 1.6) / 3.2 * 319; return ndi.map_coordinates(gd, [c[:, 1], c[:, 0]], order=1, mode='nearest')
+    scroll = [on(F, o + o[:1], .0) for o in ovals]; knot = [run(F, q, 14, .01) for q in ([(700, 330), (610, 320), (520, 292), (508, 262), (545, 252), (600, 280), (650, 330), (672, 372)], [(690, 350), (650, 280), (610, 240)], [(690, 340), (760, 300), (820, 326), (770, 346), (690, 352)])]
+    edge = on(F, flap + flap[:1], .0); edge[:, 2] = np.maximum(edge[:, 2], .28)
+    mouth = loop(S((108, 112), (150, 62), (262, 48), (268, 100), (235, 165), (140, 170)), 28); mz = lambda p: slab(p, mouth, .1, .04, .2); rim = on(mz, mouth + mouth[:1], .015)
+    lside = run(B0, [(122, 160), (130, 340), (132, 560), (142, 720), (185, 860)], 16, .0); lside[:, 2] = np.maximum(lside[:, 2], -.1); corner = run(B0, [(330, 420), (352, 560), (372, 720), (380, 850)], 12, .0)
+    lace = run(B0, [(866, 385), (905, 470), (925, 560), (905, 640), (850, 690), (770, 725), (680, 750), (590, 768)], 16, .012); lace[:, 2] = np.maximum(lace[:, 2], .08); foot = run(B0, [(335, 838), (270, 850), (205, 860)], 4, .015); line = on(B0, [tuple(q[:2]) for q in lace], -.005); line[:, 2] = np.maximum(line[:, 2], .05)
+    C = run(B0, [(672, 485)], 0, .08)[0]; crescent = [C + V(math.cos(t) * .125, math.sin(t) * .155, 0) for t in np.linspace(math.radians(-140), math.radians(95), 20)]; hang = [C + V(x, y, z) for x, y, z in ((.0, .15, .0), (-.05, .2, .06), (.02, .25, .08), (.07, .19, .05), (.0, .15, .0))]
+    N = run(B0, [(470, 640)], 0, .05)[0]; W = lambda *q: curve([N + V(x, y, z) for x, y, z in q], 14)
+    bow = [W((0, 0, 0), (-.1, .06, .07), (-.2, -.06, .06), (-.2, -.2, .04), (-.14, -.18, .05), (0, 0, .03)), W((0, 0, 0), (.05, .1, .07), (.15, .08, .06), (.23, -.02, .04), (.13, .0, .05), (0, 0, .03)), W((0, 0, 0), (-.08, .12, .06), (-.09, .2, .05), (.0, .14, .05), (0, 0, .03)), W((0, 0, 0), (-.05, -.14, .07), (-.07, -.24, .05), (-.13, -.3, .03), (-.05, -.26, .04), (0, 0, .03))]
+    tails = [W((0, 0, 0), (.03, -.16, .08), (.02, -.38, .05), (.03, -.58, .02)), W((0, 0, 0), (.09, -.14, .08), (.15, -.34, .05), (.19, -.6, .02)), W((0, 0, 0), (.12, -.08, .07), (.18, -.22, .06), (.18, -.36, .04))]
+    low = [curve([V(*S(q)[0], z) for q, z in zip(P, (.3, .3, .24, .2))], 12) for P in (((240, 845), (228, 900), (252, 950), (258, 1010)), ((290, 842), (312, 890), (300, 945), (304, 1010)), ((215, 850), (200, 890), (212, 930), (196, 975)))]
+    t0, t1 = run(B0, [(255, 545), (280, 745)], 0, .03); gem = run(B0, [(238, 462)], 0, .03)[0]; sa, sb = V(*S((690, 170))[0], -.25), V(*S((1080, 20))[0], -.4)
+    golds, seams, ends = threads((edge, .019), (rim, .017), *[(l, .011) for l in scroll], *[(l, .014) for l in knot]), threads((lside, .014), (corner, .009)), threads(*[(t, .013) for t in bow + tails + low])
+    thick = lambda i: .014 + .032 * math.sin(math.pi * i / 19); moon = threads(*[(np.array([u, v]), round((thick(i) + thick(i + 1)) / 2, 3)) for i, (u, v) in enumerate(zip(crescent, crescent[1:]))], (hang, .017)); under = threads((line, .009))
+    def stitch(P, long, lean): return [np.array([a - m - (0, 0, .013), a + (0, 0, .015), a + m - (0, 0, .013)]) for i, a in enumerate(P) for t in [P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]] for t in [t / np.linalg.norm(t)] for m in [np.array([-t[1], t[0], 0]) * long + t * lean * long]]
+    laced = threads(*[(q, .017) for q in stitch(lace, .055, .5) + stitch(foot, .045, .5)])
     def parts(p):
-        q = rot(p - (sa + sb) / 2, z=20); st = box(q, (0, 0, 0), (.42, .14, .03), .03); se = np.minimum(rod(q, (-.42, .14, .03), (.42, .14, .03), .013), rod(q, (-.42, -.14, .03), (.42, -.14, .03), .013))
-        left = p[:, 0] < S((262, 90))[0][0] + (S((262, 90))[0][1] - p[:, 1]) * ((345 - 262) / (720 - 90)); b = B0(p); tq = rot(p - (t0 + t1) / 2, z=-7); rr = np.hypot(tq[:, 0], tq[:, 2]); tb = np.maximum(rr - .115, np.abs(tq[:, 1]) - .2) * .8; caps = np.maximum(rr - .125, np.abs(np.abs(tq[:, 1]) - .2) - .025) * .8
-        cr = np.minimum.reduce([rod(p, a, c, .016 + .034 * math.sin(math.pi * i / 17), .016 + .034 * math.sin(math.pi * (i + 1) / 17)) for i, (a, c) in enumerate(zip(crescent, crescent[1:]))]); pin = rod(p, C + (-.24, .02, .05), C + (.03, .05, .06), .035, .028)
-        return [(np.where(left, 9, b), mag), (F(p), pale), (np.where(left, b, 9), dark), (np.minimum(K(p), st), dark), (np.minimum.reduce([cord(p, edge, .023), se] + [cord(p, l, .013) for l in loops]), gold), (np.minimum(cord(p, seam, .014), cord(p, lside, .018)), _c('#b87830', .5, dark='#401c08')),
-                (sewn(p, lace, .023, .06, .02), gold), (np.minimum(cr, pin), _c('#e0a83c', 1.1, 'metal', 30, dark='#4a2204', edge=1.1)), (np.minimum.reduce([cord(p, t, .02) for t in bow + tails] + [ball(p, N + (0, 0, .03), .045)]), gold), (np.minimum(tb, caps), _c('#a8702c', .8, 'metal', 22, dark='#3a1a06')), (ball(p, gem, (.085, .1, .07)), _c('#1c2c30', 1.6, 'none', 34, dark='#020406')), (hoop(p, gem, .1, .018), gold)]
-    return show(parts, ('#341060', '#0a0218'), 717, '#ffb0ff', '#ffc8ff', '#9030d0', 1.0, (.0, .02), (4, 5, 6, 7, 8, 9, 10, 11), over=(1, 4, 7, 8), scuff=.5, heat=.8, tilt=(2, 2), tints=((.0, .72, .35, .2, 0, '#e8c8ff', .5, (1,)), (.3, -.1, .4, .35, 0, '#d020d8', .5, (0,))))
+        q = rot(p - (sa + sb) / 2, z=21); st = box(q, (0, 0, 0), (.44, .15, .03), .03); se = np.minimum(rod(q, (-.44, .15, .03), (.44, .15, .03), .012), rod(q, (-.44, -.15, .03), (.44, -.15, .03), .012))
+        A, Z = S((262, 60), (372, 880)); left = p[:, 0] < A[0] + (A[1] - p[:, 1]) * (Z[0] - A[0]) / (A[1] - Z[1]); b = B0(p); f = F(p); o = oval(p); f = f + .022 * smooth(.01, -.03, o)
+        tq = rot(p - (t0 + t1) / 2, z=-7); rr = np.hypot(tq[:, 0], tq[:, 2]); tb = np.hypot(np.maximum(rr - .115, 0), np.maximum(np.abs(tq[:, 1]) - .215, 0)) - .015
+        pin = np.minimum(rod(p, C + (-.19, .02, .05), C + (-.03, .07, .07), .02, .042), rod(p, C + (.1, .07, .03), C + (.19, .1, .02), .026, .014))
+        g2 = rot(p - gem, z=8); stone = ball(g2, (0, 0, 0), (.068, .1, .06)); leaf = np.minimum.reduce([horn(g2, [V(x, -.03, .03), V(x * 1.15, .07, .05), V(x * .3, .15, .02)], .014, .003, 6, .01) for x in (-.07, .0, .07)])
+        return [(np.where(left, 9, b), mag), (np.where(o < 0, 9, f), pale), (np.where(left, b, 9), dark), (np.where(o < 0, f, 9), inlay), (golds(p), gold), (seams(p), _c('#9a6440', .4, dark='#34140c')),
+                (laced(p), _c('#b07448', .4, 'metal', 20, dark='#3c1412')), (np.minimum(moon(p), pin), _c('#a8742c', .8, 'metal', 28, dark='#2c1404', edge=1.1)), (np.minimum(ends(p), ball(p, N + (0, 0, .03), .03)), gold),
+                (tb * .8, _c('#5c3e20', .25, 'metal', 14, dark='#1a0c06')), (stone, _c('#101c1c', 1.6, 'none', 34, dark='#020406')), (leaf * .8, _c('#606c70', .7, 'metal', 24, dark='#141a1c')), (mz(p), _c('#0c0610', 0, dark='#020104')), (under(p), _c('#400868', .1, dark='#14021c')), (st, _c('#4c34b0', .2, dark='#120838', amount=1.4)), (se, _c('#7c6288', .3, dark='#2c1c38'))]
+    p = show(parts, ('#2c0e5c', '#0a0218'), 717, '#ff90ff', '#ffb8ff', '#7018b0', .97, (.0, .0), (4, 5, 6, 7, 8, 9, 10, 11), over=(1, 3, 4, 7, 8, 9), scuff=.5, heat=.7, tilt=(1, 2), tints=((-.05, .74, .3, .34, 0, '#ecd4ff', .5, (1,)), (-.05, .24, .75, .24, 0, '#7820c8', .75, (1,)), (.45, .3, .3, .25, -30, '#7828c8', .6, (1,)), (-.5, -.4, .3, .8, 0, '#280450', .5, (2,)), (.4, -.1, .6, .45, 20, '#d010dc', .8, (0,)), (.3, -.55, .6, .25, 20, '#8a28c8', .4, (0,))))
+    for x, y, r in ((-.78, .97, .07), (-.92, -.5, .06), (-.8, -.88, .06), (.86, -.86, .1), (-.25, .98, .05)): p.c = p.c + rgb('#f0a8f0') * (np.exp(-np.hypot(X - x, Y - y) / (r * .35)) * .9)[..., None]
+    return p
 
 
 ICONS = {f'bags/bag{i}': f for i, f in enumerate((pouch, leather, sack, knapsack, backpack, mooncloth, netherweave))}
