@@ -424,8 +424,9 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
   const covered = (what: keyof Covers) => closed || (own !== undefined ? own.includes(what[0]) : n !== undefined && COVERS[kind][what].includes(n));
   const race = raceSkin(f).race, modelled = underHelm(f, race, covered('hair'), covered('ears'), covered('nose')); // (a player's own style, or what the figure was modelled with)
   const show = (name: string, on: boolean) => { const o = f.body.getObjectByName(name); if (o) o.visible = on && (!o.userData.stowed || modelled && name === 'Race_Crest'); };
+  if (race === 'dwarf' && covered('nose')) { const beard = f.body.getObjectByName('Facial'); if (beard) beard.visible = false; } // (his great beard came out over a mask)
   // (A blood elf's hair falls down the back: a helm that comes down over the ears has it inside. A gnome man's is his moustache, under a mask.)
-  show('Race_Beard', !covered('hair') && !(race === 'dwarf' && covered('nose'))); // (his great beard came out over a mask)
+  show('Race_Beard', !covered('hair') && !(race === 'dwarf' && covered('nose')));
   show('Race_Hair', !covered('hair') && !(race === 'bloodelf' && covered('ears')) && !(race === 'gnome' && covered('nose') && !heroOf(f.key)?.woman));
   if (race === 'bloodelf') f.body.getObjectByName('Race_Hair')?.traverse(o => {
     const m = o as THREE.Mesh; if (!m.isMesh) return;
