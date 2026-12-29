@@ -6,7 +6,7 @@
 // game asks for public/'s files with their contents' hash on the end (`?v=`, src/ui/asset.ts), so a changed file is a
 // new address, fetched once, its old copy dropped. VERSION names only the small shell cache; bump it when files in
 // public/ are added or removed.
-const VERSION = 'laststand-v217';
+const VERSION = 'laststand-v218';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/scroll-icon-192.png', 'icons/scroll-icon-512.png', 'icons/scroll-maskable-512.png', 'icons/scroll-apple-touch-icon.png', 'logo.webp',
@@ -56,6 +56,12 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(ASSETS).then(async cache => {
       const hit = await cache.match(e.request);
       if (hit) return hit;
+      // Armour moved to a site of its own (2026-12-29): a copy kept from before is moved there too, not fetched again.
+      if (url.pathname.startsWith('/questfall-armour/')) {
+        const before = url.href.replace('/questfall-armour/', '/questfall/'), kept = await cache.match(before);
+        e.waitUntil(cache.delete(before, { ignoreSearch: true }));
+        if (kept) { await cache.put(e.request, kept.clone()); return kept; }
+      }
       const res = await fetch(e.request, { cache: 'no-cache' });
       if (res.ok) {
         const copy = res.clone();

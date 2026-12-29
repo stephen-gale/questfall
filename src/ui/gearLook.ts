@@ -15,7 +15,7 @@ import { armOf } from '../engine/bossLoot';
 import type { Figure } from './models';
 import { propGroup } from './world';
 import { ACHERUS, BLUE_SHIELDS, GREEN_SHIELDS, SOULBLADE, armFor, suitOf, type Suit } from '../engine/gearNames';
-import { SKINS } from './armourSkins';
+import { HELMS, SKINS } from './armourSkins';
 import type { Costume } from './costume';
 import { buildOf, heroOf } from './physique';
 import { repainted } from './repaint';
@@ -154,7 +154,7 @@ export const suitFor = (it: Item): Suit | undefined => { const m = armourType(it
 const costumeOf = (it: Item | undefined) => (it as Costume | undefined)?.costume;
 const SHARED_SHAPE = /^(plate|leather|cloth)(\d+)$/;
 /** The shape and colours of a piece in other paint than its own (armourSkins.ts), if any: a boss's own, or a costume's. */
-const skinOf = (it: Item): readonly [shape: string, colours: string] | undefined => { const c = costumeOf(it); return c ? c[1] && SHARED_SHAPE.test(c[0]) ? [c[0], c[1]] : undefined : SKINS[armOf(it)?.skin ?? '']; };
+const skinOf = (it: Item): readonly [shape: string, colours?: string] | undefined => { const c = costumeOf(it); return c ? c[1] && SHARED_SHAPE.test(c[0]) ? [c[0], c[1]] : undefined : SKINS[armOf(it)?.skin ?? '']; };
 /** Whose shared sets a piece is from: a costume may have another kind's hat on. */
 const cutOf = <K extends string>(it: Item | undefined, kind: K) => (SHARED_SHAPE.exec(costumeOf(it)?.[0] ?? '')?.[1] ?? kind) as K;
 /** The file a piece has to itself (a boss's own model, or a costume's from any class's set), by its name in models/tiers. */
@@ -365,7 +365,7 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
   for (const slot of ARMOUR_SLOTS) { const c = costumeOf(worn[slot]); if (c?.[1] && want[slot] && !waiting.has(slot)) coat(f, (f.body.userData.tierOn as Record<string, { parts: THREE.Mesh[] }>)[slot].parts, (map, piece) => repainted(`${c[0]} ${slot} ${c[1]}`, map, piece, c[1]!, slot === 'head')); }
   const tier = want.head !== undefined && !waiting.has('head') ? want.head : undefined;
   f.body.userData.tierHelm = tier === undefined ? undefined : tier[0] === '@' ? coversOf(tier.slice(1)) : TIER_COVERS[cls!][tier] ?? '';
-  if (costumeOf(worn.head) && set.head !== undefined && !want.head) { const by = COVERS[cutOf(worn.head, kind)]; f.body.userData.tierHelm = (['hair', 'ears', 'nose'] as const).filter(k => by[k].includes(set.head!)).map(k => k[0]).join(''); }
+  if (costumeOf(worn.head) && set.head !== undefined && !want.head) { const by = COVERS[cutOf(worn.head, kind)]; f.body.userData.tierHelm = HELMS[`${cutOf(worn.head, kind)}${set.head}`] ?? (['hair', 'ears', 'nose'] as const).filter(k => by[k].includes(set.head!)).map(k => k[0]).join(''); }
   // (A shared set not in yet: what's on that slot stays till it is, or the body's own armour in its colours if there's nothing.)
   const on = (f.body.userData.setOn ??= {}) as Partial<Record<GearSlot, number>>, late = new Set<Promise<void>>();
   for (const slot of ARMOUR_SLOTS) {
@@ -379,7 +379,7 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
     if (!o) continue;
     o.visible = true;
     const skin = skinOf(worn[slot]!), first = setTier(worn[slot]) === 1 ? classSet(worn[slot]) : undefined;
-    coat(f, o, skin ? (map, piece) => repainted(`${slot} ${skin.join(' ')}`, map, piece, skin[1], slot === 'head') : first && (map => coatOf(first, map)));
+    coat(f, o, skin?.[1] ? (map, piece) => repainted(`${slot} ${skin.join(' ')}`, map, piece, skin[1]!, slot === 'head') : first && (map => coatOf(first, map)));
   }
   if (late.size) void Promise.all(late).then(again, () => { /* (offline: what he had on stays) */ });
 }
@@ -421,7 +421,7 @@ const COVERS: Record<'plate' | 'leather' | 'cloth', Covers> = {
  *  set that covers everything; `collar`: they wear a robe or breastplate, whose collar long hair is tucked into). Ears and nose are the gnomes': the elves' long ears stand out of a helm, as WoW's. */
 function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | undefined, closed = false, collar = false) {
   const own = f.body.userData.tierHelm as string | undefined; // (a helm of Tiers 2 to 3)
-  const covered = (what: keyof Covers) => closed || (own !== undefined ? own.includes(what[0]) : n !== undefined && COVERS[kind][what].includes(n));
+  const covered = (what: keyof Covers) => closed || (own !== undefined ? own.includes(what[0]) : n !== undefined && (HELMS[`${kind}${n}`]?.includes(what[0]) ?? COVERS[kind][what].includes(n)));
   const race = raceSkin(f).race, modelled = underHelm(f, race, covered('hair'), covered('ears'), covered('nose')); // (a player's own style, or what the figure was modelled with)
   const show = (name: string, on: boolean) => { const o = f.body.getObjectByName(name); if (o) o.visible = on && (!o.userData.stowed || modelled && name === 'Race_Crest'); };
   if (race === 'dwarf' && covered('nose')) { const beard = f.body.getObjectByName('Facial'); if (beard) beard.visible = false; } // (his great beard came out over a mask)

@@ -1,7 +1,7 @@
 // The looks of bosses' armour that isn't a model of its own (src/engine/bossArmour.ts), each after WoW's picture of it:
 // a shape the heroes already carry (gearLook.ts: plate1, cloth14...) and the three colours it's repainted in, its main one,
 // its second and its trim (repaint.ts). Named by slot, material and a number.
-export const SKINS: Record<string, readonly [shape: string, colours: string]> = {
+export const SKINS: Record<string, readonly [shape: string, colours?: string]> = {
   chc0: ['cloth7', '421e66 85848e 8b85c3'],
   chc1: ['cloth3', '6e116a b29869 e4decc'],
   chc2: ['cloth0', '5e4339 c4c1ac dcc88e'],
@@ -455,4 +455,8 @@ export const SKINS: Record<string, readonly [shape: string, colours: string]> = 
   wrp10: ['plate1', '9d5638 38221b 4eb2bd'],
   wrp11: ['plate2', '73523d b05638 d3bb95'],
   wrp12: ['plate7', '383e52 89582b 44cac0'],
+};
+/** What the bosses' own helms (scripts/suits/suits_boss_*.py) cover: h the hair, e the ears, n the nose and mouth. */
+export const HELMS: Record<string, string> = {
+  plate100: 'hen', plate101: 'hen', plate102: 'hen', plate103: 'hen', plate104: 'hen',
 };
