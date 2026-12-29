@@ -160,7 +160,7 @@ export function bared(m: THREE.SkinnedMesh, race: string, woman: boolean): THREE
   const g = from.clone(), uv = g.getAttribute('uv'), p = g.getAttribute('position'), x = g.getIndex(), n = x ? x.count : p.count, at = (i: number) => (x ? x.getX(i) : i), keep: number[] = [], by = toHead(m), v = new THREE.Vector3();
   const beads = race === 'orc' || race === 'troll' || (race === 'tauren' && woman), old = !/^(orc|troll|tauren)$/.test(race);
   // (its own skin where the painted face and the scalp lie over it, which came through them)
-  const s = skullOf(race, woman), covered = (i: number) => [0, 1, 2].every(k => { v.fromBufferAttribute(p, at(i + k)).applyMatrix4(by); if (v.y > 0.46 && Math.abs(v.x) < 0.3) return true; v.y -= s.mid; const r = v.length(), up = Math.asin(v.y / r) / RAD, round = Math.atan2(v.x, v.z) / RAD; return up > footOf(Math.abs(round)) + 6 && r < reach(s, round, up) + 0.035; });
+  const s = skullOf(race, woman), covered = (i: number) => [0, 1, 2].every(k => underScalp(s, v.fromBufferAttribute(p, at(i + k)).applyMatrix4(by)));
   for (let i = 0; i < n; i += 3) {
     const a = at(i), cx = Math.floor(uv.getX(a) * 8), cy = Math.floor(uv.getY(a) * 4);
     if ([0, 1, 2].some(k => Math.floor(uv.getX(at(i + k)) * 8) === 1 && Math.floor(uv.getY(at(i + k)) * 4) === 0) || beads && cy === 3 && cx === 2 || old && cy === 0 && cx === 2 || old && cy === 0 && cx === 0 && [0, 1, 2].every(k => { v.fromBufferAttribute(p, at(i + k)).applyMatrix4(by); return v.z > 0.28 && v.y > 0.5; }) || old && covered(i)) continue;
@@ -263,8 +263,10 @@ function hung(f: Figure, m: THREE.SkinnedMesh, made: Made, name: string, hair = 
 }
 /** Skin over the top, back and sides of a head that had none under its hair: it runs on from the painted face's own edge, and dips under it. */
 const footOf = (a: number) => (a < 60 ? 30 : a < 90 ? 30 - (a - 60) * 2.1 : -33 - (a - 90) * 0.13);
+/** Whether a place on the old head is under the painted face and the scalp. */
+export const underScalp = (s: Skull, v: THREE.Vector3) => { if (v.y > 0.46 && Math.abs(v.x) < 0.3) return true; v.y -= s.mid; const r = v.length(), up = Math.asin(v.y / r) / RAD, round = Math.atan2(v.x, v.z) / RAD; return up > footOf(Math.abs(round)) + 6 && r < reach(s, round, up) + 0.035; };
 const scalps = new Map<string, Made>();
-function scalp(s: Skull, face?: THREE.SkinnedMesh, dome = 0): Made {
+export function scalp(s: Skull, face?: THREE.SkinnedMesh, dome = 0): Made {
   const m: Made = { pos: [], uv: [], run: [], index: [], dyes: [] }, S = 72, N = 30, W = S + 1, p = new THREE.Vector3(), way: THREE.Vector3[] = [], far: number[] = [], under: boolean[] = [], edge: number[][] = [], within = new Map<number, number>(), cell = (x: number, y: number, z: number) => Math.round((Math.atan2(x, z) / RAD) / 6) * 100 + Math.round(Math.asin(y) / RAD / 6);
   if (face) { // (its grid of points: which way each lies, and the outermost of them)
     const at = face.geometry.getAttribute('position'), uv = face.geometry.getAttribute('uv'), by = toHead(face);

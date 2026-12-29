@@ -2583,6 +2583,16 @@ export function objectives(s: State, mobs = true): Vec[] {
   return out;
 }
 
+/** A dungeon's bosses besides its last still standing: where each is, or the room he waits in. */
+export function bossesUp(s: State): { type: EnemyType; camp: number; x: number; z: number }[] {
+  if (!s.rift?.on) return [];
+  const last = guardianIn(s.rift.zone), state = new Map(s.camps.map(c => [c.id, c]));
+  return zone(s.worldSeed).camps.filter(c => c.boss && c.enemies[0] !== last && state.get(c.id)?.status !== 'cleared' && state.get(c.id)?.down?.[0] === undefined).map(c => {
+    const at = s.enemies.find(e => e.camp === c.id && e.slot === 0 && alive(e))?.pos ?? c;
+    return { type: c.enemies[0], camp: c.id, x: at.x, z: at.z };
+  });
+}
+
 /** Where a dungeon's or raid's arrow leads (Steve 2026-12-24: to the next boss, or where he'll spawn if he's not there):
  *  the nearest of a raid's other bosses (where he is, once he's awake), but one you've gone on past (they needn't be fought);
  *  none of them left, the last; and he's down, home. */
@@ -2591,9 +2601,8 @@ function riftGoals(s: State): Vec[] {
   if (r.home) return [{ ...r.home }];
   const f = s.fight, pads = padsHere(s);
   if (pads && f && !!f.frozen !== !!f.over) return [{ ...pads[f.over ? 1 : 0] }]; // (off to their ship, or home from it, by rocket pack)
-  const last = guardianIn(r.zone), state = new Map(s.camps.map(c => [c.id, c]));
-  const left = z.camps.filter(c => c.boss && c.enemies[0] !== last && state.get(c.id)?.status !== 'cleared' && state.get(c.id)?.down?.[0] === undefined && !r.left?.includes(c.id));
-  if (left.length) return left.map(c => { const e = s.enemies.find(e => e.camp === c.id && e.slot === 0 && alive(e)); return e ? { ...e.pos } : { x: c.x, z: c.z }; });
+  const left = bossesUp(s).filter(b => !r.left?.includes(b.camp));
+  if (left.length) return left.map(({ x, z }) => ({ x, z }));
   return [boss ? { ...boss.pos } : bossRoom(z)];
 }
 

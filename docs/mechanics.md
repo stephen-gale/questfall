@@ -3189,7 +3189,7 @@ Tracker's, Druid Grand; `namer` in `src/engine/loot.ts`).
 Since 2026-12-23 (Steve, on the plate's remake: "Much better!") these are built of layers too (`scripts/blender/leatherkit.py`): panels
 with a thickness, piped and stitched along their edges, lapping over a softer layer; a laced jerkin with a yoke and a waist
 cincher, a buckled belt and strap, panels hanging over the hips; stiff pads lapping down the arm; strapped bracers and a guard on
-the hand; boots with a folded cuff, laces, a toe cap and a sole; hoods with a rolled edge; fur in locks. Each has a cape of its own
+the hand; boots with a folded cuff, laces, a toe cap and a sole; hoods with a rolled edge; fur in locks. Each has a cape of its own (players' capes are off for now: `src/ui/capes.ts`)
 in its colours (it hides hers). Atlas and fit to the races as the plate's; not rounded off in the game either.
 
 
@@ -3323,6 +3323,7 @@ pulling too many mobs, or clear them out as they go"; until then a bar filled by
 - **Set pieces and tokens** (Steve, 2026-12-24: "Have it so bosses drop a random piece for the set. They will also drop a token. Trade X tokens for a set piece. So always progressing"): the boss of any place with a set always leaves one piece of it, any of your class's, whether you've had it or not ("Even pieces that have been got can drop again, like in wow. Makes it that much sweeter the right piece drops"), and a **token** of that set, straight to your purse (`State.recent.tokens`, the character's own; they take no room). **Four tokens** buy the piece of that set you choose, at the Meeting Stone: Set pieces on the set's page, where the ones you've found are ticked. It goes into your bag, so it needs room there. A token buys only its own set.
 - **XP:** a dungeon's mobs give **0.35×** what they would outdoors (`RIFT.xp`; 0.3× till they were fewer and stronger, 2026-12-29), its bosses all of theirs: about a level for clearing the way to the boss at 20, less as the levels grow longer past it. Questing levels you faster; a dungeon is for its gear (Steve, 2026-12-25: "Dungeons are a bit OP for xp. I've got a level and a half and the boss hasn't spawned yet"; the number is Claude's, measured with `scripts/playtest/rift.ts`).
 - **Leaving:** the Hearthstone. It waits as you left it, the dead still dead, and so it does if you close the game; or start another (one at a time). No flying or walking out.
+- **On the maps** (Steve, 2026-12-29: "Show sub boss locations on the mini map and map"; `bossesUp`, `sim.ts`): each boss before the last has a bronze skull on the mini map and the full map till he's down, the nearest at the mini map's edge if none is in it; the last's on the full map is red and bigger. Tap one there for his name.
 - **Falling:** you run back from the way in; the dead stay dead, the boss is whole again.
 
 ### Bosses' own loot
@@ -3332,7 +3333,7 @@ Steve, 2026-12-24: "Don't introduce Legendaries yet. But yes add bosses classic 
 - **Armour** (Steve, 2026-12-24: "Names, plus the iconic pieces modelled"): 679 pieces of it, listed boss by boss in `docs/boss-armour.md`: WoW's names, on shapes the game has in their own colours, and fifty famous helms, shoulders and chests with models of their own.
 - **How often** (`RIFT_LOOT`): three quarters of the non-set pieces bosses leave are one of their own (`own`), the rest any epic (or rare, where there's no set).
 - **How good** (`bossItem`): a rare (1.5× a green's points) in the levelling dungeons, five levels above the dungeon's, and at Tier 0; past that an epic: a weapon, shield or orb with the points of the place's own set, armour between the set before's and its own. 60% go to your class's main attribute, the rest to Stamina.
-- **At the Meeting Stone**: Boss loot on a place's page lists those your class can use, who leaves each, and ticks the ones you've had (`Recent.arms`). They don't count towards Completed.
+- **At the Meeting Stone**: Drops on a place's page goes boss by boss, the last one's too (Steve, 2026-12-29: "show sub boss loot as well as main boss loot"): those of his own your class can use, ticked once you've had them (`Recent.arms`), the set he leaves a piece of, and last which bosses leave only a random one (`dropsAt`, `src/ui/dungeonLeft.ts`). They don't count towards Completed.
 - **A Druid's staves**: the bosses' staves that were made for one in WoW (Hydrocane, Pillar of Ferocity and thirteen more: `both` in the tables) go to Druids as two-handers and to casters as ever.
 
 | Boss | Leaves |

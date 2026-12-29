@@ -338,6 +338,8 @@ function longBrow(m: THREE.SkinnedMesh, mask: Mask, side: number, woman: boolean
   for (let i = 0; i < N; i++) for (let k = 0; k < 5; k++) { const a = i * 6 + k, b = a + 1, c = a + 6, d = c + 1; if (side > 0) index.push(a, b, c, b, d, c); else index.push(a, c, b, b, c, d); }
   return onHead(m, 1, pos, uv, index);
 }
+/** A mob's long brow, by the face he has on. */
+export const browOn = (m: THREE.SkinnedMesh, of: string, side: number, woman: boolean, rising: boolean) => { const mask = ready.get(of); return mask && longBrow(m, mask, side, woman, rising); };
 const named = (o: THREE.Object3D | null) => /^(Knight|Rogue|Mage)_Head(_Hooded)?$/.test(o?.name ?? '');
 export const toHead = (m: THREE.SkinnedMesh) => m.skeleton.boneInverses[headOf(m)].clone().multiply(m.bindMatrix);
 

@@ -3,8 +3,8 @@
 // (a sword to slay, a bag to collect, a cog to use, a glass to find, a skull for a boss), a colour to each quest. Tapping one
 // says what it's for; picking a quest in the list under it fades the others.
 import { FAR_LOOK } from './farLooks';
-import { AREA, glyphMark, mark, arrow, soft, type Goal, type Mark, type MiniMap } from './minimap';
-import { asset } from './asset';
+import { AREA, SUB_BOSS, glyphMark, mark, arrow, type Goal, type Mark, type MiniMap } from './minimap';
+import { canvas, mapIcons, pinOf, rgb, shade, type MapIcon } from './mapPins';
 import { stands } from './stands';
 import { CELL, tarOf, type Cave, type DungeonKind, type Zone } from '../engine/world';
 import type { Place } from '../engine/explore';
@@ -24,9 +24,7 @@ const WET = { shallow: '#6aa9b0', cove: '#8ccfc8', deep: '#2f6f92', tar: '#14101
 /** Whose edges are bare rock; the rest are wooded. */
 const ROCKY = new Set<DungeonKind>(['cave', 'crypt', 'desert', 'snow', 'peaks', 'canyons', 'barrens', 'crater']);
 
-const rgb = (h: string) => { const n = parseInt(h.slice(1, 7), 16); return [n >> 16, n >> 8 & 255, n & 255] as const; };
 const lum = (h: string) => { const [r, g, b] = rgb(h); return 0.3 * r + 0.59 * g + 0.11 * b; };
-const shade = (h: string, by: number) => `rgb(${rgb(h).map(v => Math.max(0, Math.min(255, Math.round(v * by)))).join()})`;
 const ease = (v: number, a: number, b: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** The same scatter every time. */
 const dice = (seed: number) => () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -46,7 +44,6 @@ function field(W: number, H: number, test: (i: number, j: number) => boolean, r:
   for (let n = 0; n < 2; n++) { run(h, w, 1, w); run(w, h, w, 1); }
   return a;
 }
-const canvas = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 /** A tree's crown, or a crag, from above: drawn once a zone and stamped over what can't be walked. */
 function stamp(rock: boolean, colour: string) {
@@ -111,29 +108,7 @@ function paintFog(d: Cave, all: Place[], hidden: Place[]) {
   return o;
 }
 
-/** The painted pictures (public/map/, scripts/icons/mapmarks.py), asked for as the map's first made. */
-export const MAP_ICONS = ['slay', 'loot', 'use', 'find', 'boss', 'flight', 'stone', 'learn'] as const;
-export type MapIcon = (typeof MAP_ICONS)[number];
-const pictures = new Map<MapIcon, HTMLImageElement>();
-/** Once they're all here (the list under the map keeps copies of its medals). */
-let ready: Promise<unknown> | null = null;
-export const mapIcons = () => ready ??= Promise.all(MAP_ICONS.map(k => { const i = new Image(); i.src = asset(`map/${k}.webp`); pictures.set(k, i); return i.decode().catch(() => { /* offline and never fetched: its medal shows bare */ }); }));
-
-/** A picture on a medal of its quest's colour in a bright rim, lit from the upper left, `px` across (painted once a size and colour). */
-const pins = new Map<string, HTMLCanvasElement>();
-export function pinOf(kind: MapIcon, colour: string, px: number) {
-  const id = `${kind}${colour}${px}`, held = pins.get(id);
-  if (held) return held;
-  const c = canvas(px, px), g = c.getContext('2d')!, pic = pictures.get(kind); g.scale(px / 64, px / 64);
-  const disc = (r: number, fill: string | CanvasGradient) => { g.fillStyle = fill; g.beginPath(); g.arc(32, 31, r, 0, Math.PI * 2); g.fill(); };
-  const rim = g.createLinearGradient(14, 8, 50, 56); rim.addColorStop(0, '#fff8e2'); rim.addColorStop(0.45, colour); rim.addColorStop(1, shade(colour, 0.5));
-  g.save(); soft(g, px * 0.09); disc(28, rim); g.restore();
-  const face = g.createRadialGradient(26, 22, 3, 32, 32, 26); face.addColorStop(0, shade(colour, 0.62)); face.addColorStop(1, shade(colour, 0.24)); disc(24, face);
-  if (pic?.naturalWidth) { g.imageSmoothingQuality = 'high'; g.save(); soft(g, px * 0.06); g.drawImage(pic, 12.5, 11.5, 39, 39); /* (clear of the rim all round: Steve 2026-12-27) */ g.restore(); pins.set(id, c); }
-  return c;
-}
-
-const PIN = 29, NAME = 14; // css px
+const PIN = 29, SUB = 24, NAME = 14; // css px (SUB: a dungeon's bosses before its last)
 const boxes = (a: number[], b: number[]) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
 
 export class ZoneMap {
@@ -159,21 +134,26 @@ export class ZoneMap {
     this.spots = [];
     // The quests' pictures, the one picked last and the others faded, each kept off the names and one another.
     const boxed = [...this.taken]; const order = pick === null ? quests : [...quests.filter(q => q.k === pick), ...quests.filter(q => q.k !== pick)], drawn: [QuestPins, number, number][] = [];
-    for (const q of order) for (const s of stands(q.spots, (PIN + 3) / k)) {
+    const clear = (s: Vec, size: number) => {
       let best = [X(s.x), Y(s.z)], cost = Infinity;
       for (const [dx, dy] of [[0, 0], [0, -9], [0, 9], [-9, 0], [9, 0], [-13, -13], [13, -13], [-13, 13], [13, 13], [0, -20], [0, 20], [-20, 0], [20, 0]]) {
-        const x = Math.max(PIN / 2, Math.min(wide - PIN / 2, X(s.x) + dx)), y = Math.max(PIN / 2, Math.min(high - PIN / 2, Y(s.z) + dy)), r = PIN * 0.4, c = boxed.reduce((t, o) => t + boxes([x - r, y - r, x + r, y + r], o), 0) + Math.hypot(dx, dy) * 1.5;
+        const x = Math.max(size / 2, Math.min(wide - size / 2, X(s.x) + dx)), y = Math.max(size / 2, Math.min(high - size / 2, Y(s.z) + dy)), r = size * 0.4, c = boxed.reduce((t, o) => t + boxes([x - r, y - r, x + r, y + r], o), 0) + Math.hypot(dx, dy) * 1.5;
         if (c < cost) { cost = c; best = [x, y]; }
       }
-      const r = PIN * 0.4; boxed.push([best[0] - r, best[1] - r, best[0] + r, best[1] + r]); drawn.push([q, best[0], best[1]]);
-    }
+      const r = size * 0.4; boxed.push([best[0] - r, best[1] - r, best[0] + r, best[1] + r]);
+      return best;
+    };
+    for (const q of order) for (const s of stands(q.spots, (PIN + 3) / k)) { const [x, y] = clear(s, PIN); drawn.push([q, x, y]); }
     g.imageSmoothingQuality = 'high';
     for (const [q, x, y] of drawn.reverse()) {
       g.globalAlpha = pick === null || pick === q.k ? 1 : 0.3; g.drawImage(pinOf(q.kind, q.colour, Math.round(PIN * dpr)), x - PIN / 2, y - PIN / 2, PIN, PIN); g.globalAlpha = 1;
       this.spots.push({ x, y, k: q.k });
     }
     const put = (kind: MapIcon, colour: string, x: number, y: number) => g.drawImage(pinOf(kind, colour, Math.round(PIN * dpr)), x - PIN / 2, y - PIN / 2, PIN, PIN);
+    // (A dungeon's last boss keeps his place; the others keep off him and one another, where two share a room.)
+    for (const o of goals) if (o.name) boxed.push([X(o.x) - PIN * 0.4, Y(o.z) - PIN * 0.4, X(o.x) + PIN * 0.4, Y(o.z) + PIN * 0.4]);
     for (const m of marks) {
+      if (m.kind === 'boss') { const [x, y] = clear(m, SUB); g.drawImage(pinOf('boss', SUB_BOSS, Math.round(SUB * dpr)), x - SUB / 2, y - SUB / 2, SUB, SUB); this.spots.push({ x, y, mark: m }); continue; }
       let x = X(m.x), y = Y(m.z);
       if (m.kind === 'board') { // (a hand-in's ?: bigger, and clear of the flight master's medal, which stands a few px off)
         const f = marks.find(o => o.kind === 'flight'), dx = f ? x - X(f.x) : 0, dy = f ? y - Y(f.z) : 0, clear = PIN * 0.85;
@@ -187,6 +167,7 @@ export class ZoneMap {
     for (const o of goals) {
       if (o.glyph) { glyphMark(g, X(o.x), Y(o.z), 24, o.glyph); continue; }
       put('boss', '#d8482e', X(o.x), Y(o.z));
+      if (o.name) this.spots.push({ x: X(o.x), y: Y(o.z), mark: { ...o, name: o.name, kind: 'boss', colour: '#d8482e' } });
     }
     arrow(g, X(p.x), Y(p.z), 1.5, facing, 0);
   }

@@ -10,8 +10,9 @@ import { moveOf } from './ui/moves';
 import { Poser } from './ui/poser';
 import { dressPerson, type Person } from './ui/costume';
 import type { RaceId, Sex } from './ui/races';
+import { trousers, type Stuff, type Worn } from './gearTrousers';
 import { propGroup } from './ui/world';
-import { epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Style } from './engine/loot';
+import { armourType, epicItem, type ClassId, type GearSlot, type Item, type SetTier, type Style } from './engine/loot';
 
 const canvas = document.createElement('canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -187,6 +188,31 @@ function matAt(m: THREE.Mesh, k: number): THREE.Material | undefined {
   return m.material[of.get(k) ?? 0];
 }
 const cornerOf = new WeakMap<THREE.BufferGeometry, Map<number, number>>();
+/** The colours of whatever shows, as painted (no light or shade), commonest first and none too like another. */
+function colours(show: THREE.Object3D): [number, number, number][] {
+  const scene = new THREE.Scene(), was = show.parent, tone = renderer.toneMapping; scene.add(new THREE.AmbientLight(0xffffff, Math.PI), show); renderer.toneMapping = THREE.NoToneMapping;
+  frame(scene, show, 0.95); renderer.toneMapping = tone; was?.add(show);
+  const small = Object.assign(document.createElement('canvas'), { width: S, height: S }), g = small.getContext('2d', { willReadFrequently: true })!; g.drawImage(canvas, 0, 0, S, S);
+  const px = g.getImageData(0, 0, S, S).data, bins: { n: number; c: [number, number, number] }[] = [];
+  for (let k = 0; k < px.length; k += 4) {
+    if (px[k + 3] < 250) continue;
+    const b = bins.find(b => Math.hypot(b.c[0] - px[k], b.c[1] - px[k + 1], b.c[2] - px[k + 2]) < 42);
+    const n = k < px.length / 2 ? 4 : 1; // (its upper half says most of what the whole is made of)
+    if (b) { b.n += n; for (let j = 0; j < 3; j++) b.c[j] += (px[k + j] - b.c[j]) * n / b.n; } else bins.push({ n, c: [px[k], px[k + 1], px[k + 2]] });
+  }
+  const all = bins.reduce((n, b) => n + b.n, 0); return bins.filter(b => b.n > all * 0.025).sort((a, b) => b.n - a.n).map(b => b.c);
+}
+/** Leg armour: a pair of trousers (gearTrousers.ts) in the colours of what `meshes` show of it, its own armour over them. */
+function legsIcon(root: THREE.Object3D, meshes: THREE.Mesh[], stuff: Stuff): string {
+  const yaw = root.rotation.y, tilt = root.parent!.rotation.z; root.rotation.y = 0; root.parent!.rotation.z = 0; root.parent!.updateMatrixWorld(true);
+  const shown = (m: THREE.Mesh) => { for (let p: THREE.Object3D | null = m; p; p = p.parent) if (!p.visible) return false; return [m.material].flat().some(x => x !== HIDDEN); };
+  const worn: Worn[] = meshes.filter(m => shown(m) && !m.userData.outline).map(m => ({ m, shows: k => matAt(m, k) !== HIDDEN, bare: /_Leg(Left|Right)/.test(m.name + m.parent?.name) }));
+  const inks = (bare: boolean) => { const some = worn.filter(w => w.bare === bare); if (!some.length) return []; const off = worn.filter(w => w.bare !== bare).map(w => [w.m, w.m.material] as const); for (const [m] of off) m.material = HIDDEN; const got = colours(root); for (const [m, mat] of off) m.material = mat; return got; };
+  seed = 7; const t = trousers(worn, stuff, { set: inks(false), leg: inks(true) }, rnd), scene = new THREE.Scene(), turn = new THREE.Group(); lights(scene, 1.05); turn.add(t); turn.rotation.y = 0.3; scene.add(turn);
+  frame(scene, turn, 1.14, new THREE.Vector3(0, 0.2, 1).normalize(), [0, 0.16]);
+  const pic = paint(); root.rotation.y = yaw; root.parent!.rotation.z = tilt;
+  t.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); }); return pic;
+}
 /** A piece of armour as it's worn, the rest of whoever wears it hidden. */
 async function armourIcons(cls: ClassId, worn: Spec, race?: RaceId): Promise<Record<string, string>> {
   await ready; await request([figureOf(cls, race)]);
@@ -204,9 +230,10 @@ async function armourIcons(cls: ClassId, worn: Spec, race?: RaceId): Promise<Rec
       const cape = /_Cape$/.test(m.name) || /_Cape$/.test(m.parent?.name ?? '');
       m.material = set ? (set === slot ? mat : HIDDEN) : cape || (slot === 'shoulders' && setOn) ? HIDDEN : Array.isArray(mat) ? mat.map(x => (x === mats[slot] ? x : HIDDEN)) : mat === mats[slot] ? mat : HIDDEN;
     }
-    const yaw = { head: 0.55, shoulders: -0.35, chest: 0.35, wrists: -0.9, hands: -1.75, waist: 0.35, legs: 0.35, feet: 0.7 }[slot as string] ?? 0.4, one = slot === 'shoulders' || slot === 'hands' || slot === 'wrists';
-    // (one glove, bracer and shoulder, large; boots and leggings as a pair. A glove is turned knuckles up and to the left, a bracer leant to show its face)
+    const yaw = { head: 0.55, shoulders: -0.35, chest: 0.35, wrists: -0.9, hands: -1.75, waist: 0.35, feet: 0.7 }[slot as string] ?? 0.4, one = slot === 'shoulders' || slot === 'hands' || slot === 'wrists';
+    // (one glove, bracer and shoulder, large; boots as a pair, leggings as trousers: `legsIcon`. A glove is turned knuckles up and to the left, a bracer leant to show its face)
     const lean = { hands: -2.45, wrists: 0.35 }[slot as string] ?? 0, down = { hands: 0.1, wrists: 0.5 }[slot as string] ?? 0.18;
+    if (slot === 'legs') { out[slot] = legsIcon(f.root, [...own.keys()], armourType(items.legs!) ?? 'plate'); continue; }
     low.visible = slot === 'hands'; f.root.rotation.y = yaw; turn.rotation.z = lean; turn.updateMatrixWorld(true);
     const away = slot === 'hands' ? fingers(f.root, cls === 'knight' || cls === 'paladin' || cls === 'dreadknight') : undefined;
     frame(scene, f.root, slot === 'hands' ? 1.12 : one ? 0.84 : 0.92, new THREE.Vector3(0, down, 1).normalize(), slot === 'hands' ? [-0.12, 0.2] : 0, one ? new THREE.Plane(new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw))).applyMatrix4(turn.matrixWorld) : undefined);

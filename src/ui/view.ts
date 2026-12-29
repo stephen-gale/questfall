@@ -1,5 +1,6 @@
 import { baked } from './bake';
 import { dress } from './gearLook';
+import { CAPES, keepCape } from './capes';
 import { blowCloak, ownCape } from './cloak';
 import { graze, grazes, grazing, ungraze, type Grazing } from './grazing';
 import { busy, clipFor, gasOf, pose, unpose, WAYS, waysOf, type Round, type Ways as Habits } from './habits';
@@ -224,7 +225,7 @@ export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1,
   const [key, height] = enemyModel(type, coat, rare, foe);
   const fig = makeFigure(key, height), one = foe && personOf(type, foe), person = one || (rare ? VILLAIN_PEOPLE[rare] : !foe && BOSS_PEOPLE[type]);
   if (person) return dressPerson(fig, person, !!rare && !one && villainNamed(rare)?.ghost);
-  if (isRival(type)) { const g = rivalGear(rival ?? { cls: RIVALS[type].cls, race: RIVALS[type].races[0], name: '', rank: 0, seed: 1 }, level); dress(fig, g.worn, g.style, RIVALS[type].cls); }
+  if (isRival(type)) { keepCape(fig); const g = rivalGear(rival ?? { cls: RIVALS[type].cls, race: RIVALS[type].races[0], name: '', rank: 0, seed: 1 }, level); dress(fig, g.worn, g.style, RIVALS[type].cls); }
   return fig;
 }
 /** Which coat an enemy wears, where its kind comes in several (the kodo herds: KODO_COATS): by its camp and its place
@@ -1709,8 +1710,10 @@ export class View {
       if (!own.rotation.y) { tip(own, this.lean.x, this.lean.z, face); if (this.gave && !give(this.gave, own, this.player.root, face, 1, dt)) this.gave = null; } else this.gave = null;
     }
     if (!this.form && cur.phase === 'fight') this.sheath!.step(!p1.mounted && !p1.flight && p1.hearthT <= 0 && (p1.auto && p1.target !== null || p1.calm < 1), p1.action.kind !== 'none' || !!this.gave || this.shotAt >= 0 && this.shotAt < 0.6 || !!this.act && this.act.t < 0.5, dt);
-    if (!this.cloaks.has(this.player)) { this.cloaks.add(this.player); ownCape(this.player); }
-    blowCloak(this.player, px, pz, this.player.root.rotation.y, dt, cur.phase === 'dead');
+    if (CAPES.on) {
+      if (!this.cloaks.has(this.player)) { this.cloaks.add(this.player); ownCape(this.player); }
+      blowCloak(this.player, px, pz, this.player.root.rotation.y, dt, cur.phase === 'dead');
+    }
     if (this.alt < 0.5 && !this.ghosted) { const go = dt > 0 ? 1 / dt : 0; tread(px, pz, p1.mounted ? 0.95 : 0.7, (px - this.trod.x) * go, (pz - this.trod.z) * go, dt); } this.trod = { x: px, z: pz };
     if (this.steed?.fig.root.visible) { this.steed.fig.mixer.update(dt); sit(this.steed, this.player, this.player.root); }
     if (this.shotAt >= 0) this.shotAt += dt;

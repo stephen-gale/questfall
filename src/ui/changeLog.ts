@@ -7,12 +7,12 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',
     'Northrend\'s Runed Giants, Spores and Scourged Flamespitters look as they do in WoW',
-    'Class sets are armour alone, as in WoW: weapons, shields and orbs come from bosses',
-    'Choose your character\'s skin, hair, beard, piercings and horns, all WoW\'s own',
+    'Class sets are armour alone; every boss\'s drops are listed at the Meeting Stone',
+    'Your character\'s skin, hair, beard, piercings and horns to choose; bosses wear WoW\'s too',
     'Undead look as they do in WoW: bare bones, claws and 25 rotting faces to pick from',
-    'Loading screens closer, many with their boss; one already in his lair no longer "rises"',
+    'Dungeon and raid bosses all marked on the maps; loading screens closer, many with a boss',
     'Dungeon and raid mobs are stronger than those outdoors, in smaller packs; Ambush eased',
-    'Skill icons repainted for every class, closer to WoW’s and with more texture',
+    'Skill icons redone, closer to WoW’s; leg armour’s show whole trousers',
   ] },
   { day: '2026-12-28', lines: [
     'Stormwind rebuilt after WoW\'s; leaders like Thrall and Velen in cities; floors blend',

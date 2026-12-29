@@ -45,6 +45,11 @@ Tauren have a fur colour instead of a skin and hair colour, and three horn colou
 | Dwarf women | Waved Bob | No picture found under that name |
 | Troll women | Jungle Flower | No picture found under that name (Sheared, from the barber's pictures, is in) |
 
+## Bosses, mobs and townsfolk
+
+One whose picture shows a style of the players' wears it too: a row in `BARBERED` (`src/ui/mobHair.ts`: whose styles, which hair, which beard, and his hair's colour if he's bald or was modelled with another), put on as he loads in place of whatever hair and tufts he was modelled with. A hat or helm keeps its hair as modelled: leave `hair` out.
+One whose beard is none of the styles has a row in `BEARDS` (`beards.ts`) instead, never both. Brows are the hair's colour either way. After changing any, take his picture again (`scripts/companion_icons.py bosses <id>`; `bossPictures.test.ts` says whose are old).
+
 ## The Undead's Features
 
 Steve 2026-12-29: "Try matching wow now" (he'd wanted them gentle because "the original design looked off"). A Feature isn't worn but is the face itself: each is a face of its own, `public/models/faces/deathless_<m|f>-<feature>`,

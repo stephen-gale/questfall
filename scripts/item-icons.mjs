@@ -4,6 +4,7 @@
 //   node scripts/item-icons.mjs                     every one (two or three minutes)
 //   node scripts/item-icons.mjs plate3 knight_t9 gw_kingsbane    only these
 //   node scripts/item-icons.mjs bosses              bosses' armour only
+//   ONLY=legs node scripts/item-icons.mjs        one slot's pieces only, laid into the strips as they are
 //   SHARD=0/3 node scripts/item-icons.mjs           a third of them (run the three side by side)
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -46,6 +47,8 @@ for (const [, slot, material, skin, name] of readFileSync('src/engine/bossArmour
 }
 for (const [skin, l] of Object.entries(looks)) jobs[`b_${skin}`] = { boss: l };
 
+const ONLY = process.env.ONLY;
+if (ONLY) for (const [k, j] of Object.entries(jobs)) if (j.boss ? j.boss.slot !== ONLY : j.fn !== 'armourIcons') delete jobs[k]; else if (!j.boss) j.args[1] = { [ONLY]: j.args[1][ONLY] };
 const [part, of] = (process.env.SHARD ?? '0/1').split('/').map(Number);
 const want = (process.argv.length > 2 ? process.argv.slice(2).flatMap(k => k === 'bosses' ? Object.keys(jobs).filter(j => jobs[j].boss) : [k]) : Object.keys(jobs)).filter((_, i) => i % of === part);
 mkdirSync(OUT, { recursive: true });
@@ -66,6 +69,10 @@ try {
     if (jobs[k]?.boss) continue;
     const j = jobs[k]; if (!j) throw new Error(`no such gear: ${k}`);
     const got = await page.evaluate(([fn, args]) => window.gear[fn](...args), [j.fn, j.args]);
+    if (ONLY) {
+      const file = `${OUT}/${j.out}.webp`, was = readFileSync(file);
+      await sharp(was).composite([{ input: png(got[ONLY]), left: SLOTS.indexOf(ONLY) * 96, top: 0 }]).webp({ quality: 82, effort: 6 }).toFile(file); continue;
+    }
     const img = typeof got === 'string' ? sharp(png(got)) : sharp({ create: { width: 96 * SLOTS.length, height: 96, channels: 3, background: '#000' } }).composite(SLOTS.map((s, i) => ({ input: png(got[s]), left: i * 96, top: 0 })));
     await img.webp({ quality: 82, effort: 6 }).toFile(`${OUT}/${j.out}.webp`);
   }

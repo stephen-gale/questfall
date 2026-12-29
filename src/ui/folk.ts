@@ -9,6 +9,7 @@ import { SIGHT } from './world';
 import type { Vec } from '../engine/types';
 import { FOLK_HEIGHT, letGoFolk, loadFolk, loop, freeFigure, makeFigure, ready, request, type Figure, type FolkKey } from './models';
 import { heightAt } from './terrain';
+import { keepCape } from './capes';
 import { dress } from './gearLook';
 import { after, atOnce, before, LIFE, live, pairUp, settle, type One, type You } from './folkLife';
 import { loadMoves } from './moves';
@@ -42,7 +43,7 @@ const SKIN: [number, number, number][] = [[0.88, 0.6, 0.42], [0.8, 0.5, 0.32], [
 const FOLDED: [string, number, number, number][] = [['wing1', 0.8, 0.1, -0.25], ['wing2', -0.12, 0.65, 0.6], ['finger0', -0.22, -1, 0.12], ['finger1', -0.12, -1, -0.05], ['finger2', 0, -1, -0.25], ['finger3', 0.1, -1, -0.45]];
 /** One of Death's Breach's put into the plate a Death Knight wakes in, most of them helmed, runeblade in hand. */
 const RAISED = risenGear();
-const raise = (kind: string, fig: Figure, h: number) => { if (/^folk_ebon_/.test(kind)) dress(fig, Math.floor(h * 773) % 3 ? RAISED : { ...RAISED, head: undefined }, 'two', 'dreadknight'); };
+const raise = (kind: string, fig: Figure, h: number) => { if (/^folk_ebon_/.test(kind)) { keepCape(fig); dress(fig, Math.floor(h * 773) % 3 ? RAISED : { ...RAISED, head: undefined }, 'two', 'dreadknight'); } };
 /** A bat hung up to sleep: turned upside down by its feet, its wings folded round it. */
 function foldWings(fig: Figure): () => void {
   const held: { bone: THREE.Object3D; q: THREE.Quaternion }[] = [], base = new THREE.Quaternion(), now = new THREE.Quaternion(), up = new THREE.Quaternion(), turn = new THREE.Quaternion(), along = new THREE.Vector3(), to = new THREE.Vector3();
