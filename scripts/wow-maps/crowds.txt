@@ -49,8 +49,13 @@
 + satyrrogue 14 Fallenroot Shadowstalker | 2 76,88 73,86 | 2 42,86 44,83
 = turtle 13 Aku'mai Snapjaw, Aku'mai Fisher
 + satyrcaster 11 Fallenroot Hellcaller | 2 76,100 74,103
-+ threshadon 8 Deep Pool Threshfin | 3 104,116 108,117
++ threshadon 8 Deep Pool Threshfin | 3 104,117 107,119
 = tideseer 5 Blindlight Oracle
+- gelihast 1 Gelihast
+- ghamoora 1 Ghamoo-ra
+- kelris 1 Twilight Lord Kelris
+- sarevess 1 Lady Sarevess
+- serrakis 1 Old Serra'kis
 
 @stockade
 : banditmage footpad ironguard woodbandit

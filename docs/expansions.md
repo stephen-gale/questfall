@@ -22,7 +22,7 @@ Write a date only when that place itself was looked at in that way, on that day,
 
 | Column | What is asked | Where the answer is kept |
 |---|---|---|
-| `map` | Is its outline and layout WoW's? Ours laid beside WoW's own map: edges, water, roads, where each settlement and subzone lies. A dungeon's outline is traced, floor by floor. | `docs/zone-maps.md`, `scripts/wow-maps/` |
+| `map` | Is its outline and layout WoW's? Ours laid beside WoW's own map: edges, water, roads, where each settlement and subzone lies. A dungeon's outline is traced, floor by floor, its inner walls and the order you walk its rooms checked too, and its bosses and mobs stood where WoW's spawn tables have them (`spots.py`). | `docs/zone-maps.md`, `scripts/wow-maps/` |
 | `places` | Is every place WoW names there built, part of something built, or left out for a written reason? | `scripts/wow-maps/places.txt`, `census.test.ts`, `docs/landmark-census.md` |
 | `nameless` | Is everything with no name there: bridges, docks, ships, lifts, mines, signposts, graveyards, statues, gates, dungeon entrances? | `docs/bridges.md`, `docs/docks.md`, `docs/wayside.md` |
 | `mobs` | Is every group WoW spawns there, on its own spot, of the right kinds, under WoW's names? And is nothing there that WoW doesn't have? The small groups by the road matter as much as the crowds. | `scripts/wow-maps/groups.txt` (dungeons: `crowds.txt`), `groups.test.ts`, `src/ui/localNames.ts` |
@@ -75,6 +75,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Telaar repainted and worse | The new one was only set beside WoW, not beside the old | Old, new and WoW side by side: a repaint never loses detail |
 | Raids, props and rooms made up | No source was looked for | Pictures, then a recorded run, for each room; otherwise ask |
 | Dungeons were rows of boxes | Outlines were drawn by eye | Traced off WoW's maps (`trace.py`, `redun.py`) |
+| Ways in dungeons that WoW keeps apart ran together (Shadowfang Keep's Arugal could be reached without the battlements), and bosses and mobs stood in the wrong rooms (Steve: "Double check the dungeons (dungeons and raids) maps following the route of the real wow originals") | Only the outer outline was compared, not the walls between rooms nor the order you walk them; bosses and mobs were put in a room by its name, and many names were on the wrong room | WoW's own recorded places for every boss and mob, laid over our plan (`spots.py`, `spots.txt`); `dungeonspots.test.ts` fails if a boss is off his spot, a room holds another's mobs, or a short cut opens |
 | Stormwind looked like "our made up place" | It came before the rules, and was never gone back to | Old things get each new review |
 | The smaller dungeons had only their last boss | Each was given one when they were made, and nothing counted the rest | WoW's own list for each (`dungeonbosses.txt`, `dungeonbosses.test.ts`) |
 | Four raid encounters missing: Valithria, the Gunship Battle, Wushoolay, the Faction Champions as a team | Raids were listed from the pictures we found, not from WoW's list; a fight that isn't one boss had no row to be missed from | WoW's own list for every raid, `raidbosses.txt`, checked by `dungeonbosses.test.ts`; fights of other kinds: `docs/raid-encounters.md` |

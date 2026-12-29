@@ -86,7 +86,7 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     ],
     own: {
       'The Weeping Tunnel': 'archv boulders toadstools', 'Fang Pool': 'tall*3 lilies~ camp', "Kresh's Water": 'reeds*3 horned lilies~*2 geyser', 'Screaming Gully': 'giant tall*2 reeds*3 lilies~*2 camp logbridge', 'Crag of the Everliving': 'geyser*2 archv toadstools*2',
-      "Mutanus's Pit": 'horned geyser*2 eggs toadstools', 'The Coiled Grotto': 'eggs*3 toadstools horned', "Lord Pythas's Den": 'camp tall*3 eggs', 'The Webbed Dead End': 'eggs*2 horned toadstools', "Dreamer's Rock": 'tall*4 camp logbridge', "Verdan's Bough": 'logbridge archv toadstools reeds*2',
+      'The Crocolisk Bank': 'horned reeds*3 geyser toadstools lilies~*2', 'The Coiled Grotto': 'eggs*3 toadstools horned', "Lord Pythas's Den": 'camp tall*3 eggs', 'The Webbed Dead End': 'eggs*2 horned toadstools', "Dreamer's Rock": 'tall*4 camp logbridge', "Verdan's Bough": 'logbridge archv toadstools reeds*2',
       "Lord Serpentis's Terrace": 'tall*3 eggs*2 camp', 'The Dripping Fork': 'archv geyser toadstools', "Skum's Wallow": 'giant geyser reeds*2 lilies~', "The Serpents' Hollow": 'tall*3 camp toadstools eggs',
     },
   },
@@ -189,7 +189,7 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     ],
     own: {
       'The Guard Hall': 'keys! feast arms!*2 brazier', 'The South Cells': 'pallet!*2 shackled! irons drain', 'The Riot Cells': 'riot*2 dead*2 bunkdown*2', "The Warden's Row": 'keys! arms! brazier irons chop', 'The West Cells': 'shackled!*2 rackt webs! pallet!', 'The Hanging Cells': 'hanging*3 chop dead drain',
-      'The Defias Cells': 'riot dead bunkdown pallet!', 'The East Cells': 'pallet!*2 webs! shackled! hanging', "Bazil Thredd's Ring": 'riot*2 feast brazier dead', "Kam Deepfury's Cells": 'rackt chop irons hanging gate!',
+      'The West Block': 'riot dead bunkdown pallet!', 'The East Cells': 'pallet!*2 webs! shackled! hanging', "Bazil Thredd's Ring": 'riot*2 feast brazier dead', "Kam Deepfury's Cells": 'rackt chop irons hanging gate!',
     },
   },
   gnomeregan: {
@@ -319,7 +319,7 @@ export const DRESS: Partial<Record<ZoneId, Dress>> = {
     ],
     own: {
       'The Prison Gate': 'cells!*3 rackt barricade banners!', 'The Detention Block': 'cells!*3 rackt*2 banners!', 'The Ring of Law': 'stands*3 cells banners!*2', 'The Shrine of Thaurissan': 'statue*2 relief!*2 flamering*2',
-      'The Black Anvil': 'anvilset*2 bellows grind golemdown moulds', 'The Black Vault': 'vaultdoor!*2 safes!*3 minecart', 'The Dark Iron Highway': 'statue*2 barricade siege*2 minecart*2 relief!', 'West Garrison': 'beds*3 trophies hearth longfeast',
+      'The Black Anvil': 'anvilset*2 bellows grind golemdown moulds', 'The Black Vault': 'vaultdoor*2 safes*3 minecart', 'The Dark Iron Highway': 'statue*2 barricade siege*2 minecart*2 relief!', 'West Garrison': 'beds*3 trophies hearth longfeast',
       "Fineous's Works": 'golem golemdown anvilset pump moulds minecart', 'The Grim Guzzler': 'bar*2 stage longfeast*3 kegstack*2 brawl hearth', "The Summoners' Tomb": 'flamering*3 statue*2 relief!*2', 'The Manufactory': 'golem*2 moulds*2 pump bellows golemdown',
       'The Lava Causeway': 'minecart moulds pump siege flamering', 'The Molten Bridge': 'golem*2 siege barricade flamering', 'The Lyceum': 'flamering*3 relief!*3 statue*2', 'The Imperial Seat': 'statue*4 banners!*3 relief!*2 flamering*2',
     },
