@@ -8,7 +8,7 @@
 import { underHelm } from './hairdo';
 import { figureHeights, keepPaint, paintFigure } from './paint';
 import { asset } from './asset';
-import { clothe, cutClothes } from './clothes';
+import { clothe, cutClothes, stuffOf } from './clothes';
 import * as THREE from 'three';
 import { ARMOUR_SLOTS, armourType, bracketOf, setOf as classSet, setTier, type ClassId, type GearSlot, type Item, type Style } from '../engine/loot';
 import { armOf } from '../engine/bossLoot';
@@ -257,6 +257,10 @@ const CLOAKS: Record<number, readonly [cloth: number, dye: number]> = {
 };
 /** What's under a class's own plate from Tier 1 on, seen only between collar and shoulders: darkened, where it was pale as skin. */
 const UNDER = 0x4c4650;
+/** What a plain body's belt is made of (clothes.ts). */
+const BELT = new Set(['trim', 'leather', 'metal', 'boots'].map(stuffOf));
+/** The suits cut from cloth of their own (scripts/suits/): from which number on, by kind. Under them are the plain clothes, as in WoW. */
+const TAILORED = { plate: 20, leather: 20, cloth: 30 };
 /** Dress the knight (or the Archer) in what's worn, holding the weapons of `style`. */
 export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style, cls?: ClassId) {
   if (cls) f.body.userData.cls = cls;
@@ -265,7 +269,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   if (f.body.getObjectByName('Mage_Body')) { dressMage(f, worn); return; }
   const d = prepare(f), tex = armourTextures(), on = setOf(worn, 'plate', classOf(f, worn)), cloak = CLOAKS[on.chest ?? -1];
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
-    const it = worn[slot], map = it ? tex[slot === 'chest' && cloak ? cloak[0] : bracketOf(it.level)] : null;
+    const it = (on[slot] ?? 0) >= TAILORED.plate ? undefined : worn[slot], map = it ? tex[slot === 'chest' && cloak ? cloak[0] : bracketOf(it.level)] : null;
     if (m.map !== map) { m.map = map; m.needsUpdate = true; }
     m.color.setHex(!it ? 0xffffff : slot === 'chest' && cloak ? cloak[1] : (slot === 'chest' || slot === 'shoulders') && (on[slot] === 7 || on[slot] === 8) ? UNDER : 0xffffff);
     m.metalness = it ? m.userData.metal ?? m.metalness : 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
@@ -279,7 +283,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   if (helm) helm.visible = !!worn.head && set.head === undefined;
   wearFace(f, 'plate', set.head, set.head === undefined && !!worn.head, !!worn.chest); // (his own helmet is a closed one)
   if (!raceSkin(f).race && !heroOf(f.key)?.other && !f.body.userData.dyedHair) blackHair(f.body.getObjectByName('Knight_Head') as THREE.Mesh | undefined); // (a race's hair is painted its own colour)
-  if (cape) cape.visible = caped(f) && !!worn.chest && set.chest !== 0 && set.chest !== 7 && set.chest !== 8 && !(set.chest === 5 && classOf(f, worn) === 'dreadknight'); // (the Tier 1 chests have capes of their own, and all the Death Knight's)
+  if (cape) cape.visible = caped(f) && !!worn.chest && (set.chest ?? 0) < TAILORED.plate && set.chest !== 0 && set.chest !== 7 && set.chest !== 8 && !(set.chest === 5 && classOf(f, worn) === 'dreadknight'); // (the Tier 1 chests have capes of their own, and all the Death Knight's)
   // His own pieces mark where things go (three.js loads 'handslot.r' as 'handslotr'); the off-hand and two-handed
   // swords are only markers.
   const sword = f.body.getObjectByName('1H_Sword'), shield = f.body.getObjectByName('Round_Shield');
@@ -403,15 +407,15 @@ function coat(f: Figure, o: THREE.Object3D | THREE.Mesh[], paint?: (own: THREE.T
     m.material = c;
   }
 }
-/** What each set's helm covers (scripts/blender/plate.py, leather.py and cloth.py), so a race's own features there
+/** What each set's helm covers (scripts/blender/plate.py, leather.py and cloth.py; from 20 on, cloth 30, scripts/suits), so a race's own features there
  *  don't come out through it: `hair` (closed over the chin, or a hood: a dwarf's beard or braids, a gnome's moustache or
  *  pigtails), `ears` (its sides come down over them) and `nose` (closed in front, or a mask). Caps, circlets and open
  *  faces leave them showing. A new set with such a helm goes here. */
 type Covers = Record<'hair' | 'ears' | 'nose', readonly number[]>;
 const COVERS: Record<'plate' | 'leather' | 'cloth', Covers> = {
-  plate: { hair: [1, 3, 4, 5, 7, 8, 10, 11, 12, 13], ears: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13], nose: [1, 3, 4, 5, 8, 10, 11, 12, 13] },
-  leather: { hair: [4, 5, 6, 8, 9, 12, 13, 14], ears: [4, 5, 6, 8, 9, 12, 13, 14], nose: [1, 5, 8] },
-  cloth: { hair: [1, 4, 7, 12, 14, 16, 17, 22, 23, 24, 25, 26, 27, 28], ears: [1, 4, 7, 8, 12, 14, 15, 16, 17, 22, 23, 24, 25, 26, 27, 28], nose: [3, 7, 24, 25, 27] },
+  plate: { hair: [1, 3, 4, 5, 7, 8, 10, 11, 12, 13, 22, 23, 24, 26, 27, 28, 29], ears: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 20, 21, 22, 23, 24, 26, 27, 28, 29], nose: [1, 3, 4, 5, 8, 10, 11, 12, 13, 22, 23, 24, 26, 27, 28, 29] },
+  leather: { hair: [4, 5, 6, 8, 9, 12, 13, 14, 20, 29], ears: [4, 5, 6, 8, 9, 12, 13, 14, 20, 21, 22, 23, 24, 28, 29], nose: [1, 5, 8, 20, 26, 27] },
+  cloth: { hair: [1, 4, 7, 12, 14, 16, 17, 23, 30, 36, 37, 39, 40, 41, 42, 44, 45, 46, 47, 48, 49], ears: [1, 4, 7, 8, 12, 14, 15, 16, 17, 23, 30, 36, 37, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49], nose: [3, 7, 38, 44, 45, 46, 47] },
 };
 /** Show a race's own features (scripts/blender/race.py) unless the helm of set `n` covers them (`closed`: a helm of no
  *  set that covers everything; `collar`: they wear a robe or breastplate, whose collar long hair is tucked into). Ears and nose are the gnomes': the elves' long ears stand out of a helm, as WoW's. */
@@ -421,7 +425,8 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
   const race = raceSkin(f).race, modelled = underHelm(f, race, covered('hair'), covered('ears'), covered('nose')); // (a player's own style, or what the figure was modelled with)
   const show = (name: string, on: boolean) => { const o = f.body.getObjectByName(name); if (o) o.visible = on && (!o.userData.stowed || modelled && name === 'Race_Crest'); };
   // (A blood elf's hair falls down the back: a helm that comes down over the ears has it inside. A gnome man's is his moustache, under a mask.)
-  show('Race_Beard', !covered('hair')); show('Race_Hair', !covered('hair') && !(race === 'bloodelf' && covered('ears')) && !(race === 'gnome' && covered('nose') && !heroOf(f.key)?.woman));
+  show('Race_Beard', !covered('hair') && !(race === 'dwarf' && covered('nose'))); // (his great beard came out over a mask)
+  show('Race_Hair', !covered('hair') && !(race === 'bloodelf' && covered('ears')) && !(race === 'gnome' && covered('nose') && !heroOf(f.key)?.woman));
   if (race === 'bloodelf') f.body.getObjectByName('Race_Hair')?.traverse(o => {
     const m = o as THREE.Mesh; if (!m.isMesh) return;
     const loose = (m.userData.loose ??= m.geometry) as THREE.BufferGeometry;
@@ -444,8 +449,28 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
     return;
   }
   const whole = (head.name === 'Mage_Head' ? head.geometry : head.userData.whole ??= head.geometry) as THREE.BufferGeometry;
-  head.geometry = !covered('nose') ? whole : race === 'gnome' ? noseless(whole) : race === 'tauren' ? flatFaced(whole) : race === 'troll' && kind === 'plate' ? tusksIn(whole) : whole;
+  head.geometry = !covered('nose') ? whole : race === 'gnome' ? noseless(whole) : race === 'tauren' ? flatFaced(whole) : race === 'orc' || race === 'troll' && (kind === 'plate' || n! >= 20) ? tusksIn(whole) : whole;
   if (race === 'dwarf' && covered('ears')) head.geometry = flattened(whole); // (his thick hair came through a hood's side)
+}
+
+/** The plain clothes under a suit cut close: their belt, its buckle, pouches and the book on it, and their trim are left off, where a dwarf's came out through it. */
+const beltless = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+function unbelted(f: Figure, name: string, off: boolean) {
+  f.body.getObjectByName(name)?.traverse(o => {
+    const m = o as THREE.Mesh; if (!m.isMesh) return;
+    const whole = (m.userData.belted ??= m.geometry) as THREE.BufferGeometry, stuff = whole.getAttribute('stuff'), idx = whole.getIndex(); let bare = beltless.get(whole);
+    if (off && !bare && stuff && idx) {
+      bare = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(whole.attributes)) bare.setAttribute(k, a);
+      const kept: number[] = [];
+      for (const g of whole.groups.length ? whole.groups : [{ start: 0, count: idx.count, materialIndex: 0 }]) {
+        const from = kept.length;
+        for (let i = g.start; i < Math.min(idx.count, g.start + g.count); i += 3) if (!BELT.has(stuff.getX(idx.getX(i)))) kept.push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
+        if (whole.groups.length) bare.addGroup(from, kept.length - from, g.materialIndex);
+      }
+      bare.setIndex(kept); bare.boundingBox = whole.boundingBox; bare.boundingSphere = whole.boundingSphere; beltless.set(whole, bare);
+    }
+    m.geometry = off && bare ? bare : whole;
+  });
 }
 
 const pressed = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
@@ -472,12 +497,14 @@ function flatFaced(g: THREE.BufferGeometry): THREE.BufferGeometry {
   for (let i = 0; i < pos.count; i++) if (pos.getZ(i) > far) pos.setZ(i, far + 0.1 * (pos.getZ(i) - far));
   flat.set(g, out); return out;
 }
-/** A Troll's head in a closed plate helm: his tusks drawn in to the jaw, where their tips came out through its cheeks (over a cloth or leather mask they stand out). Worked out once per head. */
+/** An Orc's or Troll's head in a closed helm or behind a mask: the tusks drawn in and down to the jaw, where their tips came out through its cheeks and stood up in
+ *  the eye opening (over an older cloth or leather mask a Troll's stand out). Worked out once per head. */
 const sheathed = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 function tusksIn(g: THREE.BufferGeometry): THREE.BufferGeometry {
   const had = sheathed.get(g); if (had) return had;
-  const out = g.clone(), pos = out.attributes.position, uv = g.attributes.uv;
-  for (let i = 0; i < pos.count; i++) if (Math.floor(uv.getX(i) * 8) === 6 && Math.floor(uv.getY(i) * 4) === 3) pos.setXYZ(i, pos.getX(i) * 0.6, pos.getY(i), pos.getZ(i) * 0.85); // (the atlas's horn)
+  const out = g.clone(), pos = out.attributes.position, uv = g.attributes.uv, ivory: number[] = []; let low = Infinity;
+  for (let i = 0; i < pos.count; i++) if (Math.floor(uv.getX(i) * 8) === 6 && Math.floor(uv.getY(i) * 4) === 3) { ivory.push(i); low = Math.min(low, pos.getY(i)); } // (the atlas's horn)
+  for (const i of ivory) pos.setXYZ(i, pos.getX(i) * 0.6, low + (pos.getY(i) - low) * 0.3, pos.getZ(i) * 0.85);
   sheathed.set(g, out); return out;
 }
 /** A woman's head with her fringe drawn back off her eyes, up into the helm. Worked out once per head. */
@@ -572,9 +599,9 @@ function knotless(g: THREE.BufferGeometry): THREE.BufferGeometry {
  *  figure with no bow: a blade in the right hand, and another in the left when dual wielding. */
 function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style = 'shield') {
   const d = prepare(f), tex = armourTextures('leather');
-  const mine = (it: Item | undefined) => (it && it.material === 'leather' ? it : undefined);
+  const mine = (it: Item | undefined) => (it && it.material === 'leather' ? it : undefined), on = setOf(worn, 'leather', classOf(f, worn));
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
-    const it = mine(worn[slot]), map = it ? tex[bracketOf(it.level)] : null;
+    const it = (on[slot] ?? 0) >= TAILORED.leather ? undefined : mine(worn[slot]), map = it ? tex[bracketOf(it.level)] : null;
     if (m.map !== map) { m.map = map; m.needsUpdate = true; }
     m.color.setHex(0xffffff);
     m.metalness = 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
@@ -582,7 +609,7 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
   plainly(f, d);
   // Her helm is her set's (her own hood stays off). No chest piece: no cape.
   const set = setOf(worn, 'leather', classOf(f, worn));
-  wearSet(f, 'leather', set, worn);
+  wearSet(f, 'leather', set, worn); unbelted(f, 'Rogue_Body', (set.chest ?? 0) >= TAILORED.leather);
   wearFace(f, 'leather', set.head);
   const hood = f.body.getObjectByName('Rogue_Head_Hooded'), head = f.body.getObjectByName('Rogue_Head'), cape = f.body.getObjectByName('Rogue_Cape');
   if (hood) hood.visible = false;
@@ -608,8 +635,9 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
 function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   const d = prepare(f), tex = armourTextures('cloth');
   const mine = (it: Item | undefined) => (it && (it.material === 'cloth' || it.material === 'mail') ? it : undefined); // (the Shaman's mail: the robes' cut, steel-grey and a little metallic, till mail has looks of its own)
+  const on = setOf(worn, 'cloth', classOf(f, worn));
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
-    const it = mine(worn[slot]), map = it ? tex[bracketOf(it.level)] : null, mail = it?.material === 'mail';
+    const it = (on[slot] ?? 0) >= TAILORED.cloth ? undefined : mine(worn[slot]), map = it ? tex[bracketOf(it.level)] : null, mail = it?.material === 'mail';
     if (m.map !== map) { m.map = map; m.needsUpdate = true; }
     m.color.setHex(mail ? 0xa8b4c0 : 0xffffff);
     m.metalness = mail ? 0.35 : 0; m.roughness = it ? (mail ? 0.55 : m.userData.rough ?? m.roughness) : 0.95;
@@ -617,7 +645,7 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   plainly(f, d);
   // Each cloth piece its class's own set (a set's helm in place of her own hat); no cape without a robe.
   const set = setOf(worn, 'cloth', classOf(f, worn));
-  wearSet(f, 'cloth', set, worn);
+  wearSet(f, 'cloth', set, worn); unbelted(f, 'Mage_Body', (set.chest ?? 0) >= TAILORED.cloth);
   wearFace(f, 'cloth', set.head, false, !!worn.chest);
   const hat = f.body.getObjectByName('Mage_Hat'), cape = f.body.getObjectByName('Mage_Cape');
   if (hat) hat.visible = false;

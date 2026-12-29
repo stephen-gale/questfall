@@ -7,43 +7,43 @@ import type { ArmourType, ItemKind, WeaponType } from './loot';
 type Piece = Exclude<ItemKind, 'one' | 'two' | 'ranged' | 'quiver' | 'orb' | 'junk' | 'shield'>;
 export const PIECES: readonly Piece[] = ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet'];
 /** A suit: its name (one that begins with "of" follows the piece), WoW's words for its eight pieces in PIECES' order, its model
- *  (scripts/blender/plate.py, leather.py, cloth.py: none for a class's own Tier 0 look). */
+ *  (scripts/suits, 20 and up: none for a class's own Tier 0 look). */
 export interface Suit { name: string; pieces: string[]; set?: number }
 const suit = (name: string, set: number | undefined, pieces: string): Suit => ({ name, set, pieces: pieces.split(', ') });
 
 /** The greens' suits, by class of level. (Mail's are drawn on the cloth body, so numbered with cloth's.) */
 export const GREEN_SUITS: Record<ArmourType, Suit[]> = {
   plate: [
-    suit('Recruit\'s', 0, 'Helm, Pauldrons, Tunic, Bracers, Gauntlets, Belt, Pants, Boots'),
-    suit('Outrunner\'s', 9, 'Helm, Pauldrons, Chestguard, Cuffs, Gloves, Cord, Legguards, Slippers'),
-    suit('Heavy Mithril', 10, 'Helm, Shoulder, Breastplate, Bracers, Gauntlet, Belt, Pants, Boots'),
-    suit('Ornate Mithril', 11, 'Helm, Shoulder, Breastplate, Bracers, Gloves, Girdle, Pants, Boots'),
-    suit('Imperial Plate', 3, 'Helm, Shoulders, Chest, Bracers, Gauntlets, Belt, Leggings, Boots'),
-    suit('Warleader\'s', 12, 'Crown, Shoulders, Breastplate, Bracers, Gauntlets, Belt, Leggings, Greaves'),
+    suit('Recruit\'s', 20, 'Helm, Pauldrons, Tunic, Bracers, Gauntlets, Belt, Pants, Boots'),
+    suit('Outrunner\'s', 21, 'Helm, Pauldrons, Chestguard, Cuffs, Gloves, Cord, Legguards, Slippers'),
+    suit('Heavy Mithril', 22, 'Helm, Shoulder, Breastplate, Bracers, Gauntlet, Belt, Pants, Boots'),
+    suit('Ornate Mithril', 23, 'Helm, Shoulder, Breastplate, Bracers, Gloves, Girdle, Pants, Boots'),
+    suit('Imperial Plate', 24, 'Helm, Shoulders, Chest, Bracers, Gauntlets, Belt, Leggings, Boots'),
+    suit('Warleader\'s', 25, 'Crown, Shoulders, Breastplate, Bracers, Gauntlets, Belt, Leggings, Greaves'),
   ],
   leather: [
-    suit('Scout\'s', 0, 'Hood, Shoulderpads, Jerkin, Bracers, Gloves, Belt, Pants, Boots'),
-    suit('Forest Leather', 11, 'Cap, Mantle, Chestpiece, Bracers, Gloves, Belt, Pants, Boots'),
-    suit('Insignia', 12, 'Cap, Mantle, Chestguard, Bracers, Gloves, Belt, Leggings, Boots'),
-    suit('Glyphed', 13, 'Helm, Epaulets, Breastplate, Bracers, Mitts, Belt, Leggings, Boots'),
-    suit('Heraldic', 14, 'Headpiece, Spaulders, Breastplate, Bracers, Gloves, Belt, Leggings, Boots'),
-    suit('Wicked Leather', 15, 'Headband, Pauldrons, Armor, Bracers, Gauntlets, Belt, Pants, Boots'),
+    suit('Scouting', 20, 'Hood, Spaulders, Tunic, Bracers, Gloves, Belt, Trousers, Boots'),
+    suit('Forest Leather', 21, 'Cap, Mantle, Chestpiece, Bracers, Gloves, Belt, Pants, Boots'),
+    suit('Insignia', 22, 'Cap, Mantle, Chestguard, Bracers, Gloves, Belt, Leggings, Boots'),
+    suit('Glyphed', 23, 'Helm, Epaulets, Breastplate, Bracers, Mitts, Belt, Leggings, Boots'),
+    suit('Heraldic', 24, 'Headpiece, Spaulders, Breastplate, Bracers, Gloves, Belt, Leggings, Boots'),
+    suit('Wicked Leather', 25, 'Headband, Pauldrons, Armor, Bracers, Gauntlets, Belt, Pants, Boots'),
   ],
   cloth: [
-    suit('Linen', 0, 'Cowl, Mantle, Robe, Cuffs, Gloves, Belt, Leggings, Boots'),
-    suit('Shimmering', 18, 'Circlet, Amice, Robe, Bracers, Gloves, Sash, Trousers, Boots'),
-    suit('Black Mageweave', 2, 'Headband, Shoulders, Robe, Cuffs, Gloves, Sash, Leggings, Boots'),
-    suit('Windchaser', 20, 'Coronet, Amice, Robes, Cuffs, Handguards, Cinch, Woolies, Footpads'),
-    suit('Imperial Red', 21, 'Circlet, Mantle, Robe, Bracers, Gloves, Sash, Pants, Boots'),
-    suit('Arcane', 22, 'Cover, Pads, Robe, Bands, Gloves, Sash, Leggings, Boots'),
+    suit('Linen', 30, 'Cowl, Mantle, Robe, Cuffs, Gloves, Belt, Leggings, Boots'),
+    suit('Shimmering', 31, 'Circlet, Amice, Robe, Bracers, Gloves, Sash, Trousers, Boots'),
+    suit('Black Mageweave', 32, 'Headband, Shoulders, Robe, Cuffs, Gloves, Sash, Leggings, Boots'),
+    suit('Windchaser', 33, 'Coronet, Amice, Robes, Cuffs, Handguards, Cinch, Woolies, Footpads'),
+    suit('Imperial Red', 34, 'Circlet, Mantle, Robe, Bracers, Gloves, Sash, Pants, Boots'),
+    suit('Arcane', 35, 'Cover, Pads, Robe, Bands, Gloves, Sash, Leggings, Boots'),
   ],
   mail: [
-    suit('Light Mail', 13, 'Coif, Spaulders, Armor, Bracers, Gloves, Belt, Leggings, Boots'),
-    suit('Chainmail', 14, 'Coif, Spaulders, Armor, Bracers, Gloves, Belt, Pants, Boots'),
-    suit('Scalemail', 15, 'Coif, Shoulders, Vest, Bracers, Gloves, Belt, Pants, Boots'),
-    suit('Turtle Scale', 23, 'Helm, Shoulders, Breastplate, Bracers, Gloves, Belt, Leggings, Boots'),
-    suit('Ebonhold', 25, 'Helmet, Shoulderpads, Armor, Wristguards, Gauntlets, Girdle, Leggings, Boots'),
-    suit('Bloodlust', 26, 'Helm, Epaulets, Breastplate, Bracelets, Gauntlets, Belt, Britches, Boots'),
+    suit('Light Mail', 40, 'Coif, Spaulders, Armor, Bracers, Gloves, Belt, Leggings, Boots'),
+    suit('Chainmail', 41, 'Coif, Spaulders, Armor, Bracers, Gloves, Belt, Pants, Boots'),
+    suit('Scalemail', 42, 'Coif, Shoulders, Vest, Bracers, Gloves, Belt, Pants, Boots'),
+    suit('Turtle Scale', 43, 'Helm, Shoulders, Breastplate, Bracers, Gloves, Belt, Leggings, Boots'),
+    suit('Ebonhold', 44, 'Helmet, Shoulderpads, Armor, Wristguards, Gauntlets, Girdle, Leggings, Boots'),
+    suit('Bloodlust', 45, 'Helm, Epaulets, Breastplate, Bracelets, Gauntlets, Belt, Britches, Boots'),
   ],
 };
 /** The Death Knight's own at levels 51 to 60: the suit he wakes in. */
@@ -53,14 +53,14 @@ const GREEN_IRON = 'Helm, Shoulders, Hauberk, Bracers, Gauntlets, Belt, Leggings
 const six = (a: Suit, b: Suit, c: Suit, d: Suit) => [a, a, b, c, d, d]; // (1–20, 21–30, 31–40, 41–60)
 /** The blues' (and the epics' of no set). */
 export const BLUE_SUITS: Record<ArmourType, Suit[]> = {
-  plate: six(suit('Green Iron', 1, GREEN_IRON), suit('Scarlet', 2, SCARLET), suit('Savage Gladiator', 13, 'Helm, Shoulders, Chain, Bracers, Grips, Belt, Leggings, Greaves'),
-    suit('Deathbone', 4, 'Helm, Pauldrons, Chestplate, Bracers, Gauntlets, Girdle, Legguards, Sabatons')),
-  leather: six(suit('Blackened Defias', 1, 'Mask, Shoulderpads, Armor, Bracers, Gloves, Belt, Leggings, Boots'), suit('of the Fang', 2, 'Mask, Mantle, Armor, Bracers, Gloves, Belt, Leggings, Footpads'),
-    suit('Devilsaur', 3, 'Helm, Shoulders, Armor, Bracers, Gauntlets, Belt, Leggings, Boots'), suit('Cadaverous', 4, 'Hood, Mantle, Armor, Bracers, Gloves, Belt, Leggings, Walkers')),
-  cloth: six(suit('Azure Silk', 1, 'Hood, Mantle, Vest, Cuffs, Gloves, Belt, Pants, Boots'), suit('of Doan', 19, 'Hood, Mantle, Robe, Bracers, Gloves, Sash, Leggings, Boots'),
-    suit('Shadoweave', 3, 'Mask, Shoulders, Robe, Cuffs, Gloves, Belt, Pants, Boots'), suit('Necropile', 4, 'Cowl, Mantle, Robe, Cuffs, Gloves, Sash, Leggings, Boots')),
-  mail: six(suit('Green Iron', 27, GREEN_IRON), suit('Scarlet', 28, SCARLET), suit('Blue Dragonscale', 24, 'Helm, Shoulders, Breastplate, Bracers, Gauntlets, Belt, Leggings, Boots'),
-    suit('Green Dragonscale', 17, 'Helm, Shoulders, Breastplate, Bracers, Gauntlets, Belt, Leggings, Boots')),
+  plate: six(suit('Green Iron', 26, GREEN_IRON), suit('Scarlet', 27, SCARLET), suit('Savage Gladiator', 28, 'Helm, Shoulders, Chain, Bracers, Grips, Belt, Leggings, Greaves'),
+    suit('Deathbone', 29, 'Helm, Pauldrons, Chestplate, Bracers, Gauntlets, Girdle, Legguards, Sabatons')),
+  leather: six(suit('Blackened Defias', 26, 'Mask, Shoulderpads, Armor, Bracers, Gloves, Belt, Leggings, Boots'), suit('of the Fang', 27, 'Mask, Mantle, Armor, Bracers, Gloves, Belt, Leggings, Footpads'),
+    suit('Devilsaur', 28, 'Helm, Shoulders, Armor, Bracers, Gauntlets, Belt, Leggings, Boots'), suit('Cadaverous', 29, 'Hood, Mantle, Armor, Bracers, Gloves, Belt, Leggings, Walkers')),
+  cloth: six(suit('Azure Silk', 36, 'Hood, Mantle, Vest, Cuffs, Gloves, Belt, Pants, Boots'), suit('of Doan', 37, 'Hood, Mantle, Robe, Bracers, Gloves, Sash, Leggings, Boots'),
+    suit('Shadoweave', 38, 'Mask, Shoulders, Robe, Cuffs, Gloves, Belt, Pants, Boots'), suit('Necropile', 39, 'Cowl, Mantle, Robe, Cuffs, Gloves, Sash, Leggings, Boots')),
+  mail: six(suit('Green Iron', 46, GREEN_IRON), suit('Scarlet', 47, SCARLET), suit('Blue Dragonscale', 48, 'Helm, Shoulders, Breastplate, Bracers, Gauntlets, Belt, Leggings, Boots'),
+    suit('Green Dragonscale', 49, 'Helm, Shoulders, Breastplate, Bracers, Gauntlets, Belt, Leggings, Boots')),
 };
 
 type Arm = readonly [look: string, name: string]; // (the model, public/models/props/gw_<look>.glb)

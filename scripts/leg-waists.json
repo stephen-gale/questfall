@@ -1,17 +1,15 @@
 {
-  "buttons": "a_cloth0 a_cloth18 a_leather0 a_mail17 a_mail23 a_mail27 a_plate0 a_plate1 a_rogue_t0 a_rogue_t1 b_lel0 b_lel1",
-  "engraved": "a_archer_t10 a_archer_t4 a_archer_t5 a_archer_t6 a_archer_t7 a_archer_t9 a_dreadknight_t11 a_druid_t10 a_druid_t5 a_druid_t6 a_druid_t7 a_druid_t9 a_knight_t4 a_knight_t8 a_mail24 a_paladin_t4 a_paladin_t5 a_paladin_t6 a_paladin_t7 a_rogue_t10 a_rogue_t9 a_shaman_t10 a_shaman_t4 a_shaman_t5 a_shaman_t6 a_shaman_t7 a_shaman_t9 b_lec12 b_lec6 b_lel12 b_lel13 b_lel14 b_lel15 b_lel3 b_lel5 b_lem10 b_lem11 b_lem3 b_lem5 b_lem6 b_lem7 b_lem8 b_lem9 b_lep2",
-  "fur": "a_cloth20 a_cloth22 a_leather1 a_leather13 a_leather15 b_lec1 b_lel4 b_lem1",
-  "furtop": "a_leather3",
+  "buttons": "a_rogue_t0 a_rogue_t1 b_lel0 b_lel1",
+  "engraved": "a_archer_t10 a_archer_t4 a_archer_t5 a_archer_t6 a_archer_t7 a_archer_t9 a_dreadknight_t11 a_druid_t10 a_druid_t5 a_druid_t6 a_druid_t7 a_druid_t9 a_knight_t4 a_knight_t8 a_paladin_t4 a_paladin_t5 a_paladin_t6 a_paladin_t7 a_rogue_t10 a_rogue_t9 a_shaman_t10 a_shaman_t4 a_shaman_t5 a_shaman_t6 a_shaman_t7 a_shaman_t9 b_lec12 b_lec6 b_lel12 b_lel13 b_lel14 b_lel15 b_lel3 b_lel5 b_lem10 b_lem11 b_lem3 b_lem5 b_lem6 b_lem7 b_lem8 b_lem9 b_lep2",
+  "fur": "b_lec1 b_lel4 b_lem1",
   "gem": "a_archer_t11 a_archer_t12 a_archer_t8 a_dreadknight_t0 a_dreadknight_t12 a_druid_t12 a_knight_t12 a_paladin_t10 a_paladin_t11 a_paladin_t12 a_priest_t8 a_shaman_t11 a_shaman_t8 a_warlock_t8 b_lel16 b_lem12 b_lem13 b_lep1 b_lep12 b_lep7 b_lep8 b_lep9",
   "kilt": "a_shaman_t12 a_warlock_t12",
-  "lames": "a_dreadknight_t10 a_dreadknight_t9 a_knight_t0 a_knight_t1 a_knight_t10 a_knight_t11 a_knight_t2 a_knight_t3 a_knight_t5 a_knight_t6 a_knight_t7 a_knight_t9 a_paladin_t0 a_paladin_t1 a_paladin_t2 a_paladin_t3 a_paladin_t9 a_plate11 a_plate3 a_plate4 a_rogue_t5 a_rogue_t6 a_rogue_t7 b_lem14 b_lep0 b_lep10 b_lep11 b_lep3 b_lep4 b_lep5 b_lep6",
-  "oval": "a_cloth19 a_mage_t10 a_mage_t4 a_mage_t5 a_mage_t6 a_mage_t7 a_mage_t9 a_priest_t10 a_priest_t4 a_priest_t5 a_priest_t6 a_priest_t7 a_priest_t9 a_warlock_t10 a_warlock_t4 a_warlock_t5 a_warlock_t6 a_warlock_t7 a_warlock_t9 b_lec2 b_lec3 b_lec5 b_lem4",
+  "lames": "a_dreadknight_t10 a_dreadknight_t9 a_knight_t0 a_knight_t1 a_knight_t10 a_knight_t11 a_knight_t2 a_knight_t3 a_knight_t5 a_knight_t6 a_knight_t7 a_knight_t9 a_paladin_t0 a_paladin_t1 a_paladin_t2 a_paladin_t3 a_paladin_t9 a_rogue_t5 a_rogue_t6 a_rogue_t7 b_lem14 b_lep0 b_lep10 b_lep11 b_lep3 b_lep4 b_lep5 b_lep6",
+  "oval": "a_mage_t10 a_mage_t4 a_mage_t5 a_mage_t6 a_mage_t7 a_mage_t9 a_priest_t10 a_priest_t4 a_priest_t5 a_priest_t6 a_priest_t7 a_priest_t9 a_warlock_t10 a_warlock_t4 a_warlock_t5 a_warlock_t6 a_warlock_t7 a_warlock_t9 b_lec2 b_lec3 b_lec5 b_lem4",
   "panel": "a_druid_t11 a_mage_t11 a_mage_t12 a_mage_t8 a_priest_t11 a_rogue_t11 a_rogue_t8 a_warlock_t11 a_warlock_t2 b_lec11 b_lec13 b_lec7 b_lec8 b_lel9",
-  "rings": "a_archer_t0 a_archer_t1 a_archer_t3 a_druid_t4 a_mail13 a_mail14 a_mail15 a_mail25 a_mail26 a_mail28 a_plate10 a_plate12 a_plate13 a_plate2 a_plate9 a_shaman_t0 a_shaman_t1 a_shaman_t2 a_shaman_t3 b_lem0",
+  "rings": "a_archer_t0 a_archer_t1 a_archer_t3 a_druid_t4 a_shaman_t0 a_shaman_t1 a_shaman_t2 a_shaman_t3 b_lem0",
   "sash": "a_rogue_t4 b_lec10 b_lec4 b_lel6",
-  "shield": "a_cloth3 a_leather2",
   "strap": "a_archer_t2 a_druid_t8 a_paladin_t8 a_rogue_t12 b_lel10 b_lel11 b_lel8 b_lem2",
-  "stud": "a_cloth2 a_leather12 a_priest_t12 b_lec9 b_lel2 b_lel7",
-  "woven": "a_cloth1 a_cloth21 a_cloth4 a_druid_t0 a_druid_t1 a_druid_t2 a_druid_t3 a_leather11 a_leather14 a_leather4 a_mage_t0 a_mage_t1 a_mage_t2 a_mage_t3 a_priest_t0 a_priest_t1 a_priest_t2 a_priest_t3 a_rogue_t2 a_rogue_t3 a_warlock_t0 a_warlock_t1 a_warlock_t3 b_lec0"
+  "stud": "a_priest_t12 b_lec9 b_lel2 b_lel7",
+  "woven": "a_druid_t0 a_druid_t1 a_druid_t2 a_druid_t3 a_mage_t0 a_mage_t1 a_mage_t2 a_mage_t3 a_priest_t0 a_priest_t1 a_priest_t2 a_priest_t3 a_rogue_t2 a_rogue_t3 a_warlock_t0 a_warlock_t1 a_warlock_t3 b_lec0"
 }

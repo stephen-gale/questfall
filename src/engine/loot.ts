@@ -1,7 +1,7 @@
 // Gear, for the three classes: the Knight wears plate, the Archer leather, the Mage cloth (each can find the others',
 // but can't wear it).
 // A new class of gear every five levels (plate: Recruit's, Iron, Steel, Knight's, Reinforced, Champion's; leather:
-// Scout's, Blackened Defias, Venomshroud, Devilsaur, Cadaverous, then each class's own), each with its own look: eight armour pieces and the weapons. An item's class gives its base (armour for
+// Scouting, Blackened Defias, Venomshroud, Devilsaur, Cadaverous, then each class's own), each with its own look: eight armour pieces and the weapons. An item's class gives its base (armour for
 // armour and shields, a damage rating for weapons); its suffix ("of the Bear") gives attributes (Strength, Stamina,
 // Agility, Spirit). Greens (uncommon) have one suffix; blues (rare) two different ones and a name of their own. One
 // suffix pool for everything.

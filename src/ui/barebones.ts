@@ -23,7 +23,7 @@ export function gnaw(scene: THREE.Object3D) {
     for (const mat of [m.material].flat()) mat.userData.gnawed = true;
     if (done.has(g)) return; done.add(g);
     const p = g.getAttribute('position'), si = g.getAttribute('skinIndex'), sw = g.getAttribute('skinWeight'), out = new Float32Array(p.count);
-    for (const { limb, side } of LIMBS) {
+    if (!/_shoulders$/.test(m.name)) for (const { limb, side } of LIMBS) { // (a mantle's horns and fins, out over the elbow, were left as shards in the air)
       const up = boneOf(m, `upper${limb}${side}`), low = boneOf(m, `lower${limb}${side}`); if (up < 0 || low < 0) continue;
       const ends = new Set(['wrist', 'hand', 'handslot', 'foot', 'toes'].map(n => boneOf(m, n + side)).filter(i => i >= 0)), long = m.skeleton.bones[low].position.y, mine: [number, number][] = []; let loose = 0, near = 0;
       const by = [up, low].map(b => m.skeleton.boneInverses[b].clone().multiply(m.bindMatrix));

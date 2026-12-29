@@ -12,7 +12,7 @@ import { Poser } from './ui/poser';
 import { dressPerson, type Person } from './ui/costume';
 import type { RaceId, Sex } from './ui/races';
 import { trousers, type Stuff, type Waist, type Worn } from './gearTrousers';
-import { boot } from './gearBoots';
+import { boot, tailored } from './gearBoots';
 import { chest } from './gearChests';
 import { propGroup } from './ui/world';
 import { PAINTED } from './ui/paint';
@@ -244,7 +244,7 @@ function madeIcon(slot: 'legs' | 'feet' | 'chest', root: THREE.Object3D, meshes:
   const inks = (bare: boolean) => { const some = worn.filter(w => w.bare === bare); if (!some.length) return []; const off = worn.filter(w => w.bare !== bare).map(w => [w.m, w.m.material] as const); for (const [m] of off) m.material = HIDDEN; const got = colours(root); for (const [m, mat] of off) m.material = mat; return got; };
   seed = 7; const all = { set: inks(false), leg: inks(true) }, top = slot === 'chest' ? chest(worn, stuff, all, rnd) : undefined, t = top?.chest ?? (slot === 'legs' ? trousers(worn, stuff, waist, all, rnd) : boot(worn, stuff, all, rnd)), scene = new THREE.Scene(), turn = new THREE.Group(), metal = stuff === 'plate' || stuff === 'mail'; lights(scene, 1.05); turn.add(t); scene.add(turn);
   // (as WoW's: the waist to the knee, filling the picture, armour turned a little; a boot from its outside, toe to the left)
-  if (slot === 'legs') turn.rotation.set(0, metal ? 0.42 : 0.2, metal ? -0.12 : 0); else turn.rotation.y = top ? 0.22 : -1.1;
+  if (slot === 'legs') turn.rotation.set(0, metal ? 0.42 : 0.2, metal ? -0.12 : 0); else turn.rotation.y = top ? 0.22 : worn.some(w => !w.bare) && tailored(worn) ? -1.3 : -1.1;
   turn.updateMatrixWorld(true);
   frame(scene, turn, slot === 'legs' ? 1.38 : 0.98, new THREE.Vector3(0, 0.2, 1).normalize(), slot === 'legs' ? [0, 0.3] : 0, undefined, top && { at: top.at.applyMatrix4(turn.matrixWorld), half: top.half });
   const pic = paint(); root.rotation.y = yaw; root.parent!.rotation.z = tilt;

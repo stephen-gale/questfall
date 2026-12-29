@@ -119,6 +119,8 @@ function hoop(): THREE.BufferGeometry {
 }
 
 /** The set's own pieces as they're worn, moved on to the trousers' legs. `box`: the model's leg, by side: its foot, its top, its middle low and high, how thick it is. */
+/** One of the tailor's (scripts/suits). */
+const sewn = (w: Worn) => !w.bare && [w.m.material].flat().some(m => m.name === 'gw_painted');
 function moved(w: Worn, legs: Leg[], cuff: number, ease: number): THREE.Mesh {
   const g = w.m.geometry, pos = g.getAttribute('position'), nor = g.getAttribute('normal'), idx = g.getIndex(), n = pos.count, out = new Float32Array(n * 3), nout = new Float32Array(n * 3), v = new THREE.Vector3(), e = new THREE.Vector3(), sk = w.m as THREE.SkinnedMesh, P: THREE.Vector3[] = [];
   const root = Array.from({ length: n }, (_, i) => i), find = (i: number): number => { while (root[i] !== i) i = root[i] = root[root[i]]; return i; }, seen = new Map<string, number>();
@@ -127,7 +129,7 @@ function moved(w: Worn, legs: Leg[], cuff: number, ease: number): THREE.Mesh {
   const span = new Map<number, [number, number]>(); for (let k = 0; k < n; k++) { const r = find(k), s = span.get(r) ?? [9, -9]; span.set(r, [Math.min(s[0], P[k].x), Math.max(s[1], P[k].x)]); }
   const put = (p: THREE.Vector3, [lo, hi]: [number, number]) => {
     const L = legs[(lo + hi) / 2 > 0 ? 0 : 1], y = (p.y - L.foot) / (L.top - L.foot) * LEG;
-    if (lo < -0.05 && hi > 0.05) { const mid = (legs[0].hi.x + legs[1].hi.x) / 2, k = WAIST / 0.21 * 1.05, top = mix(TOP + 0.012, 0, 0); return p.set((p.x - mid) * k, top - (skirt - p.y) * 1.2, (p.z - (legs[0].hi.y + legs[1].hi.y) / 2) * k * 0.95); } // (one hung round the waist)
+    if (lo < -0.05 && hi > 0.05) { const mid = (legs[0].hi.x + legs[1].hi.x) / 2, k = sewn(w) ? WAIST * 1.16 / ((hi - lo) / 2) : WAIST / 0.21 * 1.05, top = mix(TOP + 0.012, 0, 0); return p.set((p.x - mid) * k, top - (skirt - p.y) * 1.2, (p.z - (legs[0].hi.y + legs[1].hi.y) / 2) * k * 0.95); } // (one hung round the waist)
     const t = (p.y - L.foot) / (L.top - L.foot), k = R / L.thick, cx = mix(L.lo.x, L.hi.x, (t - 0.12) / 0.55), cz = mix(L.lo.y, L.hi.y, (t - 0.12) / 0.55), s = L === legs[0] ? 1 : -1;
     return p.set(s * axis(y) + (p.x - cx) * k, y, (p.z - cz) * k + ease);
   };
@@ -154,10 +156,10 @@ export function trousers(worn: Worn[], stuff: Stuff, waist: Waist, inks: { set: 
   const out = new THREE.Group(), lit = (c?: RGB) => c?.map(v => Math.min(255, v * 1.2 + 6)) as RGB | undefined, legC = (lit(inks.leg[0]) ?? lit(inks.set[0]))!, hips = lit(inks.set[0]) ?? legC, far = (a: RGB, b: RGB) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   const trim = [...inks.set.slice(1), ...inks.leg].filter(c => far(c, hips) > 60).sort((a, b) => lum(b) - lum(a))[0] ?? (lum(hips) > 120 ? hips.map(v => v * 0.5) : hips.map(v => v + (255 - v) * 0.45)) as RGB;
   // (a set whose thighs are one plain colour, or rings, shows only its cuffs and knees: the folds and rings painted here are better than its bare tube)
-  const plain = stuff === 'cloth' || stuff === 'mail' || (stuff === 'leather' && inks.set.length < 2);
+  const whole = worn.some(sewn), plain = !whole && (stuff === 'cloth' || stuff === 'mail' || (stuff === 'leather' && inks.set.length < 2)); // (the tailor's are painted all over: scripts/suits)
   const cuff = stuff === 'mail' ? 0.31 : 0.5; // (how far up the leg those are kept: mail's stand open above that)
   const skin = new THREE.MeshLambertMaterial({ map: painted(stuff, waist, hips, stuff === 'plate' ? legC : hips, trim, rnd), side: THREE.DoubleSide });
-  for (const s of [1, -1]) out.add(new THREE.Mesh(half(s, stuff, plain ? 1.09 : 0.93, cuff), skin));
+  for (const s of [1, -1]) { const h = new THREE.Mesh(half(s, stuff, plain ? 1.09 : 0.93, cuff), skin); if (whole) h.scale.set(0.93, 1, 0.9); out.add(h); }
   const belt: RGB = [128, 76, 40], bright = (lum(trim) > 90 ? trim : trim.map(v => v + (255 - v) * 0.4)) as RGB, metal: RGB = stuff === 'plate' || stuff === 'mail' ? bright : [214, 170, 84]; // (a buckle's brass, where the set has no metal of its own)
   const bandC = (waist === 'rings' || waist === 'strap' ? belt : waist === 'engraved' || waist === 'gem' ? bright.map(v => v * 0.55) : waist === 'sash' ? bright.map(v => v * 0.9) : waist === 'stud' || waist === 'shield' ? hips.map(v => v * 0.5) : waist === 'fur' || waist === 'furtop' ? [206, 200, 190] : hips.map(v => v * 0.78)) as RGB;
   const legs = [measure(worn, 1), measure(worn, -1)], over = worn.filter(w => !w.bare).map(w => moved(w, legs, plain ? cuff : 0, stuff === 'leather' && !plain ? 0.016 : 0)); if (over.length) out.add(...over);

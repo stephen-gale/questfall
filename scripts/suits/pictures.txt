@@ -1,0 +1,324 @@
+# What each piece of the shared suits was painted after: armour | suit | slot | WoW's name for it | where the picture is from, and the item's display id.
+#   worn   WoW's own model of it, worn and large: https://wow.zamimg.com/modelviewer/<live|wrath|classic>/webthumbs/item/<id % 256>/<id>.png
+#   near   the same, of a piece of WoW's nearest set to it (its own has no picture)
+#   style  WoW has no such piece, or no picture of one worn: made to go with the rest of its suit (pictures.test.ts counts these: never a new one so)
+plate | Recruit's | head | Recruit's Helm | style
+plate | Recruit's | shoulders | Recruit's Pauldrons | style
+plate | Recruit's | chest | Recruit's Tunic | near 9891
+plate | Recruit's | wrists | Recruit's Bracers | style
+plate | Recruit's | hands | Recruit's Gauntlets | style
+plate | Recruit's | waist | Recruit's Belt | style
+plate | Recruit's | legs | Recruit's Pants | worn 9892
+plate | Recruit's | feet | Recruit's Boots | worn 10141
+plate | Outrunner's | head | Outrunner's Helm | style
+plate | Outrunner's | shoulders | Outrunner's Pauldrons | worn 26997
+plate | Outrunner's | chest | Outrunner's Chestguard | worn 26990
+plate | Outrunner's | wrists | Outrunner's Cuffs | worn 26993
+plate | Outrunner's | hands | Outrunner's Gloves | worn 26994
+plate | Outrunner's | waist | Outrunner's Cord | worn 27127
+plate | Outrunner's | legs | Outrunner's Legguards | worn 26995
+plate | Outrunner's | feet | Outrunner's Slippers | worn 27541
+plate | Heavy Mithril | head | Heavy Mithril Helm | worn 16115
+plate | Heavy Mithril | shoulders | Heavy Mithril Shoulder | worn 16089
+plate | Heavy Mithril | chest | Heavy Mithril Breastplate | worn 16109
+plate | Heavy Mithril | wrists | Heavy Mithril Bracers | style
+plate | Heavy Mithril | hands | Heavy Mithril Gauntlet | worn 16091
+plate | Heavy Mithril | waist | Heavy Mithril Belt | style
+plate | Heavy Mithril | legs | Heavy Mithril Pants | worn 16092
+plate | Heavy Mithril | feet | Heavy Mithril Boots | worn 16113
+plate | Ornate Mithril | head | Ornate Mithril Helm | worn 16119
+plate | Ornate Mithril | shoulders | Ornate Mithril Shoulder | worn 16106
+plate | Ornate Mithril | chest | Ornate Mithril Breastplate | worn 16117
+plate | Ornate Mithril | wrists | Ornate Mithril Bracers | style
+plate | Ornate Mithril | hands | Ornate Mithril Gloves | worn 16105
+plate | Ornate Mithril | waist | Ornate Mithril Girdle | style
+plate | Ornate Mithril | legs | Ornate Mithril Pants | worn 16103
+plate | Ornate Mithril | feet | Ornate Mithril Boots | worn 16118
+plate | Imperial Plate | head | Imperial Plate Helm | worn 24510
+plate | Imperial Plate | shoulders | Imperial Plate Shoulders | worn 24509
+plate | Imperial Plate | chest | Imperial Plate Chest | worn 25749
+plate | Imperial Plate | wrists | Imperial Plate Bracers | worn 24511
+plate | Imperial Plate | hands | Imperial Plate Gauntlets | style
+plate | Imperial Plate | waist | Imperial Plate Belt | worn 24514
+plate | Imperial Plate | legs | Imperial Plate Leggings | worn 24506
+plate | Imperial Plate | feet | Imperial Plate Boots | worn 24513
+plate | Warleader's | head | Warleader's Crown | worn 27180
+plate | Warleader's | shoulders | Warleader's Shoulders | worn 26885
+plate | Warleader's | chest | Warleader's Breastplate | worn 26880
+plate | Warleader's | wrists | Warleader's Bracers | worn 26878
+plate | Warleader's | hands | Warleader's Gauntlets | worn 26881
+plate | Warleader's | waist | Warleader's Belt | worn 26879
+plate | Warleader's | legs | Warleader's Leggings | worn 26884
+plate | Warleader's | feet | Warleader's Greaves | worn 26883
+leather | Scouting | head | Scouting Hood | near 44254
+leather | Scouting | shoulders | Scouting Spaulders | near 17195
+leather | Scouting | chest | Scouting Tunic | near 14758
+leather | Scouting | wrists | Scouting Bracers | near 3657
+leather | Scouting | hands | Scouting Gloves | near 14755
+leather | Scouting | waist | Scouting Belt | near 17127
+leather | Scouting | legs | Scouting Trousers | worn 36120
+leather | Scouting | feet | Scouting Boots | near 14759
+leather | Forest Leather | head | Forest Leather Cap | style
+leather | Forest Leather | shoulders | Forest Leather Mantle | worn 8098
+leather | Forest Leather | chest | Forest Leather Chestpiece | worn 8665
+leather | Forest Leather | wrists | Forest Leather Bracers | worn 10216
+leather | Forest Leather | hands | Forest Leather Gloves | worn 17055
+leather | Forest Leather | waist | Forest Leather Belt | worn 16916
+leather | Forest Leather | legs | Forest Leather Pants | worn 16954
+leather | Forest Leather | feet | Forest Leather Boots | worn 16984
+leather | Insignia | head | Insignia Cap | worn 21304
+leather | Insignia | shoulders | Insignia Mantle | worn 17193
+leather | Insignia | chest | Insignia Chestguard | worn 16890
+leather | Insignia | wrists | Insignia Bracers | worn 17009
+leather | Insignia | hands | Insignia Gloves | worn 17061
+leather | Insignia | waist | Insignia Belt | worn 17121
+leather | Insignia | legs | Insignia Leggings | worn 17149
+leather | Insignia | feet | Insignia Boots | worn 3036
+leather | Glyphed | head | Glyphed Helm | worn 21297
+leather | Glyphed | shoulders | Glyphed Epaulets | worn 14677
+leather | Glyphed | chest | Glyphed Breastplate | worn 14674
+leather | Glyphed | wrists | Glyphed Bracers | worn 14673
+leather | Glyphed | hands | Glyphed Mitts | worn 14676
+leather | Glyphed | waist | Glyphed Belt | worn 14671
+leather | Glyphed | legs | Glyphed Leggings | worn 14675
+leather | Glyphed | feet | Glyphed Boots | worn 14672
+leather | Heraldic | head | Heraldic Headpiece | worn 21300
+leather | Heraldic | shoulders | Heraldic Spaulders | worn 14696
+leather | Heraldic | chest | Heraldic Breastplate | worn 28737
+leather | Heraldic | wrists | Heraldic Bracers | worn 14700
+leather | Heraldic | hands | Heraldic Gloves | worn 14698
+leather | Heraldic | waist | Heraldic Belt | worn 16920
+leather | Heraldic | legs | Heraldic Leggings | worn 14697
+leather | Heraldic | feet | Heraldic Boots | worn 14701
+leather | Wicked Leather | head | Wicked Leather Headband | worn 25729
+leather | Wicked Leather | shoulders | Wicked Leather Pauldrons | style
+leather | Wicked Leather | chest | Wicked Leather Armor | worn 25721
+leather | Wicked Leather | wrists | Wicked Leather Bracers | worn 25726
+leather | Wicked Leather | hands | Wicked Leather Gauntlets | worn 25724
+leather | Wicked Leather | waist | Wicked Leather Belt | worn 25728
+leather | Wicked Leather | legs | Wicked Leather Pants | worn 25722
+leather | Wicked Leather | feet | Wicked Leather Boots | style
+cloth | Linen | head | Linen Cowl | style
+cloth | Linen | shoulders | Linen Mantle | style
+cloth | Linen | chest | Linen Robe | near 12389
+cloth | Linen | wrists | Linen Cuffs | style
+cloth | Linen | hands | Linen Gloves | near 6295
+cloth | Linen | waist | Linen Belt | worn 17119
+cloth | Linen | legs | Linen Leggings | near 12388
+cloth | Linen | feet | Linen Boots | worn 17120
+cloth | Shimmering | head | Shimmering Circlet | style
+cloth | Shimmering | shoulders | Shimmering Amice | worn 16470
+cloth | Shimmering | chest | Shimmering Robe | worn 18120
+cloth | Shimmering | wrists | Shimmering Bracers | worn 14750
+cloth | Shimmering | hands | Shimmering Gloves | worn 16793
+cloth | Shimmering | waist | Shimmering Sash | worn 14752
+cloth | Shimmering | legs | Shimmering Trousers | worn 14746
+cloth | Shimmering | feet | Shimmering Boots | worn 16881
+cloth | Black Mageweave | head | Black Mageweave Headband | worn 18860
+cloth | Black Mageweave | shoulders | Black Mageweave Shoulders | worn 18865
+cloth | Black Mageweave | chest | Black Mageweave Robe | worn 19141
+cloth | Black Mageweave | wrists | Black Mageweave Cuffs | style
+cloth | Black Mageweave | hands | Black Mageweave Gloves | worn 18835
+cloth | Black Mageweave | waist | Black Mageweave Sash | style
+cloth | Black Mageweave | legs | Black Mageweave Leggings | worn 24354
+cloth | Black Mageweave | feet | Black Mageweave Boots | worn 21154
+cloth | Windchaser | head | Windchaser Coronet | worn 26150
+cloth | Windchaser | shoulders | Windchaser Amice | worn 4904
+cloth | Windchaser | chest | Windchaser Robes | worn 26174
+cloth | Windchaser | wrists | Windchaser Cuffs | worn 26151
+cloth | Windchaser | hands | Windchaser Handguards | worn 26154
+cloth | Windchaser | waist | Windchaser Cinch | worn 26149
+cloth | Windchaser | legs | Windchaser Woolies | worn 26159
+cloth | Windchaser | feet | Windchaser Footpads | worn 26153
+cloth | Imperial Red | head | Imperial Red Circlet | worn 18728
+cloth | Imperial Red | shoulders | Imperial Red Mantle | worn 17234
+cloth | Imperial Red | chest | Imperial Red Robe | worn 17236
+cloth | Imperial Red | wrists | Imperial Red Bracers | worn 17229
+cloth | Imperial Red | hands | Imperial Red Gloves | worn 17216
+cloth | Imperial Red | waist | Imperial Red Sash | worn 17228
+cloth | Imperial Red | legs | Imperial Red Pants | worn 16764
+cloth | Imperial Red | feet | Imperial Red Boots | worn 16766
+cloth | Arcane | head | Arcane Cover | worn 17274
+cloth | Arcane | shoulders | Arcane Pads | worn 17271
+cloth | Arcane | chest | Arcane Robe | worn 17276
+cloth | Arcane | wrists | Arcane Bands | worn 17262
+cloth | Arcane | hands | Arcane Gloves | worn 17255
+cloth | Arcane | waist | Arcane Sash | worn 17261
+cloth | Arcane | legs | Arcane Leggings | worn 17252
+cloth | Arcane | feet | Arcane Boots | worn 17256
+mail | Light Mail | head | Light Mail Coif | style
+mail | Light Mail | shoulders | Light Mail Spaulders | style
+mail | Light Mail | chest | Light Mail Armor | worn 2265
+mail | Light Mail | wrists | Light Mail Bracers | worn 6904
+mail | Light Mail | hands | Light Mail Gloves | worn 6955
+mail | Light Mail | waist | Light Mail Belt | worn 6902
+mail | Light Mail | legs | Light Mail Leggings | worn 2217
+mail | Light Mail | feet | Light Mail Boots | worn 6903
+mail | Chainmail | head | Chainmail Coif | style
+mail | Chainmail | shoulders | Chainmail Spaulders | style
+mail | Chainmail | chest | Chainmail Armor | worn 1019
+mail | Chainmail | wrists | Chainmail Bracers | worn 13617
+mail | Chainmail | hands | Chainmail Gloves | worn 6871
+mail | Chainmail | waist | Chainmail Belt | worn 6864
+mail | Chainmail | legs | Chainmail Pants | worn 697
+mail | Chainmail | feet | Chainmail Boots | worn 6869
+mail | Scalemail | head | Scalemail Coif | style
+mail | Scalemail | shoulders | Scalemail Shoulders | style
+mail | Scalemail | chest | Scalemail Vest | worn 16101
+mail | Scalemail | wrists | Scalemail Bracers | worn 6985
+mail | Scalemail | hands | Scalemail Gloves | worn 6986
+mail | Scalemail | waist | Scalemail Belt | worn 10410
+mail | Scalemail | legs | Scalemail Pants | worn 10400
+mail | Scalemail | feet | Scalemail Boots | worn 12745
+mail | Turtle Scale | head | Turtle Scale Helm | worn 16492
+mail | Turtle Scale | shoulders | Turtle Scale Shoulders | style
+mail | Turtle Scale | chest | Turtle Scale Breastplate | worn 11598
+mail | Turtle Scale | wrists | Turtle Scale Bracers | worn 16506
+mail | Turtle Scale | hands | Turtle Scale Gloves | worn 16488
+mail | Turtle Scale | waist | Turtle Scale Belt | style
+mail | Turtle Scale | legs | Turtle Scale Leggings | worn 16487
+mail | Turtle Scale | feet | Turtle Scale Boots | style
+mail | Ebonhold | head | Ebonhold Helmet | worn 26220
+mail | Ebonhold | shoulders | Ebonhold Shoulderpads | worn 26217
+mail | Ebonhold | chest | Ebonhold Armor | worn 26204
+mail | Ebonhold | wrists | Ebonhold Wristguards | worn 28451
+mail | Ebonhold | hands | Ebonhold Gauntlets | worn 28726
+mail | Ebonhold | waist | Ebonhold Girdle | worn 26210
+mail | Ebonhold | legs | Ebonhold Leggings | worn 21694
+mail | Ebonhold | feet | Ebonhold Boots | worn 28667
+mail | Bloodlust | head | Bloodlust Helm | style
+mail | Bloodlust | shoulders | Bloodlust Epaulets | worn 23490
+mail | Bloodlust | chest | Bloodlust Breastplate | worn 27194
+mail | Bloodlust | wrists | Bloodlust Bracelets | worn 27193
+mail | Bloodlust | hands | Bloodlust Gauntlets | worn 27196
+mail | Bloodlust | waist | Bloodlust Belt | worn 27185
+mail | Bloodlust | legs | Bloodlust Britches | worn 27195
+mail | Bloodlust | feet | Bloodlust Boots | worn 27192
+plate | Green Iron | head | Green Iron Helm | worn 25658
+plate | Green Iron | shoulders | Green Iron Shoulders | worn 9422
+plate | Green Iron | chest | Green Iron Hauberk | worn 13088
+plate | Green Iron | wrists | Green Iron Bracers | worn 9417
+plate | Green Iron | hands | Green Iron Gauntlets | worn 9414
+plate | Green Iron | waist | Green Iron Belt | style
+plate | Green Iron | legs | Green Iron Leggings | worn 9415
+plate | Green Iron | feet | Green Iron Boots | worn 9412
+plate | Scarlet | head | Scarlet Helm | style
+plate | Scarlet | shoulders | Scarlet Pauldrons | style
+plate | Scarlet | chest | Scarlet Chestpiece | worn 19049
+plate | Scarlet | wrists | Scarlet Wristguards | worn 28382
+plate | Scarlet | hands | Scarlet Gauntlets | worn 15816
+plate | Scarlet | waist | Scarlet Belt | worn 27951
+plate | Scarlet | legs | Scarlet Leggings | worn 3519
+plate | Scarlet | feet | Scarlet Boots | worn 28383
+plate | Savage Gladiator | head | Savage Gladiator Helm | worn 28826
+plate | Savage Gladiator | shoulders | Savage Gladiator Shoulders | style
+plate | Savage Gladiator | chest | Savage Gladiator Chain | worn 28724
+plate | Savage Gladiator | wrists | Savage Gladiator Bracers | style
+plate | Savage Gladiator | hands | Savage Gladiator Grips | worn 28723
+plate | Savage Gladiator | waist | Savage Gladiator Belt | style
+plate | Savage Gladiator | legs | Savage Gladiator Leggings | worn 21694
+plate | Savage Gladiator | feet | Savage Gladiator Greaves | worn 28666
+plate | Deathbone | head | Deathbone Helm | style
+plate | Deathbone | shoulders | Deathbone Pauldrons | style
+plate | Deathbone | chest | Deathbone Chestplate | worn 24102
+plate | Deathbone | wrists | Deathbone Bracers | style
+plate | Deathbone | hands | Deathbone Gauntlets | worn 25224
+plate | Deathbone | waist | Deathbone Girdle | worn 25225
+plate | Deathbone | legs | Deathbone Legguards | worn 25226
+plate | Deathbone | feet | Deathbone Sabatons | worn 25227
+leather | Blackened Defias | head | Blackened Defias Mask | style
+leather | Blackened Defias | shoulders | Blackened Defias Shoulderpads | style
+leather | Blackened Defias | chest | Blackened Defias Armor | worn 9123
+leather | Blackened Defias | wrists | Blackened Defias Bracers | style
+leather | Blackened Defias | hands | Blackened Defias Gloves | worn 27946
+leather | Blackened Defias | waist | Blackened Defias Belt | worn 14389
+leather | Blackened Defias | legs | Blackened Defias Leggings | worn 27947
+leather | Blackened Defias | feet | Blackened Defias Boots | worn 21903
+leather | of the Fang | head | Mask of the Fang | style
+leather | of the Fang | shoulders | Mantle of the Fang | style
+leather | of the Fang | chest | Armor of the Fang | worn 17091
+leather | of the Fang | wrists | Bracers of the Fang | style
+leather | of the Fang | hands | Gloves of the Fang | worn 19125
+leather | of the Fang | waist | Belt of the Fang | worn 28384
+leather | of the Fang | legs | Leggings of the Fang | worn 28385
+leather | of the Fang | feet | Footpads of the Fang | worn 27949
+leather | Devilsaur | head | Devilsaur Helm | style
+leather | Devilsaur | shoulders | Devilsaur Shoulders | style
+leather | Devilsaur | chest | Devilsaur Armor | style
+leather | Devilsaur | wrists | Devilsaur Bracers | style
+leather | Devilsaur | hands | Devilsaur Gauntlets | worn 26072
+leather | Devilsaur | waist | Devilsaur Belt | style
+leather | Devilsaur | legs | Devilsaur Leggings | worn 26071
+leather | Devilsaur | feet | Devilsaur Boots | style
+leather | Cadaverous | head | Cadaverous Hood | style
+leather | Cadaverous | shoulders | Cadaverous Mantle | style
+leather | Cadaverous | chest | Cadaverous Armor | worn 25249
+leather | Cadaverous | wrists | Cadaverous Bracers | style
+leather | Cadaverous | hands | Cadaverous Gloves | worn 25253
+leather | Cadaverous | waist | Cadaverous Belt | worn 25248
+leather | Cadaverous | legs | Cadaverous Leggings | worn 26966
+leather | Cadaverous | feet | Cadaverous Walkers | worn 11571
+cloth | Azure Silk | head | Azure Silk Hood | worn 15283
+cloth | Azure Silk | shoulders | Azure Silk Mantle | near 17132
+cloth | Azure Silk | chest | Azure Silk Vest | worn 17128
+cloth | Azure Silk | wrists | Azure Silk Cuffs | style
+cloth | Azure Silk | hands | Azure Silk Gloves | worn 17130
+cloth | Azure Silk | waist | Azure Silk Belt | worn 13664
+cloth | Azure Silk | legs | Azure Silk Pants | worn 13649
+cloth | Azure Silk | feet | Azure Silk Boots | style
+cloth | of Doan | head | Hood of Doan | style
+cloth | of Doan | shoulders | Mantle of Doan | worn 4488
+cloth | of Doan | chest | Robe of Doan | worn 12673
+cloth | of Doan | wrists | Bracers of Doan | style
+cloth | of Doan | hands | Gloves of Doan | style
+cloth | of Doan | waist | Sash of Doan | style
+cloth | of Doan | legs | Leggings of Doan | style
+cloth | of Doan | feet | Boots of Doan | style
+cloth | Shadoweave | head | Shadoweave Mask | worn 41842
+cloth | Shadoweave | shoulders | Shadoweave Shoulders | worn 18866
+cloth | Shadoweave | chest | Shadoweave Robe | worn 24951
+cloth | Shadoweave | wrists | Shadoweave Cuffs | style
+cloth | Shadoweave | hands | Shadoweave Gloves | worn 19055
+cloth | Shadoweave | waist | Shadoweave Belt | worn 58418
+cloth | Shadoweave | legs | Shadoweave Pants | worn 19061
+cloth | Shadoweave | feet | Shadoweave Boots | worn 19051
+cloth | Necropile | head | Necropile Cowl | style
+cloth | Necropile | shoulders | Necropile Mantle | worn 25247
+cloth | Necropile | chest | Necropile Robe | worn 25245
+cloth | Necropile | wrists | Necropile Cuffs | worn 4607
+cloth | Necropile | hands | Necropile Gloves | style
+cloth | Necropile | waist | Necropile Sash | style
+cloth | Necropile | legs | Necropile Leggings | worn 25255
+cloth | Necropile | feet | Necropile Boots | worn 18863
+mail | Green Iron | head | Green Iron Helm | worn 25658
+mail | Green Iron | shoulders | Green Iron Shoulders | worn 9422
+mail | Green Iron | chest | Green Iron Hauberk | worn 13088
+mail | Green Iron | wrists | Green Iron Bracers | worn 9417
+mail | Green Iron | hands | Green Iron Gauntlets | worn 9414
+mail | Green Iron | waist | Green Iron Belt | style
+mail | Green Iron | legs | Green Iron Leggings | worn 9415
+mail | Green Iron | feet | Green Iron Boots | worn 9412
+mail | Scarlet | head | Scarlet Helm | style
+mail | Scarlet | shoulders | Scarlet Pauldrons | style
+mail | Scarlet | chest | Scarlet Chestpiece | worn 19049
+mail | Scarlet | wrists | Scarlet Wristguards | worn 28382
+mail | Scarlet | hands | Scarlet Gauntlets | worn 15816
+mail | Scarlet | waist | Scarlet Belt | worn 27951
+mail | Scarlet | legs | Scarlet Leggings | worn 3519
+mail | Scarlet | feet | Scarlet Boots | worn 28383
+mail | Blue Dragonscale | head | Blue Dragonscale Helm | style
+mail | Blue Dragonscale | shoulders | Blue Dragonscale Shoulders | worn 25677
+mail | Blue Dragonscale | chest | Blue Dragonscale Breastplate | worn 25676
+mail | Blue Dragonscale | wrists | Blue Dragonscale Bracers | style
+mail | Blue Dragonscale | hands | Blue Dragonscale Gauntlets | style
+mail | Blue Dragonscale | waist | Blue Dragonscale Belt | style
+mail | Blue Dragonscale | legs | Blue Dragonscale Leggings | worn 32760
+mail | Blue Dragonscale | feet | Blue Dragonscale Boots | style
+mail | Green Dragonscale | head | Green Dragonscale Helm | style
+mail | Green Dragonscale | shoulders | Green Dragonscale Shoulders | near 27945
+mail | Green Dragonscale | chest | Green Dragonscale Breastplate | worn 25671
+mail | Green Dragonscale | wrists | Green Dragonscale Bracers | style
+mail | Green Dragonscale | hands | Green Dragonscale Gauntlets | worn 32762
+mail | Green Dragonscale | waist | Green Dragonscale Belt | style
+mail | Green Dragonscale | legs | Green Dragonscale Leggings | worn 25673
+mail | Green Dragonscale | feet | Green Dragonscale Boots | near 28760

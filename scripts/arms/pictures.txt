@@ -1,0 +1,764 @@
+# What each weapon and shield was drawn after: model (gw_<model>.glb) | WoW's name for it | where the picture is from, and the item's display id.
+#   model  WoW's own model, whole and large: https://wow.zamimg.com/modelviewer/<live|wrath|classic>/webthumbs/item/<id % 256>/<id>.png
+#   shot   a large picture of the model held in the game, from the wiki (its own thumbnail is missing)
+#   near   the same, of another item with that model or the nearest to it (its own has no picture)
+#   art    Blizzard's own painting of it, large and whole
+#   icon   there is none but its small icon, which crops and turns it: never a new one so (weaponPictures.test.ts)
+abaddon | Abaddon | model 58945
+abom_knuckles | Abomination Knuckles | model 64466
+adamantine_repeater | Adamantine Repeater | model 41423
+aegis_blood_god | Aegis of the Blood God | model 32561
+aether_staff | Sister Svalna's Aether Staff | model 64338
+ahnkahet_wand | Wand of Ahn'kahet | model 55720
+aldori_shield | Aldori Legacy Defender | model 40862
+algalon_bulwark | Bulwark of Algalon | model 59295
+amani_bow | Ancient Amani Longbow | model 48215
+angelic_aegis | Aegis of Angelic Fortune | model 48906
+antonidas_aegis | Antonidas's Aegis of Rapt Concentration | model 45204
+anvilbreaker | Ironfoe | model 23618
+apolyon | Apolyon, the Soul-Render | model 48023
+apostle_argus | Apostle of Argus | shot
+arcanite_rifle | Flawless Arcanite Rifle | model 24721
+arced_war_axe | Arced War Axe | model 11165
+archaic_defender | Archaic Defender | model 20249
+archon_glaive | Archon Glaive | model 60657
+archons_gavel | Archon's Gavel | model 48908
+archus | Archus, Greatstaff of Antonidas | model 64334
+arctic_buckler | Arctic Buckler | model 4743
+argent_defender | Argent Defender | model 25133
+arlokks_grasp | Arlokk's Grasp | model 32615
+ash_shortbow | Hornwood Recurve Bow | model 20722
+ashkandi | Ashkandi, Greatsword of the Brotherhood | model 32000
+atonement | Hammer of Atonement | model 45346
+augelmir | Arm Blade of Augelmir | near 52437
+ayamiss_stinger | Stinger of Ayamiss | model 33838
+azuresong | Azuresong Mageblade | model 29677
+azzinoth_bulwark | Bulwark of Azzinoth | model 45653
+baelog_bow | Baelog's Shortbow | model 20553
+banshee_finger | Banshee Finger | model 24186
+barbarous_blade | Barbarous Blade | model 30853
+barons_baton | Baron's Baton | shot
+barons_scepter | Baron's Scepter | model 21051
+barovian_sword | Barovian Family Sword | model 25649
+bashguuder | Bashguuder | model 25619
+bastion_light | Bastion of Light | model 44863
+bastion_purity | Bastion of Purity | icon
+battle_knife | Battle Knife | model 20414
+battlestar | Aledar's Battlestar | model 60561
+bearded_axe | Bearded Axe | model 22115
+belgaristrasz | Lifeblade of Belgaristrasz | model 50971
+betrayal_dagger | Dagger of Betrayal | model 50971
+betrayer_bow | Black Bow of the Betrayer | model 45485
+bite_serrakis | Bite of Serra'kis | model 20575
+black_bruise | Black Bruise | model 64461
+black_stalk | The Black Stalk | model 35262
+blackhorn_bludgeon | Blackhorn Bludgeon | model 60673
+blackrock_mace | Blackrock Mace | model 5195
+blackwater_cutlass | Blackwater Cutlass | model 8279
+blade_agony | Bloodsurge, Kel'Thuzad's Blade of Agony | model 64531
+blade_hanna | Blade of Hanna | model 5193
+blade_infamy | Blade of Infamy | model 45799
+blade_savagery | Blade of Savagery | model 47226
+blastershot | Blastershot Launcher | model 29163
+bleeding_hollow | Bleeding Hollow Warhammer | near 41785
+blood_knight_shield | Blood Knight Defender | icon
+blood_talon | Blood Talon | model 23271
+bloodfire_staff | Bloodfire Greatstaff | model 37290
+bloodfist | Bloodfist | model 21715
+bloodlust_buckler | Bloodlust Buckler | model 27202
+bloodmaw | Bloodmaw Magus-Blade | model 43036
+bloodsipper | Bloodsipper | model 64654
+bloodskull | Bloodskull Destroyer | model 42212
+bloodvenom | Bloodvenom Blade | model 64535
+bludstone | Bludstone Hammer | model 28681
+blue_pavise | Lost Pavise of the Blue Flight | model 64415
+boggspine | Boggspine Knuckles | model 42408
+bone_knuckles | Bone Knuckles | icon
+bone_shredder | White Bone Shredder | model 21855
+bone_splitter | Bone Warden's Splitter | model 64471
+bonecleaver | Ancient Hakkari Manslayer | model 34718
+bonereaver | Bonereaver's Edge | model 32199
+bonescraper | Bonescraper | model 25614
+bonespike | Frozen Bonespike | model 64646
+bonesplitter_greataxe | Whirlwind Axe | model 22734
+bonewing_bow | Ancient Bone Bow | model 30926
+boundless_agony | Boundless Agony | model 45209
+brass_knuckles | Brass Knuckles | model 26592
+briar_wand | Shadow Wand | model 18356
+brimstone_staff | Brimstone Staff | model 35241
+bristleblitz | Bristleblitz Striker | model 45265
+brk_1000 | BRK-1000 | model 60667
+broad_recurve | Huntsman's Recurve Bow | shot
+brutality_blade | Brutality Blade | model 31309
+brutalizer | The Brutalizer | model 44960
+bryntroll | Bryntroll, the Bone Arbiter | model 64879
+buru_skull | Buru's Skull Fragment | model 33867
+bushmaster | Shadowforge Bushmaster | model 20663
+buzzer_blade | Buzzer Blade | model 20347
+castigator | The Castigator | model 35250
+cataclysm_edge | Cataclysm's Edge | model 45776
+cell_keepers_claws | Cell Keeper's Claws | icon
+central_core | Thermaplugg's Central Core | model 18374
+chillpike | Chillpike | model 25631
+chromatic_sword | Chromatically Tempered Sword | model 31867
+cinderfang | Perdition's Blade | model 33615
+citadel_door | Splintered Door of the Citadel | icon
+claw_black_drake | Claw of the Black Drake | model 31880
+claw_celebras | Claw of Celebras | model 29915
+claw_chromaggus | Claw of Chromaggus | model 31865
+claw_frost_wyrm | Claw of the Frost Wyrm | model 35818
+claw_phoenix | Claw of the Phoenix | model 42823
+claw_watcher | Claw of the Watcher | model 42172
+cleaver_unforgiving | Cleaver of the Unforgiving | model 46999
+cloud_waraxe | Cloudstrider's Waraxe | model 50998
+cobweb_machete | Cobweb Machete | model 51711
+coilfang_needler | Coilfang Needler | near 39002
+cold_forged | Cold Forged Hammer | model 33072
+coldrage_dagger | Coldrage Dagger | model 20572
+collection_shield | Collection Plate | model 4458
+colossal_cleaver | Colossal Skull-Clad Cleaver | model 55709
+compact_shotgun | Compact Shotgun | model 6592
+constellus | Constellus | model 61654
+control_rod | Nether Core's Control Rod | model 44799
+cooks_mallet | Cookie's Tenderizer | model 20953
+copper_battleaxe | Copper Battle Axe | model 8516
+corpsehewer | Corpsemaker | model 22217
+corroded_pike | Saliva Corroded Pike | model 55017
+corrupted_ashbringer | Corrupted Ashbringer | model 35097
+creepjacker | Creepjacker | icon
+crescent_staff | Crescent Staff | model 12286
+crest_retribution | Crest of Retribution | model 23825
+crimson_hatchet | Butcher's Cleaver | model 8466
+crimson_shocker | Crimson Shocker | model 29195
+crimson_steel | Crimson Steel | model 53195
+cross_dagger | Cross Dagger | model 6443
+crow_reaper | Crow Wing Reaper | model 39958
+crowd_pummeler | Manual Crowd Pummeler | model 19645
+cruel_hand | The Cruel Hand of Timmy | model 24111
+crulshorukh | Crul'shorukh, Edge of Chaos | model 31870
+crusaders_glory | Crusader's Glory | model 60617
+crux_apocalypse | Crux of the Apocalypse | model 48026
+crypt_blade | Crypt Lord's Deft Blade | model 51726
+crystal_spire | Crystal Spire of Karabor | model 45365
+crystalfang | Fang of the Crystal Spider | model 23791
+crystalfire_staff | Crystalfire Staff | model 39050
+cursed_felblade | Cursed Felblade | model 24981
+dalsons_shotgun | Farmer Dalson's Shotgun | model 13060
+dark_blessing | Dark Blessing | model 46994
+dark_edge | Dark Edge of Insanity | model 33435
+dark_iron_reaver | Dark Iron Reaver | model 28848
+dark_zweihander | Zweihander | model 22098
+dawns_edge | Dawn's Edge | model 23236
+deadly_fist_blades | Deadly Fist Blades | model 26596
+deadly_kris | Deadly Kris | model 28348
+deathbringer | Deathbringer | model 29161
+deaths_bargain | Death's Bargain | model 35654
+deaths_sting | Death's Sting | model 34513
+deathshead_bow | Death's Head Crossbow | model 60595
+deliriums_touch | Delirium's Touch | model 59379
+deliverance | Deliverance | model 58879
+demon_smasher | Demon Smasher | shot
+demonblood | Demonblood Eviscerator | art
+demonshear | Demonshear | model 24049
+despair | Despair | model 39957
+devotion | Devotion | model 58917
+diabolic_skiver | Diabolic Skiver | model 22209
+diamond_sledge | Diamond-Core Sledgemace | model 38827
+dimensional_blade | Dimensional Blade | model 13078
+dire_nail | Dire Nail | model 20273
+dire_wand | Dire Wand | model 20851
+distant_land | Distant Land | model 64340
+dominion_staff | Staff of Dominance | model 34114
+doomfinger | Doomfinger | model 35263
+doomsaw | Blackhand Doomsaw | model 22792
+draconian_deflector | Draconian Deflector | model 23419
+dragonbreath_cannon | Dragonbreath Hand Cannon | model 31876
+dragonfang | Dragonfang Blade | model 31864
+dragons_call | Dragon's Call | model 20571
+dragons_touch | Dragon's Touch | model 32774
+dragonscale_blade | Dragonscale-Encrusted Longblade | model 48078
+drakkari_bow | Drakkari Hunting Bow | model 49368
+drakonid_blade | Drakonid Arm Blade | model 52437
+dreadforge | Dreadforge Retaliator | model 28719
+dreadlords_blade | Dreadlord's Blade | model 51606
+dreambinder | Dreambinder | model 58921
+dreamhunter | Dreamhunter's Carbine | model 64365
+drillspike_disk | Drillborer Disk | model 34110
+dunebarb | Barb of the Sand Reaver | model 34250
+duskwood_staff | Black Duskwood Staff | model 20329
+dwarf_destroyer | Gurubashi Dwarf Destroyer | model 32577
+dying_light | Dying Light | model 64337
+eagle_shield | Furen's Favor | model 21475
+earthshaker | Earthshaker | model 32162
+earthshaker_maul | Hammer of the Titans | model 25047
+earthshaper | Earthshaper | model 58910
+ebon_greatsword | ebon_greatsword | model 52261
+ebondrake_axe | Axe of the Ebon Drake | model 19130
+ebonhold_buckler | Ebonhold Buckler | model 26232
+edge_cosmos | Edge of the Cosmos | model 40855
+electro_leg | Electrocutioner Leg | model 16538
+elementium | Elementium Reinforced Bulwark | model 31852
+elven_magi | Gift of the Elven Magi | model 24046
+emberhawk | Emberhawk Crossbow | model 41424
+emberstone_staff | Emberstone Staff | model 20340
+emerald_ripper | Emerald Ripper | model 37063
+enchanted_battlehammer | Enchanted Battlehammer | model 23240
+end_dreams | The End of Dreams | model 35710
+endbringer | Endbringer | model 41773
+endless_winter | Staff of Endless Winter | model 58930
+enlightenment | Enlightenment | model 60611
+eredar_wand | Eredar Wand of Obliteration | model 43915
+eskhandar_left | Eskhandar's Left Claw | model 30594
+eskhandar_right | Eskhandar's Right Claw | model 30595
+espadon | Espadon | model 22096
+eternal_darkness | Blade of Eternal Darkness | model 29957
+eternity_barricade | Barricade of Eternity | model 53562
+ethereum_staff | Ethereum Life-Staff | model 42180
+explosive_shotgun | Explosive Shotgun | model 20735
+exsanguination | Shiv of Exsanguination | model 49971
+eye_nerub | The Eye of Nerub | model 35259
+face_death | The Face of Death | model 35576
+facebreaker | The Facebreaker | model 61676
+falinrush | Fal'inrush, Defender of Quel'Thalas | model 64371
+fallen_monarch | Rod of the Fallen Monarch | model 51806
+fallenroot_bow | Fallenroot Longbow | icon
+falrics_chopper | Falric's Wrist-Chopper | model 64761
+false_prophet | Scepter of the False Prophet | model 34485
+fang_faceless | Fang of the Faceless | model 32575
+fang_kalecgos | Fang of Kalecgos | model 49970
+fang_leviathan | Fang of the Leviathan | model 42188
+fang_vashj | Fang of Vashj | model 42189
+fang_venoxis | Fang of Venoxis | model 32576
+felstriker | Felstriker | model 25613
+feltooth | Feltooth Eviscerator | model 42225
+feral_staff | Enraged Feral Staff | model 51691
+fezziks | Fezzik's Autocannon | model 60623
+fiendish_machete | Fiendish Machete | model 30673
+firemaul | Firemaul of Destruction | model 44954
+firesoul | Firesoul | model 59383
+fish_terminator | Nat Pagle's Fish Terminator | model 32450
+fist_deity | Fist of the Deity | art
+flameshield | Dragonheart Flameshield | model 42406
+flarethorn | Flarethorn | model 6555
+fleshshaper | The Fleshshaper | model 51521
+focal_sword | Inventor's Focal Sword | model 29897
+foe_reaper | Foe Reaper | model 8600
+fools_bane | Fool's Bane | model 44823
+foremans_maul | Smite's Mighty Hammer | model 19610
+foremans_reaver | Smite's Reaver | model 13913
+foresters_bow | Farstrider's Forest Bow | shot
+forgotten_star | Wand of the Forgotten Star | near
+forlorn_visions | Greatsword of Forlorn Visions | model 41789
+frightalon | Frightalon | model 20592
+frigid_protector | Protector of Frigid Souls | model 64881
+frostbarb_spear | Ice Barbed Spear | model 31613
+frostguard | Frostguard | model 23274
+frostsnap_wand | Cold Snap | model 31645
+fury_fist | Fury | model 47175
+gahzrilla_fang | Gahz'rilla Fang | model 20311
+galgann_hammer | Galgann's Firehammer | model 18312
+galganns_blaster | Galgann's Fireblaster | model 18298
+gargoyle_femur | Engraved Gargoyle Femur | model 64762
+gargoyles_bite | Gargoyle's Bite | model 28758
+gatorbite_axe | Gatorbite Axe | model 29907
+ghastgrip_wand | Skul's Ghastly Touch | model 24106
+giants_bane | Giant's Bane | model 58899
+glacial_wall | Icecrown Glacial Wall | model 65056
+glacier_vileblade | Glacier Sharpened Vileblade | model 49373
+glaive_pit | Glaive of the Pit | model 40366
+glamour_rod | Illusionary Rod | model 15806
+glass_shooter | Glass Shooter | model 18372
+glittering_axe | Blue Glittering Axe | model 5639
+glorenzelg | Glorenzelg, High-Blade of the Silver Hand | model 64557
+gnarled_staff | Gnarled Staff | model 22146
+gnoll_warclub | Heavy Gnoll War Club | model 5527
+goldplated_buckler | Gold-Plated Buckler | model 18523
+golem_sticker | Golem-Shard Sticker | near 59372
+gorehowl | Gorehowl | model 40922
+grand_crusader | Hammer of the Grand Crusader | model 23239
+gravelords_runeblade | Runeblade of Baron Rivendare | model 24166
+gravestone_rod | Gravestone Scepter | model 20824
+great_worm | Larvae of the Great Worm | model 34484
+greatermystic_wand | Greater Mystic Wand | model 21101
+greatspear | Hersir's Greatspear | model 64382
+greed | Greed | model 54894
+gressil | Gressil, Dawn of Ruin | model 36378
+grilek_carver | Gri'lek's Carver | model 36762
+grip_mannoroth | Grip of Mannoroth | model 48002
+grizzles_skinner | Grizzle's Skinner | model 28765
+gronn_axe | Axe of the Gronn Lords | model 45804
+gutbuster | Gutbuster | model 64499
+gutgore_ripper | Gutgore Ripper | model 34111
+guttbuster | Guttbuster | model 28769
+hailstorm | Hailstorm | model 53563
+halberd_desolation | Halberd of Desolation | model 45318
+hale_magefire | Staff of Hale Magefire | model 28701
+hammer_grief | Hammer of Grief | model 51163
+hammer_jizhi | Hammer of Ji'zhi | model 34331
+hand_deceiver | Hand of the Deceiver | model 48028
+hardened_heart | Kaz'rogal's Hardened Heart | model 44865
+harquebus | Burstshot Harquebus | model 8257
+harvester_souls | The Harvester of Souls | model 39965
+havocs_call | Havoc's Call, Blade of Lordaeron Kings | shot
+hawk_bow | Skyfire Hawk-Bow | model 40908
+headsmans_cleaver | Executioner's Cleaver | model 23228
+heart_agamaggan | Heart of Agamaggan | model 18454
+heartless | Heartless | model 46985
+heartpierce | Heartpierce | model 64669
+heartrazor | Heartrazor | model 42179
+heartseeker | Heartseeker | model 23248
+heartshiver | Heartshiver | model 64743
+heartstriker | Heartstriker | model 32080
+heavens_fall | Heaven's Fall, Kryss of a Thousand Lies | model 64996
+heavy_knuckles | Heavy Iron Knuckles | model 26592
+heavy_mithril_axe | Heavy Mithril Axe | model 16126
+hellreaver | Hellreaver | model 36729
+herald_woe | Herald of Woe | model 31878
+highguard_heater | City Guard Heater Shield | shot
+hoodoo_bow | Hoodoo Hunting Bow | model 32571
+hook_dagger | Hook Dagger | model 20396
+horrid_dreams | Greatsword of Horrid Dreams | model 41781
+houndmaster_bow | Houndmaster's Bow | model 28780
+houndmaster_rifle | Houndmaster's Rifle | model 28781
+howitzer | Willey's Portable Howitzer | model 18298
+huhuran_stinger | Huhuran's Stinger | model 34223
+hungering_cold | The Hungering Cold | model 35575
+huntmasters_halberd | Huntmaster's Halberd | shot
+hurd_smasher | Hurd Smasher | model 23742
+hydrocane | Hydrocane | model 20323
+hyper_scythe | Plasma Rat's Hyper-Scythe | model 41554
+hypnotic_blade | Hypnotic Blade | model 20318
+iblis | Iblis, Blade of the Fallen Seraph | model 36376
+ice_spire | Ice Spire Scepter | model 49366
+icefall | Icefall Blade | model 60609
+imminent_doom | Crossbow of Imminent Doom | model 33828
+impaling_harpoon | Impaling Harpoon | model 5949
+impaling_spike | Corpse-Impaling Spike | model 64357
+infinite_mysteries | Staff of Infinite Mysteries | model 40370
+infused_warmaul | Warmaul of Infused Light | model 39847
+insanitys_grip | Insanity's Grip | model 59387
+intensity | Intensity | model 58920
+interrogator | The Interrogator | model 50996
+iron_knuckles | Iron Knuckles | model 3007
+ironsoul | Ironsoul | model 58912
+ironstaff | Ironstaff of Regeneration | model 43210
+irontree_spear | Irontree Spear | shot
+ivy_sprig | Petrified Ivy Sprig | model 59392
+jade_deflector | Jade Deflector | model 22805
+jade_serpentblade | Jade Serpentblade | model 20215
+jaded_dagger | Jaded Crystal Dagger | model 48166
+jagged_bone_fist | Jagged Bone Fist | model 30813
+jailers_baton | Jailer's Baton | model 53207
+jeklik_crusher | Jeklik's Crusher | model 32782
+jindo_hexxer | Jin'do's Hexxer | model 32588
+jindo_judgement | Jin'do's Judgement | model 32613
+jinrohk | Jin'rohk, the Great Apocalypse | model 47042
+justicebringer | Justicebringer | model 60580
+kalimdors_revenge | Kalimdor's Revenge | model 34304
+kams_stick | Kam's Walking Stick | model 20370
+keleseths_seducer | Keleseth's Seducer | model 64463
+kindling_stave | Kindling Stave | model 21723
+kinetic_ripper | Kinetic Ripper | model 59378
+kingsfall | Kingsfall | model 35819
+kreshs_back | Kresh's Back | model 23835
+latros_sword | Latro's Shifting Sword | model 41417
+lava_dredger | Finkle's Lava Dredger | model 31265
+leekas_shield | Leeka's Shield | model 51453
+left_arm | Thermaplugg's Left Arm | model 19298
+leftys_knuckle | Lefty's Brass Knuckle | model 23742
+legacy_axe | Legacy | model 39421
+legion_blunderbuss | Legion Blunderbuss | model 41427
+legionkiller | Legionkiller | model 45491
+lethtendris_wand | Lethtendris's Wand | model 30660
+lich_blade | Cursed Lich Blade | model 52571
+lifebinder | The Lifebinder | model 58925
+lightfathom | Lightfathom Scepter | model 47438
+lightning_staff | Lightning Giant Staff | model 51938
+lights_justice | Light's Justice | model 40923
+lightstone_hammer | Aurastone Hammer | model 34109
+lionhead | Lionhead Slasher | model 60578
+living_root | Living Root | model 20336
+lokamir | Lok'amir il Romathis | model 31863
+long_falx | Dacian Falx | model 22097
+lordaeron_crest | Royal Crest of Lordaeron | model 54064
+lost_souls | Scepter of Lost Souls | model 59391
+lotrafen | Lotrafen, Spear of the Damned | model 58915
+lucky_sun | Lucky Old Sun | model 64744
+luminescent_rod | Luminescent Rod of the Naaru | model 41668
+lunar_wand | Lunar Wand | model 28577
+maelstrom_fury | The Maelstrom's Fury | model 45294
+maexxna_fang | Maexxna's Fang | model 35709
+mage_eye | "Mage-Eye" Blunderbuss | model 20729
+maghari_staff | Mag'hari Chieftain's Staff | model 64341
+magician_staff | Magician Staff | model 28578
+magnetized_emitter | Magnetized Projectile Emitter | model 58900
+magus_staff | Magus Long Staff | model 28580
+maladath | Maladath, Runed Blade of the Black Flight | model 31866
+malchazeen | Malchazeen | model 40937
+malistar | Malistar's Defender | model 29702
+mallet_tides | Mallet of the Tides | model 42193
+malowns_slam | Malown's Slam | model 25629
+mana_wand | Mana Channeling Wand | model 25076
+mandokir_sting | Mandokir's Sting | model 32570
+manslayer_qiraji | Manslayer of the Qiraji | model 33882
+marli_touch | Mar'li's Touch | model 32582
+marrowstrike | Marrowstrike | model 40365
+masticator | The Masticator | model 58895
+measuring_rod | Ancient Measuring Rod | model 51931
+medicine_staff | Medicine Staff | model 20401
+megashot | Megashot Rifle | model 4427
+menethil | Might of Menethil | model 35239
+merc_sword | Merc Sword | model 20111
+messenger_fate | Messenger of Fate | model 47605
+meteor_shard | Meteor Shard | model 20536
+midnight_axe | Midnight Axe | model 22250
+midnight_haze | Midnight Haze | model 35244
+midnight_sun | Midnight Sun | model 64675
+mindblade | Nathrezim Mindblade | model 43098
+minuteman_pike | Minuteman Pike | shot
+mire_spear | Muckdweller Spear | shot
+misery_end | Misery's End | model 61659
+mithril_sabre | Wicked Mithril Blade | model 16128
+mojo_crusher | Mojo Masked Crusher | model 52574
+monks_staff | Monk's Staff | model 20357
+monolithic_cleaver | Ingvar's Monolithic Cleaver | model 49356
+monstrous_glaive | Monstrous Glaive | model 30836
+moonsong | Quel'Serrar | model 52784
+moonsteel_broadsword | Moonsteel Broadsword | model 7324
+morbid_dawn | Morbid Dawn | model 20172
+mouldering_tower | Tower of the Mouldering Corpse | model 64741
+muggs_crosser | Mugg's Crosser | near 40874
+muramasa | Muramasa | model 48079
+muzzle_loader | Hunter's Muzzle Loader | model 20740
+naaru_hammer | Hammer of the Naaru | model 43531
+necrotic_wand | Necrotic Wand | model 20825
+needler | The Needler | model 28672
+nerubenkan | Husk of Nerub'enkan | model 4107
+nether_trident | Nether Trident | model 39894
+netherbane | Netherbane | model 42177
+netherwing_wand | Wand of the Netherwing | model 43449
+neverending_winter | Neverending Winter | model 64409
+new_moon | Blade of the New Moon | model 30724
+nexus_greatstaff | Greatstaff of the Nexus | model 62285
+nexus_key | The Nexus Key | model 47435
+nexus_scepter | Grand Scepter of the Nexus-Kings | model 40359
+nexus_torch | Nexus Torch | model 43088
+nibelung | Nibelung | model 64342
+nightblade | Rune-Etched Nightblade | model 58940
+nightmace | Terokk's Nightmace | model 41871
+nightmare_ender | Nightmare Ender | model 64360
+nightstaff | Nightstaff of the Everliving | model 40899
+nightstalker_bow | Nightstalker Bow | model 20650
+nightsting | Core Hound Tooth | model 33626
+nightwatch_bow | Sentinel's Night Bow | shot
+noble_bulwark | Bulwark of the Noble Protector | model 50911
+north_shortsword | Northern Shortsword | model 20157
+northern_barrier | Northern Barrier | model 61884
+noxious_shooter | Noxious Shooter | model 29924
+oathbinder | Oathbinder, Charge of the Ranger-General | model 64390
+obsidian_blade | Obsidian Edged Blade | model 34112
+odos_ley_staff | Odo's Ley Staff | model 20335
+olaf_shield | Olaf's All Purpose Shield | model 18826
+old_blunderbuss | old_blunderbuss | model 6606
+opaque_wand | Opaque Wand | model 20903
+orb_blue | orb_blue | model 28472
+orb_ember | Magmus Stone | model 28795
+orb_moss | Cloud Stone | model 29914
+orb_sun | orb_sun | model 25072
+orb_violet | Enthralled Sphere | model 21602
+orca_harpoon | Orca-Hunter's Harpoon | model 64758
+orcish_deathblade | Orcish Deathblade | model 60621
+overlords_shield | Overlord's Shield | model 18815
+oxheart | Oxheart | model 64393
+peacekeeper | Peacekeeper Blade | model 60564
+peashooter | Lil Timmy's Peashooter | model 21071
+petrified_bark | Petrified Bark Shield | model 30706
+phantom_blade | Phantom Blade | model 25053
+phoenix_twinblade | Twinblade of the Phoenix | model 42183
+phosphor_blade | Phosphorescent Blade | model 43090
+pierces_pistol | Pierce's Pistol | icon
+pillar_ferocity | Pillar of Ferocity | model 45224
+pitchfork | Pitchfork of Madness | model 32446
+plague_bearer | The Plague Bearer | model 35577
+plaguerot_sprig | Plaguerot Sprig | model 21027
+planked_shield | Ancient Defender | model 27126
+platinum_guard | Rifle of the Platinum Guard | model 58901
+priestess_mace | Battle-Mace of the High Priestess | model 39389
+prismatic_wand | Wand of Prismatic Focus | model 45357
+prison_shank | Prison Shank | model 20359
+prison_shotgun | Prison Warden's Shotgun | model 54997
+projectile_activator | Projectile Activator | model 41433
+prophet_spine | Death Prophet Spine | icon
+pugius | Pugius, Fist of Defiance | model 64467
+pulse_baton | Pulse Baton | model 58906
+pulse_staff | Crystalheart Pulse-Staff | model 41555
+pulverizer | Dark Iron Pulverizer | model 25046
+qiraji_prophets | Staff of the Qiraji Prophets | model 33429
+qiraji_ripper | Ancient Qiraji Ripper | model 41491
+qiraji_wand | Wand of Qiraji Nobility | model 34198
+quantum_blade | Quantum Blade | model 42219
+quelthalas_bow | Golden Bow of Quel'Thalas | model 48294
+quiver_heavy | quiver_heavy | model 21322
+quiver_light | quiver_light | model 21328
+quiver_night | quiver_night | model 21332
+quiver_sinew | quiver_sinew | model 31162
+rage_fist | Rage | model 47176
+raider_scimitar | Scimitar | model 22079
+ramaladni | Ramaladni's Blade of Culling | model 64321
+rapture | Rapture | model 58931
+ravager | Ravager | model 22221
+razorscale_talon | Razorscale Talon | model 58941
+reaver_infinites | Reaver of the Infinites | model 41784
+reckoning | Reckoning | model 60608
+recruits_bow | Thalassian Recruit's Bow | shot
+red_dragonscale | Red Dragonscale Protector | model 31851
+redeemed_crusader | Maul of the Redeemed Crusader | model 36518
+redmask_barb | Cruel Barb | model 7311
+reflex_blades | Reflex Blades | model 42174
+reign_misery | Reign of Misery | model 47992
+relentless_edge | Relentless Edge | model 58916
+relentless_scythe | Relentless Scythe | model 23683
+rib_spreader | Rib Spreader | model 64681
+rigormortis | Rigormortis | model 64546
+rimebane | Rimebane Rifle | icon
+rimefang_claw | Rimefang's Claw | model 64763
+ringed_blackjack | Wicked Blackjack | model 3498
+riot_shield | Riot Shield | near
+rising_tide | Rising Tide | model 44959
+rock_pulverizer | Rock Pulverizer | model 19596
+rocket_ripper | Recoilless Rocket Ripper X-54 | model 41431
+rockslicer | Rockslicer | model 19242
+rod_sleepwalker | Rod of the Sleepwalker | model 20327
+ruby_claret | Wand of Ruby Claret | model 64995
+runed_soulblade | Runed Soulblade | art
+runed_soulsaber | Runed Soulblade (one-handed) | art
+runeglass_reaper | Arcanite Reaper | model 23904
+runesong | Runesong Dagger | model 42561
+sacrificial_dagger | Qiraji Sacrificial Dagger | model 33894
+salbac_shield | Salbac Shield | model 18789
+sanctification | Hammer of Sanctification | model 48029
+sand_hammer | Sand Polished Hammer | model 34339
+sandfang | Jang'thraze the Protector | model 20031
+sandlash | Sul'thraze the Lasher | model 45946
+sangthraze | Sang'thraze the Deflector | model 20032
+sanlayn_wand | Wand of the San'layn | model 43088
+saronite_dragon | Golden Saronite Dragon | model 58897
+satyrs_bow | Satyr's Bow | model 30683
+scalpel | Flesh-Carving Scalpel | model 64656
+scalping_tomahawk | Scalping Tomahawk | model 19299
+scarlet_kris | Scarlet Kris | model 3363
+scholars_charge | Headmaster's Charge | model 45947
+screeching_bow | Screeching Bow | model 31240
+searing_bow | Bow of Searing Arrows | model 20552
+seethe | Seethe | model 64767
+sequoia_hammer | Sequoia Hammer | model 28521
+serenity | Serenity | model 23244
+serpent_bow | Serpent Spine Longbow | model 43834
+serpentcrest | Serpentcrest Life-Staff | model 40836
+severance | Severance | model 35371
+shaarde_lesser | Shaarde the Lesser | model 41428
+shadow_flame | Staff of the Shadow Flame | model 31960
+shadow_wing | Shadow Wing Focus Staff | model 31964
+shadowbite | Shadowbite | model 59375
+shadowmancer_claw | Claw of the Shadowmancer | model 20320
+shadowstaff | Terokk's Shadowstaff | model 42203
+shadowstrike | Shadowstrike | model 29176
+shahram | Blackblade of Shahram | model 22906
+shard_azzinoth | Shard of Azzinoth | model 45487
+shard_virtuous | Shard of the Virtuous | model 45798
+sharprifle | Telescopic Sharprifle | model 41433
+shredder_talons | Gargoyle Shredder Talons | model 24109
+silithid_claw | Silithid Claw | model 34296
+silithid_femur | Sharpened Silithid Femur | model 41490
+silver_ranger_bow | Silver Ranger's Shortbow | shot
+silveredged_axe | Silver-Edged Axe | model 40298
+silvermoon_shield | Silvermoon Crest Shield | model 42285
+silversong | Mirah's Song | model 26494
+silverwrought_champion | Truesilver Champion | model 23264
+sindorei_staff | Golden Staff of the Sin'dorei | model 48030
+sinister_claws | Staff of Sinister Claws | model 54504
+sirens_cry | Siren's Cry | model 58878
+skullbow | Amanitar Skullbow | model 54525
+skullfire_shield | Skullflame Shield | model 30993
+skullforge | Skullforge Reaver | model 25036
+slavedriver | Slavedriver's Cane | model 24063
+slavemaker | Nerubian Slavemaker | model 35253
+slicing_claw | Slicing Claw | model 26593
+smiths_axe | Thun'grim's Axe | model 19132
+smiting_halberd | Halberd of Smiting | model 32604
+smoldering_claw | Smoldering Claw | model 5290
+solid_maul | Solid Iron Maul | model 19647
+solstice_staff | Solstice Staff | model 28502
+sorcerous_dagger | Sorcerous Dagger | model 31337
+soul_cleaver | Soul Cleaver | model 45492
+soul_conduit | Renataki's Soul Conduit | model 32438
+soulbreaker | Soulbreaker | model 64540
+soulkeeper | Soulkeeper | model 20272
+soulseeker | Soulseeker | model 35240
+soulsplinter | Soulsplinter | model 64760
+soulstring | Soulstring | model 35870
+spectral_kris | Spectral Kris | model 60572
+spellshield | Pulsing Spellshield | model 59289
+spinal_reaper | Spinal Reaper | model 32200
+spinebreaker | The Spinebreaker | model 61678
+spineripper | Hungering Spineripper | model 43246
+spineshatter | Spineshatter | model 31862
+spire_hakkar | Spire of Hakkar | model 20258
+spire_twilight | Spire of Twilight | model 35242
+spiteblade | Spiteblade | model 41414
+splintershard | Splintershard | model 64468
+spore_reed | Calming Spore Reed | model 39057
+sseratus_wand | Wand of Sseratus | model 53117
+staff_restraint | Staff of Restraint | model 53294
+staff_ruins | Staff of the Ruins | model 33809
+staff_westfall | Staff of Westfall | model 20379
+stakethrower | Stakethrower | model 64363
+stalkers_fangs | The Stalker's Fangs | near 39282
+starshard_wand | Lesser Magic Wand | model 21096
+steam_pistol | Arcanite Steam-Pistol | model 42178
+steelhawk | Steelhawk Crossbow | model 41421
+stellaris | Stellaris | model 41786
+stinging_viper | Stinging Viper | model 24741
+stoic_guardian | Rifle of the Stoic Guardian | model 44962
+stone_gavel | Summoner's Stone Gavel | model 50603
+stoneflower | Stoneflower Staff | model 30711
+stonekeeper_spire | Stone Keeper Spire | icon
+stonerender | Stonerender | model 58736
+stoneshatter | Stoneshatter | model 30747
+stoneslayer | Stoneslayer | model 20193
+stormreaver | Stormreaver Warblades | model 42173
+stormshield | Stormshield of Renewal | model 42409
+stormtip | Stormtip | model 59376
+stout_hammer | Stout Battlehammer | model 19699
+strike_hydra | Strike of the Hydra | model 20185
+strikeshot_bow | Striker's Mark | model 30927
+sun_eater | The Sun Eater | model 36716
+sun_king_rod | Rod of the Sun King | model 41873
+sunbird_aegis | Aegis of the Sunbird | model 43239
+sundered_bone | Hatchet of Sundered Bone | model 35258
+sunderer | Annihilator | model 28849
+sunflare | Sunflare | model 48031
+sunforged_cleaver | Sun-Forged Cleaver | model 31300
+sunfury_bow | Sunfury Bow of the Phoenix | model 40859
+supergun | Hi-Tech Supergun | model 18405
+surgeons_needle | Surgeon's Needle | model 64766
+swinetusk_shank | Swinetusk Shank | model 12880
+sword_breaker | Sword Breaker's Bulwark | model 48907
+talon_anzu | Talon of Anzu | model 21620
+talon_cleaver | Drake Talon Cleaver | model 31857
+talon_phoenix | Talon of the Phoenix | model 45689
+taskmaster_axe | Taskmaster Axe | model 19296
+taut_sinew | Bow of Taut Sinew | model 33857
+tears_vanquished | Hellion Glaive | model 60602
+tempest_chaos | Tempest of Chaos | model 45360
+terenas_scepter | Royal Scepter of Terenas II | model 64520
+tharonja_aegis | Tharon'ja's Aegis | model 50607
+the_boomstick | The Boomstick | model 41433
+the_diplomat | The Diplomat | model 60607
+the_key | The Key | model 54989
+thekals_grasp | Thekal's Grasp | model 32776
+theradras_scepter | Princess Theradras' Scepter | model 29939
+thorium_rifle | Thorium Rifle | model 26616
+thoughtblighter | Thoughtblighter | model 32584
+tigule_harpoon | Tigule's Harpoon | model 32430
+timeshifted_dagger | Time-Shifted Dagger | model 43207
+tirisfal_wand | Tirisfal Wand of Ascendancy | model 43916
+titanium_bow | Titanium Compound Bow | model 54501
+tooth_eranikus | Tooth of Eranikus | model 19841
+torch_damned | Torch of the Damned | model 45350
+torrents_staff | Grand Magister's Staff of Torrents | shot
+touch_chaos | Touch of Chaos | model 32595
+touch_madness | Touch of Madness | model 58877
+toxic_revenger | Toxic Revenger | model 20595
+toxin_injector | Toxin Injector | model 35370
+trackers_blade | Tracker's Blade | model 45233
+trauma | Trauma | model 64514
+treants_bane | Treant's Bane | model 30881
+tribal_guardian | Dal'Rend's Tribal Guardian | model 25647
+tribal_spear | Headhunter's Spear | shot
+trindlehaven | Trindlehaven Staff | model 23673
+triptych | Triptych Shield of the Ancients | model 40867
+troll_skullcrusher | The Hand of Antu'sul | model 28194
+trophy_bow | Trophy Gatherer | model 50515
+true_aim | True-Aim Long Rifle | model 60647
+tuskbreaker | Tuskbreaker | model 47010
+twilight_bow | Melmorta's Twilight Longbow | model 41791
+twin_battleaxe | Battle Axe | model 22108
+twinblade_mastery | Twinblade of Mastery | model 41884
+twisted_visage | Twisted Visage | model 58927
+twisted_visions | Blade of Twisted Visions | model 46992
+twisting_nether | Hammer of the Twisting Nether | model 35574
+unbroken_covenant | Blade of the Unbroken Covenant | model 60666
+unholy_claymore | Claymore of Unholy Might | model 35255
+unraveling | Unraveling Reach | model 58928
+unrequited | Blade of the Unrequited | model 42286
+unrequited_mace | War Mace of Unrequited Love | model 50987
+untamed_blade | The Untamed Blade | model 31999
+venom_axe | Amani Venom-Axe | model 38797
+venomspit_bow | Venomstrike | model 20652
+veranus_bane | Veranus' Bane | model 58902
+vexing_cane | Zum'rah's Vexing Cane | model 30472
+vigil_heater | Aegis of the Scarlet Commander | model 18751
+vigil_mace | Hand of Righteousness | model 19735
+vigil_maul | Mograine's Might | model 21252
+vilerend_slicer | Vilerend Slicer | model 23270
+vindicator_aegis | Aegis of the Vindicator | model 45817
+viskag | Vis'kag the Bloodletter | model 32197
+volcanic_hammer | Volcanic Hammer | model 23267
+vulmir | Vulmir, the Northern Tempest | model 59365
+wand_allistarj | Wand of Allistarj | model 28626
+wand_fates | Wand of Fates | model 35262
+warblade | Warblade of the Hakkari | model 32722
+warchiefs_edge | Dal'Rend's Sacred Charge | model 25648
+warp_bow | Ethereal Warp-Bow | model 43202
+warp_thorn | Warp Splinter's Thorn | model 43917
+warpstaff | Warpstaff of Arcanum | model 41788
+warpstorm_blade | Warp-Storm Warblade | model 41790
+warsong_axe | Warsong Howling Axe | model 40900
+web_staff | Life-Staff of the Web Lair | model 51713
+webfang | Venom Web Fang | model 6459
+whispering_blade | Whispering Blade of Slaying | model 43097
+whispering_dead | Wand of the Whispering Dead | model 35262
+widebarrel | Widebarrel Flintlock | model 60623
+widows_embrace | The Widow's Embrace | model 35642
+widows_remorse | Widow's Remorse | model 35247
+wildstaff | Witch Doctor's Wildstaff | model 51691
+willbreaker | The Willbreaker | model 41418
+willeys_scratcher | Willey's Back Scratcher | model 34896
+witchblade | Witchblade | model 24775
+witchfury | Witchfury | model 28598
+witchwand | Blue Diamond Witchwand | model 43491
+withering_dreams | Spire of Withering Dreams | model 58923
+wolfs_paw | Big Bad Wolf's Paw | model 30595
+wolfslayer | Wolfslayer Sniper Rifle | model 41430
+world_breaker | World Breaker | model 41558
+worldcarver | Worldcarver | model 58876
+wormscale | Wormscale Blocker | model 34206
+worn_axe | Dwarven Hatchet | model 19134
+worn_battleaxe | Large Axe | model 22112
+worn_bow | worn_bow | model 8106
+worn_club | Large Club | model 19601
+worn_dagger | Militia Dagger | model 6432
+worn_greatsword | Tarnished Bastard Sword | model 20117
+worn_mace | Militia Hammer | model 19777
+worn_shield | Worn Wooden Shield | model 18730
+worn_spear | Short Spear | model 26500
+worn_sword | Militia Shortsword | model 1544
+wraith_blade | Wraith Blade | model 36371
+wraith_scythe | Wraith Scythe | model 28679
+wrathfire | Wrathfire Hand-Cannon | model 41432
+wrathtide_bow | Wrathtide Longbow | model 42220
+wushoolay_poker | Wushoolay's Poker | model 32439
+xbow_ashen | Ashjre'thul, Crossbow of Smiting | model 32763
+xbow_carver | Bloodseeker | model 32146
+xbow_hunting | Light Crossbow | model 10671
+xbow_loyalist | Gilneas Loyalist Boltshot | shot
+xbow_rebel | Pyrewood Rebel Boltshot | shot
+xbow_talon | Blackcrow | model 22929
+xbow_vigil | Silver Crossbow | model 11247
+xcaliboar | X'caliboar | model 19779
+xorothian | Xorothian Firestick | model 31237
+zhardoom | Zhar'doom, Greatstaff of the Devourer | model 45161
+zinrokh | Zin'rokh, Destroyer of Worlds | model 32603
+zods_bow | Zod's Repeating Longbow | model 65744
+zulian_slicer | Zulian Slicer | model 32356

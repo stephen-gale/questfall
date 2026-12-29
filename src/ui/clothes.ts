@@ -10,6 +10,8 @@ import { asset } from './asset';
 /** What a part is made of. (`none`: a crest, which a plain shirt hasn't.) */
 const STUFF = ['shirt', 'trim', 'leather', 'metal', 'skin', 'trousers', 'boots', 'none', 'linen'] as const;
 type Stuff = typeof STUFF[number];
+/** How a point's told which it is (its `stuff`). */
+export const stuffOf = (s: string) => STUFF.indexOf(s as Stuff);
 /** What each swatch of the bodies' palettes is (its column of 8 and row of 4), by part. */
 const CUT: Record<string, Record<string, Stuff>> = {
   Knight_Body: { '3,0': 'shirt', '6,0': 'leather', '7,1': 'linen', '2,1': 'metal', '7,0': 'trim', '0,1': 'none', '1,1': 'none' },

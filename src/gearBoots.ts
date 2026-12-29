@@ -57,8 +57,19 @@ export function twoOf(inks: { set: RGB[]; leg: RGB[] }): { main: RGB; trim: RGB 
   const far = (p: RGB, q: RGB) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), all = [...inks.set, ...inks.leg].map(c => c.map(v => Math.min(255, v * 1.2 + 6)) as RGB), main = all.find(c => lum(c) > 26) ?? all[0];
   return { main, trim: all.filter(c => far(c, main) > 60).sort((p, q) => lum(q) - lum(p))[0] ?? main.map(v => v + (255 - v) * 0.4) as RGB };
 }
+/** A piece of the tailor's (scripts/suits): cut whole and painted all over, so it needs less made up for its picture. */
+export const cut = (w: Worn) => !w.bare && [w.m.material].flat().some(m => m.name === 'gw_painted');
+export const tailored = (worn: Worn[]) => worn.some(cut);
 /** The left boot with its shaft. `inks` as the trousers'. */
 export function boot(worn: Worn[], stuff: Stuff, inks: { set: RGB[]; leg: RGB[] }, rnd: () => number): THREE.Group {
+  if (tailored(worn)) { // (the whole boot is painted: its short shaft is only drawn up to WoW's, and its stub of a foot out)
+    const own = worn.filter(cut).map(w => still(w, right)).filter(m => m !== null), all = own.flatMap(corners), box = new THREE.Box3().setFromPoints(all), tall = box.max.y - box.min.y, ankle = box.min.y + tall * 0.42, made = new THREE.Group(), x0 = (box.min.x + box.max.x) / 2;
+    const shaft = new THREE.Box3().setFromPoints(all.filter(p => p.y > ankle)), z0 = (shaft.min.z + shaft.max.z) / 2, back = Math.max(...all.filter(p => p.z < z0 - (shaft.max.z - shaft.min.z) * 0.2).map(p => p.y)), S = THREE.MathUtils.smoothstep; // (the back of its top: a knee plate stands up higher in front)
+    const lay = (v: THREE.Vector3) => { if (v.y > back) v.y = back + (v.y - back) * 0.3; const low = 1 - S(v.y, box.min.y + tall * 0.2, ankle), out = Math.max(0, v.z - z0); return v.set(x0 + (v.x - x0) * (1 - 0.14 * low), v.y < ankle ? v.y : ankle + (v.y - ankle) * 1.6, z0 + (v.z - z0) * (v.y < ankle ? 1 : 0.94) + out * 0.75 * low); };
+    for (const m of own) { const at = m.geometry.getAttribute('position') as THREE.BufferAttribute, v = new THREE.Vector3(); for (let k = 0; k < at.count; k++) { lay(v.fromBufferAttribute(at, k)); at.setXYZ(k, v.x, v.y, v.z); } for (const q of [m.material].flat()) q.side = THREE.DoubleSide; made.add(m); }
+    const rim = new THREE.Box3().setFromPoints(all.filter(p => p.y > back - tall * 0.15).map(p => lay(p.clone()))), mid = rim.getCenter(new THREE.Vector3()), size = rim.getSize(new THREE.Vector3());
+    const well = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0x0b0806 })); well.scale.set(size.x * 0.42, size.z * 0.44, 1); well.rotation.x = -Math.PI / 2; well.position.set(mid.x, ankle + (back - ankle) * 1.6 - tall * 0.12, mid.z); made.add(well); return made;
+  }
   const out = new THREE.Group(), parts = worn.map(w => still(w, right)).filter(m => m !== null); out.add(...parts);
   const pts = worn.filter(w => w.bare).flatMap(w => corners(still(w, right)));
   const b = new THREE.Box3().setFromPoints(pts), h = b.max.y - b.min.y, neck = new THREE.Box3().setFromPoints(pts.filter(p => p.y > b.min.y + h * 0.7)), A = (neck.max.x - neck.min.x) / 2 * 1.06, B = (neck.max.z - neck.min.z) / 2 * 1.06, x0 = (neck.min.x + neck.max.x) / 2, z0 = (neck.min.z + neck.max.z) / 2;

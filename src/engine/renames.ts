@@ -7,6 +7,7 @@ const FAMILIES: Record<string, string> = {
   "Ossuary": "Cadaverous", "Nightstitch": "Nightshade", "Wildtracker": "Tracker's", "Feathermantle": "Grand", "Skysilk": "Azure Silk",
   "Duskweave": "Black Mageweave", "Umbral": "Shadoweave", "Boneshroud": "Necropile", "Spellwarden's": "Elegant", "Faithful": "Celestial",
   "Nightwhisper": "Bonecaster's", "Ringmail": "Light Mail", "Wyrmscale": "Green Dragonscale", "Stormcaller's": "Triumphant",
+  "Scout's": "Scouting",
   "Turalyan's": "Turalyon's", "VanCleaf's": "VanCleef's", "Wryn's": "Wrynn's", "Malfurian's": "Malfurion's", "Khadgor's": "Khadgar's",
   "Velan's": "Velen's", "Kel'Thuzar's": "Kel'Thuzad's", "Nobunda's": "Nobundo's", "Thassarion's": "Thassarian's",
 };
@@ -292,5 +293,5 @@ const SET_ARMS: readonly (readonly [now: string, were: string])[] = [
 ];
 for (const [now, were] of SET_ARMS) for (const was of were.split('|')) ITEMS[was] = now;
 const BEGAN = new RegExp(`^(${Object.keys(FAMILIES).join('|')})(?= )`);
-/** An item's name as it is now. */
-export const nowNamed = (name: string) => ITEMS[name] ?? name.replace(BEGAN, (was, _word, _at, whole: string) => (was === "Stormcaller's" && !/ of /.test(whole) ? was : FAMILIES[was]));
+/** An item's name as it is now. (WoW has no Scout's suit: the leather of those levels is its Scouting set.) */
+export const nowNamed = (name: string) => ITEMS[name] ?? name.replace(BEGAN, (was, _word, _at, whole: string) => (was === "Stormcaller's" && !/ of /.test(whole) ? was : FAMILIES[was])).replace(/^Scouting (Shoulderpads|Jerkin|Pants)\b/, (_all, piece: string) => `Scouting ${{ Shoulderpads: 'Spaulders', Jerkin: 'Tunic', Pants: 'Trousers' }[piece]}`);

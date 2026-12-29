@@ -19,13 +19,13 @@ const jobs = {};
 for (const f of readdirSync('public/models/props')) { const n = /^gw_(.*)\.glb$/.exec(f)?.[1]; if (n) jobs[`gw_${n}`] = { fn: 'weaponIcon', args: [n], out: `w_${n}` }; }
 // (the greens' and blues' suits, a level inside each one's ten, on a class that wears them; then every class's own, Tier 0 to 10)
 const SHARED = { // (a_<this>, by class of level: src/engine/gearNames.ts, the greens' suits and the blues')
-  plate: ['knight', ['plate0', 'plate9', 'plate10', 'plate11', 'plate3', 'plate12'], ['', 'plate1', 'plate2', 'plate13', 'plate4', '']],
-  leather: ['rogue', ['leather0', 'leather11', 'leather12', 'leather13', 'leather14', 'leather15'], ['', 'leather1', 'leather2', 'leather3', 'leather4', '']],
-  cloth: ['mage', ['cloth0', 'cloth18', 'cloth2', 'cloth20', 'cloth21', 'cloth22'], ['', 'cloth1', 'cloth19', 'cloth3', 'cloth4', '']],
-  mail: ['shaman', ['mail13', 'mail14', 'mail15', 'mail23', 'mail25', 'mail26'], ['', 'mail27', 'mail28', 'mail24', 'mail17', '']],
+  plate: ['knight', ['plate20', 'plate21', 'plate22', 'plate23', 'plate24', 'plate25'], ['', 'plate26', 'plate27', 'plate28', 'plate29', '']],
+  leather: ['rogue', ['leather20', 'leather21', 'leather22', 'leather23', 'leather24', 'leather25'], ['', 'leather26', 'leather27', 'leather28', 'leather29', '']],
+  cloth: ['mage', ['cloth30', 'cloth31', 'cloth32', 'cloth33', 'cloth34', 'cloth35'], ['', 'cloth36', 'cloth37', 'cloth38', 'cloth39', '']],
+  mail: ['shaman', ['mail40', 'mail41', 'mail42', 'mail43', 'mail44', 'mail45'], ['', 'mail46', 'mail47', 'mail48', 'mail49', '']],
 };
 for (const [m, [cls, ...rows]] of Object.entries(SHARED)) rows.forEach((row, fine) => row.forEach((name, b) => {
-  if (name) jobs[name] = { fn: 'armourIcons', args: [cls, Object.fromEntries(SLOTS.map(s => [s, [b * 10 + 5, m === 'plate' ? undefined : m, 0, fine ? 'blue' : 'green']])), cls === 'shaman' ? 'dwarf' : undefined], out: `a_${name}` };
+  if (name) jobs[name] = { fn: 'armourIcons', args: [cls, Object.fromEntries(SLOTS.map(s => [s, [b * 10 + 5, m === 'plate' ? undefined : m, 0, fine ? 'blue' : 'green']]))], out: `a_${name}` };
 }));
 // (no human is a Hunter, a Druid or a Shaman, so their later sets are on another race's body only)
 const RACE = { archer: 'dwarf', druid: 'nightelf', shaman: 'dwarf' };

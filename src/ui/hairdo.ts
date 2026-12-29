@@ -193,7 +193,7 @@ function crowned(f: Figure): boolean {
  *  closed on top it's that, in one's own colour (nothing, if bald; braids and tails modelled hanging out of it stay put by). `hair`, `ears`, `nose`: what else it covers (gearLook.ts). True if the hair modelled is what's showing. */
 export function underHelm(f: Figure, race: string | undefined, hair: boolean, ears: boolean, nose: boolean): boolean {
   const kind = f.body.userData.hairdo as 'hair' | 'bald' | undefined, face = f.body.getObjectByName('Facial'), woman = heroOf(f.key)?.woman;
-  if (face) face.visible = /^(troll|draenei|dwarf)$/.test(race ?? '') ? !hair : woman ? !ears && !nose : !hair && !nose;
+  if (face) face.visible = /^(troll|draenei|dwarf)$/.test(race ?? '') ? !hair && !(race === 'dwarf' && nose) : woman ? !ears && !nose : !hair && !nose;
   if (!kind) return true;
   const over = kind === 'hair' && (hair || crowned(f)), as = over && !/^(orc|troll)$/.test(race ?? ''); // (as modelled; an Orc's or Troll's stood up through it, so theirs is all inside)
   for (const h of headsOf(f)) if (h.userData.bare && h.userData.as !== as) { h.userData.as = as; h.geometry = as ? h.userData.full : h.userData.bare; delete h.userData.whole; delete h.userData.knotted; }
