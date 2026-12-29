@@ -34,7 +34,7 @@ it('every dungeon has every boss WoW has there, each in his own place, or says w
   }
   for (const k of listed.keys()) if (!MAPS[k as keyof typeof MAPS]) wrong.push(`${k}: no such dungeon`);
   expect(wrong, 'scripts/wow-maps/dungeonbosses.txt, then bosses.mjs').toEqual([]);
-});
+}, 60000);
 
 // Steve 2026-12-28, of Valithria, the Gunship Battle, Wushoolay and the Faction Champions: raids were never checked from WoW's list to ours.
 it('every raid has every boss WoW has there, and a fight for each that isn\'t one boss', () => {

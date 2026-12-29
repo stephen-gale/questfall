@@ -52,7 +52,7 @@
   "forest": ["The Twin Colossals", -15, 6],
   "forgeofsouls": ["The Soul Grinder", 0, 0, 2, 0, {"who": [["devourer", 0, 4]]}],
   "ghostlands": ["Windrunner Spire", 0, -6],
-  "gnomeregan": ["Thermaplugg's Platform", 0, -2, 2, 0, {"who": [["thermaplugg", 0, 4]]}],
+  "gnomeregan": ["The Tinkers' Court", 0, -2, 2, 0, {"who": [["thermaplugg", 0, 4]]}],
   "grizzly": ["Grizzlemaw", 30, -6],
   "gruulslair": ["The Dragon's Spire", 0, 0, 2, 0, {"who": [["gruull", 0, 2]]}],
   "gundrak": ["Eck's Pool", 0, -3],

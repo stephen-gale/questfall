@@ -53,7 +53,7 @@ export function graveyardBy(kind: ZoneId, gate: Vec, g: Ground, away: { x: numbe
 /** The dungeons that have them in WoW, by hand, in cells of their plans: graveyards and how each is turned (degrees), signposts and which way each arm points (0 south, 90 east). Old Hillsbrad has
  *  Southshore's and Tarren Mill's, and the same boards at its crossroads as Hillsbrad has now. The lifts (and Ulduar's tram): the model, where, and how it's turned; how far round it is kept clear (m). */
 export const IN_DUNGEONS: Partial<Record<ZoneId, { graveyards?: [number, number, number][]; signs?: [number, number, ...number[]][]; lifts?: [string, number, number, number, number][] }>> = {
-  oldhillsbrad: { graveyards: [[52.5, 118.5, -20], [92.5, 42.5, -25]], signs: [[61.5, 70.2, 90, 180, -90], [92.5, 73.5, 90, 0, -90]] },
+  oldhillsbrad: { graveyards: [[30.5, 118.5, -20], [82.5, 40.5, -25]], signs: [[55.5, 70.2, 45, 180, -45], [80.5, 98.5, 90, 0, -45]] },
   gnomeregan: { lifts: [['dg_gno_lift', 101.5, 15.5, 90, 7]] },
   serpentshrine: { lifts: [['dg_ssc_lift', 10.6, 91, 0, 8]] },
   icecrowncitadel: { lifts: [['dg_icc_lift', 138, 96, 0, 10],

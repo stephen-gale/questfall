@@ -51,6 +51,7 @@ l 90,48,2.6,3
 boss 83.5,51
 last ragnarros
 @blackwinglair|Blackwing Lair|The Orb of Command|crypt|blackrock|BlackwingLair2|WoW's Blackwing Lair
+wide 176
 camp 60,49
 c 6 60,46 64,43
 r 69,38,8,12,-33 whelp|The Hatching Hall|dg_bwl_orb
@@ -58,19 +59,26 @@ b 71,43 razorgorr
 c 6 59,37 53,37 49,35
 r 46,24,9.5,7.5,-33 dragonspawn|Vaelastrasz's Chamber|dg_bwl_chains
 b 51,21 vaelastrass
-c 6 38,29 36,36
-f BlackwingLair1 -4,8
-r 45,50,7,9,-33 orc|The Broken Garrison
-c 5 36,28 40,38
-c 7 48,58 52,62
-r 57,70,9,11.5,-33 whelp|Halls of Strife|dg_bwl_device
-c 6 64,76 70,76
-r 79,70,7,10,-33 whelp|The Whelps' Hall
-f BlackwingLair2 0,8
-r 76,63,7,6.5,-33 talonguard|Lashlayer's Landing
-b 75,62 lashlayar
-c 5 84,64 95,72 95,90 88,99
-f BlackwingLair3 54,48
+- p 68,55 84,50 100,80 66,97 46,72 50,59 62,59
+f - 0,0
+c 5 37,35 30,60 30,104 42,115
++ 4 42,114 46.5,124 61.5,141.5 68,143.5 74,140
+x p 41,105 44,103.5 50,110 54,113 58,120 63,131 70,138.5 67,140.5 57,130.5 50.5,121 45.5,112.5
+x p 40.5,37 43.5,35 48,44 44,47 39.5,47
+f BlackwingLair1 4,56
+c 4 41,60 46,72 61,88 65,84
+r 61,71,8,11,-33 whelp|Halls of Strife|dg_bwl_device
+c 7 66,64 72,60
+r 80,64,8,12,-33 whelp|The Whelps' Hall
+c 6 55,60 55,47
+r 46,46,7.5,9,-33 talonguard|Lashlayer's Landing
+b 54,47 lashlayar
+c 6 50,41 56,37
+r 67,31,9,6.5,-33 dragonspawn|The Broken Garrison
+f - 0,0
+x p 75,94.5 97,81 97,83.5 82,93
+c 5 82,87 86,76 88,64
+f BlackwingLair3 62,0
 r 32,54,11,5.5,-33 goblincaster|The Technicians' Hall|dg_bwl_vats
 c 5 41,50 46,49 50,45
 r 56,40,9,11,-33 orccaster|Crimson Laboratories|dg_bwl_table

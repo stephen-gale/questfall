@@ -77,6 +77,16 @@ def fit(P,floor):
     return best
 UNSAID=Counter()          # (what neither crowdkinds.py nor the zones' tables know)
 FITS=1.4                  # how good a fit is trusted
+def spots():
+    """spots.txt's crowds in our cells, the biggest first: {zone: {kind: [(how many, x, y)]}}"""
+    L=json.load(open(HERE+'laid.json')) if os.path.exists(HERE+'laid.json') else {};out={}
+    for l in open(HERE+'spots.txt') if L else ():
+        t=l.split()
+        if l[0]=='@':z=l[1:].strip();out[z]={}
+        elif t[0]=='m' and z in L:
+            S,x0,y0=L[z];out[z][t[1]]=sorted(((int((s.split('*')+['1'])[1]),*((float(v)-o)*S+14 for v,o in zip(s.split('*')[0].split(','),(x0,y0)))) for s in t[3:]),reverse=True)
+    return out
+SPOT=spots()
 def crowds(z,S):
     m=OURS['maps'][z];P=[p for p in m['pockets']];have={kin(p[0]) for p in P};boss={b[0]:b[1:] for b in m.get('bosses',[])};boss[m['last']]=m['lair'];C=defaultdict(list)
     for s in S:
@@ -104,10 +114,18 @@ def crowds(z,S):
             d=np.min([np.linalg.norm(G-G[i],axis=1) for i in mid],0)
             if d.max()<30:break
             mid.append(int(np.argmax(d)))
+        sp=SPOT.get(z,{}).get(k) # (WoW's own places for them on our floors: spots.py)
+        if sp:
+            mid=[0]
+            while len(mid)<min(many,len(sp)):
+                d=[min(math.dist(p[1:],sp[i][1:]) for i in mid)*(1+.1*min(p[0],5)) for p in sp]
+                if max(d)<8:break
+                mid.append(int(np.argmax(d)))
         used=[];named=ROOM.get((z,k));at={q[0]:q[2:] for q in m['marks']}
         for i in range(len(named)) if named else mid:
-            c=G[i]/(1,1,2)
+            c=G[min(i,len(G)-1)]/(1,1,2)
             if named:x,y=at[named[i]]
+            elif sp:x,y=sp[i][1:]
             elif sc>=FITS:x,y=-c[1]*s+a,-c[0]*s+b
             else:x,y=rooms[room(c)][1]
             # (two or three packs a camp, on open floor, a little apart, clear of the bosses and of one another)

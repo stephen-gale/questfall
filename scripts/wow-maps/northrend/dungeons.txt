@@ -229,12 +229,16 @@ o 73,58,19,17 dragonspawn|The Prison Floor|dg_vlh_eye
 o 52,60,9,14 wyrmkin|The West Tiers
 c 6 46,60 42,60
 c 6 42,75 37,62 38,46 45,33
-r 38,60,5,7 voidwalker|The Void Cell|dg_vlh_voidcell
+r 38,60,5,7 voidwalker|The Arakkoa Cell|dg_vlh_cells
++ r 38.6,26,5.4,5
++ 3 46,36 39,28
+c 5 45,34 39,28
+r 38.6,26,5.4,5 voidwalker|The Void Cell|dg_vlh_voidcell
 o 55,34,9,5.5 dragonspawn|The Fallen Arch|dg_vlh_rubble
 c 6 60,28 75,26 88,32 97,42
 r 78,25,8,4.5 waterelemental|The Water Cell|dg_vlh_watercell
 c 6 98,42 101,52
-r 101,54,5.5,6 arakkoa|The Arakkoa Cell|dg_vlh_cells
+r 101,54,5.5,6 arakkoa|The Watcher's Cell
 c 7 96,55 88,57
 c 6 92,60 94,70
 r 95,72,6,5 corehound|The Hound Cell

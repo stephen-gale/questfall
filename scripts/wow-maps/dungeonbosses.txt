@@ -13,52 +13,52 @@ kresh Kresh's Water
 verdan Verdan's Bough
 pythas Lord Pythas's Den
 cobrahn The Coiled Grotto
-serpentis Lord Serpentis's Terrace
+serpentis Verdan's Bough
 skum Skum's Wallow
-anacondra Lady Anacondra's Grove
+anacondra Fang Pool
 last mutanus
 @cave
 rhahkzor Rhahk'Zor's Chamber
 sneedshredder The Lumber Hall
 sneed The Lumber Hall +0,-7
 gilnid The Goblin Foundry
-smite Ironclad Cove
+smite The Iron Deck
 greenskin The Iron Deck
-cookie The Iron Deck +2,8
+cookie The Iron Deck
 last vancleeve
 @shadowfang
 rethilgore The Holding Cells
 razorclaw The Kitchens
-silverlaine Baron Silverlaine's Chapel
+silverlaine The West Gallery
 springvale The Banquet Hall
 odo The Battlements
 fenrus Fenrus's Lair
 nandos The Laboratory
 last arugal
 @blackfathom
-ghamoora Ghamoo-ra's Bank
+ghamoora The Pool of Ask'ar
 sarevess Lady Sarevess's Rest
 gelihast Gelihast's Shrine
 lorgusjett Moonshrine Ruins
 kelris The Moonshrine Sanctum
-serrakis The Shallow Way
+serrakis The Moonshrine Sanctum
 last akumei
 @stockade
 targorr The Riot Cells
-deepfury Kam Deepfury's Ring
-hamhock The West Cells
-dextren The East Cells
+deepfury Kam Deepfury's Cells
+hamhock Bazil Thredd's Ring
+dextren The West Cells
 last thredd
 @gnomeregan
 techbot The Hall of Gears
 grubbis Grubbis's Tunnel
-fallout The Tinkers' Court
+fallout The Hall of Gears
 electrocutioner The Launch Bay
-pummeler Crowd Pummeller's Way
+pummeler The Engineering Labs
 last thermaplugg
 @razorfenkraul
 roogug Roogug's Stand
-aggem Aggem's Ring
+aggem Death Speaker's Hollow
 jargba Death Speaker's Hollow
 ramtusk Overlord Ramtusk's Ground
 agathelos Agathelos's Wallow
@@ -78,10 +78,10 @@ last whitemane
 @razorfendowns
 tutenkash Tuten'kash's Gong
 mordresh Mordresh's Pit
-glutton Glutton's Larder
+glutton The Spiral of Thorns
 last amnennar
 @uldaman
-revelosh Revelosh's Hollow
+revelosh Baelog's Camp
 ironaya Ironaya's Chamber
 stonekeeper The Stone Cells
 galgann Galgann's Hearth
@@ -92,28 +92,28 @@ last archaedus
 antusul Antu'sul's Den
 theka Theka's Court
 zumrah Zum'rah's Graves
-nekrum The Prisoners' Stair +2,-1
-sezzziz The Prisoners' Stair +2,3
+nekrum The Prisoners' Stair
+sezzziz The Prisoners' Stair
 velratha The Sacred Rise
-gahzrilla Gahz'rilla's Pool +-1,4
+gahzrilla Gahz'rilla's Pool
 last ukorz
 @maraudon
 noxxion Noxxion's Hollow
 razorlash The Noxious Bough
-vyletongue Vyletongue's Seat
+vyletongue The Wicked Grotto
 celebras Celebras's Grove
 landslide Landslide's Shelf
-gizlock Zaetar's Bank +4,-4
+gizlock Rotgrip's Wallow
 rotgrip Rotgrip's Wallow
 last theradris
 @sunkentemple
 atalalarion The Pit of Refuse +0,-11
 jammalan Jammal'an's Door
-dreamscythe The Lair of the Green +-2,0
-weaver The Lair of the Green +3,1
-morphaz The Chamber of the Dreamers +0,-4
-hazzas The Chamber of the Dreamers +0,4
-hakkaravatar The Hall of Serpents
+dreamscythe The Hall of Serpents
+weaver The Hall of Serpents
+morphaz The Chamber of the Dreamers
+hazzas The Chamber of the Dreamers
+hakkaravatar Sanctum of the Fallen God
 last eranikus
 @blackrockdepths
 gerstahn The Detention Block
@@ -124,21 +124,21 @@ okthor The Ring of Law +-5,3
 anubshiah The Ring of Law +0,4
 hedrum The Ring of Law +5,3
 loregrain The Shrine of Thaurissan
-incendius The Black Anvil
-stilgiss The Vault
-roccor The Dark Iron Highway +-4,2
-grebmar The Dark Iron Highway +4,-2
-angerforge The Domicile
+incendius The Grim Guzzler
+stilgiss The Black Vault
+roccor The Ring of Law
+grebmar The Ring of Law
+angerforge West Garrison
 fineous Fineous's Works
-phalanx The Grim Guzzler +3,-3
-ribbly The Grim Guzzler +-3,-3
-plugger The Grim Guzzler +-3,2
-hurley The Grim Guzzler +3,2
+phalanx The Grim Guzzler
+ribbly The Grim Guzzler
+plugger The Grim Guzzler
+hurley The Grim Guzzler
 doomrel The Summoners' Tomb
-argelmach The Mold Foundry
-baelgar The Lava Causeway
-flamelash The Molten Bridge
-magmus The Lyceum +7,0
+argelmach The Manufactory
+baelgar The Slag Pit
+flamelash The Black Anvil
+magmus The Imperial Seat
 last thaurisson
 - The rest of the Seven: Anger'rel, Dope'rel, Gloom'rel, Hate'rel, Seeth'rel and Vile'rel rise one after another in one fight, which Doom'rel ends
 - Princess Moira Bronzebeard: she heals the Emperor in his own fight, and the Alliance is there to save her
@@ -170,24 +170,24 @@ last alzzin
 @diremaulwest
 tendris Tendris's Bough
 illyanna The Court of the Highborne
-kalendris The Athenaeum of Eldre'Thalas
-immolthar The Prison of Immol'thor +8,0
+kalendris Tendris's Bough
+immolthar The Prison of Immol'thor
 last tortheldrim
 - Tsu'zee: one of our rare elites, not a boss who's always there
 @diremaulnorth
-moldar Guard Mol'dar's Post
+moldar The Gordok Commons
 kreeg Stomper Kreeg's Rest
-fengus The Gordok Commons
-slipkik The Halls of Gordok
+fengus The Halls of Gordok
+slipkik The Hounds' Stair
 kromcrush Captain Kromcrush's Hall
-chorush King Gordok's Seat +-6,3
+chorush King Gordok's Seat
 last gordokk
 @crypt
 kirtonos The Chamber of Summoning
 jandice The Great Ossuary
 rattlegore Rattlegore's Hall
-marduk The Viewing Room +-3,0
-vectus The Viewing Room +3,0
+marduk The Viewing Room
+vectus The Viewing Room
 rasfrostwhisper Ras's Chapel
 krastinov The Laboratory
 polkelt The Hall of Secrets
@@ -199,16 +199,16 @@ last gandling
 @stratholmeliving
 unforgiven Festival Lane
 timmy Crusaders' Square
-willey The Scarlet Bastion Gate
+willey The Hall of the High Command
 malor The Hall of Lights
-galford The Hall of the High Command
+galford The Crimson Throne Way
 last balnazzar
 - Hearthsinger Forresten: one of our rare elites, not a boss who's always there
 @stratholmedead
 anastari Baroness Anastari's Ziggurat
 nerubenkan Nerub'enkan's Ziggurat
 maleki Maleki's Ziggurat
-barthilas The Slaughter Gate
+barthilas Elders' Square
 ramstein Slaughter Square
 last rivendere
 @ramparts
@@ -250,7 +250,7 @@ syth Syth's Circle
 anzu The Raven's Roost
 last ikiss
 @shadowlab
-hellmaw The Acolytes' Vault
+hellmaw The Arcanum
 blackheart Blackheart's Stage
 vorpil Vorpil's Dais
 last murmur
@@ -264,7 +264,7 @@ temporus The Second Rift
 last aeonus
 @mechanar
 gyrokill The West Forge
-ironhand The East Forge
+ironhand The Loading Floor
 capacitus The Assembly Pits
 sepethrea Sepethrea's Study
 last pathaleon
@@ -275,7 +275,7 @@ thorngrin Thorngrin's Bed
 laj Laj's Basin
 last warpsplinter
 @arcatraz
-zereketh The Containment Hall
+zereketh Stasis Block: Trion
 soccothrates The Scryer's Cell
 dalliah The Doomsayer's Cell
 last skyriss
@@ -286,13 +286,13 @@ delrissa Delrissa's Garden
 last kaelthas
 @utgardekeep
 princekeleseth The Reavers' Hall
-skarvald Skarvald's Hall +-2,0
-dalronn Skarvald's Hall +4,0
+skarvald Skarvald's Hall
+dalronn Skarvald's Hall
 last ingvar
 @utgardepinnacle
 svala The Observance Hall
 gortok The Trophy Hall
-skadi The Raven's Watch
+skadi The Eagle's Eye
 last ymiron
 @nexus
 kolurg The Hall of Stasis
@@ -317,16 +317,16 @@ amanitar Amanitar's Hollow
 jedoga The Desecrated Altar
 last volazj
 @draktharon
-trollgore The Hall of Departure
-novos The Hall of Return
+trollgore The Warlord's Terrace
+novos The Temple of the Forgotten
 kingdred The Raptor Pens
 last tharonja
 @violethold
 erekem The Arakkoa Cell
-moragg The West Tiers
+moragg The Watcher's Cell
 ichoron The Water Cell
 xevozz The Fallen Arch
-lavanthor The Guards' Post
+lavanthor The Hound Cell
 zuramat The Void Cell
 last cyanigosa
 @gundrak
@@ -343,7 +343,7 @@ last sjonnir
 @hallsoflightning
 bjarngrim The Unyielding Garrison
 volkhan Volkhan's Forge
-ionar The Terrestrial Watchtower
+ionar The Thundering Overlook
 last loken
 @culling
 meathook King's Square

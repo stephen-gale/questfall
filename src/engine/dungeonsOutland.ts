@@ -267,7 +267,7 @@ export const OUT_DRESS: Partial<Record<ZoneId, Dress>> = {
     plain: { second: 'strip', walls: 'abac', by: [['bust', 0.07], ['chairs', 0.04]] },
     rooms: [
       [['The Grand Ballroom'], { walls: 'aab', by: [['bust', 0.14], ['chairs', 0.08]] }],
-      [['The Banquet Hall', "Moroes's Table"], { set: [['feast', 5, 5, 1, 2]], walls: 'ab', by: [['bust', 0.1]] }],
+      [['The Banquet Hall', 'The Far Chamber'], { set: [['feast', 5, 5, 1, 2]], walls: 'ab', by: [['bust', 0.1]] }],
       [["Servants' Quarters", 'The Scullery', 'The Guardhouse'], { set: [['web', 5, 5, 1, 1, 'any']], walls: 'bbc', by: [['web', 0.14], ['barrel', 0.14]] }],
       [['The Livery Stables'], { set: [['hay', 4, 4, 1, 1, 'any']], walls: 'b', by: [['hay', 0.22], ['barrel', 0.1]] }],
       [['The Guest Chambers', "The Maiden's Rest"], { second: 'strip', walls: 'aac', by: [['bust', 0.18], ['chairs', 0.05]] }],
@@ -283,7 +283,7 @@ export const OUT_DRESS: Partial<Record<ZoneId, Dress>> = {
     own: {
       'The Scullery': 'larder!*2 casks*2 longtable cobweb!*2', 'The Guardhouse': 'coatarms!*2 ladder! casks lattice! cobweb!', 'The Livery Stables': 'stall*2 manger*2 haycart saddles*2 cobweb!',
       'The Grand Ballroom': 'lattice!*2 chandown*2 standlight*3 redrug*2 suit*3 piano harp', 'The Banquet Hall': 'longtable*2 tipped standlight*2 portrait!*2 redrug suit*2',
-      "Moroes's Table": 'fireplace! redrug standlight*2 coatarms!*2 clock!', "Servants' Quarters": 'wardrobe! ladder! casks cobweb!*2 tipped', 'The Guest Chambers': 'fourposter*2 wardrobe!*2 greenrug*2 sofa portrait! standlight',
+      'The Far Chamber': 'fireplace! redrug standlight*2 coatarms!*2 clock!', "Servants' Quarters": 'wardrobe! ladder! casks cobweb!*2 tipped', 'The Guest Chambers': 'fourposter*2 wardrobe!*2 greenrug*2 sofa portrait! standlight',
       "The Maiden's Rest": 'fourposter lattice!*2 redrug standlight*3 portrait!*2', 'The Opera Hall': 'chandown standlight*3 redrug*3 seats*3 lattice!*2 portrait!',
       'Behind the Curtain': 'stageflats!*2 moonprop costumes*2 ladder! harp', 'The Broken Stair Balcony': 'fallstair ruinwall*2 ogrestat cobweb!', 'The Broken Stairs': 'fallstair*2 ruinwall*2 cobweb!*2 suit',
       "The Master's Terrace": 'ruinwall*2 ogrestat*2 fallstair lattice!', 'The Menagerie': 'ogrestat*3 runering globe*2 lattice!*2 greenrug', "Guardian's Library": 'tomes*3 lectern*2 ladder!*2 greenrug*2 sofa globe',

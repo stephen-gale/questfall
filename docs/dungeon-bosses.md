@@ -35,9 +35,9 @@ To add one: his row in `dungeonBosses.ts`, his body or coat (`models.ts`, `kin.t
 | Verdan the Everliving | Warpwood Moss Flayer | Verdan's Bough | Grasping Vines, Slam |
 | Lord Pythas | Druid of the Fang | Lord Pythas's Den | Thunderclap, Lightning Bolt, Healing Touch |
 | Lord Cobrahn | Druid of the Fang | The Coiled Grotto | Lightning Bolt, Poison, Healing Touch, Cobrahn Serpent Form |
-| Lord Serpentis | Druid of the Fang | Lord Serpentis's Terrace | Lightning Bolt, Healing Touch |
+| Lord Serpentis | Druid of the Fang | Verdan's Bough | Lightning Bolt, Healing Touch |
 | Skum | Thunder Lizard | Skum's Wallow | Chained Bolt, Gore |
-| Lady Anacondra | Druid of the Fang | Lady Anacondra's Grove | Lightning Bolt, Healing Touch |
+| Lady Anacondra | Druid of the Fang | Fang Pool | Lightning Bolt, Healing Touch |
 | Mutanus the Devourer (the last) | Murloc Coastrunner | the lair | Thundercrack, Terrify, Devour |
 
 ### The Deadmines
@@ -48,7 +48,7 @@ To add one: his row in `dungeonBosses.ts`, his body or coat (`models.ts`, `kin.t
 | Sneed's Shredder | Venture Co. Shredder | The Lumber Hall | Terrify, Distracting Pain |
 | Sneed | Venture Co. Laborer | The Lumber Hall | Disarm, Gouge |
 | Gilnid | Venture Co. Laborer | The Goblin Foundry | Molten Metal, Melt Ore |
-| Mr. Smite | Grimtotem Brute | Ironclad Cove | Smite Stomp, Smite Slam, Thrash |
+| Mr. Smite | Grimtotem Brute | The Iron Deck | Smite Stomp, Smite Slam, Thrash |
 | Captain Greenskin | Venture Co. Laborer | The Iron Deck | Cleave, Poisoned Harpoon |
 | Cookie | Murloc Coastrunner | The Iron Deck | Acid Splash, Cookie's Cooking |
 | Edwin VanCleef (the last) | Defias Cutpurse | the lair | Whirling Cutlasses, Lunge, Cornered, VanCleef's Allies |
@@ -59,7 +59,7 @@ To add one: his row in `dungeonBosses.ts`, his body or coat (`models.ts`, `kin.t
 |---|---|---|---|
 | Rethilgore | Nightbane Worgen | The Holding Cells | Soul Drain, Rend |
 | Razorclaw the Butcher | Nightbane Worgen | The Kitchens | Butcher Drain, Cleave, Rend |
-| Baron Silverlaine | Scarlet Crusader | Baron Silverlaine's Chapel | Veil of Shadow, Strike |
+| Baron Silverlaine | Scarlet Crusader | The West Gallery | Veil of Shadow, Strike |
 | Commander Springvale | Scarlet Crusader | The Banquet Hall | Hammer of Justice, Holy Light |
 | Odo the Blindwatcher | Nightbane Worgen | The Battlements | Howling Rage, Howling Rage |
 | Fenrus the Devourer | Timber Wolf | Fenrus's Lair | Toxic Saliva, Pounce |
@@ -70,12 +70,12 @@ To add one: his row in `dungeonBosses.ts`, his body or coat (`models.ts`, `kin.t
 
 | Boss | Stands on | Where | Moves |
 |---|---|---|---|
-| Ghamoo-ra | Snapjaw | Ghamoo-ra's Bank | Trample, Bite |
+| Ghamoo-ra | Snapjaw | The Pool of Ask'ar | Trample, Bite |
 | Lady Sarevess | Daggerspine Siren | Lady Sarevess's Rest | Forked Lightning, Frost Nova |
 | Gelihast | Murloc Coastrunner | Gelihast's Shrine | Net, Cleave |
 | Lorgus Jett | Twilight Geomancer | Moonshrine Ruins | Lightning Bolt, Lightning Shield |
 | Twilight Lord Kelris | Twilight Geomancer | The Moonshrine Sanctum | Mind Blast, Sleep |
-| Old Serra'kis | Young Threshadon | The Shallow Way | Leech Pulse, Leech Pulse, Bite |
+| Old Serra'kis | Young Threshadon | The Moonshrine Sanctum | Leech Pulse, Leech Pulse, Bite |
 | Aku'mai (the last) | Young Threshadon | the lair | Poison Cloud, Venom Spit, Frenzied Rage |
 
 ### The Stockade
@@ -83,9 +83,9 @@ To add one: his row in `dungeonBosses.ts`, his body or coat (`models.ts`, `kin.t
 | Boss | Stands on | Where | Moves |
 |---|---|---|---|
 | Targorr the Dread | Blackrock Grunt | The Riot Cells | Thrash, Enrage |
-| Kam Deepfury | Dark Iron Dwarf | Kam Deepfury's Ring | Shield Slam, Shield Wall |
-| Hamhock | Boulderfist Magus | The West Cells | Chain Lightning, Bloodlust |
-| Dextren Ward | Wastewander Bandit | The East Cells | Frightening Shout, Strike |
+| Kam Deepfury | Dark Iron Dwarf | Kam Deepfury's Cells | Shield Slam, Shield Wall |
+| Hamhock | Boulderfist Magus | Bazil Thredd's Ring | Chain Lightning, Bloodlust |
+| Dextren Ward | Wastewander Bandit | The West Cells | Frightening Shout, Strike |
 | Bazil Thredd (the last) | Defias Cutpurse | the lair | Smoke Bomb, Battle Shout |
 
 ### Gnomeregan
@@ -94,9 +94,9 @@ To add one: his row in `dungeonBosses.ts`, his body or coat (`models.ts`, `kin.t
 |---|---|---|---|
 | Techbot | XD-175 Compactobot | The Hall of Gears | Battle Net, Patch |
 | Grubbis | Stonesplinter Skullthumper | Grubbis's Tunnel | Ground Slam, Strike |
-| Viscous Fallout | Water Elemental | The Tinkers' Court | Toxic Volley, Radiation |
+| Viscous Fallout | Water Elemental | The Hall of Gears | Toxic Volley, Radiation |
 | Electrocutioner 6000 | Arachnopod Destroyer | The Launch Bay | Chain Bolt, Megavolt, Shock |
-| Crowd Pummeler 9-60 | XD-175 Compactobot | Crowd Pummeller's Way | Crowd Pummel, Trample, Arcing Smash |
+| Crowd Pummeler 9-60 | XD-175 Compactobot | The Engineering Labs | Crowd Pummel, Trample, Arcing Smash |
 | Mekgineer Thermaplugg (the last) | Venture Co. Shredder | the lair | Steam Blast, Knock Away, Rocket, Activate Bomb |
 
 ### Razorfen Kraul
@@ -104,7 +104,7 @@ To add one: his row in `dungeonBosses.ts`, his body or coat (`models.ts`, `kin.t
 | Boss | Stands on | Where | Moves |
 |---|---|---|---|
 | Roogug | Razormane Geomancer | Roogug's Stand | Lightning Bolt, Summon Earth Rumbler |
-| Aggem Thorncurse | Razormane Quilboar | Aggem's Ring | Summon Boar Spirit, Chain Heal, Strike |
+| Aggem Thorncurse | Razormane Quilboar | Death Speaker's Hollow | Summon Boar Spirit, Chain Heal, Strike |
 | Death Speaker Jargba | Razormane Quilboar | Death Speaker's Hollow | Shadow Bolt, Dominate Mind |
 | Overlord Ramtusk | Razormane Quilboar | Overlord Ramtusk's Ground | Thunderclap, Whirling Barrage |
 | Agathelos the Raging | Agam'ar | Agathelos's Wallow | Rushing Charge, Rampage, Enrage |
@@ -144,14 +144,14 @@ To add one: his row in `dungeonBosses.ts`, his body or coat (`models.ts`, `kin.t
 |---|---|---|---|
 | Tuten'kash | Crypt Fiend | Tuten'kash's Gong | Web Spray, Curse of Tuten'kash, Virulent Poison |
 | Mordresh Fire Eye | Skeletal Warrior | Mordresh's Pit | Fireball, Fire Nova |
-| Glutton | Stitched Horror | Glutton's Larder | Thrash, Frenzy |
+| Glutton | Stitched Horror | The Spiral of Thorns | Thrash, Frenzy |
 | Amnennar the Coldbringer (the last) | Skeletal Mage | the lair | Frostbolt, Frost Nova, Summon Frost Spectres |
 
 ### Uldaman
 
 | Boss | Stands on | Where | Moves |
 |---|---|---|---|
-| Revelosh | Stonesplinter Geomancer | Revelosh's Hollow | Chain Lightning, Lightning Bolt |
+| Revelosh | Stonesplinter Geomancer | Baelog's Camp | Chain Lightning, Lightning Bolt |
 | Ironaya | Storm Tempered Keeper | Ironaya's Chamber | War Stomp, Arcing Smash, Knock Away |
 | Ancient Stone Keeper | War Golem | The Stone Cells | Sand Storms, Slam |
 | Galgann Firehammer | Dark Iron Geologist | Galgann's Hearth | Flame Lash, Fire Nova, Flame Shock |
@@ -179,10 +179,10 @@ Left out: The Lost Dwarves: Baelog, Eric and Olaf fight only the Horde, and are 
 |---|---|---|---|
 | Noxxion | Water Elemental | Noxxion's Hollow | Toxic Volley, Uppercut |
 | Razorlash | Bloodpetal Lasher | The Noxious Bough | Cleave, Puncture, Thrash |
-| Lord Vyletongue | Bleakheart Satyr | Vyletongue's Seat | Multi-Shot, Smoke Bomb, Blink |
+| Lord Vyletongue | Bleakheart Satyr | The Wicked Grotto | Multi-Shot, Smoke Bomb, Blink |
 | Celebras the Cursed | Dryad | Celebras's Grove | Wrath, Corrupt Forces of Nature, Entangling Roots, Twisted Tranquility |
 | Landslide | Cliff Giant | Landslide's Shelf | Trample, Knock Away, Landslide |
-| Tinkerer Gizlock | Venture Co. Laborer | Zaetar's Bank | Bomb, Goblin Dragon Gun, Flash Bomb |
+| Tinkerer Gizlock | Venture Co. Laborer | Rotgrip's Wallow | Bomb, Goblin Dragon Gun, Flash Bomb |
 | Rotgrip | River Crocolisk | Rotgrip's Wallow | Fatal Bite, Puncture, Lunge |
 | Princess Theradras (the last) | Rock Elemental | the lair | Dust Field, Boulder |
 
@@ -192,12 +192,12 @@ Left out: The Lost Dwarves: Baelog, Eric and Olaf fight only the Horde, and are 
 |---|---|---|---|
 | Atal'alarion | Drakkari Earthshaker | The Pit of Refuse | Ground Tremor, Sweeping Slam |
 | Jammal'an the Prophet | Bloodscalp Witch Doctor | Jammal'an's Door | Flamestrike, Hex of Jammal'an, Healing Wave |
-| Dreamscythe | Azure Drake | The Lair of the Green | Acid Breath, Wing Flap |
-| Weaver | Azure Drake | The Lair of the Green | Acid Breath, Wing Flap |
+| Dreamscythe | Azure Drake | The Hall of Serpents | Acid Breath, Wing Flap |
+| Weaver | Azure Drake | The Hall of Serpents | Acid Breath, Wing Flap |
 | Morphaz | Azure Drake | The Chamber of the Dreamers | Acid Breath, Wing Flap |
 | Hazzas | Azure Drake | The Chamber of the Dreamers | Acid Breath, Wing Flap |
-| Avatar of Hakkar | Cloud Serpent | The Hall of Serpents | Cause Insanity, Lash, Curse of Tongues |
-| Shade of Eranikus (the last) | The Ember Wyrm | the lair | War Stomp, Acid Breath, Thrash |
+| Avatar of Hakkar | Cloud Serpent | Sanctum of the Fallen God | Cause Insanity, Lash, Curse of Tongues |
+| Shade of Eranikus (the last) | Arcane Wyrm | the lair | War Stomp, Acid Breath, Thrash |
 
 ### Blackrock Depths
 
@@ -211,21 +211,21 @@ Left out: The Lost Dwarves: Baelog, Eric and Olaf fight only the Horde, and are 
 | Anub'shiah | Crypt Fiend | The Ring of Law | Shadow Bolt, Enveloping Web, Curse of Weakness |
 | Hedrum the Creeper | Green Recluse | The Ring of Law | Baneful Poison, Web Explosion |
 | Pyromancer Loregrain | Grimtotem Geomancer | The Shrine of Thaurissan | Molten Blast, Flame Shock |
-| Lord Incendius | Burning Exile | The Black Anvil | Fire Storm, Fiery Burst, Mighty Blow |
-| Warder Stilgiss | Dark Iron Geologist | The Vault | Frostbolt, Frost Nova |
-| Lord Roccor | Rock Elemental | The Dark Iron Highway | Ground Tremor, Flame Shock, Earth Shock |
-| Houndmaster Grebmar | Dark Iron Dwarf | The Dark Iron Highway | Demoralizing Shout, Pummel, Bloodlust |
-| General Angerforge | Dark Iron Dwarf | The Domicile | Sundering Strike, Hamstring, Call for Help, Enrage |
+| Lord Incendius | Burning Exile | The Grim Guzzler | Fire Storm, Fiery Burst, Mighty Blow |
+| Warder Stilgiss | Dark Iron Geologist | The Black Vault | Frostbolt, Frost Nova |
+| Lord Roccor | Rock Elemental | The Ring of Law | Ground Tremor, Flame Shock, Earth Shock |
+| Houndmaster Grebmar | Dark Iron Dwarf | The Ring of Law | Demoralizing Shout, Pummel, Bloodlust |
+| General Angerforge | Dark Iron Dwarf | West Garrison | Sundering Strike, Hamstring, Call for Help, Enrage |
 | Fineous Darkvire | Dark Iron Dwarf | Fineous's Works | Holy Strike, Kick, Holy Light |
 | Phalanx | War Golem | The Grim Guzzler | Thunderclap, Mighty Blow, Fireball Volley |
 | Ribbly Screwspigot | Venture Co. Laborer | The Grim Guzzler | Gouge, Hamstring |
 | Plugger Spazzring | Venture Co. Laborer | The Grim Guzzler | Shadow Bolt, Immolate, Curse of Tongues |
 | Hurley Blackbreath | Dark Iron Dwarf | The Grim Guzzler | Flame Breath, Strike, Drunken Rage |
 | Doom'rel | Dark Iron Geologist | The Summoners' Tomb | Shadow Bolt Volley, Immolate, Curse of Weakness |
-| Golem Lord Argelmach | Dark Iron Geologist | The Mold Foundry | Chain Lightning, Lightning Shield, Shock |
-| Bael'Gar | Molten Giant | The Lava Causeway | Magma Splash, Summon Spawn of Bael'Gar, Slam |
-| Ambassador Flamelash | Flamewaker Protector | The Molten Bridge | Fire Blast, Burning Spirits |
-| Magmus | Molten Giant | The Lyceum | War Stomp, Fiery Burst |
+| Golem Lord Argelmach | Dark Iron Geologist | The Manufactory | Chain Lightning, Lightning Shield, Shock |
+| Bael'Gar | Molten Giant | The Slag Pit | Magma Splash, Summon Spawn of Bael'Gar, Slam |
+| Ambassador Flamelash | Flamewaker Protector | The Black Anvil | Fire Blast, Burning Spirits |
+| Magmus | Molten Giant | The Imperial Seat | War Stomp, Fiery Burst |
 | Emperor Dagran Thaurissan (the last) | Dark Iron Dwarf | the lair | Hand of Thaurissan, Hammerfall, Avatar of Flame |
 
 Left out: The rest of the Seven: Anger'rel, Dope'rel, Gloom'rel, Hate'rel, Seeth'rel and Vile'rel rise one after another in one fight, which Doom'rel ends
@@ -277,7 +277,7 @@ Left out: Watchman Doomgrip: a guard in the Vault, not a boss of his own
 |---|---|---|---|
 | Tendris Warpwood | Irontree Stomper | Tendris's Bough | Trample, Uppercut, Grasping Vines |
 | Illyanna Ravenoak | Eldreth Seether | The Court of the Highborne | Multi-Shot, Volley, Immolation Trap |
-| Magister Kalendris | Eldreth Seether | The Athenaeum of Eldre'Thalas | Mind Blast, Mind Flay, Shadow Word: Pain |
+| Magister Kalendris | Eldreth Seether | Tendris's Bough | Mind Blast, Mind Flay, Shadow Word: Pain |
 | Immol'thar | Core Hound | The Prison of Immol'thor | Trample, Infected Bite, Eye of Immol'thar, Frenzy |
 | Prince Tortheldrin (the last) | Eldreth Seether | the lair | Whirlwind, Arcane Blast, Thrash |
 
@@ -287,10 +287,10 @@ Left out: Tsu'zee: one of our rare elites, not a boss who's always there
 
 | Boss | Stands on | Where | Moves |
 |---|---|---|---|
-| Guard Mol'dar | Boulderfist Brute | Guard Mol'dar's Post | Shield Bash, Shield Charge, Frenzy |
+| Guard Mol'dar | Boulderfist Brute | The Gordok Commons | Shield Bash, Shield Charge, Frenzy |
 | Stomper Kreeg | Boulderfist Brute | Stomper Kreeg's Rest | War Stomp, Whirlwind, Booze Spit, Drunken Rage |
-| Guard Fengus | Boulderfist Brute | The Gordok Commons | Knock Away, Shield Charge, Frenzy |
-| Guard Slip'kik | Boulderfist Brute | The Halls of Gordok | Strike, Knock Away, Frenzy |
+| Guard Fengus | Boulderfist Brute | The Halls of Gordok | Knock Away, Shield Charge, Frenzy |
+| Guard Slip'kik | Boulderfist Brute | The Hounds' Stair | Strike, Knock Away, Frenzy |
 | Captain Kromcrush | Boulderfist Brute | Captain Kromcrush's Hall | Mortal Cleave, Frightening Shout, Call Reavers, Enrage |
 | Cho'Rush the Observer | Boulderfist Magus | King Gordok's Seat | Chain Lightning, Arcane Explosion, Healing Wave |
 | King Gordok (the last) | Boulderfist Brute | the lair | Berserker Charge, War Stomp, Mortal Strike |
@@ -304,7 +304,7 @@ Left out: Tsu'zee: one of our rare elites, not a boss who's always there
 | Rattlegore | Bony Construct | Rattlegore's Hall | War Stomp, Knock Away, Strike |
 | Marduk Blackpool | Death Knight Initiate | The Viewing Room | Shadow Bolt Volley, Cleave, Defiling Aura |
 | Vectus | Scholomance Necromancer | The Viewing Room | Blast Wave, Flamestrike, Fire Shield |
-| Ras Frostwhisper | The Lich | Ras's Chapel | Chill Nova, Frostbolt Volley, Knock Away |
+| Ras Frostwhisper | Lich | Ras's Chapel | Chill Nova, Frostbolt Volley, Knock Away |
 | Doctor Theolen Krastinov | Scholomance Necromancer | The Laboratory | Rend, Backhand, Enrage |
 | Lorekeeper Polkelt | Rotting Dead | The Hall of Secrets | Corrosive Acid, Noxious Catalyst, Volatile Infection |
 | The Ravenian | Living Monstrosity | The Hall of the Damned | Trample, Sundering Cleave, Knock Away |
@@ -319,9 +319,9 @@ Left out: Tsu'zee: one of our rare elites, not a boss who's always there
 |---|---|---|---|
 | The Unforgiven | Highborne Apparition | Festival Lane | Frost Nova, Frost Armor |
 | Timmy the Cruel | Rotting Ghoul | Crusaders' Square | Ravenous Claw, Thrash, Enrage |
-| Cannon Master Willey | Scarlet Crusader | The Scarlet Bastion Gate | Shoot, Knock Away, Pummel, Call Riflemen |
+| Cannon Master Willey | Scarlet Crusader | The Hall of the High Command | Shoot, Knock Away, Pummel, Call Riflemen |
 | Malor the Zealous | Scarlet Crusader | The Hall of Lights | Ground Smash, Head Crack, Holy Light |
-| Archivist Galford | Scarlet Chaplain | The Hall of the High Command | Fire Nova, Pyroblast, Burning Winds |
+| Archivist Galford | Scarlet Chaplain | The Crimson Throne Way | Fire Nova, Pyroblast, Burning Winds |
 | Balnazzar (the last) | Dreadlord | the lair | Mind Blast, Psychic Scream, Fury of the Legion |
 
 Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's always there
@@ -333,7 +333,7 @@ Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's alway
 | Baroness Anastari | Wailing Death | Baroness Anastari's Ziggurat | Banshee Wail, Banshee Curse, Silence |
 | Nerub'enkan | Crypt Fiend | Nerub'enkan's Ziggurat | Encasing Webs, Pierce Armor, Raise Undead Scarab |
 | Maleki the Pallid | Scholomance Necromancer | Maleki's Ziggurat | Frostbolt, Ice Tomb, Drain Life |
-| Magistrate Barthilas | Living Monstrosity | The Slaughter Gate | Draining Blow, Crowd Pummel, Furious Anger |
+| Magistrate Barthilas | Living Monstrosity | Elders' Square | Draining Blow, Crowd Pummel, Furious Anger |
 | Ramstein the Gorger | Stitched Horror | Slaughter Square | Trample, Knockout, Flurry |
 | Baron Rivendare (the last) | Death Knight Cavalier | the lair | Ride Down, Unholy Aura, Shadow Bolt, Raise Dead |
 
@@ -415,7 +415,7 @@ Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's alway
 
 | Boss | Stands on | Where | Moves |
 |---|---|---|---|
-| Ambassador Hellmaw | Unbound Devastator | The Acolytes' Vault | Corrosive Acid, Fear, Strike |
+| Ambassador Hellmaw | Unbound Devastator | The Arcanum | Corrosive Acid, Fear, Strike |
 | Blackheart the Inciter | Boulderfist Brute | Blackheart's Stage | Charge, War Stomp, Incite Chaos |
 | Grandmaster Vorpil | Shadow Council Warlock | Vorpil's Dais | Rain of Fire, Shadow Bolt Volley, Summon Void Traveler |
 | Murmur (the last) | Dust Devil | the lair | Sonic Boom, Murmur's Touch, Resonance |
@@ -434,14 +434,14 @@ Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's alway
 |---|---|---|---|
 | Chrono Lord Deja | Chromatic Drakonid | The First Rift | Arcane Blast, Arcane Discharge, Time Lapse |
 | Temporus | Azure Drake | The Second Rift | Mortal Wound, Wing Buffet, Hasten |
-| Aeonus (the last) | The Ember Wyrm | the lair | Sand Breath, Cleave, Time Stop |
+| Aeonus (the last) | Arcane Wyrm | the lair | Sand Breath, Cleave, Time Stop |
 
 ### The Mechanar
 
 | Boss | Stands on | Where | Moves |
 |---|---|---|---|
 | Gatewatcher Gyro-Kill | Mo'arg Doomsmith | The West Forge | Saw Blade, Stream of Machine Fluid, Shadow Power |
-| Gatewatcher Iron-Hand | Mo'arg Doomsmith | The East Forge | Hammer Punch, Jackhammer, Stream of Machine Fluid |
+| Gatewatcher Iron-Hand | Mo'arg Doomsmith | The Loading Floor | Hammer Punch, Jackhammer, Stream of Machine Fluid |
 | Mechano-Lord Capacitus | XD-175 Compactobot | The Assembly Pits | Head Crack, Nether Charge, Polarity Shift |
 | Nethermancer Sepethrea | Sunfury Magister | Sepethrea's Study | Frost Attack, Dragon's Breath, Summon Raging Flames |
 | Pathaleon the Calculator (the last) | Sunfury Magister | the lair | Arcane Torrent, Mana Tap, Arcane Bolt, Summon Nether Wraiths |
@@ -460,7 +460,7 @@ Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's alway
 
 | Boss | Stands on | Where | Moves |
 |---|---|---|---|
-| Zereketh the Unbound | Unstable Voidwraith | The Containment Hall | Shadow Nova, Seed of Corruption, Void Zone |
+| Zereketh the Unbound | Unstable Voidwraith | Stasis Block: Trion | Shadow Nova, Seed of Corruption, Void Zone |
 | Wrath-Scryer Soccothrates | Felguard | The Scryer's Cell | Charge, Felfire Shock, Knock Away |
 | Dalliah the Doomsayer | Spiteful Temptress | The Doomsayer's Cell | Whirlwind, Shadow Wave, Heal |
 | Harbinger Skyriss (the last) | Eredar Deathbringer | the lair | Mind Rend, Fear, Harbinger's Illusion |
@@ -489,7 +489,7 @@ Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's alway
 |---|---|---|---|
 | Svala Sorrowgrave | Val'kyr Battle-maiden | The Observance Hall | Call Flames, Sinister Strike, Ritual of the Sword |
 | Gortok Palehoof | Magnataur Alpha | The Trophy Hall | Arcing Smash, Impale, Withering Roar |
-| Skadi the Ruthless | Winterskorn Warrior | The Raven's Watch | Whirlwind, Poisoned Spear, Crush |
+| Skadi the Ruthless | Winterskorn Warrior | The Eagle's Eye | Whirlwind, Poisoned Spear, Crush |
 | King Ymiron (the last) | Ymirjar Warrior | the lair | Dark Slash, Bane, Spirit Strike, Summon Avenging Spirits |
 
 ### The Nexus
@@ -501,7 +501,7 @@ Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's alway
 | Grand Magus Telestra | Sunfury Magister | Telestra's Circle | Firebomb, Ice Nova, Gravity Well |
 | Anomalus | Unstable Voidwraith | The Anomaly's Nest | Spark, Charge Rifts, Create Rift |
 | Ormorok the Tree-Shaper | Raging Colossus | Ormorok's Hollow | Crystal Spikes, Trample, Frenzy |
-| Keristrasza (the last) | The Ember Wyrm | the lair | Crystalfire Breath, Intense Cold, Crystallize |
+| Keristrasza (the last) | Arcane Wyrm | the lair | Crystalfire Breath, Intense Cold, Crystallize |
 
 ### The Oculus
 
@@ -510,7 +510,7 @@ Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's alway
 | Drakos the Interrogator | Death Talon Captain | The Interrogator's Floor | Thundering Stomp, Unstable Sphere, Magic Pull |
 | Varos Cloudstrider | Chromatic Drakonid | The Cloudstrider's Ring | Energize Cores, Arcane Volley, Amplify Magic |
 | Mage-Lord Urom | Mage Hunter Initiate | The Conjurers' Arc | Empowered Arcane Explosion, Frostbomb, Time Bomb |
-| Ley-Guardian Eregos (the last) | The Ember Wyrm | the lair | Arcane Volley, Planar Shift, Enraged Assault, Ley-Whelps |
+| Ley-Guardian Eregos (the last) | Arcane Wyrm | the lair | Arcane Volley, Planar Shift, Enraged Assault, Ley-Whelps |
 
 ### Azjol-Nerub
 
@@ -534,8 +534,8 @@ Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's alway
 
 | Boss | Stands on | Where | Moves |
 |---|---|---|---|
-| Trollgore | Drakkari Earthshaker | The Hall of Departure | Crush, Corpse Explode, Infected Wound, Summon Invaders |
-| Novos the Summoner | The Lich | The Hall of Return | Arcane Blast, Blizzard, Wrath of Misery, Summon Minions |
+| Trollgore | Drakkari Earthshaker | The Warlord's Terrace | Crush, Corpse Explode, Infected Wound, Summon Invaders |
+| Novos the Summoner | Lich | The Temple of the Forgotten | Arcane Blast, Blizzard, Wrath of Misery, Summon Minions |
 | King Dred | Tyrant Devilsaur | The Raptor Pens | Grievous Bite, Bellowing Roar, Mangling Slash, Raptor Call |
 | The Prophet Tharon'ja (the last) | Cloud Serpent | the lair | Lightning Breath, Curse of Life, Poison Cloud |
 
@@ -544,12 +544,12 @@ Left out: Hearthsinger Forresten: one of our rare elites, not a boss who's alway
 | Boss | Stands on | Where | Moves |
 |---|---|---|---|
 | Erekem | Skettis Windwalker | The Arakkoa Cell | Lightning Bolt, Chain Heal, Stormstrike |
-| Moragg | Death Watcher | The West Tiers | Ray of Pain, Ray of Suffering, Optic Link |
+| Moragg | Death Watcher | The Watcher's Cell | Ray of Pain, Ray of Suffering, Optic Link |
 | Ichoron | Water Revenant | The Water Cell | Water Bolt Volley, Water Blast, Frenzy |
 | Xevozz | Ethereal Plunderer | The Fallen Arch | Arcane Barrage Volley, Arcane Buffet, Arcane Power |
-| Lavanthor | Core Hound | The Guards' Post | Flame Breath, Firebolt, Cauterizing Flames |
+| Lavanthor | Core Hound | The Hound Cell | Flame Breath, Firebolt, Cauterizing Flames |
 | Zuramat the Obliterator | Unstable Voidwraith | The Void Cell | Shroud of Darkness, Void Shift, Summon Void Sentry |
-| Cyanigosa (the last) | The Ember Wyrm | the lair | Blizzard Breath, Arcane Vacuum, Tail Sweep |
+| Cyanigosa (the last) | Arcane Wyrm | the lair | Blizzard Breath, Arcane Vacuum, Tail Sweep |
 
 ### Gundrak
 
@@ -577,7 +577,7 @@ Left out: Tribunal of Ages: an event, waves of iron dwarves while Brann works, w
 |---|---|---|---|
 | General Bjarngrim | Titanium Siegebreaker | The Unyielding Garrison | Intercept, Whirlwind, Mortal Strike |
 | Volkhan | Titanium Siegebreaker | Volkhan's Forge | Shattering Stomp, Heat, Temper |
-| Ionar | Tempest Revenant | The Terrestrial Watchtower | Ball Lightning, Static Overload, Disperse |
+| Ionar | Tempest Revenant | The Thundering Overlook | Ball Lightning, Static Overload, Disperse |
 | Loken (the last) | Titanium Siegebreaker | the lair | Lightning Nova, Arc Lightning, Pulsing Shockwave |
 
 ### The Culling of Stratholme
