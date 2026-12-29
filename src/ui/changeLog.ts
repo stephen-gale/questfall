@@ -10,7 +10,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Class sets are armour alone, as in WoW: weapons, shields and orbs come from bosses',
     'Choose your character\'s skin, hair, beard, piercings and horns, all WoW\'s own',
     'Undead look as they do in WoW: bare bones, claws and 25 rotting faces to pick from',
-    'Loading screens closer, many with their boss; one already in his lair no longer "rises"',
+    'Dungeon and raid bosses all marked on the maps; loading screens closer, many with a boss',
     'Ambush hits hard above 75% health, not 90%, and its button glows while it will',
     'Skill icons repainted for every class, closer to WoW’s and with more texture',
   ] },

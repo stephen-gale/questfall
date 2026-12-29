@@ -11,11 +11,14 @@ import { CAPITAL_LOOKS } from './capitalLook';
 import type { Vec } from '../engine/types';
 import { GAME_ICONS } from './gameIcons';
 import { markTexture } from './folk';
+import { pinOf, soft } from './mapPins';
 
-/** Something else worth going to: loot lying about (its rarity's colour), a quest giver, the bounty board with a quest to hand in, a flight master or a rare elite. */
-export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'board' | 'flight' | 'rare' | 'gather'; colour: string; glyph?: string; name?: string } // (name: what a tap on the zone's map says)
+/** Something else worth going to: loot lying about (its rarity's colour), a quest giver, the bounty board with a quest to hand in, a flight master, a rare elite or one of a dungeon's bosses before its last. */
+export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'board' | 'flight' | 'rare' | 'boss' | 'gather'; colour: string; glyph?: string; name?: string } // (name: what a tap on the zone's map says)
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
-export type Goal = Vec & { glyph?: string };
+export type Goal = Vec & { glyph?: string; name?: string }; // (name: a dungeon's last boss's)
+/** The medal of a dungeon's bosses before its last (his is red). */
+export const SUB_BOSS = '#d08a3c';
 
 const PX = 2; // map pixels a metre
 const CLOCK = 0.83; // how far down the window the clock starts (#clock in style.css), from its middle (0) to its edge (1)
@@ -158,13 +161,15 @@ export class MiniMap {
       const dx = m.x - p.x, dz = m.z - p.z, x = (dx * c - dz * sn) * PX * k, y = (dx * sn + dz * c) * PX * k;
       if (Math.hypot(x, y) < rim) mark(g, r + x, r + y, 10 * S / 100, m);
     };
-    // The nearest rare elite, if none is in the window (under the quest's mark, if they're the same way).
-    const afar = (m: Mark) => Math.hypot(m.x - p.x, m.z - p.z);
-    const rare = marks.filter(m => m.kind === 'rare').sort((a, b) => afar(a) - afar(b))[0], way = rare && beyond(rare);
-    if (way) atEdge(rare, way);
+    // The nearest rare elite and the nearest of a dungeon's bosses, if none is in the window (under the quest's mark, if they're the same way).
+    const afar = (m: Mark) => Math.hypot(m.x - p.x, m.z - p.z), edged: Mark[] = [];
+    for (const kind of ['rare', 'boss']) {
+      const m = marks.filter(m => m.kind === kind).sort((a, b) => afar(a) - afar(b))[0], way = m && beyond(m);
+      if (way) { atEdge(m, way); edged.push(m); }
+    }
     // Loot to pick up, givers and the like, where they're in the window.
     for (const m of marks) {
-      if (way && m === rare || m.kind === 'board') continue;
+      if (edged.includes(m) || m.kind === 'board') continue;
       inWindow(m);
     }
     const near = goals.map(o => ({ o, d: Math.hypot(o.x - p.x, o.z - p.z) })).sort((a, b) => a.d - b.d).slice(0, 3);
@@ -191,9 +196,6 @@ export class MiniMap {
   ground(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) { const b = this.bounds; g.drawImage(this.map, (b.x0 + WORLD.hw) * PX, (b.z0 + WORLD.hh) * PX, (b.x1 - b.x0) * PX, (b.z1 - b.z0) * PX, x, y, w, h); }
   towns(g: CanvasRenderingContext2D, x: number, y: number, k: number) { g.save(); g.translate(x, y); g.scale(k, k); for (const t of this.sites) paintTown(g, t); g.restore(); }
 }
-
-/** A soft dark shadow under what's drawn next, lifting it off the map (Steve 2026-12-18: no black outlines). */
-export function soft(g: CanvasRenderingContext2D, blur: number) { g.shadowColor = '#000000d8'; g.shadowBlur = blur; g.shadowOffsetX = 0; g.shadowOffsetY = blur * 0.25; }
 
 /** How far the window `r` in radius can be seen the way `uy` (1: straight down): to its rim, or the top of the clock over its foot. */
 const edgeAt = (r: number, uy: number) => uy > CLOCK ? r * CLOCK / uy : r;
@@ -274,6 +276,7 @@ export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: nu
     for (const [a, l] of fs) { feather(a, l); g.fill(); g.stroke(); }
     g.restore(); return;
   }
+  if (m.kind === 'boss') { const S = Math.round(size * 1.7); g.drawImage(pinOf('boss', m.colour, S), Math.round(x - S / 2), Math.round(y - S / 2)); return; }
   if (m.kind === 'gather') { g.fillStyle = m.colour; g.strokeStyle = '#20160a'; g.lineWidth = Math.max(1, size * 0.12); g.beginPath(); g.arc(x, y, size * 0.36, 0, Math.PI * 2); g.fill(); g.stroke(); return; } // (as WoW's: a small gold dot)
   if (m.kind === 'rare') { const S = size * 2.35; g.imageSmoothingEnabled = true; g.drawImage(rareStar(Math.round(S)), x - S / 2, y - S / 2, S, S); return; }
   const h = size / 2;
