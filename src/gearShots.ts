@@ -270,6 +270,7 @@ async function armourIcons(cls: ClassId, worn: Spec, race?: RaceId, waist: Waist
   await ready; await request([figureOf(cls, race)]);
   const f = makeFigure(figureOf(cls, race)), items = wornOf(cls, worn), put = () => dress(f, items, 'shield', cls), scene = new THREE.Scene(); lights(scene, 1.05);
   put(); await settle(); put(); await settle();
+  f.root.traverse(o => { const m = o as THREE.Mesh; if (/_feet$/.test(m.name) && m.userData.whole) m.geometry = m.userData.whole; }); // (boots cut off at the hem of the robe drawn with them: `underHem`)
   const low = new THREE.DirectionalLight(0xffe8d0, 2.2); low.position.set(-2, -3, 4); scene.add(low); // (up at a glove, whose cuff hangs in its own shade)
   loop(f, 'Idle', 0); f.mixer.update(0.3); const turn = new THREE.Group(); turn.add(f.root); scene.add(turn);
   const mats = f.body.userData.dressing.mats as Partial<Record<GearSlot, THREE.Material>>, own = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>(), out: Record<string, string> = {};
