@@ -1,0 +1,46 @@
+# Islands and mountain spots WoW's maps have that the zone maker left as sea or rock, put into src/engine/maps/ by isles.py (what its lines mean). In cells (4 m), read off WoW's own maps.
+@durotar
+# The Echo Isles as WoW draws them, the pale shallows between them waded
+isle 103,143 9,8.7
+isle 109.3,122 6.3,5.8
+isle 95.4,126.7 2.6,3.6
+isle 83,142 3.2,3.2
+isle 84.8,152.8 3.6,3.6
+isle 92.5,163 4.6,4
+isle 86,134.3 1.7,1.7
+bar 73,133 86,134.3 95.4,126.7 109.3,122
+bar 86,134.3 83,142 84.8,152.8 92.5,163
+bar 83,142 98,143
+bar 95.4,126.7 100,138
+mark Echo Isles 97.5,139.5
+home crab 74,132 > 99,150
+home raptor > 106,144
+@barrens
+isle 123,82.5 5.2,4.7
+bar 106,81 123,82.5
+mark Fray Island 123.5,82.5
+@jungle
+isle 9.5,30 5.6,5.2
+bar 29,28 9.5,30
+mark Yojamba Isle 9.5,30
+home troll 28,30 > 13.5,32.5
+isle 30.5,145.5 4.4,4.2
+bar 38.5,139.5 30.5,145.5
+mark Janeiro's Point 30.5,145.5
+@cove
+cut 4.6 37.5,57
+cut 2 37.5,57 46,58.5
+mark Arcane Pinnacle 37.5,56.5
+@silithus
+# (WoW's strip of sand, up through the mountains from the south-west)
+cut 2 138,37 139,28 144,22
+cut 4.6 143.5,22
+mark Valor's Rest 143.5,21.5
+@icecrown
+isle 8.7,44 6.2,8.5
+mark The Crimson Cathedral 5.5,46
+@bloodmyst
+home bloodelf 80,69 > 77,68
+@stormpeaks
+# (WoW's two spots for its bears, who leave the White Polar Bear)
+band bear 1 84,116 103,104

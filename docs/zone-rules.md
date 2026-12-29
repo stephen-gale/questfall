@@ -80,7 +80,8 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
     pieces, used in no other (2026-12-23; `DRESS` in `src/engine/dungeons.ts`; `maps.test.ts`).
     Built ones' set pieces stand square to the floor, and no room's middle is left bare (Steve 2026-12-24).
 16. **Elevation everywhere** except the settlement, water, the rim, bridges and landmark grounds (2026-12-16).
-    **A road crosses water by a bridge**, never a strip of land (Steve 2026-12-28; `docs/bridges.md`).
+    **A road crosses water by a bridge**, never a strip of land (Steve 2026-12-28; `docs/bridges.md`); by a shore or through a shallow stream it fords, a few steps' wade, and it goes round a lake.
+    An island of WoW's is an island here, waded to over the shallows (`scripts/wow-maps/isles.txt`).
     **No hard line between two kinds of ground** (Steve 2026-12-28: "The harsh line between one texture of floor and the other looks unrealistic"):
     grass, earth, road, paving or a dungeon's floors wear into each other in ragged patches. A straight edge only where something's built: a kerb,
     a step, a carpet, a laid pattern (`seams.test.ts`; `melt` in `ground.ts`).

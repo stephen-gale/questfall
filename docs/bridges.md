@@ -1,7 +1,7 @@
 # Bridges
 
 Steve, 2026-12-28, of Lake Everstill's causeway: "In redridge this should be a bridge not just land. Check for other wow bridges". The landmark census had gone by WoW's *named* places, and almost no bridge has a name, so they were never counted.
-Where a road crossed water ours was laid as dry land. This is the count: WoW's rivers and roads held against our plans, zone by zone. 60 bridges in 26 zones.
+Where a road crossed water ours was laid as dry land. This is the count: WoW's rivers and roads held against our plans, zone by zone. 96 bridges in 36 zones.
 
 **How one is made.** A row in `BRIDGES` (`src/engine/maps/bridges.ts`): its kind and its two ends, in cells of the zone's plan; `cut` digs the channel it needs. Its shape is in `bridges.json`, read by the engine, the shader (`deckH`, `terrain.ts`) and the
 models' script (`scripts/blender/lm_bridges.py`) alike, so change it there and build the model again. You walk up and over with water beneath; its rails stop you, and a road is laid to any end that has none. What stands over the deck (arches) is a model of its own, `_top`, which turns to glass.
@@ -22,34 +22,44 @@ models' script (`scripts/blender/lm_bridges.py`) alike, so change it there and b
 
 | Zone | How many | Kind | Middle of each (cells) |
 |---|---|---|---|
-| Redridge Mountains | 1 | lakeshire | 51, 71 |
-| Elwynn Forest | 3 | timber | 123, 81; 31, 88; 11, 92 |
-| Westfall | 1 | timber | 95, 24 |
-| The Barrens | 1 | timber | 109, 35 |
+| Deadwind Pass | 1 | timber | 72, 22 |
+| Sholazar Basin | 6 | log | 123, 46; 78, 72; 96, 72; 72, 75; 69, 105; 134, 81 |
+| Feralas | 1 | timber | 40, 20 |
+| Loch Modan | 1 | timber | 91, 45 |
+| Arathi Highlands | 1 | stone | 50, 66 |
+| Alterac Mountains | 1 | timber | 148, 68 |
+| Silverpine Forest | 1 | timber | 85, 30 |
+| Stonetalon Mountains | 2 | timber | 114, 88; 62, 65 |
+| Mulgore | 3 | rope | 76, 98; 55, 119; 43, 141 |
+| Un'Goro Crater | 5 | rope | 87, 30; 81, 46; 92, 47; 126, 63; 143, 89 |
+| Zul'Drak | 1 | troll | 94, 69 |
+| The Storm Peaks | 1 | log | 29, 109 |
+| Terokkar Forest | 5 | rope | 104, 54; 90, 62; 106, 98; 121, 117; 126, 130 |
+| Redridge Mountains | 2 | timber, lakeshire | 109, 82; 52, 72 |
+| Elwynn Forest | 3 | timber | 123, 82; 31, 89; 12, 93 |
+| Westfall | 1 | timber | 95, 25 |
+| The Barrens | 1 | timber | 109, 36 |
 | Hillsbrad Foothills | 1 | timber | 109, 52 |
-| The Hinterlands | 1 | timber | 117, 44 |
-| Wetlands | 3 | stone, timber | 22, 72; 93, 53; 107, 72 |
-| Western Plaguelands | 1 | stone | 133, 81 |
-| Eastern Plaguelands | 1 | stone | 10, 76 |
-| Swamp of Sorrows | 2 | timber | 41, 56; 76, 42 |
-| Stranglethorn Vale | 2 | rope | 87, 44; 83, 21 |
-| Darkshore | 2 | elf | 77, 40; 45, 126 |
-| Ashenvale | 4 | elf | 107, 92; 133, 93; 47, 61; 61, 78 |
-| Deadwind Pass | 1 | timber | 72, 21 |
-| Feralas | 1 | timber | 39, 20 |
-| Dustwallow Marsh | 6 | stone, timber | 34, 63; 102, 94; 33, 44; 53, 107; 91, 105; 71, 102 |
-| Grizzly Hills | 6 | log | 44, 57; 140, 60; 98, 70; 52, 76; 46, 105; 66, 61 |
-| Sholazar Basin | 1 | log | 134, 80 |
-| Howling Fjord | 4 | log | 99, 45; 56, 35; 36, 35; 97, 107 |
-| Wintergrasp | 2 | titan | 46, 62; 141, 51 |
-| Zangarmarsh | 5 | planks | 86, 88; 72, 81; 137, 77; 53, 58; 42, 38 |
-| Nagrand | 4 | rope | 83, 57; 69, 60; 76, 52; 70, 45 |
-| Eversong Woods | 2 | quel | 49, 29; 72, 96 |
-| Ghostlands | 3 | quel | 67, 36; 41, 28; 136, 90 |
-| Azuremyst Isle | 1 | root | 69, 77 |
-| Bloodmyst Isle | 1 | root | 105, 111 |
+| The Hinterlands | 1 | timber | 118, 44 |
+| Wetlands | 3 | stone, timber | 22, 72; 93, 53; 107, 73 |
+| Western Plaguelands | 2 | stone | 127, 52; 133, 81 |
+| Eastern Plaguelands | 1 | stone | 11, 76 |
+| Swamp of Sorrows | 4 | timber | 109, 65; 115, 27; 42, 57; 77, 43 |
+| Stranglethorn Vale | 2 | rope | 87, 45; 83, 22 |
+| Darkshore | 2 | elf | 77, 41; 45, 126 |
+| Ashenvale | 4 | elf | 108, 93; 134, 93; 48, 62; 62, 79 |
+| Dustwallow Marsh | 8 | timber, stone | 28, 109; 60, 124; 35, 63; 102, 94; 34, 44; 53, 107; 91, 106; 72, 103 |
+| Grizzly Hills | 6 | log | 44, 58; 140, 61; 99, 70; 53, 76; 47, 106; 67, 61 |
+| Howling Fjord | 4 | log | 99, 45; 56, 35; 36, 35; 98, 107 |
+| Wintergrasp | 3 | log, titan | 113, 77; 46, 62; 142, 51 |
+| Zangarmarsh | 5 | planks | 87, 88; 73, 81; 138, 78; 53, 58; 42, 39 |
+| Nagrand | 4 | rope | 84, 57; 69, 60; 77, 53; 71, 45 |
+| Eversong Woods | 2 | quel | 50, 29; 73, 96 |
+| Ghostlands | 4 | quel | 59, 43; 68, 37; 42, 28; 136, 91 |
+| Azuremyst Isle | 2 | root | 152, 94; 69, 78 |
+| Bloodmyst Isle | 2 | root | 34, 57; 106, 111 |
 
-Twelve of these came with WoW's own roads (Steve 2026-12-29), where one now crosses a river; a road along a shore or through a bog is still dry ground.
+Forty-eight of these came with WoW's own roads (Steve 2026-12-29). Where a road meets water with no bridge (a shore, a bog, a stream it runs along) it's a **ford**: the water stays, a wade of a few steps, never dry land laid across it; and none goes out over a lake (`COST.ford`, `beside`, `src/engine/maps/index.ts`).
 
 **Already landmarks:** Thandol Span, the Moon Bridge, Elrendar Crossing, Central Bridge, Gyro-Plank Bridge.
 

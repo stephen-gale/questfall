@@ -26,9 +26,58 @@ interface Plan { kind: BridgeKind; at: [number, number, number, number]; name?: 
 /** Where they are, by zone. */
 export const BRIDGES: Partial<Record<ZoneId, Plan[]>> = {
   deadwind: [{ kind: 'timber', at: [68.3, 21.5, 76.4, 21.5] }],
-  sholazar: [{ kind: 'log', at: [137.6, 77.6, 130.8, 84] }],
+  sholazar: [
+    { kind: 'log', at: [119.3, 43.6, 125.7, 48.4] },
+    { kind: 'log', at: [74, 71.5, 82, 71.5] },
+    { kind: 'log', at: [92.4, 71.4, 100.3, 72.3] },
+    { kind: 'log', at: [71.5, 71, 71.5, 79] },
+    { kind: 'log', at: [65.4, 106.7, 72.9, 104] },
+    { kind: 'log', at: [137.6, 77.6, 130.8, 84] }],
   forest: [{ kind: 'timber', at: [36, 20.2, 43.4, 20] }],
-  redridge: [{ kind: 'lakeshire', at: [53.3, 66, 50.5, 77.6], name: 'Everstill Bridge' }],
+  lochmodan: [
+    { kind: 'timber', at: [86.5, 45.7, 94.5, 44.8] },
+  ],
+  arathi: [
+    { kind: 'stone', at: [52.9, 63.5, 46.4, 68.3] },
+  ],
+  alterac: [
+    { kind: 'timber', at: [147.4, 64, 148.1, 72] },
+  ],
+  silverpine: [
+    { kind: 'timber', at: [82.5, 26.5, 86.5, 33.5] },
+  ],
+  canyons: [
+    { kind: 'timber', at: [115.7, 84.2, 111.3, 90.8] },
+    { kind: 'timber', at: [62.8, 61.1, 61.2, 68.9] },
+  ],
+  mulgore: [
+    { kind: 'rope', at: [70.9, 96, 82, 100.6] },
+    { kind: 'rope', at: [58.5, 116.5, 51.5, 120.5] },
+    { kind: 'rope', at: [39.2, 139.4, 46.8, 141.6] },
+  ],
+  crater: [
+    { kind: 'rope', at: [87, 26.4, 87.2, 34.3] },
+    { kind: 'rope', at: [76.5, 45.5, 84.5, 45.5] },
+    { kind: 'rope', at: [88.2, 46.1, 95.8, 48.4] },
+    { kind: 'rope', at: [123.7, 59.9, 128.8, 66.1] },
+    { kind: 'rope', at: [140.6, 86.1, 145.2, 92.7] },
+  ],
+  zuldrak: [
+    { kind: 'troll', at: [92.6, 65.1, 94.4, 72.9] },
+  ],
+  stormpeaks: [
+    { kind: 'log', at: [30, 105.3, 27, 112.7] },
+  ],
+  terokkar: [
+    { kind: 'rope', at: [100.1, 53.2, 107.9, 54.8] },
+    { kind: 'rope', at: [93.3, 56.6, 86.9, 66.8] },
+    { kind: 'rope', at: [104.1, 94.4, 108.4, 101.1] },
+    { kind: 'rope', at: [120.4, 113.1, 122.1, 120.9] },
+    { kind: 'rope', at: [122.9, 127.2, 129.1, 132.3] },
+  ],
+  redridge: [
+    { kind: 'timber', at: [111.8, 78.9, 106.7, 85.1] },
+    { kind: 'lakeshire', at: [53.3, 66, 50.5, 77.6], name: 'Everstill Bridge' }],
   plains: [{ kind: 'timber', at: [119.3, 81.2, 126.9, 82.5] }, { kind: 'timber', at: [27, 88.5, 35, 88.5] }, { kind: 'timber', at: [15.8, 92.6, 7.8, 92.4] }],
   westfall: [{ kind: 'timber', at: [91.6, 26.6, 98.4, 22.4] }],
   barrens: [{ kind: 'timber', at: [105, 35.6, 113, 35.6] }],
@@ -38,9 +87,14 @@ export const BRIDGES: Partial<Record<ZoneId, Plan[]>> = {
     { kind: 'stone', at: [24.4, 68.9, 20.4, 75.8], cut: [{ along: [[13.5, 72.5], [18, 72], [22, 72.4], [25, 75.2]], wide: 3 }] },
     { kind: 'timber', at: [93.4, 49.4, 93.4, 57] }, { kind: 'timber', at: [104.8, 74.8, 110, 70.6] },
   ],
-  plague: [{ kind: 'stone', at: [129.3, 81.6, 137.4, 81.2] }],
+  plague: [
+    { kind: 'stone', at: [130.1, 49.8, 123.9, 54.9] },
+    { kind: 'stone', at: [129.3, 81.6, 137.4, 81.2] }],
   epl: [{ kind: 'stone', at: [14.6, 76.4, 6.8, 76.4] }],
-  swamp: [{ kind: 'timber', at: [44.2, 53.9, 39.4, 59.1] }, { kind: 'timber', at: [79, 39.9, 74.4, 45.2] }],
+  swamp: [
+    { kind: 'timber', at: [104.5, 64.5, 112.5, 64.5] },
+    { kind: 'timber', at: [110.9, 27.6, 118.6, 25.4] },
+    { kind: 'timber', at: [44.2, 53.9, 39.4, 59.1] }, { kind: 'timber', at: [79, 39.9, 74.4, 45.2] }],
   jungle: [{ kind: 'rope', at: [83.9, 42.3, 90.2, 47] }, { kind: 'rope', at: [86.6, 19.4, 79.8, 23.6] }],
   darkshore: [{ kind: 'elf', at: [73.4, 41.7, 81.4, 40.1] }, { kind: 'elf', at: [44.6, 122, 46.2, 130] }],
   moonwood: [
@@ -50,19 +104,29 @@ export const BRIDGES: Partial<Record<ZoneId, Plan[]>> = {
     { kind: 'elf', at: [61, 74.6, 62, 82.4] },
   ],
   dustwallow: [
+    { kind: 'timber', at: [26.2, 105.6, 29.3, 112.9] },
+    { kind: 'timber', at: [56.9, 121.2, 63.1, 126.3] },
     { kind: 'timber', at: [38.4, 60.4, 31.2, 66] },
     { kind: 'stone', at: [104.3, 90.8, 100.4, 97.8] }, { kind: 'timber', at: [30.9, 42.2, 37, 46.6] }, { kind: 'timber', at: [55, 103.8, 51.8, 110.8] },
     { kind: 'timber', at: [87.4, 104.8, 95.2, 106.2] }, { kind: 'timber', at: [67.7, 102.4, 75.7, 102.8] },
   ],
   grizzly: [{ kind: 'log', at: [44, 53.8, 44, 61.8] }, { kind: 'log', at: [141, 57, 139, 64] }, { kind: 'log', at: [98.8, 66.6, 98.2, 74.2] }, { kind: 'log', at: [48.6, 75.8, 56.4, 76.4] }, { kind: 'log', at: [42.7, 105.6, 50.7, 105.6] }, { kind: 'log', at: [63.6, 58.4, 69.4, 63.6] }],
   howlingfjord: [{ kind: 'log', at: [102.6, 47.8, 96.2, 43] }, { kind: 'log', at: [52.4, 35.3, 60.4, 35.3] }, { kind: 'log', at: [32.8, 32.8, 39.4, 37.2] }, { kind: 'log', at: [94, 108.9, 101.3, 105.6] }],
-  wintergrasp: [{ kind: 'titan', at: [46.4, 58, 46.4, 66], name: 'Western Bridge', reach: 15 }, { kind: 'titan', at: [141.5, 47, 142, 55], name: 'Eastern Bridge' }],
+  wintergrasp: [
+    { kind: 'log', at: [109, 77.6, 117, 76.9] },
+    { kind: 'titan', at: [46.4, 58, 46.4, 66], name: 'Western Bridge', reach: 15 }, { kind: 'titan', at: [141.5, 47, 142, 55], name: 'Eastern Bridge' }],
   zangarmarsh: [{ kind: 'planks', at: [86.9, 84.4, 86.2, 92] }, { kind: 'planks', at: [69, 80.8, 76.8, 81.8] }, { kind: 'planks', at: [133.6, 77, 141.4, 78.4] }, { kind: 'planks', at: [53.7, 54.1, 52.6, 62] }, { kind: 'planks', at: [39.4, 36.2, 45.4, 41.5] }],
   nagrand: [{ kind: 'rope', at: [80.8, 54, 86.4, 60.8] }, { kind: 'rope', at: [70.6, 56.4, 68, 63.6] }, { kind: 'rope', at: [72.6, 52.2, 80.4, 53] }, { kind: 'rope', at: [67.4, 47.4, 73.8, 42.6] }],
   eversong: [{ kind: 'quel', at: [46.6, 26.6, 53, 31.6], cut: [{ along: [[42, 39.5], [46, 33.5], [50, 29], [54, 23], [62, 19]], wide: 3.6, deep: true }] }, { kind: 'quel', at: [72.9, 92.2, 72.9, 100.2] }],
-  ghostlands: [{ kind: 'quel', at: [65, 34, 70.8, 39.6] }, { kind: 'quel', at: [40.4, 24.5, 43, 32.1] }, { kind: 'quel', at: [132.4, 89.8, 140, 91.4] }],
-  azuremyst: [{ kind: 'root', at: [65.6, 76, 73, 79.2] }],
-  bloodmyst: [{ kind: 'root', at: [104.4, 107.4, 107.4, 115] }],
+  ghostlands: [
+    { kind: 'quel', at: [58.5, 38.5, 58.5, 46.5] },
+    { kind: 'quel', at: [65, 34, 70.8, 39.6] }, { kind: 'quel', at: [40.4, 24.5, 43, 32.1] }, { kind: 'quel', at: [132.4, 89.8, 140, 91.4] }],
+  azuremyst: [
+    { kind: 'root', at: [149.2, 91.2, 154.8, 96.8] },
+    { kind: 'root', at: [65.6, 76, 73, 79.2] }],
+  bloodmyst: [
+    { kind: 'root', at: [30.7, 54.2, 36.3, 59.8] },
+    { kind: 'root', at: [104.4, 107.4, 107.4, 115] }],
   // ---- the dungeons (Steve, 2026-12-28: "Did you also do dungeons for all these?") ----
   // (Over the green river: east and north from the entrance, on to the Coil, and across to the Edge of Madness.)
   zulgurub: [{ kind: 'rope', at: [62, 57, 74, 57] }, { kind: 'rope', at: [58, 47, 58, 55] }, { kind: 'rope', at: [84, 82, 92, 82] }, { kind: 'rope', at: [105, 58.5, 113, 58.5] }],
@@ -169,7 +233,7 @@ export const DOCKS: Partial<Record<ZoneId, Plan[]>> = {
     { kind: 'dock', at: [38.5, 124.5, 38.5, 131.5], name: 'Southshore', cut: [{ along: [[29, 134], [50, 134]], wide: 13, deep: true }] },
   ],
   icecrown: [
-    { kind: 'wharf', at: [8, 40.6, 3.5, 48.4], ship: 'scarlet', side: -1 },
+    { kind: 'wharf', at: [14, 38.5, 18.5, 46.3], ship: 'scarlet', side: 1 },
   ],
 };
 /** What a zone's crossed by and what stands out from its shores. */

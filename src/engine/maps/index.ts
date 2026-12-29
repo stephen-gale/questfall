@@ -105,8 +105,8 @@ function smooth(seed: number, g: number) {
 const ROCK = 0, OPEN = 1, WOODS = 2, DEEP = 3, LAVA = 4, GULLY = 5;
 /** (In a dungeon `=` is paving and `,` bare earth or grass among built halls: neither keeps mobs off, as a road does.) */
 const LETTER: Record<string, number> = { '#': ROCK, '.': OPEN, ',': OPEN, '=': OPEN, '~': OPEN, '%': OPEN, w: WOODS, v: DEEP, l: LAVA };
-/** What a step costs a road: along the map's own, beside rock (each rock cell within two), through shallows, through woods; `walls`: so many times as much along another town's walls. */
-const COST = { over: 40, traced: 0.35, rock: 0.6, water: 3, woods: 4, wander: 0.75, walls: 4 };
+/** What a step costs a road: along the map's own, beside rock (each rock cell within two), through shallows, where the map's own goes through water with no bridge, through woods; `walls`: so many times as much along another town's walls. */
+const COST = { over: 40, traced: 0.35, rock: 0.6, water: 3, ford: 6, woods: 4, wander: 0.75, walls: 4 };
 /** How far (cells) a gate's road runs straight out before it may turn. */
 const GATE_ROAD = 3;
 /** The most gates a settlement has: more, and their streets leave no room for its houses. */
@@ -216,6 +216,11 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     if (under) { ground[i] = OPEN; deck[i] = traced[i] = 1; if (cut) { wet[i] = b.over ? 0 : 1; if (b.over) beneath[i] = b.over === 'lava' ? 1 : b.over === 'drop' ? 2 : 3; } }
     else if (cut || (wet[i] && by < b.wide + C)) { ground[i] = b.over === 'lava' ? LAVA : b.over === 'drop' ? ROCK : b.over === 'gully' ? GULLY : DEEP; wet[i] = 0; }
   } });
+  // (Where WoW's road crosses beside one, on ours: by the bridge, not through the water next to it.)
+  const beside = new Uint8Array(n);
+  if (!map.dungeon) for (let i = 0; i < n; i++) if (wet[i] && !deck[i]) { const q = mid(i); if (bridges.some(b => { const { t, s } = alongOf(b, q.x, q.z); return !b.pier && Math.abs(t) < b.long / 2 + 2 * C && Math.abs(s) < 9 * C; })) { traced[i] = 0; beside[i] = 1; } }
+  // (Nor out over a lake: a ford is never more than three cells from dry land while there's a way round.)
+  if (!map.dungeon) for (let i = 0; i < n; i++) if (wet[i] && !deck[i]) { const x = i % W, y = Math.floor(i / W); let far = true; for (let dy = -3; far && dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = Y * W + X; if (deck[j] || (ground[j] !== DEEP && !wet[j])) { far = false; break; } } if (far) beside[i] = 1; }
   // The piers: dry ground at the shore end, the rest of the deck over water, water all round it, deep under its ship.
   for (const b of bridges) if (b.pier) for (let i = 0; i < n; i++) {
     const q = mid(i), { t, s } = alongOf(b, q.x, q.z), by = Math.abs(s), half = C / 2 * (Math.abs(b.dx) + Math.abs(b.dz)), at = t + b.long / 2, moored = b.ship && berthOf(b);
@@ -259,7 +264,8 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   const price = () => { for (let i = 0; i < n; i++) {
     const g = ground[i], x = i % W, y = Math.floor(i / W);
     if (g !== OPEN && !(g === WOODS && !rim(x, y))) { cost[i] = 0; continue; }
-    if (traced[i]) { cost[i] = COST.traced; continue; }
+    if (beside[i]) { cost[i] = COST.over; continue; }
+    if (traced[i]) { cost[i] = COST.traced + (wet[i] && !deck[i] && !map.dungeon ? COST.ford : 0); continue; }
     let rock = 0;
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H || ground[Y * W + X] !== OPEN) rock++; }
     cost[i] = 1 + rock * COST.rock + (wet[i] ? COST.water : 0) + (g === WOODS ? COST.woods : 0) + (noise(ox + x, oz + y) + 1) * COST.wander;
@@ -322,7 +328,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     for (const path of rest) lay(path, true);
     for (let cut = true; cut;) { cut = false; for (const i of rest.flat().flatMap(i => [i, i + 1, i + W])) if (road[i] && !was[i] && [-1, 0, 1].flatMap(y => [-1, 0, 1].map(x => i + y * W + x)).filter(j => j !== i && road[j]).length < 2) { road[i] = onRoad[i] = 0; cut = true; } } // (no stubs where two meet)
     // (A bridge no road comes to at one end, or either: one's brought to it, over the bridge only if there's no way round.)
-    for (let i = 0; i < n; i++) if (deck[i] && cost[i]) cost[i] = COST.over;
+    for (let i = 0; i < n; i++) if (cost[i] && deck[i]) cost[i] = COST.over; else if (cost[i] && wet[i] && !map.dungeon) cost[i] = COST.over * 4;
     const loose: Bridge[] = [];
     for (const b of bridges) for (const e of b.pier ? [-1] as const : [-1, 1] as const) {
       const i = at(endOf(b, e, C)), x = i % W, y = Math.floor(i / W); if (b.pier && (i < 0 || !cost[i])) loose.push(b); if (i < 0 || !cost[i]) continue;
@@ -330,7 +336,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
       const path = walker.walk(i, j => !!onRoad[j]); if (path) lay(path, false); else if (b.pier) loose.push(b);
       if (b.pier && path) { const f = at(endOf(b, e, 1)); if (f >= 0 && ground[f] === OPEN && !deck[f]) road[f] = 1; } // (right up to its boards)
     }
-    for (let i = 0; i < n; i++) { if (deck[i]) { const q = mid(i); if (!loose.some(b => { const { t, s } = alongOf(b, q.x, q.z); return Math.abs(t) < b.long / 2 + C && Math.abs(s) < b.wide + C; })) road[i] = 1; } else if (road[i] && wet[i] && traced[i]) wet[i] = 0; } // (a road over water where there's no bridge: a causeway; a pier from inside a town's green has no road to it)
+    for (let i = 0; i < n; i++) { if (deck[i]) { const q = mid(i); if (!loose.some(b => { const { t, s } = alongOf(b, q.x, q.z); return Math.abs(t) < b.long / 2 + C && Math.abs(s) < b.wide + C; })) road[i] = 1; } } // (a road over water where there's no bridge is a ford, waded through; a pier from inside a town's green has no road to it)
   }
 
   const set = (f: (i: number) => boolean) => { const s = new Set<string>(); for (let i = 0; i < n; i++) if (f(i)) s.add(key(i)); return s; };
