@@ -52,7 +52,7 @@ def turn(P, a, u=0, v=0):
 # ── What things are made of ───────────────────────────────────────────────────────────────────────────────────────────
 STUFF = { # name: (colour, how it's painted)
     'steel': (0xa9b1bd, 'metal'), 'bright': (0xd9dfe8, 'metal'), 'dark': (0x4a505c, 'metal'), 'black': (0x2a2a33, 'metal'), 'iron': (0x6d7480, 'metal'), 'gold': (0xd09a34, 'metal'), 'pale': (0xe8cf8c, 'metal'),
-    'bronze': (0x94653a, 'metal'), 'copper': (0xb8683c, 'metal'), 'brass': (0xa98236, 'metal'), 'rust': (0x7a4b35, 'metal'), 'blued': (0x55708e, 'metal'),
+    'silver': (0xcfd3da, 'polish'), 'bronze': (0x94653a, 'metal'), 'copper': (0xb8683c, 'metal'), 'brass': (0xa98236, 'metal'), 'rust': (0x7a4b35, 'metal'), 'blued': (0x55708e, 'metal'),
     'wood': (0x7c5030, 'wood'), 'dwood': (0x4a3022, 'wood'), 'lwood': (0xa97a48, 'wood'), 'bark': (0x5c4630, 'wood'), 'leather': (0x6b4229, 'hide'), 'dleather': (0x3a2620, 'hide'), 'cloth': (0x8c2f26, 'hide'),
     'bone': (0xd9caa4, 'bone'), 'obone': (0xa58d66, 'bone'), 'horn': (0x5b4a3c, 'bone'), 'stone': (0x7d7c7a, 'stone'), 'dstone': (0x4e4d52, 'stone'), 'crystal': (0x7fc4ee, 'crystal'), 'flesh': (0x9b4a3c, 'flesh'), 'glow': (0x7fe9ff, 'glow'), 'gem': (0xc7263a, 'gem'),
 }
@@ -210,6 +210,9 @@ class Canvas:
             tone = 1 + 0.07 * br + 0.045 * md + 0.02 * al + 0.015 * f; c *= (tone * (1 + 0.13 * sw))[..., None]
             c += (np.clip(lit, 0, 1) ** 1.5 * 0.42)[..., None] * (0.55 + 0.45 * c); c *= (1 - np.clip(-lit, 0, 1) * 0.5)[..., None]
             cold = np.clip(br, 0, 2)[..., None] * np.array([-0.012, 0.0, 0.022]); c += cold; c += (np.clip(edge * (0.2 + 0.1 * md), 0, 1))[..., None] * (0.3 + c) * (1.15 - 0.6 * c)
+        elif style == 'polish': # (a bright blade: a broad sheen down it, barely worn)
+            c *= (1.06 + 0.035 * br + 0.02 * md + 0.012 * al + 0.09 * sw)[..., None]; c += (np.clip(lit, 0, 1) ** 1.3 * 0.4)[..., None] * (0.6 + 0.4 * c); c *= (1 - np.clip(-lit, 0, 1) * 0.3)[..., None]
+            c += np.clip(br, 0, 2)[..., None] * np.array([-0.01, 0.0, 0.02]); c += (np.clip(edge * 0.25, 0, 1))[..., None] * (0.3 + c) * (1.15 - 0.6 * c)
         elif style == 'wood':
             g = np.clip(al * 0.5 + 0.5 * np.sin(self.V * 9 + br * 3 + al), -1.6, 1.6); c *= (1 + 0.17 * g + 0.06 * md)[..., None]; c *= (1 + 0.45 * np.clip(lit, 0, 1) - 0.5 * np.clip(-lit, 0, 1))[..., None]; c += (edge * 0.1)[..., None]
         elif style == 'hide':
