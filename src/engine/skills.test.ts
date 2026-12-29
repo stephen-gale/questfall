@@ -1,6 +1,6 @@
 // The later skills (skills.ts): every one learnt, paid for and doing what it's made of, and what sets the classes apart.
 import { describe, expect, it } from 'vitest';
-import { chargesLeft, debuffLeft, debuffTime, inRangeFor, newGame, setStyle, step } from './sim';
+import { chargesLeft, debuffLeft, debuffTime, inRangeFor, newGame, opensNow, setStyle, step } from './sim';
 import { abilityFigure, mods } from './talents';
 import { CLASSES, isRanged, kitOf, ratingFor, type ClassId, type Item, type Style } from './loot';
 import { ABILITIES, CLASS_ABILITIES, ENEMIES, TICK, TWIN, ownMove, rankLevels, type AbilityId, type EnemyType } from './tuning';
@@ -142,6 +142,13 @@ describe('the later skills', () => {
   it('Ambush: still a strong opener after a few auto attacks, down to three quarters of its target\'s health (Steve 2026-12-29)', () => {
     const at = (share: number) => { const s = fight('rogue', 60); s.enemies[0].hp = s.enemies[0].maxHp * share; s.player.swingT = s.player.offT = 9; return hits(run(s, 0.4, 'ambush').events)[0].damage; };
     expect(at(0.8)).toBeGreaterThan(at(0.7) * 1.5); expect(at(0.8)).toBeGreaterThan(at(1) * 0.7);
+  });
+  it('Ambush\'s button glows only while it would hit at full strength (Steve 2026-12-29)', () => {
+    const at = (share: number, z = -1.6) => { const s = fight('rogue', 60, [[0, z]]); s.enemies[0].hp = s.enemies[0].maxHp * share; return s; };
+    expect(opensNow(at(1), 'ambush')).toBe(true); expect(opensNow(at(0.76), 'ambush')).toBe(true); expect(opensNow(at(0.74), 'ambush')).toBe(false);
+    expect(opensNow(at(1, -9), 'ambush')).toBe(false); expect(opensNow(at(1), 'envenom')).toBe(false);
+    expect(opensNow(run(at(0.5), 0.2, 'vanish').s, 'ambush')).toBe(true);
+    const two = fight('rogue', 60, [[0, -1.6], [0.8, -1.4]]); two.enemies[0].hp = two.enemies[0].maxHp * 0.5; two.player.target = two.enemies[0].id; expect(opensNow(two, 'ambush')).toBe(false); // (by your target, not the one beside it)
   });
   it('Vanish wearing off: one far away gives up', () => {
     const v = run(fight('rogue', 60), 0.1, 'vanish').s; v.enemies[0].camp = 1; v.player.pos = { x: v.player.pos.x, z: v.player.pos.z + 12 };
