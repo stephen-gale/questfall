@@ -5,9 +5,10 @@
 //   node scripts/item-icons.mjs plate3 knight_t9 gw_kingsbane    only these
 //   node scripts/item-icons.mjs weapons             weapons, shields, quivers and orbs only (how each kind's laid: src/gearArms.ts)
 //   node scripts/item-icons.mjs bosses              bosses' armour only
+//   FLAT=<dir> node scripts/item-icons.mjs weapons  each whole on nothing, into <dir>, to set beside WoW's own model of it
 //   ONLY=legs node scripts/item-icons.mjs        one slot's pieces only, laid into the strips as they are
 //   SHARD=0/3 node scripts/item-icons.mjs           a third of them (run the three side by side)
-import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'vite';
 import sharp from 'sharp';
@@ -61,6 +62,7 @@ try {
   for (const k of want) {
     if (jobs[k]?.boss) continue;
     const j = jobs[k]; if (!j) throw new Error(`no such gear: ${k}`);
+    if (process.env.FLAT) { writeFileSync(`${process.env.FLAT}/${j.args[0]}.png`, png(await page.evaluate(n => window.gear.weaponFlat(n), j.args[0]))); continue; }
     const got = await page.evaluate(([fn, args]) => window.gear[fn](...args), [j.fn, j.args]);
     if (ONLY) {
       const file = `${OUT}/${j.out}.webp`, was = readFileSync(file);
