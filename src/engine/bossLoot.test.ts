@@ -1,6 +1,6 @@
 // Bosses' own weapons, shields and armour (Steve 2026-12-24).
 import { describe, expect, it } from 'vitest';
-import { BOSS_ARMS, armOf, armsAt, armsFrom, bossItem } from './bossLoot';
+import { BOSS_ARMS, armKey, armOf, armsAt, armsFrom, bossItem } from './bossLoot';
 import { isDungeonBoss } from './dungeonBosses';
 import { GUARDIANS, guardianIn, type GuardianId } from './guardians';
 import { CLASSES, hasSet, EPIC_SETS, SETS, epicItem, isSetPiece, upgradeItem, usable, type Item } from './loot';
@@ -34,7 +34,7 @@ describe('bosses\' own weapons, shields and armour', () => {
       if (a.skin) expect(pictures.has(`b_${a.skin}`), `b_${a.skin}.webp`).toBe(true);
       else { expect(models.has(`gw_${a.look}`), `gw_${a.look}.glb`).toBe(true); expect(pictures.has(`w_${a.look}`), `w_${a.look}.webp`).toBe(true); }
     }
-    expect(new Set(BOSS_ARMS.map(a => a.look)).size).toBe(BOSS_ARMS.length);
+    expect(new Set(BOSS_ARMS.map(armKey)).size).toBe(BOSS_ARMS.length);
   });
   it('armour is a shared shape in its own colours, or a model of its own on every race that can wear it', () => {
     const wearers = { plate: ['knight', 'paladin'], leather: ['rogue', 'archer', 'druid'], cloth: ['mage', 'priest', 'warlock'], mail: ['shaman'] } as const;
@@ -54,13 +54,13 @@ describe('bosses\' own weapons, shields and armour', () => {
     for (const st of ROAD) expect(bossesOf(st.zone).some(b => !none.includes(b)) || st.zone === 'archavon' || st.zone === 'rubysanctum', st.id).toBe(true);
     for (const cls of CLASSES) for (const [w, road] of [['old', old], ['far', far]] as const) expect(new Set(road.flatMap(st => armsAt(bossesOf(st.zone), cls))).size, `${cls}, ${w}`).toBeGreaterThan(15);
   });
-  it('is one your class can use, rare till Tier 0.5 and epic past it, never a set\'s nor as good', () => {
+  it('is one your class can use, rare till Tier 0.5 and epic past it, never a set\'s, and its armour not as good', () => {
     for (const cls of CLASSES) {
       for (const st of ROAD) for (const a of armsAt(bossesOf(st.zone), cls)) {
         const item = bossItem(a, cls, 7, st);
         expect(usable(cls, item), `${cls}: ${a.name}`).toBe(true); expect(item.rarity).toBe(st.set ? 'epic' : 'blue');
         expect(isSetPiece(item)).toBe(false); expect(armOf(item)).toBe(a); expect(upgradeItem({ ...item })!.stats).toEqual(item.stats);
-        if (st.set && hasSet(cls, st.set)) { const mine = epicItem(cls, item.kind, 0, st.set), sum = (i: Item) => Object.values(i.stats).reduce((x, y) => x + y!, 0); if (mine && isSetPiece(mine)) expect(sum(item)).toBeLessThan(sum(mine)); }
+        if (st.set && hasSet(cls, st.set) && a.material) { const mine = epicItem(cls, item.kind, 0, st.set), sum = (i: Item) => Object.values(i.stats).reduce((x, y) => x + y!, 0); if (mine && isSetPiece(mine)) expect(sum(item)).toBeLessThan(sum(mine)); }
       }
     }
   });

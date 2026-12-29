@@ -3,7 +3,7 @@
 // `empower` in sim.ts as its skill lands. Damage is in units of a normal swing or shot, as the skills' (skills.ts), at
 // the skill's own rank. The skills are ones each class's suggested set of buttons uses at 60 (src/ui/loadout.ts).
 import { FAR_BONUSES } from './farSets';
-import type { ClassId, Kit, SetTier, Style } from './loot';
+import type { ClassId, Kit, SetTier } from './loot';
 import type { GroundDef } from './skills';
 import type { AbilityId } from './tuning';
 
@@ -294,8 +294,8 @@ export const NAXX_BONUSES: Record<ClassId, readonly SetBonus[]> = {
 };
 /** Each set's bonuses, by tier (SETS in loot.ts). */
 export const BONUSES = [ZERO_BONUSES, FIRST_BONUSES, SET_BONUSES, WRATH_BONUSES, QIRAJI_BONUSES, NAXX_BONUSES, ...FAR_BONUSES] as readonly Record<ClassId, readonly SetBonus[]>[];
-/** How many pieces of one of the class's sets count in a style: the armour (and a bow, staff, quiver or orb), and the style's own weapons. */
-export const setCount = (kit: Kit, style: Style, tier: SetTier = 2): number => (kit.set?.[tier] ?? 0) + (kit.styles[style]?.set?.[tier] ?? 0);
+/** How many pieces of one of the class's sets are worn (armour alone, so the same in every style). */
+export const setCount = (kit: Kit, tier: SetTier = 2): number => kit.set?.[tier] ?? 0;
 /** What the sets do to `skill`, with what's worn: a bonus from each at most. */
-export const setBonusesOf = (cls: ClassId, kit: Kit, style: Style, skill: AbilityId): SetBonus[] =>
-  BONUSES.flatMap((by, tier) => { const n = setCount(kit, style, tier as SetTier); return n < 2 ? [] : by[cls].filter(b => b.skill === skill && n >= b.at); });
+export const setBonusesOf = (cls: ClassId, kit: Kit, skill: AbilityId): SetBonus[] =>
+  BONUSES.flatMap((by, tier) => { const n = setCount(kit, tier as SetTier); return n < 2 ? [] : by[cls].filter(b => b.skill === skill && n >= b.at); });

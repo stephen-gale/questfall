@@ -45,7 +45,7 @@ describe('presses', () => {
 
 describe('charges', () => {
   it('Heroic Leap goes twice, then waits; one comes back a cooldown later', () => {
-    let s = fight('knight', 60, [[0, -6]]); s.enemies[0].type = 'chieftain';
+    let s = fight('knight', 60, [[0, -6]]); s.enemies[0].type = 'hogger';
     const left = () => chargesLeft(s.player, mods(s), 'heroicleap');
     expect(left()).toBe(2); s = run(s, 0.8, k => k ? null : 'heroicleap').s; expect(left()).toBe(1);
     s = run(s, 0.8, k => k ? null : 'heroicleap').s; expect(left()).toBe(0);

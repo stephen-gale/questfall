@@ -264,8 +264,8 @@ describe('a run', () => {
     expect(r.s.enemies.find(e => e.id === r.s.boss)).toMatchObject({ type: 'edana', state: 'idle' });
   });
 
-  it('a boss quest: he waits in his lair (the forest\'s in the ruins) with two guards, rising as you near it; defeating him finishes it, and the run goes on', () => {
-    const q = QUESTS.find(x => x.id === 'bossForest')!, z = zone(7);
+  it('a boss quest: he waits in his lair with two of his kind, there as you near it; defeating him finishes it, and the run goes on', () => {
+    const q = QUESTS.find(x => x.id === 'guardian_edana')!, z = zone(7);
     const s = take(newGame(1, 7), q.id);
     s.camps.forEach(c => { c.status = 'cleared'; c.timer = 999; });
     const far = run(s, 2);
@@ -273,13 +273,13 @@ describe('a run', () => {
     expect(objective(far.s)!.target).toEqual(z.lairs.forest!); // the arrow leads to his lair
     s.player.pos = { x: z.lairs.forest!.x, z: z.lairs.forest!.z + 20 };
     let r = run(s, 2);
-    expect(r.events.some(e => e.type === 'bossRises')).toBe(true);
+    expect(r.events.some(e => e.type === 'bossRises')).toBe(false); // (a harpy: she climbs out of nothing)
     const boss = r.s.enemies.find(e => e.id === r.s.boss)!;
-    expect(boss.type).toBe('chieftain');
+    expect(boss.type).toBe('edana');
     expect(Math.hypot(boss.pos.x - z.lairs.forest!.x, boss.pos.z - z.lairs.forest!.z)).toBeLessThan(10);
-    const guards = r.s.enemies.filter(e => e.type === 'guard');
+    const guards = r.s.enemies.filter(e => e.type === 'harpy' && e.camp === 0);
     expect(guards).toHaveLength(2);
-    for (const g of guards) { expect(g.maxHp).toBeGreaterThan(ENEMIES.brute.hp / 2); expect(g.maxHp).toBeLessThan(boss.maxHp / 2); }
+    for (const g of guards) { expect(g.maxHp).toBeGreaterThan(ENEMIES.harpy.hp); expect(g.maxHp).toBeLessThan(boss.maxHp / 2); }
     // He waits for you rather than coming for you.
     r = run(r.s, secs(3));
     expect(['spawn', 'idle']).toContain(r.s.enemies.find(e => e.id === r.s.boss)!.state);
@@ -516,8 +516,7 @@ describe('fresh quests', () => {
 });
 
 describe('what quests ask', () => {
-  it('only WoW\'s own kinds of objective are offered (Steve: no made-up ones)', () => {
-    for (const id of ['snares', 'proclamations', 'holywater', 'felcauldrons', 'charges']) expect(QUESTS.find(q => q.id === id)!.off).toBe(true);
+  it('a zone\'s board never offers what\'s given another way', () => {
     const s = newGame(3);
     for (const k of ZONES) expect(zoneQuests(s, k).some(q => q.off)).toBe(false);
   });

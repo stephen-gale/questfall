@@ -185,7 +185,7 @@
 + pactwarlock 41 59,92 Cabal Skirmisher, Cabal Spell-weaver | 0 58,92 64,91 55,87 61,88 55,95
 + pactwarlock 36 58,64 Shadowy Summoner, Shadowy Executioner | 1 57,64 51,64 62,64 60,68 57,60
 = pactwarlock 3 62,61 Shadowy Summoner
-+ rockflayer 1 67,78 Bone Crawler | 2 67,77
++ borer 1 67,78 Bone Crawler | 2 67,77
 + treant 10 90,111 Infested Root-Walker, Rotting Forest-Rager | 2 89,110 90,105 89,115 92,107 87,114
 + treant 10 89,95 Infested Root-Walker, Rotting Forest-Rager | 2 88,94 89,100 86,90 87,98 87,96
 + zombie 12 68,121 Vengeful Husk | 3 66,121 68,125 64,118 70,120 67,118

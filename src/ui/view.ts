@@ -225,7 +225,6 @@ export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1,
   const fig = makeFigure(key, height), one = foe && personOf(type, foe), person = one || (rare ? VILLAIN_PEOPLE[rare] : !foe && BOSS_PEOPLE[type]);
   if (person) return dressPerson(fig, person, !!rare && !one && villainNamed(rare)?.ghost);
   if (isRival(type)) { const g = rivalGear(rival ?? { cls: RIVALS[type].cls, race: RIVALS[type].races[0], name: '', rank: 0, seed: 1 }, level); dress(fig, g.worn, g.style, RIVALS[type].cls); }
-  if (type === 'raider') attach(fig, 'Fist.R', makeProp('axe'));
   return fig;
 }
 /** Which coat an enemy wears, where its kind comes in several (the kodo herds: KODO_COATS): by its camp and its place
@@ -342,6 +341,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   rockelemental: { coats: ['rockelemental', 'rockelemental_slag', 'elementalslave'], in: { hallsoflightning: 1, alterac: 2 } },
   drake: { coats: ['drake', 'drake_azure', 'skytalon'], in: { nexus: 1, oculus: 1, crystalsong: 1, dragonblight: 2 } },
   whelp: { coats: ['whelp', 'azurewhelp', 'whelp_twilight', 'whelp_veridian'], in: { obsidiansanctum: 2, oculus: 1, nexus: 1, bloodmyst: 3, swamp: 3 } },
+  bogbeast: { coats: ['bogbeast', 'bogbeast_magicbound'], in: { borean: 1 } }, // (the Magic-bound Ancients)
   borer: { coats: ['borer', 'borer_red', 'borer_teal', 'borer_green'], in: { ragefire: 1, sunkentemple: 2, desolace: 3 } }, // (Earthborers, Murk Worms, Rock Borers)
   threshadon: { coats: ['threshadon', 'threshadon_murk', 'threshadon_green', 'threshadon_deep'], in: { dustwallow: 1, lochmodan: 2, blackfathom: 3 } }, // (the Murk Threshers, the Loch's)
   scarab: { coats: ['scarab', 'scarab_spire', 'scarab_pink'], in: { lowerblackrock: 1, ahnruins: [2, 2, 0] } }, // (the Spire Scarabs, the Shriekers)
@@ -429,8 +429,7 @@ export function enemyModel(type: EnemyType, coat = 0, rare?: string, foe?: strin
   if (isGarrison(type)) return [GUARD_MODELS[type]];
   const zc = ZONE_COATS[type]; if (zc) return [zc.coats[coat]];
   if (type === 'kodo') return [KODO_COATS[coat % KODO_COATS.length]];
-  return type === 'chieftain' ? ['brute', 3.6] : type === 'guard' ? ['brute', 2.8]
-    : type === 'lich' ? ['skelmage', 4.2] : type === 'wyrm' ? ['blackwyrm', 8.0] : type === 'hag' ? ['witch', 3.6] : type === 'thunderhoof' ? ['bull', 3.4] : type === 'witchdoctor' ? ['tribal', 3.6] : type === 'matriarch' ? ['harpycaster', 3.9] : type === 'tyrantking' ? ['trex', 6.2] : type === 'nightwarden' ? ['nightelf', 3.8] : type === 'warlord' ? ['foresttroll', 3.8] : type === 'jadelord' ? ['satyr', 3.8] : isBoss(type) && !guardianOf(type) ? [type as ModelKey, 3.6] : [type as ModelKey];
+  return type === 'lich' ? ['skelmage', 4.2] : type === 'wyrm' ? ['blackwyrm', 8.0] : [type as ModelKey];
 }
 /** Is an enemy's model in, to draw it? If not, it's asked for (models.ts `request`), and it's drawn once it's in. */
 export function enemyReady(type: EnemyType, coat = 0, rare?: string, foe?: string): boolean {
@@ -712,11 +711,8 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType
   bear: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },
   plaguebear: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },
   wolf: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
-  rat: { idle: 'Rat_Idle', run: 'Rat_Run', hurt: 'Rat_Jump', stun: 'Rat_Idle', death: 'Rat_Death', runScale: 0.7 },
-  wasp: { idle: 'Wasp_Flying', run: 'Wasp_Flying', hurt: 'Wasp_Flying', stun: 'Wasp_Flying', death: 'Wasp_Death', runScale: 1 },
   snake: { idle: 'Adder_Idle', run: 'Adder_Slither', hurt: 'Adder_Hit', stun: 'Adder_Hit', death: 'Adder_Death', runScale: 0.8 },
   serpent: { idle: 'Serpent_Idle', run: 'Serpent_Slither', hurt: 'Serpent_Hit', stun: 'Serpent_Hit', death: 'Serpent_Death', runScale: 0.8 },
-  frog: { idle: 'Frog_Idle', run: 'Frog_Jump', hurt: 'Frog_Jump', stun: 'Frog_Idle', death: 'Frog_Death', runScale: 0.8 },
   zombie: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   bandit: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   woodbandit: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
@@ -728,8 +724,6 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType
   pterrordax: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 }, // (always on the wing)
   bat: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1 }, // (always on the wing: hovering, or leaning into its flight)
   nightwing: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.85 },
-  prickling: { idle: 'Idle', run: 'Walk', hurt: 'HitRecieve', stun: 'HitRecieve', death: 'Death', runScale: 1.0 },
-  thornhulk: { idle: 'Idle', run: 'Walk', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.9 },
   spider: { idle: 'Spider_Idle', run: 'Spider_Walk', hurt: 'Spider_Jump', stun: 'Spider_Idle', death: 'Spider_Death', runScale: 0.9 },
   thunderlizard: { idle: 'Idle', run: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.55 },
   kodo: { idle: 'Idle', run: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.5 },
@@ -753,36 +747,20 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType
   goblin: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.2 },
   goblincaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.2 },
   minion: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_B', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
-  guard: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Block_Hit', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 0.9 },
-  chieftain: { idle: 'Idle_Combat', run: 'Walking_D_Skeletons', hurt: 'Block_Hit', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1 },
-  snowling: { idle: 'Idle', run: 'Walk', hurt: 'HitRecieve', stun: 'HitRecieve', death: 'Death', runScale: 1.0 },
   canyonwolf: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   silvermane: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
-  raider: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 1.0 },
   gorilla: { idle: 'Unarmed_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   silverback: { idle: 'Unarmed_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   yeti: { idle: 'Idle', run: 'Walking_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
-  sporeking: { idle: 'Idle', run: 'Walk', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.7 },
   lich: { idle: 'Idle_Combat', run: 'Running_C', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 0.7 },
-  bogtyrant: { idle: 'Idle', run: 'Walk', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.8 },
-  sandreaver: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.8 },
-  rimefiend: { idle: 'Idle', run: 'Walk', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.7 },
   orc: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   orccaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   zhevra: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   stag: { idle: 'Idle', run: 'Gallop', walk: 'Walk', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 }, // (pacing at a walk: a gallop read as a charge, Steve)
-  fox: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
   raptor: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
   ooze: { idle: 'Idle', run: 'Walk', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   jadeooze: { idle: 'Idle', run: 'Walk', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   tarooze: { idle: 'Idle', run: 'Walk', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
-  spikeooze: { idle: 'Idle', run: 'Walk', hurt: 'HitRecieve', stun: 'HitRecieve', death: 'Death', runScale: 1.0 },
-  mushnub: { idle: 'Idle', run: 'Walk', hurt: 'HitRecieve', stun: 'HitRecieve', death: 'Death', runScale: 1.0 },
-  mushbrute: { idle: 'Idle', run: 'Walk', hurt: 'HitRecieve', stun: 'HitRecieve', death: 'Death', runScale: 0.8 },
-  mirefin: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
-  ghost: { idle: 'Flying_Idle', run: 'Fast_Flying', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
-  wraith: { idle: 'Flying_Idle', run: 'Fast_Flying', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
-  // (The dragons built in Blender, scripts/blender/dragonkit.py: their own clips.)
   whelp: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.2 },
   blackwhelp: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.2 },
   drake: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
@@ -798,18 +776,9 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType
   golem: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   infernal: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
   strider: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.75 },
-  armabee: { idle: 'Flying_Idle', run: 'Fast_Flying', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
   wyrm: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.6 },
-  witch: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 1.0 },
-  hag: { idle: 'Idle', run: 'Run', hurt: 'RecieveHit', stun: 'RecieveHit', death: 'Death', runScale: 0.7 },
   boar: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.75 },
   plagueboar: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.75 },
-  bull: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.6 },
-  thunderhoof: { idle: 'Idle', run: 'Gallop', hurt: 'Idle_HitReact_Left', stun: 'Idle_HitReact_Left', death: 'Death', runScale: 0.45 },
-  tribal: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
-  monkroose: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.85 },
-  birb: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.1 },
-  witchdoctor: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.75 },
   drakonid: { idle: '2H_Melee_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   dragonspawn: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   wyrmkin: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
@@ -825,7 +794,6 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType
   imp: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.3 },
   satyrcaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
   dryad: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
-  dryadthorn: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
   dreadlord: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   felguard: { idle: '2H_Melee_Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   succubus: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
@@ -859,11 +827,7 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType
   tideseer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.1 },
   kobold: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.15 },
   harpycaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.0 },
-  warlord: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
   foresttrollhexer: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.95 },
-  nightwarden: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
-  jadelord: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.6 },
-  matriarch: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.55 },
   drakonidcaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   blackflamecaller: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.85 },
   ironguard: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 1.2 },
@@ -896,18 +860,6 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType
   roc: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 },
   velociraptor: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.8 }, // (the raptor's model, jungle colours)
   trex: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.7 },
-  tyrantking: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.7 },
-  triceratops: { idle: 'Triceratops_Idle', run: 'Triceratops_Run', hurt: 'Triceratops_Idle', stun: 'Triceratops_Idle', death: 'Triceratops_Death', runScale: 0.8 },
-  stegosaurus: { idle: 'Stegosaurus_Idle', run: 'Stegosaurus_Run', hurt: 'Stegosaurus_Idle', stun: 'Stegosaurus_Idle', death: 'Stegosaurus_Death', runScale: 0.7 },
-  parasaurolophus: { idle: 'Parasaurolophus_Idle', run: 'Parasaurolophus_Run', hurt: 'Parasaurolophus_Idle', stun: 'Parasaurolophus_Idle', death: 'Parasaurolophus_Death', runScale: 0.8 },
-  apatosaurus: { idle: 'Apatosaurus_Idle', run: 'Apatosaurus_Walk', hurt: 'Apatosaurus_Idle', stun: 'Apatosaurus_Idle', death: 'Apatosaurus_Death', runScale: 1.6 },
-  corsair: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
-  finback: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.1 },
-  jawbrute: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.8 },
-  drowned: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
-  gunner: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 1.0 },
-  tentacle: { idle: 'Tentacle_Idle', run: 'Tentacle_Idle', hurt: 'Tentacle_Poke', stun: 'Tentacle_Idle', death: '', runScale: 1.0 }, // (no death: it sinks back under)
-  redgale: { idle: 'Idle', run: 'Run', hurt: 'HitReact', stun: 'HitReact', death: 'Death', runScale: 0.7 },
   brute: { idle: 'Idle_Combat', run: 'Walking_D_Skeletons', hurt: 'Hit_A', stun: 'Block_Hit', death: 'Death_C_Skeletons', spawn: 'Spawn_Ground_Skeletons', runScale: 1.2 },
 };
 /** (The guardians move as their kind, slower for their size.) */
@@ -939,7 +891,7 @@ const TOP_FOV = TOP.fov;
 /** Every mob's dizzy stars and health bar share these shapes. */
 const STAR_GEO = new THREE.OctahedronGeometry(0.09), STAR_MAT = new THREE.MeshBasicMaterial({ color: 0xffe25a });
 /** Who keeps off the ground, so over water too, not down in it: on the wing, or a spirit adrift. */
-const ALOFT = new Set<EnemyType>(['beholder', 'shade', 'armabee', 'bat', 'underbat', 'nightwing', 'owl', 'vulture', 'roc', 'windroc', 'eagle', 'faerie', 'pterrordax', 'chimaera', 'windserpent', 'skycoil', 'dragonhawk', 'wasp', 'silithidwasp', 'sapphirewasp', 'netherray', 'fenray', 'netherdrake', 'sporebat', 'moth', 'manawyrm', 'powerspark', 'harpy', 'harpycaster', 'ghost', 'wraith', 'banshee', 'apparition', 'valkyr', 'airelemental', 'stormrevenant']);
+const ALOFT = new Set<EnemyType>(['beholder', 'shade', 'bat', 'underbat', 'nightwing', 'owl', 'vulture', 'roc', 'windroc', 'eagle', 'faerie', 'pterrordax', 'chimaera', 'windserpent', 'skycoil', 'dragonhawk', 'silithidwasp', 'sapphirewasp', 'netherray', 'fenray', 'netherdrake', 'sporebat', 'moth', 'manawyrm', 'powerspark', 'harpy', 'harpycaster', 'banshee', 'apparition', 'valkyr', 'airelemental', 'stormrevenant']);
 /** Past this much of the way into the water, no shadow lies on it. */
 const SHADE_WET = 0.04;
 /** What flies as a model of its own (makeShot). */

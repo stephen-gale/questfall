@@ -3,8 +3,8 @@ A Frayed Knot|misc_bandage_06
 A Gnome Effigy|misc_idol_02
 A Jack 'o Lantern|misc_food_59
 A Pretty Rock|ore_copper_01
-A Steamy Romance Novel|misc_book_03
 A Steamy Romance Novel: Forbidden Love|misc_book_09
+A Steamy Romance Novel|misc_book_03
 A Thoroughly Read Copy of "Nat Pagle's Extreme' Anglin."|misc_book_03
 A Very Pretty Rock|ore_copper_01
 Aboriginal Carvings|misc_idol_01
@@ -26,8 +26,8 @@ Barbed Leg|misc_ahnqirajtrinket_02
 Basilisk Heart|misc_organ_01
 Basilisk Liver|misc_organ_05
 Basilisk Scale|misc_monsterscales_11
-Basilisk Venom|misc_slime_01
 Basilisk Venom Sac|misc_organ_06
+Basilisk Venom|misc_slime_01
 Bat Ear|misc_ear_nightelf_01
 Bat Heart|misc_organ_06
 Beady Eye Stalk|misc_eye_01
@@ -131,8 +131,8 @@ Crude Pocket Watch|misc_pocketwatch_03
 Crushed Elemental Bracer|bracer_07
 Crusted Bandages|misc_bandage_08
 Crystal Fragments|misc_gem_emeraldrough_01
-Crystalized Stone|misc_gem_flamespessarite_03
 Crystalized Stone Chips|misc_gem_flamespessarite_01
+Crystalized Stone|misc_gem_flamespessarite_03
 Crystallized Mana Shard|misc_gem_diamond_02
 Curved Basilisk Claw|misc_monsterclaw_02
 Curved Raptor Talon|misc_monsterclaw_02
@@ -193,11 +193,13 @@ Expired Voodoo Power Core|zulgurubtrinket
 Extinguished Torch|torch_unlit
 Faintly Glowing Eye|misc_eye_01
 Feathery Wing|misc_monsterscales_01
+Fetid Ichor|misc_slime_01
 Fiery Gland|spell_fire_flameshock
 Fine Loose Hair|misc_monstertail_02
 Fine Sand|misc_dust_02
 Fishbone Toothpick|misc_bone_06
 Fist-sized Spinneret|misc_monsterspidercarapace_01
+Flash-Frozen Flower|misc_herb_13
 Flecked Raptor Scale|misc_monsterscales_01
 Folded Handkerchief|fabric_silk_01
 Forest Spider Webbing|spell_nature_web
@@ -286,6 +288,7 @@ Mangled Snout|ability_hunter_pet_boar
 Mangled Tail|shield_24
 Mark of the Syndicate|jewelry_talisman_05
 Massive Scaly Tail|misc_monsterscales_04
+Masticated Skull|misc_bone_orcskull_01
 Mastiff Jawbone|misc_bone_09
 Matted Fur|misc_pelt_15
 Melted Candle|misc_candle_01
@@ -307,6 +310,7 @@ Patch of Bat Hair|misc_pelt_bear_ruin_05
 Patch of Fine Fur|misc_pelt_bear_01
 Pearly Horn|misc_monsterhorn_03
 Pearly Seashell Fragment|misc_monsterscales_08
+Pet Rock|stone_08
 Piece of Coral|stone_14
 Plucked Feather|feather_16
 Pocket Lint|fabric_wool_01
@@ -341,6 +345,7 @@ Resilient Tail Hair|misc_monstertail_02
 Reticulated Fang|misc_bone_08
 Retractable Claw|misc_monsterclaw_03
 Richly Appointed Pipe|misc_pipe_01
+Rime-Crusted Herbs|misc_herb_15
 Ripped Fin|misc_monsterscales_02
 Ripped Moth Wing|misc_bandage_08
 Ripped Wing Webbing|misc_monsterscales_03

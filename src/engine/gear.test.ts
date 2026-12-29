@@ -98,7 +98,7 @@ describe('gear', () => {
   });
 
   it('foxes, stags and tallgrass striders leave you be till one of their camp is hit; wolves come for you', () => {
-    for (const type of ['fox', 'stag', 'strider'] as EnemyType[]) {
+    for (const type of ['stag', 'strider'] as EnemyType[]) {
       const s = arena([type, 0, -3], [type, 2, -4]); for (const e of s.enemies) e.state = 'idle';
       let r = run(s, secs(3));
       expect(r.s.enemies.every(e => e.state === 'idle'), type).toBe(true);

@@ -55,7 +55,7 @@ describe('combat', () => {
     const g = fell('goblin'), from = { x: O.x, z: O.z - 1.6 }, far = Math.hypot(g.pos.x - from.x, g.pos.z - from.z);
     expect(g.thrown).toBeDefined(); expect(far).toBeGreaterThan(2); expect(far).toBeLessThan(7); expect(g.pos.z).toBeLessThan(from.z);
     expect(Math.hypot(g.knock.x, g.knock.z)).toBeLessThan(0.1);
-    expect(fell('chieftain').thrown).toBeUndefined();
+    expect(fell('hogger').thrown).toBeUndefined();
   });
 
   it('tapping an enemy makes it your target and turns auto attack on at it', () => {
@@ -106,7 +106,7 @@ describe('combat', () => {
   it('an ordinary mob out in the zones hits as hard as FIELD says, a boss as he did; a kill there gives back less (Steve 2026-12-27)', () => {
     const took = (type: EnemyType, level: number) => { const s = at(1, [type, 0, -1.2]); s.level = level; s.fx = { ...s.fx, dodge: -1, parry: -1, block: -1, crit: 0 }; s.player.hp = s.player.maxHp = 1e6;
       const e = s.enemies[0]; e.level = level; e.hp = e.maxHp = 1e9; e.cd = 0; e.token = true; return (run(s, secs(3)).events.find(x => x.type === 'hurt') as { damage: number }).damage / (ENEMIES[e.type].damage * mobScale(level).damage); };
-    const mob = took('goblin', 20), chief = took('chieftain', 20); expect(mob / chief).toBeGreaterThan(2); expect(mob / chief).toBeLessThan(3);
+    const mob = took('goblin', 20), chief = took('hogger', 20); expect(mob / chief).toBeGreaterThan(2); expect(mob / chief).toBeLessThan(3);
     expect(FIELD.heal).toBeLessThan(ARPG.heal); expect(FIELD.blow[0][1]).toBeLessThan(FIELD.blow[1][1]);
   });
   it('only so many enemies attack at once (ATTACKERS); the rest wait their turn', () => {

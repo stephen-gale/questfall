@@ -35,7 +35,6 @@ const reach = (from: string, ok: (k: string) => boolean, diagonal = false) => {
   while (todo.length) { const [x, y] = todo.pop()!.split(',').map(Number); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { if (!diagonal && dx && dy) continue; const n = `${x + dx},${y + dy}`; if (!seen.has(n) && ok(n)) { seen.add(n); todo.push(n); } } }
   return seen;
 };
-const lay = (k: ZoneKind): Zone => zone(zoneSeed(7, k));
 
 test('every vanilla zone and dungeon is a zone, 40 and 26 (Steve, 2026-12-23)', () => {
   expect(ZONES).toHaveLength(66 + FAR_ORDER.length);
@@ -50,11 +49,6 @@ test('other continents: every zone in the seeds\' order once, at their level, an
   expect(new Set(ZONES.map(k => zoneSeed(7, k))).size).toBe(ZONES.length);
   for (const k of ZONES) expect(zoneKind(zoneSeed(7, k)), k).toBe(k);
 });
-
-test('no zone holds a mob still drawn with its old model (Steve, 2026-12-23)', () => {
-  const old = ['rat', 'mushnub', 'mushbrute', 'spikeooze', 'frog', 'wasp', 'mirefin', 'prickling', 'thornhulk', 'ghost', 'wraith', 'witch', 'tribal', 'birb', 'armabee', 'monkroose', 'snowling', 'raider', 'bull', 'corsair', 'gunner', 'drowned', 'tentacle', 'fox'];
-  for (const k of ZONES) expect(lay(k).camps.flatMap(c => c.enemies).filter(t => old.includes(t)), k).toEqual([]);
-}, 120000); // (the first to ask for every zone, so it waits while they're all laid out)
 
 test('the city has no chests', () => { expect(chestSpots(zoneSeed(1, 'town'))).toEqual([]); });
 
@@ -178,12 +172,13 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     for (const a of spots) for (const b of spots) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThanOrEqual(CHEST.gap);
   });
   test('its mobs keep to areas of one kind each, spread apart: its map\'s own and their kind\'s other forms', () => {
-    expect(z.camps.length).toBeGreaterThanOrEqual(40);
-    expect(new Set(z.camps.map(x => x.tier))).toEqual(new Set([0, 1, 2, 3]));
+    // (Moonglade has only Omen's Minions, by his pool: nothing else fights there in WoW. Steve, 2026-12-28.)
+    if (k === 'moonglade') { expect(z.camps.length).toBeGreaterThanOrEqual(16); expect(z.camps.every(c => c.held || c.enemies.every(e => e === 'silvermane'))).toBe(true); }
+    else { expect(z.camps.length).toBeGreaterThanOrEqual(40); expect(new Set(z.camps.map(x => x.tier))).toEqual(new Set([0, 1, 2, 3])); }
     const areas = new Map<number, typeof z.camps>();
     // (Its quiet ground has only a few lone wildlife, LONE: its pockets are what count here.)
     for (const c of z.camps) if (c.area !== undefined && !c.held) { expect(c.boss).toBeFalsy(); expect(c.enemies).toHaveLength(1); if (!c.lone) areas.set(c.area, [...(areas.get(c.area) ?? []), c]); }
-    expect(areas.size).toBeGreaterThanOrEqual(7); // (the Scarlet armoury the fewest)
+    expect(areas.size).toBeGreaterThanOrEqual(k === 'moonglade' ? 2 : 7); // (the Scarlet armoury the fewest)
     expect([...areas].filter(([n, a]) => a.length + z.camps.filter(c => c.was === n).length >= SPREAD.count - 3).length).toBeGreaterThanOrEqual(areas.size * 0.65); // (the cove's shallows are tight)
     for (const a of areas.values()) {
       const tier = Math.max(...a.map(c => c.tier)); expect(a.every(c => c.tier === tier)).toBe(true);
@@ -194,8 +189,8 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     for (const e of new Set(z.camps.filter(x => !x.boss && !x.held && !x.who).flatMap(x => x.enemies))) expect(kin.has(e), e).toBe(true);
   });
   test('its boss waits in his lair, far off, with two of his toughest', () => {
-    const q = QUESTS.find(x => x.kind === 'boss' && x.in === k) ?? QUESTS.find(x => x.kind === 'boss' && x.ground === m.look), who = bossIn(k, m.look);
-    if (!q || q.off) return; // (not rebuilt WoW-style yet, so not offered)
+    const q = QUESTS.find(x => x.kind === 'boss' && x.in === k), who = bossIn(k);
+    if (!q || q.off) return; // (a dungeon's: no quest)
     const s = there(take(newGame(1, seedFor(7, side)), q.id, 0, k), k);
     s.player.pos = { ...z.lairs[k]! };
     const r = run(s, 2).s;
@@ -258,7 +253,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     // (The cove's sea folk aside: their spots are moved out into the shallows as it's laid out, `coveDressing`.)
     // (Nor an area moved whole, its own spots cut off: layMap.)
     const cut = (area: number) => m.pockets[area][3].every(([hx, hy]) => !d.open.has(`${hx + d.box.cx0},${hy + d.box.cz0}`));
-    for (const c of z.camps) if (c.area !== undefined && c.area < m.pockets.length && !c.boss && !cut(c.area) && !(m.look === 'cove' && ['tentacle', 'naga', 'waterelemental'].includes(m.pockets[c.area][0]))) expect(rounds[c.area].some(h => (h.far.get(key(c)) ?? Infinity) <= Math.hypot(h.x - c.x, h.z - c.z) * SPREAD.round + 2 * CELL), `${c.enemies[0]} ${Math.round(c.x)},${Math.round(c.z)}`).toBe(true);
+    for (const c of z.camps) if (c.area !== undefined && c.area < m.pockets.length && !c.boss && !cut(c.area) && !(m.look === 'cove' && ['naga', 'waterelemental'].includes(m.pockets[c.area][0]))) expect(rounds[c.area].some(h => (h.far.get(key(c)) ?? Infinity) <= Math.hypot(h.x - c.x, h.z - c.z) * SPREAD.round + 2 * CELL), `${c.enemies[0]} ${Math.round(c.x)},${Math.round(c.z)}`).toBe(true);
   });
   test('no farm field on a road or the verge it spills over (Steve, 2026-12-27)', () => {
     for (const [c, props] of z.siteCells) if (props.some(p => p.kind.startsWith('lm_field_'))) {
@@ -272,7 +267,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     if (!hasQuests(k)) return; // (a dungeon is a rift: rifts.test.ts)
     const s = newGame(5, zoneSeed(seedFor(5, side), 'town')), qs = zoneQuests(s, k).filter(killQuest), areas = zoneAreas(seed(5));
     if (!questsFor(k, side)) return;
-    expect(qs.length).toBeGreaterThanOrEqual(2); // (the Scarlet cathedral's: slay the Scarlets, or take their insignia)
+    expect(qs.length).toBeGreaterThanOrEqual(k === 'moonglade' ? 1 : 2); // (the Scarlet cathedral's: slay the Scarlets, or take their insignia)
     // (And standing there, not only on the map's list: Elwynn Forest's worgs were crowded out, their quests still given.)
     // (One against the other side: at the place it names, enough for it there but for a pack or so that comes back, and as hard as the board took it to be.)
     for (const q of qs.filter(q => q.assault)) {

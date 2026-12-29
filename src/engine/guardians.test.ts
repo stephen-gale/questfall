@@ -42,7 +42,7 @@ describe('the guardians', () => {
     for (const g of GUARDIAN_IDS) {
       expect(isBoss(g)).toBe(true); expect(ENEMIES[g].poise).toBe(true); if (!isFight(g)) expect(GUARDIANS[g].moves.length).toBeGreaterThan(1); // (a raid's fight of its own kind: encounters.test.ts)
       if (GUARDIANS[g].room) { expect(MAPS[GUARDIANS[g].zone].bosses!.map(b => b[0])).toContain(g); expect(QUESTS.filter(q => q.id === `guardian_${g}`)).toHaveLength(1); continue; } // (one of a raid's bosses, each with a quest of his own)
-      expect(bossIn(GUARDIANS[g].zone, 'forest').boss).toBe(g);
+      expect(bossIn(GUARDIANS[g].zone).boss).toBe(g);
       if (MAPS[GUARDIANS[g].zone].bosses) continue;
       expect(zoneQuests(questsFor(GUARDIANS[g].zone, 'alliance') ? s : theirs, GUARDIANS[g].zone).filter(q => q.kind === 'boss').map(q => q.id)).toEqual(isRift(GUARDIANS[g].zone) ? [] : [`guardian_${g}`]); // (a dungeon's is only its rift's)
       expect(QUESTS.filter(q => q.in === GUARDIANS[g].zone && !q.named)).toHaveLength(1);

@@ -12,7 +12,7 @@
 = apparition 3 78,46 Kaskala Ancestor
 + arachnobot 29 103,32 Defendo-tank 66D | 3 103,32 97,31 102,26 100,36 106,35
 - arachnobot 18 97,24 Defendo-tank 66D
-+ arcaneelemental 3 31,44 Magic-bound Ancient | 3 31,44 26,43
++ bogbeast 3 31,44 Magic-bound Ancient | 3 31,44 26,43
 + borer 8 84,106 Scourged Flamespitter | 0 84,105
 = buccaneer 20 94,88 Northsea Mercenary, Northsea Thug
 + compactbot 2 89,34 55-D Collect-a-tron | 3 88,36 90,32
@@ -123,7 +123,7 @@
 = footpad 10 42,56 Deranged Explorer
 = footpad 4 31,49 Deranged Explorer
 + footpad 3 26,59 Deranged Explorer | 3 26,58 22,60
-+ frostgiant 3 114,44 Stone Giant | 2 114,44 109,42
++ giant 3 114,44 Stone Giant | 2 114,44 109,42
 + gargoyle 29 97,25 Wildervar Sentry | 3 97,24 102,23 92,27 94,21 93,24
 + ghoul 43 89,83 Decomposing Ghoul | 0 89,82 86,84 88,80
 + hippogryph 7 96,44 Spotted Hippogryph | 2 95,45 100,47 90,44 96,40
@@ -447,7 +447,7 @@
 = zombie 3 31,104 Withered Troll
 
 @sholazar
-+ airelemental 1 15,33 Shrine of the Tempest | 0 15,32
+- airelemental 1 15,33 Shrine of the Tempest | 0 15,32
 = ghoul 52 127,36 Snowblind Ghoul
 = ghoul 52 135,46 Snowblind Ghoul
 = ghoul 16 119,35 Snowblind Ghoul

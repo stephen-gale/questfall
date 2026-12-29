@@ -9,7 +9,7 @@ import { clone } from './clone';
 import { greyFor } from './junk';
 import { rand } from './rng';
 import {
-  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, BOSSES, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -33,7 +33,7 @@ import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
 import { CITIES, cityOf, closedTo, otherSide, sideOf, withCity, type City } from './sides';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
-import { armOf, armsFrom, bossItem } from './bossLoot';
+import { armKey, armOf, armsFrom, bossItem } from './bossLoot';
 import { hasQuests, isRaid, mapOf, isRift, lookOf, MAPS, WORLD_AT } from './maps';
 import { questsFor } from './maps/pact';
 import { assaultAt, assaultIn } from './assaults';
@@ -366,7 +366,7 @@ export function zoneQuests(s: State, k: ZoneKind, seed = zoneSeed(s.townSeed, k)
   const mobs = zoneMobs(seed), areas = zoneAreas(seed), look = lookOf(k);
   // (A quest's `zones` are looks: Westfall's and Redridge's things are Elwynn's.)
   const has = (q: QuestDef) => ((q.zones as string[]).includes(look) || (q.zones as string[]).includes(k)) && !(q.not as string[] | undefined)?.includes(k);
-  const out = QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? (q.in ? q.in === k : q.ground === look && !guardianIn(k)) // (a zone's own guardian in place of its look's boss)
+  const out = QUESTS.filter(q => q.off ? false : q.kind === 'boss' ? q.in === k // (a zone's own guardian)
     : q.kind === 'wanted' ? q.in === k && (!q.side || q.side === side)
     : q.assault ? !!assaultAt(k, side, q.assault)
     : killQuest(q) ? !(q.zones && !has(q)) && !(q.not as string[] | undefined)?.includes(k) && areas.some(a => a.filter(e => q.from.includes(e)).length >= q.need / q.chance)
@@ -575,7 +575,8 @@ export function freshQuest(s: State, k: ZoneKind, seed?: number, chain: { prev?:
   const used = [...usedIn(s, k), ...s.givers.filter(g => g.status !== 'turned').map(g => g.quest)], kindOf = (id: QuestId) => QUESTS.find(q => q.id === id)!.kind, isBoss = (id: QuestId) => kindOf(id) === 'boss';
   // (One named enemy a set, the boss or a villain; none in the first three, as with bosses.)
   const oneUp = s.quests < GIVER_SPOTS || s.givers.some(g => g.where === k && (isBoss(g.quest) || kindOf(g.quest) === 'wanted'));
-  const bossOk = !oneUp && !(s.bounty ? [...s.givers.filter(g => g.where === k).map(g => g.quest), ...s.recent.quests.slice(0, BOUNTY.board)] : used).some(isBoss); // (on a board: none in the set before)
+  const few = !!s.bounty && zoneQuests(s, k, seed).filter(q => BOUNTY.kinds.includes(q.kind)).length < BOUNTY.board; // (Moonglade: Omen and his Minions are all it has)
+  const bossOk = few || !oneUp && !(s.bounty ? [...s.givers.filter(g => g.where === k).map(g => g.quest), ...s.recent.quests.slice(0, BOUNTY.board)] : used).some(isBoss); // (on a board: none in the set before)
   const all = zoneQuests(s, k, seed).filter(q => !(q.kind === 'wanted' && oneUp)).filter(q => q.kind === 'boss' && bossOk && s.bounty && !s.givers.some(g => g.quest === q.id) || !used.includes(q.id) && (q.kind !== 'boss' || bossOk));
   // A follow-up (CHAIN): now and then an errand to someone out at a landmark; else the story goes on: likelier on the
   // same mobs as the quest before, or (after an errand) on the mobs round the landmark it went to.
@@ -1023,13 +1024,13 @@ function dropItem(s: State, at: Vec, ev: GameEvent[], blueChance = 0, clear = fa
 }
 
 /** A fresh item for you: a green, or (by `blueChance`) a blue, LOOT.epicShare of those an epic instead; `b` a roll already made for it. */
-function rollDrop(s: State, blueChance = 0, starter = false, b?: number): Item {
+function rollDrop(s: State, blueChance = 0, starter = false, b?: number, hands?: boolean): Item {
   let item: Item;
   if (b === undefined) [b, s.seed] = rand(s.seed);
   if (s.rift?.on && blueChance < 1) blueChance *= 1 + RIFT_LOOT.blue * (riftLootTier(hardIn(s)) - 1);
   const have = { ...s.have }, looks = [...(s.looks ?? [])]; // (a set piece on the ground is as good as held)
   for (const { item: i } of [...s.loot, ...(s.lying?.loot ?? [])]) { const t = setTier(i); if (t !== undefined) { have[i.kind] = Math.max(have[i.kind] ?? -1, heldBracket(i)); looks.push(pieceKey(i.kind, t)); } }
-  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', have, starter, looks, s.shot);
+  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', have, starter, looks, s.shot, hands);
   return item;
 }
 
@@ -1038,7 +1039,7 @@ function take(s: State, item: Item, ev: GameEvent[], id = item.id) {
   s.found.push(item);
   if (usable(s.cls ?? 'knight', item)) s.have[item.kind] = Math.max(s.have[item.kind] ?? -1, heldBracket(item));
   const tier = setTier(item); if (tier !== undefined) (s.looks ??= []).push(pieceKey(item.kind, tier));
-  const arm = armOf(item), arms = s.recent.arms ??= []; if (arm && !arms.includes(arm.look)) arms.push(arm.look);
+  const arm = armOf(item), arms = s.recent.arms ??= []; if (arm && !arms.includes(armKey(arm))) arms.push(armKey(arm));
   ev.push({ type: 'pickup', id, item });
 }
 
@@ -1064,7 +1065,7 @@ const fits = (z: ReturnType<typeof zone>, c: Vec, r: number) =>
   standable(z, c) && [[r, 0], [-r, 0], [0, r], [0, -r]].every(([dx, dz]) => standable(z, { x: c.x + dx, z: c.z + dz }));
 
 /** The bosses who climb up out of the ground: the skeletons (whose clips in view.ts have a `spawn`). Nobody else is said to rise (Steve 2026-12-29). */
-const CLIMBS: EnemyType[] = ['chieftain', 'lich', 'minion', 'skelmage', 'brute', 'guard'];
+const CLIMBS: EnemyType[] = ['lich', 'minion', 'skelmage', 'brute'];
 export const climbsOut = (boss: EnemyType) => CLIMBS.includes(boss in GUARDIANS ? GUARDIANS[boss as GuardianId].base : boss);
 
 /** A boss quest's boss, in his lair as you come near it, an escort either side, waiting there for you like a camp: already
@@ -1079,8 +1080,8 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
     state: waiting ? 'idle' : 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   s.boss = id;
   if (!waiting) ev.push({ type: 'spawn', id }, { type: 'bossRises', id, pos: { ...at } });
-  // His escort, either side of him: two of his ground's toughest, as hardy as the Chieftain's guards.
-  const g = ENEMIES[escort], glevel = bossLevel(questLevelOf(s), true), ghp = Math.round(Math.max(g.hp, ENEMIES.guard.hp) * mobScale(glevel).hp * tough(glevel, escort) * between(TOUGH.aid, hardIn(s)) * riftHp(s) * easeOf(s));
+  // His escort, either side of him: two of his ground's toughest, never softer than 480.
+  const g = ENEMIES[escort], glevel = bossLevel(questLevelOf(s), true), ghp = Math.round(Math.max(g.hp, 480) * mobScale(glevel).hp * tough(glevel, escort) * between(TOUGH.aid, hardIn(s)) * riftHp(s) * easeOf(s));
   for (const side of [-1, 1]) {
     // Either side of him if there's room; in a narrow tunnel, in front of or behind him instead; never inside a wall.
     const tries = [[side * 2.6, 0.8], [side * 1.6, 0.6], [0, side * 2.4], [side * 1.2, side * 1.6], [0, side * 1.4]];
@@ -1105,7 +1106,7 @@ function updateLair(s: State, ev: GameEvent[]) {
   const q = questDef(s, g.quest), lair = zone(s.worldSeed).lairs[hereKind(s)];
   if (!lair) return; // (his ground is another zone)
   const dist = len(sub(lair, s.player.pos));
-  if (s.boss === null) { if (dist < wakeOf(s)) spawnBoss(s, ev, q.in ? bossIn(q.in, 'forest') : BOSSES[q.ground!], lair); return; }
+  if (s.boss === null) { if (dist < wakeOf(s)) spawnBoss(s, ev, bossIn(q.in!), lair); return; }
   const mine = s.enemies.filter(e => e.camp === 0);
   if (dist > sleepOf(s) && mine.some(e => e.id === s.boss) && mine.every(e => e.state === 'idle' || e.state === 'spawn' || e.state === 'home' || e.state === 'dead')) {
     s.enemies = s.enemies.filter(e => e.camp !== 0 || lootable(e)); // (bodies with something in them stay for you)
@@ -1185,11 +1186,13 @@ const PASSED = { near: 22, gone: 45 };
 /** A piece of a set into a boss's body: any of them, had already or not. */
 function setPiece(s: State, body: Enemy, set: SetTier, ev: GameEvent[]) {
   const cls = s.cls ?? 'knight', all = Object.keys(SETS[set][cls].pieces) as ItemKind[];
-  intoBody(s, body, epicItem(cls, all[Math.floor(rnd(s) * all.length)], s.nextId++, set, s.shot), ev);
+  intoBody(s, body, epicItem(cls, all[Math.floor(rnd(s) * all.length)], s.nextId++, set), ev);
 }
-/** An epic of no set, as good as a piece of the set before the place's, so it fills a gap till the set does. */
+/** An epic of no set. Where the place has one for your class it's something for the hands, which no set has, as good as the set; else as good as a piece of
+ *  the set before, or as `worth`. */
 function loneEpic(s: State, set: SetTier, worth = Math.max(0, set - 1)): Item {
-  const it = rollDrop(s, 1, false, 0), up = Math.max(1, EPIC.budget[worth] / LOOT.epic);
+  const hands = hasSet(s.cls ?? 'knight', set); if (hands) worth = set;
+  const it = rollDrop(s, 1, false, 0, hands), up = Math.max(1, EPIC.budget[worth] / LOOT.epic);
   return { ...it, stats: Object.fromEntries(Object.entries(it.stats).map(([k, v]) => [k, Math.round(v! * up)])) };
 }
 /** Where there's no set, what any boss leaves: a rare, now and then an epic. */
@@ -1210,7 +1213,7 @@ function trade(s: State, { set, kind }: NonNullable<Input['trade']>, ev: GameEve
   const at = stoneAt(s), t = s.recent.tokens ?? {}, cls = s.cls ?? 'knight';
   if (!at || len(sub(at, s.player.pos)) > RIFT.tap + 1 || (t[set] ?? 0) < RIFT_LOOT.price || bagRoom <= 0 || !SETS[set]?.[cls].pieces[kind]) return;
   t[set] -= RIFT_LOOT.price; bagRoom--;
-  ev.push({ type: 'traded', set }); take(s, epicItem(cls, kind, s.nextId++, set, s.shot), ev);
+  ev.push({ type: 'traded', set }); take(s, epicItem(cls, kind, s.nextId++, set), ev);
 }
 /** The set whose pieces the step of the road you're on leaves, if any (Tier 0's only from EPIC.from). */
 const leaves = (s: State): SetTier | null => s.level >= EPIC.from ? stepOf(s.rift?.id)?.set ?? null : null;
@@ -2317,7 +2320,7 @@ function empower(s: State, id: AbilityId, e: Enemy | null, at: Vec, ev: GameEven
     if (x.heal) mend(s, x.heal);
   }
   mayReady(s, id, ev);
-  for (const b of setBonusesOf(s.cls, s.kit, s.style, id)) add(s, id, b, e, at, ev);
+  for (const b of setBonusesOf(s.cls, s.kit, id)) add(s, id, b, e, at, ev);
   for (const b of talentBonuses(s, id)) add(s, id, b, e, at, ev); // (a talent's: Talent.bonus)
 }
 function add(s: State, id: AbilityId, b: Omit<SetBonus, 'at' | 'line'>, e: Enemy | null, at: Vec, ev: GameEvent[]) {
@@ -2377,7 +2380,7 @@ function updateGrounds(s: State, ev: GameEvent[]) {
     if (g.follow) g.pos = { ...p.pos };
     if ((g.t -= TICK) > 0) continue;
     g.n--; g.t = g.every;
-    if (g.set) { const b = setBonusesOf(s.cls, s.kit, s.style, g.id).filter(b => b.burst?.again).sort((a, b) => Number(b.burst!.radius === g.radius) - Number(a.burst!.radius === g.radius))[0]; if (b) setBurst(s, b, null, g.pos, ev); continue; }
+    if (g.set) { const b = setBonusesOf(s.cls, s.kit, g.id).filter(b => b.burst?.again).sort((a, b) => Number(b.burst!.radius === g.radius) - Number(a.burst!.radius === g.radius))[0]; if (b) setBurst(s, b, null, g.pos, ev); continue; }
     const { crit: crit9, stun: stun9 } = g.set || g.land ? { crit: 0, stun: 0 } : mods(s).skill(g.id);
     if (g.land) { landSkill(s, g.id as SkillId, null, g.pos, ev); continue; }
     for (const e of s.enemies) if (g.dmg && targetable(e) && len(sub(e.pos, g.pos)) <= g.radius + ENEMIES[e.type].radius) {

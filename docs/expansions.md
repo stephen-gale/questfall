@@ -47,6 +47,8 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | What happened | Why | Now |
 |---|---|---|
 | A mob WoW hasn't, the Skeletal Archer, stood in nine zones | It was older than the rule, and every census went from WoW's list to ours, never back to ask what of ours WoW hasn't | Every mob's name is looked up in WoW's own tables (`names.txt`, `mobNames.test.ts`) |
+| About 200 real mobs stood in zones WoW doesn't have them in, and Moonglade had fights | Camps were filled out with a kind's "relatives", under a default name, and only what was missing was ever checked | Each zone's kinds are listed with the WoW creature each stands for (`zonekinds.txt`, `zoneKinds.test.ts`): check from ours to WoW's too |
+| 254 of the class sets' weapons, shields, quivers and orbs were our own | WoW's sets have no weapons, and a rule that every set be whole had one made up for each | A set is its armour; what's held is a boss's own (`bossLoot.ts`) |
 | Sentinel Hill had no tower | The census began from our own list of landmarks | From WoW's list to ours; every town has the building it's known by (`OWN`, `settlements.ts`) |
 | Places counted as built that weren't | "Part of" another place was judged from its words: of 188 looked at, 31 lacked something | `Part = Whole` only once its picture shows nothing the whole lacks; borrowed models are in `borrowed.txt`, each looked at beside WoW's picture |
 | Lists came back short | A long wiki page was cut off as it was read | Use the wiki's category pages, and check the count |

@@ -65,7 +65,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'trogg', name: 'Hammerspine' },
     { of: 'wolf', name: 'Timber' },
     { of: 'frostsaber', as: 'lioness', name: 'Ghostfang' },
-    { of: 'radguard', as: 'gnometank', name: 'Weaponized Rabbot', model: 'rareclockrabbit' },
+    { of: 'trogg', as: 'gnometank', name: 'Weaponized Rabbot', model: 'rareclockrabbit' },
   ],
   lochmodan: [
     { of: 'trogg', name: 'Boss Galgosh' },
@@ -137,7 +137,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'lioness', as: 'panther', name: 'The Dark Prowler' },
     { of: 'bear', as: 'scarab', name: 'Weevil', model: 'rarebeetle' },
     { of: 'spiderlurker', as: 'moth', name: 'Dustwing' },
-    { of: 'lion', as: 'wolf', name: 'Lopex', model: 'rarefox' },
+    { of: 'lioness', as: 'wolf', name: 'Lopex', model: 'rarefox' },
     { of: 'spiderlurker', name: 'Miasmiss', model: 'rarebonespider' },
     { of: 'bear', as: 'vulture', name: 'Alitus', model: 'rareeagle' },
   ],

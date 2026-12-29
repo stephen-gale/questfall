@@ -236,7 +236,6 @@ const MODELS = {
   // The cave's vermin.
   rat: { src: easy('Rat'), clips: ['Rat_Idle', 'Rat_Run', 'Rat_Attack', 'Rat_Jump', 'Rat_Death'] },
   // The swamp's creatures.
-  wasp: { src: easy('Wasp'), clips: ['Wasp_Flying', 'Wasp_Attack', 'Wasp_Death'] },
   // The cave's bats (scripts/blender/bat.py): a bat on a rig of its own, always on the wing: huge membrane wings held
   // high, tall cupped ears, a pug snout and a gaping mouth of fangs, a dark mane; its pallid palette (bat-pallid)
   // swapped in for the pale nightwings (TINTS).
@@ -296,11 +295,8 @@ const MODELS = {
   buccaneer: { src: mob('buccaneer'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   magus: { src: mob('magus'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
   ogre: { src: raw('big__Orc.gltf'), clips: ['Idle', 'Walk', 'Weapon', 'HitReact', 'Death'] },
-  thornhulk: { src: raw('big__Cactoro.gltf'), clips: ['Idle', 'Walk', 'Punch', 'HitReact', 'Death'] },
-  prickling: { src: raw('blob__Cactoro.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   // The snowfields' creatures: snowlings (Ultimate Monsters' little yeti), ice wolves (the animals pack's husky), frost
   // raiders (the character pack's viking) and yetis.
-  snowling: { src: raw('blob__Yeti.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
   // More of the wilds (Ultimate Monsters and the animals pack): wild stags on their own, the cave's oozes and mushnubs, the swamp's fishmen and the crypt's ghosts.
   // The newer areas' (Ultimate Monsters, the characters and the animals packs): the dragon peaks' whelps, drakes and
   // golems; the haunted woods' witches; the wild plains' bulls; the jungle's tribesmen, monkrooses, birbs
@@ -317,19 +313,12 @@ const MODELS = {
   golem: { src: `${process.env.MOBS ?? 'mobs'}/elemental/magma.glb`, clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // The Infernal (scripts/blender/infernal.py: boulders held by fel fire on the Barbarian's rig; mobs/infernal on the models branch).
   infernal: { src: mob('infernal'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
-  witch: { src: raw('char__Witch.gltf'), clips: ['Idle', 'Run', 'Shoot_OneHanded', 'RecieveHit', 'Death'] },
   // The wild plains' boars (scripts/blender/oldboars.py on the pack's bull; mobs/boar on the models branch).
   // (The haunted woods' Plagued Swine: the boar's plagued atlas, boar-plagued, swapped in (TINTS).)
   boar: { src: mob('boar'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'], tints: ['boar-plagued'] },
-  bull: { src: animal('Bull'), clips: ['Idle', 'Walk', 'Gallop', 'Attack_Headbutt', 'Idle_HitReact_Left', 'Death'] },
   // The wild plains' tallgrass striders (plainstriders; scripts/blender/strider.py on Quaternius's velociraptor rig, a
   // smooth new body; mobs/strider on the models branch).
   strider: { src: mob('strider'), clips: ['Idle', 'Run', 'Peck', 'Hit', 'Death'] },
-  armabee: { src: raw('flying__Armabee.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Headbutt', 'HitReact', 'Death'] },
-  tribal: { src: raw('big__Tribal.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
-  monkroose: { src: raw('big__Monkroose.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
-  birb: { src: raw('big__Birb.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
-  fox: { src: animal('Fox'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   // Moonwood's stags, rebuilt WoW-style (scripts/blender/stag.py on the pack's stag rig; mobs/stag on the models branch).
   // The borer worms (scripts/blender/borer.py: all new, on a rig of their own; mobs/borer on the models branch), slate, and their red, teal and green coats by zone.
   borer: { src: mob('borer'), clips: ['Idle', 'Crawl', 'Strike', 'Hit', 'Death'], tints: ['borer-red', 'borer-teal', 'borer-green'] },
@@ -727,12 +716,6 @@ const MODELS = {
   // atlas in amber, drawn bigger.
   grub: { src: mob('grub'), clips: ['Idle', 'Crawl', 'Bite', 'Hit', 'Death'], tints: ['grub-devourer'] },
   ooze: { src: mob('ooze'), clips: ['Idle', 'Walk', 'Slam', 'Hit', 'Death'], tints: ['ooze-tar'] },
-  spikeooze: { src: raw('blob__GreenSpikyBlob.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
-  mushnub: { src: raw('blob__Mushnub.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
-  mushbrute: { src: raw('blob__Mushnub_Evolved.gltf'), clips: ['Idle', 'Walk', 'Bite_Front', 'HitRecieve', 'Death'] },
-  mirefin: { src: raw('big__Fish.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
-  ghost: { src: raw('flying__Ghost.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Punch', 'HitReact', 'Death'] },
-  wraith: { src: raw('flying__Ghost_Skull.gltf'), clips: ['Flying_Idle', 'Fast_Flying', 'Headbutt', 'HitReact', 'Death'] },
   // The mounts (scripts/blender/mounts.py): each beast with both its sets of tack, and its coats as tints (small ones: `lossy`).
   mount_horse: { src: mob('mount_horse'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['chestnut', 'black', 'palomino', 'white', 'pinto'].map(c => `mount-horse-${c}`) },
   mount_ram: { src: mob('mount_ram'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['grey', 'brown', 'black', 'frost', 'war', 'storm', 'dun'].map(c => `mount-ram-${c}`) },
@@ -788,7 +771,6 @@ const MODELS = {
   mount_carpet: { src: mob('mount_carpet'), clips: ['Idle', 'Run'], lossy: true },
   mount_broom: { src: mob('mount_broom'), clips: ['Idle', 'Run'], lossy: true },
   mount_mimiron: { src: mob('mount_mimiron'), clips: ['Idle', 'Run'], lossy: true },
-  raider: { src: raw('char__Viking_Male.gltf'), clips: ['Idle', 'Run', 'SwordSlash', 'RecieveHit', 'Death'] },
   // The Mountain Yeti: a new smooth body on KayKit's Barbarian rig, every clip kept (scripts/blender/yeti.py).
   // The jungle's Mistvale Gorilla and Silverback: a new smooth body on KayKit's Barbarian rig (scripts/blender/gorilla.py).
   gorilla: { src: mob('gorilla'), clips: ['Unarmed_Idle', 'Running_A', 'Unarmed_Melee_Attack_Punch_A', 'Hit_A', 'Death_A'] },
@@ -796,16 +778,10 @@ const MODELS = {
   yeti: { src: mob('yeti'), clips: ['Idle', 'Walking_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   // Each area's boss (from Ultimate Monsters): the cave's Sporeking, the swamp's Bog Tyrant, the desert's Sand Reaver and
   // the snowfields' Rime Fiend. (The forest's Chieftain and the crypt's Lich are the skeleton warrior and mage, grown.)
-  sporeking: { src: raw('big__MushroomKing.gltf'), clips: ['Idle', 'Walk', 'Weapon', 'HitReact', 'Death'] },
-  bogtyrant: { src: raw('big__Frog.gltf'), clips: ['Idle', 'Walk', 'Punch', 'HitReact', 'Death'] },
-  sandreaver: { src: raw('big__Ninja.gltf'), clips: ['Idle', 'Run', 'Weapon', 'HitReact', 'Death'] },
-  rimefiend: { src: raw('big__BlueDemon.gltf'), clips: ['Idle', 'Walk', 'Weapon', 'HitReact', 'Death'] },
   // The dragon peaks' harpies: scripts/blender/oldwilds.py.
   // The pirate cove's (the Pirate Kit's characters, each with the weapon it comes with): corsairs (Anne, a double axe),
   // finbacks (Sharky), reef brutes (Mako), drowned sailors and headless gunners (its two skeletons), the sea tentacle,
   // and Captain Redbrine (Captain Barbarossa, his parrot on his shoulder), grown big as the boss.
-  ...Object.fromEntries([['corsair', 'Anne'], ['finback', 'Sharky'], ['jawbrute', 'Mako'], ['drowned', 'Skeleton'], ['gunner', 'Skeleton_Headless'], ['redgale', 'Captain_Barbarossa']]
-    .map(([k, n]) => [k, { src: pk(`Characters_${n}`), clips: ['Idle', 'Run', 'Sword', 'Punch', 'HitReact', 'Death'], simplify: 0.5 }])),
   tentacle: { src: pk('Characters_Tentacle'), clips: ['Tentacle_Idle', 'Tentacle_Attack', 'Tentacle_Poke'] },
   // The dragon peaks' dragons, built in Blender from new geometry on a rig of their own (scripts/blender/dragonkit.py:
   // whelp.py, drake.py, dragon.py), with their own clips; the dragon is the Ember Wyrm. And the drakonid: KayKit's
@@ -1121,9 +1097,6 @@ const MODELS = {
   // The jungle's dinosaurs. They come out of FBX2glTF part metal and near black: matte, and coloured afresh by their
   // materials' names (each a little its own: a purple-frilled triceratops). (The
   // apatosaurus's death clip is named the stegosaurus's in the pack: renamed.)
-  ...Object.fromEntries([['triceratops', 'Triceratops'], ['stegosaurus', 'Stegosaurus'], ['parasaurolophus', 'Parasaurolophus'], ['apatosaurus', 'Apatosaurus']]
-    .map(([k, n, file]) => [k, { src: dino(file ?? n), clips: ['Idle', k === 'apatosaurus' ? 'Walk' : 'Run', 'Attack', 'Death'].map(c => `${n}_${c}`), matte: true,
-      recolour: { ...DINO_COLOURS, ...DINO_OWN[k] }, rename: k === 'apatosaurus' ? { Stegosaurus_Death: 'Apatosaurus_Death' } : undefined }])),
   // The goblins (scripts/blender/goblin.py, goblin_caster.py, goblin_bruiser.py): KayKit's Barbarian rebuilt in Blender
   // as a big-eared, hook-nosed goblin prospector with a pickaxe, his fireslinger (a fireball in hand, goggles, bombs) and
   // his bruiser (iron pauldrons and breastplate, a spiked mace and a buckler).

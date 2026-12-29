@@ -5,8 +5,8 @@ import type { GameEvent, State } from '../engine/types';
 
 describe('account stats', () => {
   it('roll every character up: counts summed, bests kept', () => {
-    const a = rollUp(rollUp(emptyStats(), { timePlayed: 60, enemiesDefeated: 5, bestLevel: 7, fastestRun: 300, kills: { wolf: 3 }, zones: { cave: 1 } }), { timePlayed: 30, enemiesDefeated: 2, bestLevel: 4, fastestRun: 200, kills: { wolf: 1, rat: 1 }, zones: { cave: 2, swamp: 1 } });
-    expect([a.timePlayed, a.enemiesDefeated, a.bestLevel, a.fastestRun, a.kills, a.zones]).toEqual([90, 7, 7, 200, { wolf: 4, rat: 1 }, { cave: 3, swamp: 1 }]);
+    const a = rollUp(rollUp(emptyStats(), { timePlayed: 60, enemiesDefeated: 5, bestLevel: 7, fastestRun: 300, kills: { wolf: 3 }, zones: { cave: 1 } }), { timePlayed: 30, enemiesDefeated: 2, bestLevel: 4, fastestRun: 200, kills: { wolf: 1 }, zones: { cave: 2, swamp: 1 } });
+    expect([a.timePlayed, a.enemiesDefeated, a.bestLevel, a.fastestRun, a.kills, a.zones]).toEqual([90, 7, 7, 200, { wolf: 4 }, { cave: 3, swamp: 1 }]);
   });
   it('keep the dungeons beaten, the rare elites and the villains by name, for the character and the account', () => {
     const s = { enemies: [{ id: 1, type: 'wolf', rare: 'Bushtail' }, { id: 2, type: 'wolf', named: 'Hogger' }], givers: [] } as unknown as State;

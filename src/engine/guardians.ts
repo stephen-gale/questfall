@@ -370,7 +370,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'bolt', name: 'Shadow Word: Pain', look: 'storm', every: 9, time: 2, hit: 1.5, shot: 'shadow', speed: 11 },
     { kind: 'heal', name: 'Greater Heal', look: 'venom', every: 24, time: 2.8, below: 0.6, share: 0.06 }] },
   // Moonglade's Omen, woken by the festival's rockets: Cleave, Starfall.
-  omen: { zone: 'moonglade', name: 'Omen', base: 'plaguehound', escort: 'wolf', def: { hp: 1550, damage: 30, radius: 0.67, reach: 2.3, windup: 1.1, speed: 3.6 }, moves: [
+  omen: { zone: 'moonglade', name: 'Omen', base: 'plaguehound', escort: 'silvermane', def: { hp: 1550, damage: 30, radius: 0.67, reach: 2.3, windup: 1.1, speed: 3.6 }, moves: [
     { kind: 'nova', name: 'Starfall', look: 'storm', every: 11, time: 1.7, radius: 6, hit: 1.3 },
     { kind: 'charge', name: 'Pounce', look: 'frost', every: 12, time: 0.9, from: 5, hit: 1.2 },
     { kind: 'enrage', name: 'Both Heads', look: 'blood', below: 0.3, hit: 1.3 }] },

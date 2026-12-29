@@ -64,7 +64,7 @@ icetroll | Great Father Arctikus | Great Father Arctikus | cobalt skin, blue cre
 trogg | Hammerspine | Hammerspine | deep blue skin, white hair | skin=3c5878 stone=9cb4bc
 wolf | Timber | Timber | snow white, a blue shade | light=a8bccc dark=8ca4b8
 frostsaber>lioness | Ghostfang | Ghostfang | white, a blue back | fur=5c78b0 pale=e4e4ec
-radguard>gnometank=rareclockrabbit | Weaponized Rabbot | Weaponized Rabbot | clockwork rabbit all of flat plates, yellow-green, green eyes, ears lined in steel, black steel feet | shell=66741c
+trogg>gnometank=rareclockrabbit | Weaponized Rabbot | Weaponized Rabbot | clockwork rabbit all of flat plates, yellow-green, green eyes, ears lined in steel, black steel feet | shell=66741c
 
 [lochmodan]
 trogg | Boss Galgosh | Boss Galgosh | mauve skin, red-violet face, white beard | skin=805468 stone=c8c0c0
@@ -136,7 +136,7 @@ footpad>ironguard | Tamra Stormpike | Tamra Stormpike | blue-grey leathers | pla
 lioness>panther | The Dark Prowler | The Dark Prowler | black | fur=242428 white=484850
 bear>scarab=rarebeetle | Weevil | Weevil | grey-teal | shell=3c5c64 dark=243c44 plate=54747c spot=88a0a0
 spiderlurker>moth | Dustwing | Dustwing | grey-blue wings, white fur | wing=7c909c fur=c4d0d4
-lion>wolf=rarefox | Lopex | Lopex | dark blue-grey fox | fur=3c4860 dark=1c1c24 light=606c84
+lioness>wolf=rarefox | Lopex | Lopex | dark blue-grey fox | fur=3c4860 dark=1c1c24 light=606c84
 spiderlurker=rarebonespider | Miasmiss | Miasmiss | red-brown bone, red eyes | bone=94543c skin=6c2c1c eye=e02818
 bear>vulture=rareeagle | Alitus | Alitus | tan and straw | feather=b09868
 

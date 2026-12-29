@@ -33,7 +33,7 @@ describe('achievements', () => {
   });
   it('a fresh character has none', () => expect(newlyEarned(at())).toEqual([]));
   it('read progress from what the stats already counted (and cap it at the goal)', () => {
-    const p = at({ enemiesDefeated: 10500, kills: { wolf: 600, fox: 500, taragamon: 1 }, bossesSlain: 1 }, 24);
+    const p = at({ enemiesDefeated: 10500, kills: { wolf: 600, bear: 500, taragamon: 1 }, bossesSlain: 1 }, 24);
     const ids = newlyEarned(p).map(a => a.id);
     expect(ids).toEqual(expect.arrayContaining(['kills10000', 'thousand-beasts', 'boss-taragamon', 'level10', 'level20']));
     expect(ids).not.toContain('kills50000');

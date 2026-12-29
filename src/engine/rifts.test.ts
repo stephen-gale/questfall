@@ -280,9 +280,9 @@ describe('the dungeons and raids', () => {
     for (const no of [go(RIFT_LOOT.price - 1), go(9, { bagRoom: 0 }), go(9, {}, 40), go(9, { trade: { set: 2, kind: 'junk' } })]) expect(no.events.some(e => e.type === 'pickup')).toBe(false);
   });
 
-  it('any blue from level 50 is a Tier 0 piece you lack, then one never found though you wear better (Steve 2026-12-24: "ensure players can go back and collect all sets")', () => {
+  it('any blue armour from level 50 is a Tier 0 piece you lack, then one never found though you wear better (Steve 2026-12-24: "ensure players can go back and collect all sets")', () => {
     const best = Object.fromEntries(Object.keys(SETS[0].knight.pieces).map(k => [k, EPIC.bracket[12]])), all = Object.keys(SETS[0].knight.pieces).filter(k => ARMOUR_KINDS.includes(k as never)).map(k => pieceKey(k, 0));
-    const blue = (have: typeof best, looks: string[], seed = 5) => rollItem(seed, 55, 1, 'blue', 60, 'knight', have, false, looks)[0];
+    const blue = (have: typeof best, looks: string[], seed = 5) => { for (;; seed += 101) { const it = rollItem(seed, 55, 1, 'blue', 60, 'knight', have, false, looks)[0]; if (ARMOUR_KINDS.includes(it.kind as never)) return it; } }; // (or, some of the time, one for the hands, which no set has)
     for (const miss of all) { const it = blue(best, all.filter(k => k !== miss)); expect(pieceKey(it.kind, setTier(it)!)).toBe(miss); }
     expect(setTier(blue(best, all))).toBeUndefined();
     for (let n = 1; n < 20; n++) expect(blue({ ...best, legs: 0 }, [], n).kind).toBe('legs');
