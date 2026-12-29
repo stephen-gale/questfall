@@ -652,7 +652,7 @@ export const ARMOUR_ROWS: readonly ArmourRow[] = [
   ['head mail hem17', 'Helm of the Silver Ranger', 'gorgrim'],
   ['hands leather hal16', 'Gloves of the Silver Assassin', 'gorgrim'],
   ['feet cloth fec12', 'Sandals of the Silver Magus', 'gorgrim'],
-  ['wrists plate wrp21', 'Bracers of the Shieldmaiden', 'fjola eydis'],
+  ['wrists plate wrp10', 'Bracers of the Shieldmaiden', 'fjola eydis'],
   ['hands mail ham11', 'Gloves of the Azure Prophet', 'fjola eydis'],
   ['head leather hel6', 'Helm of the Snowy Grotto', 'fjola eydis'],
   ['wrists cloth wrc21', 'Bindings of Dark Essence', 'fjola eydis'],

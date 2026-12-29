@@ -479,7 +479,7 @@ plate | boss plate120 | waist | Girdle of the Nether Champion | worn 61297
 plate | boss plate120 | wrists | Dreadscale Armguards | style
 plate | boss plate121 | feet | Ancient Skeletal Boots | worn 64655
 plate | boss plate121 | waist | Ancient Aligned Girdle | style
-plate | boss plate121 | wrists | Bracers of the Shieldmaiden | style
+plate | boss plate120 | wrists | Bracers of the Shieldmaiden | style
 plate | boss plate122 | feet | Scourge Fanged Stompers | worn 64771
 leather | boss leather100 | chest | Blackrock Harness | style
 leather | boss leather100 | feet | Chasm Walkers | style

@@ -36,6 +36,7 @@ it("draws every boss's own piece by itself, after WoW's own model", () => {
     // (Two pieces are one drawing only where WoW's are one model, or neither has a picture.)
     const at = `${sheet} ${a.kind}`, had = on.get(at); if (had !== undefined && had !== pic) wrong.push(`${a.name}: shares ${at} with a piece of another model`); on.set(at, pic);
     for (const r of ['', '_bloodelf', '_deathless', '_draenei', '_dwarf', '_gnome', '_nightelf', '_orc', '_tauren', '_troll']) if (!files.has(`${sheet}${r}.glb`)) wrong.push(`${sheet}${r}.glb`);
+    if (!(readFileSync(`public/models/wear/${sheet}.glb`, 'latin1') as string).includes(`"${at.replace(' ', '_')}"`)) wrong.push(`${a.name}: isn't on its sheet`);
     if (a.kind === 'head' && HELMS[sheet] === undefined) wrong.push(`${a.name}: what it covers isn't in HELMS`);
   }
   expect(wrong).toEqual([]);

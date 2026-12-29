@@ -111,7 +111,6 @@ export const SKINS: Record<string, readonly [shape: string, colours?: string]> =
   wrp0: ['plate103'], wrp1: ['plate115'], wrp2: ['plate100'], wrp3: ['plate108'], wrp4: ['plate106'], wrp5: ['plate105'], wrp6: ['plate104'],
   wrp7: ['plate101'], wrp8: ['plate102'], wrp9: ['plate118'], wrp10: ['plate120'], wrp11: ['plate119'], wrp12: ['plate117'], wrp13: ['plate107'],
   wrp14: ['plate109'], wrp15: ['plate110'], wrp16: ['plate111'], wrp17: ['plate112'], wrp18: ['plate113'], wrp19: ['plate114'], wrp20: ['plate116'],
-  wrp21: ['plate121'],
 };
 /** What the bosses' own helms (scripts/suits/suits_boss_*.py) cover: h the hair, e the ears, n the nose and mouth. */
 export const HELMS: Record<string, string> = {

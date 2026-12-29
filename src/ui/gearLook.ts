@@ -255,7 +255,7 @@ function hold(hand: THREE.Object3D | undefined, slotName: string, it: Item | und
 const CLOAKS: Record<number, readonly [cloth: number, dye: number]> = {
   1: [1, 0xffffff], 2: [2, 0xffffff], 3: [3, 0xffffff], 4: [4, 0xffffff], 9: [5, 0x8a68b0], 10: [5, 0x6e5a78], 11: [3, 0xffffff], 12: [5, 0x3c7478], 13: [5, 0x78808c],
 };
-/** What's under a class's own plate from Tier 1 on, seen only between collar and shoulders: darkened, where it was pale as skin. */
+/** What's under a class's own plate from Tier 1 on, or a tailored breastplate, seen only between collar and shoulders: darkened, where it was pale as skin. */
 const UNDER = 0x4c4650;
 /** What a plain body's belt is made of (clothes.ts). */
 const BELT = new Set(['trim', 'leather', 'metal', 'boots'].map(stuffOf));
@@ -271,14 +271,14 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   for (const [slot, m] of Object.entries(d.mats) as [GearSlot, THREE.MeshStandardMaterial][]) {
     const it = (on[slot] ?? 0) >= TAILORED.plate ? undefined : worn[slot], map = it ? tex[slot === 'chest' && cloak ? cloak[0] : bracketOf(it.level)] : null;
     if (m.map !== map) { m.map = map; m.needsUpdate = true; }
-    m.color.setHex(!it ? 0xffffff : slot === 'chest' && cloak ? cloak[1] : (slot === 'chest' || slot === 'shoulders') && (on[slot] === 7 || on[slot] === 8) ? UNDER : 0xffffff);
+    m.color.setHex(!it ? (on.chest ?? 0) >= TAILORED.plate && (slot === 'chest' || slot === 'shoulders') ? UNDER : 0xffffff : slot === 'chest' && cloak ? cloak[1] : (slot === 'chest' || slot === 'shoulders') && (on[slot] === 7 || on[slot] === 8) ? UNDER : 0xffffff);
     m.metalness = it ? m.userData.metal ?? m.metalness : 0; m.roughness = it ? m.userData.rough ?? m.roughness : 0.95;
   }
   plainly(f, d);
   // Each plate piece shows its class's own set (leather or cloth on him shows only as the colours). No helm: his head
   // shows (a set's helm takes the place of his own helmet). No chest piece, or the Recruit's padded gambeson: no cape.
   const set = setOf(worn, 'plate', classOf(f, worn));
-  wearSet(f, 'plate', set, worn);
+  wearSet(f, 'plate', set, worn); unbelted(f, 'Knight_Body', (set.chest ?? 0) >= TAILORED.plate);
   const helm = f.body.getObjectByName('Knight_Helmet'), cape = f.body.getObjectByName('Knight_Cape');
   if (helm) helm.visible = !!worn.head && set.head === undefined;
   wearFace(f, 'plate', set.head, set.head === undefined && !!worn.head, !!worn.chest); // (his own helmet is a closed one)
@@ -403,7 +403,7 @@ function underHem(f: Figure) {
     if (hem === Infinity || !idx) { m.geometry = whole; continue; }
     m.geometry = whole; const by = cutBoots.get(whole) ?? cutBoots.set(whole, new Map()).get(whole)!, at = Math.round(hem * 200); let cut = by.get(at);
     if (!cut) {
-      const y = heights(m), kept: number[] = []; for (let i = 0; i < idx.count; i += 3) { const t = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)]; if (t.some(k => y(k) < hem + 0.04)) kept.push(...t); }
+      const y = heights(m), kept: number[] = []; for (let i = 0; i < idx.count; i += 3) { const t = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)]; if (t.reduce((n, k) => n + y(k), 0) / 3 < hem + 0.02) kept.push(...t); }
       cut = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(whole.attributes)) cut.setAttribute(k, a);
       cut.setIndex(kept); cut.boundingBox = whole.boundingBox; cut.boundingSphere = whole.boundingSphere; by.set(at, cut);
     }
