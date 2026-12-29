@@ -1,6 +1,6 @@
 // FlipPad mode (Steve 2026-12-28; Settings → Gameplay): the game played by the buttons of 8BitDo's FlipPad, or any controller the browser
 // knows. The D-pad runs, A is the big button (and whatever's by you: loot, a building, the board), B X Y and R1 the four slots, R2 whichever
-// pop-up is up, L1 the next target, L2 auto-run, Start the pause menu, Select the map or, held, the inventory (and shuts either). On any menu the D-pad moves a
+// pop-up is up, L1 the next target, L2 auto-run, Start the pause menu, Select the map or, held, the inventory (and shuts either). L1 and R1 go between map, inventory and character. On any menu the D-pad moves a
 // gold frame, A presses, B goes back. How the page keeps clear of the pad: `FLIP`, layout.ts.
 
 export type Pad = 'up' | 'down' | 'left' | 'right' | 'a' | 'b' | 'x' | 'y' | 'l1' | 'r1' | 'l2' | 'r2' | 'start' | 'select';
@@ -73,6 +73,8 @@ export interface Hooks {
   down: (p: Pad) => void;
   up: (p: Pad) => void;
   swapped: () => boolean;
+  /** On a menu: L1 or R1, to the screen beside it. */
+  turn: (by: 1 | -1) => void;
   /** A controller's there, or has gone. */
   found: (there: boolean) => void;
 }
@@ -110,7 +112,8 @@ export class FlipPad {
     }
     if (fresh.includes('a')) this.press();
     else if (fresh.includes('b') || fresh.includes('start')) this.back(menu);
-    else if (fresh.includes('select') && (menu.id === 'worldmap' || menu.querySelector('#bagclose'))) this.back(menu);
+    else if (fresh.includes('select') && (menu.id === 'worldmap' || menu.querySelector('#bagclose, #chclose'))) this.back(menu);
+    else if (fresh.includes('l1') || fresh.includes('r1')) this.hooks.turn(fresh.includes('l1') ? -1 : 1);
   };
 
   /** Everything on `layer` that can be pressed and isn't hidden: on a tooltip, only its own. */

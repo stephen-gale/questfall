@@ -922,8 +922,19 @@ async function start() {
   const card = (id: string) => { const e = $(id); return e.hidden ? null : e; };
   let selectHeld = 0;
   const flipPadMenu = () => overlay.querySelector<HTMLElement>('.confirm') ?? card('learned') ?? card('questcard') ?? card('worldmap') ?? (overlay.classList.contains('on') ? overlay : null) ?? card('deathbox');
+  // The map, the inventory and the character, side by side: L1 and R1 go between them (Steve 2026-12-29), and a strip above the pad says which.
+  const TABS = ['map', 'bag', 'char'] as const;
+  let tabWas = '';
+  const tabOf = (m: HTMLElement | null): typeof TABS[number] | null => (!m || !live || state.phase !== 'fight' || state.player.flight ? null : m === worldmap ? 'map'
+    : m !== overlay || charFrom !== 'pause' ? null : m.querySelector('#bagclose') ? 'bag' : m.querySelector('#chclose') ? 'char' : null);
   const flipPad = new FlipPad({
-    menu: flipPadMenu,
+    menu: () => { const m = flipPadMenu(), t = tabOf(m) ?? ''; if (t !== tabWas) { tabWas = t; if (t) document.body.dataset.tab = t; else delete document.body.dataset.tab; } return m; },
+    turn: by => {
+      const m = flipPadMenu(), at = tabOf(m); if (!at) return;
+      const to = TABS[(TABS.indexOf(at) + by + TABS.length) % TABS.length]; sfx.pick();
+      if (at === 'map') { closeMap(); paused = true; keepRun(); void pushNow(); } else if (at === 'bag') seenBag(); else seenWorn();
+      if (to === 'bag') bagScreen('pause'); else if (to === 'char') characterScreen('pause'); else { portrait?.dispose(); portrait = null; resumeGame(); openMap(); }
+    },
     run: way => { controls.flipMove = way; },
     down: b => {
       unlockAudio();
@@ -1760,6 +1771,10 @@ async function start() {
     const name = `<b class="cname">${!worn && honourRank() ? `${honourRank()} ` : ''}${esc(nameOf(profile))}</b>`;
     return any ? `<button id="titlebtn">${worn ? withTitle(name, profile.title, profile.cls) : `${name}<b class="ctitle none">Choose a title</b>`}</button>` : name;
   };
+  /** Leaving the Character screen: what's new on the character has been seen (what's new in the bag waits for the bag). */
+  const seenWorn = () => { if (profile.fresh?.some(id => !profile.bag.some(i => i.id === id))) { profile.fresh = profile.fresh.filter(id => profile.bag.some(i => i.id === id)); saveProfile(profile); } };
+  /** Leaving the bag: whatever was new in it has been seen, so the dot goes. */
+  const seenBag = () => { if (bagNews(profile)) { profile.upgrade = false; profile.fresh = profile.fresh?.filter(id => !profile.bag.some(i => i.id === id)); saveProfile(profile); } };
   const characterScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     charFrom = from;
     statsBtn.classList.add('hidden');
@@ -1812,8 +1827,7 @@ async function start() {
     }));
     $('chclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => {
-      // Leaving the Character screen: what's new on the character has been seen (what's new in the bag waits for the bag).
-      if (profile.fresh?.some(id => !profile.bag.some(i => i.id === id))) { profile.fresh = profile.fresh.filter(id => profile.bag.some(i => i.id === id)); saveProfile(profile); }
+      seenWorn();
       // Opened in the game (by the portrait): back to the game, not the pause menu (Steve 2026-12-18).
       if (from === 'pause') { portrait?.dispose(); portrait = null; resumeGame(); } else title();
     });
@@ -1847,8 +1861,7 @@ async function start() {
     });
     $('bagclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => {
-      // Leaving the bag: whatever was new in it has been seen, so the dot goes.
-      if (bagNews(profile)) { profile.upgrade = false; profile.fresh = profile.fresh?.filter(id => !profile.bag.some(i => i.id === id)); saveProfile(profile); }
+      seenBag();
       if (bagFromChar) characterScreen(from); else if (from === 'pause') resumeGame(); else title();
     });
   };
