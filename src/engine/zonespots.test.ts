@@ -16,11 +16,9 @@ const kin = (t: string) => { const k = VARIANTS.find(v => ([...v.kinds, ...(v.le
 const NEAR = 14.5, TOWN = 8, PLACE = 10;
 /** Those further off, and why. */
 const FURTHER: Record<string, string> = {
-  'silverpine waterelemental': 'its one spot in WoW is a pool in the Greymane hills, rock on ours', 'searinggorge woodbandit': 'no open ground nearer the cliff', 'moonglade silvermane': "the Lunar Festival's, brought by a script",
+  'silverpine waterelemental': 'its one spot nearer is a lone one out at sea', 'searinggorge woodbandit': 'its one spot nearer is inside the mountains', 'moonglade silvermane': "the Lunar Festival's, brought by a script",
   'snow furbolg': 'the Winterfall Runners, on the road they run', 'wintergrasp golemling': 'brought by a script',
-  "jungle Janeiro's Point": 'an island: the nearest shore', 'jungle Yojamba Isle': 'an island: the nearest shore', "teldrassil Rut'theran Village": 'below the tree: the nearest shore', 'durotar Echo Isles': 'islands: the nearest shore',
-  'barrens Fray Island': 'an island: the nearest shore', "silithus Valor's Rest": 'the mountains on ours: the nearest open ground', 'cove Arcane Pinnacle': 'the nearest open ground',
-  'icecrown The Crimson Cathedral': 'beside Onslaught Harbor, on the same strip of land', 'icecrown Balargarde Fortress': "WoW's map doesn't name it",
+  "teldrassil Rut'theran Village": 'below the tree, past the edge of our map: the nearest shore', "jungle Janeiro's Point": "its isle, clear of Booty Bay's own ground and dock", 'icecrown Balargarde Fortress': "WoW's map doesn't name it",
 };
 
 it('every camp stands where WoW has its kind', () => {
