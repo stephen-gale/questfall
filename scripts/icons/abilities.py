@@ -664,19 +664,15 @@ def sinister():  # (WoW's: a broad curved dagger, its back cut into teeth and it
     p.lay(worn(solid(dagger, '#d8b0ff', zoom=.93, at=(.24, -.26), spin=41, tilt=(0, 10)), 41, 1.25, 8, 44), halo='#8020ff', halok=1.0, shadow=.7); return p
 
 @icon
-def cheapshot():  # (the blow landing low in someone's back, in the red burst of WoW's Kidney Shot. Steve 2026-12-29: no eye, WoW's own being too odd to have as the biggest button, and no weapon, which looks like the one in hand)
-    p = Pic('#4a0a04', '#070102', seed=60, glow=(-.3, -.2), size=1.3); hit = (-.32, -.3); p.add(rays('#ff3a10', hit, 19, 9, .1, 2.0)); mottle(p, '#100202', 7, .5, .5)
-    skin, belt, brass = stuff('#a86a48', .55, 16, 'brush', dark='#200a10', edge=1.0, amount=2.2), stuff('#3a2418', .5, 16, 'brush', dark='#120806', edge=1.2), stuff('#d09a48', 1.2, 26, 'metal', dark='#4c2c08')
-    def back(q):  # (from behind, bent away from it: shoulders, shoulder blades, the furrow of the spine, waist and belt)
-        x, y, z = q.T; m = np.stack([np.abs(x), y, z], -1); d = join(ball(q, (0, .3, 0), (.6, .52, .34)), ball(q, (0, -.42, 0), (.42, .5, .28)), .3)
-        d = join(d, ball(m, (.27, .36, .2), (.25, .32, .16)), .1); d = join(d, ball(m, (.66, .5, .02), (.27, .27, .26)), .12); d = join(d, rod(m, (.0, .8, .06), (.52, .64, .04), .17, .12), .14)
-        d = join(d, rod(m, (.76, .42, 0), (.98, -.14, .02), .2, .16), .1); d = join(d, rod(m, (.98, -.14, .02), (1.0, -1.3, .1), .16, .12), .08); d = join(d, ball(m, (.14, -.3, .19), (.12, .44, .1)), .1); d = join(d, rod(q, (0, .8, 0), (0, 1.1, -.04), .18), .12)
-        d = join(d, ball(q, (0, 1.24, -.02), (.25, .3, .27)), .05); d = cut(d, rod(q, (0, .62, .4), (0, -.7, .34), .055), .12)
-        w = ball(q, (0, -1.02, 0), (.52, .3, .36)); b = np.maximum(ball(q, (0, -.84, 0), (.52, .4, .37)), np.abs(y + .82) - .1)
-        return [(d, skin), (join(w, rod(m, (.24, -1.1, 0), (.3, -1.7, 0), .27), .1), belt), (b - .012, belt), (np.minimum.reduce([ball(m, (r, -.82, .37 - .5 * r * r), .05) for r in (.0, .18, .34)]), brass)]
-    l = solid(back, '#ff9060', zoom=1.0, at=(.16, -.04), spin=-14, tilt=(6, -14)); d = np.hypot(X - hit[0], Y - hit[1]); l.col = l.col + (rgb('#ff4010') * (np.exp(-d * 3.4) * .7)[..., None]) * l.a[..., None]; p.lay(l, halo='#ff3008', halok=.45, shadow=.8)
-    b = burst(hit, 11, .22, .66, 9, 12) + .05 * (fbm(X * 6, Y * 6, 8) - .5); p.add(rgb('#ff5a18') * (np.exp(-np.clip(-b, 0, 9) * 9) * .7)[..., None])
-    p.paint(ramp(np.clip(.25 + b * 3.4, 0, 1), (0, '#c01c04'), (.35, '#ff6a18'), (.65, '#ffd060'), (1, '#fffbe8')) * 1.25, smooth(-.012, .012, b)); return p
+def cheapshot():  # (WoW's Rupture: a barbed silver blade thrust through torn red on black. Steve 2026-12-29: "Change cheap shot icon for rupture"; its fist left out, as no fists)
+    p = Pic('#1c0203', '#030101', seed=60, size=.9); x, y = turn(X, Y, 45); n = .55 * noise(x * 9, y * 1.5, 27) + .45 * noise(x * 19, y * 3.4, 22); r = np.hypot(X + .55, Y - .55); m = (n - .62 + .16 * smooth(1.3, .0, r)) * .42
+    p.add(rgb('#ff1008') * (np.exp(-np.clip(-m, 0, 9) * 34) * .22)[..., None]); p.lay(raised(m, ((0, '#4c0204'), (.35, '#b00404'), (.7, '#f00a06'), (1, '#ff3020')), .08, '#ff4030', .4, 1.1, 5, .3, 1.15), shadow=.6)
+    o = lambda q: _at(q, (.06, -.06), 45, 1.02); S1 = ((0, '#101016'), (.3, '#5c5e68'), (.55, '#b4b6be'), (.8, '#ececf0'), (1, '#ffffff')); kw = dict(rim='#ffffff', shadow=1.0)
+    steel(p, o([(-.1, -.3), (.1, -.3), (.12, -1.5), (-.12, -1.5)]), 45, ((0, '#08080a'), (.5, '#34323a'), (1, '#94909c')), .07, seed=4, nick=0, **kw)
+    for i in range(5): steel(p, o([(-.13, -.5 - .16 * i), (.13, -.42 - .16 * i), (.13, -.49 - .16 * i), (-.13, -.57 - .16 * i)]), 135, ((0, '#141216'), (.5, '#54505c'), (1, '#c0bcc8')), .03, seed=5 + i, nick=0, shadow=.6)
+    H = [(0, 1.26), (.14, .86), (.27, .42), (.44, -.06), (.24, .06), (.15, .2), (.12, -.1), (.13, -.34), (-.13, -.34), (-.12, -.1), (-.15, .2), (-.24, .06), (-.44, -.06), (-.27, .42), (-.14, .86)]; steel(p, o(H), 45, S1, .12, seed=8, line='#0c0406', light=1.2, k=1.15, **kw)
+    steel(p, o([(0, .96), (.045, .6), (.05, -.16), (-.05, -.16), (-.045, .6)]), 45, ((0, '#060608'), (.5, '#34363e'), (1, '#8c8e9a')), .035, seed=9, nick=0, shadow=0, rim='#a0a0b0')
+    steel(p, o([(-.27, -.3), (0, -.24), (.27, -.3), (.24, -.42), (0, -.38), (-.24, -.42)]), 135, GILT, .05, '#fff0c0', seed=11, nick=0, shadow=.9); return p
 
 @icon
 def bladeflurry():  # (WoW's: a barbed blade wreathed in fire)
