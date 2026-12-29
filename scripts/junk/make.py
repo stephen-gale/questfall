@@ -12,7 +12,7 @@ ITEM = {k: n for k, (n, cls, _) in L['items'].items() if cls not in (2, 4) and n
 WHO, by = L['who'], defaultdict(list)
 for e, (n, *_) in WHO.items(): by[norm(n)].append(e)
 # A kind of ours no creature of WoW's stands for by name takes after its like.
-LIKE = dict(re.findall(r'(\w+)=(\w+)', """worgen=worg worgencaster=worg blackdrake=drake seagiant=giant treantcaster=treant giraffe=stag zhevra=stag gorloc=wolvar vrykulmaiden=vrykul argent=crusader argentpriest=crusader
+LIKE = dict(re.findall(r'(\w+)=(\w+)', """spore=treant flamespitter=nerubian worgen=worg worgencaster=worg blackdrake=drake seagiant=giant treantcaster=treant giraffe=stag zhevra=stag gorloc=wolvar vrykulmaiden=vrykul argent=crusader argentpriest=crusader
  powerspark=manawyrm marshstrider=sporebat eyetentacle=deathwatcher tarooze=ooze silvermane=wolf gryphon=hippogryph tarbeast=ooze shredder=mechagnome gnomestrider=mechagnome gnometank=mechagnome radguard=gnome
  blackflamecaller=blackdrakonid drakonid=blackdrakonid shoveltusk=tuskcalf waterrevenant=stormrevenant crusher=nerubian shardling=rockelemental throneservant=tempestgolem darkmage=bloodelf bloodknight=bloodelf
  tactician=bloodelf cultadherent=pactwarlock cultzealot=pactwarlock pusthorror=abomination thedamned=ghoul plaguegnome=gnome nexuslord=ethereal eternityscion=netherdrake frostwarder=protodrake

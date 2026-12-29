@@ -452,6 +452,8 @@ const MODELS = {
   tempestgolem: { src: mob('tempestgolem'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['tempestgolem-orange', 'tempestgolem-green'] },
   bogstrok: { src: mob('bogstrok'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'], tints: ['bogstrok-red'] },
   boglurker: { src: mob('boglurker'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  spore: { src: mob('spore'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] }, flamespitter: { src: mob('flamespitter'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
+  runegiant: { src: mob('runegiant'), clips: ['Idle', 'Running_A', '2H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
   fenray: { src: mob('fenray'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   underbat: { src: mob('underbat'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'] },
   frayer: { src: mob('frayer'), clips: ['Idle', 'Run', 'Bite', 'Hit', 'Death'], tints: ['frayer-white', 'frayer-gold'] },

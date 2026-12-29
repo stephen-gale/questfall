@@ -341,6 +341,8 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   rockelemental: { coats: ['rockelemental', 'rockelemental_slag', 'elementalslave'], in: { hallsoflightning: 1, alterac: 2 } },
   drake: { coats: ['drake', 'drake_azure', 'skytalon'], in: { nexus: 1, oculus: 1, crystalsong: 1, dragonblight: 2 } },
   whelp: { coats: ['whelp', 'azurewhelp', 'whelp_twilight', 'whelp_veridian'], in: { obsidiansanctum: 2, oculus: 1, nexus: 1, bloodmyst: 3, swamp: 3 } },
+  giant: { coats: ['giant', 'runegiant'], in: { howlingfjord: 1 } },
+  frostgiant: { coats: ['frostgiant', 'runegiant'], in: { grizzly: 1 } }, // (the Stone and Runed Giants, with firs on their backs: one body in WoW)
   bogbeast: { coats: ['bogbeast', 'bogbeast_magicbound'], in: { borean: 1 } }, // (the Magic-bound Ancients)
   borer: { coats: ['borer', 'borer_red', 'borer_teal', 'borer_green'], in: { ragefire: 1, sunkentemple: 2, desolace: 3 } }, // (Earthborers, Murk Worms, Rock Borers)
   threshadon: { coats: ['threshadon', 'threshadon_murk', 'threshadon_green', 'threshadon_deep'], in: { dustwallow: 1, lochmodan: 2, blackfathom: 3 } }, // (the Murk Threshers, the Loch's)
@@ -576,6 +578,8 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType
   tempestgolem: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
   bogstrok: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   boglurker: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.8 },
+  spore: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
+  flamespitter: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   fenray: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 },
   underbat: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1.0 },
   frayer: { idle: 'Idle', run: 'Run', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 0.9 },
@@ -891,7 +895,7 @@ const TOP_FOV = TOP.fov;
 /** Every mob's dizzy stars and health bar share these shapes. */
 const STAR_GEO = new THREE.OctahedronGeometry(0.09), STAR_MAT = new THREE.MeshBasicMaterial({ color: 0xffe25a });
 /** Who keeps off the ground, so over water too, not down in it: on the wing, or a spirit adrift. */
-const ALOFT = new Set<EnemyType>(['beholder', 'shade', 'bat', 'underbat', 'nightwing', 'owl', 'vulture', 'roc', 'windroc', 'eagle', 'faerie', 'pterrordax', 'chimaera', 'windserpent', 'skycoil', 'dragonhawk', 'silithidwasp', 'sapphirewasp', 'netherray', 'fenray', 'netherdrake', 'sporebat', 'moth', 'manawyrm', 'powerspark', 'harpy', 'harpycaster', 'banshee', 'apparition', 'valkyr', 'airelemental', 'stormrevenant']);
+const ALOFT = new Set<EnemyType>(['spore', 'flamespitter', 'beholder', 'shade', 'bat', 'underbat', 'nightwing', 'owl', 'vulture', 'roc', 'windroc', 'eagle', 'faerie', 'pterrordax', 'chimaera', 'windserpent', 'skycoil', 'dragonhawk', 'silithidwasp', 'sapphirewasp', 'netherray', 'fenray', 'netherdrake', 'sporebat', 'moth', 'manawyrm', 'powerspark', 'harpy', 'harpycaster', 'banshee', 'apparition', 'valkyr', 'airelemental', 'stormrevenant']);
 /** Past this much of the way into the water, no shadow lies on it. */
 const SHADE_WET = 0.04;
 /** What flies as a model of its own (makeShot). */
@@ -1336,7 +1340,7 @@ export class View {
     const v = id === null ? undefined : this.enemies.get(id);
     this.bang.visible = !!v;
     if (!v) return;
-    const top = bossTop(v.type, 0.9) ?? (isBoss(v.type) ? 4.6 : v.type === 'brute' ? 3.3 : 2.6);
+    const top = bossTop(v.type, 0.9) ?? (isBoss(v.type) ? 4.6 : v.type === 'brute' ? 3.3 : v.type === 'giant' || v.type === 'frostgiant' ? 4.5 : 2.6);
     this.bang.position.set(v.fig.root.position.x, top + 1.05 + Math.sin(this.time * 2.4) * 0.18, v.fig.root.position.z); // (above its health bar)
     (this.bang.material as THREE.SpriteMaterial).color.setHex(now ? 0xffd040 : 0xff2a1c);
     this.bang.scale.setScalar(0.75);
@@ -1612,7 +1616,7 @@ export class View {
     }
     stars.visible = false;
     fig.root.add(stars);
-    stars.position.y = bossTop(e.type) ?? (isBoss(e.type) ? 3.7 : e.type === 'brute' ? 2.4 : 1.9);
+    stars.position.y = bossTop(e.type) ?? (isBoss(e.type) ? 3.7 : e.type === 'brute' ? 2.4 : e.type === 'giant' || e.type === 'frostgiant' ? 3.9 : 1.9);
     // A health bar, with its level to the left (coloured as WoW does by how it compares with yours; a skull for 10+
     // above), shown while it's up.
     const bar = new THREE.Group();

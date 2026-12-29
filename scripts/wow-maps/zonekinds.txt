@@ -784,7 +784,7 @@ airelemental: Enraged Tempest
 apparition: Vengeful Taunka Spirit
 arachnobot: Defendo-tank 66D
 bogbeast: Magic-bound Ancient
-borer: Scourged Flamespitter
+flamespitter: Scourged Flamespitter
 brute: Ziggurat Defender
 buccaneer: Northsea Mercenary
 compactbot: 55-D Collect-a-tron
@@ -855,7 +855,7 @@ shoveltusk: Shoveltusk Stag
 snobold: Gjalerhorn Worker
 spider: Riven Widow
 tideseer: Chillmere Oracle
-treant: Spore
+spore: Spore
 tuskcalf: Shoveltusk Calf
 valkyr: Val'kyr Watcher
 vargul: Risen Vrykul Ancestor

@@ -626,6 +626,7 @@ export const JUNK_SETS = [
   "446:62 273:25 479:12",
   "90:67 479:33",
   "240:82 170:18",
+  "22:82 340:18",
   "337:80 224:20",
   "413:72 445:28",
   "424:80 230:20",
@@ -836,6 +837,7 @@ export const JUNK_SETS = [
   "212:81 413:19",
   "416:66 199:34",
   "231:56 199:44",
+  "384:33 210:33 45:25 293:8",
   "391:100",
   "64:100",
   "331:33 212:33 75:17 455:8 317:8",
@@ -1145,7 +1147,6 @@ export const JUNK_SETS = [
   "322:81 175:19",
   "439:78 305:18 478:2 425:2",
   "322:81 175:18",
-  "22:82 340:18",
   "439:69 305:21 478:7 425:3",
   "444:76 336:24",
   "324:81 21:19",
@@ -1530,213 +1531,213 @@ export const JUNK_BY = "abomination:0 abomspewer:1 acidmaw:2 aeonus:3 agathelos:
   "duskzealot:20 eadric:113 eagle:114 earthcaller:77 earthen:20 ebonrocc:115 eck:116 edana:117 eel:118 electrocutioner:119 elekk:84 emberseer:41 emberstrife:107 entropius:1 epoch:1 epochhunter:107 eranikus:58 eredar:7 eregos:120 " +
   "erekem:1 eressea:7 eternityscion:121 ethereal:36 etherealcaster:59 eviscerator:122 executis:123 eydis:12 eyetentacle:69 faceless:1 faerie:124 faerlinna:1 fairbanks:16 fallout:125 falric:1 fankris:74 felguard:126 felhound:127 " +
   "felmyst:128 felorc:36 felorccaster:81 felreaver:129 fencreeper:130 fengus:81 fenray:131 fenrus:132 festergut:30 feugenn:1 fineous:20 firebinder:20 firehound:133 firemawe:115 fjola:12 flamegorr:115 flamelash:134 flamepriest:123 " +
-  "flamerevenant:135 flamewaker:123 flamewatcher:30 fleetdefender:20 fleshbeast:136 fleshgiant:137 foereaper:138 footpad:139 foresttroll:140 foresttrollaxe:140 foresttrollhexer:140 fozruk:29 frayer:141 frenzy:142 freya:12 freywinn:36 " +
-  "frostgiant:143 frostsaber:144 frostwarder:145 frostwyrm:128 fungalgiant:146 furbolg:5 furbolgshaman:5 gahzranka:147 gahzrilla:148 galdarah:1 galford:20 galgann:149 ganarg:7 gandling:36 garfrost:30 gargolmar:7 gargoyle:1 " +
-  "gathilzog:150 gathios:59 geddonn:41 gehennash:123 geist:151 gelihast:152 gerstahn:20 ghamoora:153 gharr:154 ghazan:155 ghostlypriest:156 ghoul:157 giant:158 gilnid:159 giraffe:160 gizlock:161 gizrul:162 glutt:163 glutton:16 " +
-  "gnoll:77 gnollbrute:77 gnollmystic:77 gnome:164 gnomebot:165 gnomestrider:65 gnometank:65 goblin:159 goblincaster:20 golem:166 golemling:41 golemmag:41 goraluk:81 gordokk:7 gorgrim:30 gorilla:167 gorloc:168 gormok:169 gorosh:81 " +
-  "gortok:1 gothikk:1 gravewarden:170 grebmar:20 greenskin:159 grilek:7 grimlok:81 grizzle:1 grobulus:23 gronnpriest:7 grub:171 grubbis:5 grubdevourer:171 grulloc:7 gruull:30 gryphon:172 guardbloodelf:173 guarddeathless:68 " +
-  "guarddraenei:174 guarddwarf:175 guardgnome:68 guardhighelf:68 guardhuman:174 guardnightelf:174 guardorc:81 guardtauren:174 guardtroll:176 gundwarf:37 gurtogg:7 gurubashaxe:81 gurubashberserker:7 gurubashi:32 gyrokill:7 gyth:177 " +
-  "hadronox:1 hakkaravatar:178 hakkaripriest:81 hakkarr:32 halazzi:7 halion:179 halycon:180 hamhock:181 harpy:182 harpycaster:183 harvestgolem:138 harvestwatcher:184 havenhorse:185 hazzarah:186 hazzas:111 hedrum:187 heigann:1 " +
-  "helboar:188 helculer:189 hellchanneler:7 hellmaw:7 hellwarder:7 herod:101 hexx:190 hippogryph:191 hobgoblin:192 hodir:30 hogger:77 homunculus:7 huhurann:38 hungarfen:193 hurley:20 hyakkis:194 hydra:195 hydrospawn:196 hydross:197 " +
-  "hyena:198 iceelemental:197 icehowl:30 icetroll:159 icetrollhexer:159 icewatcher:30 ichoron:1 ick:23 ignis:30 ikiss:7 illhooff:7 illidan:7 illucia:20 illyanna:199 immolthar:82 imp:200 incendius:134 infernal:201 infinite:7 " +
-  "infinitecaster:202 ingvar:203 inquisitor:101 ionar:204 ironaya:205 irondwarf:11 irongiant:1 ironguard:17 ironhand:7 ironrunner:11 ironvrykul:206 jadeooze:207 jaelyne:10 jammalan:35 janalai:7 jandice:20 jaraxxus:30 jargba:5 " +
-  "jedoga:1 jeklikk:208 jergosh:209 jindoo:210 jormungar:211 kaelthas:7 kaelthass:7 kalecgos:212 kalendris:199 kalithresh:64 karathress:64 kargath:7 kazrogal:7 kazzek:7 keleseth:30 kelidan:7 kelris:213 kelthuzadd:1 keristrasza:1 " +
-  "kigler:7 kiljaeden:7 kingdred:214 kirtonos:215 kobold:216 kodo:217 kologarn:30 kolurg:218 korthaz:1 krastinov:20 kreeg:81 kresh:219 krick:15 krikthir:1 kromcrush:55 kromzer:77 kroshh:7 krush:220 krystallus:221 kryy:74 kurinnax:74 " +
-  "kvaldir:11 lairbrute:7 laj:222 lana:10 lanathel:223 landslide:224 lasher:225 lashlayar:1 lavanthor:1 leafent:1 leotheras:59 lethtendris:226 leviathan:145 lich:227 lichking:30 lieutenantdrake:36 lion:228 lioness:228 " +
-  "livingmonstrosity:1 loken:1 loksey:101 loregrain:81 lorgusjett:17 lostone:78 lothebb:229 lucifronn:123 lurkerbelow:9 lynx:230 maexna:163 magebloodelf:231 magegnome:68 maggoteye:232 magmadarr:82 magmus:41 magnataur:233 " +
-  "magtheridonn:9 magus:20 maidengrief:234 maidenvirtue:28 makrura:235 makrurabrute:236 malacrass:7 maladaar:36 malande:7 malchezzar:237 maleki:36 malganis:19 malicia:20 malor:20 malygos:238 mammoth:239 mammothcalf:240 manawyrm:241 " +
-  "mandokirr:242 marduk:11 margol:243 marlii:186 marrowgar:30 marshstrider:244 marwyn:11 maulgarr:245 meathook:1 mechagnome:65 mennu:7 mimiron:145 mindslayer:246 minion:213 moamm:247 moarg:7 mograine:20 mokra:55 moldar:81 molgeim:248 " +
-  "moltengiant:41 moonkin:249 moonkincaster:250 moorabi:1 moragg:1 mordresh:251 moroess:227 morogrim:30 morphaz:111 mosh:252 mosscannibal:81 mossflayer:81 moth:253 mugthul:81 murkdeep:89 murloc:89 murmur:7 muru:69 muselek:7 " +
-  "mutanus:89 nadox:1 naga:152 nagacaster:254 najentus:64 nalorakk:7 nandos:34 nathanos:255 naxcult:1 naxxcaptain:1 naxxknight:1 necroknight:1 necromancer:20 nefarion:256 nekrosk:150 nekrum:257 nerubenkan:24 nerubian:1 nethekurse:7 " +
-  "netherdrake:121 netherray:197 netherspight:121 nexuslord:258 nightbayne:128 nightelf:199 nightelfdruid:259 nightwing:260 nothh:1 novos:1 noxxion:125 oakenscowl:261 obsidian:247 odo:34 oggleflint:262 ogre:140 ogremage:140 okthor:81 " +
-  "oldcrone:245 olmm:7 omen:263 omokk:81 omor:7 omrogg:7 onyxea:179 ooze:264 operaplayer:265 orc:266 orccaster:81 orcspirit:267 ormorok:103 ossiriann:268 ourro:269 overlord:30 owl:270 owlbeast:271 pactenforcer:81 pactwarlock:7 " +
-  "paletress:113 pandemonius:1 panther:272 patchgolem:1 patchwerck:1 pathaleon:36 perobas:53 phalanx:273 phantomguest:274 phantommage:156 phasehound:275 plaguebear:276 plagueboar:4 plaguebrewer:1 plaguegnome:15 plaguehound:277 " +
-  "plugger:20 polkelt:278 porung:7 powerspark:279 priestdraenei:255 princekeleseth:280 princetaldaram:1 proteanhorror:230 protodrake:128 pterrordax:281 pummeler:282 pusthorror:283 putricide:30 pythas:17 qirajiwarrior:284 " +
-  "quagmirran:193 quilboar:216 radguard:17 ragnarros:123 rajax:285 ram:286 ramstein:283 ramtusk:78 raptor:287 rasfrostwhisper:288 rattlegore:1 ravager:289 ravenian:1 razorclaw:34 razorgorr:1 razorlash:225 razorscale:145 razuvius:11 " +
-  "reaverguard:7 reliquary:69 renatakki:32 rend:81 rethilgore:34 revelosh:140 rhahkzor:290 rhino:291 rhinocalf:291 ribbly:161 rivaldruid:68 rivalhunter:68 rivalmage:68 rivalpriest:68 rivalrogue:68 rivalshaman:68 rivalwarlock:68 " +
-  "rivalwarrior:68 rivendair:1 rivendere:1 roc:292 roccor:293 rockcaller:216 rockelemental:294 rockflayer:295 rokadd:296 rokmar:64 romullo:297 roogug:5 rotface:30 rotgrip:91 ruinsdweller:116 runeconstruct:298 runok:10 sacrolash:59 " +
-  "sailback:299 salramm:1 sandtroll:300 sandtrollhexer:301 sanguinar:59 saphiron:128 sapphirewasp:302 sarannis:36 sarevess:303 sartharion:179 sarturra:304 sathrovarr:19 satyr:5 satyrcaster:5 satyrrogue:5 saurfang:30 saviana:107 " +
-  "scalebane:305 scarab:306 scarletcaptain:307 scarletinfantry:308 scarletmarksman:309 scarletmedic:310 scarletminer:311 scarletpeasant:312 scorpid:313 seagiant:314 seal:315 selin:316 sepethrea:36 serpent:317 serpentis:17 " +
-  "serrakis:148 sezzziz:318 shade:319 shadeakama:320 shadearan:227 shadikkith:321 shadowmage:322 shadron:107 shaffar:7 shahraz:7 shamanorc:37 shamantauren:68 shardling:323 shark:324 sharptalon:325 shazrah:123 shirrak:69 shivarra:7 " +
-  "shoveltusk:326 shredder:65 silithid:327 silithidcolossus:328 silithidreaver:329 silithidwasp:329 silverback:167 silverlaine:330 silvermane:331 sindragosa:332 sironas:333 sjonnir:334 skadi:1 skarloc:36 skarvald:203 skelmage:213 " +
-  "skeramm:335 skum:336 skycoil:337 skyriss:7 sladran:1 slaglord:154 slipkik:81 smite:81 smolderweb:187 snake:338 sneed:159 sneedshredder:65 snobold:339 soccothrates:7 solakar:305 solarian:7 somnus:340 sonofhakkar:341 sooty:342 " +
-  "soulreaper:1 sparkwright:17 spectralcharger:326 spectralfootman:343 spectralpatron:274 spider:344 spiderlurker:345 sporebat:57 springvale:330 srisstiz:346 stag:347 stalag:1 steamrigger:282 steelbreaker:30 stilgiss:20 stitches:348 " +
-  "stonekeeper:273 stonerevenant:349 stonewatcher:30 stormrevenant:204 stormwatcher:30 stoutbeard:350 strider:351 succubus:59 sulfuronn:123 supremus:352 svala:1 svalna:353 swarmguard:246 syth:7 tactician:59 talbuk:354 taldaram:1 " +
-  "talonguard:1 talonwing:1 taragamon:355 tarantula:356 tarbeast:357 targorr:17 tarooze:358 tauren:81 taurencaster:359 tavarok:360 techbot:282 telestra:1 telonicus:59 tempestgolem:361 temporus:107 tendris:362 tenebron:107 terokk:7 " +
-  "teron:1 terrorfiend:7 thadius:1 thaladred:30 thalnus:16 tharonja:1 thaurisson:20 thebeast:82 thedamned:363 theka:364 thekall:186 thelzan:1 themaker:7 theradris:273 thermaplugg:65 thespia:64 thorim:314 thorngrin:36 thredd:17 " +
-  "threshadon:148 throneservant:361 thunderlizard:365 tideseer:89 tiger:272 timelost:145 timmy:157 titankeeper:1 tortheldrim:199 treant:362 treantcaster:366 trex:367 trialknight:11 trogg:266 troggcaster:266 troll:140 trollaxe:140 " +
-  "trollgore:1 trollhexer:140 turtle:368 tuskarr:11 tuskcalf:326 tutenkash:187 twinmage:81 tyrannus:11 ukorz:318 underbat:369 unforgiven:25 unholyaxe:1 urok:55 urom:370 ursoc:371 vaelastrass:256 vagash:372 valanar:373 valithria:374 " +
-  "valkyr:353 valroth:375 vancleeve:17 vargul:12 varos:7 vashj:64 vazruden:107 vectus:20 veklorr:285 veknilosh:285 velociraptor:376 velratha:377 vemm:74 venoxis:186 veras:59 verdan:61 vesperon:107 vexallus:1 vezax:1 visceri:10 " +
-  "viscidius:378 vishas:101 voidreaver:103 voidwalker:100 voidwraith:361 volazj:1 volchan:41 volkhan:1 voone:81 vorpil:7 voshgajin:81 vrykul:11 vrykulmaiden:379 vrykulseer:380 vulture:381 vyletongue:13 vyragosa:107 warbear:230 " +
-  "warboar:382 wargolem:383 warhound:384 warpsplinter:94 warpstalker:385 waterelemental:196 waterrevenant:319 weaver:111 whelp:386 whitemane:20 willey:20 windroc:387 windserpent:388 winterchill:26 witheredmistress:7 wolf:389 " +
-  "wolvar:11 woodbandit:390 worg:391 worgen:34 worgencaster:34 wretched:159 wushoolay:186 wyrm:392 wyrmkin:393 wyrmthalak:305 wyvern:394 xevozz:1 xt:30 yaujj:74 yeti:372 ymirjar:395 ymirjarseer:1 ymiron:1 yoggsaron:69 yor:396 " +
-  "zalazane:397 zaricotl:398 zarithrian:1 zelliek:1 zereketh:1 zerevor:7 zevrim:13 zhevra:399 zigris:81 zombie:400 zuljin:7 zulmarosh:401 zultore:10 zumrah:318 zuramat:1";
+  "flamerevenant:135 flamespitter:136 flamewaker:123 flamewatcher:30 fleetdefender:20 fleshbeast:137 fleshgiant:138 foereaper:139 footpad:140 foresttroll:141 foresttrollaxe:141 foresttrollhexer:141 fozruk:29 frayer:142 frenzy:143 " +
+  "freya:12 freywinn:36 frostgiant:144 frostsaber:145 frostwarder:146 frostwyrm:128 fungalgiant:147 furbolg:5 furbolgshaman:5 gahzranka:148 gahzrilla:149 galdarah:1 galford:20 galgann:150 ganarg:7 gandling:36 garfrost:30 gargolmar:7 " +
+  "gargoyle:1 gathilzog:151 gathios:59 geddonn:41 gehennash:123 geist:152 gelihast:153 gerstahn:20 ghamoora:154 gharr:155 ghazan:156 ghostlypriest:157 ghoul:158 giant:159 gilnid:160 giraffe:161 gizlock:162 gizrul:163 glutt:164 " +
+  "glutton:16 gnoll:77 gnollbrute:77 gnollmystic:77 gnome:165 gnomebot:166 gnomestrider:65 gnometank:65 goblin:160 goblincaster:20 golem:167 golemling:41 golemmag:41 goraluk:81 gordokk:7 gorgrim:30 gorilla:168 gorloc:169 gormok:170 " +
+  "gorosh:81 gortok:1 gothikk:1 gravewarden:171 grebmar:20 greenskin:160 grilek:7 grimlok:81 grizzle:1 grobulus:23 gronnpriest:7 grub:172 grubbis:5 grubdevourer:172 grulloc:7 gruull:30 gryphon:173 guardbloodelf:174 guarddeathless:68 " +
+  "guarddraenei:175 guarddwarf:176 guardgnome:68 guardhighelf:68 guardhuman:175 guardnightelf:175 guardorc:81 guardtauren:175 guardtroll:177 gundwarf:37 gurtogg:7 gurubashaxe:81 gurubashberserker:7 gurubashi:32 gyrokill:7 gyth:178 " +
+  "hadronox:1 hakkaravatar:179 hakkaripriest:81 hakkarr:32 halazzi:7 halion:180 halycon:181 hamhock:182 harpy:183 harpycaster:184 harvestgolem:139 harvestwatcher:185 havenhorse:186 hazzarah:187 hazzas:111 hedrum:188 heigann:1 " +
+  "helboar:189 helculer:190 hellchanneler:7 hellmaw:7 hellwarder:7 herod:101 hexx:191 hippogryph:192 hobgoblin:193 hodir:30 hogger:77 homunculus:7 huhurann:38 hungarfen:194 hurley:20 hyakkis:195 hydra:196 hydrospawn:197 hydross:198 " +
+  "hyena:199 iceelemental:198 icehowl:30 icetroll:160 icetrollhexer:160 icewatcher:30 ichoron:1 ick:23 ignis:30 ikiss:7 illhooff:7 illidan:7 illucia:20 illyanna:200 immolthar:82 imp:201 incendius:134 infernal:202 infinite:7 " +
+  "infinitecaster:203 ingvar:204 inquisitor:101 ionar:205 ironaya:206 irondwarf:11 irongiant:1 ironguard:17 ironhand:7 ironrunner:11 ironvrykul:207 jadeooze:208 jaelyne:10 jammalan:35 janalai:7 jandice:20 jaraxxus:30 jargba:5 " +
+  "jedoga:1 jeklikk:209 jergosh:210 jindoo:211 jormungar:212 kaelthas:7 kaelthass:7 kalecgos:213 kalendris:200 kalithresh:64 karathress:64 kargath:7 kazrogal:7 kazzek:7 keleseth:30 kelidan:7 kelris:214 kelthuzadd:1 keristrasza:1 " +
+  "kigler:7 kiljaeden:7 kingdred:215 kirtonos:216 kobold:217 kodo:218 kologarn:30 kolurg:219 korthaz:1 krastinov:20 kreeg:81 kresh:220 krick:15 krikthir:1 kromcrush:55 kromzer:77 kroshh:7 krush:221 krystallus:222 kryy:74 kurinnax:74 " +
+  "kvaldir:11 lairbrute:7 laj:223 lana:10 lanathel:224 landslide:225 lasher:226 lashlayar:1 lavanthor:1 leafent:1 leotheras:59 lethtendris:227 leviathan:146 lich:228 lichking:30 lieutenantdrake:36 lion:229 lioness:229 " +
+  "livingmonstrosity:1 loken:1 loksey:101 loregrain:81 lorgusjett:17 lostone:78 lothebb:230 lucifronn:123 lurkerbelow:9 lynx:231 maexna:164 magebloodelf:232 magegnome:68 maggoteye:233 magmadarr:82 magmus:41 magnataur:234 " +
+  "magtheridonn:9 magus:20 maidengrief:235 maidenvirtue:28 makrura:236 makrurabrute:237 malacrass:7 maladaar:36 malande:7 malchezzar:238 maleki:36 malganis:19 malicia:20 malor:20 malygos:239 mammoth:240 mammothcalf:241 manawyrm:242 " +
+  "mandokirr:243 marduk:11 margol:244 marlii:187 marrowgar:30 marshstrider:245 marwyn:11 maulgarr:246 meathook:1 mechagnome:65 mennu:7 mimiron:146 mindslayer:247 minion:214 moamm:248 moarg:7 mograine:20 mokra:55 moldar:81 molgeim:249 " +
+  "moltengiant:41 moonkin:250 moonkincaster:251 moorabi:1 moragg:1 mordresh:252 moroess:228 morogrim:30 morphaz:111 mosh:253 mosscannibal:81 mossflayer:81 moth:254 mugthul:81 murkdeep:89 murloc:89 murmur:7 muru:69 muselek:7 " +
+  "mutanus:89 nadox:1 naga:153 nagacaster:255 najentus:64 nalorakk:7 nandos:34 nathanos:256 naxcult:1 naxxcaptain:1 naxxknight:1 necroknight:1 necromancer:20 nefarion:257 nekrosk:151 nekrum:258 nerubenkan:24 nerubian:1 nethekurse:7 " +
+  "netherdrake:121 netherray:198 netherspight:121 nexuslord:259 nightbayne:128 nightelf:200 nightelfdruid:260 nightwing:261 nothh:1 novos:1 noxxion:125 oakenscowl:262 obsidian:248 odo:34 oggleflint:263 ogre:141 ogremage:141 okthor:81 " +
+  "oldcrone:246 olmm:7 omen:264 omokk:81 omor:7 omrogg:7 onyxea:180 ooze:265 operaplayer:266 orc:267 orccaster:81 orcspirit:268 ormorok:103 ossiriann:269 ourro:270 overlord:30 owl:271 owlbeast:272 pactenforcer:81 pactwarlock:7 " +
+  "paletress:113 pandemonius:1 panther:273 patchgolem:1 patchwerck:1 pathaleon:36 perobas:53 phalanx:274 phantomguest:275 phantommage:157 phasehound:276 plaguebear:277 plagueboar:4 plaguebrewer:1 plaguegnome:15 plaguehound:278 " +
+  "plugger:20 polkelt:279 porung:7 powerspark:280 priestdraenei:256 princekeleseth:281 princetaldaram:1 proteanhorror:231 protodrake:128 pterrordax:282 pummeler:283 pusthorror:284 putricide:30 pythas:17 qirajiwarrior:285 " +
+  "quagmirran:194 quilboar:217 radguard:17 ragnarros:123 rajax:286 ram:287 ramstein:284 ramtusk:78 raptor:288 rasfrostwhisper:289 rattlegore:1 ravager:290 ravenian:1 razorclaw:34 razorgorr:1 razorlash:226 razorscale:146 razuvius:11 " +
+  "reaverguard:7 reliquary:69 renatakki:32 rend:81 rethilgore:34 revelosh:141 rhahkzor:291 rhino:292 rhinocalf:292 ribbly:162 rivaldruid:68 rivalhunter:68 rivalmage:68 rivalpriest:68 rivalrogue:68 rivalshaman:68 rivalwarlock:68 " +
+  "rivalwarrior:68 rivendair:1 rivendere:1 roc:293 roccor:294 rockcaller:217 rockelemental:295 rockflayer:296 rokadd:297 rokmar:64 romullo:298 roogug:5 rotface:30 rotgrip:91 ruinsdweller:116 runeconstruct:299 runok:10 sacrolash:59 " +
+  "sailback:300 salramm:1 sandtroll:301 sandtrollhexer:302 sanguinar:59 saphiron:128 sapphirewasp:303 sarannis:36 sarevess:304 sartharion:180 sarturra:305 sathrovarr:19 satyr:5 satyrcaster:5 satyrrogue:5 saurfang:30 saviana:107 " +
+  "scalebane:306 scarab:307 scarletcaptain:308 scarletinfantry:309 scarletmarksman:310 scarletmedic:311 scarletminer:312 scarletpeasant:313 scorpid:314 seagiant:315 seal:316 selin:317 sepethrea:36 serpent:318 serpentis:17 " +
+  "serrakis:149 sezzziz:319 shade:320 shadeakama:321 shadearan:228 shadikkith:322 shadowmage:323 shadron:107 shaffar:7 shahraz:7 shamanorc:37 shamantauren:68 shardling:324 shark:325 sharptalon:326 shazrah:123 shirrak:69 shivarra:7 " +
+  "shoveltusk:327 shredder:65 silithid:328 silithidcolossus:329 silithidreaver:330 silithidwasp:330 silverback:168 silverlaine:331 silvermane:332 sindragosa:333 sironas:334 sjonnir:335 skadi:1 skarloc:36 skarvald:204 skelmage:214 " +
+  "skeramm:336 skum:337 skycoil:338 skyriss:7 sladran:1 slaglord:155 slipkik:81 smite:81 smolderweb:188 snake:339 sneed:160 sneedshredder:65 snobold:340 soccothrates:7 solakar:306 solarian:7 somnus:341 sonofhakkar:342 sooty:343 " +
+  "soulreaper:1 sparkwright:17 spectralcharger:327 spectralfootman:344 spectralpatron:275 spider:345 spiderlurker:346 spore:347 sporebat:57 springvale:331 srisstiz:348 stag:349 stalag:1 steamrigger:283 steelbreaker:30 stilgiss:20 " +
+  "stitches:350 stonekeeper:274 stonerevenant:351 stonewatcher:30 stormrevenant:205 stormwatcher:30 stoutbeard:352 strider:353 succubus:59 sulfuronn:123 supremus:354 svala:1 svalna:355 swarmguard:247 syth:7 tactician:59 talbuk:356 " +
+  "taldaram:1 talonguard:1 talonwing:1 taragamon:357 tarantula:358 tarbeast:359 targorr:17 tarooze:360 tauren:81 taurencaster:361 tavarok:362 techbot:283 telestra:1 telonicus:59 tempestgolem:363 temporus:107 tendris:364 tenebron:107 " +
+  "terokk:7 teron:1 terrorfiend:7 thadius:1 thaladred:30 thalnus:16 tharonja:1 thaurisson:20 thebeast:82 thedamned:365 theka:366 thekall:187 thelzan:1 themaker:7 theradris:274 thermaplugg:65 thespia:64 thorim:315 thorngrin:36 " +
+  "thredd:17 threshadon:149 throneservant:363 thunderlizard:367 tideseer:89 tiger:273 timelost:146 timmy:158 titankeeper:1 tortheldrim:200 treant:364 treantcaster:368 trex:369 trialknight:11 trogg:267 troggcaster:267 troll:141 " +
+  "trollaxe:141 trollgore:1 trollhexer:141 turtle:370 tuskarr:11 tuskcalf:327 tutenkash:188 twinmage:81 tyrannus:11 ukorz:319 underbat:371 unforgiven:25 unholyaxe:1 urok:55 urom:372 ursoc:373 vaelastrass:257 vagash:374 valanar:375 " +
+  "valithria:376 valkyr:355 valroth:377 vancleeve:17 vargul:12 varos:7 vashj:64 vazruden:107 vectus:20 veklorr:286 veknilosh:286 velociraptor:378 velratha:379 vemm:74 venoxis:187 veras:59 verdan:61 vesperon:107 vexallus:1 vezax:1 " +
+  "visceri:10 viscidius:380 vishas:101 voidreaver:103 voidwalker:100 voidwraith:363 volazj:1 volchan:41 volkhan:1 voone:81 vorpil:7 voshgajin:81 vrykul:11 vrykulmaiden:381 vrykulseer:382 vulture:383 vyletongue:13 vyragosa:107 " +
+  "warbear:231 warboar:384 wargolem:385 warhound:386 warpsplinter:94 warpstalker:387 waterelemental:197 waterrevenant:320 weaver:111 whelp:388 whitemane:20 willey:20 windroc:389 windserpent:390 winterchill:26 witheredmistress:7 " +
+  "wolf:391 wolvar:11 woodbandit:392 worg:393 worgen:34 worgencaster:34 wretched:160 wushoolay:187 wyrm:394 wyrmkin:395 wyrmthalak:306 wyvern:396 xevozz:1 xt:30 yaujj:74 yeti:374 ymirjar:397 ymirjarseer:1 ymiron:1 yoggsaron:69 " +
+  "yor:398 zalazane:399 zaricotl:400 zarithrian:1 zelliek:1 zereketh:1 zerevor:7 zevrim:13 zhevra:401 zigris:81 zombie:402 zuljin:7 zulmarosh:403 zultore:10 zumrah:319 zuramat:1";
 /** ...and in the places where its own creature leaves something else. */
 export const JUNK_AT: Record<string, string> = {
-  ahnkahet: "airelemental:979 duskdoomsayer:756 duskzealot:757 fungalgiant:685 geist:1 golemling:102 scarab:977 skelmage:1 spiderlurker:1 waterelemental:980",
-  ahnruins: "frenzy:1012 grub:906 ooze:841 scarab:284 silithid:839 silithidreaver:838 silithidwasp:840",
-  ahntemple: "anubisath:842 ooze:378 scarab:977 scorpid:1013 silithid:284 silithidreaver:843 silithidwasp:840 swarmguard:840",
-  alterac: "bear:886 footpad:101 lioness:443 pactwarlock:101 rockelemental:445 shadowmage:446 spiderlurker:444 tideseer:889 turtle:888",
-  arathi: "firebinder:882 foresttrollaxe:883 foresttrollhexer:884 golemling:881 kobold:78 naga:254 ogremage:885 raptor:438 roc:441 rockcaller:78 rockelemental:437 shadowmage:442 spiderlurker:439 vulture:440 waterelemental:125",
+  ahnkahet: "airelemental:980 duskdoomsayer:757 duskzealot:758 fungalgiant:686 geist:1 golemling:102 scarab:978 skelmage:1 spiderlurker:1 waterelemental:981",
+  ahnruins: "frenzy:1013 grub:907 ooze:842 scarab:285 silithid:840 silithidreaver:839 silithidwasp:841",
+  ahntemple: "anubisath:843 ooze:380 scarab:978 scorpid:1014 silithid:285 silithidreaver:844 silithidwasp:841 swarmguard:841",
+  alterac: "bear:887 footpad:101 lioness:445 pactwarlock:101 rockelemental:447 shadowmage:448 spiderlurker:446 tideseer:890 turtle:889",
+  arathi: "firebinder:883 foresttrollaxe:884 foresttrollhexer:885 golemling:882 kobold:78 naga:255 ogremage:886 raptor:440 roc:443 rockcaller:78 rockelemental:439 shadowmage:444 spiderlurker:441 vulture:442 waterelemental:125",
   arcatraz: "bloodelf:7 ethereal:7 etherealcaster:7 satyr:7 succubus:7 voidwraith:1",
-  archavon: "flamerevenant:991 stonerevenant:1",
-  auchenai: "brute:819 minion:819",
-  azjolnerub: "crusher:1 cryptfiend:978 scarab:977 spiderlurker:976",
-  azuremyst: "bloodelf:316 crab:860 furbolg:216 furbolgshaman:937 goblincaster:931 lasher:856 moth:857 murloc:346 naga:346 nagacaster:346 owlbeast:351 panther:428 proteanhorror:858 ravager:855 strider:859 tideseer:346",
-  badlands: "blackdrake:469 blackwhelp:468 canyonwolf:470 dragonspawn:469 firebinder:101 ironguard:101 lion:473 lioness:471 ogremage:81 roc:474 rockelemental:908 trogg:140 troggcaster:140 vulture:909 wargolem:472",
-  barrens: "buccaneer:259 centaurbrute:5 centaurcaster:77 crocolisk:522 giraffe:720 grub:528 harpy:521 harpycaster:530 hyena:527 kodo:932 lion:473 ooze:529 pactenforcer:159 quilboar:77 raptor:524 silithid:306 silithidreaver:531 skycoil:532 " +
-  "snake:148 strider:523 thunderlizard:336 turtle:525 windserpent:526 zhevra:928",
-  blackfathom: "crab:619 duskdoomsayer:213 duskzealot:213 murloc:152 nagacaster:152 satyr:77 tideseer:152 turtle:583 waterelemental:125",
-  blackmorass: "crocolisk:230 infinite:1 panther:230 tarantula:1005",
-  blackrockdepths: "borer:636 duskzealot:81 ironguard:20 wargolem:223",
-  blacktemple: "banshee:916 bloodelf:7 bloodelfcaster:7 felguard:7 felorc:7 felorccaster:7 naga:64 nagacaster:64 orc:7 scarletpeasant:7 succubus:7 warhound:826 waterelemental:827",
-  blackwinglair: "orc:81 whelp:1010",
-  bladesedge: "basilisk:790 beholder:791 blackwhelp:950 borer:38 chimaera:676 ethereal:197 etherealcaster:36 felguard:7 felhound:998 frostsaber:230 golemling:197 helboar:788 imp:7 infernal:7 manawyrm:361 moth:38 netherdrake:786 netherray:787 " +
-  "ogre:7 ogremage:7 raptor:789 ravager:74 serpent:792 spiderlurker:463 terrorfiend:208 treant:782 warpstalker:647 windroc:7 woodbandit:7 worg:778",
-  blastedlands: "basilisk:484 boar:382 felguard:914 felhound:915 helboar:382 hyena:482 ogre:81 ogremage:81 pactwarlock:81 scorpid:483 vulture:485",
-  bloodfurnace: "felguard:1003 felorc:7 felorccaster:7 imp:1002",
-  bloodmyst: "bear:865 bloodelf:316 bloodelfcaster:259 furbolg:77 furbolgshaman:1022 lasher:864 moth:866 naga:89 nagacaster:1021 owlbeast:892 ravager:861 satyr:1020 satyrcaster:1023 satyrrogue:48 silithidwasp:867 spider:863 treant:864 " +
-  "waterelemental:125 whelp:862",
-  borean: "abomination:11 airelemental:652 apparition:11 arachnobot:653 bogbeast:654 borer:655 brute:648 buccaneer:11 compactbot:656 crab:657 eagle:651 gargoyle:658 ghoul:11 goblin:954 iceelemental:652 magnataur:11 mammoth:953 manawyrm:659 " +
-  "mechagnome:660 minion:951 moth:661 murloc:955 necromancer:280 nerubian:647 rhino:952 shadowmage:11 skelmage:11 snobold:649 spectralfootman:11 stag:326 taurencaster:11 turtle:662 vulture:650 waterelemental:361 whelp:956 wolf:230 " +
+  archavon: "flamerevenant:992 stonerevenant:1",
+  auchenai: "brute:820 minion:820",
+  azjolnerub: "crusher:1 cryptfiend:979 scarab:978 spiderlurker:977",
+  azuremyst: "bloodelf:317 crab:861 furbolg:217 furbolgshaman:938 goblincaster:932 lasher:857 moth:858 murloc:348 naga:348 nagacaster:348 owlbeast:353 panther:430 proteanhorror:859 ravager:856 strider:860 tideseer:348",
+  badlands: "blackdrake:471 blackwhelp:470 canyonwolf:472 dragonspawn:471 firebinder:101 ironguard:101 lion:475 lioness:473 ogremage:81 roc:476 rockelemental:909 trogg:141 troggcaster:141 vulture:910 wargolem:474",
+  barrens: "buccaneer:260 centaurbrute:5 centaurcaster:77 crocolisk:524 giraffe:721 grub:530 harpy:523 harpycaster:532 hyena:529 kodo:933 lion:475 ooze:531 pactenforcer:160 quilboar:77 raptor:526 silithid:307 silithidreaver:533 skycoil:534 " +
+  "snake:149 strider:525 thunderlizard:337 turtle:527 windserpent:528 zhevra:929",
+  blackfathom: "crab:621 duskdoomsayer:214 duskzealot:214 murloc:153 nagacaster:153 satyr:77 tideseer:153 turtle:585 waterelemental:125",
+  blackmorass: "crocolisk:231 infinite:1 panther:231 tarantula:1006",
+  blackrockdepths: "borer:638 duskzealot:81 ironguard:20 wargolem:224",
+  blacktemple: "banshee:917 bloodelf:7 bloodelfcaster:7 felguard:7 felorc:7 felorccaster:7 naga:64 nagacaster:64 orc:7 scarletpeasant:7 succubus:7 warhound:827 waterelemental:828",
+  blackwinglair: "orc:81 whelp:1011",
+  bladesedge: "basilisk:791 beholder:792 blackwhelp:951 borer:38 chimaera:677 ethereal:198 etherealcaster:36 felguard:7 felhound:999 frostsaber:231 golemling:198 helboar:789 imp:7 infernal:7 manawyrm:363 moth:38 netherdrake:787 netherray:788 " +
+  "ogre:7 ogremage:7 raptor:790 ravager:74 serpent:793 spiderlurker:465 terrorfiend:209 treant:783 warpstalker:649 windroc:7 woodbandit:7 worg:779",
+  blastedlands: "basilisk:486 boar:384 felguard:915 felhound:916 helboar:384 hyena:484 ogre:81 ogremage:81 pactwarlock:81 scorpid:485 vulture:487",
+  bloodfurnace: "felguard:1004 felorc:7 felorccaster:7 imp:1003",
+  bloodmyst: "bear:866 bloodelf:317 bloodelfcaster:260 furbolg:77 furbolgshaman:1023 lasher:865 moth:867 naga:89 nagacaster:1022 owlbeast:893 ravager:862 satyr:1021 satyrcaster:1024 satyrrogue:48 silithidwasp:868 spider:864 treant:865 " +
+  "waterelemental:125 whelp:863",
+  borean: "abomination:11 airelemental:654 apparition:11 arachnobot:655 bogbeast:656 brute:650 buccaneer:11 compactbot:657 crab:658 eagle:653 gargoyle:659 ghoul:11 goblin:955 iceelemental:654 magnataur:11 mammoth:954 manawyrm:660 " +
+  "mechagnome:661 minion:952 moth:662 murloc:956 necromancer:281 nerubian:649 rhino:953 shadowmage:11 skelmage:11 snobold:651 spectralfootman:11 stag:327 taurencaster:11 turtle:663 vulture:652 waterelemental:363 whelp:957 wolf:231 " +
   "wyrmkin:11 zombie:11",
-  botanica: "eagle:36 frayer:821 lasher:230 satyr:7 satyrcaster:7 satyrrogue:7",
-  canyons: "basilisk:517 chimaera:518 goblin:930 goblincaster:931 golemling:516 harpy:509 harpycaster:520 jadeooze:512 kobold:5 panther:513 rockcaller:5 rockelemental:519 spiderlurker:510 stag:515 thunderlizard:514 treant:261 trogg:77 " +
-  "wyvern:511",
-  cave: "banditmage:259 buccaneer:259 goblincaster:931 woodbandit:259",
-  cove: "bloodelfcaster:20 chimaera:600 furbolg:13 furbolgshaman:602 giant:598 hippogryph:597 hydra:506 makrura:489 makrurabrute:489 murloc:489 naga:489 nagacaster:489 ooze:601 satyr:13 satyrcaster:13 satyrrogue:13 seagiant:223 " +
-  "spiderlurker:187 stag:599 tideseer:489",
-  crater: "gorilla:589 ooze:592 pterrordax:590 rockelemental:273 sailback:942 silithid:588 silithidreaver:306 silithidwasp:306 silverback:589 thunderlizard:591 trex:220 velociraptor:941",
-  crypt: "abomination:283 banshee:18 minion:951 skelmage:26 whelp:54 zombie:278",
-  crystalsong: "apparition:699 arcaneelemental:742 brute:23 dryad:99 iceelemental:974 satyr:741 satyrcaster:975 scalebane:746 stag:744 treant:740 wolf:745 wyrmkin:743",
-  culling: "abomination:1 cryptfiend:982 infinite:1 infinitecaster:1 necromancer:770 zombie:280",
-  darkshore: "banshee:213 bear:501 crab:500 duskdoomsayer:213 duskzealot:925 frostsaber:228 furbolg:77 furbolgshaman:77 moonkin:499 moonkincaster:927 murloc:152 naga:89 nagacaster:89 pactwarlock:259 rockelemental:926 satyr:77 strider:502 " +
-  "tideseer:876 wargolem:924",
-  deadwind: "banshee:916 ogre:81 ogremage:81 pactwarlock:81 phantomguest:917 spectralpatron:917 vulture:486 zombie:918",
-  desert: "bandit:101 basilisk:585 fencreeper:581 giant:29 hyena:582 ogre:81 ogremage:81 roc:939 rockelemental:587 sandtroll:190 sandtrollhexer:449 scorpid:586 silithid:306 silithidreaver:556 silithidwasp:940 turtle:583 vulture:584",
-  desolace: "banshee:81 basilisk:548 borer:938 centaur:78 centaurbrute:5 crab:8 felguard:16 felhound:561 hyena:563 infernal:564 kodo:558 makrura:254 naga:254 necromancer:78 pactenforcer:566 pactwarlock:557 roc:567 rockelemental:565 satyr:78 " +
-  "satyrcaster:78 satyrrogue:78 scorpid:560 succubus:16 thunderlizard:562 vulture:559 zombie:78",
-  diremauleast: "imp:476 lasher:639 ogre:81 satyr:13 satyrcaster:13 satyrrogue:13",
-  diremaulnorth: "hyena:643 ogre:81 ogremage:81 scarab:329",
-  diremaulwest: "arcaneelemental:640 minion:951 nightelfdruid:641 treant:642 zombie:278",
-  dragonblight: "abomination:675 airelemental:204 apparition:11 bear:681 brute:11 crusader:11 deathknight:11 drake:682 frostgiant:683 gargoyle:959 geist:11 gnome:675 golemling:319 harpy:11 iceelemental:685 inquisitor:11 jormungar:2 lasher:678 " +
-  "magnataur:11 mammoth:677 mammothcalf:686 manawyrm:392 minion:11 necromancer:11 nerubian:11 plaguebrewer:684 ram:687 scarletpeasant:11 shadowmage:11 skelmage:675 spectralfootman:688 stag:679 stonerevenant:689 vargul:963 vulture:680 " +
-  "waterelemental:962 wolf:690 zombie:675",
-  draktharon: "abomination:761 bat:763 brute:137 drakkari:758 drakkarioracle:764 ghoul:760 mossflayer:759 spiderlurker:762 velociraptor:1",
-  dunmorogh: "bear:429 boar:426 frostsaber:428 icetrollhexer:877 ironguard:427 trogg:159 wolf:425",
-  durotar: "boar:534 centaur:216 crab:536 crocolisk:522 earthcaller:216 felhound:539 golemling:934 harpy:533 harpycaster:540 makrura:537 makrurabrute:489 pactenforcer:159 pactwarlock:159 raptor:538 scorpid:535 thunderlizard:933",
-  dustwallow: "blackwhelp:576 durnholde:101 makrura:489 makrurabrute:489 murloc:254 ooze:578 raptor:577 spider:475 spiderlurker:475 tideseer:254 turtle:579 windserpent:580",
-  enclave: "fleetdefender:1014 inquisitor:844 scarletcaptain:1014 scarletinfantry:1014 scarletmarksman:1014 scarletmedic:1014 scarletminer:1014 scarletpeasant:1015 warhound:1016",
-  epl: "bat:464 crusader:20 cryptfiend:463 gargoyle:466 grub:906 grubdevourer:907 inquisitor:20 minion:900 nightwing:467 ooze:465 plagueboar:904 plaguehound:905 zombie:81",
-  eversong: "arcaneelemental:848 arcaneguard:850 dragonhawk:849 foresttroll:159 foresttrollaxe:159 foresttrollhexer:159 ghoul:400 lynx:428 manawyrm:846 minion:400 murloc:847 nightelf:851 tideseer:847 treant:845 turtle:896",
-  eyeofeternity: "nexuslord:7 powerspark:990",
-  felwood: "felguard:13 felhound:604 furbolg:13 furbolgshaman:943 infernal:154 ooze:357 owl:605 pactwarlock:81 plaguebear:603 satyr:13 satyrcaster:13 satyrrogue:13 voidwalker:41 waterelemental:910 wolf:482",
-  forest: "bear:572 faerie:573 giant:314 gnoll:13 gnollbrute:13 gnollmystic:13 gorilla:570 harpy:569 harpycaster:575 hippogryph:893 hyena:277 ogre:568 ogremage:568 silithid:556 silithidwasp:556 silverback:570 taurencaster:81 " +
-  "waterelemental:910 windserpent:574 wolf:571 yeti:476",
+  botanica: "eagle:36 frayer:822 lasher:231 satyr:7 satyrcaster:7 satyrrogue:7",
+  canyons: "basilisk:519 chimaera:520 goblin:931 goblincaster:932 golemling:518 harpy:511 harpycaster:522 jadeooze:514 kobold:5 panther:515 rockcaller:5 rockelemental:521 spiderlurker:512 stag:517 thunderlizard:516 treant:262 trogg:77 " +
+  "wyvern:513",
+  cave: "banditmage:260 buccaneer:260 goblincaster:932 woodbandit:260",
+  cove: "bloodelfcaster:20 chimaera:602 furbolg:13 furbolgshaman:604 giant:600 hippogryph:599 hydra:508 makrura:491 makrurabrute:491 murloc:491 naga:491 nagacaster:491 ooze:603 satyr:13 satyrcaster:13 satyrrogue:13 seagiant:224 " +
+  "spiderlurker:188 stag:601 tideseer:491",
+  crater: "gorilla:591 ooze:594 pterrordax:592 rockelemental:274 sailback:943 silithid:590 silithidreaver:307 silithidwasp:307 silverback:591 thunderlizard:593 trex:221 velociraptor:942",
+  crypt: "abomination:284 banshee:18 minion:952 skelmage:26 whelp:54 zombie:279",
+  crystalsong: "apparition:700 arcaneelemental:743 brute:23 dryad:99 iceelemental:975 satyr:742 satyrcaster:976 scalebane:747 stag:745 treant:741 wolf:746 wyrmkin:744",
+  culling: "abomination:1 cryptfiend:983 infinite:1 infinitecaster:1 necromancer:771 zombie:281",
+  darkshore: "banshee:214 bear:503 crab:502 duskdoomsayer:214 duskzealot:926 frostsaber:229 furbolg:77 furbolgshaman:77 moonkin:501 moonkincaster:928 murloc:153 naga:89 nagacaster:89 pactwarlock:260 rockelemental:927 satyr:77 strider:504 " +
+  "tideseer:877 wargolem:925",
+  deadwind: "banshee:917 ogre:81 ogremage:81 pactwarlock:81 phantomguest:918 spectralpatron:918 vulture:488 zombie:919",
+  desert: "bandit:101 basilisk:587 fencreeper:583 giant:29 hyena:584 ogre:81 ogremage:81 roc:940 rockelemental:589 sandtroll:191 sandtrollhexer:451 scorpid:588 silithid:307 silithidreaver:558 silithidwasp:941 turtle:585 vulture:586",
+  desolace: "banshee:81 basilisk:550 borer:939 centaur:78 centaurbrute:5 crab:8 felguard:16 felhound:563 hyena:565 infernal:566 kodo:560 makrura:255 naga:255 necromancer:78 pactenforcer:568 pactwarlock:559 roc:569 rockelemental:567 satyr:78 " +
+  "satyrcaster:78 satyrrogue:78 scorpid:562 succubus:16 thunderlizard:564 vulture:561 zombie:78",
+  diremauleast: "imp:478 lasher:641 ogre:81 satyr:13 satyrcaster:13 satyrrogue:13",
+  diremaulnorth: "hyena:645 ogre:81 ogremage:81 scarab:330",
+  diremaulwest: "arcaneelemental:642 minion:952 nightelfdruid:643 treant:644 zombie:279",
+  dragonblight: "abomination:676 airelemental:205 apparition:11 bear:682 brute:11 crusader:11 deathknight:11 drake:683 frostgiant:684 gargoyle:960 geist:11 gnome:676 golemling:320 harpy:11 iceelemental:686 inquisitor:11 jormungar:2 lasher:679 " +
+  "magnataur:11 mammoth:678 mammothcalf:687 manawyrm:394 minion:11 necromancer:11 nerubian:11 plaguebrewer:685 ram:688 scarletpeasant:11 shadowmage:11 skelmage:676 spectralfootman:689 stag:680 stonerevenant:690 vargul:964 vulture:681 " +
+  "waterelemental:963 wolf:691 zombie:676",
+  draktharon: "abomination:762 bat:764 brute:138 drakkari:759 drakkarioracle:765 ghoul:761 mossflayer:760 spiderlurker:763 velociraptor:1",
+  dunmorogh: "bear:431 boar:428 frostsaber:430 icetrollhexer:878 ironguard:429 trogg:160 wolf:427",
+  durotar: "boar:536 centaur:217 crab:538 crocolisk:524 earthcaller:217 felhound:541 golemling:935 harpy:535 harpycaster:542 makrura:539 makrurabrute:491 pactenforcer:160 pactwarlock:160 raptor:540 scorpid:537 thunderlizard:934",
+  dustwallow: "blackwhelp:578 durnholde:101 makrura:491 makrurabrute:491 murloc:255 ooze:580 raptor:579 spider:477 spiderlurker:477 tideseer:255 turtle:581 windserpent:582",
+  enclave: "fleetdefender:1015 inquisitor:845 scarletcaptain:1015 scarletinfantry:1015 scarletmarksman:1015 scarletmedic:1015 scarletminer:1015 scarletpeasant:1016 warhound:1017",
+  epl: "bat:466 crusader:20 cryptfiend:465 gargoyle:468 grub:907 grubdevourer:908 inquisitor:20 minion:901 nightwing:469 ooze:467 plagueboar:905 plaguehound:906 zombie:81",
+  eversong: "arcaneelemental:849 arcaneguard:851 dragonhawk:850 foresttroll:160 foresttrollaxe:160 foresttrollhexer:160 ghoul:402 lynx:430 manawyrm:847 minion:402 murloc:848 nightelf:852 tideseer:848 treant:846 turtle:897",
+  eyeofeternity: "nexuslord:7 powerspark:991",
+  felwood: "felguard:13 felhound:606 furbolg:13 furbolgshaman:944 infernal:155 ooze:359 owl:607 pactwarlock:81 plaguebear:605 satyr:13 satyrcaster:13 satyrrogue:13 voidwalker:41 waterelemental:911 wolf:484",
+  forest: "bear:574 faerie:575 giant:315 gnoll:13 gnollbrute:13 gnollmystic:13 gorilla:572 harpy:571 harpycaster:577 hippogryph:894 hyena:278 ogre:570 ogremage:570 silithid:558 silithidwasp:558 silverback:572 taurencaster:81 " +
+  "waterelemental:911 windserpent:576 wolf:573 yeti:478",
   forgeofsouls: "apparition:1 brute:1 necromancer:1 skelmage:1 voidwraith:1",
-  ghostlands: "arcaneguard:854 banshee:1018 bat:853 foresttroll:401 foresttrollaxe:883 foresttrollhexer:884 gargoyle:1017 ghoul:355 lynx:428 manawyrm:852 minion:355 mossflayer:450 necromancer:259 nerubian:421 nightelf:259 shade:1019 spider:356 " +
-  "turtle:896",
-  gnomeregan: "gnome:17 ironguard:101 ooze:620 trogg:5 troggcaster:5",
-  grizzly: "bear:50 drakkarioracle:186 eagle:964 footpad:11 frostgiant:673 frostsaber:695 furbolg:11 furbolgshaman:11 goblin:11 iceelemental:691 moth:696 necromancer:11 ooze:692 orc:55 ram:958 serpent:693 stag:679 threshadon:697 vrykulseer:11 " +
-  "wargolem:691 wolf:668 worg:694 zombie:965",
-  gundrak: "drakkari:1 drakkarioracle:206 frenzy:1 rhino:1 runeconstruct:766 serpent:767 snake:765 waterelemental:319",
-  hallsoflightning: "flamerevenant:319 golemling:102 irondwarf:1 ironrunner:1 rockelemental:768 runeconstruct:1 stormrevenant:769 waterelemental:204",
-  hallsofreflection: "abomination:973 apparition:984 ghoul:363 mossflayer:985",
+  ghostlands: "arcaneguard:855 banshee:1019 bat:854 foresttroll:403 foresttrollaxe:884 foresttrollhexer:885 gargoyle:1018 ghoul:357 lynx:430 manawyrm:853 minion:357 mossflayer:452 necromancer:260 nerubian:423 nightelf:260 shade:1020 spider:358 " +
+  "turtle:897",
+  gnomeregan: "gnome:17 ironguard:101 ooze:622 trogg:5 troggcaster:5",
+  grizzly: "bear:50 drakkarioracle:187 eagle:965 footpad:11 frostgiant:674 frostsaber:696 furbolg:11 furbolgshaman:11 goblin:11 iceelemental:692 moth:697 necromancer:11 ooze:693 orc:55 ram:959 serpent:694 stag:680 threshadon:698 vrykulseer:11 " +
+  "wargolem:692 wolf:669 worg:695 zombie:966",
+  gundrak: "drakkari:1 drakkarioracle:207 frenzy:1 rhino:1 runeconstruct:767 serpent:768 snake:766 waterelemental:320",
+  hallsoflightning: "flamerevenant:320 golemling:102 irondwarf:1 ironrunner:1 rockelemental:769 runeconstruct:1 stormrevenant:770 waterelemental:205",
+  hallsofreflection: "abomination:974 apparition:985 ghoul:365 mossflayer:986",
   hallsofstone: "irondwarf:1 ironrunner:1",
-  haunted: "abomination:414 banditmage:17 brute:213 ghoul:412 ogre:870 ogremage:181 skelmage:16 spider:410 wolf:413 woodbandit:17 worg:411 zombie:409",
-  hellfire: "borer:244 colossus:223 crusader:20 dreadlord:81 felguard:7 felhound:774 felorc:7 felorccaster:7 helboar:994 imp:20 infernal:20 ooze:772 ravager:74 rockflayer:773 shivarra:20 succubus:7 voidwraith:1 windroc:771 worg:180",
-  hillsbrad: "bear:886 footpad:17 gnoll:5 gnollmystic:5 lioness:443 murloc:152 nagacaster:303 shadowmage:17 spiderlurker:444 tideseer:152 turtle:887",
-  hinterlands: "foresttroll:190 foresttrollaxe:449 foresttrollhexer:450 gryphon:893 jadeooze:890 owlbeast:892 silvermane:891 spider:447 wolf:448",
-  howlingfjord: "apparition:672 bat:666 bear:669 bogbeast:664 brute:11 buccaneer:11 chimaera:659 crab:670 eagle:663 fencreeper:664 footpad:11 gargoyle:959 giant:673 hippogryph:326 iceelemental:652 irondwarf:957 ironguard:11 ironrunner:667 " +
-  "magnataur:674 murloc:11 necromancer:675 protodrake:145 ram:958 rockelemental:361 snobold:11 spider:671 tideseer:961 treant:960 vargul:11 vrykul:203 vrykulmaiden:12 vrykulseer:95 vulture:676 wargolem:11 wolf:668 wolvar:665 worg:136",
-  hyjalsummit: "abomination:283 banshee:916 cryptfiend:982 felhound:539 gargoyle:136 infernal:352 necromancer:1008",
-  icecrown: "abomination:973 apparition:736 brute:698 crusader:699 deathknight:11 fleshgiant:88 gargoyle:959 geist:698 ghoul:363 jormungar:2 minion:151 necromancer:1 nerubian:151 plaguebrewer:99 plaguehound:737 protodrake:738 skelmage:395 " +
-  "valkyr:699 vargul:88 vrykul:12 vrykulmaiden:12 vrykulseer:151 vulture:739 wargolem:103 waterelemental:319 whelp:12 wolf:719 zombie:735",
-  icecrowncitadel: "abomination:973 brute:23 cryptfiend:978 fleshbeast:9 fleshgiant:23 gargoyle:959 geist:23 ooze:988 orc:55 orccaster:55 pusthorror:973 ymirjar:986 ymirjarseer:987",
-  jungle: "banditmage:101 basilisk:492 crocolisk:920 frenzy:494 goblin:488 goblincaster:495 gorilla:919 magus:921 murloc:254 naga:489 ogre:81 ogremage:81 panther:491 raptor:490 tideseer:889 tiger:835 troll:487 trollaxe:81 trollhexer:397 " +
-  "waterelemental:493 woodbandit:101 zombie:78",
-  karazhan: "arcaneelemental:197 bat:321 ethereal:7 infernal:352 manawyrm:197 minion:951 nightwing:321 operaplayer:1007 phantomguest:1007 plaguehound:811 spectralpatron:1007 spider:194",
-  lochmodan: "bear:433 boar:430 crocolisk:431 firebinder:101 frenzy:434 ironguard:101 kobold:77 ogre:266 ogremage:266 rockcaller:77 spiderlurker:356 vulture:432",
-  lowerblackrock: "ogre:81 ogremage:81 orc:81 scarab:329 scorpid:638 spider:463 troll:81 trollaxe:81 trollhexer:81 worg:637",
-  magisters: "bloodelf:316 ethereal:258 manawyrm:1006",
-  magtheridonslair: "infernal:352",
-  manatombs: "ethereal:7 etherealcaster:7 manawyrm:818 voidwraith:1",
-  maraudon: "borer:632 centaur:78 crocolisk:633 dryad:20 giant:273 grub:632 hydra:506 ooze:630 rockelemental:631 satyr:13 satyrcaster:13 satyrrogue:13",
-  moltencore: "corehound:476 imp:1004",
-  moonglade: "silvermane:944",
-  moonwood: "banshee:17 crab:506 faerie:508 felguard:213 felhound:505 infernal:504 naga:89 nagacaster:89 ooze:507 pactenforcer:209 pactwarlock:355 satyrrogue:929 spiderlurker:344 stag:928 succubus:213 tideseer:152 treant:261 waterelemental:503 " +
-  "wolf:413",
-  mulgore: "boar:541 canyonwolf:542 earthcaller:937 gnoll:935 gnollmystic:874 harpy:183 harpycaster:533 kodo:543 lioness:428 roc:545 strider:936 vulture:544",
-  nagrand: "airelemental:197 broken:320 brokenseer:36 clefthoof:780 elekk:810 felguard:7 lostone:7 ogre:7 ogremage:7 ooze:197 orcspirit:997 pactwarlock:36 rhinocalf:785 rockelemental:197 talbuk:326 waterelemental:783 windroc:676 worg:784",
-  naxxramas: "banshee:1 bat:1 cryptfiend:831 fleshgiant:1 geist:1 ghoul:1 grub:1 minion:1 nightwing:1 ooze:832 plaguehound:180 skelmage:983 spiderlurker:830 zombie:1009",
-  netherstorm: "arcaneelemental:795 basilisk:799 bloodelf:316 crocolisk:800 etherealcaster:7 felguard:7 felhound:136 fleshbeast:801 frostsaber:230 lasher:794 manawyrm:793 moth:802 netherdrake:803 netherray:999 ooze:798 phantommage:1000 raptor:789 " +
-  "rockelemental:197 rockflayer:804 talbuk:326 terrorfiend:797 voidwraith:1 warpstalker:796",
-  nexus: "arcaneelemental:691 dragonspawn:1 footpad:754 manawyrm:279 shadowmage:752 treant:753 whelp:1 wyrmkin:1",
-  obsidiansanctum: "scalebane:1 whelp:956 wyrmkin:1",
-  oculus: "dragonspawn:1 shadowmage:755 whelp:717 wyrmkin:1",
-  oldhillsbrad: "bear:822 infinite:1 infinitecaster:7 lioness:552 orc:81 spiderlurker:823 wolf:824",
-  onyxiaslair: "blackwhelp:950 dragonspawn:1 scalebane:1",
-  peaks: "golemling:476 ironguard:20 ogre:81 ogremage:81 orc:81 rockelemental:911 scorpid:477 wargolem:273 worg:478",
-  pitofsaron: "brute:1 fleshgiant:1 gargoyle:959 geist:1 ghoul:363 minion:1 necromancer:1 protodrake:145 skelmage:983",
-  plague: "abomination:902 crusader:20 ghoul:899 grub:462 inquisitor:20 minion:900 ooze:459 plaguebear:603 skelmage:903 spider:461 spiderlurker:187 wolf:460 zombie:901",
-  plains: "banditmage:868 bear:408 boar:406 gnoll:216 kobold:402 murloc:404 rockcaller:869 tarantula:407 wolf:405 woodbandit:403",
-  ragefire: "golemling:611 pactenforcer:209 pactwarlock:945 trogg:77 troggcaster:77",
+  haunted: "abomination:416 banditmage:17 brute:214 ghoul:414 ogre:871 ogremage:182 skelmage:16 spider:412 wolf:415 woodbandit:17 worg:413 zombie:411",
+  hellfire: "borer:245 colossus:224 crusader:20 dreadlord:81 felguard:7 felhound:775 felorc:7 felorccaster:7 helboar:995 imp:20 infernal:20 ooze:773 ravager:74 rockflayer:774 shivarra:20 succubus:7 voidwraith:1 windroc:772 worg:181",
+  hillsbrad: "bear:887 footpad:17 gnoll:5 gnollmystic:5 lioness:445 murloc:153 nagacaster:304 shadowmage:17 spiderlurker:446 tideseer:153 turtle:888",
+  hinterlands: "foresttroll:191 foresttrollaxe:451 foresttrollhexer:452 gryphon:894 jadeooze:891 owlbeast:893 silvermane:892 spider:449 wolf:450",
+  howlingfjord: "apparition:673 bat:667 bear:670 bogbeast:665 brute:11 buccaneer:11 chimaera:660 crab:671 eagle:664 fencreeper:665 footpad:11 gargoyle:960 giant:674 hippogryph:327 iceelemental:654 irondwarf:958 ironguard:11 ironrunner:668 " +
+  "magnataur:675 murloc:11 necromancer:676 protodrake:146 ram:959 rockelemental:363 snobold:11 spider:672 spore:961 tideseer:962 vargul:11 vrykul:204 vrykulmaiden:12 vrykulseer:95 vulture:677 wargolem:11 wolf:669 wolvar:666 worg:137",
+  hyjalsummit: "abomination:284 banshee:917 cryptfiend:983 felhound:541 gargoyle:137 infernal:354 necromancer:1009",
+  icecrown: "abomination:974 apparition:737 brute:699 crusader:700 deathknight:11 fleshgiant:88 gargoyle:960 geist:699 ghoul:365 jormungar:2 minion:152 necromancer:1 nerubian:152 plaguebrewer:99 plaguehound:738 protodrake:739 skelmage:397 " +
+  "valkyr:700 vargul:88 vrykul:12 vrykulmaiden:12 vrykulseer:152 vulture:740 wargolem:103 waterelemental:320 whelp:12 wolf:720 zombie:736",
+  icecrowncitadel: "abomination:974 brute:23 cryptfiend:979 fleshbeast:9 fleshgiant:23 gargoyle:960 geist:23 ooze:989 orc:55 orccaster:55 pusthorror:974 ymirjar:987 ymirjarseer:988",
+  jungle: "banditmage:101 basilisk:494 crocolisk:921 frenzy:496 goblin:490 goblincaster:497 gorilla:920 magus:922 murloc:255 naga:491 ogre:81 ogremage:81 panther:493 raptor:492 tideseer:890 tiger:836 troll:489 trollaxe:81 trollhexer:399 " +
+  "waterelemental:495 woodbandit:101 zombie:78",
+  karazhan: "arcaneelemental:198 bat:322 ethereal:7 infernal:354 manawyrm:198 minion:952 nightwing:322 operaplayer:1008 phantomguest:1008 plaguehound:812 spectralpatron:1008 spider:195",
+  lochmodan: "bear:435 boar:432 crocolisk:433 firebinder:101 frenzy:436 ironguard:101 kobold:77 ogre:267 ogremage:267 rockcaller:77 spiderlurker:358 vulture:434",
+  lowerblackrock: "ogre:81 ogremage:81 orc:81 scarab:330 scorpid:640 spider:465 troll:81 trollaxe:81 trollhexer:81 worg:639",
+  magisters: "bloodelf:317 ethereal:259 manawyrm:1007",
+  magtheridonslair: "infernal:354",
+  manatombs: "ethereal:7 etherealcaster:7 manawyrm:819 voidwraith:1",
+  maraudon: "borer:634 centaur:78 crocolisk:635 dryad:20 giant:274 grub:634 hydra:508 ooze:632 rockelemental:633 satyr:13 satyrcaster:13 satyrrogue:13",
+  moltencore: "corehound:478 imp:1005",
+  moonglade: "silvermane:945",
+  moonwood: "banshee:17 crab:508 faerie:510 felguard:214 felhound:507 infernal:506 naga:89 nagacaster:89 ooze:509 pactenforcer:210 pactwarlock:357 satyrrogue:930 spiderlurker:345 stag:929 succubus:214 tideseer:153 treant:262 waterelemental:505 " +
+  "wolf:415",
+  mulgore: "boar:543 canyonwolf:544 earthcaller:938 gnoll:936 gnollmystic:875 harpy:184 harpycaster:535 kodo:545 lioness:430 roc:547 strider:937 vulture:546",
+  nagrand: "airelemental:198 broken:321 brokenseer:36 clefthoof:781 elekk:811 felguard:7 lostone:7 ogre:7 ogremage:7 ooze:198 orcspirit:998 pactwarlock:36 rhinocalf:786 rockelemental:198 talbuk:327 waterelemental:784 windroc:677 worg:785",
+  naxxramas: "banshee:1 bat:1 cryptfiend:832 fleshgiant:1 geist:1 ghoul:1 grub:1 minion:1 nightwing:1 ooze:833 plaguehound:181 skelmage:984 spiderlurker:831 zombie:1010",
+  netherstorm: "arcaneelemental:796 basilisk:800 bloodelf:317 crocolisk:801 etherealcaster:7 felguard:7 felhound:137 fleshbeast:802 frostsaber:231 lasher:795 manawyrm:794 moth:803 netherdrake:804 netherray:1000 ooze:799 phantommage:1001 " +
+  "raptor:790 rockelemental:198 rockflayer:805 talbuk:327 terrorfiend:798 voidwraith:1 warpstalker:797",
+  nexus: "arcaneelemental:692 dragonspawn:1 footpad:755 manawyrm:280 shadowmage:753 treant:754 whelp:1 wyrmkin:1",
+  obsidiansanctum: "scalebane:1 whelp:957 wyrmkin:1",
+  oculus: "dragonspawn:1 shadowmage:756 whelp:718 wyrmkin:1",
+  oldhillsbrad: "bear:823 infinite:1 infinitecaster:7 lioness:554 orc:81 spiderlurker:824 wolf:825",
+  onyxiaslair: "blackwhelp:951 dragonspawn:1 scalebane:1",
+  peaks: "golemling:478 ironguard:20 ogre:81 ogremage:81 orc:81 rockelemental:912 scorpid:479 wargolem:274 worg:480",
+  pitofsaron: "brute:1 fleshgiant:1 gargoyle:960 geist:1 ghoul:365 minion:1 necromancer:1 protodrake:146 skelmage:984",
+  plague: "abomination:903 crusader:20 ghoul:900 grub:464 inquisitor:20 minion:901 ooze:461 plaguebear:605 skelmage:904 spider:463 spiderlurker:188 wolf:462 zombie:902",
+  plains: "banditmage:869 bear:410 boar:408 gnoll:217 kobold:404 murloc:406 rockcaller:870 tarantula:409 wolf:407 woodbandit:405",
+  ragefire: "golemling:613 pactenforcer:210 pactwarlock:946 trogg:77 troggcaster:77",
   ramparts: "felorc:7 felorccaster:7",
-  razorfendowns: "abomination:16 banshee:948 brute:16 cryptfiend:475 earthcaller:78 ghoul:16 minion:16 plagueboar:382 quilboar:78 skelmage:16 spider:187 zombie:78",
-  razorfenkraul: "bat:621 earthcaller:5 nightwing:622 quilboar:5",
-  redridge: "blackwhelp:420 boar:422 gnoll:419 gnollbrute:5 gnollmystic:424 spiderlurker:421 vulture:423",
-  rubysanctum: "wyrmkin:992",
-  scarletarmoury: "crusader:101 wolf:623",
+  razorfendowns: "abomination:16 banshee:949 brute:16 cryptfiend:477 earthcaller:78 ghoul:16 minion:16 plagueboar:384 quilboar:78 skelmage:16 spider:188 zombie:78",
+  razorfenkraul: "bat:623 earthcaller:5 nightwing:624 quilboar:5",
+  redridge: "blackwhelp:422 boar:424 gnoll:421 gnollbrute:5 gnollmystic:426 spiderlurker:423 vulture:425",
+  rubysanctum: "wyrmkin:993",
+  scarletarmoury: "crusader:101 wolf:625",
   scarletcathedral: "crusader:101",
-  scarletgraveyard: "banshee:947 crusader:17 ghoul:16 inquisitor:17 zombie:16",
-  scarletlibrary: "crusader:101 wolf:623",
-  searinggorge: "gnoll:20 ironguard:20 orc:81 spider:187 tarantula:475 wargolem:273 waterelemental:910 woodbandit:81",
-  serpentshrine: "boglurker:825 broken:320 brokenseer:320 fungalgiant:14 marshstrider:57 murloc:955 naga:64 nagacaster:64 tideseer:961",
-  sethekk: "eagle:651 windserpent:820",
-  shadowfang: "banshee:213 bat:617 voidwalker:618 worg:132 zombie:616",
-  shadowlab: "felguard:7 imp:1004 minion:951 pactenforcer:7",
-  shadowmoon: "airelemental:197 borer:809 broken:804 brokenseer:804 chimaera:676 demonhunter:316 dreadlord:7 elekk:810 felguard:7 felorc:7 felorccaster:7 frostsaber:811 golemling:197 helboar:806 imp:7 infernal:352 naga:7 nagacaster:7 " +
-  "netherdrake:808 ooze:798 orc:55 orccaster:7 owl:676 ravager:812 rockelemental:813 rockflayer:805 sailback:807 satyr:1001 scorpid:781 serpent:659 terrorfiend:801 waterelemental:197",
-  shatteredhalls: "felorc:7 felorccaster:7 jadeooze:814 warhound:230",
-  sholazar: "brute:721 crocolisk:324 drake:717 eagle:716 frostsaber:719 ghoul:363 giraffe:720 goblin:12 gorilla:718 harpy:969 hydra:324 mammoth:714 necromancer:698 ravager:722 rhino:715 rockelemental:319 runeconstruct:723 sapphirewasp:713 " +
-  "serpent:968 silverback:726 stag:720 stormrevenant:319 threshadon:724 treant:725 waterelemental:135 wolvar:168 zombie:395",
-  silithus: "banshee:20 borer:171 rockelemental:154 scorpid:594 silithid:593 silithidreaver:595 silithidwasp:596 spider:24 tarantula:24 zombie:20",
-  silverpine: "bear:452 brute:355 fencreeper:356 ghoul:355 gnoll:894 gnollbrute:355 gnollmystic:355 minion:355 spiderlurker:356 tideseer:897 turtle:896 waterelemental:125 worg:451 worgen:895 worgencaster:895 zombie:355",
+  scarletgraveyard: "banshee:948 crusader:17 ghoul:16 inquisitor:17 zombie:16",
+  scarletlibrary: "crusader:101 wolf:625",
+  searinggorge: "gnoll:20 ironguard:20 orc:81 spider:188 tarantula:477 wargolem:274 waterelemental:911 woodbandit:81",
+  serpentshrine: "boglurker:826 broken:321 brokenseer:321 fungalgiant:14 marshstrider:57 murloc:956 naga:64 nagacaster:64 tideseer:962",
+  sethekk: "eagle:653 windserpent:821",
+  shadowfang: "banshee:214 bat:619 voidwalker:620 worg:132 zombie:618",
+  shadowlab: "felguard:7 imp:1005 minion:952 pactenforcer:7",
+  shadowmoon: "airelemental:198 borer:810 broken:805 brokenseer:805 chimaera:677 demonhunter:317 dreadlord:7 elekk:811 felguard:7 felorc:7 felorccaster:7 frostsaber:812 golemling:198 helboar:807 imp:7 infernal:354 naga:7 nagacaster:7 " +
+  "netherdrake:809 ooze:799 orc:55 orccaster:7 owl:677 ravager:813 rockelemental:814 rockflayer:806 sailback:808 satyr:1002 scorpid:782 serpent:660 terrorfiend:802 waterelemental:198",
+  shatteredhalls: "felorc:7 felorccaster:7 jadeooze:815 warhound:231",
+  sholazar: "brute:722 crocolisk:325 drake:718 eagle:717 frostsaber:720 ghoul:365 giraffe:721 goblin:12 gorilla:719 harpy:970 hydra:325 mammoth:715 necromancer:699 ravager:723 rhino:716 rockelemental:320 runeconstruct:724 sapphirewasp:714 " +
+  "serpent:969 silverback:727 stag:721 stormrevenant:320 threshadon:725 treant:726 waterelemental:135 wolvar:169 zombie:397",
+  silithus: "banshee:20 borer:172 rockelemental:155 scorpid:596 silithid:595 silithidreaver:597 silithidwasp:598 spider:24 tarantula:24 zombie:20",
+  silverpine: "bear:454 brute:357 fencreeper:358 ghoul:357 gnoll:895 gnollbrute:357 gnollmystic:357 minion:357 spiderlurker:358 tideseer:898 turtle:897 waterelemental:125 worg:453 worgen:896 worgencaster:896 zombie:357",
   slavepens: "naga:64 nagacaster:64",
-  snow: "bear:608 chimaera:574 felhound:609 frostsaber:230 furbolg:13 furbolgshaman:13 giant:223 owl:610 owlbeast:606 succubus:7 whelp:607 yeti:476",
-  steamvault: "fungalgiant:817 gnome:15 naga:64 nagacaster:64 sparkwright:64 waterelemental:197",
-  stockade: "banditmage:17 footpad:17 ironguard:259 woodbandit:17",
-  stormpeaks: "airelemental:319 apparition:88 arcaneelemental:87 bear:971 eagle:730 flamerevenant:972 gnoll:698 goblin:954 goblincaster:931 harpy:699 harpycaster:698 irondwarf:699 ironrunner:698 jormungar:2 mammoth:953 mechagnome:732 " +
-  "protodrake:145 ram:729 rhino:731 spiderlurker:733 valkyr:734 vrykul:99 vrykulmaiden:12 vrykulseer:698 wargolem:728 wolf:970 yeti:727",
-  stratholmedead: "abomination:283 banshee:18 cryptfiend:644 deathknight:11 gargoyle:646 minion:951 skelmage:26 zombie:645",
-  stratholmeliving: "crusader:20 inquisitor:20 minion:951 skelmage:26 zombie:278",
-  sunkentemple: "borer:341 mosscannibal:397 mossflayer:397 ooze:634 troll:450 trollhexer:450 whelp:949 windserpent:635",
-  sunwell: "bloodelf:316 bloodelfcaster:316 corehound:829 voidwraith:1",
-  swamp: "crab:481 frenzy:912 mossflayer:190 murloc:254 panther:480 snake:178 spiderlurker:187 tideseer:913 troll:190 trollhexer:450 whelp:479",
-  teldrassil: "boar:498 frostsaber:497 furbolg:216 furbolgshaman:216 harpycaster:923 owl:922 spiderlurker:496 treant:261",
-  tempestkeep: "dragonhawk:676",
-  terokkar: "auchenai:7 auchenaipriest:7 basilisk:775 borer:253 clefthoof:780 eel:197 ethereal:7 etherealcaster:36 felguard:7 felorc:7 fungalgiant:193 lostone:7 moth:38 ogre:7 ogremage:7 pactenforcer:36 ravager:779 scorpid:781 spiderlurker:463 " +
-  "treant:782 warpstalker:996 windroc:771 worg:778 zombie:918",
-  thousandneedles: "basilisk:548 centaur:5 centaurbrute:5 centaurcaster:5 earthcaller:78 harpy:546 harpycaster:554 hyena:549 kobold:5 lioness:552 lynx:394 quilboar:78 roc:555 rockcaller:5 rockelemental:551 scorpid:550 silithid:547 silithidreaver:556 " +
-  "skycoil:532 vulture:553 waterelemental:125 windserpent:337 wyvern:511",
-  tirisfal: "banshee:400 bat:260 brute:400 crusader:453 gnoll:400 inquisitor:457 minion:400 murloc:346 nightwing:898 scarletpeasant:456 skelmage:400 spider:454 tideseer:458 wolf:47 worg:455",
+  snow: "bear:610 chimaera:576 felhound:611 frostsaber:231 furbolg:13 furbolgshaman:13 giant:224 owl:612 owlbeast:608 succubus:7 whelp:609 yeti:478",
+  steamvault: "fungalgiant:818 gnome:15 naga:64 nagacaster:64 sparkwright:64 waterelemental:198",
+  stockade: "banditmage:17 footpad:17 ironguard:260 woodbandit:17",
+  stormpeaks: "airelemental:320 apparition:88 arcaneelemental:87 bear:972 eagle:731 flamerevenant:973 gnoll:699 goblin:955 goblincaster:932 harpy:700 harpycaster:699 irondwarf:700 ironrunner:699 jormungar:2 mammoth:954 mechagnome:733 " +
+  "protodrake:146 ram:730 rhino:732 spiderlurker:734 valkyr:735 vrykul:99 vrykulmaiden:12 vrykulseer:699 wargolem:729 wolf:971 yeti:728",
+  stratholmedead: "abomination:284 banshee:18 cryptfiend:646 deathknight:11 gargoyle:648 minion:952 skelmage:26 zombie:647",
+  stratholmeliving: "crusader:20 inquisitor:20 minion:952 skelmage:26 zombie:279",
+  sunkentemple: "borer:342 mosscannibal:399 mossflayer:399 ooze:636 troll:452 trollhexer:452 whelp:950 windserpent:637",
+  sunwell: "bloodelf:317 bloodelfcaster:317 corehound:830 voidwraith:1",
+  swamp: "crab:483 frenzy:913 mossflayer:191 murloc:255 panther:482 snake:179 spiderlurker:188 tideseer:914 troll:191 trollhexer:452 whelp:481",
+  teldrassil: "boar:500 frostsaber:499 furbolg:217 furbolgshaman:217 harpycaster:924 owl:923 spiderlurker:498 treant:262",
+  tempestkeep: "dragonhawk:677",
+  terokkar: "auchenai:7 auchenaipriest:7 basilisk:776 borer:254 clefthoof:781 eel:198 ethereal:7 etherealcaster:36 felguard:7 felorc:7 fungalgiant:194 lostone:7 moth:38 ogre:7 ogremage:7 pactenforcer:36 ravager:780 scorpid:782 spiderlurker:465 " +
+  "treant:783 warpstalker:997 windroc:772 worg:779 zombie:919",
+  thousandneedles: "basilisk:550 centaur:5 centaurbrute:5 centaurcaster:5 earthcaller:78 harpy:548 harpycaster:556 hyena:551 kobold:5 lioness:554 lynx:396 quilboar:78 roc:557 rockcaller:5 rockelemental:553 scorpid:552 silithid:549 silithidreaver:558 " +
+  "skycoil:534 vulture:555 waterelemental:125 windserpent:338 wyvern:513",
+  tirisfal: "banshee:402 bat:261 brute:402 crusader:455 gnoll:402 inquisitor:459 minion:402 murloc:348 nightwing:899 scarletpeasant:458 skelmage:402 spider:456 tideseer:460 wolf:47 worg:457",
   trialchampion: "argent:20 argentpriest:20",
-  trialcrusader: "argent:113 argentpriest:113 champpaladin:989 champpriest:989 champrogue:989 champwarlock:989 champwarrior:989 infernal:352 nerubian:23 scarab:977",
-  uldaman: "basilisk:626 bat:624 ironguard:101 rockelemental:273 scorpid:625 trogg:13 troggcaster:78 wargolem:273",
-  ulduar: "duskdoomsayer:1 duskzealot:1 flamerevenant:1 frayer:1 iceelemental:1 irondwarf:72 ironrunner:1 ironvrykul:1 jormungar:2 lasher:1 mechagnome:1 panther:993 runeconstruct:1 stonerevenant:1",
-  underbog: "fungalgiant:815 naga:64 nagacaster:64 sapphirewasp:713 silithidwasp:816",
-  upperblackrock: "blackdrake:115 blackwhelp:950 orc:81 worg:637",
-  utgardekeep: "geist:11 ghoul:11 protodrake:748 vrykul:203 vrykulmaiden:12 vrykulseer:95 worg:668",
-  utgardepinnacle: "abomination:750 brute:23 vrykul:1 vrykulseer:1 worg:751 ymirjar:749",
-  violethold: "corehound:396 dragonspawn:1 scalebane:1 waterelemental:981",
-  wailingcaverns: "crocolisk:614 lasher:946 ooze:615 raptor:612 snake:613 windserpent:338",
-  westfall: "banditmage:259 boar:416 canyonwolf:872 crab:871 ghoul:417 gnollmystic:874 harvestwatcher:875 kobold:77 minion:873 roc:418 tideseer:876 vulture:415 woodbandit:259 zombie:355",
-  wetlands: "banshee:213 firebinder:17 gnoll:5 gnollbrute:5 gnollmystic:880 murloc:152 orc:150 raptor:435 spider:436 tarooze:878 tideseer:152 whelp:879",
-  wintergrasp: "airelemental:204 apparition:204 flamerevenant:319 golemling:319 lasher:204 orc:55 rockelemental:204 stonerevenant:747 waterelemental:319 waterrevenant:204",
-  zangarmarsh: "basilisk:776 bogstrok:995 frenzy:777 fungalgiant:193 hydra:481 lostone:7 marshstrider:57 naga:64 nagacaster:64 ogre:7 ogremage:7 ravager:244 silithidwasp:244 threshadon:775",
-  zulaman: "crocolisk:828 dragonhawk:676 gurubashaxe:7 gurubashi:7 hakkaripriest:7",
-  zuldrak: "abomination:705 apparition:699 banshee:12 basilisk:701 bat:703 bear:706 drakkari:966 drakkarioracle:151 frostsaber:967 geist:688 ghoul:700 iceelemental:652 mammoth:707 mossflayer:708 nerubian:698 ooze:709 rockelemental:710 " +
-  "runeconstruct:711 shade:11 snobold:151 spider:702 stormrevenant:319 vargul:963 velociraptor:704 waterelemental:204 windserpent:712 wolvar:168 zombie:11",
-  zulfarak: "basilisk:629 sandtroll:627 sandtrollhexer:627 serpent:341 zombie:628",
-  zulgurub: "bat:833 crocolisk:1011 frenzy:1012 gurubashi:210 imp:1002 panther:834 raptor:837 serpent:80 snake:635 spiderlurker:836 tiger:835 windserpent:518",
+  trialcrusader: "argent:113 argentpriest:113 champpaladin:990 champpriest:990 champrogue:990 champwarlock:990 champwarrior:990 infernal:354 nerubian:23 scarab:978",
+  uldaman: "basilisk:628 bat:626 ironguard:101 rockelemental:274 scorpid:627 trogg:13 troggcaster:78 wargolem:274",
+  ulduar: "duskdoomsayer:1 duskzealot:1 flamerevenant:1 frayer:1 iceelemental:1 irondwarf:72 ironrunner:1 ironvrykul:1 jormungar:2 lasher:1 mechagnome:1 panther:994 runeconstruct:1 stonerevenant:1",
+  underbog: "fungalgiant:816 naga:64 nagacaster:64 sapphirewasp:714 silithidwasp:817",
+  upperblackrock: "blackdrake:115 blackwhelp:951 orc:81 worg:639",
+  utgardekeep: "geist:11 ghoul:11 protodrake:749 vrykul:204 vrykulmaiden:12 vrykulseer:95 worg:669",
+  utgardepinnacle: "abomination:751 brute:23 vrykul:1 vrykulseer:1 worg:752 ymirjar:750",
+  violethold: "corehound:398 dragonspawn:1 scalebane:1 waterelemental:982",
+  wailingcaverns: "crocolisk:616 lasher:947 ooze:617 raptor:614 snake:615 windserpent:339",
+  westfall: "banditmage:260 boar:418 canyonwolf:873 crab:872 ghoul:419 gnollmystic:875 harvestwatcher:876 kobold:77 minion:874 roc:420 tideseer:877 vulture:417 woodbandit:260 zombie:357",
+  wetlands: "banshee:214 firebinder:17 gnoll:5 gnollbrute:5 gnollmystic:881 murloc:153 orc:151 raptor:437 spider:438 tarooze:879 tideseer:153 whelp:880",
+  wintergrasp: "airelemental:205 apparition:205 flamerevenant:320 golemling:320 lasher:205 orc:55 rockelemental:205 stonerevenant:748 waterelemental:320 waterrevenant:205",
+  zangarmarsh: "basilisk:777 bogstrok:996 frenzy:778 fungalgiant:194 hydra:483 lostone:7 marshstrider:57 naga:64 nagacaster:64 ogre:7 ogremage:7 ravager:245 silithidwasp:245 threshadon:776",
+  zulaman: "crocolisk:829 dragonhawk:677 gurubashaxe:7 gurubashi:7 hakkaripriest:7",
+  zuldrak: "abomination:706 apparition:700 banshee:12 basilisk:702 bat:704 bear:707 drakkari:967 drakkarioracle:152 frostsaber:968 geist:689 ghoul:701 iceelemental:654 mammoth:708 mossflayer:709 nerubian:699 ooze:710 rockelemental:711 " +
+  "runeconstruct:712 shade:11 snobold:152 spider:703 stormrevenant:320 vargul:964 velociraptor:705 waterelemental:205 windserpent:713 wolvar:169 zombie:11",
+  zulfarak: "basilisk:631 sandtroll:629 sandtrollhexer:629 serpent:342 zombie:630",
+  zulgurub: "bat:834 crocolisk:1012 frenzy:1013 gurubashi:211 imp:1003 panther:835 raptor:838 serpent:80 snake:637 spiderlurker:837 tiger:836 windserpent:520",
 };

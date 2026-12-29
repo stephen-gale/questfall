@@ -221,6 +221,7 @@ serpent serpent_sandfury = Sandfury Guardian 4305: dark green belly plates, brig
 ~ ghoul minion cryptfiend banshee abomination zombie skelmage gargoyle deathknight abomspewer brute necromancer
 
 @borean
+flamespitter flamespitter = Scourged Flamespitter 23916: round red-orange face under a ragged mane of red bristles, green eyes (one on top, pairs below), small feelers under the mouth, two thick orange forelegs curled in, olive wings on struts banded in orange, a tall spike at each wing's peak, holes eaten in the skin near its hem, long black claws hanging from every finger, on the wing
 arachnobot defendotank = Defendo-tank 66D 24947: orange boxed hull with a grille, two lamp eyes, tall chimney banded in orange, six jointed grey legs with orange points, two exhausts at the back
 gnomebot sentrybot = Sentry-bot 57-K 6888: red lit dome with a cog cap, orange plated body with a chevron, two green eyes of different sizes, two great funnels for hands, stub feet
 compactbot collectatron = 55-D Collect-a-tron 27578: two tall ears, round lamp eyes, grey-bone plates over dark, wide mouth in the belly, cannon for one arm and claw for the other, exhausts, heavy feet
@@ -230,14 +231,16 @@ rhinocalf rhinocalf = Wooly Rhino Calf 26296: long brown wool, great grey horn, 
 spectralfootman scourgedfootman = Scourged Footman 23496: grey-green dead skin, bald, tongue hanging out, blue tabard with a gold lion, white shoulders edged in blue, blue cape, plate bracers and greaves, blue and gold shield, sword
 turtle turtle_sand = Sand Turtle 14661: pale green-grey scaled skin, shell of brown spikes, ribbed rim, orange eyes, open beak
 mechagnome mechalaborer = Fizzcrank Mechagnome 24103: round riveted head with a third eye in the brow, moustache and small round ears, glowing gem in the breastplate, glowing seams at shoulders and hips, bronze plate, boxy bracers, iron fingers, heavy boots
-~ nerubian gorloc kvaldir magnataur shadowmage brute zombie snobold waterelemental necromancer wyrmkin ghoul apparition buccaneer stag wolf vulture eagle abomination airelemental borer crab gargoyle goblin iceelemental manawyrm moth murloc taurencaster whelp bogbeast minion skelmage
+~ nerubian gorloc kvaldir magnataur shadowmage brute zombie snobold waterelemental necromancer wyrmkin ghoul apparition buccaneer stag wolf vulture eagle abomination airelemental crab gargoyle goblin iceelemental manawyrm moth murloc taurencaster whelp bogbeast minion skelmage
 
 @howlingfjord
+giant runegiant = Stone Giant 23356: firs growing off the back, two tall and two small, green bushes on the hump round the head, one dead root down the cheek to the chin, one hooked over the brow, a stub of a third, square jaw in chevrons, blunt teeth, glowing blue eyes, red-brown plates with points at shoulders, elbows and knees, pale chevrons down the belly to a pointed plate, mossy fists, brown stone
+spore spore = Spore 27907: a floating ball all of long thorns with broad roots, yellow at the crown, orange, red below, the lowest tipped green, golden motes round it, no eyes or limbs
 magnataur icehowl = Icehollow Behemoth 21718: blue face with a white beard, two great curled horns banded and tipped in metal, shaggy white pelt, blue hands with black claws, bracers, four-legged stance
 seal seal = Lion Seal 26333: high dark-green mane, broad warty muzzle, violet eyes, two lower tusks, bare tan body, clawed forefeet, tail trailing behind
 tuskcalf tuskcalf = Shoveltusk Calf 22639: broad grey-brown antlers with tines, two scooped tusks, black-violet shaggy coat, pale rump, yellow eyes
 vulture fjordcrow = Fjord Crow 15590: black feathers barred in grey, long spread wings, shaggy collar, dark beak, fanned tail, grey claws
-~ eagle worg bogbeast ironguard wolvar murloc bat snobold vargul valkyr ironrunner wolf bear crab chimaera spider tideseer apparition buccaneer fencreeper footpad gargoyle ghoul hippogryph brute necromancer rockelemental treant wargolem giant
+~ eagle worg bogbeast ironguard wolvar murloc bat snobold vargul valkyr ironrunner wolf bear crab chimaera spider tideseer apparition buccaneer fencreeper footpad gargoyle ghoul hippogryph brute necromancer rockelemental wargolem
 
 @dragonblight
 bearcub bearcub = Arctic Grizzly Cub 23946: white coat, small round ears with pink insides, black eyes and nose, short legs, dark claws, smooth muzzle
@@ -251,8 +254,9 @@ tuskarr tuskarr_indule = Deranged Indu'le Villager 23818: bare brown hide, white
 ~ nerubian wolvar ghoul jormungar crusader shadowmage abomination mammoth manawyrm apparition magnataur waterelemental geist frostwyrm drakkari lasher brute stag vulture bear airelemental deathknight frostgiant gargoyle golemling harpy iceelemental necromancer ram stonerevenant vargul wolf zombie inquisitor minion skelmage
 
 @grizzly
+frostgiant runegiant = Runed Giant 23828: firs growing off the back, two tall and two small, green bushes on the hump round the head, one dead root down the cheek to the chin, one hooked over the brow, a stub of a third, square jaw in chevrons, blunt teeth, glowing blue eyes, red-brown plates with points at shoulders, elbows and knees, pale chevrons down the belly to a pointed plate, mossy fists, brown stone
 havenhorse mustang = Highland Mustang 23958: chestnut and white patches, dark mane and tail, white blaze, white feathering over the hooves, no tack
-~ furbolg drakkari irondwarf vrykul bear zombie orc wargolem frostgiant earthen footpad ooze stag serpent wolf worg furbolgshaman ironrunner frostsaber goblin iceelemental moth necromancer threshadon vrykulseer
+~ furbolg drakkari irondwarf vrykul bear zombie orc wargolem earthen footpad ooze stag serpent wolf worg furbolgshaman ironrunner frostsaber goblin iceelemental moth necromancer threshadon vrykulseer
 
 @zuldrak
 bear bear_icepaw = Icepaw Bear 10618: cream coat, black claws, black nose, hump at the shoulder, red ears

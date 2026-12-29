@@ -13,7 +13,7 @@
 + arachnobot 29 103,32 Defendo-tank 66D | 3 103,32 97,31 102,26 100,36 106,35
 - arachnobot 18 97,24 Defendo-tank 66D
 + bogbeast 3 31,44 Magic-bound Ancient | 3 31,44 26,43
-+ borer 8 84,106 Scourged Flamespitter | 0 84,105
++ flamespitter 8 84,106 Scourged Flamespitter | 0 84,105
 = buccaneer 20 94,88 Northsea Mercenary, Northsea Thug
 + compactbot 2 89,34 55-D Collect-a-tron | 3 88,36 90,32
 + crab 8 39,83 Landing Crawler | 0 39,83 36,84 39,85 38,80
@@ -147,7 +147,7 @@
 + seal 55 137,110 Lion Seal, Lion Seal Whelp | 1 137,108 133,114 139,104 136,112 136,105
 = snobold 47 57,16 Gjalerhorn Scavenger, Gjalerhorn Worker
 = snobold 8 63,21 Gjalerhorn Scavenger, Gjalerhorn Worker
-+ treant 29 81,25 Spore | 1 81,25 85,25 78,26 78,23 81,22
++ spore 29 81,25 Spore | 1 81,25 85,25 78,26 78,23 81,22
 + tuskcalf 16 124,66 Shoveltusk Calf | 0 123,65 125,59 122,71 119,64 128,66
 + tuskcalf 14 50,63 Shoveltusk Calf | 0 50,63 51,69 45,67 55,62 51,58
 = valkyr 18 94,117 Blood Shade

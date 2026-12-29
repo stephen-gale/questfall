@@ -19,6 +19,9 @@
 #   python scripts/blender/giant.py <KayKit Adventurers dir> <out dir> [baelgar]
 # (baelgar: Bael'Gar and Magmus, who are the same giant in WoW: molten rock cracked black all over, a shaggy grey hide with a pale
 # ruff over his shoulders in the moss's place)
+#   python scripts/blender/giant.py <KayKit Adventurers dir> <out dir> runegiant
+# (runegiant: Grizzly Hills' Runed Giants and Howling Fjord's Stone Giants (2026-12-29): brown stone cut in pointed plates, chevrons down the belly,
+# two dead roots curling down over his face, bushes on his hump and fir trees growing out of his back)
 # writes <out>/giant.glb, giant.blend, giant_texture.png and giant_canyon_texture.png.
 import bpy, math, sys, os, random
 import numpy as np
@@ -28,9 +31,9 @@ import elemkit as K
 from elemkit import V, Part, BODY, EYE, rgb, mix, ss, fbm
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-KK, OUT = args[0], args[1]; LAVA = args[-1] == 'baelgar'
+KK, OUT = args[0], args[1]; LAVA = args[-1] == 'baelgar'; FIR = args[-1] == 'runegiant'
 
-MOSS, FACE, GRASS, NAIL = 13, 14, 15, 9   # (part ids: 9 = CLAW's slot, reused for the toenails and knuckles)
+MOSS, FACE, GRASS, NAIL = 13, 14, 15, 9; PLATE, ROOT, NEEDLE, BARK = 6, 7, 10, 11   # (part ids: 9 = CLAW's slot, reused for the toenails and knuckles)
 
 rig = K.load(KK, OUT, 'Giant_Rig')
 
@@ -73,6 +76,8 @@ fwd = (CT - CH).normalized()          # (the chest's lean)
 B(mb, CH.lerp(CT, 0.45) + V((0, 0.02, 0)), 0.36, 1.5, 0.95, 1.0)          # the chest, barrel-broad
 B(mb, CH.lerp(CT, 0.85) + V((0, 0.12, 0.04)), 0.26, 1.7, 1.0, 0.75)        # the hump behind and above the head
 B(mb, SP.lerp(CH, 0.5) + V((0, 0.0, 0)), 0.3, 1.25, 0.95, 1.0)            # the belly
+if FIR:      # (his hump stands higher than his head, with the wood on it)
+    B(mb, CT + V((0, 0.2, 0.12)), 0.27, 1.6, 0.95, 0.85); B(mb, SP.lerp(CH, 0.7), 0.32, 1.35, 0.95, 1.0)
 B(mb, HP + V((0, 0.0, 0.08)), 0.26, 1.2, 0.95, 0.85)                      # the hips
 B(mb, CH.lerp(CT, 0.55) + V((0, -0.2, -0.04)), 0.2, 1.6, 0.6, 0.9)        # the pecs, forward
 B(mb, HD.lerp(HT, 0.45) + V((0, 0.02, 0)), 0.15, 1.1, 1.0, 1.1)            # the head's mass behind the face
@@ -124,14 +129,24 @@ for s in (1, -1):
 # ridges running down the chest to a point -------------------------------------------------------------------------
 tree0 = K.surface([body])
 FTOP = HT.z + 0.08                      # (the crown, just above the head bone's tip)
-FBOT = SP.lerp(CH, 0.62).z              # (the beard's point, down on the chest)
+FBOT = SP.lerp(CH, 0.62).z + (0.2 * (FTOP - SP.lerp(CH, 0.62).z) if FIR else 0)              # (the beard's point, down on the chest)
 FH = FTOP - FBOT
 def face_w(t):   # half-width along the face, t = 0 at the beard's point, 1 at the crown
+    if FIR: return 0.17 + 0.095 * ss(0, 0.22, t) - 0.035 * ss(0.6, 0.85, t)      # (no beard: a long jaw, square at the chin)
     if t < 0.59: return 0.035 + 0.215 * (t / 0.59) ** 0.7                  # the beard, tapering to its point
     if t < 0.86: return 0.25 + 0.008 * math.sin((t - 0.59) / 0.27 * math.pi)  # mouth and cheeks, broad
     return 0.25                                                          # the crown band, square
 def face_off(u, t):   # how far the surface stands forward of the base sheet (u = -1..1 across)
     z = t; au = abs(u)
+    if FIR:      # a stone skull: furrowed brow, small deep eyes, a flat nose, a scowl with blunt teeth up out of it, and a great jaw cut in chevrons
+        g_ = lambda c, w: math.exp(-((z - c) / w) ** 2); d = 0.07 * (1 - u * u) ** 0.5 + 0.075 * ss(0.62, 0.36, z) * (1 - 0.35 * u * u)
+        d += 0.058 * g_(0.865 + 0.03 * au, 0.03) * (1 - 0.25 * u * u); d += 0.03 * g_(0.925 - 0.03 * au, 0.018) + 0.02 * g_(0.975 - 0.05 * au, 0.014)      # brow and furrows
+        for e in (-0.42, 0.42): d -= 0.085 * math.exp(-((u - e) / 0.2) ** 2 - ((z - 0.79) / 0.03) ** 2); d += 0.04 * math.exp(-((u - e * 1.25) / 0.24) ** 2 - ((z - 0.71) / 0.03) ** 2)      # sockets over cheekbones
+        d += 0.09 * math.exp(-(u / 0.2) ** 2) * ss(0.6, 0.64, z) * ss(0.84, 0.76, z); d += 0.03 * math.exp(-(u / 0.32) ** 2 - ((z - 0.645) / 0.02) ** 2)
+        m = 0.53 - 0.07 * au ** 1.6; mouth = ss(m - 0.045, m - 0.03, z) * ss(m + 0.045, m + 0.03, z) * ss(0.86, 0.76, au); d -= 0.075 * mouth; d += 0.045 * g_(m + 0.062, 0.018) * ss(1, 0.7, au)
+        for e, w in ((-0.55, 0.1), (-0.2, 0.085), (0.2, 0.085), (0.55, 0.1)): d += 0.095 * ss(w, w * 0.5, abs(u - e)) * ss(m - 0.06, m - 0.035, z) * ss(m + 0.045, m + 0.01, z)      # teeth
+        for c in (0.4, 0.27, 0.14): q = z - c - 0.13 * au; d += 0.045 * ss(-0.1, 0.0, q) * ss(0.055, 0.0, q)      # the jaw's chevrons, each lip over the next
+        return d
     d = 0.06 * (1 - u * u) ** 0.5                                            # rounded across
     # The crown: a square band across the top, standing out, fluted with upright grooves, a shadowed groove under it.
     band = ss(0.875, 0.895, z) * (0 if LAVA else 1)
@@ -173,7 +188,7 @@ for j in range(NT):
         loc, n = K.hit(tree0, V((x * 0.9, -2, zt)), V((0, 1, 0)))
         yb = loc.y if loc else -0.3
         y = yb + 0.02 - face_off(u, t) - 0.04 * (1 - u * u) - (0.03 * ss(0, 0.5, t) + 0.05 * ss(0.5, 0.62, t))
-        rnd = ss(0.8, 1.0, t) if LAVA else 0; verts.append(V((x * (1 - 0.3 * rnd), y + 0.1 * rnd * rnd, zt - 0.13 * rnd * abs(u) ** 2.5 + 0.05 * rnd))); gs.append(t)      # (his crown is domed)
+        rnd = ss(0.8, 1.0, t) if LAVA or FIR else 0; verts.append(V((x * (1 - 0.3 * rnd), y + 0.1 * rnd * rnd, zt - 0.13 * rnd * abs(u) ** 2.5 + 0.05 * rnd))); gs.append(t)      # (his crown is domed)
         bones.append('head' if t > 0.45 else 'chest')
         pids.append(FACE)
 faces = []
@@ -200,7 +215,7 @@ m = face.modifiers.new('D', 'DECIMATE'); m.decimate_type = 'DISSOLVE'; m.angle_l
 m = face.modifiers.new('T', 'TRIANGULATE'); bpy.ops.object.modifier_apply(modifier=m.name)
 # (blend the weights: the beard rides the chest, the face the head)
 for v in face.data.vertices:
-    t = (v.co.z - FBOT) / FH; w = ss(0.38, 0.55, t)
+    t = (v.co.z - FBOT) / FH; w = 1 if FIR else ss(0.38, 0.55, t)
     face.vertex_groups['head'].add([v.index], w, 'REPLACE'); face.vertex_groups['chest'].add([v.index], 1 - w, 'REPLACE')
 for p in face.data.polygons: p.use_smooth = True
 print('FACE tris', K.tris(face))
@@ -211,7 +226,7 @@ ftree = K.surface([face])
 for s in (1, -1):
     zt = FBOT + FH * 0.795
     loc, n = K.hit(ftree, V((0.42 * face_w(0.795) * s, -2, zt)), V((0, 1, 0)))
-    K.ellipsoid(bits, loc + V((0, 0.006, 0)), (0.022, 0.01, 0.01), EYE, 'head', seg=10, rings=6, g=1.0)
+    K.ellipsoid(bits, loc + V((0, 0.006, 0)), (0.034, 0.016, 0.017) if FIR else (0.022, 0.01, 0.01), EYE, 'head', seg=10, rings=6, g=1.0)
 
 # ---- The moss: a thick mantle over the shoulders and back, up round the face like a hood, and grass standing up off
 # it ---------------------------------------------------------------------------------------------------------------
@@ -254,14 +269,14 @@ def tuft(loc, n, out, k=3, L=(0.07, 0.15), w=0.042):
                  GRASS, bone, bend=out + V((0, 0, -0.4)), bendk=0.7, sides=5, rings=3, flat=0.45, twist=R.uniform(-1, 1), g0=0.0, g1=1.0)
 spots = list(mantle_pts); R.shuffle(spots)
 spots = [p for p in spots if abs(p[0].x) < 0.38]   # (off the shoulders' ends the arms swing them away from the body)
-for loc, n in spots[:70 if LAVA else 40]:
+for loc, n in spots[:70 if LAVA else 52 if FIR else 40]:
     out = V((loc.x, loc.y * 0.6, 0)); out = out.normalized() if out.length > 0.05 else V((0, 0.5, 0))
     ml, mn = K.hit(mtree, V((loc.x, loc.y, 3)), V((0, 0, -1)))   # (on the mantle's surface, not buried in it)
     if ml: tuft(ml + mn * 0.01, mn, out, L=(0.2, 0.36) if LAVA else (0.1, 0.2), w=0.055 if LAVA else 0.05)
 # The hood: up both sides of the face and over the crown.
 for sd in (1, -1):
-    for k in range(8):
-        t = 0.5 + 0.07 * k
+    for k in range(4 if FIR else 8):
+        t = (0.78 if FIR else 0.5) + 0.07 * k
         zt = FBOT + FH * t
         loc, n = onbody(V(((face_w(t) + 0.03) * sd, -2, zt)), V((0, 1, 0)))
         if loc: tuft(loc + V((0, 0.05, 0)), n, V((sd, 0.3, 0.2)).normalized(), k=3 if LAVA else 2, L=(0.18, 0.32) if LAVA else (0.08, 0.15), w=0.05)
@@ -269,7 +284,68 @@ for k in range(5):
     x = -0.18 + 0.09 * k
     ml, mn = K.hit(mtree, V((x, 0.14, 3)), V((0, 0, -1)))
     if ml: tuft(ml, V((0, 0.3, 1)).normalized(), V((x * 2, 0.8, 0.4)).normalized(), k=3, L=(0.1, 0.17), w=0.05)
+if FIR:      # bushes: round clumps of small leaves crowding his hump, over his crown and down behind the shoulders
+    for cx, cy, rr in ((0, 0.12, 0.13), (-0.17, 0.08, 0.12), (0.18, 0.1, 0.12), (-0.33, 0.12, 0.1), (0.34, 0.12, 0.1), (-0.1, 0.32, 0.12), (0.12, 0.33, 0.12)):
+        c = K.hit(mtree, V((cx, cy, 3)), V((0, 0, -1)))[0] or CT
+        for i in range(26): a, h = i * 2.4, (i + 0.5) / 26; d = V((math.sqrt(1 - h * h) * math.cos(a), math.sqrt(1 - h * h) * math.sin(a), h)); K.tongue(grass, c + d * rr * 0.7, d + V((R.uniform(-0.4, 0.4), R.uniform(-0.4, 0.4), 0.1)), R.uniform(0.08, 0.13), 0.034, GRASS, 'chest', bend=V((d.x, d.y, -0.5)), bendk=0.6, sides=4, rings=3, flat=0.45, twist=R.uniform(-1, 1), g0=0.1, g1=1.0)
 grass = grass.build()
+
+# ---- The Runed Giant's own: plates, roots and trees ----
+extra = []
+if FIR:
+    stone, wood = Part('giant_plates'), Part('giant_trees'); btree = K.surface([body] + legs)
+    def cord(part, pts, radii, pid, bone, sides=6, n=None):
+        n = n or len(radii); P = [V(p) for p in pts]; P = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]; C = []
+        for k in range(n):
+            t = k / (n - 1) * (len(P) - 3); i = min(int(t), len(P) - 4); t -= i; a, b, c, d = P[i:i + 4]; C.append((b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t * t + (b * 3 - a - c * 3 + d) * t ** 3) * 0.5)
+        vs, gs = [], []
+        for i, p in enumerate(C):
+            u, w = K.frame(C[min(i + 1, n - 1)] - C[max(i - 1, 0)]); q = i / (n - 1) * (len(radii) - 1); e = min(int(q), len(radii) - 2); rr = radii[e] + (radii[e + 1] - radii[e]) * (q - e)
+            for k in range(sides): a = math.tau * k / sides + 0.4 * i; vs.append(p + (u * math.cos(a) + w * math.sin(a)) * rr * (1 + 0.16 * math.sin(3.1 * i + 2 * k))); gs.append(i / (n - 1))
+        part.add(vs, [(i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k) for i in range(n - 1) for k in range(sides)] + [tuple(range(sides))[::-1], tuple(range((n - 1) * sides, n * sides))], pid, gs, bone); return C
+    def slab(c, n, tip, w, L, bone, th=0.06, pid=PLATE):
+        """A plate of rock standing off him: five-cornered, its long corner towards `tip`, bevelled, thick."""
+        n = n.normalized(); t = (tip - n * tip.dot(n)).normalized(); x = t.cross(n).normalized(); O = [(-0.8, -0.45), (0.8, -0.5), (1.0, 0.25), (0.12, 1.0), (-0.95, 0.3)]
+        vs = [c + x * a * w + t * b * L - n * th for a, b in O] + [c + x * a * w + t * b * L + n * th * 0.3 for a, b in O] + [c + x * a * w * 0.74 + t * b * L * 0.74 + n * th for a, b in O]
+        stone.add(vs, [tuple(range(5))[::-1], tuple(range(10, 15))] + [(j * 5 + i, j * 5 + (i + 1) % 5, j * 5 + 5 + (i + 1) % 5, j * 5 + 5 + i) for j in (0, 1) for i in range(5)], pid, [0.1] * 5 + [0.6] * 5 + [1.0] * 5, bone)
+    for s in (1, -1):
+        side = 'l' if s > 0 else 'r'; ua, ue, la, le = bh(f'upperarm.{side}'), bt(f'upperarm.{side}'), bh(f'lowerarm.{side}'), bt(f'lowerarm.{side}'); ax = (le - la).normalized()
+        slab(ua + V((0.14 * s, -0.04, 0.33)), V((0.35 * s, -0.25, 1)), V((s, 0, 0.3)), 0.2, 0.24, f'upperarm.{side}', 0.075); slab(ua + V((0.1 * s, -0.25, 0.14)), V((0.3 * s, -1, 0.35)), V((s, 0, 0.45)), 0.17, 0.22, f'upperarm.{side}'); slab(ua + V((0.12 * s, 0.27, 0.16)), V((0.3 * s, 1, 0.4)), V((s, 0, 0.4)), 0.18, 0.22, f'upperarm.{side}')
+        for k, t in enumerate((0.1, 0.5, 0.9)):      # the forearm banded in three, each band's corners out past the next
+            c = la.lerp(le, t); r0 = 0.2 + 0.035 * k
+            for a in (0.2, 1.7, 3.3, 4.8): u, w = K.frame(ax); d = u * math.cos(a) + w * math.sin(a); slab(c + d * r0, d, -ax, 0.13, 0.15, f'lowerarm.{side}', 0.035)
+        kb = bt(f'upperleg.{side}'); slab(kb + V((0.01 * s, -0.17, 0.04)), V((0, -1, 0.25)), V((0, 0, 1)), 0.12, 0.17, f'lowerleg.{side}', 0.045); slab(bh(f'lowerleg.{side}').lerp(bt(f'lowerleg.{side}'), 0.6) + V((0.03 * s, -0.14, 0)), V((0.1 * s, -1, 0.1)), V((0, 0, -1)), 0.12, 0.13, f'lowerleg.{side}', 0.035)
+        slab(bh(f'upperleg.{side}') + V((0.15 * s, -0.08, -0.05)), V((s, -0.5, 0.1)), V((0.2 * s, 0, -1)), 0.13, 0.17, f'upperleg.{side}', 0.045)
+    # the belly's plates: three deep chevrons, one under another, and the pointed one over his loins
+    for k, (z, w) in enumerate(((SP.z + 0.14, 0.32), (SP.z - 0.01, 0.31), (HP.z + 0.06, 0.27))):
+        for s in (1, -1):
+            c = [K.hit(btree, V((x * s, -2, z + 0.42 * x)), V((0, 1, 0)))[0] for x in (0.0, w * 0.5, w)]; c = [q or V((0, -0.3, z)) for q in c]; vs, gs = [], []
+            for i, q in enumerate(c): h = 0.1 - 0.02 * i; vs += [q + V((0, 0.03, h)), q + V((0, -0.05, h * 0.6)), q + V((0, -0.075, -h * 0.4)), q + V((0, 0.03, -h))]; gs += [0.2, 0.7, 1.0, 0.1]
+            stone.add(vs, [(i * 4 + j, i * 4 + (j + 1) % 4, i * 4 + 4 + (j + 1) % 4, i * 4 + 4 + j) for i in (0, 1) for j in range(4)] + [(0, 1, 2, 3), (11, 10, 9, 8)], PLATE, gs, 'spine' if k < 2 else 'hips')
+    slab(HP + V((0, -0.25, -0.08)), V((0, -1, 0.05)), V((0, 0, -1)), 0.15, 0.2, 'hips', 0.04)
+    # the roots: one up out of the hump, over his right brow and down past the jaw to a hooked end; the other short, down his left temple
+    F = lambda u, t, d=0.05: (K.hit(K.surface([face]), V((u * face_w(t), -2, FBOT + FH * t)), V((0, 1, 0)))[0] or V((u * 0.25, -0.5, FBOT + FH * t))) + V((0, -d, 0))
+    up_ = lambda x, y, z=0.02: (K.hit(K.surface([body, moss]), V((x, y, 4)), V((0, 0, -1)))[0] or CT) + V((0, 0, z))
+    a = cord(stone, [up_(-0.12, 0.16), up_(-0.24, 0.0, 0.05), F(-1.0, 0.93, 0.04) + V((-0.07, 0, 0.03)), F(-1.0, 0.72, 0.05) + V((-0.08, 0, 0)), F(-1.0, 0.45, 0.05) + V((-0.05, 0, 0)), F(-0.98, 0.2, 0.07) + V((-0.02, 0, 0)), F(-0.6, 0.06, 0.08)], [0.075, 0.07, 0.062, 0.055, 0.045, 0.034, 0.006], ROOT, 'head', n=16)
+    cord(stone, [up_(-0.02, 0.14), up_(-0.05, 0.0, 0.08), F(-0.12, 0.98, 0.07) + V((0, 0, 0.05)), F(-0.2, 0.9, 0.07), F(0.0, 0.8, 0.06)], [0.065, 0.062, 0.055, 0.042, 0.006], ROOT, 'head', n=11)
+    cord(stone, [up_(0.2, 0.12), F(1.0, 0.8, 0.02) + V((0.07, 0, 0)), F(1.0, 0.95, 0.06) + V((0.06, 0, 0.06)), F(0.95, 1.0, 0.08) + V((0.05, 0, 0.24))], [0.06, 0.066, 0.05, 0.005], ROOT, 'head', n=9)
+    cord(stone, [a[9], a[9] + V((-0.1, -0.05, -0.05)), a[9] + V((-0.12, -0.1, -0.17))], [0.03, 0.022, 0.004], ROOT, 'head', n=4)
+    # the firs: a bent trunk, tiers of drooping boughs with ragged ends, a bare spike at the crown
+    TR = random.Random(8)
+    def fir(root, lean, H, W, tiers, bone='chest'):
+        C = cord(wood, [root, root + V((lean.x * 0.15, lean.y * 0.15, H * 0.35)), root + V((lean.x * 0.6, lean.y * 0.6, H * 0.7)), root + V((lean.x, lean.y, H))], [0.075 * H / 1.5, 0.06 * H / 1.5, 0.035, 0.004], BARK, bone, sides=5, n=9)
+        for i in range(tiers):
+            t = 0.3 + 0.62 * i / (tiers - 1); q = t * 8; e = min(7, int(q)); c = C[e].lerp(C[e + 1], q - e); r = W * (1.05 - t) ** 0.75 * 1.15; nb = 9 if i < tiers - 1 else 6; a0 = TR.random() * 6
+            for k in range(nb):
+                a = a0 + math.tau * k / nb + TR.uniform(-0.15, 0.15); d = V((math.cos(a), math.sin(a), 0.28)); L = r * TR.uniform(0.82, 1.15); x = V((-math.sin(a), math.cos(a), 0)); vs, gs = [], []
+                # one bough: a broad drooping spray, its edges cut into points, thick along the middle
+                for j, (tt, ww) in enumerate(((0, 0.06), (0.4, 0.27), (0.5, 0.13), (0.74, 0.24), (0.82, 0.09), (1, 0.0))):
+                    m = c + V((d.x, d.y, 0)) * L * tt + V((0, 0, L * (0.22 * tt - 0.85 * tt * tt))); o_ = V((d.x, d.y, -0.7)) * 0.16 * L * (j in (1, 3)); dn = V((0, 0, -0.32 * L * ww))
+                    vs += [m + V((0, 0, 0.05 * (1 - tt))), m + x * ww * L + o_ + dn, m - x * ww * L + o_ + dn]; gs += [tt * 0.8, min(1, tt + 0.35), min(1, tt + 0.35)]
+                wood.add(vs, [(j * 3 + q, j * 3 + (q + 1) % 3, j * 3 + 3 + (q + 1) % 3, j * 3 + 3 + q) for j in range(5) for q in range(3)], NEEDLE, gs, bone)
+    ht = lambda x, y: (K.hit(K.surface([body, moss]), V((x, y, 4)), V((0, 0, -1)))[0] or CT) - V((0, 0, 0.06))
+    fir(ht(-0.22, 0.2), V((-0.3, 0.26, 0)), 1.05, 0.56, 4); fir(ht(0.2, 0.22), V((0.22, 0.2, 0)), 1.35, 0.62, 4); fir(ht(-0.42, 0.12), V((-0.3, 0.12, 0)), 0.75, 0.42, 3); fir(ht(0.44, 0.14), V((0.28, 0.1, 0)), 0.62, 0.36, 3)
+    extra = [stone.build(smooth=False), wood.build(smooth=False)]
 
 # ---- Knuckle and toe caps: blunt pale stone nails ----
 for s in (1, -1):
@@ -280,12 +356,15 @@ for s in (1, -1):
         K.ellipsoid(bits, c + V((0, 0.02, -0.005)), (0.045, 0.028, 0.022), NAIL, f'foot.{side}', seg=8, rings=5, g=0.7)
 bits = bits.build()
 
-parts = [body] + legs + [face, moss, grass, bits]
+parts = [body] + legs + [face, moss, grass, bits] + extra
 print('TRIS', {o.name: K.tris(o) for o in parts}, sum(K.tris(o) for o in parts))
 
 
 # ---- Paint ----------------------------------------------------------------------------------------------------------
 COATS = {
+    'runegiant': dict(rock=rgb(122, 86, 56), light=rgb(184, 150, 104), dark=rgb(70, 42, 26), crack=rgb(40, 26, 20),
+                      face=rgb(158, 142, 100), moss=rgb(78, 92, 34), moss_l=rgb(126, 138, 54), moss_d=rgb(36, 46, 18),
+                      grass=rgb(58, 84, 30), grass_t=rgb(134, 152, 62), eye=rgb(64, 214, 255), nail=rgb(116, 96, 66)),
     'baelgar': dict(rock=rgb(216, 104, 24), light=rgb(255, 186, 62), dark=rgb(120, 40, 12), crack=rgb(16, 6, 6),
                     face=rgb(150, 26, 8), moss=rgb(92, 82, 72), moss_l=rgb(150, 138, 124), moss_d=rgb(40, 34, 30),
                     grass=rgb(134, 104, 96), grass_t=rgb(236, 206, 196), eye=rgb(255, 220, 90), nail=rgb(110, 24, 10)),
@@ -331,7 +410,7 @@ def paint(Pt, C):
     e, tone = voronoi_edges(pos, 3.4, 11); e = e[..., None]; tone = tone[..., None]
     rock = mix(rock, C['dark'], np.clip(0.5 - tone, 0, 1) * 0.8); rock = mix(rock, C['light'], np.clip(tone - 0.5, 0, 1) * 0.5)
     rock = mix(rock, C['light'], ss(0.045, 0.015, e) * ss(0.008, 0.015, e) * 0.3)   # the plate's lit lip
-    rock = mix(rock, C['crack'], ss(0.009, 0.002, e) * 0.75)
+    rock = mix(rock, C['crack'], ss(0.024, 0.0, e) * 0.7 if FIR else ss(0.009, 0.002, e) * 0.75)
     if LAVA:      # molten: black crust thick along every crack, broken by finer ones, the slabs glowing hottest in their middles
         e2 = voronoi_edges(pos, 8.0, 5)[0][..., None]; rock = mix(C['dark'], C['rock'], ss(0.0, 0.09, e)); rock = mix(rock, C['light'], ss(0.07, 0.17, e) * ss(0.35, 0.65, n1) * 0.8)
         rock = mix(rock, C['crack'], np.clip(ss(0.05, 0.012, e) + ss(0.016, 0.004, e2) * 0.7 + ss(0.6, 0.72, n2) * 0.75, 0, 1) * 0.92)
@@ -350,14 +429,20 @@ def paint(Pt, C):
     mossc = mix(C['moss'], C['moss_l'], np.clip(up, 0, 1) * 0.6 + (n2 - 0.5) * 0.6)
     strands = fbm(pos * np.array([1, 1, 0.25], np.float32), 12.0, 2, 9)[..., None]
     mossc = mix(mossc, C['moss_d'], ss(0.5, 0.8, strands) * 0.55); mossc = mix(mossc, C['moss_l'], ss(0.4, 0.2, strands) * 0.3)
+    if FIR: mossmask = np.clip(mossmask * (1 - chestV) + ss(0.4, 0.62, n1 * 0.6 + n3 * 0.4) * ss(-0.3, 0.5, up) * 0.75 + ss(0.8, 1.0, np.abs(x)) * ss(0.36, 0.6, n1 * 0.55 + n3 * 0.45) * 0.85, 0, 1) * 0.9      # (no beard of moss down him: his plates show; green over the fists)
     stone = mix(rock, mossc, mossmask)
     stone = stone * (0.45 + 0.55 * ao)
     # The face: smoother stone, a touch lighter, the sockets and the beard's grooves dark.
+    ao_ = ao; ao = np.clip(ao, 0.42, 1) if FIR else ao      # (his jaw's narrow ledges bake speckled else)
     facec = mix(C['face'], C['light'], np.clip(up, 0, 1) * 0.6 + (n1 - 0.5) * 0.25)
-    facec = mix(facec, C['dark'], np.clip(-up, 0, 1) * 0.6)   # (undersides: brow, nose, lips, the beard's locks)
+    facec = mix(facec, C['dark'], np.clip(-up, 0, 1) * (0.22 if FIR else 0.6))   # (undersides: brow, nose, lips, the beard's locks)
     facec = mix(facec, C['light'], ss(0.6, 0.95, -nrm[..., 1:2]) * ss(0.0, 0.4, up + 0.3) * 0.35)        # (the planes facing out catch the light)
     facec = mix(facec, C['crack'], (1 - ao) ** 0.8 * 0.9)
     facec = facec * (0.35 + 0.65 * ao ** 1.4)
+    if FIR: m_ = (z - FBOT) / FH - 0.53 + 0.07 * np.clip(np.abs(x) / 0.265, 0, 1) ** 1.6; facec = facec * (1 - 0.8 * ss(0.036, 0.02, np.abs(m_)) * ss(0.22, 0.19, np.abs(x)) * ss(0.5, 0.2, ao_))
+    if FIR: u_ = np.abs(x) / 0.25; facec = mix(facec, rgb(206, 192, 150), np.maximum(ss(0.1, 0.07, np.abs(u_ - 0.55)), ss(0.085, 0.06, np.abs(u_ - 0.2))) * ss(-0.055, -0.04, m_) * ss(0.035, 0.015, m_) * ss(0.2, 0.45, ao_))      # (teeth)
+    if FIR: facec = mix(facec, C['dark'], sum(np.exp(-(((z - FBOT) / FH - c - 0.13 * u_ - 0.028) / 0.012) ** 2) for c in (0.4, 0.27, 0.14)) * ss(1.0, 0.8, u_) * 0.55)      # (the cuts between the jaw's chevrons)
+    ao = ao_
     if LAVA:      # his face the darkest of him, veins of fire down it and along his beard's grooves
         vein = voronoi_edges(pos * np.array([1, 1, 0.45], np.float32), 9.0, 7)[0][..., None]; facec = mix(rgb(96, 16, 8), rgb(20, 6, 6), ss(0.35, 0.65, n2)) * (0.5 + 0.5 * ao); facec = mix(facec, rgb(255, 122, 26), ss(0.0085, 0.002, vein) * 0.8); facec = mix(facec, rgb(150, 34, 10), ss(0.4, 0.9, up) * 0.6)
         stone = np.maximum(stone, mix(stone, rock, 0.75 * (1 - mossmask)))
@@ -366,20 +451,28 @@ def paint(Pt, C):
     mm = mix(mm, C['moss_l'], np.clip(up, 0, 1) * 0.55 * ss(0.4, 0.8, n2 + 0.2))
     mm = mix(mm, C['moss_d'], ss(0.5, 0.8, strands) * 0.5); mm = mix(mm, C['moss_l'], ss(0.4, 0.2, strands) * 0.35)
     grass = mix(C['grass'] * 0.6, C['grass'], ss(0.0, 0.4, g)); grass = mix(grass, C['grass_t'], ss(0.6, 1.0, g))
+    if FIR:
+        facec = mix(facec, mossc * (0.4 + 0.6 * ao), ss(0.5, 0.66, n1) * ss(0.4, 0.75, np.abs(x) / 0.25 + 0.3 * up) * 0.7)
+        pl = mix(C['dark'], rgb(134, 88, 58), ss(0.2, 0.75, g)); pl = mix(pl, C['light'], ss(0.85, 1.0, g) * (0.35 + 0.4 * np.clip(up + 0.4, 0, 1))); pl = mix(pl, rgb(126, 58, 36), ss(0.5, 0.7, n1) * 0.5); pl = mix(pl, C['crack'], ss(0.02, 0.0, voronoi_edges(pos, 5.0, 4)[0][..., None]) * 0.5)
+        pl = mix(pl, mossc, ss(0.5, 0.62, n2) * ss(0.0, 0.6, up) * 0.85) * (0.5 + 0.5 * ao); grain = np.sin(pos[..., 2:3] * 60 + 14 * n2)
+        root = mix(rgb(30, 25, 24), rgb(86, 74, 66), np.clip(0.4 + 0.5 * up, 0, 1)) * (0.8 + 0.3 * ss(0.2, 0.9, grain)) * (0.5 + 0.5 * ao); bark = mix(rgb(44, 34, 28), rgb(112, 90, 70), ss(0.0, 0.9, grain)) * (0.5 + 0.5 * ao)
+        needle = mix(rgb(16, 26, 14), rgb(50, 72, 38), ss(0.0, 0.75, g)); needle = mix(needle, rgb(110, 128, 72), ss(0.8, 1.0, g) * 0.6); needle = needle * (0.75 + 0.5 * ss(0.35, 0.65, fbm(pos, 26.0, 2, 6)[..., None])) * (0.7 + 0.35 * np.clip(up, 0, 1))
     nail = mix(C['rock'], C['light'], 0.5) * (0.6 + 0.4 * ao)
     col = stone
     S = lambda k: (pid == k)[..., None]
     col = np.where(S(FACE), facec, col); col = np.where(S(MOSS), mm, col); col = np.where(S(GRASS), grass, col)
+    if FIR:
+        for k, c in ((PLATE, pl), (ROOT, root), (BARK, bark), (NEEDLE, needle)): col = np.where(S(k), c, col)
     col = np.where(S(EYE), C['eye'] * np.ones_like(col), col); col = np.where(S(NAIL), nail, col)
     return col
 
 
 P = K.bake(parts, ao=True)
-NAME = 'baelgar' if LAVA else 'giant'
-for coat in (('baelgar',) if LAVA else ('grey', 'canyon')):
+NAME = 'baelgar' if LAVA else 'runegiant' if FIR else 'giant'
+for coat in ((NAME,) if LAVA or FIR else ('grey', 'canyon')):
     K.save_tex(paint(P, COATS[coat]), f'{OUT}/{NAME}{"_canyon" if coat == "canyon" else ""}_texture.png')
 for o in parts: o.data.materials.clear()
-K.materials(NAME, parts, f'{OUT}/{NAME}_texture.png', {'': ([BODY, FACE, MOSS, GRASS, NAIL], 0, None), '_glow': ([EYE], 0.35, None)})
+K.materials(NAME, parts, f'{OUT}/{NAME}_texture.png', {'': ([BODY, FACE, MOSS, GRASS, NAIL, PLATE, ROOT, NEEDLE, BARK], 0, None), '_glow': ([EYE], 0.7 if FIR else 0.35, None)})
 K.strip_attrs(parts)
 obj = K.join(parts, 'Mountain_Giant')
 K.export([obj], NAME)

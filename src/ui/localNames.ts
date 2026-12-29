@@ -333,7 +333,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     brute: 'Ziggurat Defender', zombie: 'Risen Longrunner', snobold: 'Magmoth Forager', waterelemental: 'Steam Rager', necromancer: 'Naxxanar Caster',
     wyrmkin: 'Coldarra Spellbinder', gnomebot: 'Sentry-bot 57-K', mechagnome: 'Fizzcrank Mechagnome', ghoul: 'En\'kilah Ghoul', apparition: 'Vengeful Taunka Spirit',
     buccaneer: 'Northsea Mercenary', stag: 'Marsh Caribou', wolf: 'Tundra Wolf', vulture: 'Carrion Condor', eagle: 'Oil-covered Hawk', abomination: 'Warsong Aberration',
-    airelemental: 'Enraged Tempest', borer: 'Scourged Flamespitter', crab: 'Landing Crawler', gargoyle: 'En\'kilah Gargoyle', goblin: 'Goblin Siege Engineer',
+    airelemental: 'Enraged Tempest', flamespitter: 'Scourged Flamespitter', crab: 'Landing Crawler', gargoyle: 'En\'kilah Gargoyle', goblin: 'Goblin Siege Engineer',
     iceelemental: 'Frozen Elemental', manawyrm: 'Arcane Serpent', moth: 'Bloodspore Moth', murloc: 'Winterfin Warrior', taurencaster: 'Bloodspore Firestarter',
     whelp: 'Nexus Drake Hatchling', arachnobot: 'Defendo-tank 66D', compactbot: '55-D Collect-a-tron', harvestgolem: 'Harvest Collector', mammothcalf: 'Mammoth Calf',
     rhinocalf: 'Wooly Rhino Calf', spectralfootman: 'Scourged Footman', turtle: 'Sand Turtle', bogbeast: 'Magic-bound Ancient', minion: 'Brittle Skeleton',
@@ -345,7 +345,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     ironrunner: 'Iron Rune Binder', wolf: 'Fanggore Worg', bear: 'Rabid Brown Bear', crab: 'Fjord Crawler', chimaera: 'Frostwing Chimaera', spider: 'Riven Widow',
     tideseer: 'Chillmere Oracle', apparition: 'Iron Rune Sage', buccaneer: 'Crazed Northsea Slaver', fencreeper: 'Thornvine Creeper', footpad: 'Deranged Explorer',
     gargoyle: 'Wildervar Sentry', ghoul: 'Decomposing Ghoul', hippogryph: 'Spotted Hippogryph', brute: 'Putrid Wight', necromancer: 'Necrotech',
-    rockelemental: 'Rampaging Earth Elemental', treant: 'Spore', wargolem: 'Iron Rune Destroyer', magnataur: 'Icehollow Behemoth', seal: 'Lion Seal',
+    rockelemental: 'Rampaging Earth Elemental', spore: 'Spore', wargolem: 'Iron Rune Destroyer', magnataur: 'Icehollow Behemoth', seal: 'Lion Seal',
     tuskcalf: 'Shoveltusk Calf', vulture: 'Fjord Crow', giant: 'Stone Giant',
   },
   dragonblight: {

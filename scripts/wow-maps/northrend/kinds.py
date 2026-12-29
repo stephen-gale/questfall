@@ -9,7 +9,7 @@ K=[
  (r'conquest hold|warsong (elite|champion)|horde conscript','orc'),(r'bloodspore (harvester|firestarter|roaster)','taurencaster'),(r'(iceskin|wildervar) sentry','gargoyle'),
  (r'dormant vrykul','vrykul'),(r'reanimated crusader|morbid carcass','zombie'),(r'plaguehound','plaguehound'),(r'blood drinker','drakkari'),(r'tiki warrior','drakkari'),
  (r'stitched brute|umbral brute','abomination'),(r'mam.toth disciple','kobold'),(r'zealot$(?<!snowplain zealot)|naxxanar caster|dark ritualist|shadow adept|shadow channeler|wyrm reanimator','necromancer'),
- (r'frosthowl','harpy'),(r'flamespitter','borer'),(r'shattertusk','mammoth'),(r'darkfallen','necromancer'),(r'water terror|viscous oil','waterelemental'),(r'stormfleet','kvaldir'),
+ (r'frosthowl','harpy'),(r'flamespitter','flamespitter'),(r'^spore$','spore'),(r'shattertusk','mammoth'),(r'darkfallen','necromancer'),(r'water terror|viscous oil','waterelemental'),(r'stormfleet','kvaldir'),
  # the vrykul, alive, dead and drowned
  (r'kvaldir|skadir','kvaldir'),(r'vargul|risen vrykul|reanimated corpse|vrykul soul|necrolord$(?<!en.kilah necrolord)|deathless watcher|fearsome horror|ymirheim|ymirjar','vargul'),
  (r'val.kyr|soulclaimer|servitor shade|blood shade|restless frostborn ghost','valkyr'),

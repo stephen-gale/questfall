@@ -6,6 +6,7 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',
+    'Northrend\'s Runed Giants, Spores and Scourged Flamespitters look as they do in WoW',
     'Class sets are armour alone, as in WoW: weapons, shields and orbs come from bosses',
     'Choose your character\'s skin, hair, beard, piercings and horns, all WoW\'s own',
     'Bosses already standing in their lair no longer announce that they rise',
