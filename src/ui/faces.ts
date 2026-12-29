@@ -21,8 +21,8 @@ export const maskOn = (of: string) => ready.get(of);
 /** The old points are looked up by the cube each is in (this many to a unit), near enough for a packed model's. */
 const FINE = 250, cube = (x: number, y: number, z: number) => ((x + 512) << 20) + ((y + 512) << 10) + z + 512;
 
-function fetchMask(race: string, woman: boolean): Promise<Mask | null> {
-  const k = `${race}_${woman ? 'f' : 'm'}`; let p = masks.get(k);
+function fetchMask(race: string, woman: boolean, feature?: string): Promise<Mask | null> {
+  const k = `${race}_${woman ? 'f' : 'm'}${feature ? `-${feature}` : ''}`; let p = masks.get(k);
   if (!p) {
     p = Promise.all([fetch(asset(`models/faces/${k}.bin`)).then(r => { if (!r.ok) throw new Error(k); return r.arrayBuffer(); }), new THREE.TextureLoader().loadAsync(asset(`models/faces/${k}.webp`))]).then(([b, paint]) => {
       const [rows, cols, spots] = new Uint32Array(b, 0, 3), n = rows * cols, at = new Int16Array(b, 12, (n + spots) * 3), old = new Set<number>();
@@ -43,16 +43,23 @@ export const BURNING: Record<string, number> = {
   ...Object.fromEntries('deepfury galgann grebmar stilgiss fineous angerforge argelmach hurley doomrel gorosh goraluk rend zigris targorr ironguard firebinder gundwarf darkironambassador thaurisson'.split(' ').map(k => [k, 0xff3010])),
   krick: 0x50e8ff, servantdrakuru: 0x90ff30, irondwarf: 0x60e0ff, ironrunner: 0x60e0ff,
 };
+/** The Undead whose jaws, straps and sores are their own in WoW's pictures of them, and townsfolk of each kind a common one (FEATURES, scripts/faces/looks.py). */
+export const FEATURED: Record<string, string> = {
+  moroess: 'bonejawed', nathanos: 'rotkissed', putricide: 'jawsome', technician: 'jawsome', fairbanks: 'bonejawed', scourgedfootman: 'rottingdrooler', plaguebrewer: 'putrid',
+  folk_bethor_deathless: 'cheeky', folk_faranell_deathless: 'rottingdrooler', folk_man_deathless: 'rotting', folk_elder_deathless: 'toothy', folk_flyer_deathless: 'toothy', folk_lady_deathless: 'stitched', folk_goodwife_deathless: 'cheeky',
+};
+/** And whose tongue hangs out, its colour. */
+export const TONGUES: Record<string, number> = { folk_faranell_deathless: 0x1c5a40 };
 /** Rares in a Dark Iron's armour who aren't one of them: their eyes don't burn (models.ts, by their coats). */
 export const COOL_EYED = new Set('tamrastormpike bolgaff dugganwildhammer captaingerogghammertoe diggerflameforge hegginstonewhisker malginbarleybrew'.split(' ').map(n => `r-${n}`));
 /** Give a just-loaded figure of this race its face. Call before the model's painted, joined or drawn to its build. `far`: a townsman,
  *  a mob or a boss, never seen as close as a hero is on the character screen, so a quarter of the triangles do; `eyes`: what they burn with (BURNING). */
-export async function wearMask(scene: THREE.Object3D, race = 'human', woman = false, far = false, eyes?: number) {
+export async function wearMask(scene: THREE.Object3D, race = 'human', woman = false, far = false, eyes?: number, feature?: string) {
   const kind = RACES[race]; if (!kind) return;
   const skins: THREE.SkinnedMesh[] = [];
   scene.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) skins.push(o as THREE.SkinnedMesh); });
   // (a hero's or townsman's head is a mesh of its own, and his hood another; a boss is all one)
-  const own = skins.filter(m => named(m) || named(m.parent)), heads = own.length ? own : skins, [mask] = heads.length ? await Promise.all([fetchMask(race, woman), own.length && !far ? hairReady() : null]) : [null];
+  const own = skins.filter(m => named(m) || named(m.parent)), heads = own.length ? own : skins, [mask] = heads.length ? await Promise.all([fetchMask(race, woman, feature), own.length && !far ? hairReady() : null]) : [null];
   if (!mask) return;
   if (!woman && LOWER[race]) for (const m of own.length ? skins.filter(m => LOWER[race]![0].test(m.name)) : skins) lower(m, LOWER[race]![1], LOWER[race]![2], kind.size, !own.length);
   if (race === 'gnome') for (const m of skins) if (/^Race_Ear/.test(m.name)) roundEar(m, kind.size, woman ? 0.065 : 0);
@@ -73,8 +80,8 @@ export async function wearMask(scene: THREE.Object3D, race = 'human', woman = fa
   for (const host of new Set(heads.map(m => (named(m.parent) ? m.parent! : own.length ? m : scene)))) {
     const parts = heads.filter(m => m === host || m.parent === host || !own.length), off = parts.map(m => bareOf(m, mask.old));
     if (off.reduce((n, o) => n + o.gone, 0) < 60) continue; // (a shut helm, or a head of its own)
-    const shines = (i: number) => /_glow/.test((parts[i].material as THREE.Material).name), order = parts.map((_, i) => i).sort((a, b) => +shines(a) - +shines(b) || off[b].gone - off[a].gone), on = parts[order[0]], face = maskOf(mask, on, far), mat = face.material as THREE.Material;
-    mat.userData.face = { of: `${race}_${woman ? 'f' : 'm'}`, shine: !!kind.shine, skin: kind.skin, at: off[order[0]].at };
+    const shines = (i: number) => /_glow/.test((parts[i].material as THREE.Material).name), order = parts.map((_, i) => i).sort((a, b) => +shines(a) - +shines(b) || off[b].gone - off[a].gone), on = parts[order[0]], face = maskOf(mask, on, far, !!feature), mat = face.material as THREE.Material;
+    mat.userData.face = { of: `${race}_${woman ? 'f' : 'm'}${feature ? `-${feature}` : ''}`, shine: !!kind.shine, skin: kind.skin, at: off[order[0]].at };
     const lit = parts.findIndex((_, i) => off[i].gone > 0 && shines(i));
     if (!own.length && lit >= 0) { mat.userData.face.shine = true; mat.userData.face.eyes = glowOf(parts[lit].material as THREE.MeshStandardMaterial, off[lit].at); }
     if (eyes !== undefined) { mat.userData.face.shine = true; mat.userData.face.eyes = new THREE.Color().setHex(eyes).toArray(); }
@@ -84,10 +91,10 @@ export async function wearMask(scene: THREE.Object3D, race = 'human', woman = fa
 }
 
 /** The mask as a mesh on this one's bones. Where it drops from one row to the next (under the nose), both are kept however few it has: without, an Orc's nostrils were smeared to his lip. */
-function maskOf(mask: Mask, on: THREE.SkinnedMesh, far: boolean): THREE.SkinnedMesh {
+function maskOf(mask: Mask, on: THREE.SkinnedMesh, far: boolean, whole = false): THREE.SkinnedMesh {
   const { rows, cols } = mask, step = far ? 2 : 1, some = (n: number) => { const o: number[] = []; for (let i = 0; i < n - 1; i += step) o.push(i); o.push(n - 1); return o; };
   const high = (r: number) => mask.points[(r * cols + (cols >> 1)) * 3 + 1], falls = Array.from({ length: rows - 1 }, (_, r) => r).filter(r => high(r) - high(r + 1) > 0.035),
-    R = [...new Set([...some(rows), ...falls.flatMap(r => [r, r + 1])])].sort((a, b) => a - b), C = some(cols), w = C.length, n = R.length * w, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), index: number[] = [];
+    R = [...new Set([...(whole ? Array.from({ length: rows }, (_, r) => r) : some(rows)), ...falls.flatMap(r => [r, r + 1])])].sort((a, b) => a - b), C = some(cols), w = C.length, n = R.length * w, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), index: number[] = [];
   R.forEach((r, y) => C.forEach((c, x) => { const i = y * w + x, q = (r * cols + c) * 3; for (let k = 0; k < 3; k++) { pos[i * 3 + k] = mask.points[q + k]; nor[i * 3 + k] = mask.normals[q + k]; } uv[i * 2] = c / (cols - 1); uv[i * 2 + 1] = r / (rows - 1); }));
   const long = (a: number, b: number) => Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1], pos[a * 3 + 2] - pos[b * 3 + 2]);
   for (let y = 0; y < R.length - 1; y++) for (let x = 0; x < w - 1; x++) { const a = y * w + x, b = a + 1, c = a + w, d = c + 1; if (long(b, c) < long(a, d)) index.push(a, c, b, b, c, d); else index.push(a, c, d, a, d, b); }
@@ -99,6 +106,24 @@ function maskOf(mask: Mask, on: THREE.SkinnedMesh, far: boolean): THREE.SkinnedM
   const mat = (on.material as THREE.MeshStandardMaterial).clone(); mat.name = 'face'; mat.map = mask.paint; mat.emissiveMap = null; mat.userData = {};
   const face = new THREE.SkinnedMesh(g, mat); face.name = 'Face'; face.userData.on = on.material; face.userData.put = toHead(on).invert().toArray(); face.bind(on.skeleton, on.bindMatrix); return face;
 }
+/** A face that's been put on changed for another of its people's: one of the Undead's Features (bare jaws, straps, sores). */
+export async function refaced(face: THREE.SkinnedMesh, race: string, woman: boolean, feature: string) {
+  const mask = await fetchMask(race, woman, feature); if (!mask) return;
+  const was = face.geometry, g = cut.get(was) ?? new Map<string, THREE.BufferGeometry>(); cut.set(was, g);
+  if (!g.has(feature)) {
+    const made = maskOf(mask, face, false).geometry;
+    // (its paint goes by where it is on the figure: worked out from the old one's, which stands in the same place)
+    const p = was.getAttribute('position'), a = was.getAttribute('paintP'), y = was.getAttribute('paintY'), n = p.count, w = new THREE.Vector3(), q = new THREE.Vector3(), of = (at: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, i: number[]) => new THREE.Matrix4().set(...([0, 1, 2].flatMap(k => i.map(j => at.getComponent(j, k))).concat(1, 1, 1, 1) as Parameters<THREE.Matrix4['set']>));
+    if (a && y) {
+      const far = (score: (v: THREE.Vector3) => number) => { let b = 0, s = -Infinity; for (let i = 0; i < n; i++) { const k = score(w.fromBufferAttribute(p, i)); if (k > s) { s = k; b = i; } } return b; }, i0 = far(v => v.x), i1 = far(v => -v.x), i2 = far(v => v.y), i3 = far(v => v.z - Math.abs(v.y) * 0.1), i = [i0, i1, i2, i3], by = of(a, i).multiply(of(p, i).invert());
+      const np = made.getAttribute('position'), P = new Float32Array(np.count * 3), Y = new Float32Array(np.count); for (let k = 0; k < np.count; k++) { q.fromBufferAttribute(np, k).applyMatrix4(by).toArray(P, k * 3); Y[k] = P[k * 3 + 1]; }
+      made.setAttribute('paintP', new THREE.BufferAttribute(P, 3)); made.setAttribute('paintY', new THREE.BufferAttribute(Y, 1));
+    }
+    g.set(feature, made);
+  }
+  face.geometry = g.get(feature)!; const mat = face.material as THREE.MeshStandardMaterial; mat.map = mask.paint; mat.userData.face = { ...mat.userData.face, of: `${race}_${woman ? 'f' : 'm'}-${feature}` };
+}
+const cut = new WeakMap<THREE.BufferGeometry, Map<string, THREE.BufferGeometry>>();
 export const headOf = (m: THREE.SkinnedMesh) => m.skeleton.bones.findIndex(b => b.name === 'head');
 /** Moustaches (and the dwarves' beards under them) were hung for the old, longer noses: how far down and back they go to sit under these, in a human head's measure. */
 const LOWER: Partial<Record<string, [RegExp, number, number]>> = { gnome: [/^Race_Hair/, 0.027, 0.045], dwarf: [/^Race_Beard/, 0.013, 0.03] };

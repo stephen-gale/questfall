@@ -1553,6 +1553,15 @@ function flyOn(s: State, f: Flight, ev: GameEvent[]) {
 /** Whether an ability has an enemy in range to use it on (its button lit, rage or Focus permitting): in reach for the
  *  Knight's blows, Thunder Clap's radius for it, Charge's range (not too close) for it, bow range for the Archer's
  *  shots; Frost Trap any time. */
+/** Whether a blow of `k`'s would land on `e` at its opener's strength (Skill.fresh: Ambush). */
+const opensOn = (p: Player, k: Skill, e: Enemy) => !!k.fresh && (!!p.unseen || e.hp > e.maxHp * FRESH_OVER);
+/** Whether a move pressed now would land at its opener's strength, on whoever it would go for: its button glows. */
+export function opensNow(s: State, id: AbilityId): boolean {
+  const k = skillOf(id), p = s.player; if (!k?.fresh || !inRangeFor(s, id)) return false;
+  const reach = k.range ?? (isRanged(s.cls) ? RANGED.range : mods(s).reach + PLAYER.radius + 0.5), near = (e?: Enemy | null): e is Enemy => !!e && targetable(e) && len(sub(e.pos, p.pos)) <= reach + ENEMIES[e.type].radius;
+  const mine = s.enemies.find(e => e.id === p.target), e = near(mine) ? mine : pickTarget(s, reach + 1, p.facing);
+  return near(e) && opensOn(p, k, e);
+}
 export function inRangeFor(s: State, want: AbilityId): boolean {
   const p = s.player, m = mods(s), id = TWIN[want] ?? want; // (a twin class's moves: their Warrior's or Hunter's twins')
   const near = (r: number, min = 0) => s.enemies.some(e => { const d = len(sub(e.pos, p.pos)); return targetable(e) && d <= r + ENEMIES[e.type].radius && d >= min; });
@@ -2290,7 +2299,7 @@ function landSkill(s: State, id: SkillId, e: Enemy | null, at: Vec, ev: GameEven
     if (k.damage) {
       const x = k.damage + (k.perDot ? k.perDot * dotsOn(o) : 0), big = x >= 1.5;
       if (k.pet) ev.push({ type: 'petBite', target: o.id });
-      damageEnemy(s, o, unit * part * x * (k.fresh && (p.unseen || o.hp > o.maxHp * FRESH_OVER) ? 1 + k.fresh : 1), norm(sub(o.pos, p.pos)), STRIKE.knock * (big ? 1.5 : 0.7), big, k.pet ? 'pet' : big ? 'heroic' : k.radius ? 'clap' : 'strike', n || part < 1 ? 0 : STRIKE.hitstop * (big ? 1.4 : 0.8), ev, { crit: (m.archer ? m.shotCrit : 0) + x9.crit, early });
+      damageEnemy(s, o, unit * part * x * (opensOn(p, k, o) ? 1 + k.fresh! : 1), norm(sub(o.pos, p.pos)), STRIKE.knock * (big ? 1.5 : 0.7), big, k.pet ? 'pet' : big ? 'heroic' : k.radius ? 'clap' : 'strike', n || part < 1 ? 0 : STRIKE.hitstop * (big ? 1.4 : 0.8), ev, { crit: (m.archer ? m.shotCrit : 0) + x9.crit, early });
     }
     if (!alive(o)) continue;
     if ((k.stun || x9.stun) && !isBoss(o.type)) { o.state = 'stunned'; o.t = (k.stun ?? 0) + x9.stun; o.token = false; }

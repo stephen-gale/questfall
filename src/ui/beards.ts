@@ -23,6 +23,8 @@ export const STYLES = {
   chin: { chin: 5, hang: 0.05, point: 0.6 },
   jaw: { chin: 15, hang: 0.07, point: 0.45 },
   braid: { chin: 15, hang: 0.26, point: 0.6 },
+  /** None: only what he was modelled with taken off (an Undead whose own jaw shows, FEATURED in faces.ts). */
+  shaven: {},
   point: { chin: 9, hang: 0.3, point: 0.85 },
 } satisfies Record<string, Shell>;
 export type Beard = keyof typeof STYLES;
@@ -34,10 +36,10 @@ export const BEARDS: Record<string, Beard | [Beard, number]> = {
   servantdrakuru: ['point', 0xc89a3c], wushoolay: 'chin', dustwraith: 'point', sezzziz: 'chin', jammalan: 'chin',
   bruegal: ['dwarf', 0x23234e], darkironambassador: 'belt', folk_greywhisker_dwarf: 'dwarf', folk_magellas_dwarf: 'dwarf', folk_magni_dwarf: ['dwarf', 0xe08a34], folk_rohan_dwarf: ['dwarf', 0x8f8d9a], folk_mekkatorque_gnome: 'full', folk_jepetto_gnome: 'full', folk_overspark_gnome: 'full',
   mastrogonde: 'goatee', forgottenpeasant: 'goatee', wyrmculthewer: 'droop', tirisfalfarmer: 'goatee', deserter: 'goatee', dalaranworker: 'full', apothecary: 'goatee', unyieldingfootman: 'goatee',
-  scarletinfantry: 'long', scarletmarksman: 'full', scarletminer: 'full', scarletpeasant: 'goatee', valroth: 'full', caliph: 'chin', doane: 'full', naxcult: 'full', shadearan: 'long', moroess: 'droop', fairbanks: 'chin', veras: 'goatee',
+  scarletinfantry: 'long', scarletmarksman: 'full', scarletminer: 'full', scarletpeasant: 'goatee', valroth: 'full', caliph: 'chin', doane: 'full', naxcult: 'full', shadearan: 'long', moroess: 'shaven', fairbanks: 'shaven', nathanos: 'shaven', plaguebrewer: 'shaven', gravewarden: 'shaven', deathstalker: 'shaven', veras: 'goatee',
   zalaphil: 'full', deathsworn: 'full', azshir: 'droop', minerjohnson: 'tuft', spellscribe: 'goatee', forresten: 'goatee', lorthander: ['chin', 0xc8702c],
   folk_shaw_human: 'goatee', folk_benedictus_human: ['full', 0xd4d0c8], folk_topper_human: 'full', folk_trias_human: 'tuft', folk_staghelm_nightelf: 'long', folk_mordent_nightelf: 'goatee',
-  folk_faranell_deathless: 'point', folk_khadgar_human: ['long', 0xe0dedc], folk_rhonin_human: 'goatee', folk_vargoth_human: 'full',
+  folk_faranell_deathless: 'shaven', folk_khadgar_human: ['long', 0xe0dedc], folk_rhonin_human: 'goatee', folk_vargoth_human: 'full',
   cobrahn: 'droop', pythas: 'goatee', serpentis: 'long', silverlaine: ['goatee', 0xb4aca4], springvale: 'full', lorgusjett: 'goatee', loksey: ['moustache', 0x6a3c1c], mograine: 'full', krastinov: 'goatee', alexei: 'goatee', willey: ['moustache', 0x3a2820], galford: 'full', skarloc: 'full',
   dalronn: 'long', urom: 'full', eadric: ['moustache', 0x9a968e], alerius: 'full', krick: 'full',
   guarddwarf: ['dwarf', 0xc8642a], gundwarf: ['dwarf', 0x6e4a30], firebinder: ['belt', 0xd8702a], stoutbeard: 'belt', galgann: 'full', deepfury: 'belt', grebmar: 'dwarf', stilgiss: 'dwarf', fineous: 'dwarf', angerforge: 'dwarf', argelmach: 'dwarf', hurley: 'belt', doomrel: 'dwarf',
@@ -75,6 +77,7 @@ export async function wearBeard(body: THREE.Object3D, style: Beard, colour?: THR
   body.traverse(o => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh) (m.name === 'Face' ? faces : skins).push(m); });
   const tusks = faces.some(f => /^(orc|troll)/.test((f.material as THREE.Material).userData.face?.of ?? ''));
   let his: { colour: THREE.Color; at: number[] } | undefined; if (mob) for (const m of skins) his = (shave(m, 'cheeks' in STYLES[style], tusks) ?? (colour === undefined ? undefined : crown(m, new THREE.Color(colour)))) ?? his;
+  if (style === 'shaven') return;
   for (const face of faces) {
     const of = ((face.material as THREE.Material).userData.face as { of: string }).of, grid = maskOn(of), put = face.userData.put as number[] | undefined; if (!grid || !put || face.parent!.getObjectByName('Beard')) continue;
     const g = geometryOf(grown(grid, STYLES[style])).applyMatrix4(new THREE.Matrix4().fromArray(put)), n = g.getAttribute('position').count, bone = headOf(face), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);

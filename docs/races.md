@@ -41,7 +41,7 @@ Built 2026-12-26 (Steve: "Create male and female of each class and race combo").
 | Human | Short hair and a heavy jaw; long hair, slighter | Matches |
 | Dwarf | A great beard; braids and no beard | Matches |
 | Night Elf | Broad, long brows; slim, long hair | Matches; the men have no beard |
-| Undead | Both gaunt; long hair on the women | Matches, kept gentle (Steve 2026-12-15) |
+| Undead | Both gaunt and stooped, elbows and knees bare bone; long hair on the women | Matches (Steve 2026-12-29: "Try matching wow now"; bones `src/ui/barebones.ts`) |
 | Orc | Massive arms, stooped, great tusks; upright, a ponytail, small tusks | Matches |
 | Troll | Long tusks and nose; short ones | Matches |
 | Gnome | Moustache; bunched hair | Matches |
@@ -71,7 +71,7 @@ From three or more large WoW pictures of every race, men and women (Steve: "Chec
 | Night Elf | Long face, amber glowing eyes, long leafy brows, straight nose | White glowing eyes, brows past the temples, marks round the eyes, blue-grey lips |
 | Gnome | Big round nose, thick brows, wide mouth, big round ears | Huge green eyes, heavy lashes, brown brows, small nose, a smile |
 | Draenei | Cyan eyes, dark brows, carved folds, plates in the skin's own colour | Large cyan eyes, flicked lashes, thin brows, mauve lips, a pale scale on the brow |
-| Forsaken | Yellow eyes, hollow cheeks (kept gentle: Steve) | Yellow eyes, dark lips, thin brows |
+| Undead | Yellow eyes with no pupils, deep sockets, sunken cheeks, dark creases round a thin mouth; the rest is their Feature (`docs/customisation.md`) | Yellow eyes, dark lips, thin brows |
 | Blood Elf | Green glowing eyes, long rising golden brows, straight nose | Large green eyes, thin rising brows, rosy lips |
 | Orc | Short flat wide nose, a heavy ridge with no hair, orange eyes, teeth and tusks | Smaller tusks, black brows, dark lips, orange eyes |
 | Troll | Long drooping nose, heavy ridge, orange eyes, blue lips, big tusks | Strong nose, dark lips, orange eyes, small tusks |

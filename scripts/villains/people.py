@@ -44,7 +44,7 @@ def people():
         name, who, clothes = (c.strip() for c in line.split(' | '))
         cls, race, sex, *dyes = who.split()
         p = {'cls': cls, 'race': race, 'sex': sex}
-        p.update((k, v if k in ('cut', 'beard') else int(v, 16)) for k, v in (d.split('=') for d in dyes))
+        p.update((k, v if k in ('cut', 'beard', 'face') else int(v, 16)) for k, v in (d.split('=') for d in dyes))
         worn, plain = {}, {}
         for part in filter(None, (c.strip() for c in clothes.split(';'))):
             slot, _, what = part.partition(' ')
@@ -80,7 +80,7 @@ def people():
 
 def write():
     rows = [f"  {json.dumps(n, ensure_ascii=False)}: {{ cls: '{p['cls']}', race: '{p['race']}', sex: '{p['sex']}'"
-            + ''.join(f', {k}: 0x{p[k]:06x}' for k in ('hair', 'skin', 'beardhair') if k in p) + ''.join(f", {k}: '{p[k]}'" for k in ('cut', 'beard') if k in p) + ''.join(f", {k}: '{p[k]}'" for k in ('skirt', 'hat') if k in p)
+            + ''.join(f', {k}: 0x{p[k]:06x}' for k in ('hair', 'skin', 'beardhair') if k in p) + ''.join(f", {k}: '{p[k]}'" for k in ('cut', 'beard') if k in p) + (f", face: '{p['face'].replace('_', ' ')}'" if 'face' in p else '') + ''.join(f", {k}: '{p[k]}'" for k in ('skirt', 'hat') if k in p)
             + f", worn: {{ {', '.join(f'{s}: {w!r}' for s, w in p['worn'].items())} }}"
             + (f", plain: {{ {', '.join(f'{s}: ' + (repr(c) if c == 'bare' else f"{{ crop: 0x{c['crop']:06x} }}" if isinstance(c, dict) else f'0x{c:06x}') for s, c in p['plain'].items())} }}" if p['plain'] else '') + ' },\n' for n, p in people().items()]
     (ROOT / 'src/ui/villainPeople.ts').write_text(

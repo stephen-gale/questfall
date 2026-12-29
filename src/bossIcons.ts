@@ -66,7 +66,7 @@ Object.assign(window, { __foes: Object.keys(FOES), __round: round });
 
 /** Everyone on one body in a row beside whose it is, at the size the game draws them (`node scripts/kin.mjs sheet <dir>`). */
 async function row(body: ModelKey, ids: ModelKey[], step = 3.4) {
-  const W = 300 * (ids.length + 1), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(); await request([body, ...ids]);
+  const W = 300 * (ids.length + 1), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(), all = [body, ...ids], folk = all.filter(k => /^folk_/.test(k)); await request(all.filter(k => !folk.includes(k))); if (folk.length) await loadFolk('', folk as FolkKey[]);
   scene.add(new THREE.HemisphereLight(0xdce6f4, 0x3a3024, 1.7)); const sun = new THREE.DirectionalLight(0xffe0b8, 2.8); sun.position.set(2, 3, 4); scene.add(sun);
   let far = 0, top = 0;
   [body, ...ids].forEach((k, i) => {
@@ -92,11 +92,12 @@ Object.assign(window, { __head: head });
 /** Anyone dressed by hand, his head close up from several sides, for checking hair (`node scripts/hair.cjs`). */
 async function groomed(p: Person, turns: number[] = [0.15, 0.95], wide = 1) {
   const id = personModel(p); await request([id]); const fig = makeFigure(id); dressPerson(fig, p); for (let i = 0; i < 80 && !fig.body.visible; i++) await new Promise(f => setTimeout(f, 25));
+  await fig.body.getObjectByName('Face')?.userData.coming;
   loop(fig, 'Idle', 0); fig.mixer.update(0.3);
   const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffe0b8, 2.8), rim = new THREE.DirectionalLight(0x9abcff, 2); sun.position.set(2, 3, 4); rim.position.set(-3, 2.5, -3); scene.add(new THREE.HemisphereLight(0xdce6f4, 0x3a3024, 1.7), sun, rim, fig.root);
-  const out = document.createElement('canvas'), px = 300; out.width = px * turns.length; out.height = px; renderer.setSize(px, px, false); renderer.setClearColor(0x606a76, 1);
+  const out = document.createElement('canvas'), px = +(new URLSearchParams(location.search).get('px') ?? 300); out.width = px * turns.length; out.height = px; renderer.setSize(px, px, false); renderer.setClearColor(0x606a76, 1);
   for (const [i, t] of turns.entries()) {
-    fig.root.rotation.y = t; fig.root.updateMatrixWorld(true); const at = fig.body.getObjectByName('head')!.getWorldPosition(new THREE.Vector3()), r = 0.46 * wide * fig.tall / 1.9; at.y += r * 0.45;
+    fig.root.rotation.y = t; fig.root.updateMatrixWorld(true); const at = fig.body.getObjectByName('head')!.getWorldPosition(new THREE.Vector3()), r = 0.46 * wide * fig.tall / 1.9; at.y += r * (wide > 1.7 ? -0.45 : 0.45);
     camera.position.set(at.x, at.y + r * 0.7, at.z + r / Math.tan(THREE.MathUtils.degToRad(12))); camera.lookAt(at); if (!i) { renderer.render(scene, camera); await new Promise(f => setTimeout(f, 40)); }
     renderer.render(scene, camera); out.getContext('2d')!.drawImage(canvas, px * i, 0);
   }

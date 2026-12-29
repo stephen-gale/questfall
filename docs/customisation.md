@@ -24,8 +24,8 @@ Steve 2026-12-28: "Get the real customisation options from wow"; "I don't want y
 | Draenei, women (`draenei_f`) | Bangs, Bounce, Buns, Cute, Elegant, Feathered, Flipped, Hairband, High Tail, Jeweled Band, Nape, Sassy, Shy, Soaked, Straight, Trouble |  | Sweeping, Curled, Arced, High, Spread, Grand, Short | 12 | 7 |
 | Orc, men (`orc_m`) | Bald, Braided, Chonmage, Chonmage Long, Crest, Long, Mohawk, Slicked Topknot, Spiked, Tail, Topknot, Wild | Clean, Rough, Groomed Beard, Cropped Beard, Wild Beard, Thick Braid, Twin Braids, Chop Braids, Thin Braid, Chops, Tufts |  | 9 | 8 |
 | Orc, women (`orc_f`) | Boar Tails, Crest, Flipped, Horns, Long, Mane, Shaved, Styled, Tail, Tomboy, Topknot, Tufts, Wild | Unpierced, Earrings, Upper Earrings, Nose Ring, Nose & Earrings, Nose & Upper Earrings, Full Earrings |  | 9 | 8 |
-| Undead, men (`deathless_m`) | Bald, Barbarian, Full, High, Long, Mohawk, Monk, Scholar, Shaggy, Short, Spiked, Swept, Topknot, Wild, Wisps |  |  | 6 | 10 |
-| Undead, women (`deathless_f`) | Boar Tails, Bobbed, Long, Loose, Parted, Shaggy, Short, Soaked, Sprouts, Styled, The Bride, Tomboy, Unkept, Wild, Windswept |  |  | 6 | 10 |
+| Undead, men (`deathless_m`) | Bald, Barbarian, Full, High, Long, Mohawk, Monk, Scholar, Shaggy, Short, Spiked, Swept, Topknot, Wild, Wisps | Intact, Rot-Kissed, Strapped, Strapped Slackjaw, Strapped Drooler, Rotting, Rotting Slackjaw, Rotting Drooler, Bonejawed, Jawsome, Toothy, Toothy Slackjaw, Cheeky, Cheeky Slackjaw, Putrid, Putrid Slackjaw, Putrid Drooler |  | 6 | 10 |
+| Undead, women (`deathless_f`) | Boar Tails, Bobbed, Long, Loose, Parted, Shaggy, Short, Soaked, Sprouts, Styled, The Bride, Tomboy, Unkept, Wild, Windswept | Intact, Stitched, Strapped, Rotting, Bonejawed, Toothy, Cheeky, Putrid |  | 6 | 10 |
 | Tauren, men (`tauren_m`) |  | Clean, Bearded, Ringed, Braid, Double Braids, Triple Braids, Ringed & Braided | Broken, Buffalo, Bull, Capped, Charger, Curled, Gorefest, Longhorn, Lyre, Ringed, Snapped, Tiny, Tipped | 19 | 0 |
 | Tauren, women (`tauren_f`) | Maned, Tufts, Tails, Braids |  | Buffalo, Charger, Close, Gougers, Horned, Long, Low, Small, Snapped, Stubs, Upturned, Wide | 11 | 0 |
 | Troll, men (`troll_m`) | Bald, Braids, Crest, Mohawk, Plume, Receding, Scruffy, Tail, Topknot, Windswept | Tusked, Gougers, Mammoth, Upturned, Bridle, Tusked Mask, Warpaint Gougers, Striped Mammoth, Painted Upturned, Painted Bridle, Spotted Mammoth |  | 6 | 10 |
@@ -44,4 +44,10 @@ Tauren have a fur colour instead of a skin and hair colour, and three horn colou
 | Dwarf men | Topknot | No picture found |
 | Dwarf women | Waved Bob | No picture found under that name |
 | Troll women | Jungle Flower | No picture found under that name (Sheared, from the barber's pictures, is in) |
-| Undead, men and women | Features (rotting and bare-boned jaws, 17 and 8) | Pictured, but Steve wants the Undead never frightening: his to choose |
+
+## The Undead's Features
+
+Steve 2026-12-29: "Try matching wow now" (he'd wanted them gentle because "the original design looked off"). A Feature isn't worn but is the face itself: each is a face of its own, `public/models/faces/deathless_<m|f>-<feature>`,
+made by `python3 scripts/faces/faces.py ../questfall-models/mobs deathless_m-rotting ...` from its row in `FEATURES` (`scripts/faces/looks.py`; the wounds, bare teeth and hanging jaws are cut by `rot.py`) and swapped in by `refaced` (`src/ui/faces.ts`). Straps and tongues are worn over it (`facialStyles.ts`).
+The Undead's bodies are WoW's too, everyone's of that kind: elbows, knees and shoulder knobs of bare bone that show through whatever armour is worn, a spine and claws (`src/ui/barebones.ts`), with nothing in any model's file.
+A boss, mob or townsman wears his own picture's Feature: `FEATURED` and `TONGUES` (`faces.ts`), a villain's `face=` (`scripts/villains/people.txt`). One who stands on their body but isn't Undead in WoW (a death knight, a human cultist) is in `UNBONED` (`models.ts`).

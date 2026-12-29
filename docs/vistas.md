@@ -85,62 +85,62 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 | Ragefire Chasm | The Cavern Mouth |
 | Wailing Caverns | Lord Pythas's Den |
 | The Deadmines | The Iron Deck: VanCleef's ship |
-| Shadowfang Keep | The Courtyard |
-| Blackfathom Deeps | Moonshrine Ruins |
-| The Stockade | The Riot Cells |
-| Gnomeregan | Thermaplugg's Platform |
-| Razorfen Kraul | The Bramble Gate |
+| Shadowfang Keep | Archmage Arugal, at The Courtyard |
+| Blackfathom Deeps | Aku'mai, at Moonshrine Ruins |
+| The Stockade | Bazil Thredd, at The Riot Cells |
+| Gnomeregan | Mekgineer Thermaplugg, at Thermaplugg's Platform |
+| Razorfen Kraul | Charlga Razorflank, at The Bramble Gate |
 | Scarlet Monastery Graveyard | The Honor's Tomb |
 | Scarlet Monastery Library | The Athenaeum |
-| Scarlet Monastery Armory | Herod's Ring |
-| Scarlet Monastery Cathedral | The Crimson Cathedral |
+| Scarlet Monastery Armory | Herod, at Herod's Ring |
+| Scarlet Monastery Cathedral | High Inquisitor Whitemane, at The Crimson Cathedral |
 | Razorfen Downs | The Spiral of Thorns |
 | Uldaman | Ironaya's Chamber |
 | Zul'Farrak | The Prisoners' Stair |
 | Maraudon | Earthsong Falls |
 | The Temple of Atal'Hakkar | The Hall of Serpents |
-| Blackrock Depths | The Imperial Seat |
-| Lower Blackrock Spire | Overlord's Seat |
-| Upper Blackrock Spire | Drakkisath's Hall |
+| Blackrock Depths | Emperor Dagran Thaurissan, at The Imperial Seat |
+| Lower Blackrock Spire | Overlord Wyrmthalak, at Overlord's Seat |
+| Upper Blackrock Spire | General Drakkisath, at Drakkisath's Hall |
 | Dire Maul East | The Warpwood Quarter |
 | Dire Maul West | The Prison of Immol'thor |
-| Dire Maul North | King Gordok's Seat |
-| Scholomance | Gandling's Study |
+| Dire Maul North | King Gordok, at King Gordok's Seat |
+| Scholomance | Darkmaster Gandling, at Gandling's Study |
 | Stratholme Main Gate | The Burnt Street |
-| Stratholme Service Entrance | Nerub'enkan's Ziggurat |
-| Utgarde Keep | The Furnace of Hate |
-| Utgarde Pinnacle | Ymiron's Seat |
-| The Nexus | The Axis of Alignment |
+| Stratholme Service Entrance | Baron Rivendare, at Nerub'enkan's Ziggurat |
+| Utgarde Keep | Ingvar the Plunderer, at The Furnace of Hate |
+| Utgarde Pinnacle | King Ymiron, at Ymiron's Seat |
+| The Nexus | Keristrasza, in the last room |
 | The Oculus | The Ring of Variance |
-| Azjol-Nerub | The Gatewatcher's Bridge |
-| Ahn'kahet: The Old Kingdom | The Herald's Hall |
+| Azjol-Nerub | Anub'arak, at The Gatewatcher's Bridge |
+| Ahn'kahet: The Old Kingdom | Herald Volazj, in the last room |
 | Drak'Tharon Keep | The Prophet's Dais |
-| The Violet Hold | The Arakkoa Cell |
+| The Violet Hold | Cyanigosa, at The Arakkoa Cell |
 | Gundrak | Eck's Pool |
 | Halls of Stone | The Tribunal of Ages |
 | Halls of Lightning | The Terrestrial Watchtower |
-| The Culling of Stratholme | Crusaders' Square |
+| The Culling of Stratholme | Mal'Ganis, at Crusaders' Square |
 | Trial of the Champion | The Highlord's Stand |
-| The Forge of Souls | The Soul Grinder |
+| The Forge of Souls | Devourer of Souls, at The Soul Grinder |
 | Pit of Saron | The Slavers' Gate |
 | Halls of Reflection | Frostmourne's Hall |
-| Icecrown Citadel | The Frozen Throne |
-| Trial of the Crusader | The Gates of Light and Dark |
-| The Obsidian Sanctum | The Hatching Shelf |
-| The Eye of Eternity | The Rune Disc |
-| Vault of Archavon | The Door Wardens |
-| The Ruby Sanctum | Saviana's Pool |
-| Ulduar | The Celestial Planetarium |
-| Hellfire Ramparts | The Rampart Yard |
-| The Blood Furnace | The Maker's Cells |
-| The Shattered Halls | Hall of the Blades |
-| The Slave Pens | The Lower Works |
+| Icecrown Citadel | The Lich King, at The Frozen Throne |
+| Trial of the Crusader | Anub'arak, in the last room |
+| The Obsidian Sanctum | Sartharion, at The Hatching Shelf |
+| The Eye of Eternity | Malygos, in the last room |
+| Vault of Archavon | Archavon the Stone Watcher, in the last room |
+| The Ruby Sanctum | Halion, in the last room |
+| Ulduar | Yogg-Saron, in the last room |
+| Hellfire Ramparts | Vazruden the Herald, in the last room |
+| The Blood Furnace | Keli'dan the Breaker, at The Maker's Cells |
+| The Shattered Halls | Warchief Kargath Bladefist, at Hall of the Blades |
+| The Slave Pens | Quagmirran, in the last room |
 | The Underbog | The Lurking Ground |
 | The Steamvault | The Distillery |
 | Mana-Tombs | Hall of Twilight |
-| Auchenai Crypts | The Phasing Hall |
-| Sethekk Halls | Halls of Mourning |
-| Shadow Labyrinth | Sanctum of Shadows |
+| Auchenai Crypts | Exarch Maladaar, at The Phasing Hall |
+| Sethekk Halls | Talon King Ikiss, at Halls of Mourning |
+| Shadow Labyrinth | Murmur, in the last room |
 | The Mechanar | The Gear Works |
 | The Botanica | The Arboretum |
 | The Arcatraz | Containment Core |
@@ -148,21 +148,21 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 | The Black Morass | The Dark Portal |
 | Magisters' Terrace | Grand Magister's Asylum |
 | Karazhan | The Opera Hall |
-| Gruul's Lair | The Dragon's Spire |
-| Magtheridon's Lair | The Warding Cubes |
-| Serpentshrine Cavern | The Tidelord's Hall |
-| Tempest Keep | Tempest Bridge |
-| Hyjal Summit | Nordrassil |
-| The Black Temple | Temple Summit |
+| Gruul's Lair | Gruul the Dragonkiller, at The Dragon's Spire |
+| Magtheridon's Lair | Magtheridon, at The Warding Cubes |
+| Serpentshrine Cavern | Lady Vashj, at The Tidelord's Hall |
+| Tempest Keep | Kael'thas Sunstrider, at Tempest Bridge |
+| Hyjal Summit | Archimonde, at Nordrassil |
+| The Black Temple | Illidan Stormrage, at Temple Summit |
 | Zul'Aman | The Amani Gates |
-| Sunwell Plateau | The Sunwell |
-| Naxxramas | Kel'Thuzad's Chamber |
-| Molten Core | Ragnaros's Lair |
-| Blackwing Lair | Nefarian's Terrace |
-| Onyxia's Lair | The Warders' Tunnel |
-| Zul'Gurub | Altar of the Blood God |
-| Ruins of Ahn'Qiraj | Scarab Terrace |
-| Temple of Ahn'Qiraj | Skeram's Temple |
+| Sunwell Plateau | Kil'jaeden, at The Sunwell |
+| Naxxramas | Kel'Thuzad, at Kel'Thuzad's Chamber |
+| Molten Core | Ragnaros, in the last room |
+| Blackwing Lair | Nefarian, in the last room |
+| Onyxia's Lair | Onyxia, in the last room |
+| Zul'Gurub | Hakkar, at Altar of the Blood God |
+| Ruins of Ahn'Qiraj | Ossirian the Unscarred, in the last room |
+| Temple of Ahn'Qiraj | C'Thun, in the last room |
 
 ## Cities
 

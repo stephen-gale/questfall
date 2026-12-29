@@ -8,6 +8,10 @@ const T = (p: readonly On[], w: number, o: Partial<FLock> = {}): FLock => ({ p, 
 const ring = (at: On, way: On, r: number, dye: number, both?: true) => ({ at, way, r, dye, both });
 /** A dwarf's great moustache as far as the mouth's corners. */
 const LIP = (w = 0.06): FLock => T([[0.6, 25.9, 0.035], [6, 26.5, 0.055], [12, 28, 0.055]], w, { root: 0.8, tip: 0.8, d: 0.6 });
+/** A tongue lolling over the chin. */
+const TONGUE = (dye: number): FLock => M([[0, 28, -0.05, 0, 0.005], [0, 28, 0.01, 0, -0.03], [0, 28, 0.035, 0, -0.075, 0.012], [0, 28, 0.03, 0, -0.15, 0.015], [0, 28, 0.02, 0, -0.225, 0.005]], 0.05, { dye, d: 0.3, root: 0.8, tip: 0.25 });
+/** The straps crossed on the nose, on round the head to its back. */
+const STRAPS: NonNullable<Facial['wraps']> = [{ p: [[37, 33, 0.0], [56, 41, 0.012], [80, 44, 0.03], [110, 43, 0.012], [145, 34, 0.012], [180, 24, 0.012]], both: true, w: 0.024, d: 0.3, dye: 0x3a261c, root: 1, tip: 1 }, { p: [[42, -20, 0.004], [62, -26, 0.004], [90, -30, 0.004], [135, -26, 0.012], [180, -20, 0.012]], both: true, w: 0.024, d: 0.3, dye: 0x3a261c, root: 1, tip: 1 }];
 const NOSE = { on: [0, 27, 0.02, 0, -0.045, 0.0] as On, r: 0.07, dye: 0xc58a3a, fine: 0.16 };
 const TUSK = (p: readonly On[], w: number): FLock => T(p, w, { horn: true, d: 1, root: 1, tip: 0.05 });
 /** A Draenei's tendril: skin, thick at the jaw, to a point. */
@@ -39,6 +43,9 @@ const NOSTRIL = (r = 0.03, dye?: number) => ({ on: [3.6, 25.6, 0.004] as On, r, 
 const BRONZE = 0xc58a3a;
 
 export const FACIAL: Record<string, Record<string, Facial>> = {
+  // (the Undead's Features: faces of their own, scripts/faces/rot.py)
+  deathless_m: { Intact: {}, 'Rot-Kissed': { feature: 'rotkissed' }, Strapped: { feature: 'strapped', wraps: STRAPS }, 'Strapped Slackjaw': { feature: 'strappedslackjaw', wraps: STRAPS }, 'Strapped Drooler': { feature: 'strappeddrooler', wraps: STRAPS, locks: [TONGUE(0x1c5a40)] }, Rotting: { feature: 'rotting' }, 'Rotting Slackjaw': { feature: 'rottingslackjaw' }, 'Rotting Drooler': { feature: 'rottingdrooler', locks: [TONGUE(0x6e2450)] }, Bonejawed: { feature: 'bonejawed' }, Jawsome: { feature: 'jawsome' }, Toothy: { feature: 'toothy' }, 'Toothy Slackjaw': { feature: 'toothyslackjaw' }, Cheeky: { feature: 'cheeky' }, 'Cheeky Slackjaw': { feature: 'cheekyslackjaw' }, Putrid: { feature: 'putrid' }, 'Putrid Slackjaw': { feature: 'putridslackjaw' }, 'Putrid Drooler': { feature: 'putriddrooler', locks: [TONGUE(0x5a2a22)] }, },
+  deathless_f: { Intact: {}, Stitched: { feature: 'stitched' }, Strapped: { feature: 'strapped', wraps: STRAPS.slice(1) }, Rotting: { feature: 'rotting' }, Bonejawed: { feature: 'bonejawed' }, Toothy: { feature: 'toothy' }, Cheeky: { feature: 'cheeky' }, Putrid: { feature: 'putrid' }, },
   human_m: {
     Clean: {},
     Bearded: { shell: { lip: 0.05, join: true, chin: 15, cheeks: true, hang: 0.035, point: 0.2 } },

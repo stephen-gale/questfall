@@ -178,7 +178,7 @@ def grain_of(kind, P, seed):
     return 0.72 + 0.55 * fbm(x * 9, y * 4, seed, 4)
 
 
-def solid(parts, rim='#ffffff', key=(-0.55, 0.62, 0.62), rimk=1.5, seed=1, keyc='#fff0d8', keyk=1.0, under='#5a70b0', zoom=1.0, at=(0, 0), spin=0, tilt=(0, 0)):
+def solid(parts, rim='#ffffff', key=(-0.55, 0.62, 0.62), rimk=1.5, seed=1, keyc='#fff0d8', keyk=1.0, under='#5a70b0', zoom=1.0, at=(0, 0), spin=0, tilt=(0, 0), wear=.75):
     """Paint a subject: `parts` is a function of points giving [(distance, stuff), ...]. Turned by `spin`, tipped by `tilt`, `zoom`ed and moved to `at`."""
     n = S * S; ox, oy = (X.ravel() - at[0]) / zoom, (Y.ravel() - at[1]) / zoom
     def where(p): return rot(rot(p, z=spin), x=tilt[0], y=tilt[1]) if spin or tilt != (0, 0) else p
@@ -223,7 +223,7 @@ def solid(parts, rim='#ffffff', key=(-0.55, 0.62, 0.62), rimk=1.5, seed=1, keyc=
     col = np.zeros((S, S, 3), np.float32); col.reshape(-1, 3)[k] = out
     # soften the outline by a pixel
     a = ndi.gaussian_filter(a0, 0.7); col = ndi.gaussian_filter(col, (0.7, 0.7, 0)) / np.maximum(a, 1e-3)[..., None]; a = smooth(0.25, 0.8, a)
-    l = Layer(col * a[..., None], a); w = np.full(S * S, -1); w[np.flatnonzero(a0.ravel())] = which; l.which = w.reshape(S, S); return l  # (`which`: the part seen at each spot)
+    l = Layer(col * a[..., None], a); w = np.full(S * S, -1); w[np.flatnonzero(a0.ravel())] = which; l.which = w.reshape(S, S); return worn(l, spin, wear, seed + 5, 0) if wear else l  # (`which`: the part seen at each spot)
 
 
 # ---- the picture ----
@@ -321,7 +321,7 @@ def star(col, at, r, k=1.0, ang=0):
 
 
 def sparks(col, n=26, seed=6, at=(0, 0), spread=1.0, size=0.016, k=0.8, inner=0.25, ang=None, wide=360):
-    g = np.random.default_rng(seed); out = np.zeros((S, S), np.float32)
+    g = np.random.default_rng(seed); out = np.zeros((S, S), np.float32); n, size = math.ceil(n * .4), size * .75  # (few and fine: Steve 2026-12-28 wasn't "keen on the rapid fire sparks")
     for _ in range(n):
         a = g.random() * math.tau if ang is None else math.radians(ang + (g.random() - 0.5) * wide); r = inner + (spread - inner) * g.random() ** 0.8
         cx, cy, s = at[0] + math.cos(a) * r, at[1] + math.sin(a) * r, size * (0.5 + g.random() * 1.1)
@@ -433,7 +433,7 @@ def shards(spec, m=ICE, facets=6):
 
 _casts = {}
 AXES = {'arced_war_axe', 'gorehowl', 'havocs_call'}
-def model(name, zoom=1.0, at=(0, 0), ang=0, flip=False, rim='#ffffff', rimk=1.1, tint=None, tintk=0.5, light=1.0, shine=0.35, edge=0.6, seed=1, sat=1.0, under='#5a70b0', chop=True):
+def model(name, zoom=1.0, at=(0, 0), ang=0, flip=False, rim='#ffffff', rimk=1.1, tint=None, tintk=0.5, light=1.0, shine=0.35, edge=0.6, seed=1, sat=1.0, under='#5a70b0', chop=True, wear=.8):
     """One of the game's models, turned `ang` degrees anticlockwise, `zoom`ed and moved to `at`, lit as `solid` lights. An axe's edge faces down, into the chop (Steve 2026-12-26), whatever `flip` says, unless not `chop`. `tint` washes it in a colour."""
     import os
     if chop and name in AXES: flip = ang % 360 < 180
@@ -455,7 +455,45 @@ def model(name, zoom=1.0, at=(0, 0), ang=0, flip=False, rim='#ffffff', rimk=1.1,
     H = L + V(0, 0, 1); H /= length(H); v = v + (shine * np.clip(N @ H, 0, 1) ** 22)[..., None] * (kc * 0.4 + C)
     R = V(0.75, -0.1, -0.35); R /= length(R); back = np.clip(N @ R, 0, 1) + 0.35 * np.clip(-N[..., 0] * 0.6 + N[..., 1] * 0.2 - 0.2, 0, 1)
     v = v + rgb(rim) * (rimk * back * (1 - np.clip(N[..., 2], 0, 1)) ** 1.4)[..., None] * (0.35 + C)
-    a = smooth(0.3, 0.75, a); return Layer(v * a[..., None], a)
+    a = smooth(0.3, 0.75, a); l = Layer(v * a[..., None], a); return worn(l, ang, wear, seed + 3) if wear else l
+
+
+def worn(l, ang=0, k=1.0, seed=3, cuts=34, warm='#6a5040', cool='#7088b0'):
+    """Metal that has been used (Steve 2026-12-29: "They both need more texture"): the smith's streaks along its length (`ang`), hammer marks that
+    catch the light, dirt in the hollows, warm and cool stains, and scratches, each a dark cut with a bright lip."""
+    g = np.random.default_rng(seed); x, y = turn(X, Y, ang); grey = l.col @ V(.3, .59, .11); on = l.a > .5; top = max(1e-3, np.percentile(grey[on], 90)) if on.any() else 1
+    s = .5 * noise(x * 26, y * 1.1, seed) + .5 * noise(x * 60, y * 2.2, seed + 1) if cuts else .5 * fbm(x * 13, y * 13, seed, 4) + .5 * fbm(x * 5, y * 5, seed + 1, 4); h = fbm(x * 9, y * 3.2, seed + 2, 4); b = ndi.gaussian_filter(h, S / 256); gy, gx = np.gradient(b, 2 / S); ham = np.clip((.55 * gx + .62 * gy) * .06, -.3, .4)
+    pit = smooth(.63, .74, fbm(x * 13, y * 11, seed + 4, 3)); dirt = smooth(.5, .72, fbm(x * 2.6, y * 2.1, seed + 5, 4))
+    m = 1 + k * (1.0 * (s - .5) + ham - .14 * pit - .22 * dirt); cut, lip = np.zeros((S, S)), np.zeros((S, S)); N = np.argwhere(on)
+    for i in range(cuts if len(N) else 0):
+        r, c = N[g.integers(len(N))]; a = math.radians(ang + g.choice((62, -58, 40, 84)) + g.normal() * 14); L = g.uniform(.05, .2); u, v = X - X[r, c], Y - Y[r, c]; t = u * math.cos(a) + v * math.sin(a); q = -u * math.sin(a) + v * math.cos(a); e = np.clip(1 - np.abs(t) / L, 0, 1) ** .5; w = .0085
+        cut = np.maximum(cut, smooth(w, w * .3, np.abs(q)) * e); lip = np.maximum(lip, smooth(w, w * .3, np.abs(q + w * 1.5)) * e)
+    m = m * (1 - .5 * k * cut) ; c = l.col * np.clip(m, .12, 2)[..., None]; st = smooth(.45, .7, fbm(x * 1.9, y * 1.5, seed + 6)) - smooth(.55, .3, fbm(x * 1.9, y * 1.5, seed + 6))
+    lum = (c @ V(.3, .59, .11))[..., None]; c = c + (rgb(warm) * 2.6 * lum - c) * (np.clip(st, 0, 1) * .3 * k)[..., None] + (rgb(cool) * 2.4 * lum - c) * (np.clip(-st, 0, 1) * .24 * k)[..., None]
+    out = Layer((c + (lip * grey * .8 * k)[..., None]) * (l.a > 0)[..., None], l.a)
+    if hasattr(l, 'which'): out.which = l.which
+    return out
+
+def furry(l, ang=0, k=1.0, seed=3, rag=.05):
+    """A layer grown over with fur lying along `ang`: strands light and dark, and a ragged edge."""
+    w = 26 * (fbm(X * 1.6, Y * 1.6, seed + 3) - .5); x, y = turn(X, Y, ang); a = np.radians(w); x, y = x * np.cos(a) + y * np.sin(a), y * np.cos(a) - x * np.sin(a)
+    s = .6 * noise(x * 30, y * 3.4, seed) + .4 * noise(x * 62, y * 6, seed + 1); m = noise(x * 9, y * 2.6, seed + 2); t = math.radians(ang); yy, xx = np.mgrid[0:S, 0:S].astype(np.float32); q = (s - .5) * rag * S; c = [yy + math.cos(t) * q, xx + math.sin(t) * q]
+    al = np.maximum(l.a, ndi.map_coordinates(l.a, c, order=1, mode='nearest')) if rag else l.a; col = np.stack([ndi.map_coordinates(l.col[..., i], c, order=1, mode='nearest') for i in range(3)], -1) if rag else l.col
+    col = np.where((l.a > .5)[..., None], l.col, col); return Layer(col * np.clip(1 + k * (1.5 * (s - .5) + .6 * (m - .5)), .15, 2.2)[..., None] + col * (k * .5 * smooth(.72, .9, s))[..., None], al)
+
+def steel(p, pts, ang=45, cols=((0, '#16161c'), (.3, '#4c4e58'), (.55, '#8e9098'), (.8, '#cfd0d6'), (1, '#fbfaf4')), bevel=.13, rim='#ffffff', k=1.0, seed=3, line=None, halo=None, halok=.6, shadow=.7, spine=.0, light=1.0, nick=.012, shine=.5, lay=True):
+    """A blade (or any forged piece) from its outline in the picture: ground faces meeting in ridges, forged, scratched and nicked. `spine`: how
+    dark a groove runs inside the bevel; `line`: a bright line drawn round it, as WoW draws them. Returns its layer and how far inside each spot is."""
+    d = -poly(np.stack([X.ravel(), Y.ravel()], -1), pts).reshape(S, S); d = d - nick * 2 * smooth(.5, .72, fbm(X * 9, Y * 9, seed + 9)) * smooth(.09, 0, d)
+    e = 2 / S; h = np.minimum(d, bevel) * (.95 if bevel else 1) + .16 * np.clip(d - bevel, 0, .5); gy, gx = np.gradient(ndi.gaussian_filter(h, S / 256 * 1.2), e); N = np.stack([-gx, -gy * -1, np.full_like(gx, .62)], -1); N /= np.sqrt((N * N).sum(-1, keepdims=True)); L = V(-.55, .66, .5); L /= length(L); f = N @ L
+    n = fbm(X * 4, Y * 4, seed, 4); c = ramp(np.clip(.08 + .86 * smooth(-.35, 1.0, f) + .3 * (n - .5), 0, 1), *cols) * light; H = L + V(0, 0, 1); H /= length(H); c = c + (shine * np.clip(N @ H, 0, 1) ** 24)[..., None] * rgb(rim)
+    ridge = smooth(.022, .004, np.abs(d - bevel)); c = c * (1 + .5 * ridge * (f > .3) - .3 * ridge * (f <= .3))[..., None]
+    if spine: c = c * (1 - spine * smooth(bevel + .02, bevel + .07, d))[..., None]
+    a = smooth(-.008, .008, d); l = worn(Layer(np.clip(c, 0, 3) * a[..., None], a), ang, k, seed); l.col = l.col + (rgb(rim) * (smooth(.026, .006, np.abs(d - .012)) * np.clip(f + .25, .12, 1) * .75)[..., None]) * a[..., None]
+    if lay:
+        if line: p.paint(np.broadcast_to(rgb(line), (S, S, 3)), smooth(-.045, -.03, d) * 1.0)
+        p.lay(l, halo=halo, halok=halok, shadow=0 if line else shadow)
+    return l, d
 
 
 def spirit(l, cols, seed=20, gain=1.5, tatter=0.6, drift=(0.0, 0.0), k=1.0):

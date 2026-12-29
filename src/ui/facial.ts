@@ -4,18 +4,22 @@ import * as THREE from 'three';
 import type { Figure } from './models';
 import { asset } from './asset';
 import { grown, type Shell } from './beards';
-import { maskOn, toHead } from './faces';
+import { maskOn, refaced, toHead } from './faces';
 import { dressFace, made, skullOf, type Lock, type Made, type Style } from './hairdo';
 
 /** A place on the face: columns out from its middle (the mouth's corner is 12, the ear 31), the row (brow 16, nose 26, mouth 28, chin 38), off the skin;
  *  and from there across, up and forward. */
 export type On = readonly [x: number, row: number, off: number, dx?: number, dy?: number, dz?: number];
 export interface Facial {
+  /** Not worn but the face itself: one of the Undead's Features, a face of its own (`public/models/faces/<who>-<feature>`). */
+  feature?: string;
   /** A Tauren's one ring through the nose, as he was modelled with. */
   ring?: true;
   /** Its hair that lies on the skin. */
   shell?: Shell | readonly Shell[];
   locks?: readonly (Omit<Lock, 'p' | 'to'> & { p: readonly On[]; to?: readonly On[] })[];
+  /** What runs on round the head from the face (`At`, hairdo.ts). */
+  wraps?: readonly Lock[];
   /** Rings and studs through the ears and nose: from the middle of the head, across, up and forward, or on the face. `across`: seen edge on from before. */
   rings?: readonly { at?: readonly [number, number, number]; on?: On; r: number; both?: true; dye?: number; fine?: number; across?: true }[];
   /** Painted on the skin: shapes on the face's picture, across from its middle and down it (hundredths), in the hair's colour or their own. */
@@ -33,7 +37,7 @@ export function wearFacial(f: Figure, race: string, woman: boolean, style: Facia
     for (const [ii, jj, w] of [[i, j, (1 - c + i) * (1 - r + j)], [i + 1, j, (c - i) * (1 - r + j)], [i, j + 1, (1 - c + i) * (r - j)], [i + 1, j + 1, (c - i) * (r - j)]]) { const k = (jj * grid.cols + ii) * 3; a.addScaledVector(v.fromArray(grid.points, k), w); n.addScaledVector(v.fromArray(grid.normals, k), w); }
     a.applyMatrix4(by); n.applyMatrix3(turn).normalize(); a.addScaledVector(n, off); return [a.x + dx, a.y + dy, a.z + dz];
   };
-  const m: Made = made(skullOf(race, woman), { locks: style.locks?.map(l => ({ ...l, p: l.p.map(spot), to: l.to?.map(spot), clear: true })), ties: [
+  const m: Made = made(skullOf(race, woman), { locks: [...(style.locks ?? []).map(l => ({ ...l, p: l.p.map(spot), to: l.to?.map(spot), clear: true })), ...(style.wraps ?? [])], ties: [
     ...(style.ties ?? []).map(t => ({ ...t, at: spot(t.at), way: spot(t.way), clear: true as const })),
     ...(style.rings ?? []).map(({ at, on, r, both, dye = SILVER, fine = 0.2, across }) => { const [x, y, z] = at ?? spot(on!); return { at: [x, y, z] as const, way: (across ? [x + 1, y, z + 0.4] : [x + 0.35, y, z + 1]) as [number, number, number], r, both, dye, fine, clear: true as const }; }),
   ] } as Style, 2);
@@ -43,6 +47,7 @@ export function wearFacial(f: Figure, race: string, woman: boolean, style: Facia
     for (const i of I) m.index.push(first + i);
   }
   dressFace(f, race, woman, m, style.ring);
+  if (style.feature) face.userData.coming = refaced(face, race, woman, style.feature);
   if (style.marks) void marked(face, `${race}_${woman ? 'f' : 'm'}`, style.marks);
 }
 
