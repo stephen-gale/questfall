@@ -18,7 +18,7 @@ const RACES: Record<string, { man?: Partial<Build>; woman?: Partial<Build> }> = 
   dwarf: { man: { leg: 1.2, thigh: 1.35, calf: 1.3, foot: 1.15, hips: 1.08, waist: 1.08, chest: 1.45, deep: 1.18, trunk: 0.88, upper: 1.45, fore: 1.45, hand: 1.35, head: 1 }, woman: { leg: 1.25, thigh: 1.25, calf: 1.2, foot: 1, hips: 1.08, waist: 0.95, chest: 1.15, upper: 1.15, fore: 1.15, hand: 1.1, head: 0.98 } },
   gnome: { man: { leg: 1.25, foot: 1.15, waist: 1, chest: 1.15, upper: 1.05, fore: 1.1, hand: 1.2, trunk: 0.8, head: 1.08 }, woman: { leg: 1.25, foot: 1.1, waist: 0.9, chest: 1, hand: 1.1, trunk: 0.8, head: 1.08 } },
   nightelf: { man: { leg: 1.5, chest: 1.36, waist: 0.85, arm: 1.18, hand: 1.2, head: 0.9 }, woman: { leg: 1.52, arm: 1.1, head: 0.88 } },
-  deathless: { man: { leg: 1.36, thigh: 0.92, calf: 0.92, waist: 0.75, chest: 1.22, upper: 0.98, fore: 1.05, hand: 1.25, arm: 1.18, stoop: 0.22 }, woman: { stoop: 0.1, thigh: 0.92, calf: 0.9, waist: 0.72, upper: 0.85, fore: 0.88, hand: 1.1 } },
+  deathless: { man: { leg: 1.36, thigh: 0.92, calf: 0.92, waist: 0.75, chest: 1.22, upper: 0.98, fore: 1.05, hand: 1.25, arm: 1.2, stoop: 0.34 }, woman: { stoop: 0.14, thigh: 0.92, calf: 0.9, waist: 0.72, upper: 0.85, fore: 0.88, hand: 1.1 } },
   orc: { man: { leg: 1.3, thigh: 1.35, calf: 1.25, foot: 1.15, hips: 1, waist: 1, chest: 1.46, deep: 1.2, arm: 1.06, upper: 1.38, fore: 1.4, hand: 1.35, neck: 0.85, stoop: 0.26 }, woman: { chest: 1.16, upper: 1.12, fore: 1.08, waist: 0.85, thigh: 1.2 } },
   troll: { man: { leg: 1.6, thigh: 1.08, calf: 1.05, foot: 1.25, waist: 0.8, chest: 1.36, arm: 1.05, upper: 1.15, fore: 1.25, hand: 1.28, neck: 0.85, stoop: 0.36 }, woman: { leg: 1.52, foot: 1.08, arm: 1.14 } },
   tauren: { man: { leg: 1.25, thigh: 1.5, calf: 1.35, foot: 1.25, hips: 1.08, waist: 1.08, chest: 1.52, deep: 1.26, arm: 1.08, upper: 1.42, fore: 1.45, hand: 1.4, neck: 0.85, head: 1.12, stoop: 0.3 }, woman: { thigh: 1.3, calf: 1.3, foot: 1.2, waist: 0.95, chest: 1.22, upper: 1.15, fore: 1.2, hand: 1.2, head: 1.05 } },
@@ -48,7 +48,7 @@ export function buildOf(race: string | undefined, woman: boolean, other = false)
 }
 
 /** What a build makes of one bone's share of the body: across, along, and front to back, in the bone's own turn. */
-function drawn(b: Build, bone: string): [number, number, number] | null {
+export function drawn(b: Build, bone: string): [number, number, number] | null {
   switch (bone.replace(/\.?[lr]$/, '')) {
     case 'hips': return [b.hips, 1, b.hips];
     case 'spine': return [b.waist, b.trunk, (b.waist + 1) / 2];

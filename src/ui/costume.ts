@@ -9,12 +9,13 @@ import type { RivalType } from '../engine/rivals';
 import { ENEMIES, type EnemyType } from '../engine/tuning';
 import { dress, setsWorn } from './gearLook';
 import { wearFacial, type Facial } from './facial';
+import { FACIAL } from './facialStyles';
 import { dressHair, dressHorns, type Style as Hairdo } from './hairdo';
 import { hatted } from './hats';
 import { cutHair, type Cut } from './locks';
 import { figureOf, haunt, type Figure, type ModelKey } from './models';
 import { keepPaint } from './paint';
-import { dyed, groom, type Look } from './groom';
+import { dyed, groom, whoOf, type Look } from './groom';
 import type { RaceId, Sex } from './races';
 import { heroOf } from './physique';
 import { fetchWorn } from './tierSets';
@@ -35,6 +36,8 @@ export interface Person {
   hairdo?: Hairdo | null;
   /** His beard, tusks or tendrils, or her rings (facialStyles.ts). */
   facial?: Facial;
+  /** Or by its name among his people's (an Undead's Features). */
+  face?: string;
   /** A Tauren's horns. */
   horns?: Hairdo; hornColour?: number;
   /** A tall hat of his own (`HATS`, hats.ts): its shape, colour and trim. */
@@ -79,7 +82,7 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
     if (p.skirt) { skirted(f, p.skirt.split(' ')[0]); const m = mats.chest as THREE.MeshStandardMaterial | undefined; if (m?.map) { m.map = null; m.color.setHex(0xffffff); m.metalness = 0; m.roughness = 0.95; m.needsUpdate = true; } cutClothes(f.body); }
     for (const [slot, m] of Object.entries(mats) as [GearSlot, THREE.Material][]) plainAs(m, p.plain?.[slot], p.skin);
     if (p.hairdo !== undefined) dressHair(f, p.race, p.sex === 'she', p.hairdo);
-    if (p.facial) wearFacial(f, p.race, p.sex === 'she', p.facial);
+    const facial = p.facial ?? (p.face ? FACIAL[whoOf(p.race, p.sex === 'she')]?.[p.face] : undefined); if (facial) wearFacial(f, p.race, p.sex === 'she', facial);
     if (p.horns) dressHorns(f, p.race, p.sex === 'she', p.horns, p.hornColour, p.skin);
     if (p.hair !== undefined || p.skin !== undefined) dyed(f, p);
     if (p.cut) cutHair(f, p.cut);

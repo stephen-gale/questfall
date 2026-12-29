@@ -7,6 +7,7 @@
 #   python3 scripts/faces/faces.py <questfall-models>/mobs [human_m dwarf_f ...]
 #
 # (BARE=1 nightelf_f: a Night Elf woman's without her markings, for those who choose others, as nightelf_f_bare.webp.)
+# (deathless_m-toothy: one of the Undead's Features, FEATURES in looks.py: the same face with its cheeks, jaw or mouth as WoW has them.)
 # Writes public/models/faces/<race>_<m|f>.bin (the mask: its points and normals, and what it takes the place of) and .webp (the
 # painting; its alpha says where the eyes are, and more faintly the brows, which take the colour of the hair). All in the head bone's own space: x to the figure's left, y up, z out of the face.
 import os, re, sys, json, struct
@@ -15,7 +16,8 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter as blur, map_coordinates, distance_transform_edt
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from looks import LOOKS
+from looks import LOOKS, FEATURES
+import rot
 OUT = os.path.join(HERE, '../../public/models/faces')
 TEX = 512                                   # px, the painting
 N = 1100                                    # the working sheet, seen from the front: px a side...
@@ -203,6 +205,7 @@ def sculpt(L, base, X, Y):
             f = np.exp(-((Y - yy) / 0.0042) ** 2) * ss(0.2 - k * 0.02, 0.08, a); z -= 0.0035 * L['lines'] * f; m['fold'] = m['fold'] + f * 0.45 * L['lines']
         f = np.exp(-((a - 0.022 - (Y - ey - 0.05) * 0.12) / 0.0045) ** 2) * ss(ey + 0.03, ey + 0.05, Y) * ss(ey + 0.115, ey + 0.08, Y); z -= 0.005 * L['lines'] * f; m['fold'] = m['fold'] + f * 0.7 * L['lines']
         f = sum(np.exp(-(((Y - ey - lift * 0) - s * (a - ex - hw * 1.05)) / 0.0032) ** 2) for s in (-0.45, 0.0, 0.45)) * ss(ex + hw * 1.08, ex + hw * 1.3, a) * ss(ex + hw * 1.95, ex + hw * 1.5, a); m['fold'] = m['fold'] + f * 0.3 * L['lines']
+    if L.get('rot'): z = rot.carve(L, z, m, X, Y, KIT)
     return z, m
 
 
@@ -262,7 +265,11 @@ def paint(L, z, m, X, Y, side):
     if g('marks') and not os.environ.get('BARE'): c = g('marks')(c, a, X, Y, ey, dict(ss=ss, bump=bump, line=line, mix=mix, rgb=rgb, noise=noise, open=m['open'], brows=m['brows'], lips=m['lips']))
     # The brows, hair by hair.
     hd, hl = (rgb(h_) for h_ in g('brow_c', L['hair'])); h = mix(hd, hl, np.clip(0.45 + m['strand'] * 0.5 + top * 1.2, 0, 1)); c = mix(c, h, m['brows'] * 0.96)
+    if m.get('over'): c, glow = rot.lay(c, glow, m, k)
     return np.clip(c, 0, 1), np.clip(glow, 0, 1)
+
+
+KIT = dict(ss=ss, bump=bump, line=line, mix=mix, rgb=rgb, noise=noise, blur=blur)
 
 
 def fur(L, c, a, X, Y, k):
@@ -288,7 +295,7 @@ def grid(own=False):
 
 
 def make(key, mobs):
-    race, sex = key.split('_'); body = 'bloodelf' if race == 'highelf' else race; L = dict(LOOKS['base_' + sex]); L.update(LOOKS.get(race, {})); L.update(LOOKS.get(key, {}))
+    key, _, feature = key.partition('-'); race, sex = key.split('_'); body = 'bloodelf' if race == 'highelf' else race; L = dict(LOOKS['base_' + sex]); L.update(LOOKS.get(race, {})); L.update(LOOKS.get(key, {})); L.update(FEATURES[key][feature] if feature else {}); key += f'-{feature}' if feature else ''
     fig = 'knight' + ('' if race == 'human' else f'_{body}') + ('_f' if sex == 'f' else '')
     own = L.get('own'); fig = L.get('cast', fig); skin, hairs = old_head(f'{mobs}/{fig}/{fig}.glb', own); size, wide = L.get('size', 1.0), L.get('wide', 1.0)
     S = np.array([size * wide, size, size]); O = np.array([0, L.get('rise', 0), 0]); skin, hairs = (skin - O) / S, (hairs - O) / S   # (into a human's measurements)
@@ -316,16 +323,18 @@ def make(key, mobs):
     z, m = sculpt(L, Z, X, Y); z = Z + (z - Z) * side; c, glow = paint(L, z, m, X, Y, side)
     at = lambda img, x, y: map_coordinates(img, [(y - Y0) / SPAN * N - 0.5, (x - X0) / SPAN * N - 0.5], order=1, mode='nearest')
     # The mask's points: rows follow the features down the face, so the eyes and lips have their edges.
-    U = grid(own); ex, ey = L['eye']; my, ny = L['mouth_y'], L['nose_y']; hh = L['open'][1]
+    U = grid(own); gape = L.get('gape'); ex, ey = L['eye']; my, ny = L['mouth_y'], L['nose_y']; hh = L['open'][1]
     rows = np.r_[np.linspace(0.06, 0.05, 0), [ey + 0.27, ey + 0.2, ey + 0.15, ey + 0.115, ey + 0.092, ey + 0.074, ey + 0.058, ey + 0.043], ey + hh * np.array([1.12, 0.92, 0.6, 0.2, -0.2, -0.55, -0.85, -1.15]), [ey - 0.055, ey - 0.075, ey - 0.095],
                  np.linspace(ny + 0.03, ny - 0.028, 8), my + np.array([0.026, 0.014, 0.005, -0.001, -0.007, -0.016, -0.027, -0.04, -0.056]), [0.045, 0.022, 0.004]]; rows = np.sort(np.unique(np.round(rows, 5)))[::-1]
     # (the elevation that brings each to its height on the front; the last few go under the chin)
     es = np.linspace(-1.35, 1.15, 2000); ys = point(np.zeros_like(es), es)[:, 1]; order = np.argsort(ys); V = np.r_[np.interp(rows, ys[order], es[order]), 0]; V = V[:-1]
     V = np.r_[V, np.linspace(V[-1], -1.25, 6)[1:]]
     if own: V = np.r_[V[V < 1.2], np.linspace(max(V[V < 1.2]), np.pi / 2, 7)[1:]]
-    V = np.unique(np.round(V, 5))[::-1]
+    V = np.unique(np.round(V, 5))[::-1]; T = np.full(len(V), np.nan)
+    if gape: V, T = rot.open_rows(V, float(np.interp(my, ys[order], es[order])))   # (rows of its own for the inside of an open mouth)
     A, E = np.meshgrid(U, V); P = point(A, E); rs = np.gradient(P, axis=1); front = at(side, P[..., 0], P[..., 1]) * (P[..., 2] > 0.02)
     P[..., 2] += (at(z, P[..., 0], P[..., 1]) - at(Z, P[..., 0], P[..., 1])) * front
+    if gape: P = rot.gaped(L, P, T, ss)
     # (its rim laid just over the old skin, so nothing shows between)
     h, w = P.shape[:2]; tri = []
     for r in range(h - 1):
@@ -348,6 +357,7 @@ def make(key, mobs):
     if own: plain = hide(L, plain, B, a, e)
     if L.get('calm'): plain = mix(plain, rgb(L['skin'][2]), 0.34 * ss(0.0, 0.15, B[..., 2]) * ss(-0.01, 0.06, B[..., 1]) * ss(0.4, 0.3, B[..., 1]))
     img = mix(plain, img, ss(0.0, 0.7, fr)); img = mix(img, dark * 0.6, ss(0.012, -0.02, B[..., 1]) * 0.6)
+    if gape: img, gl, br = rot.inside(L, img, gl, br, a, vv, T, U, KIT, B)
     img = np.clip(img, 0, 1); os.makedirs(OUT, exist_ok=True)
     Image.fromarray(np.concatenate([(img * 255), (255 - gl * 200 - br * 50)[..., None]], -1).round().astype('u1'), 'RGBA').save(f"{OUT}/{key}{'_bare' if os.environ.get('BARE') else ''}.webp", quality=88, method=6, exact=True)
     # The file: how many rows and columns and how many of the old points, then each point's place (2^14 to a unit), the
@@ -360,5 +370,5 @@ def make(key, mobs):
 
 if __name__ == '__main__':
     from multiprocessing import Pool
-    want = sys.argv[2:] or [k for k in LOOKS['all']]
+    want = sys.argv[2:] or [k for k in LOOKS['all']] + [f'{k}-{f}' for k in FEATURES for f in FEATURES[k]]; want = [w for k in want for w in ([f'{k[:-2]}-{f}' for f in FEATURES[k[:-2]]] if k.endswith('-*') else [k])]
     with Pool(min(4, len(want))) as p: p.starmap(make, [(k, sys.argv[1]) for k in want])

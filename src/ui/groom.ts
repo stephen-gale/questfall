@@ -15,7 +15,7 @@ import { heroOf } from './physique';
 /** `skin`, `dye` and `horn`: which of their people's colours; the rest, a style's name. */
 export interface Look { skin?: number; hair?: string; dye?: number; face?: string; horns?: string; horn?: number }
 /** What each people calls what's on their faces, as WoW does. */
-export const FACE_WORD: Record<string, string> = { human_f: 'Piercings', orc_f: 'Piercings', dwarf_f: 'Piercings', gnome_f: 'Piercings', nightelf_f: 'Markings', troll_m: 'Tusks', troll_f: 'Tusks', draenei_m: 'Tendrils' };
+export const FACE_WORD: Record<string, string> = { human_f: 'Piercings', orc_f: 'Piercings', dwarf_f: 'Piercings', gnome_f: 'Piercings', nightelf_f: 'Markings', troll_m: 'Tusks', troll_f: 'Tusks', draenei_m: 'Tendrils', deathless_m: 'Features', deathless_f: 'Features' };
 
 /** Which of a kind there are to choose from. */
 export const choicesOf = (who: string) => ({ skins: SKIN_COLOURS[who] ?? [], hairs: Object.keys(HAIRSTYLES[who] ?? {}), dyes: HAIR_COLOURS[who] ?? [], faces: Object.keys(FACIAL[who] ?? {}), horns: Object.keys(HORNS[who] ?? {}), horn: /^tauren/.test(who) ? 3 : 0 });

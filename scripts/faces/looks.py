@@ -28,9 +28,16 @@ LOOKS['dwarf_f'] = dict(nose_w=1.1, nose=0.72, cheek=0.028, freckles=1.0, tip=1.
 LOOKS['nightelf'] = dict(skin=('#5a3f94', '#a98bd8', '#d6bff4'), hair=('#1c6c84', '#5cd0d0'), eye_c=('#8cbcf8', '#e4f2ff'), glow=True, blush='#9a4cb0', lip_c='#7a4a98', shadow=0.5, shadow_c='#4a2c86', tilt=0.2)
 LOOKS['nightelf_m'] = dict(nose=1.0, nose_w=1.05, eyebrow=(0.034, 0.27, 0.021, 0.03, -0.016), jaw=0.022, cheek=0.03, eye_c=('#f08c00', '#ffd860'), tip=1.1, hump=0.008, fold=0.004, hollow=0.014)
 LOOKS['nightelf_f'] = dict(marks=lambda c, a, X, Y, ey, k: tattoo(c, a, Y, ey, k), nose_w=0.8, lip_c='#40426c', lips=(0.021, 0.026), tip=1.1, eyebrow=(0.045, 0.27, 0.015, 0.034, -0.008), brow=0.016, cheek=0.016)
-LOOKS['deathless'] = dict(skin=('#5c5a72', '#b6b4c2', '#dcdae4'), hair=('#301e3a', '#6e4c7e'), eye_c=('#f09600', '#ffd23c'), glow=True, blush='#8a7a98', rosy=0.25, lip_c='#7c6c84', shadow=0.5, shadow_c='#54466a', hollow=0.018, cheek=0.03)
-LOOKS['deathless_m'] = dict(lines=0.6, fold=0.004, fold_ink=0.28, nose_w=1.1, hollow=0.026, cheek=0.036, tip=1.15, depth=0.5)
-LOOKS['deathless_f'] = dict(lip_c='#5c4250', hollow=0.006, brow_c=('#241830', '#46305a'), cheek=0.016, socket=0.012)
+# The Undead (Steve 2026-12-29: "Try matching wow now"): a gaunt grey head with no brows on the men, a heavy ridge over sunk and shadowed eyes, a broad short nose, a long upper lip and a mouth turned down.
+LOOKS['deathless'] = dict(skin=('#4d4a66', '#b6b4c2', '#e6e4ec'), hair=('#1e1620', '#40323c'), eye_c=('#f09600', '#ffd23c'), glow=True, blush='#7c6a98', rosy=0.3, lip_c='#7c6c84', shadow=0.9, shadow_c='#3c2e54', hollow=0.018, cheek=0.03, jawtone=[0.86, 0.9, 0.98])
+LOOKS['deathless_m'] = dict(rot='man', brow=0.05, brow_y=0.048, socket=0.044, cheek=0.05, hollow=0.03, jaw=0.03, chin=0.036, cleft=0.0, eye=(0.133, 0.385), open=(0.054, 0.0168), tilt=0.27, crease=0.009, tuft=0.0, eyebrow=(0.034, 0.245, 0.0, 0.02, -0.02), nose=0.86, nose_w=1.55, nose_y=0.262, hump=-0.004, tip=1.25,
+                            mouth_y=0.142, mouth_w=0.105, lips=(0.012, 0.016), smile=-0.016, full=0.005, lines=1.35, fold=0.008, fold_ink=0.5, depth=0.75, light=0.3, weather=0.3)
+LOOKS['deathless_f'] = dict(rot='woman', lip_c='#4a3444', hollow=0.024, brow=0.02, brow_c=('#1c1420', '#3a2c3c'), cheek=0.03, socket=0.026, eyebrow=(0.045, 0.235, 0.009, 0.034, -0.012), tilt=0.2, smile=-0.004, nose_w=0.95, nose=0.64, depth=0.45, light=0.3, shadow=1.0, open=(0.066, 0.0246), jaw=0.01)
+# What WoW calls their Features: `gape` how far the jaw has dropped, `tongue` in facialStyles.ts (it hangs clear of the face).
+_M = dict(strapped=dict(straps=1), rotting=dict(sores='slits'), toothy=dict(gash='toothy'), cheeky=dict(gash='holes'), putrid=dict(sores='torn'))
+FEATURES = {'deathless_m': {'rotkissed': dict(muzzle=1), 'bonejawed': dict(bone=1), 'jawsome': dict(bone=1, gape=0.12),
+                            **{k + e: dict(v, **({'gape': 0.12 if e == 'slackjaw' else 0.075} if e else {})) for k, v in _M.items() for e in ('', 'slackjaw', 'drooler') if not (e == 'drooler' and k in ('toothy', 'cheeky'))}},
+            'deathless_f': dict(stitched=dict(muzzle=1), strapped=dict(straps=1), rotting=dict(sores='slits'), bonejawed=dict(bone=1), toothy=dict(gash='toothy'), cheeky=dict(gash='holes'), putrid=dict(sores='torn'))}
 
 LOOKS['gnome'] = dict(size=1.25, skin=('#a85c4c', '#eeb8a0', '#ffdcc8'), hair=('#7c2456', '#e070aa'), eye_c=('#74c4a8', '#24604e'), rosy=1.0, blush='#e0584c', nose=1.25, nose_w=1.7, nose_y=0.205, brow=0.018,
                       open=(0.063, 0.0280), iris=0.03, chin=0.026, cheek=0.03, jaw=0.0)

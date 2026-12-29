@@ -9,6 +9,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Northrend\'s Runed Giants, Spores and Scourged Flamespitters look as they do in WoW',
     'Class sets are armour alone, as in WoW: weapons, shields and orbs come from bosses',
     'Choose your character\'s skin, hair, beard, piercings and horns, all WoW\'s own',
+    'Undead look as they do in WoW: bare bones, claws and 25 rotting faces to pick from',
     'Bosses already standing in their lair no longer announce that they rise',
   ] },
   { day: '2026-12-28', lines: [

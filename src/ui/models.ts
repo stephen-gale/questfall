@@ -9,7 +9,8 @@ import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { modelLoader } from './gltf';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { bearded, hairOf } from './beards';
-import { BURNING, COOL_EYED, complexion, meld, wearMask } from './faces';
+import { addBones, addTongue, gnaw } from './barebones';
+import { BURNING, FEATURED, COOL_EYED, TONGUES, complexion, meld, wearMask } from './faces';
 import { tessellateScene } from './tessellate';
 import { figureHeights, paintFigure } from './paint';
 import { asset } from './asset';
@@ -319,8 +320,9 @@ export function loadFolk(_base: string, keys: FolkKey[]): Promise<void> {
     if (!p) {
       const ebon = /^folk_ebon_(\w+)$/.exec(k)?.[1];
       p = gltfLoader.loadAsync(asset(`models/${ebon ? ebon === 'human' ? 'knight' : `knight_${ebon}` : k}.glb`)).then(async g => {
-        await faced(k, g); await bearded(k, g.scene);
+        await faced(k, g); await bearded(k, g.scene); if (TONGUES[k]) addTongue(g.scene, TONGUES[k]);
         for (const clip of g.animations) clip.tracks = clip.tracks.filter(tr => !/^head\.scale$/i.test(tr.name)); // (as the heroes')
+        if (people(k) === 'deathless') { gnaw(g.scene); addBones(g.scene, builtAs(k)!); }
         figureHeights(g.scene); if (!ebon) { joinParts(g.scene); meld(g.scene); } build(k, g);
         loaded.set(k, kept(g));
       }).catch(() => { folkLoads.delete(k); });
@@ -343,13 +345,17 @@ function builtAs(k: ModelKey): Build | null {
   const h = heroOf(BODY.get(k) ?? k);
   return h && buildOf(h.race, h.woman, h.other);
 }
+/** Whether its elbows and knees are bare bone (barebones.ts): the Undead's, and theirs alone among those on their body whom WoW drew as one of them. */
+const boned = (k: ModelKey) => people(k) === 'deathless' || heroOf(BODY.get(k) ?? k)?.race === 'deathless' && !UNBONED.has(k);
+const people = (k: string) => /^folk_[a-z]+_([a-z]+)$/.exec(k)?.[1];
+const UNBONED = new Set<ModelKey>(['falric', 'marwyn', 'gandling', 'heigann', 'eva', 'unyieldingfootman', 'deathknight', 'duskdoomsayer', 'teron']);
 /** Whose face it has (faces.ts): its people's. */
 const faced = (k: ModelKey, g: GLTF) => {
   const [, dress, people] = /^folk_([a-z]+)_([a-z]+)$/.exec(k) ?? [];
   if (/_(broken|naaru)$|_jonathan_/.test(k)) return Promise.resolve(); // (no player's figure)
-  if (dress) return dress === 'ebon' ? wearMask(g.scene, people) : wearMask(g.scene, people, WOMAN.test(dress), true);
+  if (dress) return dress === 'ebon' ? wearMask(g.scene, people) : wearMask(g.scene, people, WOMAN.test(dress), true, undefined, FEATURED[k]);
   const body = BODY.get(k), h = heroOf(body ?? k);
-  return h ? wearMask(g.scene, h.race, h.woman, !!body, BURNING[k]) : Promise.resolve();
+  return h ? wearMask(g.scene, h.race, h.woman, !!body, BURNING[k], FEATURED[k]) : Promise.resolve();
 };
 const build = (k: ModelKey, g: GLTF) => { const b = builtAs(k); if (b && BODY.has(k)) settle(g.scene, b); if (b) shape(g.scene, g.animations, b); };
 
@@ -385,11 +391,12 @@ function loadOne(k: ModelKey): Promise<void> {
     });
     loaded.set(k, { ...src, scene: scene as THREE.Group });
   }) : gltfLoader.loadAsync(asset(`models/${k}.glb`)).then(async g => {
-    await faced(k, g); await bearded(k, g.scene);
+    await faced(k, g); await bearded(k, g.scene); if (TONGUES[k]) addTongue(g.scene, TONGUES[k]);
     // The head's size is ours to set (PROPORTIONS), so drop the clips' scale keys for the head bone.
     for (const clip of g.animations) clip.tracks = clip.tracks.filter(tr => !/^head\.scale$/i.test(tr.name));
     // (The mounts' tack, both sides' in the model: mounts.ts.)
     g.scene.traverse(o => { if (/^tack_/.test(o.name)) o.visible = false; });
+    if (boned(k)) { gnaw(g.scene); addBones(g.scene, builtAs(k)!); }
     figureHeights(g.scene); // (for the painted grain and shading: paint.ts)
     if (!HERO.test(k) && !/^mount/.test(k)) { joinParts(g.scene); meld(g.scene); } // (a hero's parts are put on and off, and a mount's tack)
     build(k, g);

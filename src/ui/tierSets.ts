@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { asset } from './asset';
 import { loadGltf, type Figure } from './models';
+import { gnaw } from './barebones';
 import { figureHeights, paintFigure } from './paint';
 import { cloaked } from './cloak';
 import { buildOf, heroOf, skin } from './physique';
@@ -67,7 +68,7 @@ function fetchSet(set: string, race?: string, other = false): Promise<void> {
       const mat = m.material as THREE.MeshStandardMaterial;
       mat.map = map; if (/_glow$/.test(mat.name)) mat.emissiveIntensity = GLOW;
     });
-    figureHeights(g.scene); skin(g.scene, buildOf(race, !/^(knight|paladin|dreadknight|plate_)/.test(set) !== other, other)); // (cut for KayKit's figure: drawn to its wearer's)
+    if (race === 'deathless') gnaw(g.scene); figureHeights(g.scene); skin(g.scene, buildOf(race, !/^(knight|paladin|dreadknight|plate_)/.test(set) !== other, other)); // (cut for KayKit's figure: drawn to its wearer's)
     sets.set(key, g.scene);
   });
   p.catch(() => { asked.delete(key); atlases.delete(set); }); // (offline or a bad fetch: asked for again the next time it's put on)
@@ -123,7 +124,7 @@ function fetchShared(set: SharedSet, race?: string, other = false): Promise<void
       const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
       for (const slot of (mat?.userData.atlas ?? []) as ('map' | 'emissiveMap')[]) mat![slot] = map;
     });
-    figureHeights(g.scene); skin(g.scene, buildOf(race, !set.startsWith('plate') !== other, other));
+    if (race === 'deathless') gnaw(g.scene); figureHeights(g.scene); skin(g.scene, buildOf(race, !set.startsWith('plate') !== other, other));
     tessellateScene(g.scene); // (the first plate, whose parts are plain ones; the rest are left as they are)
     sets.set(key, g.scene);
   });

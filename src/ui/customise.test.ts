@@ -1,5 +1,8 @@
+// @ts-expect-error (vitest runs in Node; the project has no Node types)
+import { existsSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import DOC from '../../docs/customisation.md?raw';
+import { FEATURED, TONGUES } from './faces';
 import { SKULLS } from './skulls';
 import { FACIAL } from './facialStyles';
 import { choicesOf, fitting, randomLook, whoOf } from './groom';
@@ -32,6 +35,12 @@ describe('how a character looks', () => {
       expect(m.index.length / 3, `${who} ${name}: triangles`).toBeLessThan(12000);
     }
     expect(Object.keys(FACIAL).every(w => PEOPLE.includes(w))).toBe(true);
+  });
+  it("has a face made for every one of the Undead's Features, whoever wears it", () => {
+    const worn = Object.entries(FACIAL).flatMap(([who, all]) => Object.values(all).flatMap(f => f.feature ? [`${who}-${f.feature}`] : [])); expect(worn.length).toBe(23);
+    for (const [k, f] of Object.entries(FEATURED)) { expect(existsSync(`public/models/${k}.glb`), k).toBe(true); expect(worn.some(w => w.endsWith(`-${f}`)), k).toBe(true); }
+    for (const f of worn) for (const e of ['bin', 'webp']) expect(existsSync(`public/models/faces/${f}.${e}`), f).toBe(true);
+    for (const k in TONGUES) expect(FEATURED[k], k).toMatch(/drooler$/);
   });
   it('at random is always one they can have', () => {
     let n = 1; const r = () => (n = (n * 16807) % 2147483647) / 2147483647;
