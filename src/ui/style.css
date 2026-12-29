@@ -1282,6 +1282,7 @@ button.ach.open .achparts { display: grid; }
 #deathbox { position: fixed; left: 50%; top: 24%; transform: translateX(-50%); width: min(300px, 82vw); padding: 14px 16px 16px; z-index: 6; text-align: center;
   background: linear-gradient(#1c1a20f4, #0c0b0ef4); border: 0; border-radius: 6px; box-shadow: var(--frame), 0 6px 24px #000c; animation: popin .25s ease-out; }
 #deathbox[hidden] { display: none; }
+#deathbox[data-kind=healer] { top: calc((100vh - var(--cover, 0px)) * .5); }
 #deathbox p { margin: 0 0 12px; font: 17px var(--title); color: var(--gold); text-shadow: var(--outline); }
 #deathbox button { min-width: 190px; height: 50px; font: 17px var(--title); color: var(--btn-text); text-shadow: var(--outline); border: 1px solid #0000; border-radius: 5px; background: var(--btn);
   box-shadow: var(--btn-edge), 0 3px 8px #0008; }

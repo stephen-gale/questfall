@@ -1,11 +1,12 @@
 // What stands by the roads (wayside.ts): a graveyard outside every town of every open zone, and signposts where roads part.
 import { describe, expect, it } from 'vitest';
 import { hasQuests, isRift } from './maps';
-import { HEALER, healersIn, riftSpot } from './packs';
+import { bossRoom, HEALER, healersIn, riftSpot } from './packs';
 import { seedFor, type Faction } from './sides';
-import { graveyardFor, step } from './sim';
+import { canRevive, graveyardFor, step } from './sim';
 import { idle, newGame } from './testkit';
 import { inTown } from './town';
+import { GHOST } from './tuning';
 import { CELL, collide, standable, townsIn, zone, ZONES, zoneSeed, type Zone } from './world';
 
 const SIDES: Faction[] = ['alliance', 'horde'], open = ZONES.filter(hasQuests);
@@ -48,6 +49,16 @@ describe('by the roads', () => {
       const p = { ...healer }; collide(seed, p, HEALER.body); expect(Math.hypot(p.x - healer.x, p.z - healer.z), `${k}: something stands in her`).toBeLessThan(0.05);
     }
   }, 120000);
+  it('in a dungeon the Spirit Healer at its way in brings you back to life; a graveyard out in a zone does not', () => {
+    const k = 'shadowfang' as const, s = newGame(1, zoneSeed(seedFor(1234, 'alliance'), k)), z = zone(s.worldSeed), sp = riftSpot(z), room = bossRoom(z);
+    s.rift = { id: k, zone: k, at: sp.at, face: sp.face, on: true }; s.enemies = []; s.player.pos = { ...room }; s.phase = 'dead'; s.corpse = { ...room };
+    expect(Math.hypot(room.x - sp.at.x, room.z - sp.at.z)).toBeGreaterThan(40);
+    const ghost = step(s, { ...idle, release: true }).state; expect(ghost.phase).toBe('ghost'); expect(canRevive(ghost)).toBe(true);
+    const off = structuredClone(ghost); off.player.pos = z.camps.map(c => ({ x: c.x, z: c.z })).find(c => Math.hypot(c.x - sp.at.x, c.z - sp.at.z) > 15 && Math.hypot(c.x - room.x, c.z - room.z) > 20)!; expect(canRevive(off)).toBe(false);
+    const { state } = step(ghost, { ...idle, revive: true });
+    expect(state.phase).toBe('fight'); expect(state.corpse).toBeNull(); expect(state.rift?.on).toBe(true); expect(state.player.hp).toBe(Math.max(1, Math.round(state.player.maxHp * GHOST.hp)));
+    const out = newGame(1, zoneSeed(seedFor(1234, 'alliance'), 'hillsbrad')), g = zone(out.worldSeed).graveyards![0]; out.phase = 'ghost'; out.player.pos = { ...g.at }; out.corpse = { x: g.at.x + 40, z: g.at.z }; expect(canRevive(out)).toBe(false);
+  });
   it('Release Spirit puts you at the nearest graveyard', () => {
     const s = newGame(1, zoneSeed(seedFor(1234, 'alliance'), 'hillsbrad')), z = zone(s.worldSeed), last = z.graveyards![z.graveyards!.length - 1];
     s.enemies = []; s.player.pos = { x: last.x + 12, z: last.z }; s.phase = 'dead';

@@ -25,8 +25,8 @@ export const USE = { reach: 3 };
 export const OVERLOOK = { pad: 2.5, room: 1, near: 4, far: 17, ahead: 0.7, cone: 0.2, back: 15, over: 1 };
 /** Falling, as WoW: Release Spirit and you rise as a ghost at the zone's graveyard (by its flight master; the
  *  tavern's door in the city), run back (`speed` × your pace, nothing sees you) and come back to life where you stand
- *  within `reach` m of your corpse, with `hp` of your health. No timer, no sickness. */
-export const GHOST = { speed: 1.5, reach: 14, hp: 0.5 };
+ *  within `reach` m of your corpse or, in a dungeon, `healer` m of a Spirit Healer, with `hp` of your health. No timer, no sickness. */
+export const GHOST = { speed: 1.5, reach: 14, healer: 6, hp: 0.5 };
 
 /** Quests: a zone offers one only if one of its mob areas holds enough of its mobs to do it there (SPREAD.quest); `easy`: the share of the count asked below level 6.
  *  Every zone's settlement has quests; the flight master's pick (State.questZone) pays `bonus` × their XP, the rest

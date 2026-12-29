@@ -3,7 +3,7 @@
 // (a sword to slay, a bag to collect, a cog to use, a glass to find, a skull for a boss), a colour to each quest. Tapping one
 // says what it's for; picking a quest in the list under it fades the others.
 import { FAR_LOOK } from './farLooks';
-import { AREA, SUB_BOSS, glyphMark, mark, arrow, type Goal, type Mark, type MiniMap } from './minimap';
+import { AREA, LAST_BOSS, SUB_BOSS, glyphMark, mark, arrow, type Goal, type Mark, type MiniMap } from './minimap';
 import { canvas, mapIcons, pinOf, rgb, shade, type MapIcon } from './mapPins';
 import { stands } from './stands';
 import { CELL, tarOf, type Cave, type DungeonKind, type Zone } from '../engine/world';
@@ -166,8 +166,8 @@ export class ZoneMap {
     }
     for (const o of goals) {
       if (o.glyph) { glyphMark(g, X(o.x), Y(o.z), 24, o.glyph); continue; }
-      put('boss', '#d8482e', X(o.x), Y(o.z));
-      if (o.name) this.spots.push({ x: X(o.x), y: Y(o.z), mark: { ...o, name: o.name, kind: 'boss', colour: '#d8482e' } });
+      put('boss', LAST_BOSS, X(o.x), Y(o.z));
+      if (o.name) this.spots.push({ x: X(o.x), y: Y(o.z), mark: { ...o, name: o.name, kind: 'boss', colour: LAST_BOSS } });
     }
     arrow(g, X(p.x), Y(p.z), 1.5, facing, 0);
   }

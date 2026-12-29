@@ -248,7 +248,7 @@ export interface Input {
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
   tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
   release?: boolean; // fallen: Release Spirit (you rise as a ghost at the zone's graveyard)
-  revive?: boolean; // a ghost by your corpse: Resurrect (back to life where you stand)
+  revive?: boolean; // a ghost by your corpse, or a dungeon's Spirit Healer: Resurrect (back to life where you stand)
   bagRoom?: number; // how many items your bag has room for (gear looted from bodies past it stays in them)
   stacks?: string[]; // the greys (by name) with a stack in your bag that isn't full: another needs no room
   raresGot?: Record<string, number>; // the rare elites slain, by any of the player's characters: the others turn up first
