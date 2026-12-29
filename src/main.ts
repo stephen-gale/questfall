@@ -14,7 +14,7 @@ import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, moreOf, withRank, rankGain, con
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleIn, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { mightOf, debuffTime, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, opensNow, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
+import { mightOf, debuffTime, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, raresUp, bossesUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, opensNow, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
 import { DebuffRow, runningOut, type Debuffed } from './ui/debuffRow';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -28,7 +28,7 @@ import { offLimits } from './engine/maps/pact';
 import { contactOf, giverOf, inWordsOf, questStory, riserOf, slayLine, wardenOf, type Person } from './engine/story';
 import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
-import { SHIPS, fightName } from './engine/encounters';
+import { SHIPS, fightName, isFight } from './engine/encounters';
 import { GUARDIANS, guardianIn } from './engine/guardians';
 import { shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, ZONE_TOP, RIFT_LOOT, RANK, BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
@@ -36,7 +36,7 @@ import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions
 import { companionIcon } from './ui/companion';
 import { KIND_ORDER, soldAt, soldIn, repFor, wouldSell, RACE_MOUNTS, classMount, isClassMount, ridingLevel, ridingPrice, mountsFor, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
-import { armKey, armsAt, bossItem } from './engine/bossLoot';
+import { armKey, bossItem } from './engine/bossLoot';
 import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, canTrain, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellJunk, junkOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
@@ -51,7 +51,7 @@ import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
 import { sharedFinds } from './ui/sharedPool';
 import { hasTitle, titleBy, titleFor, titleShare, titlesFor, withTitle } from './ui/titles';
 import { ACHIEVEMENTS, achievementsOf, CATEGORIES, REGIONS, pointsIn, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
-import { bossesAt, completed, doneOf, tallies, zoneTallies, type Found, type Tally } from './ui/dungeonLeft';
+import { completed, doneOf, dropsAt, tallies, zoneTallies, type Found, type Tally } from './ui/dungeonLeft';
 import { roadOf, riftSpot, roadReached, stepOf, stepTier, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { fetchPicture, hideLoading, keepPlace, loadBar, loadingUp, showLoading } from './ui/loading';
@@ -83,8 +83,9 @@ import { loadClothes } from './ui/clothes';
 import { loadGround } from './ui/tiles';
 import { GFX, GFX_CHOICES, GFX_DEFAULT, LOOKS, STANDOUT, U, applyLook, applyStandout, saveGfx, type Gfx } from './ui/gfx';
 import { fetchRound } from './ui/world';
-import { MiniMap, type Goal, type Mark } from './ui/minimap';
-import { ZoneMap, mapIcons, pinOf, QUEST_COLOURS, type PinKind } from './ui/zoneMap';
+import { MiniMap, SUB_BOSS, type Goal, type Mark } from './ui/minimap';
+import { ZoneMap, QUEST_COLOURS, type PinKind } from './ui/zoneMap';
+import { mapIcons, pinOf } from './ui/mapPins';
 import { FLIGHT_NEW, MARK, markScale, markTexture, type GiverMark } from './ui/folk';
 import { GIVER_SPOTS, inTown, offWalls } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
@@ -392,6 +393,7 @@ async function start() {
     const z = zone(state.worldSeed);
     return [
       ...raresUp(state).map(r => ({ x: r.x, z: r.z, kind: 'rare' as const, colour: '#e6edf6', name: r.name })), // (the rare elites: a silver star, Steve 2026-12-24; its name when it's tapped on the zone's map)
+      ...bossesUp(state).map(b => ({ x: b.x, z: b.z, kind: 'boss' as const, colour: SUB_BOSS, name: isFight(b.type) ? fightName(b.type, otherSide(sideOf(state.townSeed))) : ENEMY_NAMES[b.type] })), // (a dungeon's bosses besides its last, till they're down: Steve 2026-12-29)
       ...state.loot.filter(l => l.reward === undefined).map(l => ({ x: l.pos.x, z: l.pos.z, kind: 'loot' as const, colour: hex(LOOT_COLOURS[l.item.rarity ?? 'green'].beam) })),
       // Veins, herbs and schools of fish near enough to turn aside for, as WoW's tracking (professions).
       ...(PROFESSIONS.on ? gatherSpots(state.worldSeed).filter((o, n) => state.picked?.[zoneKind(state.worldSeed)]?.[n] === undefined && Math.hypot(o.x - state.player.pos.x, o.z - state.player.pos.z) < 60).map(o => ({ x: o.x, z: o.z, kind: 'gather' as const, colour: '#f0c040' })) : []),
@@ -414,6 +416,7 @@ async function start() {
   const mapGoals = (): Goal[] => {
     if (state.phase !== 'fight' && state.corpse) return [{ ...state.corpse, glyph: '\u2620\ufe0e' }]; // (a ghost: its corpse, a skull)
     const town = zone(state.worldSeed).town, hand = handInAt();
+    if (state.rift?.on && !state.rift.home && state.boss !== null) return objectives(state, false).map(o => ({ ...o, name: ENEMY_NAMES[guardianIn(state.rift!.zone)!] })); // (a dungeon's last boss)
     const goals = objectives(state, false).filter(o => o.x !== hand?.x || o.z !== hand.z); // (the board has its own ?)
     const mine = goals.filter(o => !atQuests(state) || !town?.givers.some(g => g.x === o.x && g.z === o.z));
     const g = giverGlyph();
@@ -2268,7 +2271,7 @@ async function start() {
       + (r ? `<p class="deep"><b>${esc(BIOME_LABEL[r.zone])}</b><span>${r.id.endsWith('+') ? `${stepTier(stepOf(r.id)!, profile.cls)} · ` : ''}${bossesDown(r)}</span></p><button class="ok in">Continue</button>` : '')
       + '<div class="tens"><button data-page="-1" aria-label="Earlier">‹</button><div class="which"><b></b><span></span></div><button data-page="1" aria-label="Later">›</button></div>'
       + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${([['unavail', 'Show unavailable'], ['done', 'Show completed']] as const).map(([k, name]) => `<label><input type="checkbox" data-filt="${k}" ${stoneFilter[k] ? 'checked' : ''}><span>${name}</span></label>`).join('')}</div></div>`
-      + '<div class="top"><div class="art"></div><button class="tolore"><span></span><b>Read more</b></button></div><div class="left"></div><button class="alt toarms">Boss loot</button><h3 class="setline"></h3><div class="tokens"><span></span><button class="alt"></button></div><div class="list"></div><button class="ok go"></button><button class="all again">Start again</button><button class="all back">Back</button></div>';
+      + '<div class="top"><div class="art"></div><button class="tolore"><span></span><b>Read more</b></button></div><div class="left"></div><button class="alt toarms">Drops</button><h3 class="setline"></h3><div class="tokens"><span></span><button class="alt"></button></div><div class="list"></div><button class="ok go"></button><button class="all again">Start again</button><button class="all back">Back</button></div>';
     const q = <T extends HTMLElement>(sel: string) => questCard.querySelector<T>(sel)!;
     const show = () => {
       const st = ROAD[at], set = st.set !== null && hasSet(profile.cls, st.set) ? st.set : null, ok = open(st), one = face === 'dungeon', list = q('.list');
@@ -2282,9 +2285,7 @@ async function start() {
       // What's left there (its set has a line of its own, below).
       q('.left').innerHTML = leftLines(tallies(st, found));
       const rep = REPUTATION.on ? repAt(st.zone, sideOf(state.townSeed)) : null; if (rep) q('.left').innerHTML += `<p>${esc(REPS[rep].name)}<b>${STANDINGS[standingWith(state.recent, rep)]}</b></p>`;
-      // Its bosses' own gear your class can use, on a face of their own (only to look at: never counted, nor part of Completed, Steve 2026-12-28).
-      const arms = armsAt(bossesAt(st.zone, sideOf(state.townSeed)), profile.cls, shotOf(profile)), had = arms.filter(a => state.recent.arms?.includes(armKey(a)));
-      q('.toarms').hidden = !one || !arms.length;
+      q('.toarms').hidden = !one;
       const got = set === null ? null : setGot(set);
       q('.setline').hidden = !got || face === 'all' || face === 'lore' || face === 'arms'; q('.setline').innerHTML = got ? `${got.name}<span>${got.n}</span>` : '';
       // His tokens of the set, and what they buy (Steve 2026-12-24: "Trade X tokens for a set piece. So always progressing").
@@ -2301,12 +2302,23 @@ async function start() {
         requestAnimationFrame(() => list.querySelector(`[data-at="${near}"]`)?.scrollIntoView({ block: 'center' }));
       } else if (face === 'lore') list.innerHTML = canRead(st.zone) ? loreOf(st.zone) : `<p class="loreshut"><i class="lock" aria-label="Locked"></i>${esc(stepLock(at))}</p>`;
       else if (face === 'arms') {
-        const items = arms.map((a, i) => bossItem(a, profile.cls, i, st));
-        list.innerHTML = `<div class="rewards">${items.map((it, i) => `<button class="rw" data-arm="${i}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${had.includes(arms[i]) ? '<i class="up">✓</i>' : ''}</button>`).join('')}</div><div class="rwinfo"></div>`;
+        // Boss by boss, the last one's too (Steve 2026-12-29: "show sub boss loot as well as main boss loot"): their own gear your class can use, only to
+        // look at (never counted, nor part of Completed, Steve 2026-12-28). What you tap opens under its own boss.
+        const { own, rest } = dropsAt(st.zone, profile.cls, sideOf(state.townSeed), shotOf(profile)), last = guardianIn(st.zone), items: Item[] = [];
+        const ofSet = (g: string) => g === last && got ? `<p>${got.name} piece and token</p>` : '', any = st.set === null ? 'A random rare or epic' : 'A random epic';
+        const group = (who: string, html: string) => `<section class="drops"><h3>${who}</h3>${html}</section>`;
+        const others = rest.filter(g => !ofSet(g));
+        list.innerHTML = own.map(([g, arms]) => group(esc(ENEMY_NAMES[g]), `<div class="rewards">${arms.map(a => {
+          const it = bossItem(a, profile.cls, items.length, st); items.push(it);
+          return `<button class="rw" data-arm="${it.id}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${state.recent.arms?.includes(armKey(a)) ? '<i class="up">✓</i>' : ''}</button>`;
+        }).join('')}</div>${ofSet(g)}`)).join('')
+          + rest.filter(ofSet).map(g => group(esc(ENEMY_NAMES[g]), `<p>${any}</p>${ofSet(g)}`)).join('')
+          + (others.length ? group(any, `<p>${others.map(g => esc(ENEMY_NAMES[g])).join(', ')}</p>`) : '');
+        const info = document.createElement('div'); info.className = 'rwinfo';
         for (const b of list.querySelectorAll<HTMLElement>('[data-arm]')) b.addEventListener('click', () => {
-          const it = items[+b.dataset.arm!], by = bossesAt(st.zone, sideOf(state.townSeed)).filter(g => arms[+b.dataset.arm!].from.includes(g)); sfx.pick();
+          const it = items[+b.dataset.arm!]; sfx.pick();
           list.querySelectorAll('.rw').forEach(o => o.classList.toggle('sel', o === b));
-          list.querySelector('.rwinfo')!.innerHTML = `<p class="by">${by.map(g => esc(ENEMY_NAMES[g])).join(', ')}</p>` + itemCard(it) + versus(it);
+          info.innerHTML = itemCard(it) + versus(it); b.parentElement!.after(info); info.scrollIntoView({ block: 'nearest' });
         });
       } else if (face === 'pieces' && set !== null) {
         const kinds = Object.keys(SETS[set][profile.cls].pieces) as ItemKind[], full = profile.bag.length >= bagSize(profile);

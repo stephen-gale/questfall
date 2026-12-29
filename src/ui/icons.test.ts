@@ -34,7 +34,7 @@ describe('painted icons', () => {
     for (const [cls, talents] of Object.entries(CLASS_TALENTS)) for (const t of talents) expect(have, `${cls} ${t.id}`).toContain(shown(talentIcon(cls as ClassId, t.id)));
   });
   it("the zone map's pictures", () => {
-    const named = /MAP_ICONS = \[([^\]]+)\]/.exec(readFileSync('src/ui/zoneMap.ts', 'utf8') as string)![1].match(/\w+/g)!;
+    const named = /MAP_ICONS = \[([^\]]+)\]/.exec(readFileSync('src/ui/mapPins.ts', 'utf8') as string)![1].match(/\w+/g)!;
     for (const k of named) expect(files('map')).toContain(`${k}.webp`);
   });
   it('the Hearthstone', () => expect(files('items')).toContain('hearthstone.webp'));

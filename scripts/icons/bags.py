@@ -85,13 +85,13 @@ def pouch():
     def b(p): return puff(side(p, -.28, .1, .12, -.86, .7), body, .34, .26)
     def f(p): return join(puff(p, flap, .25, .21, .33), np.maximum(puff(p, flap, .36, .28), .2 - p[:, 1]), .05)
     lip = on(f, LIP, 0, 30); lip[:, 2] = np.maximum(lip[:, 2], .4); seam = on(b, [(-.3, .14), (-.2, -.12), (-.05, -.42), (.1, -.86)], .0, 16); edge = on(b, [(.8, .16), (.81, -.1), (.71, -.52), (.45, -.82), (.12, -.87)], .0, 18); edge[:, 2] = np.maximum(edge[:, 2], .05); stud = on(f, [(.4, .13)], .02)[0]
-    S = spots(256, 250, 250); near, far = loop(S((-40, 345), (40, 318), (120, 292), (200, 320), (210, 440), (130, 490), (40, 512), (-40, 505)), 36), loop(S((395, -30), (470, 0), (508, 80), (500, 190), (450, 260), (400, 230), (425, 120)), 36)
+    S = spots(256, 250, 250); near, far = loop(S((-140, 375), (40, 318), (120, 292), (200, 320), (210, 440), (130, 490), (40, 512), (-140, 530)), 36), loop(S((370, -130), (450, -130), (478, 0), (508, 80), (500, 190), (450, 260), (400, 230), (425, 120)), 36)
     ne = on(lambda p: slab(p, near, .16, .1, -.16), S((-20, 340), (60, 318), (130, 303)), .0, 10); nf = on(lambda p: slab(p, near, .16, .1, -.16), S((-20, 495), (60, 497), (130, 480), (180, 440)), .0, 12); fe = on(lambda p: slab(p, far, .16, .1, -.2), S((408, 0), (433, 110), (415, 215)), .0, 10); ff = on(lambda p: slab(p, far, .16, .1, -.2), S((470, 10), (500, 90), (490, 190)), .0, 10)
     def parts(p):
         B = np.minimum(slab(p, near, .16, .1, -.16), slab(p, far, .16, .1, -.2)); E = np.minimum(np.minimum(cord(p, ne, .022), cord(p, nf, .022)), np.minimum(cord(p, fe, .02), cord(p, ff, .02)))
         g = cut(b(p), cord(p, seam + (.05, 0, .03), .045), .03)
         return [(g, hide), (f(p), flapm), (np.minimum(cord(p, lip, .022), np.minimum(cord(p, edge, .022), cord(p, seam, .02))), pipe), (B, belt), (E, _c('#a86a2c', .3, dark='#3a1a06')), (ball(p, stud, (.1, .1, .085)), _c('#f6f0e4', 1.5, 'none', 30, dark='#8a7a6a')), (hoop(p, stud - (0, 0, .03), .105, .024), _c('#4a2a14', .6, 'metal'))]
-    return show(parts, ('#3a200e', '#0e0603'), 711, '#ffc070', '#ffc890', '#a05a20', 1.0, (-.02, .03), (5, 6), over=(1, 2), tilt=(3, 4))
+    return show(parts, ('#3a200e', '#0e0603'), 711, '#ffc070', '#ffc890', '#a05a20', .7, (.0, .02), (5, 6), over=(1, 2), tilt=(3, 4))
 
 
 def leather():
@@ -108,7 +108,7 @@ def leather():
     def parts(p):
         q = rot(p - but, z=17); bar = np.minimum(rod(q, (-.32, 0, .02), (.32, 0, .02), .05), np.minimum(ball(q, (-.34, 0, .03), (.1, .085, .085)), ball(q, (.34, 0, .03), (.1, .085, .085))))
         B = cut(b(p), cord(p, groove, .035), .02); s = p[:, 0] < -.62 + (.14 - p[:, 1]) * .321; return [(np.where(s, 9, B), hide), (f(p), pale), (cord(p, lip, .02), _c('#a4d4b0', .2, dark='#3c6444')), (np.minimum(cord(p, corner, .022), cord(p, hem, .018)), _c('#94a454', .2, dark='#38461a')), (ball(p, but + V(0, 0, .03), (.23, .2, .12)), _c('#e89a2c', 1.2, 'none', 26, dark='#6a2c06')), (hoop(p, but + V(0, 0, .01), .215, .03), _c('#4a2408', .5)), (bar, _c('#a04050', .7, 'wood', dark='#30080f')), (sewn(p, foot, .07, .1, .0), _c('#cc1420', .3, dark='#40030a')), (np.where(s, B, 9), _c('#2c3812', .05, dark='#0a0e03', amount=1.3))]
-    return show(parts, ('#24380f', '#070c03'), 712, '#f0ffb0', '#e0ffb0', '#6a9a30', .99, (.0, .0), (4, 5, 6, 7), over=(1, 2, 4, 7), tilt=(3, 3), tints=((.25, -.1, .35, .25, 20, '#b07050', .4, (0,)), (.62, .1, .25, .2, 0, '#c08a60', .35, (0,)), (.1, -.62, .5, .2, 15, '#a8b490', .4, (0,)), (-.3, .5, .3, .3, 0, '#a0d8d8', .35, (1,))))
+    return show(parts, ('#24380f', '#070c03'), 712, '#f0ffb0', '#e0ffb0', '#6a9a30', .72, (-.01, .01), (4, 5, 6, 7), over=(1, 2, 4, 7), tilt=(3, 3), tints=((.25, -.1, .35, .25, 20, '#b07050', .4, (0,)), (.62, .1, .25, .2, 0, '#c08a60', .35, (0,)), (.1, -.62, .5, .2, 15, '#a8b490', .4, (0,)), (-.3, .5, .3, .3, 0, '#a0d8d8', .35, (1,))))
 
 
 def sack():
@@ -198,13 +198,13 @@ def mooncloth():
         return [(np.where(su, 9, u), aqua), (np.minimum(cord(p, e1, .024), cord(p, e2, .024)), pale), (np.minimum(np.where(su, u, 9), np.where(sl, l, 9)), deepq), (np.where(sl, 9, l), aqua), (np.minimum(cord(p, z1, .013), cord(p, z2, .012)), _c('#a0e8f4', .3, dark='#2c7ca0')),
                 (np.minimum.reduce([ball(p, q, .036) for q in pearls]), _c('#ffffff', 1.5, 'none', 30, dark='#7088b0')), (D(p), indigo), (tube(p), roll), (np.minimum.reduce([band(p, h, .022) for h in hoops] + [cord(p, far, .018), cord(p, foot, .018)]), lil),
                 (np.minimum.reduce([rod(p, r - ax * .035, r + ax * .035, .012) for r in runes]), _c('#c8c0ff', .3, dark='#443a8c')), (G(p), plum), (slab(p, lpock, .12, .06, .05), roll)]
-    return show(parts, ('#3c1478', '#0c0320'), 716, '#80f0ff', '#d0b0ff', '#7030e0', 1.06, (.0, .0), (4, 5, 8, 9), over=(0, 1, 7, 8), scuff=.5, heat=.6, grain=.8, tints=((.1, .75, .45, .22, 0, '#a8fff0', .5, (0,)), (-.45, .2, .4, .3, 0, '#4060c8', .5, (2,)), (-.1, -.35, .3, .3, 0, '#80f4ff', .4, (3,))))
+    return show(parts, ('#3c1478', '#0c0320'), 716, '#80f0ff', '#d0b0ff', '#7030e0', 1.27, (-.03, .0), (4, 5, 8, 9), over=(0, 1, 7, 8), scuff=.5, heat=.6, grain=.8, tints=((.1, .75, .45, .22, 0, '#a8fff0', .5, (0,)), (-.45, .2, .4, .3, 0, '#4060c8', .5, (2,)), (-.1, -.35, .3, .3, 0, '#80f4ff', .4, (3,))))
 
 
 def netherweave():
     """Netherweave Bag: a full violet belly under a deep purple flap, the flap worked in a pattern of gold and lilac thread, its halves alike; a
     gold crescent and pin hung from it on a loop, gold thread laced round the belly's edge, a burst of cord loops with hanging ends;
-    its side open at the top, a bronze tube and a dark stone in silver there; a blue-violet strap behind, sparks in the dark."""
+    its side open at the top, a bronze tube and a dark stone in silver there; a blue-violet strap behind."""
     S = spots(515, 505, 545); body = loop(S((120, 110), (255, 70), (640, 60), (800, 260), (905, 400), (945, 560), (905, 690), (770, 800), (560, 870), (330, 900), (190, 870), (140, 700), (125, 350)), 60)
     def on_flap(*q):  # (spots on the flap by its own width and depth, 0 to 1 each, so its two halves mirror each other: Steve 2026-12-29)
         c = [np.array(a, float) for a in ((252, 78), (652, 26), (362, 430), (884, 330))]; return [tuple(c[0] * (1 - u) * (1 - v) + c[1] * u * (1 - v) + c[2] * (1 - u) * v + c[3] * u * v) for u, v in q]
@@ -223,14 +223,14 @@ def netherweave():
     mouth = loop(S((108, 112), (150, 62), (262, 48), (268, 100), (235, 165), (140, 170)), 28); mz = lambda p: slab(p, mouth, .1, .04, .2); rim = on(mz, mouth + mouth[:1], .015)
     lside = run(B0, [(122, 160), (130, 340), (132, 560), (142, 720), (185, 860)], 16, .0); lside[:, 2] = np.maximum(lside[:, 2], -.1); corner = run(B0, [(330, 420), (352, 560), (372, 720), (380, 850)], 12, .0)
     lace = run(B0, [(866, 385), (905, 470), (925, 560), (905, 640), (850, 690), (770, 725), (680, 750), (590, 768)], 16, .012); lace[:, 2] = np.maximum(lace[:, 2], .08); foot = run(B0, [(335, 838), (270, 850), (205, 860)], 4, .015); line = on(B0, [tuple(q[:2]) for q in lace], -.005); line[:, 2] = np.maximum(line[:, 2], .05)
-    C = run(B0, [(640, 500)], 0, .08)[0]; crescent = [C + V(math.cos(t) * .125, math.sin(t) * .155, 0) for t in np.linspace(math.radians(-140), math.radians(95), 20)]; hang = [C + V(x, y, z) for x, y, z in ((.0, .15, .0), (-.05, .2, .06), (.02, .25, .08), (.07, .19, .05), (.0, .15, .0))]
+    C = run(B0, [(640, 500)], 0, .08)[0]; crescent = [C + V(math.cos(t) * .125, math.sin(t) * .155, 0) for t in np.linspace(math.radians(-140), math.radians(95), 58)]; hang = [C + V(x, y, z) for x, y, z in ((.0, .15, .0), (-.05, .2, .06), (.02, .25, .08), (.07, .19, .05), (.0, .15, .0))]
     N = run(B0, [(470, 640)], 0, .05)[0]; W = lambda *q: curve([N + V(x, y, z) for x, y, z in q], 14)
     bow = [W((0, 0, 0), (-.1, .06, .07), (-.2, -.06, .06), (-.2, -.2, .04), (-.14, -.18, .05), (0, 0, .03)), W((0, 0, 0), (.05, .1, .07), (.15, .08, .06), (.23, -.02, .04), (.13, .0, .05), (0, 0, .03)), W((0, 0, 0), (-.08, .12, .06), (-.09, .2, .05), (.0, .14, .05), (0, 0, .03)), W((0, 0, 0), (-.05, -.14, .07), (-.07, -.24, .05), (-.13, -.3, .03), (-.05, -.26, .04), (0, 0, .03))]
     tails = [W((0, 0, 0), (.03, -.16, .08), (.02, -.38, .05), (.03, -.58, .02)), W((0, 0, 0), (.09, -.14, .08), (.15, -.34, .05), (.19, -.6, .02)), W((0, 0, 0), (.12, -.08, .07), (.18, -.22, .06), (.18, -.36, .04))]
     low = [curve([V(*S(q)[0], z) for q, z in zip(P, (.3, .3, .24, .2))], 12) for P in (((240, 845), (228, 900), (252, 950), (258, 1010)), ((290, 842), (312, 890), (300, 945), (304, 1010)), ((215, 850), (200, 890), (212, 930), (196, 975)))]
     t0, t1 = run(B0, [(255, 545), (280, 745)], 0, .03); gem = run(B0, [(238, 462)], 0, .03)[0]; sa, sb = V(*S((690, 170))[0], -.25), V(*S((1080, 20))[0], -.4)
     golds, seams, ends = threads((edge, .019), (rim, .017), *[(l, .0135) for l in scroll]), threads((lside, .014), (corner, .009)), threads(*[(t, .013) for t in bow + tails + low])
-    thick = lambda i: .014 + .032 * math.sin(math.pi * i / 19); moon = threads(*[(np.array([u, v]), round((thick(i) + thick(i + 1)) / 2, 3)) for i, (u, v) in enumerate(zip(crescent, crescent[1:]))], (hang, .017)); under = threads((line, .009)); lilac = threads(*[(l, .012) for l in fine])
+    thick = lambda i: .014 + .032 * math.sin(math.pi * i / 57); moon = threads(*[(np.array([u, v]), round((thick(i) + thick(i + 1)) / 2, 3)) for i, (u, v) in enumerate(zip(crescent, crescent[1:]))], (hang, .017)); under = threads((line, .009)); lilac = threads(*[(l, .012) for l in fine])
     def stitch(P, long, lean): return [np.array([a - m - (0, 0, .013), a + (0, 0, .015), a + m - (0, 0, .013)]) for i, a in enumerate(P) for t in [P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]] for t in [t / np.linalg.norm(t)] for m in [np.array([-t[1], t[0], 0]) * long + t * lean * long]]
     laced = threads(*[(q, .017) for q in stitch(lace, .055, .5) + stitch(foot, .045, .5)])
     def parts(p):
@@ -242,8 +242,7 @@ def netherweave():
         return [(np.where(left, 9, b), mag), (np.where(o < 0, 9, f), pale), (np.where(left, b, 9), dark), (np.where(o < 0, f, 9), inlay), (golds(p), gold), (seams(p), _c('#9a6440', .4, dark='#34140c')),
                 (laced(p), _c('#b07448', .4, 'metal', 20, dark='#3c1412')), (np.minimum(moon(p), pin), _c('#a8742c', .8, 'metal', 28, dark='#2c1404', edge=1.1)), (np.minimum(ends(p), ball(p, N + (0, 0, .03), .03)), gold),
                 (tb * .8, _c('#5c3e20', .25, 'metal', 14, dark='#1a0c06')), (stone, _c('#101c1c', 1.6, 'none', 34, dark='#020406')), (leaf * .8, _c('#606c70', .7, 'metal', 24, dark='#141a1c')), (mz(p), _c('#0c0610', 0, dark='#020104')), (under(p), _c('#400868', .1, dark='#14021c')), (st, _c('#4c34b0', .2, dark='#120838', amount=1.4)), (se, _c('#7c6288', .3, dark='#2c1c38')), (lilac(p), _c('#a050c8', .3, dark='#401060'))]
-    p = show(parts, ('#2c0e5c', '#0a0218'), 717, '#ff90ff', '#ffb8ff', '#7018b0', .97, (.0, .0), (4, 5, 6, 7, 8, 9, 10, 11), over=(1, 3, 7, 8, 9), scuff=.5, heat=.6, tilt=(1, 2), tints=((.0, .8, .4, .25, 0, '#9030d8', .4, (1, 3)), (-.5, -.4, .3, .8, 0, '#280450', .5, (2,)), (.4, -.1, .6, .45, 20, '#d010dc', .8, (0,)), (.3, -.55, .6, .25, 20, '#8a28c8', .4, (0,))))
-    for x, y, r in ((-.78, .97, .07), (-.92, -.5, .06), (-.8, -.88, .06), (.86, -.86, .1), (-.25, .98, .05)): p.c = p.c + rgb('#f0a8f0') * (np.exp(-np.hypot(X - x, Y - y) / (r * .35)) * .9)[..., None]
+    p = show(parts, ('#2c0e5c', '#0a0218'), 717, '#ff90ff', '#ffb8ff', '#7018b0', 1.34, (.0, .0), (4, 5, 6, 7, 8, 9, 10, 11), over=(1, 3, 7, 8, 9), scuff=.5, heat=.6, tilt=(1, 2), tints=((.0, .8, .4, .25, 0, '#9030d8', .4, (1, 3)), (-.5, -.4, .3, .8, 0, '#280450', .5, (2,)), (.4, -.1, .6, .45, 20, '#d010dc', .8, (0,)), (.3, -.55, .6, .25, 20, '#8a28c8', .4, (0,))))
     return p
 
 
