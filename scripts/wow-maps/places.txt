@@ -406,7 +406,7 @@ Stonard
 
 # blastedlands
 Altar of Storms
-Dark Portal = The Dark Gate
+Dark Portal = The Dark Portal
 Dreadmaul Hold
 Dreadmaul Post
 Garrison Armory
@@ -783,9 +783,9 @@ Highperch
 Ironstone Camp - small
 Screeching Canyon
 Roguefeather Den
-Shimmering Flats
+Shimmering Flats - land
 Weazel's Crater - land
-Mirage Raceway = The Shimmering Flats
+Mirage Raceway
 Rustmaul Dig Site - small
 Tahonda Ruins
 Splithoof Crag
@@ -848,7 +848,7 @@ Staghelm Point
 Swarming Pillar
 Twilight Base Camp
 Twilight Outpost = Twilight Base Camp
-Twilight Post = Twilight Base Camp
+Twilight Post
 Twilight's Run - more
 Valor's Rest
 
@@ -1752,7 +1752,7 @@ Windrunner Spire
 Windrunner Village
 Zeb'Nowa
 Zeb'Sora
-Zeb'Tela - more
+Zeb'Tela
 Toryl Estate = Andilien Estate
 Thas'alah - small
 Elfgate - later

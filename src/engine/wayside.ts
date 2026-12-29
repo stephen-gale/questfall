@@ -98,7 +98,10 @@ export function signsOf(kind: ZoneId, g: Ground, away: { x: number; z: number; r
     if (!spot) continue;
     // (At its cell's near corner, close by the road.)
     const dx = Math.sign(x - spot.x), dz = Math.sign(z - spot.z), at = { x: spot.x + dx * 1.2, z: spot.z + dz * 1.2 };
-    out.push({ ...at, stone: STONE.has(kind), arms: f.ways.map(a => Math.atan2(x + Math.sin(a) * R * CELL - at.x, z + Math.cos(a) * R * CELL - at.z)) });
+    const arms = f.ways.map(a => Math.atan2(x + Math.sin(a) * R * CELL - at.x, z + Math.cos(a) * R * CELL - at.z));
+    // (Not where one of its ways bends straight off, or ends: its arm would point down no road.)
+    if (arms.some(a => ![14, 17, 20, 23].some(d => [-2, 0, 2].some(e => g.road.has(`${Math.floor((at.x + Math.sin(a) * d + Math.cos(a) * e) / CELL)},${Math.floor((at.z + Math.cos(a) * d - Math.sin(a) * e) / CELL)}`))))) continue;
+    out.push({ ...at, stone: STONE.has(kind), arms });
   }
   return out;
 }

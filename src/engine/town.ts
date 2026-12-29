@@ -332,7 +332,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     for (let n = 0; n < 8; n++) put('tent', n < 3 ? c : null, 11);
   } else if (kit) {
     // (Its great halls first, then its market, its homes and what's about them; what stands in the middle goes on the green, below.)
-    kit.halls.forEach((id, n) => { const way = n ? lie?.hall : lie?.inn; if (!raise(`t_home_pt${id}`, id, way, true)) raise(`t_home_pt${id}`, id, way); });
+    const halls = kit.halls.map((id, n) => ({ id, way: n ? lie?.hall : lie?.inn })), up = [pieces.length, placed.length], stand = (all: typeof halls) => all.map(({ id, way }) => raise(`t_home_pt${id}`, id, way, true) || raise(`t_home_pt${id}`, id, way)).every(Boolean);
+    if (!stand(halls)) { pieces.length = up[0]; placed.length = up[1]; stand([...halls].reverse()); } // (no room left for the second: that one first)
     // (The widest first, while there's room.)
     for (const id of [kit.stall, ...kit.homes].sort((a, b) => pactRoom(b) - pactRoom(a))) raise(`t_${id === kit.stall ? 'market' : 'home'}_pt${id}`, id);
     for (const id of walled ? kit.watch?.slice(1) ?? [] : kit.watch ?? []) raise(`t_watch_pt${id}`, id);

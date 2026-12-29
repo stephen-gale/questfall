@@ -149,6 +149,30 @@ class Walker {
   }
 }
 
+/** Of the map's traced roads, what `onRoad` keeps more than two cells from and leads from one stretch of it to another: a way along each, joined at both ends (`join`: the cheapest way to a road). */
+function restOf(traced: Uint8Array, cost: Float64Array, onRoad: Uint8Array, W: number, H: number, join: (i: number) => number[] | null): number[][] {
+  const n = W * H, seen = new Uint8Array(n), out: number[][] = [], open = (i: number) => !!traced[i] && cost[i] > 0, near = new Uint8Array(n);
+  const round = (i: number, r: number) => { const x = i % W, y = Math.floor(i / W), a: number[] = []; for (let Y = Math.max(0, y - r); Y <= Math.min(H - 1, y + r); Y++) for (let X = Math.max(0, x - r); X <= Math.min(W - 1, x + r); X++) if (X !== x || Y !== y) a.push(Y * W + X); return a; };
+  for (let i = 0; i < n; i++) if (onRoad[i]) { near[i] = 1; for (const j of round(i, 2)) near[j] = 1; }
+  for (let i = 0; i < n; i++) if (open(i) && !seen[i] && !near[i]) {
+    const part = [i], ends: number[] = []; seen[i] = 1;
+    for (const c of part) for (const j of round(c, 1)) if (open(j) && !seen[j]) { if (near[j]) { if (!ends.includes(j)) ends.push(j); } else { seen[j] = 1; part.push(j); } }
+    // (Where it meets the roads: its ends, those side by side counted once.)
+    const met: number[] = [], apart = (a: number, b: number) => Math.hypot(a % W - b % W, Math.floor(a / W) - Math.floor(b / W));
+    for (const e of ends) if (met.every(m => apart(m, e) > 7)) met.push(e);
+    if (met.length < 2) continue;
+    const mine = new Set([...part, ...ends]), way = new Set([met[0]]);
+    for (const e of met.slice(1)) {
+      const from = new Map([[e, -1]]), queue = [e]; let at = -1;
+      for (const c of queue) { if (way.has(c)) { at = c; break; } for (const j of round(c, 1).sort((a, b) => apart(c, a) - apart(c, b))) if (mine.has(j) && !from.has(j)) { from.set(j, c); queue.push(j); } }
+      for (; at >= 0; at = from.get(at)!) way.add(at);
+    }
+    for (const e of met) for (const c of join(e) ?? []) if (!onRoad[c]) way.add(c);
+    out.push([...way]);
+  }
+  return out;
+}
+
 /** A map's rows as letters, one string a row. */
 export const mapRows = (m: ZoneMap): string[] => m.rows.split('|').map(r => r.replace(/(\d+)(\D)/g, (_, n, c) => c.repeat(Number(n))));
 
@@ -257,6 +281,18 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     const g = through(yard, p);
     if (!gates.some(o => o.side === g.side)) mains.push(p), gates.push(g);
   }
+  // (A town with one gate that WoW's own road goes on through, out by another side and on to somewhere: a gate there too, as Deadwind Pass's west road.)
+  if (!map.dungeon && gates.length < GATES) {
+    const out = (i: number, by = 0) => { const q = mid(i); return Math.abs(q.x - yard.x) >= hw + by || Math.abs(q.z - yard.z) >= hd + by; }, tried = new Uint8Array(n);
+    for (let i = 0; i < n && gates.length < GATES; i++) if (traced[i] && cost[i] && !tried[i] && out(i) && !out(i, C * 2)) {
+      const q = mid(i), rx = (q.x - yard.x) / hw, rz = (q.z - yard.z) / hd, side: Side = Math.abs(rx) >= Math.abs(rz) ? (rx > 0 ? 'e' : 'w') : rz > 0 ? 's' : 'n';
+      if (gates.some(o => o.side === side)) continue;
+      const way = [i]; tried[i] = 1;
+      for (const c of way) for (const j of [c - 1, c + 1, c - W, c + W, c - W - 1, c - W + 1, c + W - 1, c + W + 1]) if (j >= 0 && j < n && traced[j] && cost[j] && !tried[j] && out(j)) { tried[j] = 1; way.push(j); }
+      const to = sites.find(p => p !== theirs && way.some(c => Math.hypot(mid(c).x - p.x, mid(c).z - p.z) < 12 * C));
+      if (to) mains.push(to), gates.push({ side, toward: q, at: gateAt(yard, side, q, SETTLEMENT.wide, SETTLEMENT.deep) });
+    }
+  }
   /** The two cells of a gate's road, `t` cells out from it. */
   const ahead = (g: { side: Side; at: Vec }, t: number) => { const o = SIDE_OUT[g.side]; return [-1, 0].map(w => at({ x: g.at.x + o.x * (t + 0.5) * C + (o.z ? w * C : 0), z: g.at.z + o.z * (t + 0.5) * C + (o.x ? w * C : 0) })).filter(i => i >= 0 && !rim(i % W, Math.floor(i / W))); };
   const doors = rival ? [...gates, rival.gate] : gates;
@@ -281,6 +317,10 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     mains.forEach((p, g) => { const path = walker.walk(ends(p), i => i === fronts[g]); if (path) lay(path, true); });
     for (const p of sites.sort((a, b) => far(a) - far(b))) { const i = ends(p); if (i >= 0 && cost[i]) { const path = walker.walk(i, j => !!onRoad[j]); if (path) lay(path, false); } }
     doors.forEach(g => { for (let t = 0; t <= GATE_ROAD; t++) for (const i of ahead(g, t)) { road[i] = 1; ground[i] = OPEN; } });
+    // (The rest of WoW's own roads, its circuits and ways through: what no landmark's road took, joined on where it meets them. What leads only to the zone's closed edge, or stops short of anywhere, goes.)
+    const rest = restOf(traced, cost, onRoad, W, H, i => walker.walk(i, j => !!onRoad[j])), was = road.slice();
+    for (const path of rest) lay(path, true);
+    for (let cut = true; cut;) { cut = false; for (const i of rest.flat().flatMap(i => [i, i + 1, i + W])) if (road[i] && !was[i] && [-1, 0, 1].flatMap(y => [-1, 0, 1].map(x => i + y * W + x)).filter(j => j !== i && road[j]).length < 2) { road[i] = onRoad[i] = 0; cut = true; } } // (no stubs where two meet)
     // (A bridge no road comes to at one end, or either: one's brought to it, over the bridge only if there's no way round.)
     for (let i = 0; i < n; i++) if (deck[i] && cost[i]) cost[i] = COST.over;
     const loose: Bridge[] = [];

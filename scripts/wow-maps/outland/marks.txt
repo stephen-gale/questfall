@@ -15,17 +15,17 @@ Ruins of Sha'naar|draeneiruin|14,59
 Den of Haal'esh|arakkoavillage|28,77
 Fallen Sky Ridge|redcrystal|14,42
 Forge Camp: Mageddon|forgecamp|65,31
-Forge Camp: Rage|forgecamp|53,28
+Forge Camp: Rage|forgecamp|58.9,32
 The Warp Fields|voidrift|46,81
 Shatter Point|floatkeep|78,35
 Spinebreaker Post|spikepost|61,81
-Broken Hill|felorctower|47,38
-The Overlook|felorctower|55,54
+Broken Hill|felorctower|40.1,56.6
+The Overlook|felorctower|40.7,47.6
 Thrallmar|orchold|55,37
 The Path of Glory|pathofglory|66,50
 Cenarion Post|redcrystal|16,52
 Honor Hold Mine|honormine|54,59
-Thrallmar Mine|thrallmine|57,35
+Thrallmar Mine|thrallmine|52.3,31
 @zangarmarsh|Zangarmarsh|Cenarion Refuge|swamp
 Telredor|draeneitemple|68,49
 Zabra'jin|trollcamp|32,50
@@ -37,7 +37,7 @@ Umbrafen Village|brokenhuts|83,82
 Funggor Cavern|shroomcave|75,91
 The Spawning Glen|spawnglen|14,62
 The Lagoon|greatshrooms|61,64
-The Hewn Bog|loggingcamp|48,56
+The Hewn Bog|loggingcamp|37.6,27.9
 Ango'rosh Stronghold|ogrehall|18,9
 Ango'rosh Grounds|ogrecamp|18,22
 Bloodscale Enclave|nagatemple|26,41
@@ -48,7 +48,7 @@ Twin Spire Ruins|draeneiruin|49,52
 Darkcrest Shore|nagatemple|71,80
 Daggerfen Village|brokenhuts|26,24
 Blades' Run|bladespires|69,33
-Bloodscale Grounds|coilpump|64,64
+Bloodscale Grounds|coilpump|62.5,41
 Marshlight Lake|greatshrooms|15,39
 @terokkar|Terokkar Forest|Allerian Stronghold|forest
 Shattrath|shattrath|29,24
@@ -68,7 +68,7 @@ Refugee Caravan|caravan|37,51
 Veil Shienor|arakkoavillage|58,29
 Veil Skith|arakkoavillage|31,42
 Veil Rhaze|arakkoavillage|26,55
-Veil Shalas|arakkoavillage|66,43
+Veil Shalas|arakkoavillage|55.5,70
 Carrion Hill|bonepit|43,51
 Ring of Observance|draeneitomb|34,66
 Blackwind Lake|greatoaks|67,68
@@ -85,7 +85,7 @@ Kil'sorrow Fortress|manakeep|70,80
 The Ring of Blood|bloodring|43,21
 The Ring of Trials|ringoftrials|66,52
 Laughing Skull Ruins|ogrecamp|47,18
-Burning Blade Ruins|ogrecamp|76,65
+Burning Blade Ruins|ogrecamp|73.5,69.5
 Ancestral Grounds|ancestors|27,60
 Clan Watch|maghar|62,63
 Forge Camp: Fear|forgecamp|21,50
@@ -106,7 +106,7 @@ Evergrove|elflodge|62,38
 Ogri'la|apexis|29,57
 Gruul's Lair|gruullair|68,21
 Bladespire Hold|ogrehall|42,54
-Bladed Gulch|bladespires|65,33
+Bladed Gulch|bladespires|69.4,41.7
 Circle of Blood|bloodring|54,44
 Bloodmaul Outpost|ogrehall|46,77
 Raven's Wood|greatoaks|32,28
@@ -120,11 +120,11 @@ Skald|fireplume|73,20
 Crystal Spine|apexis|63,11
 Vekhaar Stand|greatoaks|77,74
 Bash'ir Landing|etherealcamp|52,15
-Razor Ridge|bladespires|68,64
+Razor Ridge|bladespires|67,54.6
 Veil Lashh|arakkoavillage|37,79
 Veil Ruuan|arakkoavillage|65,28
 Northmaul Tower|maultower|44,69
-Draenethyst Mine|draenethyst|49,71
+Draenethyst Mine|draenethyst|42.5,83.5
 @netherstorm|Netherstorm|Area 52|canyons
 The Stormspire|stormspire|45,34
 Cosmowrench|goblinfort|66,67
@@ -137,7 +137,7 @@ Manaforge Ultris|manaforge|62,40
 Kirin'Var Village|kirinvar|58,87
 Eco-Dome Midrealm|ecodome|45,54
 Eco-Dome Farfield|ecodome|46,11
-Eco-Dome Sutheron|ecodome|57,43
+Eco-Dome Sutheron|ecodome|47.4,26.5
 Celestial Ridge|apexis|72,40
 Ruins of Enkaat|draeneiruin|33,54
 Ruins of Farahlon|draeneiruin|55,21
@@ -147,9 +147,9 @@ Forge Base: Oblivion|forgecamp|38,27
 Forge Base: Gehenna|forgecamp|40,18
 Protectorate Watch Post|etherealcamp|58,31
 Ethereum Staging Grounds|etherealcamp|56,42
-Trelleum Mine|minetent|28,77
+Trelleum Mine|minetent|26.3,44.6
 Sunfury Hold|elftower|56,79
-The Heap|slagpit|30,60
+The Heap|slagpit|30.8,75.5
 Gyro-Plank Bridge|gyrobridge|21,56
 Tuluman's Landing|etherealcamp|34,38
 Access Shaft Zeon|shaftzeon|61,42
@@ -164,7 +164,7 @@ Netherwing Ledge|apexis|70,85
 Dragonmaw Fortress|felorchold|69,61
 Netherwing Fields|apexis|63,58
 Coilskar Point|draeneiruin|45,28
-Coilskar Cistern|nagatemple|53,14
+Coilskar Cistern|nagatemple|52.6,26.7
 Eclipse Point|draeneiruin|47,67
 Legion Hold|forgecamp|23,37
 Illidari Point|draeneiruin|30,52
@@ -172,8 +172,8 @@ The Deathforge|felforge|40,38
 Ruins of Baa'ri|draeneiruin|57,35
 Ruins of Karabor|draeneiruin|69,51
 The Altar of Damnation|altardamnation|42,45
-The Fel Pits|felpool|51,29
-Invasion Point: Cataclysm|forgecamp|25,28
+The Fel Pits|felpool|47,44
+Invasion Point: Cataclysm|forgecamp|30,19
 Ata'mal Terrace|atamal|70,34
 Oronok's Farm|oronok|54,25
 Slag Watch|slagwatch|40,35

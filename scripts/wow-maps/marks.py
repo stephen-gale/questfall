@@ -1,13 +1,14 @@
 """The outdoor zones' landmarks brought in step with each set's marks.txt, in src/engine/maps/ as it stands (no $WOW_MAPS needed):
 what each place is changes where it is; a place new to marks.txt (its spot given in map %) goes where the zone's others say
-that % falls, or the nearest open ground clear of the towns (both sides'), the lair and the other landmarks; one gone from marks.txt goes. Moving a place still takes the whole build (README.md).
+that % falls, or the nearest open ground clear of the towns (both sides'), the lair and the other landmarks; one gone from marks.txt goes. To move a place, change its % there and name it: `move=<zone>:<place>,...`.
 A place whose spot is mostly water (a lake named at its middle) moves to the nearest shore.
     python3 scripts/wow-maps/marks.py"""
-import json,re,os
+import json,re,os,sys
 import numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 MAPS=HERE+'../../src/engine/maps/'
-SETS=[('marks.txt','data.ts'),('outland/marks.txt','outland.ts'),('northrend/marks.txt','northrend.ts')]  # (the Blood Elves' and Draenei's keep their own spots: pack.py)
+SETS=[('marks.txt','data.ts'),('outland/marks.txt','outland.ts'),('northrend/marks.txt','northrend.ts')]+[('newlands/marks.txt','newlands.ts')]*any('move=' in a for a in sys.argv)  # (the Blood Elves' and Draenei's keep their own spots: pack.py)
+MOVE={tuple(q.split(':',1)) for a in sys.argv[1:] if a[:5]=='move=' for q in a[5:].split(',')}  # (zone, place): stood afresh
 NEAR={'town':13,'lair':8,'mark':8}  # cells (4 m) a landmark keeps from each
 src=open(HERE+'pack.py').read()
 ID=eval(re.search(r'^ID=(dict\(.*\))$',src,re.M).group(1))
@@ -37,11 +38,11 @@ def ashore(o,g,away):
         if g[j][i] not in '~vl' and '#' not in near(i,j,3) and wet(i,j)<=.1 and all((i-x)**2+(j-y)**2>=r*r for x,y,r in away))
     return [o[0],o[1],best[1]+.5,best[2]+.5]
 def room(o,g,away):
-    """the nearest open, dry ground to where a new landmark falls, clear of the zone's edge and of `away`, and open before it, the way you see it from"""
+    """the nearest open, dry ground to where a new landmark falls, clear of the zone's edge, its roads (but a gate) and of `away`, and open before it, the way you see it from"""
     H,W=len(g),len(g[0]);x0,y0=o[2],o[3]
     def ok(i,j):
         c=[g[b][a] for b in range(j-3,j+4) for a in range(i-3,i+4)]
-        return g[j][i] not in '#~vl' and sum(q=='#' for q in c)<=10 and sum(q in '~v' for q in c)<=5 and not any(g[b][a] in '#~v' for b in range(j+1,j+6) for a in range(i-1,i+2) if b<H) and all((i+.5-x)**2+(j+.5-y)**2>=r*r for x,y,r in away)
+        return g[j][i] not in '#~vl' and ('gate' in o[1] or '=' not in c) and sum(q=='#' for q in c)<=10 and sum(q in '~v' for q in c)<=5 and not any(g[b][a] in '#~v' for b in range(j+1,j+6) for a in range(i-1,i+2) if b<H) and all((i+.5-x)**2+(j+.5-y)**2>=r*r for x,y,r in away)
     best=min((((i+.5-x0)**2+(j+.5-y0)**2,i,j) for j in range(5,H-5) for i in range(5,W-5) if ok(i,j)),default=None)
     return best and [o[0],o[1],best[1]+.5,best[2]+.5]
 def rivals():
@@ -56,7 +57,7 @@ def step(table,data):
       zid=ID.get(key,key)
       at=re.search(r"^  '?%s'?: \{$"%re.escape(zid),out,re.M)
       if not at:print('no zone',key);continue
-      m=re.compile(r'^    marks: (.*),$',re.M).search(out,at.end());old=json.loads(m.group(1));have={o[0]:o for o in old}
+      m=re.compile(r'^    marks: (.*),$',re.M).search(out,at.end());old=json.loads(m.group(1));have={o[0]:o for o in old};was={**have};have={n:o for n,o in have.items() if (key,n) not in MOVE}
       new=[];line=None;fresh=set()
       for n,k,xy in want:
           if n in have:
@@ -79,4 +80,5 @@ def step(table,data):
           if s is not o:print(key,'ashore',o,'->',s[2:]);new[i]=s
       if new!=old:out=out[:m.start(1)]+json.dumps(new,ensure_ascii=False,separators=(',',':'))+out[m.end(1):]
   open(DATA,'w').write(out)
-for t in SETS:step(*t)
+if __name__=="__main__":
+  for t in SETS:step(*t)
