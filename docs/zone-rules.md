@@ -65,6 +65,8 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
    end only at a landmark ..."). No road may look as if it ends: check gates and bends in game.
 10. **Main roads run from each gate to the farthest landmark that way**, two cells wide; the other landmarks and the lair
     branch off them. A dungeon has no roads: its halls are the way.
+    **WoW's own roads are all laid** (Steve 2026-12-29), its circuits and ways through too, not only what leads to a landmark (`restOf`, `src/engine/maps/index.ts`): only a stretch that would end at the zone's
+    closed edge, or short of anywhere, goes. A town with one gate has a second where WoW's road goes on out the other side. **Every settlement, landmark and mob camp stands on WoW's own spot** (`zonespots.test.ts`).
 11. **Every gate's road runs on into the zone's roads** (`maps.test.ts`, "every settlement gate's path runs on into a
     road"), and the town's dirt path blends into the zone road past the gate rather than stopping at the flags.
 12. **No ring of roads round a settlement** (2026-12-19).

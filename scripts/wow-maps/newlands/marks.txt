@@ -11,8 +11,8 @@ Golden Strand|murlochuts|26,72
 Saltheril's Haven|saltheril|38,74
 Fairbreeze Village|elfvillage|44,71
 The Scorched Grove|scorchedgrove|36,87
-Runestone Shan'dor|runestone|44,87
-Runestone Falithas|runestone|55,85
+Runestone Shan'dor|runestone|55.3,84.4
+Runestone Falithas|runestone|44.6,85.9
 The Living Wood|livingwood|58,73
 Zeb'Watha|amanivillage|62,80
 Tor'Watha|amanivillage|70,76
@@ -44,7 +44,8 @@ Thalassian Pass|thalassiangate|48,85
 Amani Pass|amanigate|73,64
 Amani Catacombs|amanitomb|63,29
 Zeb'Nowa|amanivillage|66,74
-Zeb'Sora|amanivillage|77,40
+Zeb'Tela|amanivillage|77,40
+Zeb'Sora|amanivillage|76,12
 Underlight Mines|underlight|29,48
 Shalandis Isle|nightcamp|13,25
 Isle of Tribulations|tribulations|69,9
@@ -86,10 +87,10 @@ Bloodcurse Isle|bloodcurse|85,54
 Bristlelimb Enclave|furbolgvillage|66,78
 Ragefeather Ridge|owlkinden|57,34
 Ruins of Loreth'Aran|lorethruin|62,44
-Vindicator's Rest|vindicators|30,51
+Vindicator's Rest|vindicators|30.5,46
 The Foul Pool|-|30,38
 Mystwood|-|50,74
-Bladewood|-|48,28
+Bladewood|-|45.8,47
 @enclave|Plaguelands: The Scarlet Enclave|Death's Breach|plains
 Acherus: The Ebon Hold|acherus|49.5,31
 Havenshire Mine|havenmine|59,30

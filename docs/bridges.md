@@ -1,7 +1,7 @@
 # Bridges
 
 Steve, 2026-12-28, of Lake Everstill's causeway: "In redridge this should be a bridge not just land. Check for other wow bridges". The landmark census had gone by WoW's *named* places, and almost no bridge has a name, so they were never counted.
-Where a road crossed water ours was laid as dry land. This is the count: WoW's rivers and roads held against our plans, zone by zone. 48 bridges in 23 zones.
+Where a road crossed water ours was laid as dry land. This is the count: WoW's rivers and roads held against our plans, zone by zone. 60 bridges in 26 zones.
 
 **How one is made.** A row in `BRIDGES` (`src/engine/maps/bridges.ts`): its kind and its two ends, in cells of the zone's plan; `cut` digs the channel it needs. Its shape is in `bridges.json`, read by the engine, the shader (`deckH`, `terrain.ts`) and the
 models' script (`scripts/blender/lm_bridges.py`) alike, so change it there and build the model again. You walk up and over with water beneath; its rails stop you, and a road is laid to any end that has none. What stands over the deck (arches) is a model of its own, `_top`, which turns to glass.
@@ -35,22 +35,27 @@ models' script (`scripts/blender/lm_bridges.py`) alike, so change it there and b
 | Stranglethorn Vale | 2 | rope | 87, 44; 83, 21 |
 | Darkshore | 2 | elf | 77, 40; 45, 126 |
 | Ashenvale | 4 | elf | 107, 92; 133, 93; 47, 61; 61, 78 |
-| Dustwallow Marsh | 5 | stone, timber | 102, 94; 33, 44; 53, 107; 91, 105; 71, 102 |
-| Grizzly Hills | 2 | log | 46, 105; 66, 61 |
-| Howling Fjord | 3 | log | 56, 35; 36, 35; 97, 107 |
+| Deadwind Pass | 1 | timber | 72, 21 |
+| Feralas | 1 | timber | 39, 20 |
+| Dustwallow Marsh | 6 | stone, timber | 34, 63; 102, 94; 33, 44; 53, 107; 91, 105; 71, 102 |
+| Grizzly Hills | 6 | log | 44, 57; 140, 60; 98, 70; 52, 76; 46, 105; 66, 61 |
+| Sholazar Basin | 1 | log | 134, 80 |
+| Howling Fjord | 4 | log | 99, 45; 56, 35; 36, 35; 97, 107 |
 | Wintergrasp | 2 | titan | 46, 62; 141, 51 |
-| Zangarmarsh | 4 | planks | 72, 81; 137, 77; 53, 58; 42, 38 |
-| Nagrand | 2 | rope | 76, 52; 70, 45 |
+| Zangarmarsh | 5 | planks | 86, 88; 72, 81; 137, 77; 53, 58; 42, 38 |
+| Nagrand | 4 | rope | 83, 57; 69, 60; 76, 52; 70, 45 |
 | Eversong Woods | 2 | quel | 49, 29; 72, 96 |
 | Ghostlands | 3 | quel | 67, 36; 41, 28; 136, 90 |
 | Azuremyst Isle | 1 | root | 69, 77 |
 | Bloodmyst Isle | 1 | root | 105, 111 |
 
+Twelve of these came with WoW's own roads (Steve 2026-12-29), where one now crosses a river; a road along a shore or through a bog is still dry ground.
+
 **Already landmarks:** Thandol Span, the Moon Bridge, Elrendar Crossing, Central Bridge, Gyro-Plank Bridge.
 
 **Docks** are laid the same way: `docs/docks.md`.
 
-**Left out:** where our plan has no far bank or no road over (Westfall to Duskwood, Duskwood's west, Durotar's west, a crossing in the Swamp of Sorrows and one in Zangarmarsh, Andorhal's south-west); streams we don't have (Feralas, Kharanos, Azshara);
+**Left out:** where our plan has no far bank or no road over (Westfall to Duskwood, Durotar's west, a crossing in the Swamp of Sorrows and one in Zangarmarsh, Andorhal's south-west); streams we don't have (Kharanos, Azshara);
 and bridges over gorges, which our land hasn't (Freewind Post, Sylvanaar, Netherstorm, Shadowmoon Valley, Wyrmskull Bridge, Arriga Footbridge).
 
 ## Dungeons and raids

@@ -17,7 +17,7 @@
   "blacktemple": ["Temple Summit", 0, 0, 2, 0, {"who": [["illidan", 0, 4]]}],
   "blackwinglair": ["lair", 0, 3, 3, 0, {"who": [["nefarion", 0, 0, 25]]}],
   "bladesedge": ["Razor Ridge", 0, -5],
-  "blastedlands": ["The Dark Gate", 205, 5],
+  "blastedlands": ["The Dark Portal", 205, 5],
   "bloodfurnace": ["The Maker's Cells", 0, 0, 2, 0, {"who": [["kelidan", 0, 4]]}],
   "bloodmyst": ["The Vector Coil"],
   "borean": ["Warsong Hold", -30],
