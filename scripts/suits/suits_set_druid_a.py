@@ -68,7 +68,7 @@ def wildheart(n, bd, beak, eye, wing, vein, gt, strap, quilt, cord, gold, cream,
         W0 = (0.36, 0.84, 2.36, 1.42); f = fp(*W0)
         for sg in (1, -1):
             z = (lambda x, u: 0.07 + (u - 1.42) * 0.20 - (x - 0.42) * 0.22 * (0.3 + (u - 1.42))) if sg > 0 else (lambda x, u: -0.09 - (u - 1.42) * 0.14 - (x - 0.42) * 0.62)
-            with form(*sail(*W0, z, 14), thick=0.03, step=(10, 9), **SHO):
+            with form(*sail(0.36, 0.84, 2.10, 1.42, z, 14), thick=0.03, step=(10, 9), **SHO):   # squashed: WoW's reach no higher than the brow
                 T9 = ((0.425, 2.36), (0.50, 2.25), (0.565, 2.14), (0.625, 2.03), (0.68, 1.92), (0.72, 1.81), (0.745, 1.70), (0.735, 1.60), (0.69, 1.51)); R9 = [(0.40 + i * 0.012, 1.86 - i * 0.045) for i in range(9)]
                 P(f('~0.41,2.20! 0.52,2.08 0.64,1.88 0.69,1.68 0.64,1.48! 0.52,1.42! 0.42,1.42! 0.385,1.60 0.385,1.90'), D(wing, 0.6), t=4, b=4)
                 for i, ((a, b), (c, d)) in enumerate(zip(T9, R9)):   # each feather from its root to its tip, the longest first
