@@ -3708,9 +3708,12 @@ The regions are the four continents' zones, the dungeons (Outland's and Northren
 Each asks for real progress, as most of WoW's do (Steve 2026-12-27: "Make all the cuts"): a new one should take hours or be one of WoW's own, never the first few of a count, a single zone boss, a raid's lesser boss or a hundred of one family. One cut is worth nothing any more to whoever had it.
 In each category those earned come first, then the rest, both in the same set order (Steve 2026-12-24: "There should be a defined order that is followed"), the one you come to them in: the old world's zones and dungeons by level, its raids, then Outland's and Northrend's zones, dungeons and raids (`IN_ORDER`).
 
+**Completion** (Steve 2026-12-30): after how many are earned comes the share in brackets, "8/554 (1.4%)", on the home screen, the Character screen and Achievements. Under the home screen's total time played is **Total completion**: 100% is twenty characters, one of every class on each side, each with every achievement it can have.
+Each of the twenty is worth the same (`completion`, `src/ui/dashboard.ts`); of two of one class on one side the one further along counts. Neither is ever rounded up. So nobody may be asked for what they can't get (`achievements.test.ts`).
+
 | Category | Achievements |
 |---|---|
-| Character | Reach level 10, 20, 30, 40 and 50; learn each riding; level 60 as your class |
+| Character | Reach level 10, 20, 30, 40 and 50; learn each riding; level 60 as your class; Exalted with 1, 5 (25), 10 (25) and 20 (50) factions, with each (25), with WoW's own groups of them (50), and with every one your side knows (100) |
 | Exploration | Discover 50, 200 and 500 places; explore each zone, every zone of each region, and all of them (dungeons and raids aren't explored for one) |
 | Quests | Hand in 50, 100, 250, 500, 1,000 and 2,500; the board's three together 10 and 100 times; one for every zone of each region that gives them (dungeons and raids don't), and of all; 25 in each |
 | Bosses | Defeat each dungeon's last boss, each raid's (25) and Algalon; every one of each raid (25), of each region's zones, dungeons and raids (the raids' 100), and all; 50, 250 and 1,000 bosses |
@@ -3720,7 +3723,7 @@ In each category those earned come first, then the rest, both in the same set or
 | Slayer | Defeat 10,000, 50,000 and 100,000 enemies; 100 of every family; 1,000 of each of the twelve big families; one of every kind of foe |
 | Combat | Deal a billion and ten billion damage; 75,000 in one hit; defeat 15 within two seconds, and 1,000 and 5,000 in a row without falling; 25,000 critical hits; dodge 1,000 blows; interrupt 100 spells; clear 2,500 camps |
 | Loot | Pick up 2,500 items, 250 blues, 100 epics; open 25 and 100 chests; earn 25 and 250 gold from quests and bodies; buy every bag; wear blue or better, epic, or one class set in all eight armour slots |
-| Collections | Find each of your class's 13 sets, and all; own 10 and 25 mounts, one of each kind sold, and all sold; find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
+| Collections | Find each of your class's 13 sets, and all; own 10 and 25 mounts, one of each kind sold, all sold, and every one there is for you, your trainer's too (100); find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
 
 ## Titles
 Some achievements bring a **title** to wear with the name (Steve, 2026-12-24: "Add titles"). Pick one in Character → Collections → **Titles** (or tap the name on the Character screen, once one's earned); tap the one worn to take it off. It shows on the Character screen and on the character select's dais, never over the player's head (Steve, 2026-12-18). Defined in `src/ui/titles.ts`.

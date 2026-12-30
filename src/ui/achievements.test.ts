@@ -11,10 +11,10 @@ import { ROAD, roadOf } from '../engine/rifts';
 import { offLimits } from '../engine/maps/pact';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn } from '../engine/guardians';
 import { ZONE_VILLAINS } from '../engine/villains';
-import { ZONE_RARES } from '../engine/rares';
+import { ZONE_RARES, rareType } from '../engine/rares';
 import { ARMOUR_SLOTS, CLASSES, SETS, epicItem, type Item } from '../engine/loot';
-import { COMPANION_IDS } from '../engine/companions';
-import { MOUNT_IDS, mountDef } from '../engine/mounts';
+import { COMPANIONS, COMPANION_IDS } from '../engine/companions';
+import { MOUNT_IDS, mountDef, mountsFor } from '../engine/mounts';
 import { REP_MAX, repsOf } from '../engine/reputation';
 import type { GameEvent, State } from '../engine/types';
 
@@ -123,6 +123,18 @@ describe('achievements', () => {
       expect(parts('pets-all').length).toBe(COMPANION_IDS.length - (side === 'horde' ? 5 : 4)); expect(parts('bestiary').includes('Kolkar Mauler')).toBe(side === 'horde'); expect(parts('bestiary').includes('Harvest Watcher')).toBe(side === 'alliance');
       const road = roadOf(side).map(st => st.id), p: Progress = { stats: { ...emptyStats(), riftZones: Object.fromEntries(road.map(id => [id, 1])), cleanZones: Object.fromEntries(roadOf(side).map(st => [st.zone, 1])), explored: Object.fromEntries(ZONES.filter(z => !shut.includes(z)).map(z => [z, 1])) }, level: 60, worn: {}, side, reps: Object.fromEntries(repsOf(side).map(id => [id, REP_MAX])) };
       const got = newlyEarned(p).map(a => a.id); expect(got).toEqual(expect.arrayContaining(['road-all', 'cleanrifts-all', 'explore-all', 'exalted-cities', ...repsOf(side).map(id => `exalted-${id}`)]));
+    }
+  });
+  it('ask everyone for all there is, and only for what somebody they can meet leaves (Steve 2026-12-30: each of the 20 can reach 100%)', () => {
+    for (const side of ['alliance', 'horde'] as const) for (const cls of CLASSES) {
+      const his = achievementsOf(cls, side), of = (id: string) => his.find(a => a.id === id)!.parts!({ stats: emptyStats(), level: 60, worn: {}, cls, side }).map(x => x.name);
+      for (const id of ['sets-all', 'mounts-all', 'pets-all', 'exalted-all', 'villains-all', 'rares-all', 'bosses-all', 'road-all', 'explore-all']) expect(his.some(a => a.id === id), id).toBe(true);
+      expect(of('exalted-all').length).toBe(repsOf(side).length);
+      const goes = ZONES.filter(z => !offLimits(z, side) && !barred(z, cls)), lives = new Map(goes.map(z => [z as string, new Set<string>([...MAPS[z].pockets, ...(MAPS[z].bands ?? [])].map(p => p[0] as string).concat((MAPS[z].bosses ?? []).map(b => b[0]), guardianIn(z) ?? [], (ZONE_RARES[z] ?? []).map(rareType)))]));
+      const met = (d: { zones?: readonly string[]; types: readonly string[] }) => goes.some(z => (!d.zones || d.zones.includes(z)) && d.types.some(t => lives.get(z)!.has(t)));
+      const race = side === 'alliance' ? 'human' : cls === 'paladin' ? 'bloodelf' : 'orc', mounts = new Set(of('mounts-all')), pets = new Set(of('pets-all'));
+      const lost = [...mountsFor({ cls, race }).filter(id => mounts.has(mountDef(id).name) && mountDef(id).from && !met(mountDef(id).from!)), ...COMPANION_IDS.filter(id => pets.has(COMPANIONS[id].name) && !met(COMPANIONS[id]))];
+      expect(lost, `${cls} ${side}`).toEqual([]);
     }
   });
   it('come in the order you meet them: by level, then the raids, Outland and Northrend', () => {

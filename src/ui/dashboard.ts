@@ -26,6 +26,17 @@ export function heroLine({ profile, stats }: Hero) {
   return { achievements: [earned, total], played: stats.timePlayed };
 }
 
+/** Total completion (Steve 2026-12-30: "20 characters at 100% achievements"), 0 to 1: a character of every class on each side, each
+ *  worth the same, by the achievements it has. Of two of a class on one side, the one further along counts; one not made counts nothing. */
+export function completion(heroes: Hero[]): number {
+  const best = new Map<string, number>();
+  for (const h of heroes) {
+    const slot = `${h.profile.cls} ${homeSide(h.profile.race)}`, [have, all] = heroLine(h).achievements;
+    best.set(slot, Math.max(best.get(slot) ?? 0, have / all));
+  }
+  return [...best.values()].reduce((n, x) => n + x, 0) / (CLASSES.length * 2);
+}
+
 /** The account's: what's collected by anyone, once each. */
 export function accountLine(heroes: Hero[], account: Stats) {
   const any = (of: (p: Profile) => readonly string[]) => new Set(heroes.flatMap(h => of(h.profile)));

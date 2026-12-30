@@ -25,7 +25,7 @@ import { ZONE_RARES, rareType } from '../engine/rares';
 import { ZONE_VILLAINS, villainsIn } from '../engine/villains';
 import { MAX_LEVEL } from '../engine/talents';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from '../engine/companions';
-import { FOR_SALE, KIND_ORDER, MOUNT_IDS, mayHave, mountDef, type MountId } from '../engine/mounts';
+import { FOR_SALE, KIND_ORDER, MOUNT_IDS, mayHave, mountDef, mountsFor, type MountId } from '../engine/mounts';
 import { ARMOUR_SLOTS, CLASSES, CLASS_NAMES, SLOT_NAMES, TIER_NAMES, hasSet, setTier, tiersOf, type ClassId, type GearSlot, type Item, type SetTier } from '../engine/loot';
 import type { Stats } from './stats';
 
@@ -285,6 +285,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   if (REPUTATION.on) {
     const known = repsOf(side ?? 'alliance'), exalted = (p: Progress, id: RepId) => standingWith(p, id) === EXALTED;
     counts('character', 'exalted', [[1, 'Friends in High Places'], [5, 'Well Connected', 25], [10, 'Everybody\u2019s Friend', 25], [20, 'The Diplomatic Service', 50]], n => n === 1 ? 'Become Exalted with a faction' : `Become Exalted with ${n} factions`, p => known.filter(id => exalted(p, id)).length);
+    every('character', 'exalted-all', 'Beloved by All', 'Become Exalted with every faction', known, id => repOf(id).name, exalted, 100);
     // (WoW's own for several together, each with its title: titles.ts)
     const all = (id: string, name: string, line: string, reps: RepId[], points: number) => every('character', id, name, line, reps, r => repOf(r).name, exalted, points);
     all('exalted-cities', 'Ambassador', 'Become Exalted with each of your side\u2019s cities', side === 'horde' ? ['orgrimmar', 'thunderbluff', 'undercity', 'silvermoon', 'darkspear'] : ['kingsreach', 'ironforge', 'gnomeregan', 'darnassus', 'exodar'], 50);
@@ -316,13 +317,15 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   every('collections', 'sets-all', 'Best Dressed', 'Find every piece of every one of your class\u2019s sets', tiers, t => `Tier ${TIER_NAMES[t]}`, setDone, 100);
   counts('collections', 'pets', [[1, 'Loyal Friend'], [5, 'Little Pack'], [15, 'Menagerie', 25], [30, 'Pied Piper', 50]], n => n === 1 ? 'Find a companion' : `Find ${n} companions`, p => p.pets?.length ?? 0);
   every('collections', 'pets-all', 'One of Everything', 'Find every companion', COMPANION_IDS.filter(id => findable(COMPANIONS[id])), id => COMPANIONS[id].name, (p, id) => !!p.pets?.includes(id), 100);
-  const has = (p: Progress, id: MountId) => !!p.mounts?.includes(id), found = MOUNT_IDS.filter(id => mountDef(id).from && mayHave({ cls }, id) && findable(mountDef(id).from)), sold = FOR_SALE.filter(id => mayHave({ cls, race: side === 'horde' ? 'orc' : 'human' }, id));
+  const has = (p: Progress, id: MountId) => !!p.mounts?.includes(id), found = MOUNT_IDS.filter(id => mountDef(id).from && mayHave({ cls }, id) && findable(mountDef(id).from)), rider = { cls, race: side !== 'horde' ? 'human' : cls === 'paladin' ? 'bloodelf' : 'orc' }, sold = FOR_SALE.filter(id => mayHave(rider, id));
   counts('collections', 'mounts', [[10, 'Stable Hand'], [25, 'Stable Master', 25]], n => `Own ${n} mounts`, p => p.mounts?.length ?? 0);
   every('collections', 'mount-kinds', 'Horses for Courses', 'Own one of every kind of mount sold in the cities', KIND_ORDER.filter(k => sold.some(id => mountDef(id).kind === k)), k => KIND_NAMES[k] ?? k, (p, k) => sold.some(id => mountDef(id).kind === k && has(p, id)), 25);
   every('collections', 'mounts-sold', 'Bought the Lot', 'Own every mount sold in the cities', sold, id => mountDef(id).name, has, 50);
   counts('collections', 'found', [[1, 'Never for Sale', 25], [5, 'Spoils of the Hunt', 50]], n => n === 1 ? 'Find a rare mount' : `Find ${n} rare mounts`, p => p.mounts?.filter(id => found.includes(id)).length ?? 0);
   every('collections', 'tanks', 'Bug Collector', 'Find all five Qiraji Battle Tanks', found.filter(id => mountDef(id).kind === 'tank'), id => mountDef(id).name, has, 50);
   every('collections', 'found-all', 'The Whole Herd', 'Find every rare mount', found, id => mountDef(id).name, has, 100);
+  // (Those its trainer teaches too: its whole collection.)
+  every('collections', 'mounts-all', 'No Stall Empty', 'Own every mount there is for you', mountsFor(rider).filter(id => findable(mountDef(id).from)), id => mountDef(id).name, has, 100);
   return a;
 }
 const KIND_NAMES: Partial<Record<string, string>> = { horse: 'Horse', ram: 'Ram', sabre: 'Sabre', strider: 'Mechanostrider', wolf: 'Wolf', raptor: 'Raptor', kodo: 'Kodo', bones: 'Skeletal Horse', hawkstrider: 'Hawkstrider', elekk: 'Elekk', gryphon: 'Gryphon', wyvern: 'Wind Rider', mammoth: 'Mammoth', bear: 'Bear', talbuk: 'Talbuk', netherray: 'Nether Ray', netherdrake: 'Netherwing Drake', hippogryph: 'Hippogryph', drake: 'Drake', protodrake: 'Proto-Drake', scourgegryphon: 'Winged Steed' };
@@ -345,6 +348,8 @@ export function tally(earned: Record<string, number>, cat?: CategoryId, cls?: Cl
   const of = achievementsOf(cls, side).filter(a => !cat || a.cat === cat);
   return { earned: of.filter(a => earned[a.id]).length, total: of.length };
 }
+/** How much of something is done, in per cent, never rounded up: 100% only when it all is. */
+export const share = (have: number, all: number, places = 1) => { const by = 10 ** places, n = all ? Math.floor(have * 100 * by / all + 1e-6) / by : 0; return n === 0 || n >= 100 ? `${n}%` : `${n.toFixed(places)}%`; };
 /** What an achievement is worth, and what those earned come to. */
 export const worth = (a: Achievement) => a.points ?? 10;
 export const pointsOf = (earned: Record<string, number>) => ACHIEVEMENTS.reduce((n, a) => n + (earned[a.id] ? worth(a) : 0), 0);
