@@ -47,6 +47,7 @@ import { CREST_AUTHORS, crest, repCard, repRows, standingName } from './ui/reput
 import { EXALTED, REPS, STANDINGS, inWords, repAt, repsOf, standingWith, type RepId } from './engine/reputation';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
+import { BannerTurns, TURN } from './ui/bannerTurns';
 import { checkAchievements, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { CHANGE_LOG, dayName } from './ui/changeLog';
 import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
@@ -1040,8 +1041,13 @@ async function start() {
     el.addEventListener('animationend', () => el.remove());
     while (box.children.length > 4) box.firstElementChild!.remove();
   };
-  /** `ding`: a level's or a new standing's, its light and sound with it (ding.ts); a level's `text` is its number. */
+  let levelUntil = 0; // (till when a new level has the banner)
+  const turns = new BannerTurns(() => paused);
+  /** A line in the banner, in its turn (bannerTurns.ts). `ding`: a level's or a new standing's, its light and sound with it (ding.ts); a level's `text` is its number. */
   const showBanner = (text: string, sub = '', ach?: Achievement, ding?: 'level' | 'standing') => {
+    turns.say(ach ? 'achieve' : ding ?? 'plain', () => { drawBanner(text, sub, ach, ding); if (ach) view.ding('achieve'); else if (ding === 'standing') view.ding('standing'); }, ach || ding ? undefined : sub ? 2600 : 1800);
+  };
+  const drawBanner = (text: string, sub: string, ach?: Achievement, ding?: 'level' | 'standing') => {
     banner.innerHTML = ach
       ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>${titleFor(ach.id, profile.cls) ? `<span class="wtitle">Title: ${titleFor(ach.id, profile.cls)!.text}</span>` : ''}`
       : ding === 'level' ? `<i class="rays"></i><span class="t lv">Level</span><span class="num"><span class="t">${text}</span><b>${text}</b></span>${sub ? `<small>${sub}</small>` : ''}`
@@ -2014,20 +2020,8 @@ async function start() {
     $('repclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => characterScreen(from));
   };
-  /** New standings, one banner after another once whatever earned them has had its own, and never behind a card or a screen. */
-  let standingsDue = 0, standingUntil = 0, levelUntil = 0; // (till when one waiting, one showing, or a new level has the banner)
-  const newStanding = (id: RepId, n: 0 | 1 | 2 | 3 | 4) => {
-    const at = Math.max(performance.now() + 4200, standingsDue, achUntil, levelUntil); standingsDue = at + 3000;
-    const show = () => {
-      const now = performance.now(), wait = paused ? 400 : Math.max(standingUntil, achUntil, levelUntil) - now;
-      standingsDue = Math.max(standingsDue, now + Math.max(0, wait) + 3000);
-      if (wait > 0) { setTimeout(show, wait); return; }
-      standingUntil = now + 3000;
-      showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, `${standingName(n)}`, undefined, 'standing');
-      view.ding('standing');
-    };
-    setTimeout(show, at - performance.now());
-  };
+  /** A new standing, once whatever earned it has been said. */
+  const newStanding = (id: RepId, n: 0 | 1 | 2 | 3 | 4) => showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, `${standingName(n)}`, undefined, 'standing');
   const achievementScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     statsBtn.classList.add('hidden');
     const level = from === 'pause' ? state.level : profile.level;
@@ -2094,17 +2088,7 @@ async function start() {
   };
   /** An achievement earned mid-run: "Achievement earned", its name and what it was for in the banner (one after another if several come at once). */
   let achDue = false; // something's happened since they were last checked
-  let chestDue = 0; // (till when a chest just opened has the banner)
-  const achQueue: Achievement[] = []; let achBusy = false, achUntil = 0; // (till when the one showing has the banner)
-  const achieved = (a: Achievement) => { unseenAch.add(a.id); achQueue.push(a); if (!achBusy) nextAchieved(); };
-  const nextAchieved = () => {
-    const wait = paused ? 400 : Math.max(standingsDue, chestDue, levelUntil) - performance.now(); // (never behind a card or a screen; a level, new standings due, and what a chest held, have the banner first)
-    if (achQueue.length && wait > 0) { achBusy = true; setTimeout(nextAchieved, wait); return; }
-    const a = achQueue.shift();
-    if (!a) { achBusy = false; return; }
-    achBusy = true; achUntil = performance.now() + 5200; showBanner(a.name, '', a); view.ding('achieve');
-    setTimeout(nextAchieved, 5200); // (Steve, 2026-12-20: held long enough to read, the trophy over it)
-  };
+  const achieved = (a: Achievement) => { unseenAch.add(a.id); showBanner(a.name, '', a); };
   /** A tooltip over the Character screen, by the item tapped (above it if there's room, else below): tap outside to
    *  close it. The page itself stays put. */
   const tip = (anchor: HTMLElement, html: string) => {
@@ -2410,7 +2394,7 @@ async function start() {
   /** The portal home, in a dungeon once its boss is down. */
   const placeRift = () => { const r = state.rift; view.rift.set(r?.on && r.home ? r.home : null); };
   /** Quit: logging out, as WoW's, to the character select (the pause menu's). */
-  const logOut = () => { inRun = false; charFrom = 'home'; keepRun(); absorb(profile, state); void pushNow(); live = false; atHome(true); title(); };
+  const logOut = () => { inRun = false; turns.clear(); charFrom = 'home'; keepRun(); absorb(profile, state); void pushNow(); live = false; atHome(true); title(); };
   /** The city's blacksmith (transmog), if you're in the city. */
   const smithy = () => { const z = zone(state.worldSeed); return z.kind === 'town' && z.town ? z.town.pieces.find(q => q.kind.startsWith('t_blacksmith_')) ?? null : null; };
   /** Where you can sell (Steve, 2026-12-17: items are sold at a shop, not from the menu): the market, the only place
@@ -3298,12 +3282,12 @@ async function start() {
             if (e.type === 'levelUp') {
               // The ding (ding.ts): its number struck as the light lands, a golden flash over the screen and a moment of slow motion.
               const point = pointsAt(e.level) > pointsAt(e.level - 1); // (a point every level from TALENT_LEVEL)
-              showBanner(String(e.level), point ? 'Talent point gained' : firstSkill() ? `New skill at the ${hall().name}` : '', undefined, 'level'); levelUntil = performance.now() + 3800;
+              showBanner(String(e.level), point ? 'Talent point gained' : firstSkill() ? `New skill at the ${hall().name}` : '', undefined, 'level'); levelUntil = performance.now() + TURN.level;
               document.body.classList.remove('ding', 'landing'); void document.body.offsetWidth; document.body.classList.add('ding', 'landing');
               slowmo = Math.max(slowmo, 0.75); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));
               if (!profile.talentCard && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
-            if (e.type === 'chest') chestDue = performance.now() + 2700, showBanner('Treasure chest', e.item.rarity === 'blue' || e.item.rarity === 'epic' ? `<span class="${e.item.rarity}">${esc(e.item.name)}</span>` : `<span style="color:#3ee03a">${esc(e.item.name)}</span>`);
+            if (e.type === 'chest') showBanner('Treasure chest', e.item.rarity === 'blue' || e.item.rarity === 'epic' ? `<span class="${e.item.rarity}">${esc(e.item.name)}</span>` : `<span style="color:#3ee03a">${esc(e.item.name)}</span>`);
             if (e.type === 'mountFound') { newMount(e.id); feed(`<span class="epic">[${esc(mountDef(e.id).name)}]</span>`); }
             if (e.type === 'companion') { newCompanion(e.id); feed(`<span class="blue">[${esc(COMPANIONS[e.id].name)}]</span>`); }
             if (e.type === 'rival') { showBanner(esc(rivalName(e.who)), `<span class="nw">Level ${e.level} ${rivalKind(e.who)}<br>${FACTIONS[factionOf(e.who.race)].name}</span>`); sfx.voice(`rival_${e.who.race}`, 'a'); }
