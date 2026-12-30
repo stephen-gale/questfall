@@ -67,7 +67,7 @@ mesa, lift and rope bridges, Sun Rock's ledges and Warsong Hold's pit aren't cop
 Steve, 2026-12-30: "Any other structures we need to add?"; on a card, to check the Horde's 51 towns against WoW's list of what stands where: "Yes, after the gnomes". They had been built from
 pictures, which show a town's best side: smithies, kennels, farms, mills and chicken houses had been missed, and a few of ours were in towns that haven't them (Kargath's longhouse, Shadowmoon's pavilions, the round gothic houses).
 Every town now has every building WoW places in it, and as many of each (`scripts/wow-maps/townbuildings.txt`, `townbuildings.test.ts`), 24 of them new: `scripts/blender/lm_pact4.py`, each measured against WoW's own shape,
-front and back. Where WoW has no building (tents, or no town of the Horde's at all), its heading says so.
+front and back. Where WoW has no building (tents, or no town of the Horde's at all), its heading says so. Each stands on WoW's own spot, with what else WoW has there (`docs/human-towns.md`, Where each thing stands); the Tauren's tall huts carry their windmill (`belltentm`) and Bloodhoof has its small and tall mills.
 
 ## Death's Breach
 

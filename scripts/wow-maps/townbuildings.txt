@@ -125,9 +125,9 @@ Duskwood_Barn = hustabled
 Duskwoodabandoned_Humantwostory - boarded up, the same house as hutwod; no Alliance player can go there
 Duskwood_Human_Farm x2 = hufarmd (and hufarmd2)
 Duskwood_Stable = hustabled
-Westfallgrainsilo01 x3 - not built, and no Alliance player can go there
+Westfallgrainsilo01 x3 - in the Ambermill the Horde finds (villages.txt); no Alliance player can go to this one
 Duskwoodfarmhouseburnt = huburntd
-Duskwoodabandoned_Lumbermill - not built, and no Alliance player can go there
+Duskwoodabandoned_Lumbermill - the same
 Duskwood_Townhall = darkhall
 
 == silverpine horde The Sepulcher
@@ -280,7 +280,7 @@ Ruinedtaurenchickenhut - an old Tauren hut, not the keep's; no Alliance player c
 == barrens horde The Crossroads
 Orctower = watch
 Taurentepee = ttepee
-Taurentallhut x2 = belltent
+Taurentallhut x2 = belltent (belltentm, the one with the windmill)
 Orcinn = inn
 Orcblacksmith = orcsmith
 Taurenchickenhut = chicken
@@ -310,7 +310,7 @@ Taurentepee = ttepee
 Taurenlonghouse = tlodge
 Taurenhuta = huta
 Taurenhutc = hutc
-Taurentallhut = belltent
+Taurentallhut = belltentm
 Taurendruidtent = druidtent
 Taurenshamantent = tepee
 
@@ -391,7 +391,7 @@ Gadgetzanwall = gzwall
 Tanarisgoblinwallgatebig = gzgate
 
 == crater alliance Marshal's Refuge
-Md_Junglecave_Crystal - the cave behind the camp: ours is tents before the cliff
+Md_Junglecave_Crystal = hurefugecave
 
 == silithus alliance Cenarion Hold
 Dsnightelf2Story = necrossd
