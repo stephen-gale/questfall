@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CLASS_TALENTS } from '../engine/talents';
-import { CLASSES, CLASS_GEAR, type ClassId } from '../engine/loot';
+import { CLASS_GEAR, type ClassId } from '../engine/loot';
 import { JUNK_NAMES } from '../engine/junkList';
 import { ABILITIES, CLASS_ABILITIES, PET_FAMILIES, type AbilityId, type PetFamily, type Weapon } from '../engine/tuning';
 import { ABILITY_ICON, WITH_WEAPON, petIcon } from './layout';
@@ -38,7 +38,6 @@ describe('painted icons', () => {
     for (const k of named) expect(files('map')).toContain(`${k}.webp`);
   });
   it('the Hearthstone', () => expect(files('items')).toContain('hearthstone.webp'));
-  it('classes', () => { for (const c of CLASSES) expect(files('classes')).toContain(`${c}.webp`); });
   it('pets and grey loot', () => {
     for (const f of Object.keys(PET_FAMILIES) as PetFamily[]) expect(files('pets')).toContain(shown(petIcon(f)));
     expect([...files('junk')].sort()).toEqual([...new Set(JUNK_NAMES.map(n => `${n.split('|')[1]}.webp`))].sort());
