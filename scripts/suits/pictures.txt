@@ -1112,6 +1112,8 @@ leather | set leather221 | hands | Feralheart Gloves | worn 34640
 leather | set leather221 | waist | Feralheart Belt | worn 34637
 leather | set leather221 | legs | Feralheart Kilt | worn 34642
 leather | set leather221 | feet | Feralheart Boots | worn 34638
+plate | set plate202 | head | Helm of Might | worn 41847
+plate | set plate202 | shoulders | Pauldrons of Might | worn 31024
 plate | set plate202 | chest | Breastplate of Might | worn 31021
 plate | set plate202 | wrists | Bracers of Might | worn 31020
 plate | set plate202 | hands | Gauntlets of Might | worn 31022
@@ -1127,18 +1129,22 @@ leather | set leather242 | waist | Giantstalker's Belt | worn 32019
 leather | set leather242 | legs | Giantstalker's Leggings | worn 32029
 leather | set leather242 | feet | Giantstalker's Boots | worn 32040
 cloth | set cloth202 | head | Arcanist Crown | worn 31517
+cloth | set cloth202 | shoulders | Arcanist Mantle | worn 30586
 cloth | set cloth202 | chest | Arcanist Robes | worn 30581
 cloth | set cloth202 | wrists | Arcanist Bindings | worn 30584
 cloth | set cloth202 | hands | Arcanist Gloves | worn 30585
 cloth | set cloth202 | waist | Arcanist Belt | worn 30583
 cloth | set cloth202 | legs | Arcanist Leggings | worn 30582
 cloth | set cloth202 | feet | Arcanist Boots | worn 30587
+leather | set leather202 | head | Nightslayer Cover | worn 31514
+leather | set leather202 | shoulders | Nightslayer Shoulder Pads | worn 31504
 leather | set leather202 | chest | Nightslayer Chestpiece | worn 31105
 leather | set leather202 | wrists | Nightslayer Bracelets | worn 31106
 leather | set leather202 | hands | Nightslayer Gloves | worn 31503
 leather | set leather202 | waist | Nightslayer Belt | worn 31339
 leather | set leather202 | legs | Nightslayer Pants | worn 31340
 leather | set leather202 | feet | Nightslayer Boots | worn 31109
+cloth | set cloth222 | head | Circlet of Prophecy | worn 31371
 cloth | set cloth222 | shoulders | Mantle of Prophecy | worn 30623
 cloth | set cloth222 | chest | Robes of Prophecy | worn 31490
 cloth | set cloth222 | wrists | Vambraces of Prophecy | worn 30617
@@ -1146,12 +1152,15 @@ cloth | set cloth222 | hands | Gloves of Prophecy | worn 30620
 cloth | set cloth222 | waist | Girdle of Prophecy | worn 30621
 cloth | set cloth222 | legs | Pants of Prophecy | worn 28198
 cloth | set cloth222 | feet | Boots of Prophecy | worn 31718
+cloth | set cloth242 | head | Felheart Horns | worn 31987
+cloth | set cloth242 | shoulders | Felheart Shoulder Pads | worn 31974
 cloth | set cloth242 | chest | Felheart Robes | worn 31973
 cloth | set cloth242 | wrists | Felheart Bracers | worn 31970
 cloth | set cloth242 | hands | Felheart Gloves | worn 31971
 cloth | set cloth242 | waist | Felheart Belt | worn 31969
 cloth | set cloth242 | legs | Felheart Pants | worn 31972
 cloth | set cloth242 | feet | Felheart Slippers | worn 31975
+plate | set plate222 | head | Lawbringer Helm | worn 31506
 plate | set plate222 | shoulders | Lawbringer Spaulders | worn 31510
 plate | set plate222 | chest | Lawbringer Chestguard | worn 31505
 plate | set plate222 | wrists | Lawbringer Bracers | worn 31509
@@ -1159,6 +1168,7 @@ plate | set plate222 | hands | Lawbringer Gauntlets | worn 31507
 plate | set plate222 | waist | Lawbringer Belt | worn 31353
 plate | set plate222 | legs | Lawbringer Legplates | worn 31352
 plate | set plate222 | feet | Lawbringer Boots | worn 31354
+cloth | set cloth262 | head | Earthfury Helmet | worn 31835
 cloth | set cloth262 | shoulders | Earthfury Epaulets | worn 31833
 cloth | set cloth262 | chest | Earthfury Vestments | worn 31832
 cloth | set cloth262 | wrists | Earthfury Bracers | worn 31831
@@ -1166,12 +1176,16 @@ cloth | set cloth262 | hands | Earthfury Gauntlets | worn 31834
 cloth | set cloth262 | waist | Earthfury Belt | worn 31829
 cloth | set cloth262 | legs | Earthfury Legguards | worn 31836
 cloth | set cloth262 | feet | Earthfury Boots | worn 31830
+leather | set leather222 | head | Cenarion Helm | worn 32790
+leather | set leather222 | shoulders | Cenarion Spaulders | worn 32016
 leather | set leather222 | chest | Cenarion Vestments | worn 31797
 leather | set leather222 | wrists | Cenarion Bracers | worn 31725
 leather | set leather222 | hands | Cenarion Gloves | worn 31726
 leather | set leather222 | waist | Cenarion Belt | worn 31722
 leather | set leather222 | legs | Cenarion Leggings | worn 31729
 leather | set leather222 | feet | Cenarion Boots | worn 31724
+plate | set plate203 | head | Helm of Wrath | worn 34215
+plate | set plate203 | shoulders | Pauldrons of Wrath | worn 34253
 plate | set plate203 | chest | Breastplate of Wrath | worn 33983
 plate | set plate203 | wrists | Bracelets of Wrath | worn 33982
 plate | set plate203 | hands | Gauntlets of Wrath | worn 33984
@@ -1187,12 +1201,14 @@ leather | set leather243 | waist | Dragonstalker's Belt | worn 33665
 leather | set leather243 | legs | Dragonstalker's Legguards | worn 33672
 leather | set leather243 | feet | Dragonstalker's Greaves | worn 34269
 cloth | set cloth203 | head | Netherwind Crown | worn 34218
+cloth | set cloth203 | shoulders | Netherwind Mantle | worn 34254
 cloth | set cloth203 | chest | Netherwind Robes | worn 34038
 cloth | set cloth203 | wrists | Netherwind Bindings | worn 34045
 cloth | set cloth203 | hands | Netherwind Gloves | worn 34041
 cloth | set cloth203 | waist | Netherwind Belt | worn 34046
 cloth | set cloth203 | legs | Netherwind Pants | worn 34039
 cloth | set cloth203 | feet | Netherwind Boots | worn 34044
+leather | set leather203 | head | Bloodfang Hood | worn 33743
 leather | set leather203 | shoulders | Bloodfang Spaulders | worn 33653
 leather | set leather203 | chest | Bloodfang Chestpiece | worn 33650
 leather | set leather203 | wrists | Bloodfang Bracers | worn 31127
@@ -1200,24 +1216,32 @@ leather | set leather203 | hands | Bloodfang Gloves | worn 33651
 leather | set leather203 | waist | Bloodfang Belt | worn 31110
 leather | set leather203 | legs | Bloodfang Pants | worn 31115
 leather | set leather203 | feet | Bloodfang Boots | worn 31111
+cloth | set cloth223 | head | Halo of Transcendence | worn 34233
+cloth | set cloth223 | shoulders | Pauldrons of Transcendence | worn 34048
 cloth | set cloth223 | chest | Robes of Transcendence | worn 34047
 cloth | set cloth223 | wrists | Bindings of Transcendence | worn 34052
 cloth | set cloth223 | hands | Handguards of Transcendence | worn 34051
 cloth | set cloth223 | waist | Belt of Transcendence | worn 34053
 cloth | set cloth223 | legs | Leggings of Transcendence | worn 34049
 cloth | set cloth223 | feet | Boots of Transcendence | worn 34055
+cloth | set cloth243 | head | Nemesis Skullcap | worn 34369
+cloth | set cloth243 | shoulders | Nemesis Spaulders | worn 34022
 cloth | set cloth243 | chest | Nemesis Robes | worn 34014
 cloth | set cloth243 | wrists | Nemesis Bracers | worn 34012
 cloth | set cloth243 | hands | Nemesis Gloves | worn 34013
 cloth | set cloth243 | waist | Nemesis Belt | worn 34011
 cloth | set cloth243 | legs | Nemesis Leggings | worn 29857
 cloth | set cloth243 | feet | Nemesis Boots | worn 34015
+plate | set plate223 | head | Judgement Crown | worn 45888
+plate | set plate223 | shoulders | Judgement Spaulders | worn 34258
 plate | set plate223 | chest | Judgement Breastplate | worn 33635
 plate | set plate223 | wrists | Judgement Bindings | worn 33634
 plate | set plate223 | hands | Judgement Gauntlets | worn 33636
 plate | set plate223 | waist | Judgement Belt | worn 33633
 plate | set plate223 | legs | Judgement Legplates | worn 33637
 plate | set plate223 | feet | Judgement Sabatons | worn 33639
+cloth | set cloth263 | head | Helmet of Ten Storms | worn 34217
+cloth | set cloth263 | shoulders | Epaulets of Ten Storms | worn 34255
 cloth | set cloth263 | chest | Breastplate of Ten Storms | worn 34081
 cloth | set cloth263 | wrists | Bracers of Ten Storms | worn 34079
 cloth | set cloth263 | hands | Gauntlets of Ten Storms | worn 34082
@@ -1225,12 +1249,15 @@ cloth | set cloth263 | waist | Belt of Ten Storms | worn 34078
 cloth | set cloth263 | legs | Legplates of Ten Storms | worn 34084
 cloth | set cloth263 | feet | Greaves of Ten Storms | worn 34083
 leather | set leather223 | head | Stormrage Cover | worn 33655
+leather | set leather223 | shoulders | Stormrage Pauldrons | worn 30546
 leather | set leather223 | chest | Stormrage Chestguard | worn 30536
 leather | set leather223 | wrists | Stormrage Bracers | worn 30548
 leather | set leather223 | hands | Stormrage Handguards | worn 34016
 leather | set leather223 | waist | Stormrage Belt | worn 30541
 leather | set leather223 | legs | Stormrage Legguards | worn 30540
 leather | set leather223 | feet | Stormrage Boots | worn 30542
+plate | set plate204 | head | Conqueror's Crown | worn 34486
+plate | set plate204 | shoulders | Conqueror's Spaulders | worn 34256
 plate | set plate204 | chest | Conqueror's Breastplate | worn 33709
 plate | set plate204 | wrists | Conqueror's Bracers | style
 plate | set plate204 | hands | Conqueror's Gauntlets | worn 39866
@@ -1238,12 +1265,15 @@ plate | set plate204 | waist | Conqueror's Girdle | style
 plate | set plate204 | legs | Conqueror's Legguards | worn 33713
 plate | set plate204 | feet | Conqueror's Greaves | worn 33714
 leather | set leather244 | head | Striker's Diadem | worn 34221
+leather | set leather244 | shoulders | Striker's Pauldrons | worn 34904
 leather | set leather244 | chest | Striker's Hauberk | worn 33691
 leather | set leather244 | wrists | Striker's Bracers | style
 leather | set leather244 | hands | Striker's Gauntlets | style
 leather | set leather244 | waist | Striker's Belt | style
 leather | set leather244 | legs | Striker's Leggings | worn 33700
 leather | set leather244 | feet | Striker's Footguards | worn 33690
+cloth | set cloth204 | head | Enigma Circlet | worn 34370
+cloth | set cloth204 | shoulders | Enigma Shoulderpads | worn 34020
 cloth | set cloth204 | chest | Enigma Robes | worn 37266
 cloth | set cloth204 | wrists | Enigma Bindings | style
 cloth | set cloth204 | hands | Enigma Gloves | style
@@ -1258,24 +1288,32 @@ leather | set leather204 | hands | Deathdealer's Gloves | style
 leather | set leather204 | waist | Deathdealer's Belt | style
 leather | set leather204 | legs | Deathdealer's Leggings | worn 33678
 leather | set leather204 | feet | Deathdealer's Boots | worn 33673
+cloth | set cloth224 | head | Tiara of the Oracle | worn 34348
+cloth | set cloth224 | shoulders | Mantle of the Oracle | worn 34021
 cloth | set cloth224 | chest | Vestments of the Oracle | worn 34063
 cloth | set cloth224 | wrists | Bindings of the Oracle | style
 cloth | set cloth224 | hands | Gloves of the Oracle | style
 cloth | set cloth224 | waist | Cord of the Oracle | style
 cloth | set cloth224 | legs | Trousers of the Oracle | worn 33652
 cloth | set cloth224 | feet | Footwraps of the Oracle | worn 33647
+cloth | set cloth244 | head | Doomcaller's Circlet | worn 34351
+cloth | set cloth244 | shoulders | Doomcaller's Mantle | worn 34018
 cloth | set cloth244 | chest | Doomcaller's Robes | worn 34061
 cloth | set cloth244 | wrists | Doomcaller's Bindings | style
 cloth | set cloth244 | hands | Doomcaller's Gloves | style
 cloth | set cloth244 | waist | Doomcaller's Cord | style
 cloth | set cloth244 | legs | Doomcaller's Trousers | worn 33618
 cloth | set cloth244 | feet | Doomcaller's Footwraps | worn 33625
+plate | set plate224 | head | Avenger's Crown | worn 34487
+plate | set plate224 | shoulders | Avenger's Pauldrons | worn 34257
 plate | set plate224 | chest | Avenger's Breastplate | worn 33705
 plate | set plate224 | wrists | Avenger's Bracers | style
 plate | set plate224 | hands | Avenger's Gauntlets | style
 plate | set plate224 | waist | Avenger's Girdle | style
 plate | set plate224 | legs | Avenger's Legguards | worn 33706
 plate | set plate224 | feet | Avenger's Greaves | worn 33708
+cloth | set cloth264 | head | Stormcaller's Diadem | worn 34222
+cloth | set cloth264 | shoulders | Stormcaller's Pauldrons | worn 34056
 cloth | set cloth264 | chest | Stormcaller's Hauberk | worn 33697
 cloth | set cloth264 | wrists | Stormcaller's Bracers | style
 cloth | set cloth264 | hands | Stormcaller's Gauntlets | style
@@ -1290,12 +1328,15 @@ leather | set leather224 | hands | Genesis Gloves | style
 leather | set leather224 | waist | Genesis Waistguard | style
 leather | set leather224 | legs | Genesis Trousers | worn 33662
 leather | set leather224 | feet | Genesis Boots | worn 33661
+plate | set plate205 | head | Dreadnaught Helmet | worn 36730
+plate | set plate205 | shoulders | Dreadnaught Pauldrons | worn 35177
 plate | set plate205 | chest | Dreadnaught Breastplate | worn 35049
 plate | set plate205 | wrists | Dreadnaught Bracers | worn 35044
 plate | set plate205 | hands | Dreadnaught Gauntlets | worn 35050
 plate | set plate205 | waist | Dreadnaught Waistguard | worn 35058
 plate | set plate205 | legs | Dreadnaught Legplates | worn 35051
 plate | set plate205 | feet | Dreadnaught Sabatons | worn 35067
+leather | set leather245 | head | Cryptstalker Headpiece | worn 35601
 leather | set leather245 | shoulders | Cryptstalker Spaulders | worn 35611
 leather | set leather245 | chest | Cryptstalker Tunic | worn 35415
 leather | set leather245 | wrists | Cryptstalker Wristguards | worn 35416
@@ -1303,42 +1344,56 @@ leather | set leather245 | hands | Cryptstalker Handguards | worn 35411
 leather | set leather245 | waist | Cryptstalker Girdle | worn 35410
 leather | set leather245 | legs | Cryptstalker Legguards | worn 35413
 leather | set leather245 | feet | Cryptstalker Boots | worn 35409
+cloth | set cloth205 | head | Frostfire Circlet | worn 36440
+cloth | set cloth205 | shoulders | Frostfire Shoulderpads | worn 35326
 cloth | set cloth205 | chest | Frostfire Robe | worn 35523
 cloth | set cloth205 | wrists | Frostfire Bindings | worn 35677
 cloth | set cloth205 | hands | Frostfire Gloves | worn 35521
 cloth | set cloth205 | waist | Frostfire Belt | worn 35519
 cloth | set cloth205 | legs | Frostfire Leggings | worn 35522
 cloth | set cloth205 | feet | Frostfire Sandals | worn 35525
+leather | set leather205 | head | Bonescythe Helmet | worn 41849
+leather | set leather205 | shoulders | Bonescythe Pauldrons | worn 35064
 leather | set leather205 | chest | Bonescythe Breastplate | worn 35054
 leather | set leather205 | wrists | Bonescythe Bracers | worn 35053
 leather | set leather205 | hands | Bonescythe Gauntlets | worn 35055
 leather | set leather205 | waist | Bonescythe Waistguard | worn 36349
 leather | set leather205 | legs | Bonescythe Legplates | worn 35065
 leather | set leather205 | feet | Bonescythe Sabatons | worn 36351
+cloth | set cloth225 | head | Circlet of Faith | style
+cloth | set cloth225 | shoulders | Shoulderpads of Faith | worn 35149
 cloth | set cloth225 | chest | Robe of Faith | worn 36354
 cloth | set cloth225 | wrists | Bindings of Faith | worn 35144
 cloth | set cloth225 | hands | Gloves of Faith | worn 35145
 cloth | set cloth225 | waist | Belt of Faith | worn 35143
 cloth | set cloth225 | legs | Leggings of Faith | worn 35154
 cloth | set cloth225 | feet | Sandals of Faith | worn 35148
+cloth | set cloth245 | head | Plagueheart Circlet | worn 35182
+cloth | set cloth245 | shoulders | Plagueheart Shoulderpads | worn 35187
 cloth | set cloth245 | chest | Plagueheart Robe | worn 35185
 cloth | set cloth245 | wrists | Plagueheart Bindings | worn 35180
 cloth | set cloth245 | hands | Plagueheart Gloves | worn 35183
 cloth | set cloth245 | waist | Plagueheart Belt | worn 35179
 cloth | set cloth245 | legs | Plagueheart Leggings | worn 35184
 cloth | set cloth245 | feet | Plagueheart Sandals | worn 35186
+plate | set plate225 | head | Redemption Headpiece | worn 36972
+plate | set plate225 | shoulders | Redemption Spaulders | worn 35617
 plate | set plate225 | chest | Redemption Tunic | worn 35618
 plate | set plate225 | wrists | Redemption Wristguards | worn 35619
 plate | set plate225 | hands | Redemption Handguards | worn 35615
 plate | set plate225 | waist | Redemption Girdle | worn 35614
 plate | set plate225 | legs | Redemption Legguards | worn 35616
 plate | set plate225 | feet | Redemption Boots | worn 35613
+cloth | set cloth265 | head | Earthshatter Headpiece | worn 42115
+cloth | set cloth265 | shoulders | Earthshatter Spaulders | worn 35751
 cloth | set cloth265 | chest | Earthshatter Tunic | worn 35752
 cloth | set cloth265 | wrists | Earthshatter Wristguards | worn 35753
 cloth | set cloth265 | hands | Earthshatter Handguards | worn 35748
 cloth | set cloth265 | waist | Earthshatter Girdle | worn 35747
 cloth | set cloth265 | legs | Earthshatter Legguards | worn 35754
 cloth | set cloth265 | feet | Earthshatter Boots | worn 35746
+leather | set leather225 | head | Dreamwalker Headpiece | worn 35162
+leather | set leather225 | shoulders | Dreamwalker Spaulders | worn 35160
 leather | set leather225 | chest | Dreamwalker Tunic | worn 35159
 leather | set leather225 | wrists | Dreamwalker Wristguards | worn 35158
 leather | set leather225 | hands | Dreamwalker Handguards | worn 35167
@@ -1353,6 +1408,8 @@ plate | set plate206 | hands | Warbringer Gauntlets | worn 40485
 plate | set plate206 | waist | Warbringer Belt | style
 plate | set plate206 | legs | Warbringer Greaves | worn 40487
 plate | set plate206 | feet | Warbringer Sabatons | style
+leather | set leather246 | head | Demon Stalker Greathelm | worn 40451
+leather | set leather246 | shoulders | Demon Stalker Shoulderguards | worn 40453
 leather | set leather246 | chest | Demon Stalker Harness | worn 40448
 leather | set leather246 | wrists | Demon Stalker Wristguards | style
 leather | set leather246 | hands | Demon Stalker Gauntlets | worn 40831
@@ -1360,6 +1417,7 @@ leather | set leather246 | waist | Demon Stalker Belt | style
 leather | set leather246 | legs | Demon Stalker Greaves | worn 40454
 leather | set leather246 | feet | Demon Stalker Boots | style
 cloth | set cloth206 | head | Collar of the Aldor | worn 41063
+cloth | set cloth206 | shoulders | Pauldrons of the Aldor | worn 40645
 cloth | set cloth206 | chest | Vestments of the Aldor | worn 40468
 cloth | set cloth206 | wrists | Bindings of the Aldor | style
 cloth | set cloth206 | hands | Gloves of the Aldor | worn 41385
@@ -1374,18 +1432,23 @@ leather | set leather206 | hands | Netherblade Gloves | style
 leather | set leather206 | waist | Netherblade Belt | style
 leather | set leather206 | legs | Netherblade Breeches | style
 leather | set leather206 | feet | Netherblade Boots | style
+cloth | set cloth226 | head | Soul-Collar of the Incarnate | worn 45819
+cloth | set cloth226 | shoulders | Soul-Mantle of the Incarnate | worn 40459
 cloth | set cloth226 | chest | Shroud of the Incarnate | worn 40455
 cloth | set cloth226 | wrists | Cuffs of the Incarnate | style
 cloth | set cloth226 | hands | Gloves of the Incarnate | worn 42287
 cloth | set cloth226 | waist | Cord of the Incarnate | style
 cloth | set cloth226 | legs | Leggings of the Incarnate | worn 42288
 cloth | set cloth226 | feet | Treads of the Incarnate | style
+cloth | set cloth246 | head | Voidheart Crown | worn 40480
+cloth | set cloth246 | shoulders | Voidheart Mantle | worn 40684
 cloth | set cloth246 | chest | Voidheart Robe | worn 40482
 cloth | set cloth246 | wrists | Voidheart Bracers | style
 cloth | set cloth246 | hands | Voidheart Gloves | worn 40479
 cloth | set cloth246 | waist | Voidheart Cord | style
 cloth | set cloth246 | legs | Voidheart Leggings | worn 40481
 cloth | set cloth246 | feet | Voidheart Boots | style
+plate | set plate226 | head | Justicar Crown | worn 40646
 plate | set plate226 | shoulders | Justicar Shoulderplates | worn 40651
 plate | set plate226 | chest | Justicar Breastplate | worn 40474
 plate | set plate226 | wrists | Justicar Vambraces | style
@@ -1393,6 +1456,7 @@ plate | set plate226 | hands | Justicar Gauntlets | worn 40473
 plate | set plate226 | waist | Justicar Girdle | style
 plate | set plate226 | legs | Justicar Greaves | worn 40478
 plate | set plate226 | feet | Justicar Boots | style
+cloth | set cloth266 | head | Cyclone Faceguard | worn 44008
 cloth | set cloth266 | shoulders | Cyclone Shoulderguards | worn 40641
 cloth | set cloth266 | chest | Cyclone Chestguard | worn 40445
 cloth | set cloth266 | wrists | Cyclone Bracers | style
@@ -1400,12 +1464,15 @@ cloth | set cloth266 | hands | Cyclone Handguards | worn 41381
 cloth | set cloth266 | waist | Cyclone Girdle | style
 cloth | set cloth266 | legs | Cyclone Legguards | worn 40447
 cloth | set cloth266 | feet | Cyclone Treads | style
+leather | set leather226 | head | Stag-Helm of Malorne | worn 46214
+leather | set leather226 | shoulders | Mantle of Malorne | worn 40642
 leather | set leather226 | chest | Breastplate of Malorne | worn 40460
 leather | set leather226 | wrists | Wristguards of Malorne | style
 leather | set leather226 | hands | Gauntlets of Malorne | worn 41383
 leather | set leather226 | waist | Waistguard of Malorne | style
 leather | set leather226 | legs | Greaves of Malorne | worn 40833
 leather | set leather226 | feet | Treads of Malorne | style
+plate | set plate207 | head | Destroyer Battle-Helm | worn 47594
 plate | set plate207 | shoulders | Destroyer Shoulderblades | worn 42300
 plate | set plate207 | chest | Destroyer Breastplate | worn 42297
 plate | set plate207 | wrists | Destroyer Bracers | style
@@ -1414,6 +1481,7 @@ plate | set plate207 | waist | Destroyer Belt | style
 plate | set plate207 | legs | Destroyer Greaves | worn 42298
 plate | set plate207 | feet | Destroyer Sabatons | style
 leather | set leather247 | head | Rift Stalker Helm | worn 43750
+leather | set leather247 | shoulders | Rift Stalker Mantle | worn 43752
 leather | set leather247 | chest | Rift Stalker Hauberk | worn 42698
 leather | set leather247 | wrists | Rift Stalker Wristguards | style
 leather | set leather247 | hands | Rift Stalker Gauntlets | worn 43749
@@ -1428,36 +1496,48 @@ cloth | set cloth207 | hands | Gloves of Tirisfal | worn 42641
 cloth | set cloth207 | waist | Sash of Tirisfal | style
 cloth | set cloth207 | legs | Leggings of Tirisfal | worn 42643
 cloth | set cloth207 | feet | Boots of Tirisfal | style
+leather | set leather207 | head | Deathmantle Helm | worn 45018
+leather | set leather207 | shoulders | Deathmantle Shoulderpads | worn 45020
 leather | set leather207 | chest | Deathmantle Chestguard | worn 45017
 leather | set leather207 | wrists | Deathmantle Bracers | style
 leather | set leather207 | hands | Deathmantle Handguards | style
 leather | set leather207 | waist | Deathmantle Belt | style
 leather | set leather207 | legs | Deathmantle Legguards | style
 leather | set leather207 | feet | Deathmantle Boots | style
+cloth | set cloth227 | head | Hood of the Avatar | worn 45797
+cloth | set cloth227 | shoulders | Wings of the Avatar | worn 42294
 cloth | set cloth227 | chest | Shroud of the Avatar | worn 42290
 cloth | set cloth227 | wrists | Cuffs of the Avatar | style
 cloth | set cloth227 | hands | Handguards of the Avatar | worn 42291
 cloth | set cloth227 | waist | Cord of the Avatar | style
 cloth | set cloth227 | legs | Leggings of the Avatar | worn 42295
 cloth | set cloth227 | feet | Treads of the Avatar | style
+cloth | set cloth247 | head | Hood of the Corruptor | worn 42305
+cloth | set cloth247 | shoulders | Mantle of the Corruptor | worn 42304
 cloth | set cloth247 | chest | Robe of the Corruptor | worn 42313
 cloth | set cloth247 | wrists | Bracers of the Corruptor | style
 cloth | set cloth247 | hands | Gloves of the Corruptor | worn 42302
 cloth | set cloth247 | waist | Cord of the Corruptor | style
 cloth | set cloth247 | legs | Leggings of the Corruptor | worn 42303
 cloth | set cloth247 | feet | Boots of the Corruptor | style
+plate | set plate227 | head | Crystalforge War-Helm | worn 44050
+plate | set plate227 | shoulders | Crystalforge Shoulderbraces | worn 42310
 plate | set plate227 | chest | Crystalforge Breastplate | worn 42306
 plate | set plate227 | wrists | Crystalforge Vambraces | style
 plate | set plate227 | hands | Crystalforge Gauntlets | worn 42307
 plate | set plate227 | waist | Crystalforge Girdle | style
 plate | set plate227 | legs | Crystalforge Greaves | worn 42309
 plate | set plate227 | feet | Crystalforge Boots | style
+cloth | set cloth267 | head | Cataclysm Headpiece | worn 43616
+cloth | set cloth267 | shoulders | Cataclysm Shoulderpads | worn 43617
 cloth | set cloth267 | chest | Cataclysm Chestpiece | worn 43613
 cloth | set cloth267 | wrists | Cataclysm Bracers | style
 cloth | set cloth267 | hands | Cataclysm Handgrips | worn 43698
 cloth | set cloth267 | waist | Cataclysm Girdle | style
-cloth | set cloth267 | legs | Cataclysm Leggings | style
+cloth | set cloth267 | legs | Cataclysm Leggings | worn 43618
 cloth | set cloth267 | feet | Cataclysm Treads | style
+leather | set leather227 | head | Nordrassil Headdress | style
+leather | set leather227 | shoulders | Nordrassil Feral-Mantle | worn 43624
 leather | set leather227 | chest | Nordrassil Chestplate | worn 43620
 leather | set leather227 | wrists | Nordrassil Wristguards | style
 leather | set leather227 | hands | Nordrassil Handgrips | worn 43621
@@ -1465,6 +1545,7 @@ leather | set leather227 | waist | Nordrassil Waistguard | style
 leather | set leather227 | legs | Nordrassil Feral-Kilt | worn 43623
 leather | set leather227 | feet | Nordrassil Treads | style
 plate | set plate208 | head | Onslaught Battle-Helm | worn 49684
+plate | set plate208 | shoulders | Onslaught Shoulderblades | worn 45661
 plate | set plate208 | chest | Onslaught Breastplate | style
 plate | set plate208 | wrists | Onslaught Bracers | worn 48347
 plate | set plate208 | hands | Onslaught Gauntlets | style
@@ -1472,6 +1553,7 @@ plate | set plate208 | waist | Onslaught Belt | worn 48360
 plate | set plate208 | legs | Onslaught Greaves | style
 plate | set plate208 | feet | Onslaught Treads | worn 48372
 leather | set leather248 | head | Gronnstalker's Helmet | worn 45680
+leather | set leather248 | shoulders | Gronnstalker's Spaulders | worn 45682
 leather | set leather248 | chest | Gronnstalker's Chestguard | style
 leather | set leather248 | wrists | Gronnstalker's Bracers | worn 48315
 leather | set leather248 | hands | Gronnstalker's Gloves | style
@@ -1479,18 +1561,23 @@ leather | set leather248 | waist | Gronnstalker's Belt | worn 48353
 leather | set leather248 | legs | Gronnstalker's Leggings | style
 leather | set leather248 | feet | Gronnstalker's Boots | worn 48364
 cloth | set cloth208 | head | Cowl of the Tempest | worn 45449
+cloth | set cloth208 | shoulders | Mantle of the Tempest | worn 45126
 cloth | set cloth208 | chest | Robes of the Tempest | worn 45119
 cloth | set cloth208 | wrists | Bracers of the Tempest | worn 48316
 cloth | set cloth208 | hands | Gloves of the Tempest | worn 45121
 cloth | set cloth208 | waist | Belt of the Tempest | worn 48354
 cloth | set cloth208 | legs | Leggings of the Tempest | worn 45122
 cloth | set cloth208 | feet | Boots of the Tempest | worn 48365
+leather | set leather208 | head | Slayer's Helm | worn 45434
+leather | set leather208 | shoulders | Slayer's Shoulderpads | worn 45436
 leather | set leather208 | chest | Slayer's Chestguard | worn 45425
 leather | set leather208 | wrists | Slayer's Bracers | worn 48324
 leather | set leather208 | hands | Slayer's Handguards | worn 45426
 leather | set leather208 | waist | Slayer's Belt | style
 leather | set leather208 | legs | Slayer's Legguards | worn 45428
 leather | set leather208 | feet | Slayer's Boots | worn 48369
+cloth | set cloth228 | head | Hood of Absolution | worn 45770
+cloth | set cloth228 | shoulders | Shoulderpads of Absolution | worn 44978
 cloth | set cloth228 | chest | Shroud of Absolution | worn 44979
 cloth | set cloth228 | wrists | Bracers of Absolution | worn 48321
 cloth | set cloth228 | hands | Handguards of Absolution | style
@@ -1498,42 +1585,55 @@ cloth | set cloth228 | waist | Cord of Absolution | worn 48356
 cloth | set cloth228 | legs | Leggings of Absolution | style
 cloth | set cloth228 | feet | Treads of Absolution | style
 cloth | set cloth248 | head | Hood of the Malefic | worn 45674
+cloth | set cloth248 | shoulders | Mantle of the Malefic | worn 45676
 cloth | set cloth248 | chest | Robe of the Malefic | worn 45677
 cloth | set cloth248 | wrists | Bracers of the Malefic | worn 48349
 cloth | set cloth248 | hands | Gloves of the Malefic | style
 cloth | set cloth248 | waist | Belt of the Malefic | worn 48359
 cloth | set cloth248 | legs | Leggings of the Malefic | style
 cloth | set cloth248 | feet | Boots of the Malefic | worn 48371
+plate | set plate228 | head | Lightbringer War-Helm | worn 45684
+plate | set plate228 | shoulders | Lightbringer Shoulderbraces | worn 45884
 plate | set plate228 | chest | Lightbringer Breastplate | worn 46350
 plate | set plate228 | wrists | Lightbringer Bands | style
 plate | set plate228 | hands | Lightbringer Gauntlets | style
 plate | set plate228 | waist | Lightbringer Girdle | worn 48355
 plate | set plate228 | legs | Lightbringer Greaves | style
 plate | set plate228 | feet | Lightbringer Boots | worn 48366
+cloth | set cloth268 | head | Skyshatter Headguard | worn 45669
+cloth | set cloth268 | shoulders | Skyshatter Mantle | worn 45672
 cloth | set cloth268 | chest | Skyshatter Breastplate | worn 45668
 cloth | set cloth268 | wrists | Skyshatter Bands | worn 48325
 cloth | set cloth268 | hands | Skyshatter Gauntlets | style
 cloth | set cloth268 | waist | Skyshatter Cord | worn 48358
 cloth | set cloth268 | legs | Skyshatter Legguards | style
 cloth | set cloth268 | feet | Skyshatter Treads | worn 48370
+leather | set leather228 | head | Thunderheart Cover | worn 45663
+leather | set leather228 | shoulders | Thunderheart Pauldrons | worn 45667
 leather | set leather228 | chest | Thunderheart Chestguard | worn 45662
 leather | set leather228 | wrists | Thunderheart Wristguards | worn 48311
 leather | set leather228 | hands | Thunderheart Gauntlets | style
 leather | set leather228 | waist | Thunderheart Waistguard | worn 48352
 leather | set leather228 | legs | Thunderheart Leggings | style
 leather | set leather228 | feet | Thunderheart Treads | worn 48362
+plate | set plate209 | head | Valorous Dreadnaught Helmet | worn 55229
+plate | set plate209 | shoulders | Valorous Dreadnaught Shoulderplates | worn 57006
 plate | set plate209 | chest | Valorous Dreadnaught Battleplate | worn 55788
 plate | set plate209 | wrists | Valorous Dreadnaught Bracers | style
 plate | set plate209 | hands | Valorous Dreadnaught Gauntlets | worn 55790
 plate | set plate209 | waist | Valorous Dreadnaught Belt | style
 plate | set plate209 | legs | Valorous Dreadnaught Legplates | worn 55793
 plate | set plate209 | feet | Valorous Dreadnaught Sabatons | style
+leather | set leather249 | head | Valorous Cryptstalker Headpiece | worn 55211
+leather | set leather249 | shoulders | Valorous Cryptstalker Spaulders | worn 55213
 leather | set leather249 | chest | Valorous Cryptstalker Tunic | worn 55214
 leather | set leather249 | wrists | Valorous Cryptstalker Wristguards | style
 leather | set leather249 | hands | Valorous Cryptstalker Handguards | worn 55210
 leather | set leather249 | waist | Valorous Cryptstalker Belt | style
 leather | set leather249 | legs | Valorous Cryptstalker Legguards | worn 55212
 leather | set leather249 | feet | Valorous Cryptstalker Boots | style
+cloth | set cloth209 | head | Valorous Frostfire Circlet | worn 57532
+cloth | set cloth209 | shoulders | Valorous Frostfire Shoulderpads | worn 56599
 cloth | set cloth209 | chest | Valorous Frostfire Robe | worn 54268
 cloth | set cloth209 | wrists | Valorous Frostfire Bindings | style
 cloth | set cloth209 | hands | Valorous Frostfire Gloves | worn 57018
@@ -1548,6 +1648,8 @@ leather | set leather209 | hands | Valorous Bonescythe Gauntlets | worn 55077
 leather | set leather209 | waist | Valorous Bonescythe Belt | style
 leather | set leather209 | legs | Valorous Bonescythe Legplates | worn 55079
 leather | set leather209 | feet | Valorous Bonescythe Boots | style
+cloth | set cloth229 | head | Valorous Circlet of Faith | worn 54387
+cloth | set cloth229 | shoulders | Valorous Mantle of Faith | worn 55074
 cloth | set cloth229 | chest | Valorous Raiments of Faith | worn 55075
 cloth | set cloth229 | wrists | Valorous Cuffs of Faith | style
 cloth | set cloth229 | hands | Valorous Handwraps of Faith | worn 55072
@@ -1555,6 +1657,7 @@ cloth | set cloth229 | waist | Valorous Cord of Faith | style
 cloth | set cloth229 | legs | Valorous Pants of Faith | worn 55073
 cloth | set cloth229 | feet | Valorous Treads of Faith | style
 cloth | set cloth249 | head | Valorous Plagueheart Circlet | worn 55167
+cloth | set cloth249 | shoulders | Valorous Plagueheart Shoulderpads | worn 55172
 cloth | set cloth249 | chest | Valorous Plagueheart Robe | worn 56476
 cloth | set cloth249 | wrists | Valorous Plagueheart Bracers | style
 cloth | set cloth249 | hands | Valorous Plagueheart Gloves | worn 57020
@@ -1562,12 +1665,15 @@ cloth | set cloth249 | waist | Valorous Plagueheart Cord | style
 cloth | set cloth249 | legs | Valorous Plagueheart Leggings | worn 55169
 cloth | set cloth249 | feet | Valorous Plagueheart Boots | style
 plate | set plate229 | head | Valorous Redemption Helm | worn 57547
+plate | set plate229 | shoulders | Valorous Redemption Shoulderplates | style
 plate | set plate229 | chest | Valorous Redemption Chestpiece | worn 55173
 plate | set plate229 | wrists | Valorous Redemption Vambraces | style
 plate | set plate229 | hands | Valorous Redemption Gauntlets | worn 55180
 plate | set plate229 | waist | Valorous Redemption Girdle | style
 plate | set plate229 | legs | Valorous Redemption Legplates | style
 plate | set plate229 | feet | Valorous Redemption Boots | style
+cloth | set cloth269 | head | Valorous Earthshatter Helm | worn 57061
+cloth | set cloth269 | shoulders | Valorous Earthshatter Shoulderpads | worn 57064
 cloth | set cloth269 | chest | Valorous Earthshatter Hauberk | worn 57057
 cloth | set cloth269 | wrists | Valorous Earthshatter Bracers | style
 cloth | set cloth269 | hands | Valorous Earthshatter Gloves | worn 57059
@@ -1575,18 +1681,23 @@ cloth | set cloth269 | waist | Valorous Earthshatter Girdle | style
 cloth | set cloth269 | legs | Valorous Earthshatter Kilt | worn 57062
 cloth | set cloth269 | feet | Valorous Earthshatter Treads | style
 leather | set leather229 | head | Valorous Dreamwalker Headguard | worn 57537
+leather | set leather229 | shoulders | Valorous Dreamwalker Shoulderpads | worn 55227
 leather | set leather229 | chest | Valorous Dreamwalker Raiments | worn 55228
 leather | set leather229 | wrists | Valorous Dreamwalker Wristguards | style
 leather | set leather229 | hands | Valorous Dreamwalker Handgrips | worn 55219
 leather | set leather229 | waist | Valorous Dreamwalker Waistguard | style
 leather | set leather229 | legs | Valorous Dreamwalker Legguards | worn 55226
 leather | set leather229 | feet | Valorous Dreamwalker Treads | style
+plate | set plate249 | head | Scourgeborne Helmet | worn 55493
+plate | set plate249 | shoulders | Scourgeborne Pauldrons | worn 55498
 plate | set plate249 | chest | Scourgeborne Battleplate | worn 55492
 plate | set plate249 | wrists | Scourgeborne Bracers | style
 plate | set plate249 | hands | Scourgeborne Gauntlets | worn 55494
 plate | set plate249 | waist | Scourgeborne Girdle | style
 plate | set plate249 | legs | Scourgeborne Legplates | worn 55497
 plate | set plate249 | feet | Scourgeborne Sabatons | style
+plate | set plate210 | head | Siegebreaker Helmet | worn 59677
+plate | set plate210 | shoulders | Siegebreaker Shoulderplates | worn 58315
 plate | set plate210 | chest | Siegebreaker Battleplate | worn 58308
 plate | set plate210 | wrists | Siegebreaker Bracers | style
 plate | set plate210 | hands | Siegebreaker Gauntlets | worn 58313
@@ -1594,18 +1705,23 @@ plate | set plate210 | waist | Siegebreaker Belt | style
 plate | set plate210 | legs | Siegebreaker Legplates | worn 58314
 plate | set plate210 | feet | Siegebreaker Sabatons | style
 leather | set leather250 | head | Scourgestalker Headpiece | worn 59656
+leather | set leather250 | shoulders | Scourgestalker Spaulders | worn 58257
 leather | set leather250 | chest | Scourgestalker Tunic | worn 58253
 leather | set leather250 | wrists | Scourgestalker Wristguards | style
 leather | set leather250 | hands | Scourgestalker Handguards | worn 58338
 leather | set leather250 | waist | Scourgestalker Belt | style
 leather | set leather250 | legs | Scourgestalker Legguards | worn 58256
 leather | set leather250 | feet | Scourgestalker Boots | style
+cloth | set cloth210 | head | Kirin Tor Hood | worn 59670
+cloth | set cloth210 | shoulders | Kirin Tor Shoulderpads | style
 cloth | set cloth210 | chest | Kirin Tor Tunic | worn 58261
 cloth | set cloth210 | wrists | Kirin Tor Bindings | style
 cloth | set cloth210 | hands | Kirin Tor Gauntlets | worn 58258
 cloth | set cloth210 | waist | Kirin Tor Sash | style
 cloth | set cloth210 | legs | Kirin Tor Leggings | style
 cloth | set cloth210 | feet | Kirin Tor Boots | style
+leather | set leather210 | head | Terrorblade Helmet | style
+leather | set leather210 | shoulders | Terrorblade Pauldrons | worn 58291
 leather | set leather210 | chest | Terrorblade Breastplate | worn 58287
 leather | set leather210 | wrists | Terrorblade Bracers | style
 leather | set leather210 | hands | Terrorblade Gauntlets | worn 58288
@@ -1613,18 +1729,23 @@ leather | set leather210 | waist | Terrorblade Belt | style
 leather | set leather210 | legs | Terrorblade Legplates | worn 58290
 leather | set leather210 | feet | Terrorblade Boots | worn 59533
 cloth | set cloth230 | head | Circlet of Sanctification | worn 58284
+cloth | set cloth230 | shoulders | Mantle of Sanctification | worn 58283
 cloth | set cloth230 | chest | Raiments of Sanctification | worn 58333
 cloth | set cloth230 | wrists | Cuffs of Sanctification | style
 cloth | set cloth230 | hands | Handwraps of Sanctification | worn 58331
 cloth | set cloth230 | waist | Cord of Sanctification | worn 42587
 cloth | set cloth230 | legs | Pants of Sanctification | worn 58332
 cloth | set cloth230 | feet | Treads of Sanctification | style
+cloth | set cloth250 | head | Deathbringer Hood | worn 59396
+cloth | set cloth250 | shoulders | Deathbringer Shoulderpads | worn 58307
 cloth | set cloth250 | chest | Deathbringer Robe | worn 58328
 cloth | set cloth250 | wrists | Deathbringer Bracers | style
 cloth | set cloth250 | hands | Deathbringer Gloves | worn 58302
 cloth | set cloth250 | waist | Deathbringer Cord | style
 cloth | set cloth250 | legs | Deathbringer Leggings | worn 58327
 cloth | set cloth250 | feet | Deathbringer Boots | style
+plate | set plate230 | head | Aegis Helm | style
+plate | set plate230 | shoulders | Aegis Shoulderplates | style
 plate | set plate230 | chest | Aegis Battleplate | style
 plate | set plate230 | wrists | Aegis Vambraces | style
 plate | set plate230 | hands | Aegis Gauntlets | worn 58270
@@ -1632,18 +1753,23 @@ plate | set plate230 | waist | Aegis Girdle | style
 plate | set plate230 | legs | Aegis Legplates | style
 plate | set plate230 | feet | Aegis Boots | style
 cloth | set cloth270 | head | Worldbreaker Helm | worn 59647
+cloth | set cloth270 | shoulders | Worldbreaker Shoulderpads | worn 58296
 cloth | set cloth270 | chest | Worldbreaker Hauberk | worn 59485
 cloth | set cloth270 | wrists | Worldbreaker Bracers | style
 cloth | set cloth270 | hands | Worldbreaker Gloves | worn 58293
 cloth | set cloth270 | waist | Worldbreaker Girdle | style
 cloth | set cloth270 | legs | Worldbreaker Kilt | worn 58339
 cloth | set cloth270 | feet | Worldbreaker Treads | style
+leather | set leather230 | head | Nightsong Headguard | worn 58251
+leather | set leather230 | shoulders | Nightsong Shoulderpads | worn 58243
 leather | set leather230 | chest | Nightsong Raiments | worn 59055
 leather | set leather230 | wrists | Nightsong Wristguards | style
 leather | set leather230 | hands | Nightsong Handgrips | worn 58250
 leather | set leather230 | waist | Nightsong Waistguard | style
 leather | set leather230 | legs | Nightsong Legguards | worn 58334
 leather | set leather230 | feet | Nightsong Treads | style
+plate | set plate250 | head | Darkruned Helmet | worn 58231
+plate | set plate250 | shoulders | Darkruned Pauldrons | worn 58233
 plate | set plate250 | chest | Darkruned Battleplate | worn 58229
 plate | set plate250 | wrists | Darkruned Bracers | style
 plate | set plate250 | hands | Darkruned Gauntlets | worn 58247
@@ -1651,12 +1777,15 @@ plate | set plate250 | waist | Darkruned Girdle | style
 plate | set plate250 | legs | Darkruned Legplates | worn 58329
 plate | set plate250 | feet | Darkruned Sabatons | style
 plate | set plate211 | head | Wrynn's Helmet of Triumph | worn 62039
+plate | set plate211 | shoulders | Wrynn's Shoulderplates of Triumph | style
 plate | set plate211 | chest | Wrynn's Battleplate of Triumph | style
 plate | set plate211 | wrists | Wrynn's Bracers of Triumph | style
 plate | set plate211 | hands | Wrynn's Gauntlets of Triumph | style
 plate | set plate211 | waist | Wrynn's Belt of Triumph | style
 plate | set plate211 | legs | Wrynn's Legplates of Triumph | style
 plate | set plate211 | feet | Wrynn's Sabatons of Triumph | style
+leather | set leather251 | head | Windrunner's Headpiece of Triumph | worn 61984
+leather | set leather251 | shoulders | Windrunner's Spaulders of Triumph | worn 61995
 leather | set leather251 | chest | Windrunner's Tunic of Triumph | worn 61825
 leather | set leather251 | wrists | Windrunner's Wristguards of Triumph | style
 leather | set leather251 | hands | Windrunner's Handguards of Triumph | style
@@ -1664,12 +1793,15 @@ leather | set leather251 | waist | Windrunner's Belt of Triumph | style
 leather | set leather251 | legs | Windrunner's Legguards of Triumph | worn 62162
 leather | set leather251 | feet | Windrunner's Boots of Triumph | style
 cloth | set cloth211 | head | Khadgar's Hood of Triumph | worn 61162
+cloth | set cloth211 | shoulders | Khadgar's Shoulderpads of Triumph | worn 61190
 cloth | set cloth211 | chest | Khadgar's Robe of Triumph | style
 cloth | set cloth211 | wrists | Khadgar's Bindings of Triumph | style
 cloth | set cloth211 | hands | Khadgar's Gauntlets of Triumph | style
 cloth | set cloth211 | waist | Khadgar's Sash of Triumph | style
 cloth | set cloth211 | legs | Khadgar's Leggings of Triumph | style
 cloth | set cloth211 | feet | Khadgar's Boots of Triumph | style
+leather | set leather211 | head | VanCleef's Helmet of Triumph | worn 62160
+leather | set leather211 | shoulders | VanCleef's Pauldrons of Triumph | style
 leather | set leather211 | chest | VanCleef's Breastplate of Triumph | style
 leather | set leather211 | wrists | VanCleef's Bracers of Triumph | style
 leather | set leather211 | hands | VanCleef's Gauntlets of Triumph | style
@@ -1677,6 +1809,7 @@ leather | set leather211 | waist | VanCleef's Belt of Triumph | style
 leather | set leather211 | legs | VanCleef's Legplates of Triumph | style
 leather | set leather211 | feet | VanCleef's Boots of Triumph | style
 cloth | set cloth231 | head | Velen's Circlet of Triumph | worn 61188
+cloth | set cloth231 | shoulders | Velen's Mantle of Triumph | style
 cloth | set cloth231 | chest | Velen's Raiments of Triumph | style
 cloth | set cloth231 | wrists | Velen's Cuffs of Triumph | style
 cloth | set cloth231 | hands | Velen's Handwraps of Triumph | worn 61168
@@ -1684,6 +1817,7 @@ cloth | set cloth231 | waist | Velen's Cord of Triumph | style
 cloth | set cloth231 | legs | Velen's Pants of Triumph | worn 61170
 cloth | set cloth231 | feet | Velen's Treads of Triumph | style
 cloth | set cloth251 | head | Kel'Thuzad's Hood of Triumph | worn 61184
+cloth | set cloth251 | shoulders | Kel'Thuzad's Shoulderpads of Triumph | style
 cloth | set cloth251 | chest | Kel'Thuzad's Robe of Triumph | style
 cloth | set cloth251 | wrists | Kel'Thuzad's Bracers of Triumph | style
 cloth | set cloth251 | hands | Kel'Thuzad's Gloves of Triumph | style
@@ -1691,18 +1825,23 @@ cloth | set cloth251 | waist | Kel'Thuzad's Cord of Triumph | style
 cloth | set cloth251 | legs | Kel'Thuzad's Leggings of Triumph | worn 61185
 cloth | set cloth251 | feet | Kel'Thuzad's Boots of Triumph | style
 plate | set plate231 | head | Turalyon's Helm of Triumph | worn 62035
+plate | set plate231 | shoulders | Turalyon's Shoulderplates of Triumph | style
 plate | set plate231 | chest | Turalyon's Battleplate of Triumph | style
 plate | set plate231 | wrists | Turalyon's Vambraces of Triumph | style
 plate | set plate231 | hands | Turalyon's Gauntlets of Triumph | worn 62062
 plate | set plate231 | waist | Turalyon's Girdle of Triumph | style
 plate | set plate231 | legs | Turalyon's Legplates of Triumph | style
 plate | set plate231 | feet | Turalyon's Boots of Triumph | style
+cloth | set cloth271 | head | Nobundo's Helm of Triumph | worn 61942
+cloth | set cloth271 | shoulders | Nobundo's Shoulderpads of Triumph | worn 61996
 cloth | set cloth271 | chest | Nobundo's Hauberk of Triumph | worn 59179
 cloth | set cloth271 | wrists | Nobundo's Bracers of Triumph | style
-cloth | set cloth271 | hands | Nobundo's Gloves of Triumph | style
+cloth | set cloth271 | hands | Nobundo's Gloves of Triumph | worn 61844
 cloth | set cloth271 | waist | Nobundo's Girdle of Triumph | style
-cloth | set cloth271 | legs | Nobundo's Kilt of Triumph | style
+cloth | set cloth271 | legs | Nobundo's Kilt of Triumph | worn 61951
 cloth | set cloth271 | feet | Nobundo's Treads of Triumph | style
+leather | set leather231 | head | Malfurion's Headguard of Triumph | worn 62172
+leather | set leather231 | shoulders | Malfurion's Shoulderpads of Triumph | worn 61931
 leather | set leather231 | chest | Malfurion's Raiments of Triumph | style
 leather | set leather231 | wrists | Malfurion's Wristguards of Triumph | style
 leather | set leather231 | hands | Malfurion's Handgrips of Triumph | style
@@ -1710,6 +1849,7 @@ leather | set leather231 | waist | Malfurion's Waistguard of Triumph | style
 leather | set leather231 | legs | Malfurion's Legguards of Triumph | style
 leather | set leather231 | feet | Malfurion's Treads of Triumph | style
 plate | set plate251 | head | Thassarian's Helmet | style
+plate | set plate251 | shoulders | Thassarian's Pauldrons | style
 plate | set plate251 | chest | Thassarian's Battleplate | style
 plate | set plate251 | wrists | Thassarian's Bracers | style
 plate | set plate251 | hands | Thassarian's Gauntlets | style
@@ -1717,6 +1857,7 @@ plate | set plate251 | waist | Thassarian's Girdle | style
 plate | set plate251 | legs | Thassarian's Legplates | style
 plate | set plate251 | feet | Thassarian's Sabatons | style
 plate | set plate212 | head | Ymirjar Lord's Helmet | worn 64527
+plate | set plate212 | shoulders | Ymirjar Lord's Shoulderplates | worn 64618
 plate | set plate212 | chest | Ymirjar Lord's Battleplate | worn 64523
 plate | set plate212 | wrists | Ymirjar Lord's Bracers | style
 plate | set plate212 | hands | Ymirjar Lord's Gauntlets | worn 64525
@@ -1724,6 +1865,7 @@ plate | set plate212 | waist | Ymirjar Lord's Belt | style
 plate | set plate212 | legs | Ymirjar Lord's Legplates | worn 64568
 plate | set plate212 | feet | Ymirjar Lord's Sabatons | style
 leather | set leather252 | head | Ahn'Kahar Blood Hunter's Headpiece | worn 65130
+leather | set leather252 | shoulders | Ahn'Kahar Blood Hunter's Spaulders | style
 leather | set leather252 | chest | Ahn'Kahar Blood Hunter's Tunic | style
 leather | set leather252 | wrists | Ahn'Kahar Blood Hunter's Wristguards | style
 leather | set leather252 | hands | Ahn'Kahar Blood Hunter's Handguards | style
@@ -1731,30 +1873,39 @@ leather | set leather252 | waist | Ahn'Kahar Blood Hunter's Belt | style
 leather | set leather252 | legs | Ahn'Kahar Blood Hunter's Legguards | worn 64812
 leather | set leather252 | feet | Ahn'Kahar Blood Hunter's Boots | style
 cloth | set cloth212 | head | Bloodmage Hood | worn 64892
+cloth | set cloth212 | shoulders | Bloodmage Shoulderpads | worn 64893
 cloth | set cloth212 | chest | Bloodmage Robe | worn 64858
 cloth | set cloth212 | wrists | Bloodmage Bindings | style
 cloth | set cloth212 | hands | Bloodmage Gloves | worn 64267
 cloth | set cloth212 | waist | Bloodmage Sash | style
 cloth | set cloth212 | legs | Bloodmage Leggings | worn 64269
 cloth | set cloth212 | feet | Bloodmage Boots | style
+leather | set leather212 | head | Shadowblade Helmet | worn 63690
+leather | set leather212 | shoulders | Shadowblade Pauldrons | worn 63689
 leather | set leather212 | chest | Shadowblade Breastplate | worn 63692
 leather | set leather212 | wrists | Shadowblade Bracers | style
 leather | set leather212 | hands | Shadowblade Gauntlets | worn 63693
 leather | set leather212 | waist | Shadowblade Belt | style
 leather | set leather212 | legs | Shadowblade Legplates | worn 63691
 leather | set leather212 | feet | Shadowblade Boots | style
+cloth | set cloth232 | head | Crimson Acolyte Cowl | worn 64258
+cloth | set cloth232 | shoulders | Crimson Acolyte Mantle | worn 64183
 cloth | set cloth232 | chest | Crimson Acolyte Raiments | worn 64167
 cloth | set cloth232 | wrists | Crimson Acolyte Cuffs | style
 cloth | set cloth232 | hands | Crimson Acolyte Handwraps | worn 64257
 cloth | set cloth232 | waist | Crimson Acolyte Cord | style
 cloth | set cloth232 | legs | Crimson Acolyte Pants | worn 64255
 cloth | set cloth232 | feet | Crimson Acolyte Treads | style
+cloth | set cloth252 | head | Dark Coven Hood | worn 64286
+cloth | set cloth252 | shoulders | Dark Coven Shoulderpads | style
 cloth | set cloth252 | chest | Dark Coven Robe | worn 64288
 cloth | set cloth252 | wrists | Dark Coven Bracers | style
 cloth | set cloth252 | hands | Dark Coven Gloves | worn 64283
 cloth | set cloth252 | waist | Dark Coven Cord | style
 cloth | set cloth252 | legs | Dark Coven Leggings | style
 cloth | set cloth252 | feet | Dark Coven Boots | style
+plate | set plate232 | head | Lightsworn Helmet | worn 64630
+plate | set plate232 | shoulders | Lightsworn Shoulderplates | worn 64999
 plate | set plate232 | chest | Lightsworn Battleplate | style
 plate | set plate232 | wrists | Lightsworn Vambraces | style
 plate | set plate232 | hands | Lightsworn Gauntlets | worn 64627
@@ -1762,6 +1913,7 @@ plate | set plate232 | waist | Lightsworn Girdle | style
 plate | set plate232 | legs | Lightsworn Legplates | worn 64633
 plate | set plate232 | feet | Lightsworn Boots | style
 cloth | set cloth272 | head | Frost Witch's Helm | worn 65227
+cloth | set cloth272 | shoulders | Frost Witch's Shoulderpads | worn 65233
 cloth | set cloth272 | chest | Frost Witch's Hauberk | worn 65228
 cloth | set cloth272 | wrists | Frost Witch's Bracers | style
 cloth | set cloth272 | hands | Frost Witch's Gloves | worn 65230
@@ -1769,12 +1921,15 @@ cloth | set cloth272 | waist | Frost Witch's Girdle | style
 cloth | set cloth272 | legs | Frost Witch's Kilt | worn 65232
 cloth | set cloth272 | feet | Frost Witch's Treads | style
 leather | set leather232 | head | Lasherweave Headguard | worn 64446
+leather | set leather232 | shoulders | Lasherweave Shoulderpads | worn 64496
 leather | set leather232 | chest | Lasherweave Raiment | worn 64456
 leather | set leather232 | wrists | Lasherweave Wristguards | style
-leather | set leather232 | hands | Lasherweave Handgrips | style
+leather | set leather232 | hands | Lasherweave Handgrips | worn 64494
 leather | set leather232 | waist | Lasherweave Waistguard | style
 leather | set leather232 | legs | Lasherweave Legguards | worn 64458
 leather | set leather232 | feet | Lasherweave Treads | style
+plate | set plate252 | head | Scourgelord Helmet | worn 64594
+plate | set plate252 | shoulders | Scourgelord Pauldrons | worn 64705
 plate | set plate252 | chest | Scourgelord Battleplate | style
 plate | set plate252 | wrists | Scourgelord Bracers | style
 plate | set plate252 | hands | Scourgelord Gauntlets | worn 64593
