@@ -1,8 +1,8 @@
 import { WAKING, risenGear } from '../engine/risen';
-import { PROFESSIONS, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
+import { DEFENCE, PLAYER, PROFESSIONS, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up).
-import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, toShot, setOf, setTier, epicItem, pieceKey, sharedOut, matching, SETS, type ClassId, type GearSlot, type Item, type SetTier, type ShotWith, type Stat, type Style } from '../engine/loot';
+import { CLASS_STAT_FX, levelFx, levelScale, QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, toShot, setOf, setTier, epicItem, pieceKey, sharedOut, matching, SETS, type ClassId, type GearSlot, type Item, type SetTier, type ShotWith, type Stat, type Style } from '../engine/loot';
 import { armOf } from '../engine/bossLoot';
 import { MAX_LEVEL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
@@ -297,13 +297,16 @@ export const STAT_WORTH: Record<ClassId, Record<Stat, number>> = {
 };
 /** An item's worth to a class: its level (armour and damage go with it) plus its attributes, weighted. */
 export const worth = (cls: ClassId, it: Item) => it.level + (Object.entries(it.stats) as [Stat, number][]).reduce((t, [k, v]) => t + STAT_WORTH[cls][k] * v, 0);
-/** How many levels better one item's armour (or a weapon's damage) is than another's, read off the numbers you see
- *  (levelScale's inverse), so a higher item level that rounds to the same armour counts for nothing (Steve 2026-12-18:
- *  a breastplate one level up with the same 10 Armour and a point less Spirit showed a green arrow). Items with neither
- *  (quivers, orbs) are only their attributes, so their item level counts for nothing. */
-export const levelGap = (it: Item, w: Item) => {
-  const a = it.armour ?? it.damage, b = w.armour ?? w.damage;
-  return a && b ? (6 * 59 / 29) * Math.log(a / b) / Math.log(1.5) : 0;
+/** What one item's armour (or a weapon's damage) is worth over another's, in points of the main attribute, read off the
+ *  numbers you see, so a higher item level that rounds to the same armour counts for nothing (Steve 2026-12-18: a
+ *  breastplate one level up with the same 10 Armour and a point less Spirit showed a green arrow). A weapon's by the
+ *  levels its damage stands for (levelScale's inverse); armour by what it really saves you, as the Stamina that would
+ *  keep you up as long (Steve 2026-12-30: a Rogue's boots with 7 more Agility and 1 less Armour showed as worse; on
+ *  leather and cloth a single point of Armour had counted as 5 levels or more). Quivers and orbs have neither: they're only their attributes. */
+export const baseGap = (cls: ClassId, level: number, it: Item, w: Item) => {
+  if (it.damage && w.damage) return (6 * 59 / 29) * Math.log(it.damage / w.damage) / Math.log(1.5);
+  const hp = PLAYER.hp + (levelFx(level, cls).hp ?? 0), saved = hp / (DEFENCE.armourK * levelScale(level)); // (health a point of armour is as good as: defence, talents.ts)
+  return ((it.armour ?? 0) - (w.armour ?? 0)) * saved / CLASS_STAT_FX[cls].sta.hp! * STAT_WORTH[cls].sta;
 };
 /** How an item in the bag compares with what's worn in its slot (by worth, so a Knight's Strength counts for more than
  *  Agility, and the other way round for an Archer): up, down or the same (or no: the other class's, which can't be
@@ -313,7 +316,7 @@ export const compare = (p: Profile, it: Item): 'up' | 'down' | 'same' | 'no' => 
   if (!usable(p.cls, it, p.level, p.skills ?? [])) return 'no';
   const w = against(p, it);
   if (!w) return 'up';
-  const d = worth(p.cls, it) - worth(p.cls, w) - (it.level - w.level) + levelGap(it, w);
+  const d = worth(p.cls, it) - worth(p.cls, w) - (it.level - w.level) + baseGap(p.cls, p.level, it, w);
   return d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'same';
 };
 

@@ -53,8 +53,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   own, opened by the **bag** button above the Hearthstone (its picture the biggest bag bought, items in it / slots on it, e.g. 3/12, a
   red dot for something new; Loot shows the same bag): the bag's name and slots, your money, then a grid of every slot,
   item icons, each with a green ▲ or red ▼ when it's worth more or less than what's worn in its slot (for a one-handed
-  weapon, the lesser of the two hands; none when equal; ▲ for an empty slot). Its worth is its item level (for armour and weapons, the
-  level its shown Armour or Damage stands for, so a level up that rounds to the same armour gains nothing; for a quiver or orb, which has neither, nothing) plus its
+  weapon, the lesser of the two hands; none when equal; ▲ for an empty slot). Its worth is its base (a weapon's
+  Damage, by the level it stands for; Armour by the Stamina that would keep you up as long, about 0.15 a point at level 19: Steve 2026-12-30; a level up that rounds to the same number gains nothing; a quiver or orb has none) plus its
   attributes, weighted by class: each point of the main attribute (a Warrior's Strength, a Hunter's Agility) 1, of
   Stamina 0.5, of a Warrior's or Paladin's Agility 0.3, of Spirit 0.25, and nothing for an attribute that isn't the
   class's (a caster's Agility, a Hunter's, Rogue's or Druid's Strength; Steve 2026-12-23). Tap one to compare it with
