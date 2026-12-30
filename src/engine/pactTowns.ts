@@ -5,7 +5,14 @@
 // (2026-12-26) have theirs here too, the Alliance's among them. The models: scripts/blender/lm_pact.py, lm_pact2.py, lm_pact3.py and lm_newtowns.py, and Death's Breach lm_breach.py (`lm_pt_<id>.glb`); a town's piece is
 // `t_<home|market|wall|gate|watch|flag>_pt<id>`.
 import { ALLIANCE_TALL, ALLIANCE_YARD } from './allianceTowns';
-import { PACT_SOLIDS } from './pactSolids';
+import { SOLIDS } from './capitals/solids';
+import { PACT_SOLIDS as OWN_SOLIDS } from './pactSolids';
+
+/** Pieces of Dalaran's, which stand in its settlement too. */
+const BORROWED: Record<string, string> = Object.fromEntries(['home_a', 'home_b', 'tavern', 'blacksmith', 'market', 'fountain', 'lamp', 'planter'].map(k => [`dl${k.replace('_', '')}`, `lm_dl_${k}`]));
+const PACT_SOLIDS: Record<string, [number, number, number][]> = { ...OWN_SOLIDS, ...Object.fromEntries(Object.entries(BORROWED).map(([k, model]) => [k, SOLIDS[model]])) };
+/** The model of a piece, by its id. */
+export const modelOf = (id: string) => BORROWED[id] ?? `lm_pt_${id}`;
 
 /** What a town is built of: ids of the models, but for `heart` and `about`, which are any piece's kind. */
 export interface Kit {
@@ -21,6 +28,8 @@ export interface Kit {
   between?: string;
   /** Its watchtowers: the first at a corner of its fence, the rest inside. */
   watch?: string[];
+  /** A tower at every corner of its wall, and at the ends of its harbour's, the south ones low. */
+  corner?: string;
   /** What stands either side of each way in. */
   flag: string;
   /** One of each about the place. */
@@ -33,7 +42,9 @@ export interface Kit {
 /** What stands about the yards (scripts/blender/lm_pact3.py), and how wide each is solid (m). */
 export const YARD: Record<string, number> = { stores: 1.3, hidestores: 1.3, spit: 1.2, tanrack: 1.1, spears: 1, fishrack: 1.2, logpile: 1.2, bones: 0.8, headstones: 1,
   fwlamp: 0.5, fwplanter: 0.8, fwbench: 1.2, fwtopiary: 0.6, trlamp: 0.5, trbarrels: 0.8, azgems: 0.8, azcrates: 1, azscrap: 0.9, aztorch: 0.4, blgems: 0.8, bltorch: 0.4, ebrack: 1.1, ebribs: 2.2, ebtorch: 1, ebcage: 0.8,
-  gobcans: 0.8, gobcrates: 0.9, gobmachine: 1.6, gobspot: 0.7, bbgoods: 1.2, bbpile: 0.5, bbshark: 1.7, ...ALLIANCE_YARD };
+  gobcans: 0.8, gobcrates: 0.9, gobmachine: 1.6, gobspot: 0.7, bbgoods: 1.2, bbpile: 0.5, bbshark: 1.7,
+  ...Object.fromEntries(['hulampe', 'hulampr', 'hulampd', 'hulampw', 'hulampv', 'hutorch', 'huflag', 'nhlamp', 'nhlamps', 'nhfire', 'nhfires', 'agflag', 'agflags'].map(k => [k, 0.45])),
+  hufencee: 1.1, hufenced: 1.1, hufencew: 1.1, nhfence: 1.1, nhfences: 1.1, hugraves: 1.2, hugravesv: 1.2, huhay: 0.9, hubales: 1.1, hustores: 1, hucasks: 1.1, hutrain: 1.3, huarms: 1.2, hucannon: 0.9, nhtarp: 1.2, nhtarps: 1.2, nhcrane: 1.6, nhbarrier: 1.4, nhbarriers: 1.4, nhcoffins: 1.5, nhcoffinss: 1.5, dllamp: 0.45, dlplanter: 0.9, ...ALLIANCE_YARD };
 const FIRE: Kit['heart'] = ['lm_org_bonfire', 1.4], PIT: Kit['heart'] = ['lm_firepit', 0.7];
 const pt = (id: string, r: number): [string, number] => [`lm_pt_${id}`, r];
 const ORC = { yard: ['stores', 'spit', 'spears', 'tanrack', 'logpile', 'bones', 'stores', 'spears'], stall: 'stall', heart: FIRE, flag: 'banner' }, STAKES = { wall: 'stakes', gate: 'gate' };
@@ -79,6 +90,51 @@ export const GOBLIN_KITS: Record<string, Kit> = {
   stormpeaks: { ...clay('k3', 'gobtanksnow'), yard: ['gobcans', 'gobspot', 'gobcrates', 'gobmachine', 'gobcans'], heart: pt('gobmachine', 1.6), halls: ['k3stack', 'k3inn'], homes: ['k3dome', 'k3hut', 'k3hut'], about: [pt('gobspot', 0.7)] },
   netherstorm: { ...clay('a5'), yard: ['gobcans', 'gobmachine', 'gobcrates', 'gobcans', 'gobcrates'], heart: pt('gobmachine', 1.6), halls: ['a5inn', 'a5rocket'], homes: ['a5dome', 'a5vault', 'a5hut', 'a5hut'] },
 };
+/** The Alliance's Human towns, the Argent Dawn's and Crusade's, and Northrend's (Steve 2026-12-30: "How were these missed?"; docs/human-towns.md; lm_humantowns.py, lm_northtowns.py): the buildings
+ *  WoW puts in each, in its own country's colours: Elwynn's blue tiles, Redridge's red, Duskwood's grey slate, Westfall's bleached boards, the violet stone of the Blasted Lands and Outland. */
+const human = (lamp: string, stall = 'hupav') => ({ fronts: true, stall, flag: lamp }), wallOf = (d = '') => ({ wall: `huwall${d}`, gate: `hugate${d}`, corner: `huwatch${d}` }), north = (s = '') => ({ fronts: true, stall: 'nhpav', flag: `nhlamp${s}` }), northWall = (s = '') => ({ wall: `nhwall${s}`, between: `nhwallb${s}`, gate: `nhgate${s}` });
+const TENTS = { fronts: true, stall: 'hupav', heart: PIT, flag: 'hutorch' }, ARGENT = { fronts: true, stall: 'nhpav', flag: 'agflag' };
+export const HUMAN_KITS: Record<string, Kit> = {
+  plains: { ...human('hulampe'), yard: ['hulampe', 'hufencee', 'hutrain', 'hustores', 'hulampe', 'huarms', 'hufencee', 'hucasks'], heart: pt('huwell', 1.3), halls: ['huinn', 'husmith'], homes: ['hutwo'], about: [pt('huwagon', 1.6)] },
+  westfall: { ...human('hulampw'), yard: ['hufencew', 'hustores', 'huhay', 'hulampw', 'hufencew', 'hubales', 'hutrain', 'hulampw'], heart: pt('huwellw', 1.3), halls: ['senttower', 'humillw'], homes: ['huprison'], about: [pt('huwagon', 1.6), pt('huwaggon', 1.7), pt('huwagon', 1.6)] },
+  redridge: { ...human('hulampr'), yard: ['hulampr', 'hucasks', 'hufencee', 'hustores', 'hulampr', 'hugraves', 'hufencee', 'hustores'], heart: pt('huwell', 1.3), halls: ['lakehall', 'huinnr'], homes: ['hutwor', 'hustabler', 'hufarmr', 'hufarmr2'], about: [pt('huwagon', 1.6)] },
+  haunted: { ...human('hulampd'), yard: ['hulampd', 'hufenced', 'hulampd', 'huhay', 'hufenced', 'hulampd', 'hugraves', 'hustores'], heart: pt('hufount', 2), halls: ['darkhall', 'huinnd'], homes: ['husmithd', 'hutwod', 'hustabled', 'hufarmd', 'hufarmd2'], about: [pt('huwell', 1.3)] },
+  hillsbrad: { ...human('hulampw'), yard: ['hufencew', 'huhay', 'hulampw', 'huflag', 'hustores', 'hufencew', 'hulampw', 'hucasks'], heart: pt('huwell', 1.3), halls: ['southhall', 'senttower'], homes: ['huinnw', 'hutwow', 'hustablew', 'hufarmw', 'hufarmw2'] },
+  wetlands: { ...human('hulampe'), ...wallOf('m'), yard: ['hutorch', 'hustores', 'huarms', 'hulampe', 'hucasks', 'hutorch', 'hustores', 'hutorch'], heart: pt('huwell', 1.3), halls: ['menethilkeep', 'huinn'], homes: ['husmith', 'hutwo', 'hustable', 'hufarm'], about: [pt('huballista', 1.4)] },
+  dustwallow: { ...human('hulampe'), ...wallOf(), yard: ['hucannon', 'hulampe', 'hustores', 'huarms', 'hutrain', 'hulampe', 'hucannon', 'hucannon'], heart: pt('hufountw', 2), halls: ['foothold', 'hutowerb'], homes: ['huinn', 'husmith', 'humill', 'hutwo', 'hufarm'], about: [pt('huballista', 1.4)] },
+  arathi: { ...TENTS, yard: ['hutorch', 'huflag', 'hustores', 'huarms', 'hutorch', 'hutrain', 'hutorch', 'huflag'], halls: ['hurefuge', 'hutentl'], homes: ['hutent', 'hupavarm', 'hutent'], about: [pt('huwagon', 1.6)] },
+  alterac: { ...TENTS, yard: ['hutorch', 'huflag', 'hustores', 'huarms', 'hutorch', 'hutorch', 'huflag', 'hustores'], halls: ['hutentl', 'hupavarm'], homes: ['hutent', 'hutent', 'hutent'], about: [pt('huwaggonc', 1.7)] },
+  plague: { ...TENTS, yard: ['hugraves', 'hutorch', 'huflag', 'hustores', 'hugraves', 'huarms', 'hutorch', 'hugraves'], heart: pt('huwellw', 1.3), halls: ['huburntd', 'hutentl'], homes: ['hutent', 'hushed'], about: [pt('hucauldron', 1.2), pt('huwaggont', 1.7)] },
+  epl: { ...TENTS, yard: ['hutorch', 'hutrain', 'hugraves', 'hustores', 'hutorch', 'huarms', 'hugraves', 'hutorch'], heart: pt('hufount', 2), halls: ['lhchapel', 'hutentl'], homes: ['hutent', 'hupavarm'], about: [pt('huwell', 1.3), pt('huwaggon', 1.7)] },
+  peaks: { ...TENTS, yard: ['hutorch', 'hustores', 'huarms', 'hutorch', 'huflag', 'hutorch', 'hustores', 'huarms'], halls: ['morganruin', 'huburntw'], homes: ['huburntd', 'hutentl', 'hushed', 'hutent'] },
+  deadwind: { ...human('hulampd'), yard: ['hulampd', 'hufenced', 'hugraves', 'huhay', 'hufenced', 'hulampd', 'hufenced', 'hugraves'], heart: pt('huwellw', 1.3), halls: ['hufarmd', 'huburntd'], homes: ['hushed', 'hutent'], about: [pt('huwagon', 1.6), pt('huwaggonc', 1.7)] },
+  crater: { ...TENTS, yard: ['hustores', 'hutorch', 'hucasks', 'huarms', 'hustores', 'hustores', 'hutorch', 'hucasks'], halls: ['hutentl', 'hupavarm'], homes: ['hutent', 'hutent', 'hutent'], about: [pt('huwaggonc', 1.7)] },
+  blastedlands: { ...human('hulampv'), ...wallOf('v'), yard: ['hutorch', 'huarms', 'huhay', 'hustores', 'hutorch', 'hutrain', 'hulampv', 'hutorch'], heart: pt('huoubliette', 1.4), halls: ['nethergarde', 'hutowerv'], homes: ['hubarv', 'husmithv', 'hustablev', 'hulanding'], about: [pt('huballista', 1.4), pt('huwaggon', 1.7)] },
+  hellfire: { ...human('hulampv'), ...wallOf('h'), yard: ['hugravesv', 'huarms', 'hulampv', 'hustores', 'hutrain', 'hugravesv', 'hutorch', 'hugravesv'], heart: pt('humonument', 1.4), halls: ['honorhold', 'hubarhh'], homes: ['huinnv', 'husmithv', 'hustablev'], about: [pt('huballista', 1.4), pt('huwaggon', 1.7)] },
+  terokkar: { ...human('hulampe'), ...wallOf('a'), yard: ['hulampe', 'huarms', 'hustores', 'hutrain', 'hulampe', 'hucasks', 'hulampe', 'huarms'], heart: pt('huwell', 1.3), halls: ['allerian', 'huallhall'], homes: ['husmith', 'huelf'], about: [pt('huballista', 1.4), pt('huwagon', 1.6)] },
+  borean: { ...north(), ...northWall(), yard: ['nhtarp', 'hucannon', 'nhlamp', 'nhcrane', 'nhfence', 'nhtarp', 'nhlamp', 'nhtarp'], heart: pt('huwell', 1.3), halls: ['nhkeep', 'nhinn'], homes: ['nhstable', 'nhframe', 'nhpavarm'], watch: ['nhtower'] },
+  howlingfjord: { ...north(), ...northWall(), yard: ['hucannon', 'nhtarp', 'nhbarrier', 'nhlamp', 'hucannon', 'nhtarp', 'nhfence', 'hucannon'], heart: PIT, halls: ['nhtower', 'nhinn'], homes: ['nhruin', 'nhtent', 'nhtent'] },
+  dragonblight: { ...north('s'), ...northWall('s'), yard: ['nhlamps', 'nhcoffinss', 'hucannon', 'nhfences', 'nhbarriers', 'nhfires', 'nhtarps', 'nhlamps'], heart: pt('huwellw', 1.3), halls: ['nhkeeps', 'nhinns'], homes: ['nhouse2s', 'nhouse3s', 'nhouse1s', 'nhstables', 'nhruins', 'huelf'], watch: ['nhtowers'] },
+  grizzly: { ...north(), yard: ['nhfence', 'hubales', 'nhlamp', 'nhcoffins', 'nhfence', 'hucasks', 'nhtarp', 'nhfence'], heart: PIT, halls: ['amberpine', 'nhtent'], homes: ['nhpavarm', 'nhtent'], about: [pt('huwaggon', 1.7)] },
+  zuldrak: { ...ARGENT, yard: ['nhfire', 'agflag', 'hutrain', 'nhtarp', 'nhfire', 'huarms', 'agflag', 'nhfire'], heart: PIT, halls: ['argentstand', 'hutentl'], homes: ['agtent', 'agtent', 'hutent', 'agtent'], about: [pt('huballista', 1.4), pt('huwaggonc', 1.7)] },
+  sholazar: { ...TENTS, stall: 'nhpav', yard: ['hustores', 'hutorch', 'hucasks', 'hutorch', 'nhtarp', 'hustores', 'hutorch', 'hucasks'], halls: ['nhwreck', 'nhpavarm'], homes: ['nhtent', 'nhpavarm', 'nhtent'], about: [pt('nhtrophies', 1.4)] },
+  icecrown: { ...ARGENT, wall: 'agwall', between: 'agwallb', gate: 'aggate', flag: 'agflags', yard: ['nhbarriers', 'agflags', 'nhcoffinss', 'nhfires', 'nhtarps', 'agflags', 'nhbarriers', 'nhbarriers'], heart: PIT, halls: ['agwatch', 'nhtents'], homes: ['agtents', 'agtents', 'agtents', 'nhpavarm'], watch: ['agwatch'], about: [pt('huballista', 1.4)] },
+  crystalsong: { fronts: true, stall: 'dlmarket', flag: 'dllamp', yard: ['dllamp', 'dlplanter', 'dlplanter', 'dllamp', 'dlplanter', 'dllamp', 'dlplanter', 'dlplanter'], heart: ['lm_dl_fountain', 2.7], halls: ['violetcitadel', 'dltavern'], homes: ['dlhomea', 'dlhomeb', 'dlblacksmith', 'dlhomea'] },
+  wintergrasp: { ...north('s'), flag: 'nhfires', yard: ['nhbarriers', 'huflag', 'nhfires', 'nhtarps', 'nhbarriers', 'nhcoffinss', 'nhbarriers', 'huflag'], heart: PIT, halls: ['nhtents', 'nhpavarm'], homes: ['nhtents', 'nhatents', 'nhatents', 'nhatents'] },
+};
+/** The same of its towns in the Horde's country (maps/pact.ts, CAMPS): Ambermill's mages in Duskwood's houses, Northwatch Hold's white wall, and two scouts' camps. */
+const ELVEN_CAMP: Kit = { fronts: true, stall: 'nestall', heart: PIT, flag: 'nelamp', yard: ['nelamp', 'necrates', 'neroost', 'nepots', 'nelamp', 'netarget', 'necrates', 'nerune'], halls: ['netentw', 'netent'], homes: ['netent', 'netentw', 'netent'] };
+export const HUMAN_CAMPS: Record<string, Kit> = {
+  silverpine: { ...human('hulampd'), yard: ['hulampd', 'hufenced', 'huhay', 'hulampd', 'hustores', 'hufenced', 'hulampd', 'hufenced'], heart: pt('huwell', 1.3), halls: ['darkhall', 'hustabled'], homes: ['hutwod', 'hufarmd', 'huburntd', 'hufarmd2'] },
+  barrens: { ...human('hulampw'), ...wallOf('m'), yard: ['hucannon', 'huarms', 'hulampw', 'hutrain', 'hustores', 'hutorch', 'hucannon', 'huarms'], heart: pt('huwell', 1.3), halls: ['hutowerb', 'senttower'], homes: ['husmith', 'hustablew'], about: [pt('huballista', 1.4)] },
+  durotar: { ...TENTS, yard: ['hucannon', 'hutorch', 'hustores', 'huarms', 'hutrain', 'hucannon', 'hutorch', 'hustores'], halls: ['morganruin', 'hutentl'], homes: ['hutent', 'hupavarm', 'hutent'], about: [pt('huflag', 0.5)] },
+  tirisfal: { ...TENTS, yard: ['hutorch', 'hustores', 'huarms', 'hutorch', 'hutorch', 'hustores', 'huarms', 'hutorch'], halls: ['hutentl', 'hupavarm'], homes: ['hutent', 'hutent'], about: [pt('huwaggonc', 1.7)] },
+  // (The Broken's huts: lm_harborage.py. The rest nobody can visit yet: camps of tents.)
+  swamp: { fronts: true, stall: 'nhpav', heart: PIT, flag: 'hutorch', yard: ['hidestores', 'hutorch', 'spit', 'telgems', 'logpile', 'hutorch', 'hidestores', 'tanrack'], halls: ['drhood', 'drhut'], homes: ['drhut', 'hutent'] },
+  badlands: { ...TENTS, yard: ['hutorch', 'dwbarrow', 'hustores', 'dwkegs', 'hutorch', 'huarms', 'dwbarrow', 'hustores'], halls: ['hutentl', 'titent'], homes: ['hutent', 'titent', 'hutent'] },
+  mulgore: { ...TENTS, yard: ['hutorch', 'dwbarrow', 'hustores', 'dwkegs', 'hutorch', 'huarms', 'dwbarrow', 'hustores'], halls: ['hutentl', 'titent'], homes: ['hutent', 'titent', 'hutent'] },
+  eversong: { ...ELVEN_CAMP }, ghostlands: { ...ELVEN_CAMP },
+};
 /** His own where the Alliance has another (maps/pact.ts). */
 export const PACT_KITS: Record<string, Kit> = {
   hillsbrad: { ...BRILL, halls: ['brillhall', 'brillhouse'], homes: ['brillhouse', 'brillhouse', 'brillhouse', 'ridgetent'], about: [pt('dbanner', 0.4)] },
@@ -110,11 +166,12 @@ export const PACT_KITS: Record<string, Kit> = {
 /** The ones tall enough to hide what's behind them (over 6 m): only ever along the back of the town. */
 const TALL = new Set([...ALLIANCE_TALL, 'bbport', 'bbsailor', 'evobs', 'k3stack', 'a5rocket', 'inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'trolwatch', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch', 'fwinn', 'fwspire', 'trinn', 'trtower', 'bltower', 'ebdais',
   'senttower', 'lakehall', 'darkhall', 'southhall', 'menethilkeep', 'foothold', 'nethergarde', 'lhchapel', 'thoriumtower', 'morganruin', 'dolanaar', 'auberdine', 'nighthaven', 'astranaar', 'sanctuary', 'nijeltower', 'cenhold', 'cenrefuge', 'feathermoon', 'sylvanaar', 'thalanaar',
-  'honorhold', 'allerian', 'telaar', 'northkeep', 'northkeepsnow', 'amberpine', 'argentstand', 'violetcitadel']);
+  'honorhold', 'allerian', 'telaar', 'amberpine', 'argentstand', 'violetcitadel',
+  'hubarv', 'hubarhh', 'hutowerb', 'hutowerv', 'huallhall', 'nhkeep', 'nhkeeps', 'nhtower', 'nhtowers', 'agwatch']);
 export const isTall = (id: string) => TALL.has(id);
 const idOf = (kind: string) => /^(?:t_[a-z]+_pt|lm_pt_)(\w+)$/.exec(kind)?.[1] ?? '';
 /** The model of one of their pieces (ui/world.ts). */
-export const pactModel = (kind: string) => (/^t_[a-z]+_pt\w+$/.test(kind) ? `lm_pt_${idOf(kind)}` : undefined);
+export const pactModel = (kind: string) => (/^t_[a-z]+_pt\w+$/.test(kind) ? modelOf(idOf(kind)) : undefined);
 /** What's solid of one ([x, z toward the door, r], m), and how far in front of its middle its door is. */
 export const pactSolids = (kind: string) => PACT_SOLIDS[idOf(kind)] ?? [];
 export const pactDoor = (kind: string): number | undefined => {

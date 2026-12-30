@@ -106,7 +106,7 @@ export function placesOf(t: Town): Place[] {
     const facing = (p: Vec) => Math.atan2(q.x - p.x, q.z - p.z);
     if (/^t_(home|tavern|church|sanctum|barracks|library)/.test(q.kind)) { const at = nearFree(t, doorOf(q, 1.1), 1.2); if (at) out.push({ at, face: q.rot + Math.PI, in: doorOf(q, -0.9) }); }
     else if (/^t_market/.test(q.kind)) for (const s of [-2.6, 0, 2.6]) { const d = doorOf(q, 0.9), at = nearFree(t, { x: d.x + Math.cos(q.rot) * s, z: d.z - Math.sin(q.rot) * s }, 1.4); if (at) out.push({ at, face: q.rot + Math.PI }); }
-    else if (/^t_(well|blacksmith)|fountain|^lm_pt_(trheart|fwfount)/.test(q.kind)) { const at = nearFree(t, doorOf({ ...q, kind: '' }, (q.r || 3) - 2), 3); if (at) out.push({ at, face: facing(at) }); }
+    else if (/^t_(well|blacksmith)|fountain|^lm_pt_(trheart|fwfount|huwell|hufount)/.test(q.kind)) { const at = nearFree(t, doorOf({ ...q, kind: '' }, (q.r || 3) - 2), 3); if (at) out.push({ at, face: facing(at) }); }
   }
   if (t.board) { const at = nearFree(t, { x: t.board.x + 2.4, z: t.board.z + 0.6 }, 1.5); if (at) out.push({ at, face: Math.atan2(t.board.x - at.x, t.board.z - at.z) }); }
   places.set(t, out);
@@ -160,11 +160,11 @@ export function enliven(t: Town, seed: number, past?: (x: number, z: number) => 
   const add = (q: Folk) => { t.folk.push(q); if (!q.walk) taken.push(q.at); };
   const put = (kind: string, p: Vec, rot: number) => t.pieces.push({ kind, ...p, rot, scale: 1, r: 0 });
   const find = (re: RegExp) => t.pieces.filter(q => re.test(q.kind)), by = (at: Vec, face: number, d: number): Vec => ({ x: at.x + Math.sin(face) * d, z: at.z + Math.cos(face) * d });
-  const homes = find(/^t_home/).sort(() => r() - 0.5), tavern = find(/^t_tavern/)[0], market = find(/^t_market/)[0], smithy = find(/^t_blacksmith/)[0];
+  const homes = find(/^t_home/).sort(() => r() - 0.5), tavern = find(/^t_tavern/)[0], market = find(/^t_market/)[0], smithy = find(/^t_blacksmith|_pthusmith/)[0];
   // The smith, his anvil before him, by the smithy if there's one.
-  { const q = smithy ?? find(/^t_(watch|flag|lumbermill)/)[0] ?? homes[0], p = q && spot(doorOf(q, 1.6), 9, { room: 0.6, least: smithy ? 0 : 1.5, ok: cool(FIRE_GAP.thing + 1) }); if (p) { put('lm_tl_anvil', p, 0.5 + Math.PI); add({ kind: someone(WORKS), at: by(p, 0.5 + Math.PI, 0.62), face: 0.5, job: 'smith' }); taken.push(p); } }
+  { const q = smithy ?? find(/^t_(watch|flag|lumbermill)|_pthumill/)[0] ?? homes[0], p = q && spot(doorOf(q, 1.6), 9, { room: 0.6, least: smithy ? 0 : 1.5, ok: cool(FIRE_GAP.thing + 1) }); if (p) { put('lm_tl_anvil', p, 0.5 + Math.PI); add({ kind: someone(WORKS), at: by(p, 0.5 + Math.PI, 0.62), face: 0.5, job: 'smith' }); taken.push(p); } }
   // The woodcutter at a block.
-  for (let k = 0; k < n.chop; k++) { const q = find(/^t_lumbermill/)[0] ?? homes[k + 1] ?? homes[0], p = q && spot(doorOf(q, 2), 12, { room: 1, least: 1.5, ok: cool(FIRE_GAP.thing + 1.3) }); if (p) { put('lm_tl_block', p, -0.6 + Math.PI); add({ kind: someone(WORKS), at: by(p, -0.6 + Math.PI, 0.62), face: -0.6, job: 'chop' }); taken.push(p); } }
+  for (let k = 0; k < n.chop; k++) { const q = find(/^t_lumbermill|_pthumill/)[0] ?? homes[k + 1] ?? homes[0], p = q && spot(doorOf(q, 2), 12, { room: 1, least: 1.5, ok: cool(FIRE_GAP.thing + 1.3) }); if (p) { put('lm_tl_block', p, -0.6 + Math.PI); add({ kind: someone(WORKS), at: by(p, -0.6 + Math.PI, 0.62), face: -0.6, job: 'chop' }); taken.push(p); } }
   // Someone sweeping their step.
   let swept = 0; for (const q of homes) { if (swept >= n.sweep) break; const p = spot(doorOf(q, 1.3), 2.6, { path: false, least: 0.9 }); if (p) { add({ kind: someone(SWEEPS), at: p, face: q.rot + (r() - 0.5), job: 'sweep' }); swept++; } }
   // Stallholders, before their stalls with something to sell you.

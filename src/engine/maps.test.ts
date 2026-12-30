@@ -100,7 +100,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     if (!m.dungeon) expect([t.folk.find(f => f.flight)!.kind, t.flight.beast]).toEqual(flierOf(k, side)); // (its WoW town's own: Steve 2026-12-24)
     // (A dungeon's way in has the dungeon's own things about it and nothing of a village's: Steve 2026-12-25.)
     if (m.dungeon) { expect(t.pieces.filter(p => !/^(dg_|_block|lm_roost_|lm_flag_)/.test(p.kind))).toEqual([]); expect(t.pieces.filter(p => p.kind.startsWith('dg_')).length).toBeGreaterThanOrEqual(12); }
-    else { expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|lumbermill|windmill)_/.test(p.kind)).length).toBeGreaterThanOrEqual(side === 'horde' ? 3 : 4); expect(t.pieces.filter(p => p.kind.startsWith('t_market_'))).toHaveLength(1); }
+    else { expect(t.pieces.filter(p => /^t_(home|tavern|blacksmith|church|lumbermill|windmill)_/.test(p.kind)).length).toBeGreaterThanOrEqual(side === 'horde' || settleOf(k, side)?.kit ? 3 : 4); expect(t.pieces.filter(p => p.kind.startsWith('t_market_'))).toHaveLength(1); }
     expect(t.pieces.filter(p => p.kind.startsWith('t_tavern_'))).toHaveLength(0); // (the city's tavern is the only one: Steve 2026-12-20)
     // (Its people are its WoW town's own, each with a model: Steve 2026-12-24.)
     if (!m.dungeon) {

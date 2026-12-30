@@ -5,40 +5,40 @@
 # A heading ending `~` is owed: its buildings are listed but not gone through yet. `~pictures`: a Horde town built whole from pictures (docs/horde-towns.md),
 # not yet held against this list. Neither may be added to, only settled; a new settlement is settled from the start. Broken walls, docks and roads are in the lists too.
 
-== plains alliance Goldshire ~
-Goldshireblacksmith
-Goldshireinn
-Humantwostory
+== plains alliance Goldshire
+Goldshireblacksmith = husmith
+Goldshireinn = huinn
+Humantwostory = hutwo
 
 == plains horde Jerod's Landing ~pictures
 Redridgedocks02
 Farm
 
-== haunted alliance Darkshire ~
-Duskwood_Human_Farm x5
-Duskwood_Humantwostory x2
-Duskwood_Inn
-Duskwood_Blacksmith
-Duskwood_Townhall_Nowall
-Duskwood_Barn
+== haunted alliance Darkshire
+Duskwood_Human_Farm x5 = hufarmd (and hufarmd2; WoW has five, ours two)
+Duskwood_Humantwostory x2 = hutwod (WoW has two, ours one)
+Duskwood_Inn = huinnd
+Duskwood_Blacksmith = husmithd
+Duskwood_Townhall_Nowall = darkhall
+Duskwood_Barn = hustabled
 
 == haunted horde The Hushed Bank ~pictures
 (nothing under this name: tents, or a place of WoW's with no buildings)
 
-== westfall alliance Sentinel Hill ~
-Guardtower
-Westfall_Lumbermill
-Prisonlonghouse
+== westfall alliance Sentinel Hill
+Guardtower = senttower
+Westfall_Lumbermill = humillw
+Prisonlonghouse = huprison
 
 == westfall horde The Dust Plains ~pictures
 (nothing under this name: tents, or a place of WoW's with no buildings)
 
-== redridge alliance Lakeshire ~
-Redridge_Human_Farm x3
-Redridge_Humantwostory
-Redridge_Inn
-Redridge_Stable
-Redridge_Townhall_Nowall
+== redridge alliance Lakeshire
+Redridge_Human_Farm x3 = hufarmr (and hufarmr2; WoW has three, ours two)
+Redridge_Humantwostory = hutwor
+Redridge_Inn = huinnr
+Redridge_Stable = hustabler
+Redridge_Townhall_Nowall = lakehall
 
 == redridge horde Three Corners ~pictures
 Elwynnlionbridge
@@ -59,25 +59,25 @@ Wet_Inn = stoutlager (Stoutlager Inn)
 == lochmodan horde Grizzlepaw Ridge ~pictures
 Md_Mushroomden
 
-== wetlands alliance Menethil Harbor ~
-Menethildocks
-Farm x3
-Stable
-Humantwostory
-Wallpiece03 x2
-Wallpiece02 x3
-Gate03
-Wallpost02
-Human_Barracks
-Goldshireblacksmith
-Transportship_A
-Goldshireinn
+== wetlands alliance Menethil Harbor
+Menethildocks - ours is the zone's dock (docs/docks.md)
+Farm x3 = hufarm (WoW has three, ours one)
+Stable = hustable
+Humantwostory = hutwo
+Wallpiece03 x2 = huwallm
+Wallpiece02 x3 = huwallm
+Gate03 = hugatem
+Wallpost02 = huwatchm
+Human_Barracks = menethilkeep
+Goldshireblacksmith = husmith
+Transportship_A - ours is the ship at the dock (docs/docks.md)
+Goldshireinn = huinn
 
 == wetlands horde Direforge Hill ~pictures
 (nothing under this name: tents, or a place of WoW's with no buildings)
 
-== arathi alliance Refuge Pointe ~
-Pvp_Alterac_Ent01
+== arathi alliance Refuge Pointe
+Pvp_Alterac_Ent01 = hurefuge
 
 == arathi horde Hammerfall ~pictures
 Prisonguardtower x3
@@ -85,14 +85,14 @@ Prisonhq
 Pvp_Alterac_Ent01
 Prisonlonghouse x2
 
-== hillsbrad alliance Southshore ~
-Westfall_Townhall_Nowall
-Wetlandshumandock01
-Guardtower
-Westfall_Human_Farm x2
-Westfall_Humantwostory
-Westfall_Inn
-Westfall_Stable
+== hillsbrad alliance Southshore
+Westfall_Townhall_Nowall = southhall
+Wetlandshumandock01 - ours is the zone's dock (docs/docks.md)
+Guardtower = senttower
+Westfall_Human_Farm x2 = hufarmw (and hufarmw2)
+Westfall_Humantwostory = hutwow
+Westfall_Inn = huinnw
+Westfall_Stable = hustablew
 
 == hillsbrad horde Tarren Mill ~pictures
 Duskwoodabandoned_Humantwostory
@@ -100,8 +100,8 @@ Duskwoodabandoned_Human_Farm x2
 Duskwoodchapel
 Duskwoodabandoned_Barn
 
-== alterac alliance Chillwind Camp ~
-Duskwoodfarmhouseburnt
+== alterac alliance Chillwind Point
+Trollhut01 - a troll's hut on the hill behind, not the camp's: ours is the Argent tents of its pictures
 
 == alterac horde Frostwolf Village ~pictures
 (nothing under this name: tents, or a place of WoW's with no buildings)
@@ -118,24 +118,24 @@ Ratchet_Dock
 Troll_Hotel01
 Trollshoppingmall01
 
-== silverpine alliance Ambermill ~
-Md_Mountaincave_Medium
-Duskwood_Humantwostory x2
-Duskwood_Barn
-Duskwoodabandoned_Humantwostory
-Duskwood_Human_Farm x2
-Duskwood_Stable
-Westfallgrainsilo01 x3
-Duskwoodfarmhouseburnt
-Duskwoodabandoned_Lumbermill
-Duskwood_Townhall
+== silverpine alliance Ambermill
+Md_Mountaincave_Medium - a cave in the hill, not the village's
+Duskwood_Humantwostory x2 = hutwod (WoW has two, ours one)
+Duskwood_Barn = hustabled
+Duskwoodabandoned_Humantwostory - boarded up, the same house as hutwod; no Alliance player can go there
+Duskwood_Human_Farm x2 = hufarmd (and hufarmd2)
+Duskwood_Stable = hustabled
+Westfallgrainsilo01 x3 - not built, and no Alliance player can go there
+Duskwoodfarmhouseburnt = huburntd
+Duskwoodabandoned_Lumbermill - not built, and no Alliance player can go there
+Duskwood_Townhall = darkhall
 
 == silverpine horde The Sepulcher ~pictures
 Md_Cryptonerm
 Duskwood_Human_Farm
 
-== tirisfal alliance Nightmare Vale ~
-(nothing under this name: tents, or a place of WoW's with no buildings)
+== tirisfal alliance Nightmare Vale
+(nothing under this name: tents, or a place of WoW's with no buildings) - tents and carts only: ours are WoW's canvas ones, laid out by its pictures
 
 == tirisfal horde Brill ~pictures
 Mausoleumactive
@@ -145,17 +145,17 @@ Duskwood_Inn
 Duskwood_Blacksmith
 Duskwood_Townhall_Nowall
 
-== plague alliance Chillwind Point ~
-Trollhut01
+== plague alliance Chillwind Camp
+Duskwoodfarmhouseburnt = huburntd
 
 == plague horde The Bulwark ~pictures
 (nothing under this name: tents, or a place of WoW's with no buildings)
 
-== epl alliance Light's Hope Chapel ~
-Duskwoodchapel
+== epl alliance Light's Hope Chapel
+Duskwoodchapel = lhchapel
 
-== badlands alliance Hammertoe's Digsite ~
-(nothing under this name: tents, or a place of WoW's with no buildings)
+== badlands alliance Hammertoe's Digsite
+(nothing under this name: tents, or a place of WoW's with no buildings) - a dwarven dig: ours is tents and awnings
 
 == badlands horde Kargath ~pictures
 Orcmedium
@@ -164,17 +164,17 @@ Orctower
 == searinggorge alliance Thorium Point
 Darkirontower = thoriumtower
 
-== peaks alliance Morgan's Vigil ~
-Outlandruinedmagetower
-Westfallfarmhouseburnt
-Duskwoodfarmhouseburnt
+== peaks alliance Morgan's Vigil
+Outlandruinedmagetower = morganruin
+Westfallfarmhouseburnt = huburntw
+Duskwoodfarmhouseburnt = huburntd
 
 == peaks horde Flame Crest ~pictures
 Md_Mushroomden
 
-== swamp alliance The Harborage ~
-Outland_Draeni_Hut_1 x2
-Draenihuthooded01
+== swamp alliance The Harborage
+Outland_Draeni_Hut_1 x2 = drhut
+Draenihuthooded01 = drhood
 
 == swamp horde Stonard ~pictures
 Swamptrollburrow x3
@@ -182,22 +182,22 @@ Swamporcmedium
 Swamporcgreathall
 Swamporcblacksmith
 
-== blastedlands alliance Nethergarde Keep ~
-Westfall_Barracks x2
-Lowwallpost01 x15
-Westfall_Blacksmith
-Prisonoubliette
-Westfall_Stableb
-Wallpiece03 x14
-Gate03
-Landingpad01
-Westfall_Magetower
+== blastedlands alliance Nethergarde Keep
+Westfall_Barracks x2 = nethergarde (and hubarv)
+Lowwallpost01 x15 = huwallv
+Westfall_Blacksmith = husmithv
+Prisonoubliette = huoubliette
+Westfall_Stableb = hustablev
+Wallpiece03 x14 = huwallv
+Gate03 = hugatev
+Landingpad01 = hulanding
+Westfall_Magetower = hutowerv
 
 == blastedlands horde Garrison Armory ~pictures
 Md_Goldmine_Variantd
 
-== deadwind alliance Deadman's Crossing ~
-(nothing under this name: tents, or a place of WoW's with no buildings)
+== deadwind alliance Deadman's Crossing
+(nothing under this name: tents, or a place of WoW's with no buildings) - a ruined farm by its pictures: hufarmd, huburntd and a tent
 
 == deadwind horde Ariden's Camp ~pictures
 (nothing under this name: tents, or a place of WoW's with no buildings)
@@ -267,15 +267,15 @@ Taurentepee
 Taurenlonghouse
 Darkshorebridge03
 
-== barrens alliance Northwatch Hold ~
-Wallpiece03 x12
-Guardtower x2
-Lowwallpost01 x15
-Gate03
-Westfall_Blacksmith
-Westfall_Stable
-Westfall_Magetower
-Ruinedtaurenchickenhut
+== barrens alliance Northwatch Hold
+Wallpiece03 x12 = huwallm
+Guardtower x2 = senttower (WoW has two, ours one)
+Lowwallpost01 x15 = huwallm
+Gate03 = hugatem
+Westfall_Blacksmith = husmith
+Westfall_Stable = hustablew
+Westfall_Magetower = hutowerb
+Ruinedtaurenchickenhut - an old Tauren hut, not the keep's; no Alliance player can go there
 
 == barrens horde The Crossroads ~pictures
 Orctower
@@ -285,15 +285,15 @@ Orcinn
 Orcblacksmith
 Taurenchickenhut
 
-== durotar alliance Tiragarde Keep ~
-Ruinedkeep
-Ruinedhumanguardtower01
-Huruinedbuildingssmall01
-Huruinedbuildingsbig01
-Huruinedbuildingssmall02
-Huruinedbuildingsmed01
-Tirigardekeep01
-Tirigardekeep02
+== durotar alliance Tiragarde Keep
+Ruinedkeep = morganruin (the keep itself is the landmark lm_seafort)
+Ruinedhumanguardtower01 = morganruin
+Huruinedbuildingssmall01 - stumps of wall round the landmark lm_seafort
+Huruinedbuildingsbig01 - stumps of wall round the landmark lm_seafort
+Huruinedbuildingssmall02 - stumps of wall round the landmark lm_seafort
+Huruinedbuildingsmed01 - stumps of wall round the landmark lm_seafort
+Tirigardekeep01 - the keep itself: the landmark lm_seafort
+Tirigardekeep02 - the keep itself: the landmark lm_seafort
 
 == durotar horde Razor Hill ~pictures
 Trollburrow
@@ -301,8 +301,8 @@ Orcbarracks
 Orcinn
 Orcblacksmith
 
-== mulgore alliance Bael'dun Digsite ~
-(nothing under this name: tents, or a place of WoW's with no buildings)
+== mulgore alliance Bael'dun Digsite
+(nothing under this name: tents, or a place of WoW's with no buildings) - a dwarven dig: ours is tents and awnings
 
 == mulgore horde Bloodhoof Village ~pictures
 Taurenchickenhut
@@ -357,25 +357,25 @@ Taurenhuta
 Elwynnfootbridge
 Taurenhutbig
 
-== dustwallow alliance Theramore ~
-Wallpiece03 x4
-Elwynnlionbridge
-Gate01
-Wallpiece01 x14
-Wallpiecestairs01 x2
-Wallpost01 x22
-Human_Barracks
-Farm
-Magetower
-Goldshireinn
-Lumbermill
-Guardtower x2
-Transportship_A x2
-Stable
-Goldshireblacksmith
-Humantwostory
-Wallpiece04
-Theramoredocks
+== dustwallow alliance Theramore
+Wallpiece03 x4 = huwall
+Elwynnlionbridge - the island's bridge (docs/bridges.md)
+Gate01 = hugate
+Wallpiece01 x14 = huwall
+Wallpiecestairs01 x2 = huwall
+Wallpost01 x22 = huwatch
+Human_Barracks = foothold
+Farm = hufarm
+Magetower = hutowerb
+Goldshireinn = huinn
+Lumbermill = humill
+Guardtower x2 = huwatch (the wall's own towers)
+Transportship_A x2 - ours is the ship at the dock (docs/docks.md)
+Stable - no room left inside the walls
+Goldshireblacksmith = husmith
+Humantwostory = hutwo
+Wallpiece04 = huwall
+Theramoredocks - ours is the zone's dock (docs/docks.md)
 
 == dustwallow horde Brackenwall Village ~pictures
 Md_Ogremound1Room
@@ -390,8 +390,8 @@ Goblinholdingpen = gzcage (the Thunderdrome)
 Gadgetzanwall = gzwall
 Tanarisgoblinwallgatebig = gzgate
 
-== crater alliance Marshal's Refuge ~
-Md_Junglecave_Crystal
+== crater alliance Marshal's Refuge
+Md_Junglecave_Crystal - the cave behind the camp: ours is tents before the cliff
 
 == silithus alliance Cenarion Hold
 Dsnightelf2Story = necrossd
@@ -434,25 +434,25 @@ Darkshoredocks02 - a dock of the shore (docs/docks.md)
 Darkshoredocks03 - a dock of the shore (docs/docks.md)
 Nightelfmoonwellornate = newell
 
-== borean alliance Valiance Keep ~
-Boreantundraalliancetown
-Nd_Human_Boreanalliancetown_Barracks
-Loggingplatform x2
-Nd_Human_Borean_Bridge
-Nd_Human_Construction03
-Nd_Human_Inn
-Stable
+== borean alliance Valiance Keep
+Boreantundraalliancetown = nhwall (the walls and ground of the town in one model)
+Nd_Human_Boreanalliancetown_Barracks = nhkeep
+Loggingplatform x2 - a plank platform over the harbour: ours is the dock
+Nd_Human_Borean_Bridge - over the harbour: ours is the dock
+Nd_Human_Construction03 = nhframe
+Nd_Human_Inn = nhinn
+Stable = nhstable
 
 == borean horde Warsong Hold ~pictures
 Nd_Winterorc_Fortress
 Nd_Winterorc_Hovel
 
-== howlingfjord alliance Valgarde ~
-Nd_Human_Tower
-Nd_Human_Inn
-Nd_Human_Destruction03
-Nd_Valgarde_Docks
-Valgarde_Walls
+== howlingfjord alliance Valgarde
+Nd_Human_Tower = nhtower
+Nd_Human_Inn = nhinn
+Nd_Human_Destruction03 = nhruin
+Nd_Valgarde_Docks - ours is the zone's dock (docs/docks.md)
+Valgarde_Walls = nhwall
 
 == howlingfjord horde Vengeance Landing ~pictures
 Nd_Forsaken_Hall
@@ -464,27 +464,27 @@ Hf_Vengeancelandingwalls02
 Hf_Vengeancelandingwalls01
 Hf_Vengeancelandingwalls03
 
-== dragonblight alliance Wintergarde Keep ~
-Nd_Human_Wall x12
-Nd_Human_Wall_End_Damaged x3
-Highelf_Smallhouse01
-Nd_Human_Wall_End x11
-Nd_Human_House01
-Nd_Human_Boreanalliancetown_Barracks
-Nd_Human_Citygate01 x2
-Nd_Human_Tower_Open x2
-Nd_Human_Tower x3
-Nd_Human_Wall_Damaged x5
-Nd_Human_Wall_01
-Nd_Human_Wall_Small x5
-Nd_Human_Wall_Small_End x7
-Nd_Human_House03
-Md_Crypt
-Nd_Human_House02
-Nd_Human_Destruction03 x2
-Nd_Human_Stables x2
-Nd_Human_Inn
-Nd_Human_Townhall
+== dragonblight alliance Wintergarde Keep
+Nd_Human_Wall x12 = nhwalls
+Nd_Human_Wall_End_Damaged x3 - broken ends of the same wall
+Highelf_Smallhouse01 = huelf
+Nd_Human_Wall_End x11 = nhwallbs
+Nd_Human_House01 = nhouse1s
+Nd_Human_Boreanalliancetown_Barracks = nhkeeps
+Nd_Human_Citygate01 x2 = nhgates
+Nd_Human_Tower_Open x2 = nhtowers
+Nd_Human_Tower x3 = nhtowers
+Nd_Human_Wall_Damaged x5 - broken lengths of the same wall
+Nd_Human_Wall_01 = nhwalls
+Nd_Human_Wall_Small x5 = nhwalls
+Nd_Human_Wall_Small_End x7 = nhwallbs
+Nd_Human_House03 = nhouse3s
+Md_Crypt - not built: the crypt in the graveyard outside the walls
+Nd_Human_House02 = nhouse2s
+Nd_Human_Destruction03 x2 = nhruins
+Nd_Human_Stables x2 = nhstables
+Nd_Human_Inn = nhinns
+Nd_Human_Townhall - not built here: the hall Amberpine Lodge has, and ours has the keep in its place
 
 == dragonblight horde Agmar's Hammer ~pictures
 Nd_Winterorc_Tower x2
@@ -493,8 +493,8 @@ Nd_Winterorc_Wallcolumn x3
 Nd_Winterorc_Gate
 Nd_Winterorc_Barracks
 
-== grizzly alliance Amberpine Lodge ~
-Nd_Human_Townhall
+== grizzly alliance Amberpine Lodge
+Nd_Human_Townhall = amberpine
 
 == grizzly horde Conquest Hold ~pictures
 Nd_Winterorc_Barracks
@@ -506,13 +506,13 @@ Nd_Winterorc_Tower
 Nd_Winterorc_Wallcolumn x5
 Nd_Winterorc_Gate x2
 
-== zuldrak alliance The Argent Stand ~
-Zuldrak_Tier2_Westernwall
-Zuldrak_Tier2_Roads02
-It_Trollinn01
+== zuldrak alliance The Argent Stand
+Zuldrak_Tier2_Westernwall - Zul'Drak's own terraces, not the camp's
+Zuldrak_Tier2_Roads02 - Zul'Drak's own terraces, not the camp's
+It_Trollinn01 = argentstand
 
-== sholazar alliance Nesingwary Base Camp ~
-Shipwreck_Dfront
+== sholazar alliance Nesingwary Base Camp
+Shipwreck_Dfront = nhwreck
 
 == stormpeaks alliance K-3
 Kl_Goblin_Igloo_A = k3dome
@@ -521,30 +521,30 @@ Kl_Goblin_Igloo_C = k3hut
 (the same with the skull flue, in pictures) = k3stack
 Sp_K3 = k3wall
 
-== icecrown alliance The Argent Vanguard ~
-Nd_Human_Footbridge x2
-Nd_Human_Wall_Divider_Small02 x12
-Nd_Human_Wall_Small02 x9
-Nd_Human_Tent01
-Prisonguardtower x4
-Nd_Human_Wall_End_Small02
+== icecrown alliance The Argent Vanguard
+Nd_Human_Footbridge x2 - planks over trenches: ours is on flat ground
+Nd_Human_Wall_Divider_Small02 x12 = agwallb
+Nd_Human_Wall_Small02 x9 = agwall
+Nd_Human_Tent01 = nhtents
+Prisonguardtower x4 = agwatch
+Nd_Human_Wall_End_Small02 = agwall
 
-== crystalsong alliance Dalaran ~
-(nothing under this name: tents, or a place of WoW's with no buildings)
+== crystalsong alliance Dalaran
+(nothing under this name: tents, or a place of WoW's with no buildings) - WoW's floats above on its own map: ours is its buildings from docs/capitals.md
 
-== wintergrasp alliance Valiance Landing Camp ~
-(nothing under this name: tents, or a place of WoW's with no buildings)
+== wintergrasp alliance Valiance Landing Camp
+(nothing under this name: tents, or a place of WoW's with no buildings) - tents and carts only: ours are WoW's canvas ones, laid out by its pictures
 
 == wintergrasp horde Horde Landing ~pictures
 (nothing under this name: tents, or a place of WoW's with no buildings)
 
-== hellfire alliance Honor Hold ~
-Westfall_Magetower
-Westfall_Inn
-Westfall_Stableb
-Hellfire_Honorkeepwall
-Westfall_Barracks
-Westfall_Blacksmith
+== hellfire alliance Honor Hold
+Westfall_Magetower = honorhold
+Westfall_Inn = huinnv
+Westfall_Stableb = hustablev
+Hellfire_Honorkeepwall = huwallh
+Westfall_Barracks = hubarhh
+Westfall_Blacksmith = husmithv
 
 == hellfire horde Thrallmar ~pictures
 Orctower x2
@@ -574,20 +574,20 @@ Zangar_Troll_Hotel01
 Zangar_Hordebase_06
 Zangar_Hordebase_08
 
-== terokkar alliance Allerian Stronghold ~
-Westfall_Guardtower
-Townhall_Nowall
-Wallpiece01
-Wallpieceruin01
-Wallpieceruin02 x4
-Wallpiecestairs01 x2
-Wallpost01 x2
-Wallpostruined01 x4
-Wallposttunnel01 x2
-Goldshireblacksmith
-Keepbridge01 x2
-Highelf_Guardtower01
-Highelf_Smallhouse01
+== terokkar alliance Allerian Stronghold
+Westfall_Guardtower = huwatcha
+Townhall_Nowall = huallhall
+Wallpiece01 = huwalla
+Wallpieceruin01 - broken lengths of the same wall
+Wallpieceruin02 x4 - broken lengths of the same wall
+Wallpiecestairs01 x2 = huwalla
+Wallpost01 x2 = huwatcha
+Wallpostruined01 x4 - broken posts of the same wall
+Wallposttunnel01 x2 = hugatea
+Goldshireblacksmith = husmith
+Keepbridge01 x2 - over the dip before the gate: ours is on flat ground
+Highelf_Guardtower01 = allerian
+Highelf_Smallhouse01 = huelf
 
 == terokkar horde Stonebreaker Hold ~pictures
 Ancorctownhall
@@ -668,15 +668,15 @@ Deathknightnecropolis
 Md_Warmcavetunnel01
 Nd_Necropolisteleport02
 
-== eversong alliance Goldenbough Pass ~
-Bloodelf_Guardtower01
+== eversong alliance Goldenbough Pass
+Bloodelf_Guardtower01 - the Blood Elves' own tower over the pass, not the scouts'
 
 == eversong horde Falconwing Square ~pictures
 (nothing under this name: tents, or a place of WoW's with no buildings)
 
-== ghostlands alliance An'daroth ~
-Nightelftent02_Pvp x4
-Nightelftent01_Pvp x4
+== ghostlands alliance An'daroth
+Nightelftent02_Pvp x4 = netentw
+Nightelftent01_Pvp x4 = netent
 
 == ghostlands horde Tranquillien ~pictures
 Bloodelf_Smallgazebo01_Aban
