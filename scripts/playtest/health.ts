@@ -11,7 +11,7 @@ if (E.MD) A.damage *= +E.MD; if (E.HEAL) FIELD.heal = +E.HEAL; if (E.AFTER) PL.r
 const ZN = (E.Z ?? 'westfall,redridge,desolace,crater,icecrown').split(','), CL = (E.CL ?? CLASSES.join()).split(',') as ClassId[]; let n = 0;
 for (const seed of (E.SEED ?? '1').split(',').map(Number)) for (const [zi, k] of ZN.entries()) for (const [ci, c] of CL.entries()) {
   if (n++ % of !== part) continue;
-  const t0 = Date.now(), level = Math.max(4, Math.min(60, (ZONE_LEVEL as any)[k] + +(E.OVER ?? 0))); if (c === 'dreadknight' && level < 55) continue;
+  const t0 = Date.now(), level = Math.max(4, Math.min(60, (ZONE_LEVEL as any)[k] + +(E.OVER ?? 0)));
   const style = styleFor(c, level, ci + seed), P = new Play(character(c, level, style, 100 + zi * 9 + ci + 1000 * seed, k as any)), fights: any[] = [];
   let f: any = null, clear = 0, whole: any = null, rest = 0; const orig = P.do.bind(P), hits: number[] = [], other: any = {}, born = new Map<number, number>(), life: number[] = [];
   (P as any).do = (i: any) => {

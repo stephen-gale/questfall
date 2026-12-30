@@ -236,7 +236,7 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   thandol: { r: 13, back: 8, mobs: ['ironguard', 'firebinder'] }, // (the Thandol Span)
   greymane: { r: 14, back: 9, mobs: ['worgen', 'worgencaster', 'worg'] }, // (the Greymane Wall)
   darnassus: { r: 11.5, back: 8, mobs: ['nightelf', 'nightelfdruid'] }, // (Darnassus's gate)
-  gnomeregan: { r: 12, back: 8, mobs: ['gnome', 'radguard', 'sparkwright'] }, // (Gnomeregan's door)
+  gnomeregan: { r: 12, back: 8, face: 30, mobs: ['gnome', 'radguard', 'sparkwright'] }, // (Gnomeregan's door)
   zulgurub: { r: 13.5, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] }, // (Zul'Gurub's gate)
   bulwark: { r: 12, back: 8.5, mobs: ['zombie', 'minion', 'ghoul'] }, // (the Bulwark)
   longwall: { r: 14.5, back: 9, mobs: ['raptor', 'gryphon'] }, // (Thoradin's Wall)

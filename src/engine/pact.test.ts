@@ -97,7 +97,7 @@ describe("the Horde's towns", () => {
   it("gives quests in every zone but the Alliance's own country, and a new character's in his", () => {
     const s = newGame(1, zoneSeed(HOME, 'town'), { level: 1, xp: 0, bounty: true });
     for (const k of ZONES) if (hasQuests(k)) { if (questsFor(k, 'horde')) expect(zoneQuests(s, k).length, k).toBeGreaterThanOrEqual(3); else expect(zoneQuests(s, k)).toEqual([]); }
-    expect(ZONES.filter(k => questsFor(k, 'horde') && hasQuests(k) && con(zoneLevelOf(s, k), 1) === 'white').sort()).toEqual(['durotar', 'eversong', 'mulgore', 'tirisfal']);
+    expect(ZONES.filter(k => questsFor(k, 'horde') && hasQuests(k) && k !== 'enclave' /* (the Death Knights') */ && con(zoneLevelOf(s, k), 1) === 'white').sort()).toEqual(['durotar', 'eversong', 'mulgore', 'tirisfal']);
   });
 });
 

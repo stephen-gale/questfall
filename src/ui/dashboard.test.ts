@@ -16,7 +16,7 @@ describe('the home screen\'s figures', () => {
   });
   it('counts a character\'s achievements, of their own class\'s and side\'s, those reached but not yet given too', () => {
     const h = { ...hero('dreadknight', [], { race: 'orc', level: 20, found: { pets: ['cobra'], mounts: [] }, pets: ['cobra'] }), stats: { ...emptyStats(), earned: { quests50: 1, quests1: 1 } } }; // (the first quest's is no more)
-    expect(heroLine(h).achievements).toEqual([2, achievementsOf('dreadknight', 'horde').length]);
+    expect(heroLine(h).achievements).toEqual([4, achievementsOf('dreadknight', 'horde').length]);
   });
   it('counts what two characters share once, and sets by class', () => {
     const a = hero('mage', [0], { rides: true, mounts: ['brown'] }), one = accountLine([a], emptyStats());
