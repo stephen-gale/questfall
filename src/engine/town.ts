@@ -435,7 +435,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
     if (spot) { placed.push({ ...spot, rr: hr }); pieces.push({ kind: heart, ...spot, rot: 0, scale: kit ? 1 : S * BUILDING, r: hr }); }
     // (What else WoW has there, only where it has it: if there's no room by its place, it's left out.)
-    for (const [kind, rr, e, s] of more) { const at = drawnIn([e, s], rr), p = nearest(at, rr, q => Math.hypot(q.x - board!.x, q.z - board!.z) > rr + 4); if (p && Math.hypot(p.x - at.x, p.z - at.z) <= YARD_NEAR) { placed.push({ ...p, rr }); pieces.push({ kind, ...p, rot: 0, scale: 1, r: rr }); } }
+    for (const [kind, rr, e, s] of more) { const at = drawnIn([e, s], rr), p = nearest(at, rr, q => Math.hypot(q.x - board!.x, q.z - board!.z) > rr + 4 && fireSafe(pieces, lanes, kind, q, rr)); if (p && Math.hypot(p.x - at.x, p.z - at.z) <= YARD_NEAR) { placed.push({ ...p, rr }); pieces.push({ kind, ...p, rot: 0, scale: 1, r: rr }); } }
   }
   // Stores by the walls: lumber, long crates and the odd wheelbarrow.
   for (let n = 0; n < 6; n++) {

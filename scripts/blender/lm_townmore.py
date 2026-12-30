@@ -1,5 +1,5 @@
 # What the towns still lacked of WoW's (Steve 2026-12-30: "Continue to fill gaps where you have reliable source material. Don't guess where to place them
-# either"): each found by holding every town against WoW's own list of what stands in it (scripts/wow-maps/townspots.py), and built only where there was a
+# either"): each found by holding every town against WoW's own list of what stands in it (scripts/wow-maps/townplaces.py), and built only where there was a
 # picture to build it from (docs/human-towns.md, What else stood there). Fronts toward -Y, in metres.
 #
 #   STATUES=<dir> python scripts/blender/lm_townmore.py <out> [name ...]      (node scripts/statues.mjs <dir> varian, first)

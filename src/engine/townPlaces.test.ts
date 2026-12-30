@@ -32,7 +32,7 @@ it('every town building stands where WoW has it, as near as our ground lets it, 
   if (import.meta.env.VITE_STRAYS) console.log(all.length, 'mean', all.reduce((a, s) => a + s.off, 0) / all.length, far.map(says).join('; '), '\nleft out', more.filter(m => !m.up).map(m => `${m.name} ${m.id}`).join('; '), 'of', more.length);
   expect(all.filter(s => s.off > NEVER).map(says)).toEqual([]);
   expect(far.length / all.length, far.map(says).join('; ')).toBeLessThan(0.13);
-  expect(more.filter(m => m.up).length / more.length).toBeGreaterThan(0.7); // (the rest have no room by their place, and aren't put anywhere else)
+  expect(more.filter(m => m.up).length / more.length).toBeGreaterThan(0.65); // (the rest have no room by their place, and aren't put anywhere else)
 }, 60000);
 // (For scripts/wow-maps/townplaces.py: what each town of ours is made of.)
 if (import.meta.env.VITE_KITS) it('kits', async () => {
