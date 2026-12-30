@@ -438,6 +438,10 @@ def cut_piece(s, b, p, at):
     lined = B[0] == 'head' and not solid
     if solid or lined: V.append(low); Nn.append(-vn); T_.append(np.tile(np.array(s.lining) / [WIDE, s.tall], (n, 1)) if lined else uv); F2.append(Fw[:, ::-1] + o); I_.append(np.arange(n)); o += n
     ix = np.concatenate(I_); return np.concatenate(V), np.concatenate(Nn), np.concatenate(T_), {k_: v[ix] for k_, v in w.items()}, np.concatenate(F2)
+def steady(A):   # (where a horn runs dead straight along the way it's measured from, its neighbour's side does)
+    n = np.linalg.norm(A, axis=1); ok = np.nonzero(n > 0.05)[0]
+    if not len(ok): return np.tile([1.0, 0, 0], (len(A), 1))
+    A = A[ok[np.abs(np.arange(len(A))[:, None] - ok[None]).argmin(1)]]; return A / np.linalg.norm(A, axis=1, keepdims=True)
 def rod(s, b, p):
     """A horn (or a crest's flat blade) on one body."""
     X, Y, z = s.solid[p['m']]; uvof = lambda u, v: np.stack([X + u * z, Y + v * z], -1) / [WIDE, s.tall]
@@ -448,7 +452,7 @@ def rod(s, b, p):
         if 'turn' in p or 'z' in p: a = math.radians(p.get('turn', 0)); R_ = np.array([[math.cos(a), 0, -math.sin(a)], [0, 1, 0], [math.sin(a), 0, math.cos(a)]]); at_ = np.array([x, 0, 0]); V = (V - at_) @ R_ + at_ + np.array([0, 0, p.get('z', 0.0)]); N = N @ R_; V[:, 2] += p.get('lean', 0.0) * (V[:, 1] - V[:, 1].min())
     else:
         L = np.array(p['horn'], float); n = len(L); t = np.linspace(0, 1, n); from scipy.interpolate import make_interp_spline; m = max(n, p.get('rings', 7)); L = make_interp_spline(t, L, k=min(3, n - 1))(np.linspace(0, 1, m)) if n > 2 else np.stack([np.interp(np.linspace(0, 1, m), t, L[:, i]) for i in range(3)], 1); r = np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(p['r'])), p['r']); sd = p['sides']
-        D = np.gradient(L, axis=0); D /= np.linalg.norm(D, axis=1, keepdims=True); A = np.cross(D, [0, 0, 1.0]) if abs(D[0][2]) < 0.8 else np.cross(D, [0, 1.0, 0]); A /= np.linalg.norm(A, axis=1, keepdims=True); C = np.cross(D, A); an = np.linspace(0, 2 * math.pi, sd + 1); fl = p.get('flat', 1.0)
+        D = np.gradient(L, axis=0); D /= np.linalg.norm(D, axis=1, keepdims=True); A = np.cross(D, [0, 0, 1.0]) if abs(D[0][2]) < 0.8 else np.cross(D, [0, 1.0, 0]); A = steady(A); C = np.cross(D, A); an = np.linspace(0, 2 * math.pi, sd + 1); fl = p.get('flat', 1.0)
         N = (np.cos(an)[None, :, None] * A[:, None] + np.sin(an)[None, :, None] * C[:, None]); V = L[:, None] + (np.cos(an)[None, :, None] * A[:, None] + fl * np.sin(an)[None, :, None] * C[:, None]) * np.maximum(r, 0.001)[:, None, None]; T_ = uvof(np.tile(np.abs(np.linspace(-1, 1, sd + 1))[None], (m, 1)) * 0.9, np.tile(np.linspace(0, 1, m)[:, None], (1, sd + 1)))
         V, N, T_ = V.reshape(-1, 3), N.reshape(-1, 3), T_.reshape(-1, 2); F_ = np.array([f for i in range(m - 1) for j in range(sd) for q in [i * (sd + 1) + j] for f in ((q, q + 1, q + sd + 2), (q, q + sd + 2, q + sd + 1))], int)
         g = np.cross(V[F_[:, 1]] - V[F_[:, 0]], V[F_[:, 2]] - V[F_[:, 0]]); F_ = F_[:, ::-1] if (g * N[F_[:, 0]]).sum() < 0 else F_
@@ -527,7 +531,9 @@ def one(a):
     try:
         s = SUITS[name]; im, at = sheet(s); im.save(f'{out}/{name}.png'); n = {}
         for r in ['h'] + [r for r in races if r != 'h']:
-            b = Body(dir, s.body, r); q = make(s, b, at)
+            b = Body(dir, s.body, r)
+            if classset(name): b.big = shoulder(b) ** 0.6   # (their great shoulders let out less for a broad arm than an ordinary suit's: an Orc's stood over his head)
+            q = make(s, b, at)
             if r in races: json.dump(dict(set=name, hero=s.body, race=r, slots=q), open(f'{out}/{name}_{r}.json', 'w')); n[r] = sum(len(x['F']) // 3 for x in q.values())
         return f'{name} {max(n.values())} triangles'
     except Exception: import traceback; return f'!! {name} {traceback.format_exc()[-1500:]}'

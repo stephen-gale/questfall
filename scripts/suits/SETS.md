@@ -27,6 +27,8 @@ One file a class for the Warrior, Paladin and Death Knight (done, and the standa
 - Helms: `with helm(bulge=...)` painted round the head (y 100 brow, 147 eyes, 185 mouth, 215 chin; paint stops about 262), with horns, crests and `form(..., slot='head', on='head')` for what stands off it. An open face stays open. Horns and forms on='head' sit about where asked, from the numbers above: look and adjust.
 - Drawing a slot on the sheet replaces the older model of it by itself once wired (the coordinator does that). If your sheet draws no head or shoulders, the older model is still worn: judge it as hard as the rest, and draw it on the sheet if it strays.
 
+- `robe`s: on the Tauren and the Orc a skirt can swallow the belt: look at one of them once (`RACE=orc`), and give the belt a little more `off` if it does. Paint the nape under a helm or hood (y to 262, x past 200): bare skin shows there on an Orc.
+
 ## Limits
 - Edit **only your class's file**. Shared kits, tailor.py, armourSkins.ts, pictures.txt are the coordinator's: say in your report what you need. Put helpers of your own in your file.
 - A shape from setkit.py or warkit.py that needs changing: copy it into your file under a name of your own and mould that.
