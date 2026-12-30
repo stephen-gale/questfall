@@ -218,7 +218,7 @@ export interface State {
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
   /** Items lying on the ground (walk over one to pick it up), and those picked up this run. */
   lying?: { at: ZoneKind; loot: State['loot'] }; // Questfall: a wild zone's loot left on the ground while you're in town (Steve 2026-12-20: to sell and come back for it)
-  loot: { id: number; pos: Vec; item: Item; reward?: number; full?: boolean; lie?: number; near?: boolean }[]; found: Item[]; looks?: string[]; /* every armour piece of a set ever found (pieceKey) */ have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself; lie: seconds it lies before it can be picked up (a bounty's, its light seen); near: you've been by it as it lay, so it comes to you once it can be picked up
+  loot: { id: number; pos: Vec; item: Item; reward?: number; full?: boolean; lie?: number; near?: boolean; dropped?: 'by' | 'away' }[]; found: Item[]; looks?: string[]; /* every armour piece of a set ever found (pieceKey) */ have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself; lie: seconds it lies before it can be picked up (a bounty's, its light seen); near: you've been by it as it lay, so it comes to you once it can be picked up; dropped: put down out of your own bag (layDown), and whether you're still by it or have been away since
   player: Player; enemies: Enemy[]; nextId: number;
   place: string | null; // where you are, named as you walk in: an area's kind, 'town', or `forest:N` (a stretch of forest)
   /** Each wild zone's treasure chest (chests.ts, CHEST): at which of its spots one stands (-1: none just now), the spot
@@ -351,7 +351,7 @@ export type GameEvent =
   | { type: 'mount'; on: boolean } // onto your mount (on) or back on foot
   | { type: 'cave'; enter: boolean; at: Vec; name: string; label: string; left?: boolean } // walked into somewhere new: its name, and what kind of place (`label`); `left`: out of the zone's town or settlement
   | { type: 'drop'; id: number; from: Vec; pos: Vec; item: Item } // flies from `from` (the camp or the Chieftain) to `pos`
-  | { type: 'pickup'; id: number; item: Item }
+  | { type: 'pickup'; id: number; item: Item; again?: true } // (again: one you'd dropped yourself)
   | { type: 'shock'; pos: Vec; radius: number }
   | { type: 'trap'; pos: Vec; radius: number } // the Archer's Frost Trap springs
   | { type: 'daze'; id: number; pos: Vec } // Concussive Shot slows its target

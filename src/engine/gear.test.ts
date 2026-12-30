@@ -1,6 +1,6 @@
 // Gear: what drops, from what, and what it does.
 import { describe, expect, it } from 'vitest';
-import { setStyle } from './sim';
+import { layDown, setStyle } from './sim';
 import { mobScale } from './talents';
 import { baseName, CLASSES, LOOT, SUFFIXES, armourFor, bracketOf, itemFx, kitOf, ratingFor, rollItem, sellPrice, setTier, upgradeItem, usable, type Item } from './loot';
 import { greyFor, greysOf } from './junk';
@@ -8,7 +8,7 @@ import { zone, zoneKind, zoneSeed } from './world';
 import { riftSpot } from './rifts';
 import type { Input } from './types';
 import { MAPS } from './maps';
-import { FIELD, ARPG, MONEY, ENEMIES, SPREAD, WANDER, type EnemyType } from './tuning';
+import { FIELD, ARPG, HEARTH, MONEY, ENEMIES, SPREAD, WANDER, type EnemyType } from './tuning';
 import { C3, CI, O, arena, run, secs, kill } from './testkit';
 
 describe('gear', () => {
@@ -227,6 +227,19 @@ describe('loot on the ground', () => {
       const p = run(r.s, secs(ARPG.lie));
       expect(got(p)).toBe(gap === 1); expect(p.s.loot).toHaveLength(gap === 1 ? 0 : 1);
     }
+  });
+  it('dropped out of the bag it stays by you, comes back only once you\'ve been away, and is gone when you leave', () => {
+    const s = arena(['goblin', 0, -30]), at = { ...s.player.pos }; s.loot = [];
+    layDown(s, { id: 900, kind: 'feet', name: 'Boots', level: 1, suffixes: [], stats: { sta: 1 } });
+    const stood = run(s, secs(3)); expect(got(stood)).toBe(false);
+    stood.s.player.pos = { x: at.x - LOOT.reach - 1, z: at.z }; const off = run(stood.s, 2); // (a few steps: not away)
+    off.s.player.pos = { ...at }; const near = run(off.s, 2); expect(got(near)).toBe(false);
+    near.s.player.pos = { x: at.x - LOOT.away - 3, z: at.z }; const away = run(near.s, 2); expect(away.s.loot).toHaveLength(1);
+    const left = run(structuredClone(away.s), secs(HEARTH.cast + 1), k => ({ hearth: k === 0 }));
+    expect(left.events.some(e => e.type === 'hearthed')).toBe(true); expect(left.s.loot).toHaveLength(0); expect(left.s.lying).toBeUndefined();
+    away.s.player.pos = { ...at };
+    const full = run(structuredClone(away.s), 2, { bagRoom: 0, bagFull: true }); expect(got(full)).toBe(false); expect(full.s.loot).toHaveLength(1);
+    const back = run(away.s, 2); expect(back.events.some(e => e.type === 'pickup' && !!e.again)).toBe(true); expect(back.s.loot).toHaveLength(0);
   });
   it('renames what was saved under an older name, and keeps it its set\'s', () => {
     const was = (name: string, kind: Item['kind'], rarity?: Item['rarity']) => upgradeItem({ id: 1, kind, name, level: 60, rarity, suffixes: [], stats: { str: 5 } })!;

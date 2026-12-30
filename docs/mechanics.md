@@ -58,7 +58,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   attributes, weighted by class: each point of the main attribute (a Warrior's Strength, a Hunter's Agility) 1, of
   Stamina 0.5, of a Warrior's or Paladin's Agility 0.3, of Spirit 0.25, and nothing for an attribute that isn't the
   class's (a caster's Agility, a Hunter's, Rogue's or Druid's Strength; Steve 2026-12-23). Tap one to compare it with
-  what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand, the Off hand offered only once Dual Wield is learnt (Steve, 2026-12-18); before, it just goes in the main hand) or Discard it;
+  what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand, the Off hand offered only once Dual Wield is learnt (Steve, 2026-12-18); before, it just goes in the main hand) or **Drop** it (Steve 2026-12-30, in place of Discard): it lies on the ground by your feet till you leave the zone, and is picked up again only by walking back over it once you've been 6 m away (`LOOT.away`, `layDown`);
   tap a worn piece to see it. Changes made from the pause menu work straight away.
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
   settlement's market, the only place to sell (Steve 2026-12-18: every settlement has a market and a tavern, both
@@ -75,8 +75,8 @@ stats. Everything is saved in the browser (`warrior-character`).
 - **Grey junk:** a kill has a **40%** chance, **15%** in a dungeon or raid (a boss or rare elite always, worth ×4), of a piece of junk
   (15% and 10% while mobs came in packs of three to six, Steve's bag filling too fast; each is worth as much more in a dungeon, so a kill pays the same), one of what WoW's own creature leaves in that place, as often as it does
   (Steve 2026-12-28; 481 of WoW's, each with its own picture: `docs/junk.md`; `greysOf` in `src/engine/junk.ts`),
-  worth `(2 + 3 × pace(level)) × 0.4 ÷ its chance` copper ±30% (a boss's or rare's `(2 + 3 × pace(level)) × 4`). It can't be worn: it's kept until sold (or discarded).
-  The same greys **stack**, up to **64** a slot (`BAG.stack`), sold or discarded a stack at a time; one with a stack to go on is picked up even with the bag full.
+  worth `(2 + 3 × pace(level)) × 0.4 ÷ its chance` copper ±30% (a boss's or rare's `(2 + 3 × pace(level)) × 4`). It can't be worn: it's kept until sold (or dropped).
+  The same greys **stack**, up to **64** a slot (`BAG.stack`), sold or dropped a stack at a time; one with a stack to go on is picked up even with the bag full.
   **Auto loot junk** (a tick in the inventory, on to start, each character's own): off, greys are left behind (Steve 2026-12-24).
 - **Loose copper** (Steve, 2026-12-18, from a WoW levelling clip): the folk who carry money (`COIN_FOLK`: people of every
   kind, not beasts, spirits or the mindless dead) have an **80%** chance of `1.5 × pace(level)` copper ±60% in their
