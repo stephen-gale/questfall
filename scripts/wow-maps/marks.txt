@@ -573,7 +573,7 @@ Broken Pillar|stones|53,46
 Caverns of Time|hourglass|64,50
 Southbreak Shore|treasure|63,59
 Abyssal Sands|beastbones|46,43
-Steamwheedle Port|-|67,22
+Steamwheedle Port|steamwheedle|67,22
 Zul'Farrak|trollaltar|38,20
 Sandsorrow Watch|banditcamp|40,28
 Thistleshrub Valley|-|28.6,67

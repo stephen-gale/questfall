@@ -434,23 +434,6 @@ def ethcamp():
     for x, y, s, t, z in ((-3.9, -1.0, 0.95, 10, 0), (-4.9, -0.7, 0.95, -6, 0), (-4.4, -0.85, 0.85, 14, 0.95), (4.0, -1.2, 0.95, -12, 0), (4.9, -0.4, 0.8, 24, 0), (3.6, -3.2, 0.75, 30, 0), (-2.8, -3.4, 0.75, -20, 0)): k.ethcrate(x, y, s, t, z)
     k.ethlamp(-2.8, -1.8, 2.9, -1); k.ethlamp(2.9, -2.2, 2.9, 1); k.ethlamp(-6.2, 1.4, 2.6, 1); k.ethlamp(6.2, 1.2, 2.6, -1); m = k.mark(); k.lathe([(0.02, 0), (0.4, 0.5), (0.02, 1.0)], (0, 0, 0), 6, ARC2); k.group(m, loc=(0, 4.6, 5.0)); return k
 
-def goblintown():
-    """Area 52: thick pink-grey plastered walls, their round towers capped in coiled copper, a gate of blue steel plates leaned together
-    under lamps, blue domes and a rocket within."""
-    k = Legion('lm_area_fifty', 225); C = (0, 2.4); R = 6.4; V = [(math.radians(a)) for a in (-68, -22, 24, 68, 112, 156, 202, 248)]; P0 = [(math.cos(a) * R, C[1] + math.sin(a) * R * 0.88) for a in V]
-    for i, (p, q) in enumerate(zip(P0, P0[1:])):
-        d = Vector((q[0] - p[0], q[1] - p[1], 0)); L = d.length; m = k.mark(); k.box((L, 0.9, 2.3), (0, 0, 0), paint=GOBWALL, taper=1.0); k.box((L, 1.15, 0.45), (0, 0, 0), paint=GOBWALL); k.box((L, 0.66, 0.24), (0, 0, 2.25), paint=GOBWALL); [k.box((0.05, 0.96, k.r.uniform(0.6, 1.1)), (k.r.uniform(-L / 2, L / 2) * 0.8, 0, k.r.uniform(0.4, 1.1)), rot=(0, k.r.uniform(-25, 25), 0), paint=P('#6e5c68', None)) for _ in range(2)]; k.group(m, rot=(0, 0, math.degrees(math.atan2(d.y, d.x)))); k.group(m, loc=((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0))
-    for x, y in P0: k.lathe([(0.95, 0), (0.8, 0.5), (0.72, 2.9), (0.8, 3.0)], (x, y, 0), 10, GOBWALL); [k.ring(q, 2.95 + 0.2 * j, 0.22, (x, y), n=12, paint=COPPER) for j, q in enumerate((0.72, 0.6, 0.42))]; k.cyl(0.24, 0.05, 0.4, (x, y, 3.55), n=6, paint=GOBORANGE)
-    F = P0[0][1] + 0.1
-    for s in (-1, 1):
-        k.fin([(s * 2.1, F, -0.1), (s * 1.6, F, 1.7), (s * 0.5, F, 3.4), (s * 0.1, F, 3.9)], [1.3, 1.25, 1.0, 0.7], [0.7, 0.7, 0.6, 0.5], GOBDOME); k.fin([(s * 2.1, F - 0.4, 0.2), (s * 1.62, F - 0.4, 1.7), (s * 0.56, F - 0.36, 3.3)], [0.4, 0.4, 0.3], [0.16] * 3, GOBORANGE); [k.ball(0.13, p, paint=COPPER, sub=1) for p in ((s * 1.5, F - 0.42, 0.5), (s * 2.5, F - 0.42, 0.7), (s * 1.0, F - 0.4, 2.0), (s * 1.75, F - 0.4, 2.3))]; k.cyl(0.18, 0.3, 0.35, (s * 1.3, F - 0.7, 2.5), rot=(120, 0, 0), n=8, paint=IRON); k.ball(0.24, (s * 1.3, F - 0.95, 2.3), paint=LIGHTY, sub=1)
-    k.fin([(-1.3, F - 0.2, 2.2), (0, F - 0.35, 1.9), (1.3, F - 0.2, 2.2)], [0.7] * 3, [0.08] * 3, REDCLOTH, side=(0, 0, 1))
-    for x, y, r in ((-2.8, 3.8, 1.7), (3.0, 4.2, 1.5)): k.cyl(r, r * 0.96, 0.7, (x, y, 0), n=14, paint=GOBWALL); k.lathe([(r * 1.16, 0.65), (r * 1.1, 0.9), (r * 0.9, 1.3), (r * 0.5, 1.7), (r * 0.14, 1.85)], (x, y, 0), 16, GOBDOME); k.ring(r * 0.32, 1.76, 0.2, (x, y), n=10, paint=COPPER); [k.tube([(x + math.cos(a) * r * 1.12, y + math.sin(a) * r * 1.12, 0.9), (x + math.cos(a) * r * 0.92, y + math.sin(a) * r * 0.92, 1.34), (x + math.cos(a) * r * 0.4, y + math.sin(a) * r * 0.4, 1.8)], 0.06, IRON, n=4) for a in (i / 6 * math.tau for i in range(6))]; k.ball(0.2, (x, y - r * 1.02, 0.6), paint=LIGHTY, sub=1)
-    # (The rocket, on its fins; stalls under bright cloth.)
-    k.lathe([(0.55, 0.9), (0.8, 1.6), (0.85, 3.6), (0.6, 4.8), (0.02, 6.0)], (0.2, 5.2, 0), 12, GOBDOME); [k.ring(q, z, 0.2, (0.2, 5.2), n=12, paint=GOBORANGE) for q, z in ((0.84, 1.7), (0.86, 3.5))]; [k.fin([(0.2 + c * 0.7, 5.2 + s * 0.7, 2.2), (0.2 + c * 1.3, 5.2 + s * 1.3, 1.2), (0.2 + c * 1.4, 5.2 + s * 1.4, 0)], [0.2, 0.26, 0.2], [0.7, 0.6, 0.4], GOBORANGE, side=(-s, c, 0)) for c, s in ((math.cos(a), math.sin(a)) for a in (i / 3 * math.tau - 1.57 for i in range(3)))]; k.ball(0.26, (0.2, 4.42, 3.0), scale=(1, 0.5, 1), paint=LIGHTY, sub=1)
-    for x, y, p, t in ((-1.6, 0.6, P('#a08a2c', '#c0a83c'), 14), (1.6, 0.2, P('#34588a', '#4a74a8'), -12), (3.6, 1.4, REDCLOTH, -30)): m = k.mark(); k.fin([(-0.8, 0, 1.4), (0, 0, 1.6), (0.8, 0, 1.4)], [1.2] * 3, [0.07] * 3, p, side=(0, 1, -0.2)); [k.cyl(0.06, 0.06, 1.4, (a * 0.75, b * 0.5, 0), n=5, paint=TIMBER) for a in (-1, 1) for b in (-1, 1)]; k.box((1.3, 0.6, 0.6), (0, 0, 0), paint=GOBWOOD); k.group(m, rot=(0, 0, t)); k.group(m, loc=(x, y, 0))
-    k.crate(3.6, -5.0, 0.7, 16); k.barrel(4.4, -4.6, 0.36); k.cart(-3.8, -5.0, 60); return k
-
 def gyrobridge():
     """The Gyro-Plank Bridge: two orange-planked spans thrust out from rock on hulls of blue slate and copper gear, a sprung mat of steel
     between them, lamps standing up out of it."""
@@ -594,7 +577,7 @@ def ravenwood():
 
 ALL = { 'blacktemple': blacktemple, 'citadel': citadel, 'felhold': felhold, 'felpost': felpost, 'forgecamp': forgecamp, 'legionhold': legionhold, 'felthrone': felthrone, 'aggonar': aggonar, 'felpits': felpits, 'reaver': reaver, 'handguldan': handguldan, 'damnation': damnation, 'felforge': felforge,
     'garadar': garadar, 'magharpost': magharpost, 'spikepost': spikepost, 'kilsorrow': kilsorrow, 'falconwatch': lambda: bloodtower('lm_falcon_tower'), 'firewing': lambda: bloodtower('lm_firewing_tower', True, 219), 'manaforge': manaforge, 'tempestkeep': tempestkeep, 'ecodome': dome, 'stormspire': lambda: dome('lm_storm_spire', True, 223),
-    'ethcamp': ethcamp, 'goblintown': goblintown, 'gyrobridge': gyrobridge, 'kirinvar': kirinvar, 'minetent': minetent, 'ogrila': ogrila, 'crystalspine': lambda: ogrila('lm_crystal_spine', False, 230), 'redcrystal': redcrystal, 'oshugun': oshugun, 'ancestors': ancestors, 'elements': elements, 'shatterpoint': shatterpoint, 'voidrift': voidrift, 'ravenwood': ravenwood }
+    'ethcamp': ethcamp, 'gyrobridge': gyrobridge, 'kirinvar': kirinvar, 'minetent': minetent, 'ogrila': ogrila, 'crystalspine': lambda: ogrila('lm_crystal_spine', False, 230), 'redcrystal': redcrystal, 'oshugun': oshugun, 'ancestors': ancestors, 'elements': elements, 'shatterpoint': shatterpoint, 'voidrift': voidrift, 'ravenwood': ravenwood }
 if __name__ == '__main__':
     for n, f in ALL.items():
         if not WANT or n in WANT: f().export(OUT)

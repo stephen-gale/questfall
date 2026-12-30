@@ -1,4 +1,4 @@
-import { PACT_KITS, pactModel, SHARED_KITS, YARD } from './pactTowns';
+import { GOBLIN_KITS, PACT_KITS, pactModel, SHARED_KITS, YARD } from './pactTowns';
 import { describe, expect, it } from 'vitest';
 import { hasQuests, MAPS, type ZoneId } from './maps';
 import { mapFor, PACT_TOWNS, questsFor } from './maps/pact';
@@ -82,7 +82,7 @@ describe("the Horde's towns", () => {
   }, 120000);
   it('are built of their own people\'s buildings (docs/horde-towns.md), every one standing and every one a model', () => {
     const models = import.meta.glob('../../public/models/props/lm_*.glb');
-    for (const [k, kit] of Object.entries({ ...SHARED_KITS, ...PACT_KITS })) {
+    for (const [k, kit] of Object.entries({ ...GOBLIN_KITS, ...SHARED_KITS, ...PACT_KITS })) {
       const p = at(k as WildKind).town!.pieces, count = (kind: string) => p.filter(q => q.kind === kind).length;
       const built = [...kit.halls, ...kit.homes];
       for (const id of built) expect(count(`t_home_pt${id}`), `${k} ${id}`).toBe(built.filter(x => x === id).length);

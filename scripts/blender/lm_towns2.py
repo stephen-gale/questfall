@@ -132,37 +132,6 @@ def thalanaar():
     k.tube([(0, 1.0, 5.2), (0, 1.0, 5.9)], [0.2, 0.12], W, n=7); k.ball(0.26, (0, 1.0, 6.1), paint=PINKLIT, sub=2)
     k.cyl(1.25, 1.35, 0.45, (1.4, -2.3, 0), n=12, paint=st.tones[0]); k.cyl(1.0, 1.0, 0.05, (1.4, -2.3, 0.43), n=12, paint=WELL); [k.rock(0.42, (1.4 + math.cos(a) * 1.55, -2.3 + math.sin(a) * 1.4, 0), paint=ROCK) for a in (0.3, 1.5, 3.6, 5.2)]; k.lantern(-1.8, -2.4); k.menhir(-3.0, -0.6, 1.3, 0.8, 18); k.bush(3.3, 0.6, 0.5); return k
 
-# ---- the goblins' ----
-def gobdome(k, x, y, r, wall, band, seams=True):
-    """A goblin house: a plastered drum with a stepped skirt, a patched dome with a round hatch and a vent on top."""
-    k.lathe([(r * 1.1, 0), (r * 1.06, r * 0.5), (r * 1.16, r * 0.56), (r * 1.16, r * 0.68), (r * 0.98, r * 0.72)], (x, y, 0), 16, wall); k.lathe([(r * 0.96, 0), (r * 0.9, r * 0.24), (r * 0.7, r * 0.5), (r * 0.4, r * 0.66), (r * 0.26, r * 0.7)], (x, y, r * 0.7), 16, wall); k.cyl(r * 0.3, r * 0.24, r * 0.12, (x, y, r * 1.38), n=10, paint=band)
-    for i in range(8): a = (i + 0.5) / 8 * math.tau; k.tube([(x + math.cos(a) * r * q, y + math.sin(a) * r * q, r * z) for q, z in ((0.98, 0.72), (0.92, 0.95), (0.72, 1.21), (0.42, 1.37))], 0.055, band, n=4); k.box((0.3, 0.3, 0.16), (x + math.cos(a) * r * 1.12, y + math.sin(a) * r * 1.12, r * 0.67), rot=(0, 0, math.degrees(a)), paint=band)
-    F = y - r * 1.06; k.prism([(x + math.cos(t) * 0.6, 0.9 + math.sin(t) * 0.6) for t in [math.pi * i / 8 for i in range(9)]] + [(x - 0.6, 0), (x + 0.6, 0)], F - 0.16, F + 0.5, band); k.prism([(x + math.cos(t) * 0.44, 0.9 + math.sin(t) * 0.44) for t in [math.pi * i / 8 for i in range(9)]] + [(x - 0.44, 0), (x + 0.44, 0)], F - 0.24, F + 0.4, VOID)
-def goblin(name, seed, wall, band, sign, st=SCORCHED):
-    k = Town(name, seed, st); gobdome(k, -0.7, 0.9, 2.5, wall, band); gobdome(k, 2.5, 1.7, 1.25, wall, band); sign(k); k.tube([(1.0, 3.2, 0), (1.05, 3.25, 2.6), (1.4, 3.2, 3.0)], 0.16, GOBST, n=7); k.barrel(-3.5, -1.3, 0.36); k.barrel(-3.2, -2.0, 0.36); k.crate(3.3, -1.0, 0.7, 14); k.crate(2.7, -1.7, 0.55, -20); return k
-def wrench(k):
-    """(Gadgetzan's: a giant spanner reared up through the roof on a timber frame, a red pennant behind it.)"""
-    m = k.mark(); k.box((0.62, 0.34, 3.9), (0, 0, 0), paint=GOBST); k.box((0.3, 0.42, 3.0), (0, 0, 0.4), paint=P('#3e5466', '#506a7e', 0.7, 0.2)); k.prism([(math.cos(math.radians(a)) * r, 4.6 + math.sin(math.radians(a)) * r) for a, r in [(-90, 1.0), (-45, 1.05), (0, 1.0), (45, 1.1), (62, 1.15), (62, 0.5), (90, 0.3), (118, 0.5), (118, 1.15), (135, 1.1), (180, 1.0), (225, 1.05)]], -0.24, 0.24, GOBST); k.cyl(0.55, 0.55, 0.5, (0, 0.25, 0.1), rot=(90, 0, 0), n=8, paint=GOBST); k.cyl(0.24, 0.24, 0.56, (0, 0.28, 0.1), rot=(90, 0, 0), n=6, paint=VOID)
-    k.group(m, rot=(0, 52, 0)); k.group(m, loc=(-1.9, 1.0, 3.6)); [k.tube([(-0.7 + x, 0.9 + y, 2.6), (-0.2 + x * 0.4, 0.95, 5.0)], 0.12, TIMBER, n=5) for x in (-0.9, 0.9) for y in (-0.6, 0.6)]
-    k.cyl(0.07, 0.05, 2.2, (-2.0, 1.9, 2.4), n=5, paint=TIMBER_D); k.fin([(-2.0, 1.9, 4.4), (-2.7, 1.9, 4.2), (-3.3, 1.9, 4.45)], [0.8, 0.7, 0.1], [0.05] * 3, GOBRED, side=(0, 0, 1))
-def fist(k):
-    """(Everlook's: a sprung, jointed arm swinging a great boxy hammer over the dome.)"""
-    k.cyl(0.5, 0.6, 0.5, (-0.7, 0.9, 3.4), n=10, paint=GOBST); p = [(-0.7, 0.9, 3.8), (-0.1, 0.9, 4.6), (0.3, 0.9, 5.4), (0.0, 0.9, 6.3)]; k.tube(p, [0.36, 0.34, 0.33, 0.36], COPPER, n=9); [k.ball(0.46, p[i], paint=GOBST, sub=2) for i in (1, 2)]; [k.ring(0.42, 0, 0.1, (0, 0), n=9, paint=IRON) for i in ()]
-    m = k.mark(); k.box((2.3, 1.35, 1.35), (0, 0, 0), paint=P('#7a3c34', '#94524a', 0.7, 0.3, var='#68322c'), bevel=0.2); [k.box((0.26, 1.5, 1.5), (s * 0.75, 0, -0.07), paint=IRON) for s in (-1, 1)]; k.group(m, rot=(0, -24, 0)); k.group(m, loc=(0.0, 0.9, 6.2)); k.icicles((-2.9, -1.5, 1.6), (1.4, -1.9, 1.6), 9, 0.35); k.snow([(-0.7, 0.9, 3.1, 1.0, 0.3), (2.5, 1.7, 1.5, 0.7, 0.4), (-3.4, 0.2, 0, 0.6, 0.4), (3.6, 0.6, 0, 0.6, 0.4)])
-def bottle(k):
-    """(K3's: a bottle as big as the house stood in its roof, a bright label round it.)"""
-    k.lathe([(0.75, 0), (0.78, 1.5), (0.7, 1.85), (0.34, 2.25), (0.32, 2.9), (0.4, 2.95), (0.4, 3.15), (0.02, 3.2)], (-0.7, 0.9, 3.2), 14, BOTTLE); k.lathe([(0.81, 0), (0.83, 1.0), (0.8, 1.02)], (-0.7, 0.9, 3.55), 14, LABEL); k.prism([(-0.7 - 0.3, 3.9), (-0.7 + 0.3, 3.9), (-0.7, 4.4)], 0.02, 0.12, GOBRED); k.lathe([(1.0, 0), (0.85, 0.24)], (-0.7, 0.9, 3.1), 12, GOBST); k.snow([(2.5, 1.7, 1.5, 0.7, 0.4), (-3.4, 0.4, 0, 0.6, 0.4), (3.6, 0.6, 0, 0.6, 0.4), (-0.7, 0.9, 6.35, 0.25, 0.4)]); k.icicles((-2.9, -1.5, 1.6), (1.4, -1.9, 1.6), 9, 0.3)
-def rocket():
-    """Area 52: the silver rocket on its fins on the pad, a gantry up its side, a goblin dome behind."""
-    k = Town('lm_pt_rocket', 843, SCORCHED); X = -0.5; Y = 0.2; k.cyl(2.5, 2.6, 0.3, (X, Y, 0), n=16, paint=GOBST); k.cyl(2.1, 2.1, 0.08, (X, Y, 0.3), n=16, paint=IRON); k.lathe([(0.75, 0), (1.0, 0.4), (0.9, 0.7)], (X, Y, 0.45), 14, IRON)
-    k.lathe([(0.95, 1.1), (1.2, 2.2), (1.22, 4.0), (1.05, 5.2), (0.72, 6.3), (0.3, 7.2), (0.05, 7.6)], (X, Y, 0), 16, ROCKET); [k.lathe([(r, 0), (r + 0.06, 0.1), (r, 0.24)], (X, Y, z), 16, p) for r, z, p in ((1.24, 2.1, BRASSG), (1.27, 3.9, BRASSG), (0.98, 5.4, IRON))]; k.cyl(0.05, 0.04, 0.9, (X, Y, 7.5), n=5, paint=IRON); k.ball(0.14, (X, Y, 8.45), paint=GLASSW, sub=1)
-    for i in range(3): a = -math.pi / 2 + i * math.tau / 3 + 0.5; c, s = math.cos(a), math.sin(a); k.fin([(X + c * 1.0, Y + s * 1.0, 3.0), (X + c * 1.75, Y + s * 1.75, 1.8), (X + c * 2.0, Y + s * 2.0, 0.35)], [1.1, 1.0, 0.7], [0.2] * 3, ROCKET, side=(c, s, 0)); k.ball(0.32, (X + c * 2.0, Y + s * 2.0, 0.5), paint=GOBRED, sub=2)
-    for z in (4.7,): k.cyl(0.42, 0.42, 0.16, (X, Y - 1.02, z), rot=(90, 0, 0), n=12, paint=BRASSG); k.cyl(0.3, 0.3, 0.22, (X, Y - 1.02, z), rot=(90, 0, 0), n=12, paint=GLASSW)
-    k.box((0.7, 0.2, 1.2), (X, Y - 1.2, 2.45), paint=IRON); gobdome(k, 2.5, 1.9, 1.4, PLUMD, GOBST)
-    for sx in (0, 1):
-        for sy in (0, 1): k.tube([(1.1 + sx * 0.9, -1.3 + sy * 0.9, 0), (1.1 + sx * 0.9, -1.3 + sy * 0.9, 5.2)], 0.08, TIMBER, n=4)
-    for i in range(5): z = 0.9 + i * 1.0; k.box((1.1, 1.1, 0.09), (1.55, -0.85, z), paint=OLDWOOD); k.tube([(1.1, -1.32, z), (2.0, -1.32, z + 1.0 if i < 4 else z + 0.2)], 0.05, TIMBER_D, n=4)
-    k.box((1.0, 0.7, 0.09), (0.9, -0.7, 4.9), paint=OLDWOOD); k.crate(-3.4, -1.5, 0.7, 10); k.barrel(3.4, -1.7, 0.36); k.barrel(3.0, -2.3, 0.36); return k
 BRASSG = P('#a87a2c', '#c8983e', 0.72, 0.25)
 
 # ---- Outland's ----
@@ -279,7 +248,6 @@ def violetcitadel():
 ALL = { 'dolanaar': lambda: treetower('lm_pt_dolanaar', EVIOLET, EBARK, PINKLIT, 830), 'auberdine': lambda: twohall('lm_pt_auberdine', ETEAL, 831), 'astranaar': astranaar, 'nighthaven': lambda: twohall('lm_pt_nighthaven', EJADE, 833, wood=P('#5c5a50', '#6e6c60', 0.74, 0.3), lit=TEALLIT), 'sanctuary': sanctuary, 'nijeltower': nijel,
     'cenhold': lambda: cenarion('lm_pt_cenhold', Stone('#80707a', '#70626c', '#907e88', '#9e8c92', '#5e505a', '#42383e'), 836), 'cenrefuge': lambda: cenarion('lm_pt_cenrefuge', Stone('#5c6884', '#505c78', '#687494', '#7884a0', '#444e68', '#30384c'), 837, GLOW),
     'feathermoon': lambda: treetower('lm_pt_feathermoon', EJADE, GREYBARK, TEALLIT, 840, leaf=CROWN_G, spike=True), 'sylvanaar': lambda: treetower('lm_pt_sylvanaar', ETEAL, PALEBARK, TEALLIT, 841, leaf=Paint('#5c5434', top='#847a48', dark=0.6, blotch=0.4), spike=True), 'stonecolonnade': colonnade, 'thalanaar': thalanaar,
-    'gadgetzan': lambda: goblin('lm_pt_gadgetzan', 842, SANDD, GOBST, wrench), 'everlook': lambda: goblin('lm_pt_everlook', 844, ICED, GOBST, fist), 'kthree': lambda: goblin('lm_pt_kthree', 845, ICED, GOBST, bottle), 'rocket': rocket,
     'honorhold': honorhold, 'allerian': allerian, 'telaar': telaar, 'wildhammer': wildhammer, 'northkeep': lambda: northkeep('lm_pt_northkeep', 860), 'northkeepsnow': lambda: northkeep('lm_pt_northkeepsnow', 861, True), 'amberpine': amberpine, 'argentstand': argentstand, 'argentgate': argentvanguard, 'violetcitadel': violetcitadel }
 if __name__ == '__main__':
     for n, f in ALL.items():

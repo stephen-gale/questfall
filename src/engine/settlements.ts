@@ -3,7 +3,7 @@
 // repainted in the zone's own colours (`SETTLE_PAINT`, drawn over the pack's palette in src/ui/world.ts), the buildings a
 // place of its kind would have, and what stands about between them, taken from the zone's own scenery.
 
-import { PACT_KITS, SHARED_KITS, type Kit } from './pactTowns';
+import { GOBLIN_KITS, PACT_KITS, SHARED_KITS, type Kit } from './pactTowns';
 import type { Faction } from './sides';
 import { CAMP_LIES, LIES, PACT_LIES, SHARED_FLY, type Lie } from './townLies';
 
@@ -90,7 +90,7 @@ export const SETTLES: Record<string, Settle> = {
   borean: s('harbour', 'blue', 'blacksmith'), howlingfjord: s('highland', 'blue', 'church'), dragonblight: s('snowy', 'blue', 'church'), grizzly: s('wood', 'blue', 'lumbermill', 2), zuldrak: s('dust', 'yellow', 'church', 3),
   sholazar: s('fern', 'green', 'lumbermill', 3, true), stormpeaks: s('ember', 'green', 'blacksmith', 2), icecrown: s('snowy', 'yellow', 'church', 3), crystalsong: s('elven', 'blue', 'church'), wintergrasp: s('snowy', 'red', 'blacksmith', 3, true),
   // Outland's.
-  hellfire: s('ember', 'blue', 'blacksmith'), zangarmarsh: s('marsh', 'green', 'lumbermill', 2), terokkar: s('wood', 'blue', 'lumbermill', 2), nagrand: s('dust', 'blue', 'church', 2), bladesedge: s('elven', 'blue', 'lumbermill', 2), netherstorm: s('sand', 'red', 'blacksmith', 2), shadowmoon: s('highland', 'yellow', 'blacksmith', 2),
+  hellfire: s('ember', 'blue', 'blacksmith'), zangarmarsh: s('marsh', 'green', 'lumbermill', 2), terokkar: s('wood', 'blue', 'lumbermill', 2), nagrand: s('dust', 'blue', 'church', 2), bladesedge: s('elven', 'blue', 'lumbermill', 2), netherstorm: s('dust', 'red', 'blacksmith', 2), shadowmoon: s('highland', 'yellow', 'blacksmith', 2),
   // The dungeons' camps.
   ramparts: s('ember', 'blue'), bloodfurnace: s('ember', 'green'), shatteredhalls: s('ember', 'red'), slavepens: s('marsh', 'blue'), underbog: s('marsh', 'yellow'), steamvault: s('marsh', 'red'),
   manatombs: s('gloom', 'blue'), auchenai: s('gloom', 'red'), sethekk: s('gloom', 'yellow'), shadowlab: s('gloom', 'green'), oldhillsbrad: s('lake', 'yellow'), blackmorass: s('marsh', 'green'),
@@ -104,15 +104,15 @@ export const SETTLES: Record<string, Settle> = {
   sunkentemple: s('marsh', 'green'), blackrockdepths: s('ember', 'yellow'), lowerblackrock: s('ember', 'red'), upperblackrock: s('ember', 'blue'), diremauleast: s('wood', 'green'), diremaulwest: s('wood', 'blue'), diremaulnorth: s('wood', 'yellow'),
   crypt: s('blight', 'green'), stratholmeliving: s('blight', 'red'), stratholmedead: s('blight', 'yellow'),
 };
-for (const [k, kit] of Object.entries(SHARED_KITS)) SETTLES[k].kit = kit;
+for (const [k, kit] of Object.entries({ ...SHARED_KITS, ...GOBLIN_KITS })) SETTLES[k].kit = kit;
 /** The building each town is known by in WoW (Steve 2026-12-27: "Sentinel hill is missing its iconic watch tower"), standing among the houses
  *  every town shares: `lm_pt_<id>`, scripts/blender/lm_towns.py and lm_towns2.py. The pictures, and the places WoW gave none: docs/landmark-census.md. */
 export const OWN: Record<string, string> = {
   plains: 'lionspride', westfall: 'senttower', redridge: 'lakehall', haunted: 'darkhall', hillsbrad: 'southhall', dunmorogh: 'thunderbrew', lochmodan: 'stoutlager', wetlands: 'menethilkeep', dustwallow: 'foothold', blastedlands: 'nethergarde',
-  epl: 'lhchapel', searinggorge: 'thoriumtower', peaks: 'morganruin', jungle: 'bootybay', desert: 'gadgetzan', snow: 'everlook',
+  epl: 'lhchapel', searinggorge: 'thoriumtower', peaks: 'morganruin',
   teldrassil: 'dolanaar', darkshore: 'auberdine', moonwood: 'astranaar', moonglade: 'nighthaven', felwood: 'sanctuary', desolace: 'nijeltower', silithus: 'cenhold',
-  hellfire: 'honorhold', zangarmarsh: 'cenrefuge', terokkar: 'allerian', nagrand: 'telaar', bladesedge: 'sylvanaar', netherstorm: 'rocket', shadowmoon: 'wildhammer',
-  borean: 'northkeep', howlingfjord: 'northkeep', dragonblight: 'northkeepsnow', grizzly: 'amberpine', zuldrak: 'argentstand', stormpeaks: 'kthree', icecrown: 'argentgate', crystalsong: 'violetcitadel',
+  hellfire: 'honorhold', zangarmarsh: 'cenrefuge', terokkar: 'allerian', nagrand: 'telaar', bladesedge: 'sylvanaar', shadowmoon: 'wildhammer',
+  borean: 'northkeep', howlingfjord: 'northkeep', dragonblight: 'northkeepsnow', grizzly: 'amberpine', zuldrak: 'argentstand', icecrown: 'argentgate', crystalsong: 'violetcitadel',
 };
 /** The same of the Alliance's towns in the Horde's country. */
 export const CAMP_OWN: Record<string, string> = { canyons: 'stonecolonnade', thousandneedles: 'thalanaar', forest: 'feathermoon' };

@@ -9,7 +9,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Bosses fight harder, in dungeons, raids and quests; dungeon mobs are a little easier',
     'Diablo mode in Settings, Gameplay: 4x the mobs, 4x quest counts, attacks you step out of',
     'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
-    'Menethil Harbor, Southshore and fourteen more towns stand on the water, docks inside',
+    'Goblin towns built as WoW\'s, from Booty Bay to Area 52; waterside towns stand on the water',
     'The Wetlands\' Cursed Marines are ghostly soldiers with a quest; banshees coloured as WoW\'s',
     'Every ability has its own use: about 30 changed over all ten classes; Ambush eased',
     'Settings in four pages, a global cooldown to try there; better gear marked rightly in bags',

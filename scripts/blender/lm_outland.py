@@ -604,16 +604,6 @@ def minetent():
     k.box((1.6, 1.0, 0.7), (4.2, -2.0, 0.4), rot=(0, 0, 20), paint=WOOD); [k.cyl(0.4, 0.4, 0.14, (4.2 + sx * 0.6, -2.0 + sy * 0.6, 0.4), rot=(90, 0, 20), n=9, paint=IRON) for sx in (-1, 1) for sy in (-1, 1)]; k.export(OUT)
 
 
-def goblinfort():
-    """Cosmowrench: a lobed, rounded goblin wall of pale plaster with knobbed towers, a riveted steel gate, rocket scrap outside."""
-    k = Kit('lm_goblin_fort', seed=1449); W = Paint('#c0b0b8', top='#ece0e4', dark=0.45, blotch=0.25); O = Paint('#c07838', top='#f0b070', dark=0.5); ST = Paint('#6a7894', top='#a4b0cc', dark=0.45)
-    for i, (a, x, y) in enumerate(ring(18, 5.6, -58, 238)): k.box((2.2, 0.9, 2.4), (x, 0.8 + y, 0), rot=(0, 0, math.degrees(a) + 90), paint=W, bevel=0.2); k.box((2.3, 1.1, 0.3), (x, 0.8 + y, 2.4 + i % 2 * 0.04), rot=(0, 0, math.degrees(a) + 90), paint=O, bevel=0.1)
-    for a in (-52, 0, 60, 120, 180, 232): c, s = math.cos(math.radians(a)) * 5.7, math.sin(math.radians(a)) * 5.7; k.cyl(0.9, 0.75, 3.4, (c, 0.8 + s, 0), n=9, paint=W); k.ball(0.75, (c, 0.8 + s, 3.7), paint=O, sub=2)
-    k.box((4.4, 0.4, 3.4), (0, -4.0, 0), paint=ST, bevel=0.1); k.box((0.3, 0.5, 3.4), (0, -4.1, 0), paint=O); [k.ball(0.16, (x, -4.25, z), paint=O, sub=1) for x in (-1.8, -1.0, 1.0, 1.8) for z in (0.5, 1.7, 2.9)]
-    k.cyl(2.0, 2.0, 1.6, (-1.4, 2.0, 0), n=12, paint=W); k.ball(2.1, (-1.4, 2.0, 1.6), scale=(1, 1, 0.55), paint=ST, sub=2); k.cyl(0.8, 0.8, 3.0, (2.2, 1.6, 0), n=9, paint=ST); k.cyl(1.0, 0.1, 1.2, (2.2, 1.6, 3.0), n=9, paint=REDR)
-    k.cyl(0.6, 0.6, 2.0, (4.4, -6.0, 0.6), rot=(90, 0, 60), n=9, paint=ST); k.cyl(0.6, 0.05, 0.9, (3.0, -6.8, 0.6), rot=(90, 0, -120), n=9, paint=O); k.export(OUT)
-
-
 def gyrobridge():
     k = Kit('lm_gyro_bridge', seed=1450); O = Paint('#c07838', top='#f0b070', dark=0.5, blotch=0.3); R = Paint('#5a4470', top='#8468a0', dark=0.42, blotch=0.35); LT = Paint('#ffe0a0', glow=('#ffb850', 1.3), refine=False)
     for s in (-1, 1): k.cyl(3.4, 2.4, 1.6, (s * 6.4, 0.4, 0), n=9, paint=R, jitter=0.3); k.rock(1.6, (s * 8.2, 2.2, 0.4), paint=R, rough=0.25)
@@ -674,5 +664,5 @@ def altardamnation():
 
 PIECES = {f.__name__: f for f in (hellfirecitadel, felorctower, felorchold, forgecamp, fallenreaver, voidrift, felpool, felthrone, draeneitemple, draeneiruin, draeneitomb, elftower, maghar, redcrystal, floatkeep, spikepost,
           sporeggar, greatshrooms, deadshrooms, spawnglen, coilfang, coilpump, nagatemple, brokenhuts, shroomcave, shattrath, auchindoun, arakkoavillage, greatoaks, terokkrest, halaa, oshugun, elementthrone, ogrehall, gruullair,
-          bladespires, apexis, bloodring, ringoftrials, ancestors, manakeep, etherealcamp, manaforge, tempestkeep, ecodome, stormspire, kirinvar, minetent, goblinfort, gyrobridge, blacktemple, handofguldan, felforge, altardamnation)}
+          bladespires, apexis, bloodring, ringoftrials, ancestors, manakeep, etherealcamp, manaforge, tempestkeep, ecodome, stormspire, kirinvar, minetent, gyrobridge, blacktemple, handofguldan, felforge, altardamnation)}
 if __name__ == '__main__': build(PIECES)

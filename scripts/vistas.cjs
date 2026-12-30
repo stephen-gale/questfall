@@ -38,7 +38,7 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
       const z = __zone(), c = z.flight.at, l = [], lair = z.lairs?.[z.kind], dg = (z.marks ?? []).some(m => m.kind.startsWith('dg_')) || !z.town;
       if (z.kind === 'town') for (const [name, q, d] of [['square', z.town, 6], ['hearth', z.town.hearth, 0], ['landing', z.flight.land, 0], ['start', z.town.start, 0]]) for (const a of [0, 1, 2, 3]) l.push({ name: `${name} ${'nesw'[a]}`, x: q.x, z: q.z, a: a * Math.PI / 2, d });
       else {
-        const ms = (z.marks ?? []).filter(m => m.kind), own = [...new Map((z.town?.pieces ?? []).filter(q => /_pt[a-z]/.test(q.kind)).map(q => [q.kind.replace(/^.*_pt_?/, ''), q]))].sort((a, b) => b[1].r - a[1].r).slice(0, 4);
+        const ms = (z.marks ?? []).filter(m => m.kind), own = [...new Map((z.town?.pieces ?? []).filter(q => /_pt[a-z]/.test(q.kind) && !/^t_(wall|gate|flag)_/.test(q.kind)).map(q => [q.kind.replace(/^.*_pt_?/, ''), q]))].sort((a, b) => b[1].r - a[1].r).slice(0, 9);
         if (dg && lair) l.push({ name: 'lair', ...lair, a: Math.PI, d: 6 });
         for (const q of (z.camps ?? []).filter(q => q.boss)) l.push({ name: `boss ${q.enemies[0]}`, x: q.x, z: q.z, a: Math.PI, d: 6 });
         const called = m => (z.dungeons?.[0]?.places ?? []).reduce((a, q) => Math.hypot(q.x - m.x, q.z - m.z) < Math.hypot(a.x - m.x, a.z - m.z) ? q : a, { x: 1e9, z: 0, name: m.kind }).name;

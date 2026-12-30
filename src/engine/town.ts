@@ -190,7 +190,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       if (kit) {
         // (Their own fence, two lengths to a section, the south one low; their gateway across the way in.)
         if (gate) pieces.push({ kind: `t_gate_pt${kit.gate}`, ...at, rot: side === 'n' ? Math.PI : side === 'e' ? Math.PI / 2 : -Math.PI / 2, scale: 1, r: 0 });
-        else for (const f of [-seg / 4, seg / 4]) pieces.push({ kind: `t_wall_pt${kit.wall}`, x: ns ? at.x + f : at.x, z: ns ? at.z : at.z + f, rot: ns ? 0 : side === 'e' ? Math.PI / 2 : -Math.PI / 2, scale: 1, r: 0, ...(side === 's' ? { sy: 0.65 } : {}) });
+        else for (const f of [-seg / 4, seg / 4]) pieces.push({ kind: `t_wall_pt${f > 0 ? kit.between ?? kit.wall : kit.wall}`, x: ns ? at.x + f : at.x, z: ns ? at.z : at.z + f, rot: ns ? 0 : side === 'e' ? Math.PI / 2 : -Math.PI / 2, scale: 1, r: 0, ...(side === 's' ? { sy: 0.65 } : {}) });
       } else if (settle?.stakes && !gate) {
         // (A palisade: two lengths of stakes to a section. The pack's fence stands to one side of its middle, so it's set back by as much.)
         const rot = ns ? Math.PI / 2 : 0;
@@ -348,7 +348,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     for (let n = 0; n < 8; n++) put('tent', n < 3 ? c : null, 11);
   } else if (kit) {
     // (Its great halls first, then its market, its homes and what's about them; what stands in the middle goes on the green, below.)
-    const halls = kit.halls.map((id, n) => ({ id, way: n ? lie?.hall : lie?.inn })), up = [pieces.length, placed.length], stand = (all: typeof halls) => all.map(({ id, way }) => raise(`t_home_pt${id}`, id, way, true) || raise(`t_home_pt${id}`, id, way)).every(Boolean);
+    const halls = kit.halls.map((id, n) => ({ id, way: n ? lie?.hall : lie?.inn })), up = [pieces.length, placed.length], stand = (all: typeof halls) => all.map(({ id, way }) => raise(`t_home_pt${id}`, id, way, true, kit.fronts) || raise(`t_home_pt${id}`, id, way, undefined, kit.fronts)).every(Boolean);
     if (!stand(halls)) { pieces.length = up[0]; placed.length = up[1]; stand([...halls].reverse()); } // (no room left for the second: that one first)
     // (The widest first, while there's room.)
     for (const id of [kit.stall, ...kit.homes].sort((a, b) => pactRoom(b) - pactRoom(a))) raise(`t_${id === kit.stall ? 'market' : 'home'}_pt${id}`, id);

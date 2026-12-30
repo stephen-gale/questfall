@@ -6,7 +6,7 @@ import sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
 import lm_named, lm_towns2, lm_pact2
 from lm_named import *
-from lm_towns2 import gobdome, moongate, EVIOLET, EPALE, EBEAM, GREYBARK, PINKLIT, TEALLIT, SANDD, GOBST, GOBRED, OLDSTONE, WELL, GLOW
+from lm_towns2 import moongate, EVIOLET, EPALE, EBEAM, GREYBARK, PINKLIT, TEALLIT, SANDD, GOBST, GOBRED, OLDSTONE, WELL, GLOW
 
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT, WANT = ARGS[0], ARGS[1:]
@@ -79,20 +79,6 @@ def baeldun():
     q = k.mark(); k.box((2.2, 1.2, 0.35), (0, 0, 0.45), paint=IRON); k.tube([(-1.1, 0, 1.15), (0.9, 0, 1.15)], [0.62, 0.62], COPPER, n=12); [k.tube([(x, 0, 1.15), (x + 0.12, 0, 1.15)], 0.68, IRON, n=12) for x in (-0.9, 0, 0.75)]; k.tube([(0.9, 0, 1.3), (1.9, 0, 1.55)], [0.3, 0.34], STEEL, n=9); k.cyl(0.16, 0.22, 0.9, (-0.6, 0, 1.7), n=8, paint=STEEL); [k.cyl(0.5, 0.5, 0.2, (x, s * 0.75 + 0.1, 0.5), rot=(90, 0, 0), n=12, paint=TIMBER_D) for x in (-0.8, 0.7) for s in (-1, 1)]; k.group(q, rot=(0, 0, -28)); k.group(q, loc=(-3.2, -2.5, 0))
     m = k.mark(); k.awn(1.9, 1.4, 1.5, TANC); k.group(m, loc=(1.2, -1.6, 0)); k.keg(2.7, -1.9); k.keg(3.4, -1.7, 0.42); k.crate(1.0, -1.7, 0.6, 12); return k
 
-def ratchet():
-    """Ratchet: the goblins' port: a plank pier on fat orange posts, a patched clay dome with its round door, and behind, a loading crane on
-    legs with a green-lidded hopper and purple awnings."""
-    k = Town('lm_pl_ratchet', 924, SCORCHED); gobdome(k, -2.0, 2.0, 2.1, RATWALL, GOBST)
-    X, Y = 2.3, 2.2
-    for a in (-1, 1):
-        for b in (-1, 1): k.tube([(X + a * 1.2, Y + b * 1.0, 0), (X + a * 0.6, Y + b * 0.5, 3.6)], 0.15, GOBST, n=5)
-    [k.box((2.3 - z * 0.3, 0.14, 0.14), (X, Y - 1.0 + z * 0.13, z), paint=RATWOOD) for z in (0.9, 2.0, 3.1)]; k.box((1.9, 1.6, 0.9), (X, Y, 3.5), paint=GOBST); k.cyl(0.62, 0.62, 0.3, (X - 0.4, Y - 0.75, 3.95), rot=(90, 0, 0), n=12, paint=IRON); k.cyl(0.35, 0.35, 0.36, (X - 0.4, Y - 0.74, 3.95), rot=(90, 0, 0), n=10, paint=lm_towns2.BRASSG); k.tube([(X, Y, 4.4), (X + 0.25, Y, 5.4)], [0.35, 0.3], GOBST, n=8); k.lathe([(0.3, 0), (0.9, 0.7), (1.35, 1.0), (1.35, 1.12)], (X + 0.25, Y, 5.3), 8, GOBST); k.cyl(1.25, 1.1, 0.1, (X + 0.25, Y, 6.38), n=8, paint=P('#4a7a34', '#629a46', 0.8, 0.2))
-    [k.fin([(X + s * 0.9, Y - 0.2, 4.0), (X + s * 1.7, Y - 0.3, 3.8), (X + s * 2.1, Y - 0.35, 3.3)], [1.0, 0.9, 0.7], [0.06] * 3, PURPC, side=(0, 1, 0)) for s in (-1, 1)]; k.tube([(X - 0.9, Y - 0.5, 4.2), (X - 2.2, Y - 1.6, 5.0)], 0.13, RATWOOD, n=5); k.tube([(X - 2.2, Y - 1.6, 5.0), (X - 2.2, Y - 1.6, 2.8)], 0.035, IRON, n=4); k.crate(X - 2.2, Y - 1.6, 0.6, 20)
-    P0 = -0.6
-    for i in range(9): k.box((2.1, 0.44, 0.14), (0.2, P0 - i * 0.47, 0.55 + 0.02 * (i % 2)), rot=(0, 0, k.r.uniform(-2, 2)), paint=RATWOOD if i % 2 else P('#b07038', '#c88848', 0.75, 0.3))
-    [k.box((0.2, 4.2, 0.26), (0.2 + s * 0.85, P0 - 1.9, 0.3), paint=TIMBER) for s in (-1, 1)]; [(k.cyl(0.24, 0.22, 1.6, (0.2 + s * 1.2, P0 - y, -0.1), n=8, paint=RATWOOD), k.cyl(0.24, 0.12, 0.18, (0.2 + s * 1.2, P0 - y, 1.5), n=8, paint=RATWOOD), k.ring(0.27, 1.1, 0.14, (0.2 + s * 1.2, P0 - y), n=8, paint=ROPE)) for s in (-1, 1) for y in (0.1, 1.9, 3.8)]
-    k.crate(0.6, -3.9, 0.55, 14); k.group(k.mark()); k.barrel(-2.0, -1.5, 0.4); k.barrel(-2.7, -1.1, 0.4); k.crate(-3.3, -1.8, 0.7, -12); return k
-
 def frayisland():
     """Fray Island: the brawlers' sandy hump with two tall plank lookouts on splayed legs, a stockade hut and a fighting ring of stakes,
     palms leaning over it all."""
@@ -129,18 +115,6 @@ def greatgate():
         for x, y in ((4.9, 0.12), (6.9, 0.4)): k.cyl(0.24, 0.22, 2.9, (s * x, y, 0), n=8, paint=GATET); k.cyl(0.28, 0.0, 0.6, (s * x, y, 2.9), n=8, paint=GATET)
     for q, z in ((0, 4.7), (1, 4.2)): k.tube([(-1.5, -0.1, z), (0, -0.1, z - 0.45), (1.5, -0.1, z)], 0.035, IRON, n=4); [k.ball(0.09, (x, -0.1, z - 0.42), scale=(1, 1, 1.8), paint=TEALP, sub=1) for x in (-0.5, 0.5)]
     k.cart(3.4, -2.4, 30) if False else None; return k
-
-def mudsprocket():
-    """Mudsprocket: a trader's pitch in the mud: a blue sheet slung high between crossed red poles over the counter, a stockade with great
-    yellow tusks behind, a feather-topped barrel stall, a workbench and the goblins' dome and flue."""
-    k = Town('lm_pl_mudsprocket', 927, SCORCHED); gobdome(k, 0.6, 2.9, 1.7, MUDW, GOBST); k.tube(spline([(1.2, 3.0, 2.2), (1.4, 3.0, 3.6), (2.0, 3.0, 4.6), (2.9, 3.0, 5.4)], 2), [0.4, 0.42, 0.46, 0.5, 0.56, 0.62, 0.7][:len(spline([(0, 0, 0)] * 4, 2))], GOBST, n=10)
-    k.palisade([(-4.4, 0.6), (-2.6, 1.3), (0, 1.5)], 1.9); k.palisade([(0, 1.5), (2.6, 1.3), (4.4, 0.6)], 1.9); [k.tusk(x, y, h, (l, 0), 0.24) for x, y, h, l in ((-3.3, 1.5, 3.4, 0.8), (3.2, 1.5, 3.6, 0.9), (0.2, 1.8, 4.4, 0.2))]
-    for s in (-1, 1): k.tube([(s * 1.5, -0.7, 0), (s * 1.6, -0.7, 2.2), (s * 2.3, -0.75, 3.3)], 0.13, GOBRED, n=6); k.tube([(s * 1.5, 0.7, 0), (s * 1.6, 0.7, 3.0)], 0.12, GOBRED, n=6)
-    N = 8; v = []; g = lambda a, b: (a * 2.15, b * 0.95 - 0.1, 3.2 - 0.95 * (1 - a * a) * (0.6 + 0.4 * (b < 0)) - 0.28 * (1 - b) * (1 - a * a) + 0.1 * b); 
-    for t in (0, 0.07): v += [(p[0], p[1], p[2] + t) for p in (g(i / N * 2 - 1, j / N * 2 - 1) for j in range(N + 1) for i in range(N + 1))]
-    M = N + 1; K = M * M; f = [[j * M + i, j * M + i + 1, j * M + M + i + 1, j * M + M + i] for j in range(N) for i in range(N)]; k.mesh(v, f + [[K + q for q in reversed(z)] for z in f] + [[a, a + 1, K + a + 1, K + a] for a in range(N)] + [[N * M + a + 1, N * M + a, K + N * M + a, K + N * M + a + 1] for a in range(N)], BLUEAWN)
-    k.tube([(-1.8, -0.75, 1.0), (1.8, -0.75, 1.0)], 0.12, GOBRED, n=6); k.box((3.0, 0.9, 0.14), (0, 0.1, 0.95), paint=OLDWOOD); [k.pots([(x, 0.0, 0.17)]) for x in ()]; m = k.mark(); [k.box((0.42, 0.42, 0.9), (x, 0, 0), paint=OLDWOOD) for x in (-0.8, 0.8)]; k.box((2.2, 0.7, 0.2), (0, 0, 0.75), paint=RATWOOD); k.ball(0.32, (0.1, 0, 1.2), scale=(1, 0.9, 1.1), paint=TENTW, sub=2); k.group(m, loc=(-3.2, -1.2, 0))
-    k.cyl(0.55, 0.62, 1.7, (3.1, -0.9, 0), n=10, paint=MUDW); k.ring(0.66, 0.4, 0.12, (3.1, -0.9), n=10, paint=IRON); [k.fin([(3.1, -0.9, 1.65), (3.1 + math.cos(a) * 0.4, -0.9 + math.sin(a) * 0.4, 2.1), (3.1 + math.cos(a) * 0.7, -0.9 + math.sin(a) * 0.7, 1.9)], [0.2, 0.3, 0.05], [0.05] * 3, GOBRED, side=(-math.sin(a), math.cos(a), 0)) for a in (i / 7 * math.tau for i in range(7))]; k.fin([(3.7, -0.9, 1.7), (3.95, -0.95, 1.0), (4.0, -1.0, 0.1)], [0.6, 0.7, 0.8], [0.06] * 3, GOBRED, side=(0, 1, 0)); k.crate(1.6, -1.9, 0.5, 16); k.barrel(-1.6, -2.2, 0.36); k.lamp(2.1, -2.4, 1.6); return k
 
 def swarmpillar():
     """The Swarming Pillar: a pale split spire of rock crusted purple with hive, jointed brown legs gripping its sides, five clawed horns
@@ -252,7 +226,7 @@ def cathedral():
         k.ironwall(*(((-6.6, 0.4), (-3.4, 1.0)) if s < 0 else ((3.4, 1.0), (6.6, 0.4))), 3.2); [k.blade(s * x, 0.6, 0, h, s * 0.8, 0.8) for x, h in ((6.8, 5.2), (5.0, 4.2))]
     return k
 
-ALL = { 'silverwing': silverwing, 'thalassian': thalassian, 'arcane': arcanepinnacle, 'baeldun': baeldun, 'ratchet': ratchet, 'fray': frayisland, 'greatgate': greatgate, 'mudsprocket': mudsprocket, 'swarm': swarmpillar, 'valorsrest': valorsrest, 'glory': pathofglory,
+ALL = { 'silverwing': silverwing, 'thalassian': thalassian, 'arcane': arcanepinnacle, 'baeldun': baeldun, 'fray': frayisland, 'greatgate': greatgate, 'swarm': swarmpillar, 'valorsrest': valorsrest, 'glory': pathofglory,
     'atamal': atamal, 'oronok': oronok, 'surge': surgeneedle, 'templelife': templeoflife, 'cathedral': cathedral }
 if __name__ == '__main__':
     for n, f in ALL.items():
