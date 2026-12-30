@@ -35,9 +35,9 @@ checked against it side by side and in the game. The Horde's towns: `docs/horde-
 | Eastern Plaguelands | Light's Hope Chapel | the chapel: a steep tiled roof, a tall narrow belfry, sandbags | `lm_pt_lhchapel` | `Light's_Hope_Chapel` |
 | Searing Gorge | Thorium Point | the Brotherhood's iron-banded watchtower | `lm_pt_thoriumtower` | `Thorium_Point` |
 | Burning Steppes | Morgan's Vigil | the ruined tower the camp is pitched under | `lm_pt_morganruin` | `Morgan's_Vigil` |
-| Stranglethorn Vale | Booty Bay | plank houses on stilts, a crow's-nest tower | `lm_pt_bootybay` | `Booty_Bay` |
-| Tanaris | Gadgetzan | a plated dome with a spanner on it | `lm_pt_gadgetzan` | `Gadgetzan` |
-| Winterspring | Everlook | the same dome in snow, a mallet on it | `lm_pt_everlook` | `Everlook` |
+| Stranglethorn Vale | Booty Bay | plank houses on stilts, a crow's-nest tower | now a whole town of its own: `docs/goblin-towns.md` | `Booty_Bay` |
+| Tanaris | Gadgetzan | a plated dome with a spanner on it | the same | `Gadgetzan` |
+| Winterspring | Everlook | the same dome in snow, a mallet on it | the same | `Everlook` |
 | Teldrassil | Dolanaar | a tree-tower inn, two tiers of violet roof | `lm_pt_dolanaar` | `Dolanaar` |
 | Darkshore | Auberdine | the long inn under a blue saddle roof with curling horns | `lm_pt_auberdine` | `Auberdine` |
 | Ashenvale | Astranaar | the inn behind the moon gate | `lm_pt_astranaar` | `Astranaar` |
@@ -53,16 +53,18 @@ checked against it side by side and in the game. The Horde's towns: `docs/horde-
 | Terokkar Forest | Allerian Stronghold | a white tower with a gold wing curling up it | `lm_pt_allerian` | `Allerian, Allerian2` |
 | Nagrand | Telaar | a brown draenei hull split round a crystal | `lm_pt_telaar` | `Telaar` |
 | Blade's Edge Mountains | Sylvanaar | a tree tower, teal roofed | `lm_pt_sylvanaar` | `Sylvanaar` |
-| Netherstorm | Area 52 | the rocket on its pad | `lm_pt_rocket` | `Area_52` |
+| Netherstorm | Area 52 | the rocket on its pad | a whole town now: `docs/goblin-towns.md` | `Area_52` |
 | Shadowmoon Valley | Wildhammer Stronghold | the green gates in a dwarven wall | `lm_pt_wildhammer` | `Wildhammer_Stronghold, Wildhammer_Keep` |
 | Borean Tundra | Valiance Keep | a round timbered tower house with a lookout | `lm_pt_northkeep` | `Valiance_Keep` |
 | Howling Fjord | Valgarde | the same | `lm_pt_northkeep` | none of its own; Valiance_Keep shows the same buildings |
 | Dragonblight | Wintergarde Keep | the same under snow | `lm_pt_northkeepsnow` | none of its own; Valiance_Keep |
 | Grizzly Hills | Amberpine Lodge | the lodge and its flaring timber tower | `lm_pt_amberpine` | `Amberpine_Lodge` |
 | Zul'Drak | The Argent Stand | a troll ziggurat with a brazier on top | `lm_pt_argentstand` | `The_Argent_Stand` |
-| The Storm Peaks | K3 | a goblin dome with a green bottle on it | `lm_pt_kthree` | `K3` |
+| The Storm Peaks | K3 | a goblin dome with a green bottle on it | the same | `K3` |
 | Icecrown | The Argent Vanguard | the green-timbered gate towers | `lm_pt_argentgate` | `Argent_Vanguard` |
 | Crystalsong Forest | Dalaran | the Violet Citadel's spires | `lm_pt_violetcitadel` | `Violet_Citadel, Dalaran_Northrend` |
+
+(The Night Elves', Telaar's and the dwarves' are whole towns too since 2026-12-30: `docs/alliance-towns.md`.)
 
 To add one: build it, `node scripts/landmarks.mjs <dir>`, its row in `pactSolids.ts` (`scripts/blender/solid.py`), in `TALL` (`pactTowns.ts`) if it's over
 6 m, its light in `PACT_LAMPS` (`src/ui/light.ts`), then `OWN`; then `doorways.mjs` and `surfaces.mjs`. It stands facing the camera, along the back of the
@@ -151,7 +153,7 @@ name on WoW's list is ours, or has a reason) couldn't see, and what was done:
 3. **Ways into dungeons.** WoW's lists of a zone's places leave most out. Each dungeon and raid must now have its way in standing in its zone (`DOORS`).
 4. **Lists cut short.** Long wiki pages lost their ends when read: 40 more names, Borean Tundra's most of all.
 5. **"Part of" another place.** 188 names counted as part of a bigger landmark; each was held against its picture in the third look, below.
-6. **Not caught yet:** a town needs only its one best-known building; statues, ships and docks WoW gives no name aren't on any list; the Isle of
+6. **Not caught yet:** a town needed only its one best-known building (since 2026-12-30 every building is listed: `scripts/wow-maps/townbuildings.txt`); statues, ships and docks WoW gives no name aren't on any list; the Isle of
    Quel'Danas and Hrothgar's Landing aren't zones of ours.
 
 Built after it (`scripts/blender/lm_named3.py`, `lm_named4.py`; each beside its picture and in the game):

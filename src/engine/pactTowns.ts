@@ -17,6 +17,8 @@ export interface Kit {
   heart: [kind: string, r: number];
   /** Its fence and gateway, if it has any. */
   wall?: string; gate?: string;
+  /** A length of its wall without a post, by turns with the other. */
+  between?: string;
   /** Its watchtowers: the first at a corner of its fence, the rest inside. */
   watch?: string[];
   /** What stands either side of each way in. */
@@ -25,10 +27,13 @@ export interface Kit {
   about?: [kind: string, r: number][];
   /** Its people's own things, over and over wherever the ground's barest (`YARD`). */
   yard: string[];
+  /** Its great buildings face the camera, whichever side of the green they're on. */
+  fronts?: boolean;
 }
 /** What stands about the yards (scripts/blender/lm_pact3.py), and how wide each is solid (m). */
 export const YARD: Record<string, number> = { stores: 1.3, hidestores: 1.3, spit: 1.2, tanrack: 1.1, spears: 1, fishrack: 1.2, logpile: 1.2, bones: 0.8, headstones: 1,
-  fwlamp: 0.5, fwplanter: 0.8, fwbench: 1.2, fwtopiary: 0.6, trlamp: 0.5, trbarrels: 0.8, azgems: 0.8, azcrates: 1, azscrap: 0.9, aztorch: 0.4, blgems: 0.8, bltorch: 0.4, ebrack: 1.1, ebribs: 2.2, ebtorch: 1, ebcage: 0.8, ...ALLIANCE_YARD };
+  fwlamp: 0.5, fwplanter: 0.8, fwbench: 1.2, fwtopiary: 0.6, trlamp: 0.5, trbarrels: 0.8, azgems: 0.8, azcrates: 1, azscrap: 0.9, aztorch: 0.4, blgems: 0.8, bltorch: 0.4, ebrack: 1.1, ebribs: 2.2, ebtorch: 1, ebcage: 0.8,
+  gobcans: 0.8, gobcrates: 0.9, gobmachine: 1.6, gobspot: 0.7, bbgoods: 1.2, bbpile: 0.5, bbshark: 1.7, ...ALLIANCE_YARD };
 const FIRE: Kit['heart'] = ['lm_org_bonfire', 1.4], PIT: Kit['heart'] = ['lm_firepit', 0.7];
 const pt = (id: string, r: number): [string, number] => [`lm_pt_${id}`, r];
 const ORC = { yard: ['stores', 'spit', 'spears', 'tanrack', 'logpile', 'bones', 'stores', 'spears'], stall: 'stall', heart: FIRE, flag: 'banner' }, STAKES = { wall: 'stakes', gate: 'gate' };
@@ -64,6 +69,16 @@ export const SHARED_KITS: Record<string, Kit> = {
   // Death's Breach, the Ebon Blade's, whichever side they were born to.
   enclave: { yard: ['ebrack', 'ebtorch', 'ebcage', 'headstones', 'ebtorch', 'ebrack', 'bones'], stall: 'ebstall', heart: pt('ebfire', 2.2), flag: 'ebflag', halls: ['ebdais', 'ebforge'], homes: ['ebtent', 'ebtent2', 'ebtent', 'ebtent2'], about: [pt('ebribs', 2.2)] },
 };
+/** The goblins' towns, whichever side finds them (docs/goblin-towns.md; lm_goblin.py, lm_goblin2.py): clay and steel in Tanaris, ice and steel in the
+ *  north, pink clay and copper out in the Netherstorm, and Booty Bay's crooked planks and red tiles. */
+const clay = (p: string, tank = 'gobtank') => ({ stall: `${p}stall`, wall: `${p}wall`, between: `${p}wall2`, gate: `${p}gate`, fronts: true, flag: 'gobflag', watch: [tank] });
+export const GOBLIN_KITS: Record<string, Kit> = {
+  jungle: { fronts: true, yard: ['bbgoods', 'bbpile', 'gobcans', 'bbgoods', 'bbpile', 'gobcrates'], stall: 'bbstall', heart: pt('bbshark', 1.7), flag: 'bbpile', halls: ['bbport', 'bbsailor'], homes: ['bbware', 'bbhouse1', 'bbhouse2', 'bbhouse1'] },
+  desert: { ...clay('gz'), yard: ['gobcans', 'gobcrates', 'gobmachine', 'gobcans', 'gobcrates'], heart: pt('gzwrench', 1.9), halls: ['gzinn', 'gzcage'], homes: ['gzdome', 'gzvault', 'gzhut', 'gzhut'] },
+  snow: { ...clay('ev', 'gobtanksnow'), yard: ['gobcrates', 'gobcans', 'gobmachine', 'gobcrates', 'gobcans'], heart: pt('gobmachine', 1.6), halls: ['evobs', 'evinn'], homes: ['evdome', 'evhut', 'evhut'] },
+  stormpeaks: { ...clay('k3', 'gobtanksnow'), yard: ['gobcans', 'gobspot', 'gobcrates', 'gobmachine', 'gobcans'], heart: pt('gobmachine', 1.6), halls: ['k3stack', 'k3inn'], homes: ['k3dome', 'k3hut', 'k3hut'], about: [pt('gobspot', 0.7)] },
+  netherstorm: { ...clay('a5'), yard: ['gobcans', 'gobmachine', 'gobcrates', 'gobcans', 'gobcrates'], heart: pt('gobmachine', 1.6), halls: ['a5inn', 'a5rocket'], homes: ['a5dome', 'a5vault', 'a5hut', 'a5hut'] },
+};
 /** His own where the Alliance has another (maps/pact.ts). */
 export const PACT_KITS: Record<string, Kit> = {
   hillsbrad: { ...BRILL, halls: ['brillhall', 'brillhouse'], homes: ['brillhouse', 'brillhouse', 'brillhouse', 'ridgetent'], about: [pt('dbanner', 0.4)] },
@@ -93,9 +108,9 @@ export const PACT_KITS: Record<string, Kit> = {
 };
 
 /** The ones tall enough to hide what's behind them (over 6 m): only ever along the back of the town. */
-const TALL = new Set([...ALLIANCE_TALL, 'inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'trolwatch', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch', 'fwinn', 'fwspire', 'trinn', 'trtower', 'bltower', 'ebdais',
-  'senttower', 'lakehall', 'darkhall', 'southhall', 'menethilkeep', 'foothold', 'nethergarde', 'lhchapel', 'thoriumtower', 'morganruin', 'bootybay', 'dolanaar', 'auberdine', 'nighthaven', 'astranaar', 'sanctuary', 'nijeltower', 'cenhold', 'cenrefuge', 'feathermoon', 'sylvanaar', 'thalanaar',
-  'gadgetzan', 'everlook', 'kthree', 'rocket', 'honorhold', 'allerian', 'telaar', 'northkeep', 'northkeepsnow', 'amberpine', 'argentstand', 'violetcitadel']);
+const TALL = new Set([...ALLIANCE_TALL, 'bbport', 'bbsailor', 'evobs', 'k3stack', 'a5rocket', 'inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'trolwatch', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch', 'fwinn', 'fwspire', 'trinn', 'trtower', 'bltower', 'ebdais',
+  'senttower', 'lakehall', 'darkhall', 'southhall', 'menethilkeep', 'foothold', 'nethergarde', 'lhchapel', 'thoriumtower', 'morganruin', 'dolanaar', 'auberdine', 'nighthaven', 'astranaar', 'sanctuary', 'nijeltower', 'cenhold', 'cenrefuge', 'feathermoon', 'sylvanaar', 'thalanaar',
+  'honorhold', 'allerian', 'telaar', 'northkeep', 'northkeepsnow', 'amberpine', 'argentstand', 'violetcitadel']);
 export const isTall = (id: string) => TALL.has(id);
 const idOf = (kind: string) => /^(?:t_[a-z]+_pt|lm_pt_)(\w+)$/.exec(kind)?.[1] ?? '';
 /** The model of one of their pieces (ui/world.ts). */
@@ -106,7 +121,8 @@ export const pactDoor = (kind: string): number | undefined => {
   const s = PACT_SOLIDS[idOf(kind)];
   if (!s) return undefined;
   const mid = s.filter(([x]) => Math.abs(x) < 1.2); // (or, with its door to one side, whatever reaches the middle)
-  return Math.max(...(mid.length ? mid : s.filter(([x, , r]) => Math.abs(x) < r)).map(([, z, r]) => z + r));
+  const near = mid.length ? mid : s.filter(([x, , r]) => Math.abs(x) < r);
+  return Math.max(...(near.length ? near : s).map(([, z, r]) => z + r)); // (open all round, a gazebo: its posts)
 };
 /** How much room one takes (m, from its middle). */
 export const pactRoom = (id: string) => Math.max(...PACT_SOLIDS[id].map(([x, z, r]) => Math.max(Math.abs(x), Math.abs(z)) + r));

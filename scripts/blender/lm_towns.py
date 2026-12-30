@@ -256,29 +256,10 @@ def morganruin():
     for s in (-1, 1): k.box((0.8, 0.8, 1.5), (s * 3.0, -2.2, 0), paint=st.tones[1]); k.box((1.0, 1.0, 0.24), (s * 3.0, -2.2, 1.5), paint=st.trim); k.cyl(0.42, 0.55, 0.3, (s * 3.0, -2.2, 1.74), n=8, paint=st.foot)
     k.fire(-1.9, -3.0, 0.8); return k
 
-def bootybay():
-    """Booty Bay: a cream-washed house under red tiles with a stumpy lighthouse rising out of it, all up on piles, and at its side the
-    ship's hull they made a home of."""
-    k = Town('lm_pt_bootybay', 811, SCORCHED); Z = 1.1; W = 5.4
-    for x in (-3.9, -2.3, -0.7, 0.9, 2.5, 3.9):
-        for y in (-1.5, 0.4, 2.4): k.cyl(0.17, 0.15, Z + (0.9 if y == -1.5 and abs(x) > 3 else 0), (x, y, 0), n=7, paint=TIMBER, rot=(k.r.uniform(-3, 3), k.r.uniform(-3, 3), 0))
-    for i in range(21): k.box((0.38, 4.6, 0.12), (-4.0 + i * 0.4, 0.5, Z + k.r.uniform(-0.02, 0.03)), paint=PLANK if i % 3 else OLDWOOD)
-    k.box((3.6, 2.6, 1.9), (-1.9, 1.3, Z + 0.1), paint=CREAMW); m = k.mark(); k.pitched(1.3, Z + 1.95, 1.3, -2.1, 2.1, TILE_R, rows=5, ends=CREAMW, over=0.4); k.group(m, rot=(0, 0, 90)); k.group(m, loc=(-1.9, 1.3, 0))
-    k.bigwindow(-2.9, -0.04, Z + 0.55, 0.6, 0.95); k.round_door(-0.02, 0.85, 1.55, Z + 0.08, x=-1.5, wood=False, deep=0.3); k.box((3.7, 0.16, 0.18), (-1.9, -0.02, Z + 0.1), paint=TIMBER)
-    X = 0.35; k.lathe([(1.05, 0), (0.85, 2.0), (0.75, 4.1), (1.05, 4.35), (1.05, 4.55)], (X, 1.5, Z + 0.05), 10, CREAMW); k.ring(0.94, Z + 2.0, 0.2, (X, 1.5), n=10, paint=TILE_R.rows[0]); k.cyl(0.6, 0.6, 0.85, (X, 1.5, Z + 4.6), n=8, paint=GLASSW)
-    for i in range(8): a = i / 8 * math.tau; k.box((0.1, 0.1, 0.9), (X + math.cos(a) * 0.68, 1.5 + math.sin(a) * 0.68, Z + 4.58), paint=TIMBER); k.box((0.08, 0.08, 0.4), (X + math.cos(a) * 1.0, 1.5 + math.sin(a) * 1.0, Z + 4.58), paint=TIMBER)
-    k.hip(1.6, 1.6, Z + 5.45, 0.95, TILE_R, at=(X, 1.5), rows=3, n=8, over=0.3); k.window(X, 0.62, Z + 2.6, 0.4, 0.6, glass=GLASSW)
-    # (The hull, stern on.)
-    m = k.mark(); prof = [(-1.15, 2.9), (-1.35, 1.9), (-1.25, 0.9), (-0.7, 0.15), (0, -0.1), (0.7, 0.15), (1.25, 0.9), (1.35, 1.9), (1.15, 2.9)]; k.prism(prof, -1.7, 2.0, REDPLANK); k.prism([(x * 1.06, z * 1.02 + 0.02) for x, z in prof], -1.8, -1.6, TIMBER)
-    for z in (0.95, 1.95): k.box((2.7, 0.16, 0.16), (0, -1.86, z), paint=TIMBER_D)
-    [k.window(x, -1.84, 2.1, 0.45, 0.5, glass=GLASSW) for x in (-0.6, 0.6)]; k.window(0, -1.84, 1.15, 0.5, 0.45, glass=GLASSW); k.box((2.7, 4.0, 0.18), (0, 0.15, 2.85), paint=PLANK); k.hip(2.3, 2.6, 3.0, 0.9, TILE_R, at=(0, 0.4), rows=3, over=0.2); k.group(m, rot=(0, 7, 14)); k.group(m, loc=(2.7, 0.7, Z - 0.3))
-    for i in range(6): k.box((1.5, 0.36, 0.1), (-1.5, -2.0 - i * 0.32, Z - 0.08 - i * 0.18), paint=OLDWOOD if i % 2 else PLANK)
-    k.tube([(-3.9, -1.5, Z + 0.8), (-3.0, -1.6, Z + 0.55), (-2.3, -1.6, Z + 0.7)], 0.05, ROPE, n=4); k.barrel(-3.5, -2.6, 0.38); k.barrel(-2.9, -3.0, 0.38); k.crate(1.2, -2.4, 0.7, 20); return k
-
 ALL = { 'senttower': senttower, 'lionspride': lionspride, 'lakehall': lambda: townhall('lm_pt_lakehall', Roof('#702018', '#5e1a14', '#461410'), WALLP, 803), 'darkhall': lambda: townhall('lm_pt_darkhall', DARK_R, GLOOMW, 804, GLASSG, GLASSG, wood=P('#4a4650', '#5c5862', 0.72, 0.3), stone=COLD),
     'southhall': lambda: townhall('lm_pt_southhall', OLD_R, GREYB, 805, belfry=True, wood=P('#665e54', '#786e62', 0.72, 0.3)),
     'thunderbrew': lambda: slabinn('lm_pt_thunderbrew', SLAB, SNOW, 806, True), 'stoutlager': lambda: slabinn('lm_pt_stoutlager', PALEST, Paint('#4c6a2a', top='#6e8a3a', dark=0.65, blotch=0.35), 812, cloth=REDCLOTH),
-    'menethilkeep': lambda: citadel('lm_pt_menethilkeep', PALEST, SLATE_B, 813, True), 'foothold': foothold, 'nethergarde': nethergarde, 'lhchapel': lhchapel, 'thoriumtower': irontower_t, 'morganruin': morganruin, 'bootybay': bootybay }
+    'menethilkeep': lambda: citadel('lm_pt_menethilkeep', PALEST, SLATE_B, 813, True), 'foothold': foothold, 'nethergarde': nethergarde, 'lhchapel': lhchapel, 'thoriumtower': irontower_t, 'morganruin': morganruin }
 SLATE_B = Roof('#3c5a78', '#324c68', '#2a4058')
 if __name__ == '__main__':
     for n, f in ALL.items():

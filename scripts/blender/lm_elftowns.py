@@ -88,7 +88,7 @@ def necross(n, C):
     m = k.mark(); k.ribbed(1.7, 3.1, 2.0, -3.1, 3.1, C, rows=8, sag=0.75, over=0.6, ends=C.wood, tip=0.95, r=0.18); k.across(m, 0, 0.6); m = k.mark(); k.ribbed(1.35, 3.2, 2.0, -2.75, 2.85, C, rows=8, sag=0.6, over=0.55, ends=C.wood, tip=0.85, r=0.18); k.group(m, loc=(0, 0.4, 0))
     k.round_door(-1.85, 1.05, 1.65, Z, wood=False); k.roundwindow(0, -1.88, Z + 2.25, 0.4, C); k.ramp(0, -2.0, -3.9, Z, 1.25, C, n=6)
     for s in (-1, 1): k.window(s * 2.05, 0.6, Z + 1.0, 0.7, 0.8, frame=C.beam, glass=C.lit, side=True); k.boulders([(s * 2.5, -1.7, 0.6, 1.0)]); k.globe(s * 1.4, -2.15, Z + 1.9, C.lit); k.tube([(s * 1.4, -1.9, Z + 2.3), (s * 1.4, -2.15, Z + 2.25)], 0.05, C.beam, n=4)
-    return k
+    k.group(0, scale=0.88); return k
 
 def neinn(n, C):
     """The inn: a broad low roof sweeping all round, a second raised over one half with its own great prows and lit gable, a third over the porch
@@ -105,7 +105,7 @@ def neinn(n, C):
     m = k.mark(); k.swoop(1.05, Z + 1.75, 1.2, -1.7, 1.3, C.tiles, sag=0.2, rows=3, over=0.45, ends=C.wood, r=0.15); k.roundwindow(0, -1.95, Z + 2.2, 0.27, C); k.group(m, loc=(0, -1.0, 0)); [k.cyl(0.19, 0.16, 1.75, (s * 1.0, -2.45, Z - 0.1), n=7, paint=C.beam) for s in (-1, 1)]; [k.box((0.6, 0.6, Z), (s * 1.0, -2.45, 0), paint=st.trim) for s in (-1, 1)]
     k.ramp(0, -2.3, -4.1, Z, 1.4, C, n=6)
     for s in (-1, 1): k.tube([(s * 3.8, -1.95, Z + 0.75), (s * 2.5, -1.95, Z + 0.65), (s * 1.1, -1.95, Z + 0.75)], 0.07, C.beam, n=5); [k.box((0.1, 0.1, 0.65), (s * x, -1.95, Z + 0.05), paint=C.wood) for x in (1.8, 2.5, 3.2, 3.8)]; k.globe(s * 1.0, -2.85, Z + 1.35, C.lit); k.tube([(s * 1.0, -2.5, Z + 1.75), (s * 1.0, -2.85, Z + 1.7)], 0.05, C.beam, n=4)
-    k.bush(-3.9, -1.9, 0.5); k.bush(3.9, -1.7, 0.45); return k
+    k.bush(-3.9, -1.9, 0.5); k.bush(3.9, -1.7, 0.45); k.group(0, scale=0.88); return k
 
 def neoutpost(n, C):
     """The outpost: a long base of leaning stone piers, a low slate roof on it, and four great curled horns of stone standing up out of the roof."""

@@ -283,8 +283,7 @@ def racetrack():
         for j in range(4): X = -2.4 + (i + 0.5) * 4.8 / 9; k.box((4.8 / 9, 0.08, 0.42), (X, -0.4 + 0.16 * math.sin((i + 0.5) / 9 * math.pi), 3.55 + j * 0.42 - 0.35 * math.sin((i + 0.5) / 9 * math.pi)), paint=INK if (i + j) % 2 else CHALK)
     for s in (-1, 1):
         for i in range(13): k.cyl(0.27, 0.27, 0.62, (s * (3.4 + 0.02 * i) - 0.0, -7.6 + i * 0.66, 0.27), rot=(90, 0, 0), n=8, paint=GILT if i % 2 else TIMBER)
-    # (The goblins': a crooked timber shop under a green pagoda roof, its stack smoking.)
-    m = k.mark(); k.box((2.6, 2.3, 1.9), (0, 0, 0), paint=OLDWOOD, taper=0.94); [k.box((0.2, 0.2, 2.1), (sx * 1.3, sy * 1.15, 0), paint=TIMBER_D) for sx in (-1, 1) for sy in (-1, 1)]; k.box((1.1, 0.2, 1.4), (0, -1.15, 0), paint=VOID); k.hip(3.4, 3.0, 1.9, 1.1, GOBGREEN, rows=3, curve=0.3, tip=0.3); k.cyl(0.75, 0.7, 0.6, (0, 0, 2.7), n=8, paint=OLDWOOD); k.hip(2.0, 2.0, 3.2, 1.0, GOBGREEN, rows=3, curve=0.3, tip=0.2); k.cyl(0.17, 0.15, 1.8, (1.0, 0.8, 2.2), n=7, paint=IRON); k.group(m, loc=(-6.2, 3.8, 0), rot=(0, 0, 8))
+    # (The goblins' thatched hut is put by it in lm_goblin2.py, which ships it.)
     # (The gnomes': a riveted dome ringed in orange, a round door, bent smokestacks.)
     m = k.mark(); k.cyl(1.75, 1.7, 1.3, (0, 0, 0), n=16, paint=STEEL); k.ring(1.86, 1.2, 0.26, n=16, paint=ORANGE); k.ring(1.86, 0.0, 0.22, n=16, paint=ORANGE); k.ball(1.66, (0, 0, 1.35), scale=(1, 1, 0.72), paint=ORANGE, sub=2); k.cyl(0.6, 0.5, 0.5, (0, 0, 2.4), n=10, paint=STEEL); k.cyl(0.62, 0.62, 0.3, (0, -1.6, 0.85), rot=(90, 0, 0), n=14, paint=ORANGE); k.cyl(0.46, 0.46, 0.36, (0, -1.6, 0.85), rot=(90, 0, 0), n=14, paint=PANE)
     for x, h in ((-1.0, 1.9), (0.9, 2.5)): k.tube([(x, 0.6, 1.8), (x, 0.7, 1.8 + h * 0.7), (x + 0.5, 0.7, 1.8 + h)], [0.2, 0.18, 0.24], IRON, n=8)
@@ -333,7 +332,7 @@ def jadefire():
     k.moss([(-2.9, 2.2, 4.5, 0.55), (5.0, -3.6, 0.3, 0.5), (0.4, 5.4, 1.05, 0.6)]); [k.bush(x, y, 0.55) for x, y in ((-6.0, 3.4), (6.0, 4.2), (1.0, 0.4))]; return k
 
 ALL = { 'brambles': brambles, 'razorfen': razorfen, 'roost': lambda: roost('lm_harpy_roost', REDROCK, 123), 'roost_grey': lambda: roost('lm_harpy_roost_grey', Paint('#6e6a62', top='#96907f', dark=0.6, blotch=0.35, var='#5e5a54'), 123), 'raptornest': raptornest, 'hive': hive, 'twilight': twilight,
-    'geyser': lambda: geyser('lm_geyser', MINERAL, POOL, 127), 'geyser_ice': lambda: geyser('lm_geyser_ice', Paint('#6c7a88', top='#a0b0bc', dark=0.55, blotch=0.35, smooth=True), Paint('#6ab0c4', top='#80c4d4', dark=1.0, blotch=0.1), 127, True), 'landing': landing, 'kurzen': kurzen, 'pirates': piratelanding, 'raceway': racetrack, 'jaedenar': jaedenar, 'dreadmist': dreadmist, 'jadefire': jadefire }
+    'geyser': lambda: geyser('lm_geyser', MINERAL, POOL, 127), 'geyser_ice': lambda: geyser('lm_geyser_ice', Paint('#6c7a88', top='#a0b0bc', dark=0.55, blotch=0.35, smooth=True), Paint('#6ab0c4', top='#80c4d4', dark=1.0, blotch=0.1), 127, True), 'landing': landing, 'kurzen': kurzen, 'pirates': piratelanding, 'jaedenar': jaedenar, 'dreadmist': dreadmist, 'jadefire': jadefire }
 if __name__ == '__main__':
     for n, f in ALL.items():
         if not WANT or n in WANT: f().export(OUT)

@@ -21,8 +21,8 @@ const TURFED = { ...DWARVEN, heart: pt('dwfireg', 1.6), flag: 'dwbannerg', yard:
 
 /** The towns both sides find, or the Horde has another in place of (pactTowns.ts, PACT_KITS). */
 export const ALLIANCE_KITS: Record<string, Kit> = {
-  teldrassil: { ...ELVEN, halls: ['dolanaar', 'neinn'], homes: ['nehouse', 'nehouse', 'nehouse'], about: [pt('nefount', 1.1), pt('necart', 1.8)] },
-  darkshore: { ...ELVEN, halls: ['auberdine', 'neinnd'], homes: ['necrossd', 'nehoused', 'nehoused'], about: [pt('negaz', 2.4), pt('nerune', 1.1)] },
+  teldrassil: { ...ELVEN, halls: ['dolanaar', 'neinn'], homes: ['nehouse', 'nehouse'], about: [pt('nefount', 1.1), pt('necart', 1.8)] },
+  darkshore: { ...ELVEN, halls: ['auberdine', 'neinnd'], homes: ['necrossd', 'nehoused'], about: [pt('negaz', 2.4), pt('nerune', 1.1)] },
   moonwood: { ...ELVEN, halls: ['astranaar', 'neinn'], homes: ['necross', 'nehouse', 'nehouse'], about: [pt('nemoongate', 1.8), pt('neruin', 2)] },
   moonglade: { ...ELVEN, halls: ['nighthaven', 'neinnd'], homes: ['necrossd', 'nehoused', 'nehoused'], about: [pt('negaz', 2.4), pt('nemoongate', 1.8)] },
   felwood: { ...ELVEN, heart: pt('newellp', 2.5), flag: 'felamp', halls: ['sanctuary', 'nehoused'], homes: ['netent', 'nehoused', 'netent', 'netent'], yard: ['felamp', 'neroost', 'necrates', 'felamp', 'nepots', 'neroost', 'nerune'] },
@@ -30,19 +30,19 @@ export const ALLIANCE_KITS: Record<string, Kit> = {
   desolace: { ...ELVEN, halls: ['nijeltower', 'neinn'], homes: ['neoutpost', 'netent', 'netent'], about: [pt('neruin', 2)], yard: ['nestonelamp', 'nelamp', 'neruin', 'necrates', 'nerune', 'nelamp', 'nepots'] },
   silithus: { ...OUTPOST, flag: 'silamp', wall: 'siwall', gate: 'sigate', halls: ['cenhold', 'necrossd'], homes: ['neoutpost', 'netentw', 'netent', 'netent'], yard: ['silamp', 'necrates', 'neroost', 'silamp', 'nerune', 'nepots', 'silamp'] },
   zangarmarsh: { ...OUTPOST, halls: ['cenrefuge', 'neoutpost'], homes: ['neoutpost', 'netent', 'netent', 'netent'], about: [pt('nemoongate', 1.8), pt('nemoongate', 1.8)], yard: ['nelamp', 'necrates', 'nestonelamp', 'nelamp', 'nepots', 'neroost', 'nelamp'] },
-  bladesedge: { ...ELVEN, halls: ['sylvanaar', 'necrossd'], homes: ['nehoused', 'netentw', 'nehoused'], about: [pt('neglaive', 2.3), pt('nemoongate', 1.8), pt('negaz', 2.4), pt('neglaive', 2.3)] },
+  bladesedge: { ...ELVEN, halls: ['sylvanaar', 'necrossd'], homes: ['auberdine', 'nehoused', 'netentw'], about: [pt('neglaive', 2.3), pt('nemoongate', 1.8), pt('negaz', 2.4)] },
   nagrand: { stall: 'telstall', heart: pt('telfount', 2.2), flag: 'telbanner', halls: ['telaar', 'telsmith'], homes: ['telhut', 'telhutb', 'telhut', 'teltent'], yard: ['tellamp', 'telcrates', 'telgems', 'tellamp', 'teltable', 'telbrazier', 'telcrates', 'telgems'] },
-  dunmorogh: { ...SNOWY, halls: ['thunderbrew', 'dwsmiths'], homes: ['dwhouses', 'dwhovels', 'dwtent', 'dwhovels', 'dwtent'] },
+  dunmorogh: { ...SNOWY, halls: ['thunderbrew', 'dwsmiths'], homes: ['dwhovels', 'dwtent', 'dwhovels', 'dwtent'] },
   lochmodan: { ...TURFED, halls: ['stoutlager', 'dwhouseg'], homes: ['dwhouseg', 'dwhovelg', 'dwhovelg', 'dwhovelg'], about: [pt('dwcannon', 1.4)] },
-  hinterlands: { ...TURFED, halls: ['dwkeepg', 'dwtowerg'], homes: ['dwstableg', 'dwtowerg', 'dwstableg'], about: [pt('dwgyro', 2), pt('dwgyro', 2)] },
-  shadowmoon: { ...DWARVEN, heart: pt('dwfirew', 1.6), flag: 'dwbannerw', wall: 'whwall', gate: 'whgate', halls: ['wildhammer', 'dwhousew'], homes: ['dwstablew', 'dwtowerw', 'dwhovelw', 'dwhovelw'], about: [pt('dwgyro', 2)], yard: ['dwlampw', 'dwrack', 'dwkegs', 'dwlampw', 'dwcannon', 'dwbannerw', 'dwbarrow', 'dwlampw'] },
+  hinterlands: { ...TURFED, halls: ['dwkeepg', 'dwsmithg'], homes: ['dwtowerg', 'dwtowerg'], about: [pt('dwgyro', 2), pt('dwgyro', 2)] },
+  shadowmoon: { ...DWARVEN, heart: pt('dwfirew', 1.6), flag: 'dwbannerw', wall: 'whwall', gate: 'whgate', watch: ['whtower', 'whtower'], halls: ['dwkeepw', 'whinn'], homes: ['dwstablew', 'dwtowerw', 'dwhovelw'], about: [pt('dwgyro', 2)], yard: ['dwlampw', 'dwrack', 'dwkegs', 'dwlampw', 'dwcannon', 'dwbannerw', 'dwbarrow', 'dwlampw'] },
   searinggorge: { stall: 'tistall', heart: ['lm_firepit', 0.7], flag: 'tibanner', halls: ['thoriumtower', 'ticrane'], homes: ['titent', 'titent2', 'titent', 'titent2'], yard: ['tilamp', 'tibench', 'tistove', 'tiwood', 'tilamp', 'dwkegs', 'tibench', 'tiwood'] },
 };
 /** The Alliance's in the Horde's country (settlements.ts, CAMP_SETTLES). */
 export const CAMP_KITS: Record<string, Kit> = {
   canyons: { ...ELVEN, halls: ['stonecolonnade', 'neinnd'], homes: ['nehoused', 'netent', 'nehoused', 'netent'], about: [pt('necart', 1.8)] },
   thousandneedles: { ...OUTPOST, halls: ['thalanaar', 'negaz'], homes: ['negaz', 'netent', 'netent'], yard: ['nelamp', 'nerune', 'neroost', 'necrates', 'nestonelamp', 'neroost', 'nepots'] },
-  forest: { ...ELVEN, halls: ['feathermoon', 'neinnd'], homes: ['negaz', 'nehoused', 'negaz', 'nehoused'] },
+  forest: { ...ELVEN, halls: ['feathermoon', 'auberdine'], homes: ['neinnd', 'necrossd'], about: [pt('negaz', 2.4), pt('negaz', 2.4)] },
 };
 /** Those of theirs over 6 m tall, that would hide what's behind them. */
-export const ALLIANCE_TALL = ['neinn', 'neinnd', 'necross', 'necrossd', 'neoutpost', 'telsmith'];
+export const ALLIANCE_TALL = ['neoutpost', 'telsmith', 'whtower'];
