@@ -248,6 +248,77 @@ Checked against the drop tables of the public cmangos databases (Classic, Burnin
 | Sunwell Plateau | Grand Warlock Alythess | wrists, waist, feet |
 | Sunwell Plateau | Lady Sacrolash | wrists, waist, feet |
 
+## The Death Knight's, Tiers 0 to 6
+
+Steve, 2026-12-30: "Is there non class plate that we could guarantee drops for him the same way a set piece is guaranteed to drop?", then "Yes, every slot in every tier". WoW's Death Knight has no set before Tier 7, so where others get their set's piece he gets plate of no class's set, as strong as theirs (`PLATE`, `standIns`, `src/engine/bossLoot.ts`), at the same odds, and from the last boss the tier's token, good for any of the eight. Each is left by whoever leaves it in WoW, but for eight that WoW's bosses there don't leave, as their raids have no plate for that slot outside the class sets: Dark Iron Helm, Shoulders, Plate and Bracers (made by smiths, for Molten Core), Icebane Gauntlets (the same, for Naxxramas), Breastplate of the Chromatic Flight, Dragonbone Wristguards and Gauntlets of the Shining Light. Those come from whoever leaves that slot of the class sets, and only to him.
+
+| Tier | Slot | Piece | Who (place) |
+| --- | --- | --- | --- |
+| 0, 0.5 | head | Grand Crusader's Helm | Balnazzar (Stratholme Main Gate) |
+| 0, 0.5 | shoulders | Shoulderguards of Painful Lessons | Darkmaster Gandling (Scholomance) |
+| 0, 0.5 | chest | Plate of the Shaman King | Highlord Omokk (Lower Blackrock Spire) |
+| 0, 0.5 | wrists | Magically Sealed Bracers | Magister Kalendris (Dire Maul West) |
+| 0, 0.5 | hands | Death Grips | Magistrate Barthilas (Stratholme Service Entrance) |
+| 0, 0.5 | waist | Brigam Girdle | General Drakkisath (Upper Blackrock Spire) |
+| 0, 0.5 | legs | Wraithplate Leggings | Jandice Barov (Scholomance) |
+| 0, 0.5 | feet | Death Knight Sabatons | Marduk Blackpool (Scholomance) |
+| 1 | head | Dark Iron Helm | Garr (Molten Core) |
+| 1 | shoulders | Dark Iron Shoulders | Baron Geddon (Molten Core) |
+| 1 | chest | Dark Iron Plate | Golemagg the Incinerator (Molten Core) |
+| 1 | wrists | Dark Iron Bracers | ordinary mobs (Molten Core) |
+| 1 | hands | Flameguard Gauntlets | Garr (Molten Core), Baron Geddon (Molten Core), Magmadar (Molten Core), Golemagg the Incinerator (Molten Core) |
+| 1 | waist | Onslaught Girdle | Ragnaros (Molten Core) |
+| 1 | legs | Flamewaker Legplates | Garr (Molten Core), Gehennas (Molten Core), Baron Geddon (Molten Core), Shazzrah (Molten Core), Lucifron (Molten Core), Magmadar (Molten Core), Golemagg the Incinerator (Molten Core), Sulfuron Harbinger (Molten Core) |
+| 1 | feet | Core Forged Greaves | Majordomo Executus (Molten Core) |
+| 2 | head | Helm of Endless Rage | Vaelastrasz the Corrupt (Blackwing Lair) |
+| 2 | shoulders | Drake Talon Pauldrons | Firemaw (Blackwing Lair), Ebonroc (Blackwing Lair), Flamegor (Blackwing Lair) |
+| 2 | chest | Breastplate of the Chromatic Flight | Nefarian (Blackwing Lair) |
+| 2 | wrists | Dragonbone Wristguards | Razorgore the Untamed (Blackwing Lair) |
+| 2 | hands | Gauntlets of the Shining Light | Firemaw (Blackwing Lair), Ebonroc (Blackwing Lair), Flamegor (Blackwing Lair) |
+| 2 | waist | Girdle of the Fallen Crusader | Chromaggus (Blackwing Lair) |
+| 2 | legs | Legguards of the Fallen Crusader | Firemaw (Blackwing Lair) |
+| 2 | feet | Chromatic Boots | Chromaggus (Blackwing Lair) |
+| 2.5 | head | Helm of Domination | Ossirian the Unscarred (Ruins of Ahn'Qiraj) |
+| 2.5 | shoulders | Mantle of the Desert Crusade | Princess Yauj (Temple of Ahn'Qiraj) |
+| 2.5 | chest | Breastplate of Annihilation | The Prophet Skeram (Temple of Ahn'Qiraj) |
+| 2.5 | wrists | Hive Defiler Wristguards | Princess Huhuran (Temple of Ahn'Qiraj) |
+| 2.5 | hands | Gauntlets of Annihilation | C'Thun (Temple of Ahn'Qiraj) |
+| 2.5 | waist | Belt of the Sand Reaver | Kurinnaxx (Ruins of Ahn'Qiraj) |
+| 2.5 | legs | Legplates of the Destroyer | Moam (Ruins of Ahn'Qiraj) |
+| 2.5 | feet | Boots of the Fallen Hero | Vem (Temple of Ahn'Qiraj) |
+| 3 | head | Helm of the Unsubmissive | Sapphiron (Naxxramas) |
+| 3 | shoulders | Abomination Shoulderblades | Patchwerk (Naxxramas) |
+| 3 | chest | Plated Abomination Ribcage | Thaddius (Naxxramas) |
+| 3 | wrists | Wristguards of Vengeance | Anub'Rekhan (Naxxramas) |
+| 3 | hands | Icebane Gauntlets | Maexxna (Naxxramas) |
+| 3 | waist | Girdle of Razuvious | Instructor Razuvious (Naxxramas) |
+| 3 | legs | Legplates of Carnage | Heigan the Unclean (Naxxramas) |
+| 3 | feet | Plague-Impervious Boots | Noth the Plaguebringer (Naxxramas) |
+| 4 | head | Thundering Greathelm | Magtheridon (Magtheridon's Lair) |
+| 4 | shoulders | Pauldrons of the Justice-Seeker | Shade of Aran (Karazhan) |
+| 4 | chest | Jade-Skull Breastplate | Nethermancer Sepethrea (The Mechanar) |
+| 4 | wrists | Bladespire Warbands | High King Maulgar (Gruul's Lair), Krosh Firehand (Gruul's Lair), Olm the Summoner (Gruul's Lair), Kiggler the Crazed (Gruul's Lair), Blindeye the Seer (Gruul's Lair) |
+| 4 | hands | Gauntlets of Martial Perfection | Gruul the Dragonkiller (Gruul's Lair) |
+| 4 | waist | Girdle of Truth | Netherspite (Karazhan) |
+| 4 | legs | Wrynn Dynasty Greaves | The Curator (Karazhan) |
+| 4 | feet | Battlescar Boots | Warchief Blackhand (Karazhan) |
+| 5 | head | Fel-Steel Warhelm | Void Reaver (Tempest Keep) |
+| 5 | shoulders | Pauldrons of the Wardancer | Hydross the Unstable (Serpentshrine Cavern) |
+| 5 | chest | Krakken-Heart Breastplate | Lady Vashj (Serpentshrine Cavern) |
+| 5 | wrists | Bracers of Eradication | The Lurker Below (Serpentshrine Cavern) |
+| 5 | hands | Royal Gauntlets of Silvermoon | Kael'thas Sunstrider (Tempest Keep) |
+| 5 | waist | Girdle of the Invulnerable | Leotheras the Blind (Serpentshrine Cavern) |
+| 5 | legs | Greaves of the Bloodwarder | High Astromancer Solarian (Tempest Keep) |
+| 5 | feet | Boots of the Resilient | High Astromancer Solarian (Tempest Keep) |
+| 6 | head | Faceplate of the Impenetrable | Illidan Stormrage (The Black Temple) |
+| 6 | shoulders | Pauldrons of Abyssal Fury | Supremus (The Black Temple) |
+| 6 | chest | Heartshatter Breastplate | Mother Shahraz (The Black Temple) |
+| 6 | wrists | Blessed Adamantite Bracers | Rage Winterchill (Hyjal Summit) |
+| 6 | hands | Gauntlets of Enforcement | Teron Gorefiend (The Black Temple) |
+| 6 | waist | Belt of Seething Fury | Kaz'rogal (Hyjal Summit) |
+| 6 | legs | Legguards of Endless Rage | Archimonde (Hyjal Summit) |
+| 6 | feet | Dreadboots of the Legion | Reliquary of Souls (The Black Temple) |
+
 ## Tier 7
 
 | Place | Who | Leaves |

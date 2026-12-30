@@ -12,7 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Rares hidden till near; villains on maps; total completion; reputation shown per boss',
     'Each people\'s own towns, on WoW\'s spots; 52 villages with every house; 24 more places',
     'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
-    'Death Knights from level 1; 30 abilities changed; WoW\'s global cooldown; Drop for items',
+    'Death Knights from level 1, with plate for each slot; 30 abilities changed; Drop for items',
   ] },
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',

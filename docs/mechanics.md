@@ -2536,8 +2536,9 @@ tiers from vanilla and build them", "Put them in the game every 10 rifts", "buil
 although it can drop standalone epics"). Tier 0's pieces are blue, the others' purple; what sets them apart is that **wearing enough of one changes
 your skills** (`BONUSES` in `src/engine/sets.ts`; Steve 2026-12-23: "The change in abilities comes from set pieces").
 
-**The Death Knight has four: Tiers 7 to 10**, as WoW's Death Knight has none before (Steve 2026-12-25: "don't invent tiers"; `hasSet`, `tiersOf`). Where a place leaves a set he hasn't, its last boss
-leaves him two pieces of no set, one of them an epic as good as the set's pieces, and no token; the place is called by its level, or Harder the second time round, not by a tier (`stepTier`).
+**The Death Knight has four: Tiers 7 to 10**, as WoW's Death Knight has none before (Steve 2026-12-25: "don't invent tiers"; `hasSet`, `tiersOf`). Before Tier 7 he gets WoW's plate of no class's set where others
+get their set's pieces (Steve 2026-12-30: "Yes, every slot in every tier"; `PLATE`, `bossLoot.ts`): eight pieces a tier, one a slot, purple, as strong as the set's, without bonuses, at the same odds, and the same token, good for any of them. Which and whose: `docs/set-drops.md`.
+The place is called by its level, or Harder the second time round, not by a tier (`stepTier`).
 His achievements, collections, wardrobe and count on the character select are of those four (`achievementsOf`).
 
 All go by WoW's own names, a letter or a word changed only where it can't be (Steve 2026-12-23): Cenarion for Cenarion and Stormsage for Stormrage, whose names are
