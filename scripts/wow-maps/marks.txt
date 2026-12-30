@@ -61,7 +61,7 @@ Tower of Ilgalar|magetower|75,50
 Rethban Caverns|koboldcamp|18,22
 @dunmorogh|Dun Morogh|Kharanos|snow
 Coldridge Valley|digsite|26,74
-Gnomeregan|gnomeregan|26,41
+Gnomeregan|gnomeregan|24.3,39.8
 Gol'Bolar Quarry|minehead|68.5,56
 Frostmane Hold|icetrolls|26,51
 The Grizzled Den|yeticave|42,57
@@ -459,7 +459,7 @@ Webwinder Path|webnest|58,72
 Windshear Crag|loggingcamp|68,48
 Mirkfallon Lake|elfpool|49,43
 The Charred Vale|roost|32,66
-Stonetalon Peak|elflodge|37,12
+Stonetalon Peak|elflodge|36.5,7.5
 Grimtotem Post|greattotem|75,87
 Malaka'jin|trollcamp|73,93
 Boulderslide Ravine|koboldcamp|62,90

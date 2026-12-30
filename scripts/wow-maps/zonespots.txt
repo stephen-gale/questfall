@@ -83,7 +83,7 @@ m vulture 103,102 95,103 111,102 93,54 95,61 59,94 78,103 71,43 78,48 86,45 80,4
 @dunmorogh
 t 68,47
 p 22,88 Coldridge Valley
-p 22,27 Gnomeregan
+p 18,25 Gnomeregan
 p 117,55 Gol'Bolar Quarry
 p 22,46 Frostmane Hold
 p 58,57 The Grizzled Den
@@ -753,7 +753,7 @@ p 93,121 Webwinder Path
 p 120,80 Windshear Crag
 p 68,71 Mirkfallon Lake
 p 22,111 The Charred Vale
-p 36,17 Stonetalon Peak
+p 34,9 Stonetalon Peak
 p 138,147 Grimtotem Post
 p 133,158 Malaka'jin
 p 103,153 Boulderslide Ravine
@@ -1967,7 +1967,7 @@ p 59,87 Shadowsight Tower
 p 99,80 Winter's Edge Tower
 p 117,68 Flamewatch Tower
 p 24,83 The Forest of Shadows
-p 19,51 Warsong Camp
+p 19,37 Warsong Camp
 p 134,47 The Steppe of Life
 p 37,24 Glacial Falls
 p 81,33 Central Bridge
@@ -1981,7 +1981,7 @@ m shade 12,65 9,59 12,53 14,72 17,62 8,70 8,47 4,54 14,79 17,56 14,47 9,75 2,65 
 m stormrevenant 16,65 7,60 4,52 7,71 4,65 13,44 11,49 53,97 65,89 110,94 31,86 95,47 106,84 115,21 62,60 104,31 103,58 61,42 128,66 68,54 103,67 90,57 53,28 112,31 98,60 29,25 41,21 43,59 31,49 50,62 31,33 36,60 71,71 38,27 54,40 58,54 31,59 118,64 117,70 112,73 127,56 126,45 141,51 140,45 81,68 87,65 130,52
 m waterelemental 98,60 29,25 41,21 43,59 31,49 50,62 31,33 36,60 71,71 38,27 54,40 58,54 31,59 118,64 117,70 112,73 127,56 126,45 141,51 140,45 81,68 87,65 130,52
 @eversong
-t 75,80
+t 78,70
 p 49,10 The Sunspire
 p 25,12 Shrine of Dath'Remar
 p 25,34 Falthrien Academy

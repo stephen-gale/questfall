@@ -204,7 +204,7 @@ export const DOCKS: Partial<Record<ZoneId, Plan[]>> = {
     { kind: 'bamboo', at: [75.6, 129, 80.8, 132] },
   ],
   hinterlands: [
-    { kind: 'bamboo', at: [148.8, 113, 154.8, 113], name: 'Revantusk Village' },
+    { kind: 'bamboo', at: [155.8, 119, 161.8, 119], name: 'Revantusk Village' },
   ],
   silverpine: [
     { kind: 'dock', at: [80.5, 60.5, 87.5, 60.5], name: 'The Decrepit Ferry' },
