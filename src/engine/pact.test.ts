@@ -1,3 +1,4 @@
+import { ALLIANCE_KITS, CAMP_KITS } from './allianceTowns';
 import { GOBLIN_KITS, PACT_KITS, pactModel, SHARED_KITS, YARD } from './pactTowns';
 import { describe, expect, it } from 'vitest';
 import { hasQuests, MAPS, type ZoneId } from './maps';
@@ -80,10 +81,11 @@ describe("the Horde's towns", () => {
       expect(z.camps.every(c => Math.abs(c.x - t.x) > t.wide / 2 || Math.abs(c.z - t.z) > t.deep / 2), k).toBe(true);
     }
   }, 120000);
-  it('are built of their own people\'s buildings (docs/horde-towns.md), every one standing and every one a model', () => {
+  it('are built of their own people\'s buildings (docs/horde-towns.md, docs/alliance-towns.md), every one standing and every one a model', () => {
     const models = import.meta.glob('../../public/models/props/lm_*.glb');
-    for (const [k, kit] of Object.entries({ ...GOBLIN_KITS, ...SHARED_KITS, ...PACT_KITS })) {
-      const p = at(k as WildKind).town!.pieces, count = (kind: string) => p.filter(q => q.kind === kind).length;
+    const all = [...Object.entries({ ...GOBLIN_KITS, ...SHARED_KITS, ...PACT_KITS }).map(([k, kit]) => ({ k, kit, side: 'horde' as const })), ...Object.entries({ ...ALLIANCE_KITS, ...CAMP_KITS }).map(([k, kit]) => ({ k, kit, side: 'alliance' as const }))];
+    for (const { k, kit, side } of all) {
+      const p = (side === 'horde' ? at(k as WildKind) : zone(zoneSeed(seedFor(1234, side), k as WildKind))).town!.pieces, count = (kind: string) => p.filter(q => q.kind === kind).length;
       const built = [...kit.halls, ...kit.homes];
       for (const id of built) expect(count(`t_home_pt${id}`), `${k} ${id}`).toBe(built.filter(x => x === id).length);
       for (const w of kit.watch ?? []) expect(count(`t_watch_pt${w}`), `${k} ${w}`).toBeGreaterThan(0);

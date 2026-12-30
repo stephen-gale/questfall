@@ -13,4 +13,6 @@ export const STONE = /stonewatch|fenris|tiragarde|azora|ilgalar|if_|dl_|sm_|uc_|
 export const DARK = /cave|mine|tunnel|hollow|burnt|ruin|thorns|razorfen|maraudon|dam|cursed|alterac|monastery|mausoleum|crypt|barrow|grizzled|_den|dreadmist|hive|gruul|rock|broken|deathknell|tranquil|wall_|_pen|sewer|shaft|peak|greymane|shadowfang|homestead|barn|taurajo|sw_tram|sw_stockade/;
 export const COLD = /angrathar|icecrown|saronite|enkilah|scourge|shadow_vault|necropolis|nerubian/;
 /** Where the rules find the wrong face: the doorway as it is (the Dream's gate: its whole pool). */
-export const FIXED = { lm_dream_portal: [{ x: 0, y: 0.05, z: 0.45, nx: 0, nz: 1, w: 2.6, h: 2.45, floor: 3, glow: true, col: [0.33, 1, 0.78] }] };
+export const FIXED = { lm_dream_portal: [{ x: 0, y: 0.05, z: 0.45, nx: 0, nz: 1, w: 2.6, h: 2.45, floor: 3, glow: true, col: [0.33, 1, 0.78] }],
+  // (The elves' tents: a flap's gap, narrowing to its top.)
+  ...Object.fromEntries([['netent', 1.25, 4.2], ['netentw', 1.75, 4]].map(([id, r, h]) => [`lm_pt_${id}`, [{ x: 0, y: 0, z: r * 1.27, nx: 0, nz: 1, w: r * 0.72, h: h * 0.5, floor: 2, glow: false }]])) };

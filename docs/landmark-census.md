@@ -54,7 +54,7 @@ checked against it side by side and in the game. The Horde's towns: `docs/horde-
 | Nagrand | Telaar | a brown draenei hull split round a crystal | `lm_pt_telaar` | `Telaar` |
 | Blade's Edge Mountains | Sylvanaar | a tree tower, teal roofed | `lm_pt_sylvanaar` | `Sylvanaar` |
 | Netherstorm | Area 52 | the rocket on its pad | a whole town now: `docs/goblin-towns.md` | `Area_52` |
-| Shadowmoon Valley | Wildhammer Stronghold | the green gates in a dwarven wall | `lm_pt_wildhammer` | `Wildhammer_Stronghold, Wildhammer_Keep` |
+| Shadowmoon Valley | Wildhammer Stronghold | the green gates in a dwarven wall | `lm_pt_whgate`, `lm_pt_whwall` | `Wildhammer_Stronghold, Wildhammer_Keep` |
 | Borean Tundra | Valiance Keep | a round timbered tower house with a lookout | `lm_pt_northkeep` | `Valiance_Keep` |
 | Howling Fjord | Valgarde | the same | `lm_pt_northkeep` | none of its own; Valiance_Keep shows the same buildings |
 | Dragonblight | Wintergarde Keep | the same under snow | `lm_pt_northkeepsnow` | none of its own; Valiance_Keep |
@@ -63,6 +63,8 @@ checked against it side by side and in the game. The Horde's towns: `docs/horde-
 | The Storm Peaks | K3 | a goblin dome with a green bottle on it | the same | `K3` |
 | Icecrown | The Argent Vanguard | the green-timbered gate towers | `lm_pt_argentgate` | `Argent_Vanguard` |
 | Crystalsong Forest | Dalaran | the Violet Citadel's spires | `lm_pt_violetcitadel` | `Violet_Citadel, Dalaran_Northrend` |
+
+(The Night Elves', Telaar's and the dwarves' are whole towns too since 2026-12-30: `docs/alliance-towns.md`.)
 
 To add one: build it, `node scripts/landmarks.mjs <dir>`, its row in `pactSolids.ts` (`scripts/blender/solid.py`), in `TALL` (`pactTowns.ts`) if it's over
 6 m, its light in `PACT_LAMPS` (`src/ui/light.ts`), then `OWN`; then `doorways.mjs` and `surfaces.mjs`. It stands facing the camera, along the back of the

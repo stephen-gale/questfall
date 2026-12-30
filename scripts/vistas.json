@@ -80,7 +80,7 @@
   "mechanar": ["The Gear Works"],
   "moltencore": ["lair", 0, 3, 3, 0, {"who": [["ragnarros"]]}],
   "moonglade": ["Shrine of Remulos", -50, 0, 3],
-  "moonwood": ["town astranaar", 180, 4],
+  "moonwood": ["town astranaar", -40, 0, 2, 0, { "lens": 30 }],
   "mulgore": ["Thunder Bluff", 20],
   "nagrand": ["Throne of the Elements", 25, -3],
   "naxxramas": ["Kel'Thuzad's Chamber", 0, 0, 2, 0, {"who": [["kelthuzadd", 0, 4]]}],
