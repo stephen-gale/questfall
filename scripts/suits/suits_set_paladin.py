@@ -4,14 +4,6 @@ from suits_set_warrior import edge, scr, BL, dia, bh, SP, openhelm, R_, flat, fp
 from bosshide import *
 from warkit import *
 L3 = lambda q, w, m, h=1.7: (ln(q, w, m), I(q, w * 0.35, D(m, h)))
-import tailor as _tl
-_place = {k: _tl.SHEET[k] for k in ('leg', 'boot', 'hand', 'fore')}; _sheet = _tl.sheet
-def _sheeted(s):
-    """These sheets' boots, gloves and bracers painted a hair smaller, each clear of the next: as they stand the glove runs off the sheet's edge and round on to the leg's."""
-    mine = s.name in ('plate%d' % i for i in range(220, 233)); q = dict(leg=(2.5, 3, 660), boot=(2.5, 342, 660), hand=(2.36, 678, 660), fore=(2.5, 379, 980))
-    for k, v in _place.items(): _tl.SHEET[k] = v[:5] + q[k] if mine else v
-    return _sheet(s)
-_tl.sheet = _sheeted
 def tilt(rows, a, p=0, c=(0.212, 1.107)):
     """Rows for a shoulder's form leant `a` degrees in towards the neck and p degrees back: the arm hangs forward, and takes what's on it outwards and on as it does."""
     k, z, d = math.cos(math.radians(a)), math.sin(math.radians(a)), math.sin(math.radians(p)); out = []

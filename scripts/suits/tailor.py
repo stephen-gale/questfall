@@ -480,6 +480,48 @@ def make(s, b, at):
         for q in qs: F_.append(q[3] + o); o += len(q[0])
         out[slot]['light'] = dict(names=names, V=np.concatenate([q[0] for q in qs]).round(5).ravel().tolist(), C=np.concatenate([q[1] for q in qs]).round(4).ravel().tolist(), J=(np.tile([0, 1, 2, 3], (len(W), 1)) * (W > 0)).ravel().tolist(), W=W.round(4).ravel().tolist(), F=np.concatenate(F_).ravel().tolist())
     return out
+
+# ── The class sets' (sheets numbered from 200) ────────────────────────────────────────────────────────────────────────────────
+def classset(n): return n[-3:].isdigit() and int(n[-3:]) >= 200
+_place, _sheet, _lit = {k: SHEET[k] for k in ('leg', 'boot', 'hand', 'fore')}, sheet, lit
+def sheet(s):   # (their boots, gloves and bracers painted a hair smaller, each clear of the next: the older place runs the glove off the sheet's edge)
+    q = dict(leg=(2.5, 3, 660), boot=(2.5, 342, 660), hand=(2.36, 678, 660), fore=(2.5, 379, 980))
+    for k, v in _place.items(): SHEET[k] = v[:5] + q[k] if classset(s.name) else v
+    return _sheet(s)
+def lit(b, p):   # (a light on the right shoulder alone, its place written as if for the left)
+    if p['on'] != 'pad.r': return _lit(b, p)
+    V, C, w, F_ = _lit(b, {**p, 'on': 'pad'}); return V * [-1, 1, 1], C, {n.replace('.l', '.r'): x for n, x in w.items()}, F_
+def _right(fn):   # on='pad.r': a form or horn on the right shoulder alone, its numbers written as if for the left
+    def one_(s, b, p, *a):
+        d = isinstance(p, dict); on = p['on'] if d else getattr(p, 'on', None)
+        if on != 'pad.r': return fn(s, b, p, *a)
+        if d: return mirror(fn(s, b, {**p, 'on': 'pad'}, *a))
+        p.on = 'pad'
+        try: return mirror(fn(s, b, p, *a))
+        finally: p.on = on
+    return one_
+def _edged(fn):   # a thick form's edge wears the paint just inside it, bent over, not one line of it drawn out into stripes like wood (these sheets only)
+    def one_(s, b, p, *a):
+        w = STEP.get(p.where); st = p.k.get('step') if isinstance(p, form) else None   # (step: how fine a flat form is cut; a flat one needs few corners)
+        if st: STEP[p.where] = st
+        try: r = fn(s, b, p, *a)
+        finally:
+            if st: STEP.pop(p.where) if w is None else STEP.__setitem__(p.where, w)
+        if not (isinstance(p, form) and classset(s.name) and p.k.get('thick', 0) >= 0.025): return r
+        Q, _, rim_ = FLAT[(s.name, id(p))]; n, m = len(Q), len(rim_)
+        if len(r[0]) != 2 * n + 4 * m: return r
+        T = r[2].copy(); z = np.array([WIDE, s.tall]); u, v = T[n:n + m] * z, T[n + m:n + 2 * m] * z; t = v - u; q = np.stack([-t[:, 1], t[:, 0]], 1) / np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-6) * min(p.k['thick'] * 170, 12)
+        T[n + 2 * m:n + 3 * m] = (u + q) / z; T[n + 3 * m:n + 4 * m] = (v + q) / z; return (r[0], r[1], T, *r[3:])
+    return one_
+rod, cut_piece = _right(rod), _right(_edged(cut_piece))
+_sw = swatch
+def _ground(m, z=128):   # 'blued:rrggbb' on a horn: ground, polished steel, a facet's light down it and a few fine scratches, none of the older swatch's mottling
+    if not m.startswith('blued:'): return _sw(m, z)
+    c, _ = G.stuff(m); g = np.linspace(0, 1, z)[:, None] * np.ones((1, z)); x = np.linspace(0, 1, z)[None] * np.ones((z, 1)); rg = np.random.default_rng(sum(map(ord, m))); n = lambda a, b, k: G.noise((z, z), a, b, k)[:z, :z]
+    t = 0.72 + 0.42 * g + 0.035 * n(1.2, 1.2, 1) + 0.05 * n(1.2, 30, 5) + 0.07 * np.clip(n(26, 26, 2), -2, 2) + 0.30 * np.exp(-((x - 0.62) / 0.10) ** 2) - 0.14 * np.exp(-((x - 0.44) / 0.07) ** 2) - 0.12 * np.clip((0.2 - x) / 0.2, 0, 1); Y, X_ = np.mgrid[0:z, 0:z]
+    for i in range(9): a, b, l, w = rg.uniform(0, z), rg.uniform(0, z), rg.uniform(6, 18), rg.uniform(-0.6, 0.6); d = (X_ - b) - w * (Y - a); t += np.where((Y > a) & (Y < a + l), 0.12 * np.exp(-((d - 1.3) / 0.8) ** 2) - 0.14 * np.exp(-(d / 0.7) ** 2), 0)
+    r = c[None, None] * np.clip(t, 0.3, 1.9)[..., None] + (np.clip(t - 1.1, 0, 1) * 0.4)[..., None]; return Image.fromarray((np.clip(np.dstack([r, np.ones((z, z))]), 0, 1) * 255).astype('u1'), 'RGBA')
+swatch = _ground
 def one(a):
     name, dir, out, races = a
     try:

@@ -1,19 +1,9 @@
 # The Death Knight's own sets, Tiers 7 to 10, each piece drawn after WoW's own model of it, seen from all sides (pictures.txt).
 from bosskit import *
 from suits_set_warrior import scr, BL, bh, SP, R_, flat, fp, dish, leaf, half
-from suits_set_paladin import tilt, tusk, sho, air, chain, bootp, around, _sheet as _plain
+from suits_set_paladin import tilt, tusk, sho, air, chain, bootp, around
 from bosshide import *
 from warkit import *
-import tailor as _tl
-_place = {k: _tl.SHEET[k] for k in ('leg', 'boot', 'hand', 'fore')}; _theirs = _tl.sheet
-def _sheeted(s):   # (boots, gloves and bracers painted a hair smaller, each clear of the next)
-    if s.name not in ('plate249', 'plate250', 'plate251', 'plate252'): return _theirs(s)
-    q = dict(leg=(2.5, 3, 660), boot=(2.5, 342, 660), hand=(2.36, 678, 660), fore=(2.5, 379, 980)); [_tl.SHEET.__setitem__(k, v[:5] + q[k]) for k, v in _place.items()]; return _plain(s)
-_tl.sheet = _sheeted; _lit = _tl.lit
-def _lit_right(b, p):   # (a light on the right shoulder alone, its place written as if for the left)
-    if p['on'] != 'pad.r': return _lit(b, p)
-    V, C, w, F_ = _lit(b, {**p, 'on': 'pad'}); return V * [-1, 1, 1], C, {n.replace('.l', '.r'): x for n, x in w.items()}, F_
-_tl.lit = _lit_right
 SHO = dict(slot='shoulders', on='pad'); HEA = dict(slot='head', on='head'); LEFT = dict(on='pad', both=False)
 def vine(q, w, m, hi=1.55, dk=0.22):
     """A raised line of metal: dark round it, its own colour, a light along it."""

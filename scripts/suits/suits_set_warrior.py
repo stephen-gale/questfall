@@ -6,38 +6,7 @@ def openhelm(m, e, brow=104, cheek=52, chin=236, nape=232, x0=74, lip=6, **k):
     P2(f'~{x0+10},{brow+8}! {x0+6},160 {cheek+4},196 {cheek},{chin}! {cheek+lip+3},{chin-10}! {cheek+lip+4},200 {x0+lip+8},162 {x0+lip+12},{brow+8}!', e, t=6, b=2.5)
     P2(f'~304,{nape-lip}! 200,{nape-lip} 130,{nape+4-lip}! {cheek+4},{chin-lip-6} {cheek},{chin}! {cheek+20},{chin-6} 130,{nape+4}! 200,{nape} 304,{nape}!', e, t=5, b=2.5)
 
-def _right(fn):   # on='pad.r': a form or horn on the right shoulder alone, its numbers written as if for the left
-    def one_(s, b, p, *a):
-        d = isinstance(p, dict); on = p['on'] if d else getattr(p, 'on', None)
-        if on != 'pad.r': return fn(s, b, p, *a)
-        if d: return _tl.mirror(fn(s, b, {**p, 'on': 'pad'}, *a))
-        p.on = 'pad'
-        try: return _tl.mirror(fn(s, b, p, *a))
-        finally: p.on = on
-    return one_
-import tailor as _tl
-def _edged(fn):   # a thick form's edge wears the paint just inside it, bent over, not one line of it drawn out into stripes like wood (these sheets only)
-    def one_(s, b, p, *a):
-        w = _tl.STEP.get(p.where); st = p.k.get('step') if isinstance(p, form) else None   # (step: how fine a flat form is cut; a flat one needs few corners)
-        if st: _tl.STEP[p.where] = st
-        try: r = fn(s, b, p, *a)
-        finally:
-            if st: _tl.STEP.pop(p.where) if w is None else _tl.STEP.__setitem__(p.where, w)
-        if not (isinstance(p, form) and s.name.startswith('plate2') and p.k.get('thick', 0) >= 0.025): return r
-        Q, _, rim_ = _tl.FLAT[(s.name, id(p))]; n, m = len(Q), len(rim_)
-        if len(r[0]) != 2 * n + 4 * m: return r
-        T = r[2].copy(); z = np.array([_tl.WIDE, s.tall]); u, v = T[n:n + m] * z, T[n + m:n + 2 * m] * z; t = v - u; q = np.stack([-t[:, 1], t[:, 0]], 1) / np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-6) * min(p.k['thick'] * 170, 12)
-        T[n + 2 * m:n + 3 * m] = (u + q) / z; T[n + 3 * m:n + 4 * m] = (v + q) / z; return (r[0], r[1], T, *r[3:])
-    return one_
-_tl.rod, _tl.cut_piece = _right(_tl.rod), _right(_edged(_tl.cut_piece)); R_ = dict(on='pad.r', both=False)
-_sw = _tl.swatch
-def _ground(m, z=128):   # 'blued:rrggbb' on a horn: ground, polished steel, a facet's light down it and a few fine scratches, none of the older swatch's mottling
-    if not m.startswith('blued:'): return _sw(m, z)
-    c, _ = G.stuff(m); g = np.linspace(0, 1, z)[:, None] * np.ones((1, z)); x = np.linspace(0, 1, z)[None] * np.ones((z, 1)); rg = np.random.default_rng(sum(map(ord, m))); n = lambda a, b, k: G.noise((z, z), a, b, k)[:z, :z]
-    t = 0.72 + 0.42 * g + 0.035 * n(1.2, 1.2, 1) + 0.05 * n(1.2, 30, 5) + 0.07 * np.clip(n(26, 26, 2), -2, 2) + 0.30 * np.exp(-((x - 0.62) / 0.10) ** 2) - 0.14 * np.exp(-((x - 0.44) / 0.07) ** 2) - 0.12 * np.clip((0.2 - x) / 0.2, 0, 1); Y, X_ = np.mgrid[0:z, 0:z]
-    for i in range(9): a, b, l, w = rg.uniform(0, z), rg.uniform(0, z), rg.uniform(6, 18), rg.uniform(-0.6, 0.6); d = (X_ - b) - w * (Y - a); t += np.where((Y > a) & (Y < a + l), 0.12 * np.exp(-((d - 1.3) / 0.8) ** 2) - 0.14 * np.exp(-(d / 0.7) ** 2), 0)
-    r = c[None, None] * np.clip(t, 0.3, 1.9)[..., None] + (np.clip(t - 1.1, 0, 1) * 0.4)[..., None]; return _tl.Image.fromarray((np.clip(np.dstack([r, np.ones((z, z))]), 0, 1) * 255).astype('u1'), 'RGBA')
-_tl.swatch = _ground
+R_ = dict(on='pad.r', both=False)   # (the right shoulder alone)
 BL = lambda m: 'blued:' + m.partition(':')[2]
 def scr(x0, y0, x1, y1, m, n=14, seed=1, long=9, a=0.5):
     """Wear on a plate: short scratches and dints, each a dark line with a light one by it."""
