@@ -72,7 +72,7 @@ import { tierHere } from '../engine/professions';
 import { REPS } from '../engine/reputation';
 import { Usable, type UsablePiece } from './usable';
 import { BEHIND, type Seen } from './behind';
-import { Eye } from './cull';
+import { Eye, holds } from './cull';
 import { rest } from './bodies';
 import { SIGHT, WorldView, letGoProps, propGroup, readyProp } from './world';
 import { Sky } from './sky';
@@ -97,6 +97,9 @@ function clipTime(t: number, windup: number, rest: number, from: number, impact:
   return lerp(impact, to, Math.min(1, (t - windup) / rest));
 }
 
+/** Diablo mode's crowds: how many in sight before those standing or walking are drawn afresh every second frame (`from`), or every third (`many`), and how
+ *  many are looked for behind the scenery (`seek`). */
+const CROWD = { from: 18, many: 40, seek: 8 };
 /** The clips in which a two-handed weapon is held in both hands (in the rest the left is busy: a punch, a throw, a shout). */
 const BOTH = /^(2H_Melee|Hit_|UAL_Hit|Dodge|Block)/;
 /** The clips you turn a blow aside with: which, from when (s), and how fast. */
@@ -113,7 +116,7 @@ const HEELS: Partial<Record<Ground, number>> = { snow: 0xffffff, desert: 0, cove
 interface EnemyView {
   k: number; // how big it is for what lands on it (1: a man): skillLooks.ts
   fig: Figure; type: EnemyType; shadow: THREE.Mesh; blaze?: Blaze; // blaze: the flames at its hooves (mounts.ts)
-  zone: THREE.Group; zoneFill: THREE.Mesh;
+  zone: THREE.Group; zoneFill: THREE.Mesh; holds?: true; // (holds: its bones can be left as they are for a frame, cull.ts)
   nova?: { ring: THREE.Group; fill: THREE.Mesh; move: number; lane: boolean }; // a guardian's area move: the ground it will take, filling as it winds up
   stars: THREE.Group; bar: THREE.Group; barFill: THREE.Mesh; lvl: THREE.Mesh; lvlKey: string; quest: THREE.Mesh; debuffs: THREE.Mesh[]; order: Debuff[]; stk?: number; had?: Map<Debuff, number>; // had: how much of each was left last frame, to see one go on
   // debuffs: the icons over the bar, `order` in the order they went on (at most DEBUFFS_SHOWN) // quest: the sword by its level (one of the quest's mobs)
@@ -1745,13 +1748,17 @@ export class View {
     const seen = new Set<number>(), wanted = questWanted(cur);
     setFlight(zone(cur.worldSeed).kind);
     this.diablo = !!cur.diablo;
+    const before = new Map(prev.enemies.map(e => [e.id, e]));
+    // (Diablo mode's crowds: past CROWD.from in sight, those with nothing to do just now are drawn afresh every second frame, or third.)
+    let about = 0; if (this.diablo) for (const v of this.enemies.values()) if (v.fig.root.visible && !v.dead) about++;
+    const crowd = about > CROWD.many ? 3 : about > CROWD.from ? 2 : 1;
     for (const e of cur.enemies) {
       seen.add(e.id);
       const was = this.enemies.get(e.id), shape = shapeOf(e);
       if (was && was.type !== shape && enemyReady(shape, coatOf(e), undefined, e.foe)) { this.removeEnemy(was); this.enemies.delete(e.id); this.fx.ring(new THREE.Vector3(e.pos.x, 0.06, e.pos.z), 1.4, 0xff9a40, 0.4, 0.6, 0.3); } // (a rival Druid shifting)
       const v = this.enemies.get(e.id) ?? (enemyReady(shape, coatOf(e), ownName(e), e.foe) ? this.addEnemy(e) : null);
       if (!v) continue; // (its model still on its way: drawn once it's in)
-      const e0 = prev.enemies.find(x => x.id === e.id) ?? e;
+      const e0 = before.get(e.id) ?? e;
       const x = lerp(e0.pos.x, e.pos.x, alpha), z = lerp(e0.pos.z, e.pos.z, alpha);
       v.fig.root.position.set(x, 0, z);
       v.fig.root.rotation.y = lerpAngle(e0.facing, e.facing, alpha);
@@ -1770,7 +1777,9 @@ export class View {
       // (Far off, a mob's animation is stepped every second or fourth frame, with the time saved up, so the many more in
       // sight since the view went further cost little: at that size nobody sees the difference.)
       v.animDt += dt;
-      const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), every = far > 75 ? 4 : far > 45 ? 2 : 1;
+      const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), idler = crowd > 1 && (e.state === 'idle' || e.state === 'chase' || e.state === 'home') && v.flashT <= 0 && !v.jolt && v !== this.aimed, every = Math.max(far > 75 ? 4 : far > 45 ? 2 : 1, idler ? crowd : 1);
+      if (idler && !v.holds) { holds(v.fig.root); v.holds = true; }
+      v.fig.root.userData.held = idler && v.fig.root.visible && (this.frameN + e.id) % every !== 0;
       if (v.fig.root.visible && (this.frameN + e.id) % every === 0) {
         if (v.graze === undefined) v.graze = grazes(v.type) && e.state === 'idle' && v.animDt > 0 ? grazing(v.fig, v.type, e.id) : undefined;
         if (v.ways) unpose(v.ways);
@@ -1786,7 +1795,7 @@ export class View {
       const chilled = e.slow > 0 && e.state !== 'dead' && CHILLS.has(this.cls);
       const shine = e.state === 'dead' && v.flashT <= 0 && (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (a body with loot in it glows, pulsing)
       flash(v.fig, v.flashT > 0 ? 0.55 : shine ? 0.32 + Math.sin(this.time * 3.5) * 0.14 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : chilled ? 0.22 : 0, shine ? this.lootColour(e) : e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : chilled && v.flashT <= 0 ? 0x3090ff : 0xffffff);
-      v.bar.visible = !(e.rival?.cls === 'rogue' && e.state === 'idle') && e.state !== 'dead' && e.state !== 'lying' && !this.plated.has(e.id); // (those with a nameplate show it instead: plateAt)
+      v.bar.visible = !(e.rival?.cls === 'rogue' && e.state === 'idle') && e.state !== 'dead' && e.state !== 'lying' && !this.plated.has(e.id) && !(this.diablo && e.hp >= e.maxHp && !e.lead && !e.rare && !e.named && !isBoss(e.type)); // (in Diablo mode's crowds, only the hurt and the great) (those with a nameplate show it instead: plateAt)
       v.barFill.scale.x = Math.max(0.001, e.hp / e.maxHp);
       // Debuffs on: added to the end of the row as they go on, dropped as they wear off.
       const left = new Map<Debuff, number>([['rend', e.poison ? 0 : e.bleed], ['sunder', e.sunderT], ['sting', e.poison ? e.bleed : 0], ['mark', e.markT ?? 0]]), had = v.had;
@@ -1806,7 +1815,7 @@ export class View {
       v.bar.quaternion.copy(this.camera.quaternion);
       v.bar.quaternion.premultiply(v.fig.root.quaternion.clone().invert());
     }
-    for (const [id, v] of this.enemies) if (!seen.has(id)) { this.layBody(v, px, pz); this.enemies.delete(id); }
+    for (const [id, v] of this.enemies) if (!seen.has(id)) { v.fig.root.userData.held = false; this.layBody(v, px, pz); this.enemies.delete(id); }
     this.drawBodies(px, pz, dt);
 
     this.world.update(px, pz);
@@ -1843,6 +1852,7 @@ export class View {
     this.eye.look(this.camera, this.sun.castShadow);
     for (const v of this.enemies.values()) {
       const was = v.fig.root.visible, on = this.eye.figure(v.fig.root, v.fig.reach * v.fig.body.userData.grown);
+      if (on && !was) v.fig.root.userData.held = false;
       if (on && !was && v.animDt > 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; }
     }
     for (const b of this.bodies) this.eye.figure(b.fig.root, b.fig.reach * b.fig.body.userData.grown);
@@ -1857,10 +1867,12 @@ export class View {
     if (this.alt < 1) { // (not up on the gryphon)
       look(at, 1.8);
       for (const c of this.chests.near(at, BEHIND.chest)) look(c, 0.9);
+      let looked = 0;
       for (const v of this.enemies.values()) {
+        if (this.diablo && v !== this.aimed && looked >= CROWD.seek) continue;
         if (!v.fig.root.visible || v.dead || v.seen !== undefined && v.seen < 1) continue; // (nor a Rogue who's all but unseen)
         const p = v.fig.root.position;
-        if (Math.hypot(p.x - at.x, p.z - at.z) < (v.fights || v === this.aimed ? BEHIND.fight : BEHIND.reach)) look(p, Math.min(4, v.fig.tall * (v.fig.body.userData.grown as number)));
+        if (Math.hypot(p.x - at.x, p.z - at.z) < (v.fights || v === this.aimed ? BEHIND.fight : BEHIND.reach) && ++looked) look(p, Math.min(4, v.fig.tall * (v.fig.body.userData.grown as number)));
       }
     }
     this.world.cull(this.eye, seen, this.camera.position, dt);
@@ -2109,7 +2121,7 @@ export class View {
     const d = ENEMIES[e.type], m = e.state === 'windup' && e.move !== undefined ? movesFor(e)?.[e.move] : undefined;
     const on = m?.kind === 'nova' || diablo && !e.onPet && (m?.kind === 'blow' || m?.kind === 'charge');
     if (v.nova) v.nova.ring.visible = on;
-    if (!on || !m || m.kind === 'enrage' || m.kind === 'call') return;
+    if (!on || !m) return;
     const move = e.move!, lane = m.kind === 'charge';
     if (v.nova?.move !== move) {
       if (v.nova) { this.scene.remove(v.nova.ring); for (const o of v.nova.ring.children) (o as THREE.Mesh).geometry.dispose(); }

@@ -340,7 +340,7 @@ export function fixCounts(s: State) {
   }
 }
 /** How near a camp wakes, and how far off it goes back to sleep (m): further for a view that sees further (`State.wake`). */
-const wakeOf = (s: State) => s.wake ?? CAMP.wake, sleepOf = (s: State) => wakeOf(s) + CAMP.sleep - CAMP.wake;
+const wakeOf = (s: State) => s.wake ?? (s.diablo ? DIABLO.wake : CAMP.wake), sleepOf = (s: State) => wakeOf(s) + CAMP.sleep - CAMP.wake;
 /** A zone's level just now: yours, held inside its range (ZONE_LEVEL to ZONE_TOP). */
 export const zoneLevelOf = (s: State, k: ZoneKind) => s.bounty ? Math.max(levelOf(k), Math.min(ZONE_TOP[k as WildKind] ?? 0, s.level)) : levelOf(k);
 /** The level of the mobs where you are: the zone's; in the city and the old world's dungeons yours, another continent's always FAR_LEVEL. */

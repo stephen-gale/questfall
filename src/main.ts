@@ -2947,7 +2947,7 @@ async function start() {
     for (const [id, t] of broken) if ((state.tick - t) * TICK > PLATES.broken) broken.delete(id);
     const up = (e: State['enemies'][number]) => e.state !== 'dead' && e.state !== 'lying' && e.state !== 'spawn';
     const near = state.phase !== 'fight' ? [] : state.enemies
-      .filter(e => up(e) && !(e.rival?.cls === 'rogue' && e.state === 'idle') && (e === tgt || (platesAll() && Math.hypot(e.pos.x - me.x, e.pos.z - me.z) < PLATES.range)))
+      .filter(e => up(e) && !(e.rival?.cls === 'rogue' && e.state === 'idle') && (e === tgt || (platesAll() && (!state.diablo || e.lead || e.rare || e.named || isBoss(e.type)) && Math.hypot(e.pos.x - me.x, e.pos.z - me.z) < PLATES.range)))
       .map(e => ({ e, d: e === tgt ? -1 : Math.hypot(e.pos.x - me.x, e.pos.z - me.z) })).sort((x, y) => x.d - y.d).slice(0, PLATES.most);
     const bare = (e: State['enemies'][number]) => near.length > PLATES.named && e !== tgt && !e.rare && !e.named && !e.lead && !e.rival;
     const shown: { e: State['enemies'][number]; at: { x: number; y: number } }[] = [];
