@@ -50,8 +50,10 @@ a coat of snow (`s`); the Argent Crusade's tents, flags and walls are `ag*`. The
 **How they're made:** a town is a row in `HUMAN_KITS` (or `HUMAN_CAMPS`, in the Horde's country), its yard things' widths in `YARD`; `corner` is a tower for every corner of its
 wall. Models by `landmarks.mjs`, solids by `solid.py`, then `doorways.mjs` and `surfaces.mjs`.
 
-**Fewer than WoW's:** Darkshire has two of WoW's five farms, Lakeshire two of three, Menethil one of three; our towns are 48 by 32 m. Theramore's stable has no room.
-Not built: Wintergarde's crypt and town hall, Ambermill's silos and lumber mill, the cave behind Marshal's Refuge, ruined lengths of wall.
+**As many of each as WoW has** (Steve 2026-12-30: "Fix where short"): the towns that hadn't room are bigger (`sizeOf`, `town.ts`: most 64 by 40 m, Lakeshire 56 by 32 for its bridge), and
+`townbuildings.test.ts` counts every building against WoW's number, walls and their towers and gates aside. Wintergarde has its crypt (`nhcrypts`, from `Wintergarde_Mausoleum.jpg` and `Wintergarde_Crypt.jpg`), its
+town hall (`nhalls`, from `Amberpine_Lodge.jpg`; Amberpine's own is the same with its red deck) and one length in four of its wall broken (`broken` in its kit); two of Allerian's towers are fallen (`ruined`).
+Not built: the cave behind Marshal's Refuge (no picture of its mouth), and Ambermill's silos, lumber mill and cave (no Alliance player can go there).
 
 Traps: a building over 6 m stands only along the back (`TALL`), so the inns and smithies are kept under it. A town may be laid out with a building missing if chance finds
 it no room: `pact.test.ts` asks for every one, and `site` looks at every half metre before giving up. The two Chillwinds were the wrong way round here till now: Alterac's is Chillwind Point, the
