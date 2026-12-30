@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { chargesLeft, newGame, newMove, setStyle, step } from './sim';
 import { addFx, mods, talentFx } from './talents';
 import { CLASSES, kitOf, ratingFor, type ClassId, type Item } from './loot';
-import { ABILITIES, CLASS_ABILITIES, LEADER, PRESS, RAGE, TICK, bossHp, resourceOf, CHARGE, type AbilityId } from './tuning';
+import { ABILITIES, CLASS_ABILITIES, LEADER, PRESS, RAGE, TICK, bossHp, resourceOf, CHARGE, GCD, gcdOf, type AbilityId } from './tuning';
 import { GIVES } from './skills';
 import { detour } from './nav';
 import { standable, zone, zoneSeed, type ZoneKind } from './world';
@@ -113,5 +113,22 @@ describe('the start', () => {
       bent++; expect(clear(from, d)).toBe(true);
     }
     expect(bent).toBeGreaterThan(0);
+  });
+});
+
+describe('the global cooldown, when switched on (Steve 2026-12-30)', () => {
+  const on: Input = { ...idle, paced: true };
+  it('holds the next move for WoW\'s 1.5 s, the Rogue\'s for 1, and keeps a press made meanwhile', () => {
+    for (const [cls, secs] of [['knight', GCD.all], ['rogue', GCD.rogue]] as [ClassId, number][]) {
+      const id = GIVES[cls], at: number[] = []; let s = fight(cls, 20);
+      expect(gcdOf(cls, s.style, true)).toBe(secs); expect(gcdOf(cls, s.style, undefined)).toBe(0);
+      for (let k = 0; k < 4 / TICK; k++) { const r = step(s, { ...on, ability: k % 12 === 0 ? id : null }); s = r.state; if (r.events.some(e => e.type === 'ability' && e.id === id)) at.push(k * TICK); }
+      expect(at.length, cls).toBeGreaterThan(1); for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1], cls).toBeGreaterThan(secs - 0.05);
+    }
+  });
+  it('eases enemies\' health while it\'s on, as hurt as they were, and gives it back', () => {
+    let s = fight('knight', 60); s.player.auto = false; s.enemies[0].hp = 5e5;
+    s = step(s, on).state; const eased = s.enemies[0]; expect(eased.maxHp).toBeLessThan(0.9e6); expect(eased.hp / eased.maxHp).toBeCloseTo(0.5, 2);
+    s = step(s, idle).state; expect(s.paced).toBeUndefined(); expect(Math.abs(s.enemies[0].maxHp - 1e6)).toBeLessThan(3); expect(s.enemies[0].hp / s.enemies[0].maxHp).toBeCloseTo(0.5, 2);
   });
 });
