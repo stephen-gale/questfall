@@ -722,3 +722,20 @@ Landingpad01, Bleachedelvendestroyer, Giantseaturtle02 - wrecks and a pad out on
 
 == mark goblinfort Cosmowrench
 Ol_Nether_Goblinbld_C = lm_cosmowrench
+
+== mark gnomewreck@bladesedge Toshley's Station
+Gnomehut = lm_toshley
+Gnomehuttwostory = lm_toshley
+Dsexcavationplatform x2 = lm_toshley (one platform stands for both)
+Excavationplatform02 - the same scaffold again, longer
+
+== mark gnomewreck@borean Fizzcrank Airstrip
+Radiotower = lm_fizzcrank_strip (the control tower)
+Gnomehuttwostory = lm_fizzcrank_strip
+Excavationplatform02 - a scaffold far down the strip from the rest
+
+== mark gnomeregan@dunmorogh Gnomeregan
+Kz_Gnomeragon = lm_gnomeregan (the great door)
+Gnomehut x2 = lm_gnomeregan
+Gnomehuttwostory = lm_gnomeregan
+Landingpad01 - an empty pad off by itself

@@ -26,7 +26,7 @@ it('and each building listed stands there, or has its reason', () => {
     for (const r of t.rows) {
       const [, ours, why] = /^.+? (?:= (\w+)(?: \(.+\))?|- (.+))$/.exec(r) ?? [];
       expect(!!(ours ?? why), `${t.name}: "${r}" has neither`).toBe(true);
-      if (ours) expect(t.zone === 'mark' ? lookOf(t.side as MarkKind, ({ ratchet: 'barrens', mudsprocket: 'dustwallow', racetrack: 'thousandneedles', goblinfort: 'netherstorm' } as Record<string, ZoneId>)[t.side] ?? 'desert') === ours : got.includes(ours), `${t.name}: ${ours}`).toBe(true);
+      if (ours) expect(t.zone === 'mark' ? lookOf(t.side.split('@')[0] as MarkKind, (t.side.split('@')[1] as ZoneId) ?? ({ ratchet: 'barrens', mudsprocket: 'dustwallow', racetrack: 'thousandneedles', goblinfort: 'netherstorm' } as Record<string, ZoneId>)[t.side] ?? 'desert') === ours : got.includes(ours), `${t.name}: ${ours}`).toBe(true);
     }
   }
 }, 60000);
