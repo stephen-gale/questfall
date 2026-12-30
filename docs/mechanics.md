@@ -58,7 +58,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   attributes, weighted by class: each point of the main attribute (a Warrior's Strength, a Hunter's Agility) 1, of
   Stamina 0.5, of a Warrior's or Paladin's Agility 0.3, of Spirit 0.25, and nothing for an attribute that isn't the
   class's (a caster's Agility, a Hunter's, Rogue's or Druid's Strength; Steve 2026-12-23). Tap one to compare it with
-  what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand, the Off hand offered only once Dual Wield is learnt (Steve, 2026-12-18); before, it just goes in the main hand) or Discard it;
+  what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand, the Off hand offered only once Dual Wield is learnt (Steve, 2026-12-18); before, it just goes in the main hand) or **Drop** it (Steve 2026-12-30, in place of Discard): it lies on the ground by your feet till you leave the zone, and is picked up again only by walking back over it once you've been 6 m away (`LOOT.away`, `layDown`);
   tap a worn piece to see it. Changes made from the pause menu work straight away.
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
   settlement's market, the only place to sell (Steve 2026-12-18: every settlement has a market and a tavern, both
@@ -75,8 +75,8 @@ stats. Everything is saved in the browser (`warrior-character`).
 - **Grey junk:** a kill has a **40%** chance, **15%** in a dungeon or raid (a boss or rare elite always, worth ×4), of a piece of junk
   (15% and 10% while mobs came in packs of three to six, Steve's bag filling too fast; each is worth as much more in a dungeon, so a kill pays the same), one of what WoW's own creature leaves in that place, as often as it does
   (Steve 2026-12-28; 481 of WoW's, each with its own picture: `docs/junk.md`; `greysOf` in `src/engine/junk.ts`),
-  worth `(2 + 3 × pace(level)) × 0.4 ÷ its chance` copper ±30% (a boss's or rare's `(2 + 3 × pace(level)) × 4`). It can't be worn: it's kept until sold (or discarded).
-  The same greys **stack**, up to **64** a slot (`BAG.stack`), sold or discarded a stack at a time; one with a stack to go on is picked up even with the bag full.
+  worth `(2 + 3 × pace(level)) × 0.4 ÷ its chance` copper ±30% (a boss's or rare's `(2 + 3 × pace(level)) × 4`). It can't be worn: it's kept until sold (or dropped).
+  The same greys **stack**, up to **64** a slot (`BAG.stack`), sold or dropped a stack at a time; one with a stack to go on is picked up even with the bag full.
   **Auto loot junk** (a tick in the inventory, on to start, each character's own): off, greys are left behind (Steve 2026-12-24).
 - **Loose copper** (Steve, 2026-12-18, from a WoW levelling clip): the folk who carry money (`COIN_FOLK`: people of every
   kind, not beasts, spirits or the mindless dead) have an **80%** chance of `1.5 × pace(level)` copper ±60% in their
@@ -993,7 +993,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   fortified ones are **walled** (`WALLED`: the Reach, the Fen, Feralas, the Expanse, Winterspring, the Marches, as the
   Crossroads, Menethil, Feathermoon, Gadgetzan, Everlook and Light's Hope Chapel); the rest are open villages and camps, no
   walls or towers, banners where the gates would be (Steve: "Not every settlement needs walls and gates though. Match
-  the vibe of the zone"). Laid out with the zone: **48 × 32 m** (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the
+  the vibe of the zone"). Laid out with the zone: **48 × 32 m**, up to 64 × 40 where WoW has more buildings (`sizeOf`, `town.ts`) (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the
   south wall low) with its gates **open**, a well, two homes by the gate, a market (the only place to sell) and a tavern (its inn, where you can set your Hearthstone), a church, lumber mill,
   windmill or blacksmith, and two more homes (as many as fit); two guards inside the first gate, folk at doors and by the
   well, one or two walking; the **flight master** inside, near the first gate. **No quest givers** (Steve 2026-12-20): every
@@ -1489,7 +1489,7 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **No global cooldown** (Steve 2026-12-26) unless it's switched on in Settings → Gameplay, on trial (Steve 2026-12-30): then WoW's, 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept, shown by a thin ring round the big button (or as picked under Cooldown display),
+- **No global cooldown** (Steve 2026-12-26) unless it's switched on in Settings → Gameplay, on trial (Steve 2026-12-30): then WoW's, 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept, shown by a faint sweep on every button,
 - **Diablo mode** (Steve 2026-12-30; Settings → Gameplay, off till switched on; `DIABLO`, `blowGround` in `tuning.ts`, `setDiablo` in `sim.ts`, `diablo.test.ts`), for any character at any time, in zones, dungeons and raids alike, never with the global cooldown:
   - **Four times the mobs**: every pack is 4 × as big, close about its first. Each has 25% of its health and lands 40% of its blows, and gives a quarter of the XP, healing and cooldown a kill gives; one kill in four leaves what one used to (junk, coin, companions, mounts, standing). Bosses, their helpers, rare elites and named villains are as many and as strong as ever.
   - **Quests**: 4 × as many to slay or to loot from them, each kill as likely to have one as ever; things to gather or use in the world, bosses and villains as many as ever. Switched mid-quest, the count is turned to match, as far along as it was (`matchCounts`; a quest or a dungeon says how many `times` over it's counted).

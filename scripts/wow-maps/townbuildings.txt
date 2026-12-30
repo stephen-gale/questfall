@@ -15,8 +15,8 @@ Redridgedocks02
 Farm
 
 == haunted alliance Darkshire
-Duskwood_Human_Farm x5 = hufarmd (and hufarmd2; WoW has five, ours two)
-Duskwood_Humantwostory x2 = hutwod (WoW has two, ours one)
+Duskwood_Human_Farm x5 = hufarmd (and hufarmd2)
+Duskwood_Humantwostory x2 = hutwod
 Duskwood_Inn = huinnd
 Duskwood_Blacksmith = husmithd
 Duskwood_Townhall_Nowall = darkhall
@@ -34,7 +34,7 @@ Prisonlonghouse = huprison
 (nothing under this name: tents, or a place of WoW's with no buildings)
 
 == redridge alliance Lakeshire
-Redridge_Human_Farm x3 = hufarmr (and hufarmr2; WoW has three, ours two)
+Redridge_Human_Farm x3 = hufarmr (and hufarmr2)
 Redridge_Humantwostory = hutwor
 Redridge_Inn = huinnr
 Redridge_Stable = hustabler
@@ -61,7 +61,7 @@ Md_Mushroomden
 
 == wetlands alliance Menethil Harbor
 Menethildocks - ours is the zone's dock (docs/docks.md)
-Farm x3 = hufarm (WoW has three, ours one)
+Farm x3 = hufarm
 Stable = hustable
 Humantwostory = hutwo
 Wallpiece03 x2 = huwallm
@@ -120,7 +120,7 @@ Trollshoppingmall01
 
 == silverpine alliance Ambermill
 Md_Mountaincave_Medium - a cave in the hill, not the village's
-Duskwood_Humantwostory x2 = hutwod (WoW has two, ours one)
+Duskwood_Humantwostory x2 = hutwod
 Duskwood_Barn = hustabled
 Duskwoodabandoned_Humantwostory - boarded up, the same house as hutwod; no Alliance player can go there
 Duskwood_Human_Farm x2 = hufarmd (and hufarmd2)
@@ -269,7 +269,7 @@ Darkshorebridge03
 
 == barrens alliance Northwatch Hold
 Wallpiece03 x12 = huwallm
-Guardtower x2 = senttower (WoW has two, ours one)
+Guardtower x2 = senttower
 Lowwallpost01 x15 = huwallm
 Gate03 = hugatem
 Westfall_Blacksmith = husmith
@@ -371,7 +371,7 @@ Goldshireinn = huinn
 Lumbermill = humill
 Guardtower x2 = huwatch (the wall's own towers)
 Transportship_A x2 - ours is the ship at the dock (docs/docks.md)
-Stable - no room left inside the walls
+Stable = hustable
 Goldshireblacksmith = husmith
 Humantwostory = hutwo
 Wallpiece04 = huwall
@@ -466,7 +466,7 @@ Hf_Vengeancelandingwalls03
 
 == dragonblight alliance Wintergarde Keep
 Nd_Human_Wall x12 = nhwalls
-Nd_Human_Wall_End_Damaged x3 - broken ends of the same wall
+Nd_Human_Wall_End_Damaged x3 = nhwalles
 Highelf_Smallhouse01 = huelf
 Nd_Human_Wall_End x11 = nhwallbs
 Nd_Human_House01 = nhouse1s
@@ -474,17 +474,17 @@ Nd_Human_Boreanalliancetown_Barracks = nhkeeps
 Nd_Human_Citygate01 x2 = nhgates
 Nd_Human_Tower_Open x2 = nhtowers
 Nd_Human_Tower x3 = nhtowers
-Nd_Human_Wall_Damaged x5 - broken lengths of the same wall
+Nd_Human_Wall_Damaged x5 = nhwallds
 Nd_Human_Wall_01 = nhwalls
 Nd_Human_Wall_Small x5 = nhwalls
 Nd_Human_Wall_Small_End x7 = nhwallbs
 Nd_Human_House03 = nhouse3s
-Md_Crypt - not built: the crypt in the graveyard outside the walls
+Md_Crypt = nhcrypts
 Nd_Human_House02 = nhouse2s
 Nd_Human_Destruction03 x2 = nhruins
 Nd_Human_Stables x2 = nhstables
 Nd_Human_Inn = nhinns
-Nd_Human_Townhall - not built here: the hall Amberpine Lodge has, and ours has the keep in its place
+Nd_Human_Townhall = nhalls
 
 == dragonblight horde Agmar's Hammer ~pictures
 Nd_Winterorc_Tower x2
@@ -578,11 +578,11 @@ Zangar_Hordebase_08
 Westfall_Guardtower = huwatcha
 Townhall_Nowall = huallhall
 Wallpiece01 = huwalla
-Wallpieceruin01 - broken lengths of the same wall
-Wallpieceruin02 x4 - broken lengths of the same wall
+Wallpieceruin01 = huwalla
+Wallpieceruin02 x4 = huwalla
 Wallpiecestairs01 x2 = huwalla
 Wallpost01 x2 = huwatcha
-Wallpostruined01 x4 - broken posts of the same wall
+Wallpostruined01 x4 = huwatchda
 Wallposttunnel01 x2 = hugatea
 Goldshireblacksmith = husmith
 Keepbridge01 x2 - over the dip before the gate: ours is on flat ground
@@ -722,6 +722,23 @@ Landingpad01, Bleachedelvendestroyer, Giantseaturtle02 - wrecks and a pad out on
 
 == mark goblinfort Cosmowrench
 Ol_Nether_Goblinbld_C = lm_cosmowrench
+
+== mark gnomewreck@bladesedge Toshley's Station
+Gnomehut = lm_toshley
+Gnomehuttwostory = lm_toshley
+Dsexcavationplatform x2 = lm_toshley (one platform stands for both)
+Excavationplatform02 - the same scaffold again, longer
+
+== mark gnomewreck@borean Fizzcrank Airstrip
+Radiotower = lm_fizzcrank_strip (the control tower)
+Gnomehuttwostory = lm_fizzcrank_strip
+Excavationplatform02 - a scaffold far down the strip from the rest
+
+== mark gnomeregan@dunmorogh Gnomeregan
+Kz_Gnomeragon = lm_gnomeregan (the great door)
+Gnomehut x2 = lm_gnomeregan
+Gnomehuttwostory = lm_gnomeregan
+Landingpad01 - an empty pad off by itself
 
 # The places places.txt had passed over as land, an isle or more of a neighbour (Steve 2026-12-30), each one model with every building WoW has there (lm_skipped.py).
 

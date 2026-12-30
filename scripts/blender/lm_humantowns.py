@@ -404,6 +404,15 @@ def gate_arch(name, seed, st, banners=True, broken=False, tall=1.0):
         if broken and i in (5, 6): continue
         t = pi * (i + 0.5) / n; m = k.mark(); q = 1.0 if i % 2 else 0.86; k.box((0.62, 1.02 * q, 0.46), (0, 0, R - 0.02), paint=k.st.trim if i % 2 else k.st.tones[0], bevel=0.05); k.box((0.3, 0.7, 0.12), (0, 0, R + 0.42), paint=k.st.foot) if i % 2 else None; k.group(m, rot=(0, math.degrees(pi / 2 - t), 0)); k.group(m, loc=(0, 0, h - 0.35))
     k.lantern(0, 0, h + 1.35, 1.2) if not broken else None; (k.tube([(0, 0, h + R - 0.4), (0, 0, h + 1.7)], 0.025, IRON, n=4) if not broken else None); return k
+def postruin(name, seed, st):
+    """One of Allerian Stronghold's fallen posts: the same round tower, belted, its flared head half torn away round a hollow, blocks at its foot."""
+    k = HTown(name, seed, st); st = k.st; k.drum(1.18, 1.08, 0, 1.15, 2, n=10); k.ring(1.12, 1.12, 0.14, n=10, paint=st.trim); k.drum(0.9, 0.84, 1.24, 2.2, 2, n=10); k.ring(0.96, 2.12, 0.16, n=10, paint=st.trim); k.drum(0.86, 0.88, 2.26, 2.75, 1, n=10); k.ring(0.98, 2.68, 0.15, n=10, paint=st.tones[1]); k.cyl(0.6, 0.6, 0.06, (0, 0, 2.8), n=10, paint=VOID)
+    for i, h in enumerate((1.0, 1.05, 0.85, 0.55, 0.2, 0.0, 0.0, 0.3, 0.7, 0.95)):
+        a = tau * i / 10 + 0.6
+        for j in range(math.ceil(h / 0.36)): k.box((0.3, 0.6, min(0.35, h - j * 0.36)), (cos(a) * (0.84 + 0.05 * j), sin(a) * (0.84 + 0.05 * j), 2.8 + j * 0.36), rot=(k.r.uniform(-3, 3), 0, math.degrees(a)), paint=st.tones[(i + j) % 3], bevel=0.04)
+    [k.box((0.34, 0.7, 0.2), (cos(a) * 0.98, sin(a) * 0.98, 3.84), rot=(0, 0, math.degrees(a)), paint=st.trim, bevel=0.04) for a in (0.6, 0.6 + tau / 10)]; k.box((0.8, 0.26, 0.2), (0.1, -0.35, 2.85), rot=(12, 28, 35), paint=st.trim, bevel=0.04)
+    for i, (x, y, t) in enumerate(((-1.35, -0.75, 20), (-0.7, -1.4, -30), (0.35, -1.45, 12), (1.4, -0.7, 50))): k.box((0.5, 0.4, 0.3), (x, y, 0), rot=(k.r.uniform(-12, 12), 8, t), paint=st.tones[i % 3], bevel=0.05)
+    k.ball(0.3, (0.7, -0.75, 1.15), scale=(1.4, 0.7, 0.7), paint=BUSH, sub=2, jitter=0.1); return k
 def watch_pier(name, seed, st, roof):
     """Nethergarde's corner: a tall slab-headed pier and, on it, a shingled look-out."""
     k = HTown(name, seed, st); pier(k, 0, 0, 1.75, 4.6); lookout(k, 0, 0, 1.0, 4.5, roof, 1.15); return k
@@ -530,7 +539,7 @@ ALL = {
     'huallhall': lambda: townhall('lm_pt_huallhall', HBLUE, WALLP, 936), 'huwagon': lambda: gypsywagon('huwagon', ELW, 937), 'hupav': lambda: pavilion('hupav', 938), 'hupavarm': lambda: pavilion('hupavarm', 939, None, 'arms'), 'hutent': lambda: ridgetent('hutent', 940), 'hutentl': lambda: ridgetent('hutentl', 941, True),
     'huwall': lambda: wall_thera('huwall', 942, WHITE), 'hugate': lambda: gate_thera('hugate', 943, WHITE), 'huwatch': lambda: watch_thera('huwatch', 944, WHITE), 'huwallm': lambda: wall_slab('huwallm', 945, GREY, cap=BUTTR), 'hugatem': lambda: gate_arch('hugatem', 946, GREY), 'huwatchm': lambda: watch_pier('huwatchm', 955, GREY, HBLUE),
     'huwallv': lambda: wall_slab('huwallv', 947, NETHST), 'hugatev': lambda: gate_arch('hugatev', 948, NETHST), 'huwatchv': lambda: watch_pier('huwatchv', 949, NETHST, HVIOL), 'huwallh': lambda: wall_slab('huwallh', 950, HOLD, 1, mend=True), 'hugateh': lambda: gate_arch('hugateh', 951, HOLD), 'huwatchh': lambda: watch_pier('huwatchh', 956, HOLD, HROOF),
-    'huwalla': lambda: wall_slab('huwalla', 952, ALLER, 2), 'hugatea': lambda: gate_arch('hugatea', 953, ALLER, True, True, 0.8), 'huwatcha': lambda: watch_thera('huwatcha', 954, ALLER),
+    'huwatchda': lambda: postruin('huwatchda', 957, ALLER), 'huwalla': lambda: wall_slab('huwalla', 952, ALLER, 2), 'hugatea': lambda: gate_arch('hugatea', 953, ALLER, True, True, 0.8), 'huwatcha': lambda: watch_thera('huwatcha', 954, ALLER),
     'hulampe': lambda: lamppost('hulampe', 960, ELW, 'elw'), 'hulampr': lambda: lamppost('hulampr', 961, RED, 'iron'), 'hulampd': lambda: lamppost('hulampd', 962, DUSK, 'dusk'), 'hulampw': lambda: lamppost('hulampw', 963, WEST, 'west'), 'hulampv': lambda: lamppost('hulampv', 964, VIO, 'dusk'),
     'hufencee': lambda: fence('hufencee', 965, ELW, 'elw'), 'hufenced': lambda: fence('hufenced', 966, DUSK, 'iron'), 'hufencew': lambda: fence('hufencew', 967, WEST, 'west'), 'huwell': lambda: well('huwell', 968, ELW), 'huwellw': lambda: well('huwellw', 969, WEST), 'hufount': lambda: fountain('hufount', 970, FOUNTB), 'hufountw': lambda: fountain('hufountw', 971, WHITE),
     'huflag': lambda: flagpole('huflag', 972, ELW), 'huballista': lambda: ballista('huballista', 973, WEST), 'hucannon': lambda: cannon('hucannon', 974, ELW), 'huhay': lambda: haystack('huhay', 975, WEST), 'hubales': lambda: haystack('hubales', 976, WEST, True), 'hutrain': lambda: training('hutrain', 977, ELW), 'huarms': lambda: armsrack('huarms', 978, ELW),

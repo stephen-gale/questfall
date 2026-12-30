@@ -14,7 +14,7 @@ import { holds, MAX_LEVEL, TALENT_LEVEL, abilityFigure, moreOf, withRank, rankGa
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleIn, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { mightOf, heldRift, debuffTime, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, rareSeen, villainsSeen, bossesUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, byHealer, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, opensNow, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
+import { layDown, mightOf, heldRift, debuffTime, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, rareSeen, villainsSeen, bossesUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, byHealer, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, opensNow, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
 import { DebuffRow, runningOut, type Debuffed } from './ui/debuffRow';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -139,10 +139,6 @@ const GCD_KEY = 'laststand-gcd';
 const gcdOn = () => localStorage.getItem(GCD_KEY) === '1' && !diabloOn();
 /** Diablo mode (DIABLO): four times the mobs, weaker, and blows you step out of. Never with the global cooldown. */
 const DIABLO_KEY = 'laststand-diablo', diabloOn = () => localStorage.getItem(DIABLO_KEY) === '1';
-/** How it's shown, to be picked from (Steve 2026-12-30: every button swept by a bright hand made him "a bit dizzy"): a thin ring round the big button, a faint sweep or a fading shade on them all, or nothing. */
-const GCD_LOOKS = { ring: 'Ring', sweep: 'Soft sweep', fade: 'Fade', none: 'Hidden' } as const, GCD_LOOK_KEY = 'laststand-gcd-look';
-type GcdLook = keyof typeof GCD_LOOKS;
-const gcdLook = (): GcdLook => { const v = localStorage.getItem(GCD_LOOK_KEY); return v && v in GCD_LOOKS ? v as GcdLook : 'ring'; };
 const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
 const zoomKey = () => (cameraMode() === 'behind' ? `${ZOOM_KEY}-behind` : ZOOM_KEY); // (each view keeps its own)
 const zoomLevel = () => { const z = Number(localStorage.getItem(zoomKey())); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
@@ -276,8 +272,6 @@ const at = (el: HTMLElement, x: number, y: number) => { el.style.left = `${lefty
 let arcKey = '';
 /** The moves known when last drawn (null before the first frame: those aren't new), and those learned but not yet shown
  *  popping in. */
-/** The global cooldown's ring, round the big button. */
-const gcdRing = document.createElement('i'); gcdRing.id = 'gcdring'; let ringWas = 0;
 let knownBefore: Set<AbilityId> | null = null, rankBefore = new Map<AbilityId, number>();
 const freshQueue = new Map<AbilityId, 'fresh' | 'rankup'>(); // (a new move pops in; a new rank of one swells where it is)
 /** How high the cluster's buttons reach (px over its bottom, their rims included): the frames keep above it. */
@@ -1740,7 +1734,7 @@ async function start() {
   // The bag (Steve, 2026-12-18: inventory apart from the Character screen, opened by the bag above the Hearthstone):
   // the bag you carry, painted, with its name and how full it is, your money, then its slots as a grid (empty ones dark),
   // each with a green up or red down arrow for a higher or lower item level than what's worn. Tap an item to compare it
-  // and put it on (or discard it). Selling is done at a merchant (shopScreen).
+  // and put it on (or drop it). Selling is done at a merchant (shopScreen).
   const spare = () => junkOf(profile).filter(it => disenchant(it));
   let bagFromChar = false; // (opened from the Character screen: Back goes there)
   const bagScreen = (from: 'home' | 'pause' = charFrom, refresh = false, fromChar = false) => {
@@ -1996,9 +1990,10 @@ async function start() {
     const left = Math.max(8, Math.min(o.width - b.width - 8, a.left + a.width / 2 - b.width / 2 - o.left));
     box.style.top = `${top}px`; box.style.left = `${left}px`;
     box.classList.add(above ? 'up' : 'down');
-    cover.addEventListener('click', closeTip);
+    cover.addEventListener('click', closeTip); box.querySelector('.tclose')?.addEventListener('click', closeTip);
     return box;
   };
+  const CLOSE_TIP = '<button class="tclose alt">Close</button>';
   const closeTip = () => { overlay.querySelectorAll('.tip, .tipcover').forEach(n => n.remove()); overlay.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); };
   const WEAPON_NAMES: Record<string, string> = { sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Polearm', dagger: 'Dagger', fist: 'Fist Weapon', bow: 'Bow', crossbow: 'Crossbow', gun: 'Gun', staff: 'Staff', wand: 'Wand' };
   const ARMOUR_NAMES = { plate: 'Plate', leather: 'Leather', cloth: 'Cloth', mail: 'Mail' } as const;
@@ -2021,7 +2016,7 @@ async function start() {
     : `<div class="itemcard ${it.rarity ?? 'green'}">${itemIcon(it, 56)}<div>${green(it)}<span>${kindLine(it)} · item level ${it.level}</span>${notMine(it)}${baseLine(it) ? `<span class="base">${baseLine(it)}</span>` : ''}<span>${statLine(it)}</span>${setLines(it)}${price ? `<span class="sellp">Sell price ${money(sellPrice(it))}</span>` : ''}</div></div>`;
   const wornTip = (el: HTMLElement, sl: GearSlot) => {
     const it = profile.worn[sl];
-    if (it) tip(el, `<small class="hint">Equipped · ${SLOT_NAMES[sl]}</small>${itemCard(it)}`);
+    if (it) tip(el, `<small class="hint">Equipped · ${SLOT_NAMES[sl]}</small>${itemCard(it)}<div class="row acts">${CLOSE_TIP}</div>`);
   };
   /** How a bag item changes your stats against one worn item (or none). */
   const diffLines = (it: Item, cur: Item | null | undefined) => {
@@ -2044,19 +2039,20 @@ async function start() {
     if (hands.length > 1) return `<div class="vs hands">${hands.map(h => `<div class="hand"><small class="hint">vs ${vs(h)}</small><div class="diff">${diffLines(it, profile.worn[h])}</div></div>`).join('')}</div>`;
     return `<div class="vs"><small class="hint">vs ${vs(hands[0])}</small><div class="diff">${diffLines(it, profile.worn[hands[0]])}</div></div>`;
   };
-  /** A bag item: its card, how it changes your stats against what's worn, and Equip / Discard. A one-handed weapon gets
+  /** A bag item: its card, how it changes your stats against what's worn, and Equip / Drop / Close. A one-handed weapon gets
    *  a column for each hand, its change against what that hand holds over that hand's button. */
   const itemTip = (el: HTMLElement, id: number, redo: () => void) => {
     const it = profile.bag.find(i => i.id === id);
     if (!it) return;
     const hands = handsOf(profile.cls, it.kind, profile.level, sk()); // (no off hand till Dual Wield's learnt)
-    const body = !usable(profile.cls, it, profile.level, sk()) ? '<button class="tdiscard alt slim">Discard</button>' : hands.length > 1
-      ? `<div class="hands">${hands.map(h => `<div class="hand"><small class="hint">vs ${profile.worn[h]?.name ?? `empty ${SLOT_NAMES[h].toLowerCase()}`}</small><div class="diff">${diffLines(it, profile.worn[h])}</div><button class="tequip" data-hand="${h}">${SLOT_NAMES[h]}</button></div>`).join('')}</div>
-        <button class="tdiscard alt slim">Discard</button>`
-      : `<div class="diff">${diffLines(it, against(profile, it))}</div><div class="row"><button class="tequip half">Equip</button><button class="tdiscard alt half">Discard</button></div>`;
+    const can = usable(profile.cls, it, profile.level, sk()), one = can && hands.length < 2;
+    const body = `${!can ? '' : one ? `<div class="diff">${diffLines(it, against(profile, it))}</div>`
+      : `<div class="hands">${hands.map(h => `<div class="hand"><small class="hint">vs ${profile.worn[h]?.name ?? `empty ${SLOT_NAMES[h].toLowerCase()}`}</small><div class="diff">${diffLines(it, profile.worn[h])}</div><button class="tequip" data-hand="${h}">${SLOT_NAMES[h]}</button></div>`).join('')}</div>`}
+      <div class="row acts">${one ? '<button class="tequip">Equip</button>' : ''}<button class="tdrop alt" ${live && state.phase === 'fight' && !state.player.flight ? '' : 'disabled'}>Drop</button>${CLOSE_TIP}</div>`;
     const box = tip(el, `${itemCard(it, true)}${body}`);
     box.querySelectorAll<HTMLElement>('.tequip').forEach(bt => bt.addEventListener('click', () => { equip(profile, id, bt.dataset.hand as GearSlot | undefined); applyGear(); sfx.equip(); redo(); }));
-    box.querySelector('.tdiscard')!.addEventListener('click', () => { discard(profile, id); redo(); });
+    // On the ground by his feet (Steve 2026-12-30), the world and the character saved together so it's never in both or neither.
+    box.querySelector('.tdrop')!.addEventListener('click', () => { layDown(state, it); discard(profile, id); keepRun(false); sfx.pick(); redo(); });
     // Broken down for its dust (professions).
     const dust = PROFESSIONS.on ? disenchant(it) : null;
     if (!dust) return;
@@ -2330,7 +2326,7 @@ async function start() {
     overlay.querySelectorAll<HTMLElement>('[data-sell]').forEach(el => el.addEventListener('click', () => {
       const id = Number(el.dataset.sell), it = profile.bag.find(i => i.id === id);
       if (!it) return;
-      const box = tip(el, `${itemCard(it, true)}<button class="tsell">Sell</button>`);
+      const box = tip(el, `${itemCard(it, true)}<div class="row acts"><button class="tsell">Sell</button>${CLOSE_TIP}</div>`);
       box.querySelector('.tsell')!.addEventListener('click', () => { if (sell(profile, id)) sfx.sell(); shopScreen(true); });
     }));
     $('buybag')?.addEventListener('click', () => {
@@ -2594,7 +2590,7 @@ async function start() {
     const again_ = () => settingsPage(page, from, true);
     const TITLE = { game: 'Gameplay', sound: 'Sound' };
     const body = {
-      game: `${BEHIND_VIEW ? `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button>` : ''}<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Left hand mode: ${lefty() ? 'On' : 'Off'}</button><button id="sdiablo" class="alt">Diablo mode: ${diabloOn() ? 'On' : 'Off'}</button><button id="sgcd" class="alt"${diabloOn() ? ' disabled' : ''}>Global cooldown: ${gcdOn() ? 'On' : 'Off'}</button>${gcdOn() ? `<button id="sgcdlook" class="alt">Cooldown display: ${GCD_LOOKS[gcdLook()]}</button>` : ''}`,
+      game: `${BEHIND_VIEW ? `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button>` : ''}<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Left hand mode: ${lefty() ? 'On' : 'Off'}</button><button id="sdiablo" class="alt">Diablo mode: ${diabloOn() ? 'On' : 'Off'}</button><button id="sgcd" class="alt"${diabloOn() ? ' disabled' : ''}>Global cooldown: ${gcdOn() ? 'On' : 'Off'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
     };
     show(`${topBar(TITLE[page])}<div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
@@ -2607,7 +2603,6 @@ async function start() {
     on('sqarrow', () => localStorage.setItem(QARROW_KEY, qArrowOn() ? '0' : '1'));
     on('sdiablo', () => localStorage.setItem(DIABLO_KEY, diabloOn() ? '0' : '1'));
     on('sgcd', () => localStorage.setItem(GCD_KEY, gcdOn() ? '0' : '1'));
-    on('sgcdlook', () => { const all = Object.keys(GCD_LOOKS) as GcdLook[]; localStorage.setItem(GCD_LOOK_KEY, all[(all.indexOf(gcdLook()) + 1) % all.length]); });
     on('stips', () => { // (switched on again, each shown afresh as it's next needed)
       const on = !tipsOn(); localStorage.setItem(TIPS_KEY, on ? '1' : '0'); if (!on) return;
       done.clear(); keepHints(done); movedFor = 0; profile.hints = profile.hints?.filter(h => h !== 'cool' && h !== 'short' && h !== 'run'); saveProfile(profile);
@@ -3373,10 +3368,7 @@ async function start() {
       for (const [id, how] of freshQueue) { const b = abilityBtn[id]; b.classList.remove('fresh', 'rankup'); void b.offsetWidth; b.classList.add(how); }
       sfx.learn(); buzz([10, 30, 20]); freshQueue.clear();
     }
-    const pause = gcdOf(CLS, state.style, state.paced), look = gcdLook(), shaded = look === 'sweep' || look === 'fade';
-    if (gcdRing.parentElement !== abilityBtn[BIG]) abilityBtn[BIG].append(gcdRing);
-    const ringAt = pause && look === 'ring' ? Math.ceil(p.gcd / pause * 90) / 90 : 0;
-    if (ringAt !== ringWas) { ringWas = ringAt; gcdRing.style.setProperty('--left', String(ringAt)); gcdRing.classList.toggle('on', ringAt > 0); }
+    const pause = gcdOf(CLS, state.style, state.paced);
     for (const id of MY_IDS) {
       if (BIGS.includes(id) && id !== BIG) continue;
       const b = abilityBtn[id], known = m0.knows(id) && (id === BIG || MY_ARC.includes(id) || MY_POPS.includes(id));
@@ -3392,15 +3384,15 @@ async function start() {
         const n = (sk.poison ? p.poison : sk.quick ? p.quick?.n : sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) ?? 0, had = Number(b.dataset.n || 0);
         if (n !== had) { b.dataset.n = String(n || ''); if (n < had && n < lastFew((sk.poison ?? sk.quick ?? sk.next ?? sk.petNext)!.n)) runningOut(b); }
       }
-      // (The global cooldown: calm, no hand and no glint, so a move with a cooldown of its own still to run stands out.)
-      const gcd = OFF_GCD.includes(base) || !pause || !shaded ? 0 : p.gcd / pause, own = cd > 0 && cd * full > (OFF_GCD.includes(base) ? 0 : p.gcd);
+      // (The global cooldown: a faint sweep, no hand and no glint, so a move with a cooldown of its own still to run stands out.)
+      const gcd = OFF_GCD.includes(base) || !pause ? 0 : p.gcd / pause, own = cd > 0 && cd * full > (OFF_GCD.includes(base) ? 0 : p.gcd);
       b.style.setProperty('--cd', String(Math.ceil((own ? cd : gcd) * 180) / 180)); // (in steps of 2°: painted afresh each time it moves)
       // (And its own cooldown in seconds, as OmniCC's: Steve 2026-12-26.)
       const secs = own ? Math.ceil(cd * full) : 0, num = cdEl[id] ??= b.querySelector<HTMLElement>('.cd')!, says = !secs ? '' : secs > 90 ? `${Math.ceil(secs / 60)}m` : String(secs);
       if ((num.dataset.s ?? '') !== says) num.dataset.s = says;
       const was = b.classList.contains('cooling'), waits = own || gcd > 0;
       if (waits) b.classList.remove('glint', 'full'); else if (was) b.classList.add('glint', 'full'); // (ready: its rim glints)
-      b.classList.toggle('cooling', own); b.classList.toggle('pausing', !own && gcd > 0); b.classList.toggle('fades', look === 'fade');
+      b.classList.toggle('cooling', own); b.classList.toggle('pausing', !own && gcd > 0);
       b.classList.toggle('next', p.press?.id === id); // (pressed during it: goes off as it ends)
       // Lit only with the rage and an enemy in range. Else (Steve 2026-12-18): grey with nothing in range; red when what
       // you're targeting is in range but you're short of rage (Focus, Mana).

@@ -297,8 +297,113 @@ def wreck(name, seed):
     k.tube([(0.1, 0.0, 2.2), (0.25, 0.3, 4.3), (0.55, 0.5, 5.6)], [0.17, 0.13, 0.08], NTIMB, n=6); k.tube([(-0.8, 0.3, 4.6), (1.4, 0.5, 4.95)], 0.07, NTIMB, n=5); k.mesh([(-0.7, 0.32, 4.6), (1.2, 0.5, 4.9), (1.0, 0.2, 3.7), (0.45, 0.3, 4.0), (0.1, 0.15, 3.3), (-0.4, 0.3, 3.9)], [[0, 1, 2, 3], [0, 3, 4, 5]], CANVASN)
     k.group(m, rot=(-tilt, 9, 22)); k.group(m, loc=(0.3, 1.0, 0.1)); [k.ball(r, (x, y, 0.1), scale=(1.2, 1, 0.7), paint=BUSH, sub=2, jitter=0.12) for x, y, r in ((-1.9, 0.2, 0.55), (2.1, 1.1, 0.6), (0.9, 2.4, 0.6))]; [k.rock(r, (x, y, 0), paint=ROCK) for x, y, r in ((-1.6, -1.1, 0.4), (1.6, -0.4, 0.45))]; k.cratex(-0.7, -2.4, 0.6, 20); k.barrel(0.2, -2.7, 0.3); return k
 
+# ---- what was still short (Steve 2026-12-30: "Fix where short") ----
+REDDECK = (P('#8c3e24', '#a4502e', 0.7, 0.24, var='#7a341e'), P('#6c3420', '#80422a', 0.7, 0.24, var='#5c2a1a'))
+def nhall(name, seed, snow=False, deck=False):
+    """The northern town hall: a long hall under one steep swayed roof, crossed beams through its ridge, a row of pointed dormers and great
+    raking props down each side, a capped round bay at its back; at its head a square waisted tower, plaster between brown posts, its bell
+    hung open under a spired cap, and a hooded porch over the stair at its foot. (`deck`: Amberpine's, side on, a red plank deck before it.)"""
+    k = NTown(name, seed, snow); k0 = k.mark(); W, D, H, Z = 3.3, 4.4, 1.35, 0.42; y = 1.35; F = y - D / 2; top = Z + H; k.boulders(W + 0.25, D + 0.2, 0.46, 0, y); k.frame(W, D, H, 0, y, Z, n=4, nd=6)
+    for s in (-1, 1): k.box((0.2, D + 0.3, 0.3), (s * (W / 2 + 0.05), y, top - 0.12), paint=NTIMB); k.box((0.14, D, 0.13), (s * (W / 2 + 0.05), y, Z + 0.62), paint=NTIMB)
+    m = k.mark(); k.slate(W / 2, top + 0.18, 2.75, -0.35, D + 0.45, rows=9, sag=0.4, lift=0.35, ends=NPLASTER, over=0.55); k.at(m, 0, F)
+    m = k.mark(); [k.box((0.15, 0.2, 2.5), (0, 0, -0.1), rot=(0, s * 24, 0), paint=NTIMB) for s in (-1, 1)]; k.box((1.9, 0.2, 0.18), (0, 0, 0.15), paint=NTIMB); k.gothwin(0, 0.02, 0.42, 0.55, 0.95); k.group(m, rot=(0, 0, 180)); k.group(m, loc=(0, y + D / 2 + 0.12, top + 0.2))
+    for s in (-1, 1):
+        for i in range(3): k.dormer(s * 1.42, y - 0.75 + i * 0.95, top + 0.3, 90 * s, 0.92)
+        for q in (-1.05, 1.95): k.box((0.32, 0.36, 2.9), (s * 2.55, y + q, -0.05), rot=(0, -s * 30, 0), paint=NTIMB, bevel=0.04); k.rock(0.27, (s * 2.6, y + q, 0), paint=CREAMST.trim)
+        k.tube([(-s * 0.35, y - 0.55, top + 2.3), (s * 0.42, y - 0.55, top + 3.75)], [0.17, 0.15], NTIMB, n=4)
+    # (The round bay at its back.)
+    X, Y = 1.35, y + D / 2 + 0.35; [k.tube([(X + cos(rad(t)) * 0.95, Y + sin(rad(t)) * 0.95, 0), (X + cos(rad(t)) * 0.78, Y + sin(rad(t)) * 0.78, 1.0)], 0.13, NTIMB, n=4) for t in (-20, 40, 100, 160)]; k.lathe([(0.8, 0.75), (0.86, 1.0), (0.8, 1.95)], (X, Y, 0), 8, NPLASTER); k.ring(0.9, 0.85, 0.16, (X, Y), n=8, paint=NTIMB); k.ring(0.88, 1.85, 0.15, (X, Y), n=8, paint=NTIMB); [k.box((0.34, 0.1, 0.6), (X - sin(rad(t)) * 0.76, Y + cos(rad(t)) * 0.76, 1.12), rot=(0, 0, t), paint=GLASSN) for t in (-67.5, -22.5, 22.5)]
+    m = k.mark(); k.hip(1.75, 1.75, 1.95, 1.35, NBLUE, rows=4, n=8, over=0.28, curve=0.25); k.lathe([(0.07, 3.25), (0.13, 3.35), (0.02, 3.85)], (0, 0, 0), 6, CREAMST.trim); k.at(m, X, Y)
+    # (The tower.)
+    ty = F - 0.35; ws = ((0.3, 1.02), (1.9, 0.92), (3.6, 0.74), (4.9, 0.78)); k.boulders(2.25, 2.25, 0.5, 0, ty); k.mesh([(sx * w, ty + sy * w, z) for z, w in ws for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [[4 * i + j, 4 * i + (j + 1) % 4, 4 * i + 4 + (j + 1) % 4, 4 * i + 4 + j] for i in range(3) for j in range(4)] + [[12, 13, 14, 15]], NPLASTER)
+    for a in range(4):
+        m = k.mark(); k.tube([(-1.08, -1.08, 0.2), (-0.97, -0.97, 1.9), (-0.78, -0.78, 3.6), (-0.82, -0.82, 4.9)], [0.21, 0.19, 0.17, 0.17], NTIMB, n=4)
+        for z, w, h in ((1.8, 0.95, 0.2), (2.3, 0.89, 0.15), (4.75, 0.8, 0.2)): k.box((2 * w, 0.17, h), (0, -w, z), paint=NTIMB)
+        [k.tube([(s * 0.12, -0.86, 2.45), (s * 0.62, -0.77, 3.75)], 0.085, NTIMB, n=4) for s in (-1, 1)]; [k.tube([(s * 0.72, -0.8, 4.05), (s * 0.3, -0.92, 4.75)], 0.08, NTIMB, n=4) for s in (-1, 1)]; [k.box((0.1, 0.12, 0.4), (x, -0.93, 1.95), paint=NTIMB) for x in (-0.5, -0.17, 0.17, 0.5)]
+        k.box((2.55, 0.2, 0.2), (0.12, -0.98, 4.95), paint=NTIMB); k.box((2.3, 0.22, 0.24), (0, -1.05, 5.12), paint=NTIMB); k.tube([(-0.98, -0.98, 5.1), (-1.1, -1.1, 6.35)], 0.13, NTIMB, n=4); k.box((2.3, 0.16, 0.17), (0, -1.08, 6.22), paint=NTIMB); k.group(m, rot=(0, 0, 90 * a)); k.group(m, loc=(0, ty, 0))
+    k.box((2.1, 2.1, 0.12), (0, ty, 5.12), paint=NPLANK); k.lathe([(0.46, 5.4), (0.42, 5.5), (0.3, 5.75), (0.26, 6.05), (0.1, 6.15)], (0, ty, 0), 10, IRONB); k.ring(0.48, 5.36, 0.09, (0, ty), n=10, paint=REDDECK[1]); k.box((2.1, 0.14, 0.14), (0, ty, 6.15), paint=NTIMB); m = k.mark(); k.hip(2.35, 2.35, 6.38, 1.6, NBLUE, rows=5, n=8, over=0.55, curve=0.3); k.lathe([(0.12, 7.85), (0.2, 8.0), (0.08, 8.2), (0.02, 8.75)], (0, 0, 0), 7, CREAMST.trim); k.at(m, 0, ty)
+    # (The porch: a pointed timber hood on carved posts, slates on its back.)
+    q = k.mark(); [k.tube([(s * 0.72, -1.05, 0.35), (s * 0.8, -1.05, 1.15), (0, -1.05, 2.25)], [0.15, 0.17, 0.13], NTIMB, n=5) for s in (-1, 1)]; k.pitched(0.78, 1.25, 1.1, -1.15, 0.0, NBLUE, rows=5, bow=0.16, over=0.3, sag=0.05, lift=0.15); [k.box((0.13, 1.0, 0.85), (s * 0.72, -0.5, 0.35), paint=NPLANK) for s in (-1, 1)]; [k.box((0.16, 1.1, 0.13), (s * 0.73, -0.52, 0.8), paint=NTIMB) for s in (-1, 1)]
+    k.prism([(-0.5, 0.42), (0.5, 0.42), (0.5, 1.35), (0, 1.8), (-0.5, 1.35)], -0.14, 0.1, NTIMB); k.prism([(-0.38, 0.42), (0.38, 0.42), (0.38, 1.3), (0, 1.63), (-0.38, 1.3)], -0.2, 0.1, NPLANK); k.ball(0.05, (0.2, -0.23, 0.95), paint=GOLD, sub=1); [k.box((1.15, 0.3, 0.42 - 0.1 * i), (0, -1.0 - 0.27 * i, 0), paint=(OLDWOOD, NPLANK)[i % 2]) for i in range(4)]; k.lantern(0.95, -0.95, 1.2, 0.9)
+    k.group(q, loc=(0, -1.0, 0)); k.group(q, rot=(0, 0, 90 if deck else 0)); k.group(q, loc=(0, ty, 0))
+    if not deck: k.cratex(-1.75, F + 0.3, 0.5, 14); k.cask(2.0, F - 0.35, 0, 0.28, 0.6, tap=False); k.cask(1.5, F - 0.7, 0, 0.26, 0.55, tap=False); k.drifts([(-2.3, y + 1.0, 0, 0.6, 0.4), (2.4, y - 0.2, 0, 0.6, 0.4), (1.5, F - 1.3, 0, 0.45, 0.25), (-1.35, ty - 0.6, 0, 0.5, 0.35)]); return k
+    k.group(k0, rot=(0, 0, -90)); k.group(k0, loc=(-0.5, 1.35, 0))
+    for i in range(17): k.box((0.4, 1.75, 0.1), (-3.2 + i * 0.4, -2.75, 0.34), rot=(0, 0, k.r.uniform(-1, 1)), paint=REDDECK[i % 2])
+    [k.box((0.16, 0.16, 0.95 if yy < -3 else 0.4), (x, yy, 0), paint=NTIMB) for x in (-3.2, -1.1, 1.1, 3.2) for yy in (-3.5, -2.0)]; [k.box((2.1, 0.06, 0.08), (x, -3.5, 0.75), rot=(0, 3 * (i - 1), 0), paint=NTIMB) for i, x in enumerate((-2.15, 0, 2.15))]; k.cask(2.6, -2.3, 0.44, 0.24, 0.5, tap=False); k.cratex(-2.7, -2.4, 0.45, 12, 0.44)
+    return k
+
+CRYPTST = Stone('#8c9296', '#7c8286', '#9aa0a2', '#a4aaac', '#6c7276', '#44484c'); CRYPTIN = P('#54585c', '#62686c', 0.7, 0.2); CARVED = P('#6a7074', '#7c8286', 0.7, 0.2); CSLATE = Roof('#46545c', '#38444c', '#8c9296')
+def ncrypt(name, seed, snow=False):
+    """Wintergarde's crypt: a small steep mausoleum of grey carved stone on a paved slab, heavy coped gables over banded piers, a tall
+    four-sided spike at each corner, a pointed way down into the dark; one front corner has fallen, its beam ends snapped, its spike,
+    coping and a carved bracket lying in the snow."""
+    k = NTown(name, seed, snow); C = CRYPTST; k.st = C; y = 0.35; W, D = 1.62, 1.75; Z = 0.4
+    k.box((4.5, 4.9, 0.3), (0, y - 0.1, 0), paint=C.foot, bevel=0.05); [k.box((0.62, 0.5, 0.42), (-1.98 + i * 0.66, y + s * 2.35 - 0.1, 0), rot=(0, 0, k.r.uniform(-2, 2)), paint=C.tones[i % 3], bevel=0.05) for s in (-1, 1) for i in range(7)]; [k.box((0.5, 0.62, 0.42), (s * 2.05, y - 1.95 + i * 0.64, 0), rot=(0, 0, k.r.uniform(-2, 2)), paint=C.tones[(i + 1) % 3], bevel=0.05) for s in (-1, 1) for i in range(7)]
+    [k.box((0.7, 0.62, 0.1), (-1.4 + i * 0.7 + (j % 2) * 0.08, y - 1.8 + j * 0.62, 0.29), paint=(CRYPTIN, C.tones[1], CARVED)[(i * 2 + j) % 3], bevel=0.02) for i in range(5) for j in range(3)]
+    # (The chamber, its pointed way in and pointed panels round it.)
+    k.house(2.7, 2.3, Z - 0.1, 2.5, 4, at=(0, y + 0.75), nw=4, nd=4, corners=False); F = y - 0.4
+    ar = lambda w, h, z=Z: [(-w, z), (w, z), (w, z + h * 0.5), (w * 0.62, z + h * 0.8), (0, z + h), (-w * 0.62, z + h * 0.8), (-w, z + h * 0.5)]
+    k.prism(ar(0.95, 2.0), F - 0.2, F + 0.1, C.trim); k.prism(ar(0.78, 1.78), F - 0.26, F + 0.1, CARVED); k.prism(ar(0.6, 1.55), F - 0.31, F + 0.1, VOID); [k.box((1.1 - 0.05 * i, 0.12, 0.07), (0, F - 0.36, Z + 0.02 + 0.09 * i), paint=C.tones[i % 3]) for i in range(1)]
+    for a in (-90, 90, 180):
+        for o in ((-0.55, 0.55) if a != 180 else (-0.62, 0, 0.62)): m = k.mark(); k.prism([(x + o, z) for x, z in ar(0.33, 1.6, Z + 0.2)], -0.1, 0.06, C.trim); k.prism([(x + o, z) for x, z in ar(0.22, 1.35, Z + 0.3)], -0.14, 0.06, CRYPTIN); k.group(m, rot=(0, 0, a)); k.group(m, loc=(0 if a == 180 else (1.36 if a == 90 else -1.36), y + 0.75 + (1.16 if a == 180 else 0), 0))
+    # (The piers.)
+    def pier(x, yy, h, whole=True):
+        q = k.mark(); k.box((0.86, 0.86, 0.22), (0, 0, 0), paint=C.trim, bevel=0.04); k.box((0.72, 0.72, 0.5), (0, 0, 0.2), paint=C.tones[1], taper=0.96, bevel=0.03); [k.box((0.8, 0.8, 0.12), (0, 0, z), paint=C.trim, bevel=0.03) for z in (0.68, 0.86)]
+        for a in range(4): m = k.mark(); k.prism([(-0.2, 0.3), (0.2, 0.3), (0.2, 0.5), (0, 0.64), (-0.2, 0.5)], -0.39, -0.3, CARVED); [k.box((0.1, 0.08, 0.1), (o, -0.38, 0.79), paint=CARVED) for o in (-0.24, 0, 0.24)]; k.group(m, rot=(0, 0, 90 * a))
+        k.box((0.56, 0.56, h - 0.9), (0, 0, 0.94), paint=C.tones[2], taper=0.9, bevel=0.05); [k.box((0.62, 0.62, 0.05), (0, 0, z), paint=C.joint) for z in (1.4,) if z < h]
+        if whole: [k.box((0.62 + 0.16 * i, 0.62 + 0.16 * i, 0.15), (0, 0, h - 0.1 + 0.14 * i), paint=(C.trim, C.tones[0], C.trim)[i], bevel=0.03) for i in range(3)]
+        else: k.rock(0.3, (0.04, 0.02, h - 0.12), paint=C.tones[0]); k.rock(0.18, (-0.18, 0.1, h), paint=C.trim)
+        k.group(q, loc=(x, yy, Z - 0.02))
+    def spike(x, yy, z, h=1.5, lie=None):
+        q = k.mark(); k.box((0.62, 0.62, 0.16), (0, 0, 0), paint=C.trim, bevel=0.03); k.box((0.46, 0.46, h), (0, 0, 0.14), paint=C.tones[2], taper=0.03); 
+        for a in range(4): m = k.mark(); k.prism([(-0.15, 0.1), (0.15, 0.1), (0.0, h * 0.72)], -0.05, 0.03, CARVED); k.group(m, rot=(-math.degrees(math.atan2(0.225, h)), 0, 0)); k.group(m, loc=(0, -0.225, 0.14)); k.group(m, rot=(0, 0, 90 * a))
+        if lie: k.group(q, rot=lie)
+        k.group(q, loc=(x, yy, z))
+    B, T = y + D + 0.25, Z + 2.15
+    for x, yy, ok in ((-W, y - D, 1), (W, y - D, 0), (-W, B, 1), (W, B, 1)): pier(x, yy, 1.95 if ok else 1.05, bool(ok))
+    # (Beams along its sides and the coped gables; the front one snapped at the right.)
+    for s in (-1, 1): L0 = y - D - 0.3 if s < 0 else y - 0.55; [k.box((w, B + 0.3 - L0, h), (s * (W + 0.02), (L0 + B + 0.3) / 2, z), paint=p, bevel=0.03) for w, h, z, p in ((0.55, 0.24, T, C.tones[0]), (0.75, 0.2, T + 0.22, C.trim))]
+    k.box((2 * W + 0.4, 0.5, 0.42), (0, B, T), paint=C.tones[1], bevel=0.03); k.box((1.9, 0.5, 0.24), (-0.85, y - D, T), paint=C.tones[0], bevel=0.03); k.box((1.5, 0.62, 0.2), (-1.05, y - D, T + 0.22), paint=C.trim, bevel=0.03); k.rock(0.2, (0.12, y - D, T + 0.12), paint=C.tones[2])
+    RZ = T + 0.35; R = 1.85; m = k.mark(); k.pitched(W + 0.1, RZ, R, y - D - 0.1, B + 0.1, CSLATE, rows=8, over=0.1, ends=None); k.prism([(-W, RZ), (W, RZ), (0, RZ + R)], B - 0.1, B + 0.14, C.tones[0]); k.prism([(-W, RZ), (0.45, RZ), (0.62, RZ + R * 0.55), (0, RZ + R)], y - D + 0.25, y - D + 0.45, CARVED)
+    ang = math.degrees(math.atan2(R, W + 0.15)); LL = math.hypot(R, W + 0.15)
+    for yy, full in ((y - D - 0.05, False), (B + 0.08, True)):
+        for s in (-1, 1):
+            L = LL + 0.35 if s < 0 or full else LL * 0.52
+            for w, h, off, p in ((0.62, 0.26, 0.0, C.tones[2]), (0.8, 0.17, 0.24, C.trim)): m = k.mark(); k.box((L, w, h), (-s * L / 2, 0, off), paint=p, bevel=0.03); [k.box((0.03, w + 0.03, h + 0.02), (-s * L * t, 0, off - 0.01), paint=C.joint) for t in (0.33, 0.66)]; k.group(m, rot=(0, -s * ang, 0)); k.group(m, loc=(0, yy, RZ + R + 0.0))
+    [k.box((0.5, 0.84, 0.42), (0, yy, RZ + R - 0.02), paint=C.trim, taper=0.7, bevel=0.05) for yy in (y - D - 0.05, B + 0.08)]
+    spike(-W - 0.05, y - D, T + 0.42, 1.75); [spike(s * (W + 0.05), B, T + 0.42, 1.55) for s in (-1, 1)]
+    k.box((0.2, 1.0, 0.24), (1.1, y - D + 0.6, T + 0.1), rot=(0, 24, 12), paint=C.tones[1], bevel=0.04); k.box((0.95, 0.3, 0.26), (1.2, y - D + 0.55, T - 0.35), rot=(0, 20, 14), paint=C.tones[0], bevel=0.04)
+    m = k.mark(); k.slate(W - 0.05, RZ, R, 0.45, 2 * D, only=True, over=0.05, sag=0, lift=0, bow=0); k.at(m, 0, y - D)
+    # (What fell.)
+    spike(2.5, y - 1.95, 0.1, 1.55, lie=(24, 30, 20)); k.box((1.7, 0.5, 0.34), (2.75, y - 1.05, 0.02), rot=(6, -8, 24), paint=C.tones[2], bevel=0.04); k.box((1.5, 0.62, 0.14), (2.72, y - 1.05, 0.34), rot=(6, -8, 24), paint=C.trim, bevel=0.03); k.rock(0.3, (2.05, y - 2.75, 0), paint=C.tones[0]); k.rock(0.2, (2.9, y - 0.4, 0), paint=C.tones[1])
+    m = k.mark(); n = 9; pts = [(math.cos(rad(t)) * 0.75, math.sin(rad(t)) * 0.75) for t in [180 - 90 * i / n for i in range(n + 1)]]; k.prism([(-1.0, 0.95), (-1.0, 0)] + [(x, z) for x, z in pts] + [(0, 0.95)], -0.14, 0.14, C.trim); k.group(m, rot=(-80, 0, 0)); k.group(m, rot=(0, 0, 40)); k.group(m, loc=(-0.75, y - 3.05, 0.12))
+    k.drifts([(-2.5, y + 0.9, 0, 0.6, 0.4), (2.4, y + 1.6, 0, 0.6, 0.4), (-2.3, y - 1.9, 0, 0.4, 0.3)])
+    if snow: [k.ball(0.32, (x, yy, z), scale=(1.5, 0.9, 0.3), paint=SNOWC, sub=2, jitter=0.03) for x, yy, z in ((-1.5, y - D + 0.9, T + 0.45), (-1.6, y + 0.6, T + 0.45), (1.6, y + 0.9, T + 0.45), (-0.4, y - 2.2, Z))]
+    return k
+
+def nbroken(name, seed, snow=False, end=False):
+    """The northern wall where the Scourge broke it: the courses torn down in steps to a hollow, its rail snapped, the blocks lying at its
+    foot. (`end`: the stump of a wall's square end, its panels stove in, one post left standing.)"""
+    k = NTown(name, seed, snow); C = CREAMST
+    if end:
+        [k.box((1.0, 1.15, 0.42), (-0.78 + i, 0, 0), rot=(0, 0, k.r.uniform(-3, 3)), paint=C.tones[i % 3], bevel=0.09) for i in range(4)]; [k.box((1.3, 0.95, 0.3), (-0.61 + i * 1.33, 0, 0.38), paint=C.trim, bevel=0.06) for i in range(3)]
+        for i, h in enumerate((2.5, 2.35, 1.95, 1.5, 1.05, 0.95, 0.95, 1.25)): n = round((h - 0.65) / 0.3); [k.box((0.47, 0.7, 0.29), (-1.0 + i * 0.47 + (j % 2) * 0.05, 0, 0.66 + j * 0.3), rot=(0, 0, k.r.uniform(-2, 2)), paint=C.tones[(i + j) % 3], bevel=0.035) for j in range(n)]
+        for s in (-1, 1): k.box((0.17, 0.17, 2.75), (-1.24, s * 0.4, 0.55), paint=NTIMB); k.box((0.15, 0.15, 1.35), (0.35, s * 0.42, 0.6), rot=(0, 4, 0), paint=NTIMB); k.box((1.35, 0.13, 0.15), (-0.6, s * 0.42, 2.0), rot=(0, 5, 0), paint=NTIMB); k.box((0.12, 0.12, 1.1), (-0.65, s * 0.42, 0.85), rot=(0, 38, 0), paint=NTIMB); k.prism([(-0.55, 1.05), (-0.25, 1.05), (-0.25, 1.25), (0.05, 1.25), (0.05, 1.65), (-0.4, 1.65), (-0.4, 1.4), (-0.55, 1.4)], s * 0.36 - 0.03, s * 0.36 + 0.03, VOID)
+        k.box((1.05, 0.13, 0.14), (-0.8, 0, 3.05), rot=(0, -8, 0), paint=NTIMB); k.box((0.13, 0.95, 0.14), (-1.24, 0, 3.1), paint=NTIMB); R = ((1.5, -0.95), (1.75, 0.95), (0.75, -0.95), (0.9, 0.95), (2.3, -0.85))
+    else:
+        [k.box((0.98, 1.15, 0.42), (-1.5 + i, 0, 0), rot=(0, 0, k.r.uniform(-3, 3)), paint=C.tones[i % 3], bevel=0.09) for i in range(4)]; [k.box((1.3, 0.95, 0.3), (-1.33 + i * 1.33, 0, 0.38), paint=C.trim, bevel=0.06) for i in range(3)]
+        for i, h in enumerate((1.75, 1.75, 1.5, 1.05, 0.95, 1.2, 1.5, 1.75)): n = max(1, round((h - 0.62) / 0.28)); [k.box((0.49, 0.62, 0.275), (-1.74 + i * 0.497 + (j % 2) * 0.06 * (1 if 0 < i < 7 else 0), 0, 0.64 + j * 0.28), rot=(0, 0, k.r.uniform(-2, 2)), paint=C.tones[(i * 2 + j) % 3], bevel=0.035) for j in range(n)]
+        k.box((0.95, 0.8, 0.12), (-1.5, 0, 1.75), paint=C.trim); [k.box((0.36, 0.55, 0.42), (x, 0, z), rot=(0, t, 0), paint=C.tones[1], bevel=0.04) for x, z, t in ((-1.75, 1.85, 0), (1.75, 1.75, 0), (-1.1, 1.84, 5))]
+        for s in (-1, 1): k.box((1.1, 0.14, 0.16), (-1.45, s * 0.38, 1.6), paint=NTIMB); k.box((0.6, 0.14, 0.16), (1.68, s * 0.38, 1.6), paint=NTIMB); [k.box((0.16, 0.16, h), (x, s * 0.38, 0.6), rot=(0, t, 0), paint=NTIMB) for x, h, t in ((-1.2, 1.1, 0), (1.45, 1.1, 0), (0.3, 0.55, 12))]; k.box((0.11, 0.12, 0.6), (-1.42, s * 0.38, 1.1), rot=(0, -45, 0), paint=NTIMB)
+        k.box((1.3, 0.14, 0.15), (0.15, -0.85, 0.12), rot=(0, 10, 18), paint=NTIMB); R = ((-0.4, -0.95), (0.5, 0.9), (1.0, -0.8), (-0.15, 0.95), (-0.95, 0.85), (0.15, -1.2))
+    if end: k.group(0, loc=(-0.72, 0, 0)); R = tuple((x - 0.72, yy) for x, yy in R)
+    for i, (x, yy) in enumerate(R): k.box((0.46, 0.4, 0.28), (x, yy, 0.02), rot=(k.r.uniform(-14, 14), k.r.uniform(-14, 14), k.r.uniform(0, 90)), paint=C.tones[i % 3], bevel=0.05); k.rock(0.13, (x + 0.3, yy + 0.18, 0), paint=C.trim)
+    if snow: [k.ball(0.4, (x, yy, z), scale=(1.5, 0.7, q), paint=SNOWC, sub=2, jitter=0.04) for x, yy, z, q in (((-1.6, -0.6, 0, 0.5), (1.2, 0.6, 0, 0.5), (1.0, 0, 0.95, 0.3)) if end else ((-1.3, -0.65, 0, 0.5), (1.3, 0.65, 0, 0.5), (0.0, 0, 1.18, 0.32), (1.6, -0.6, 0, 0.4)))]
+    return k
+
+
 S_ = lambda f, n, i: {n: lambda: f(n, i), n + 's': lambda: f(n + 's', i, True)}
-ALL = { **S_(ninn, 'nhinn', 1001), **S_(nhouse1, 'nhouse1', 1002), **S_(nhouse2, 'nhouse2', 1003), **S_(nhouse3, 'nhouse3', 1004), **S_(nkeep, 'nhkeep', 1005), **S_(ntower, 'nhtower', 1006), **S_(nstable, 'nhstable', 1007), 'nhframe': lambda: nframe('nhframe', 1008), 'nhruins': lambda: nframe('nhruins', 1009, True, True), 'nhruin': lambda: nframe('nhruin', 1009, False, True),
+ALL = { 'nhalls': lambda: nhall('nhalls', 1061, True), 'amberpine': lambda: nhall('amberpine', 862, deck=True), 'nhcrypts': lambda: ncrypt('nhcrypts', 1062, True), 'nhwallds': lambda: nbroken('nhwallds', 1063, True), 'nhwalles': lambda: nbroken('nhwalles', 1064, True, end=True), **S_(ninn, 'nhinn', 1001), **S_(nhouse1, 'nhouse1', 1002), **S_(nhouse2, 'nhouse2', 1003), **S_(nhouse3, 'nhouse3', 1004), **S_(nkeep, 'nhkeep', 1005), **S_(ntower, 'nhtower', 1006), **S_(nstable, 'nhstable', 1007), 'nhframe': lambda: nframe('nhframe', 1008), 'nhruins': lambda: nframe('nhruins', 1009, True, True), 'nhruin': lambda: nframe('nhruin', 1009, False, True),
     **S_(logtent, 'nhtent', 1010), **S_(atent, 'nhatent', 1011), 'agtent': lambda: atent('agtent', 1012, False, ARGCANVAS, True), 'agtents': lambda: atent('agtents', 1012, True, ARGCANVAS, True), 'agflag': lambda: argflag('agflag', 1013, False), 'agflags': lambda: argflag('agflags', 1013), **S_(nwall, 'nhwall', 1014), 'nhwallb': lambda: nwall('nhwallb', 1030, False, False), 'nhwallbs': lambda: nwall('nhwallbs', 1030, True, False), 'agwallb': lambda: nwall('agwallb', 1031, True, False, True), 'agwall': lambda: nwall('agwall', 1015, True, True, True), **S_(ngate, 'nhgate', 1016), 'aggate': lambda: ngate('aggate', 1017, True, True), 'agwatch': lambda: guardtower('agwatch', 1018),
     **S_(nlamp, 'nhlamp', 1019), **S_(nfence, 'nhfence', 1020), **S_(barrier, 'nhbarrier', 1021), 'nhcrane': lambda: crane('nhcrane', 1022), **S_(tarpbox, 'nhtarp', 1023), **S_(coffins, 'nhcoffins', 1024), **S_(firebowl, 'nhfire', 1025), 'nhtrophies': lambda: trophies('nhtrophies', 1026), 'nhwreck': lambda: wreck('nhwreck', 1027),
     'nhpav': lambda: pavilion('nhpav', 1028, CANVASN), 'nhpavarm': lambda: pavilion('nhpavarm', 1029, CANVASN, 'arms') }

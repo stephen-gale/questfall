@@ -246,7 +246,7 @@ export const LOOT = {
   starterBelow: 10, // quests below this level reward a Recruit's piece you're missing (the first set, collected while it lasts)
   quest: 1, blueChance: 0.1, // blueChance: a camp's green is a blue instead (Steve 2026-12-18: blues only from mobs, never quests)
   epicShare: 0.1, // of the drops that would be a blue, how many are an epic instead, at any level (Steve 2026-12-23: "obviously are rarer than rares")
-  blue: 1.5, epic: 1.75, reach: 2.6, rewardAfter: 1.6, // blue, epic: × a green's points (a set piece's: EPIC.budget); rewardAfter: s till a quest's reward comes to you
+  blue: 1.5, epic: 1.75, reach: 2.6, away: 6, rewardAfter: 1.6, // away: m you go from an item you dropped before walking over it picks it up; blue, epic: × a green's points (a set piece's: EPIC.budget); rewardAfter: s till a quest's reward comes to you
   budget: (level: number) => 1 + Math.round(pace(level) * 0.6),
   weight: { head: 0.9, chest: 0.9, legs: 0.9, shoulders: 0.7, hands: 0.7, waist: 0.7, feet: 0.7, wrists: 0.5, // (armour as WoW shares it out: the eight pieces together six items' worth)
     one: 1.3, shield: 1.3, two: 2.6, ranged: 1.3, quiver: 0.5, orb: 0.5 } as Partial<Record<ItemKind, number>>, // (a quiver or an orb: half an item's points)

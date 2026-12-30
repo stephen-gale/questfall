@@ -121,6 +121,12 @@ const GROW: Record<string, number> = { barracks: 1.6, archery: 1.6 };
 const GROW_TALL = 1.15;
 /** A settlement's walls (Steve, 2026-12-17: roomier, the same buildings; was 32 × 24). Its map (maps/index.ts) clears this and a cell all round. */
 export const SETTLEMENT = { wide: 48, deep: 32 };
+/** The towns WoW has more buildings in than that holds (Steve 2026-12-30: "Fix where short"), by name. Whole cells to each side: ask `sizeOf`. */
+const ROOMY = { wide: 64, deep: 40 }, BIGGER: Record<string, typeof SETTLEMENT> = {
+  Darkshire: ROOMY, Lakeshire: { wide: 56, deep: 32 }, 'Menethil Harbor': ROOMY, Theramore: ROOMY, 'Wintergarde Keep': ROOMY, // (Lakeshire's end at its bridge)
+  "Nijel's Point": ROOMY, Nighthaven: ROOMY, 'Northwatch Hold': ROOMY, Gadgetzan: ROOMY, Everlook: ROOMY, 'Area 52': ROOMY,
+};
+export const sizeOf = (name?: string) => BIGGER[name ?? ''] ?? SETTLEMENT;
 /** Which zones' settlements stand inside walls (Steve, 2026-12-17: "Not every settlement needs walls and gates though.
  *  Match the vibe of the zone"): those whose WoW town is a walled or fortified one (the Crossroads' palisade, Menethil's
  *  keep, Feathermoon Stronghold, Gadgetzan, Everlook, Light's Hope Chapel). The rest are open villages and camps, banners on
@@ -213,6 +219,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
   }, corner = (x: number, z: number): Vec | null => { const [h, v]: Side[] = [x < mid.x ? 'w' : 'e', z < mid.z ? 'n' : 's']; if (front.includes(h) && front.includes(v)) return null; const o = SIDE_OUT[front.includes(h) ? h : v], a = front.includes(h) || front.includes(v) ? arm : 0; return { x: x + o.x * a, z: z + o.z * a }; };
   if (arm) for (const s of front) for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { const o = SIDE_OUT[s], end = corner(x, z); if (end && (o.x ? (o.x < 0) === (x === x0) : (o.z < 0) === (z === z0))) jetty(x, z, o, !!o.x); }
+  // (Where WoW's wall is broken: one length in four.)
+  if (kit?.broken) pieces.filter(p => p.kind.startsWith('t_wall_pt')).forEach((p, i) => { if (i % 4 === 1) p.kind = `t_wall_pt${kit.broken![(i >> 2) % kit.broken!.length]}`; });
   // A tower at each corner, the south ones low; the north ones watchtowers (one of them); banners in the
   // town's colour either side of each gate.
   const watch = r() < 0.5 ? x0 : x1;
@@ -222,7 +230,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     const end = corner(cx, cz);
     if (!walled || !end) { r(); continue; } // (an open settlement: no towers; nor where the harbour is)
     const { x, z } = end, w = cz === z0 && watch === cx && z === cz && x === cx;
-    if (kit?.corner) { pieces.push({ kind: `t_watch_pt${kit.corner}`, x, z, rot: 0, scale: 0.8, r: 1.4, sy: cz === z1 ? 0.5 : 0.85 }); continue; }
+    if (kit?.corner) { pieces.push({ kind: `t_watch_pt${kit.ruined && (cx === x0) === (cz === z1) ? kit.ruined : kit.corner}`, x, z, rot: 0, scale: 0.8, r: 1.4, sy: cz === z1 ? 0.5 : 0.85 }); continue; }
     if (kit) { if (cz === z0 && watch === cx && kit.watch) pieces.push({ kind: `t_watch_pt${kit.watch[0]}`, x, z, rot: 0, scale: 1, r: 1.8 }); continue; }
     if (settle?.stakes && !w) { r(); continue; } // (a palisade: its one watchtower, no stone ones)
     pieces.push(w ? { kind: `t_watch_${paint}`, x, z, rot: square(x, z), scale: S, r: 2.2 } : { kind: `t_tower_${paint}`, x, z, rot: r() * 6.28, scale: S, r: 2, ...(cz === z1 ? { sy: 0.45 } : {}) });
