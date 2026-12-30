@@ -53,7 +53,7 @@ import { CHANGE_LOG, dayName } from './ui/changeLog';
 import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
 import { sharedFinds } from './ui/sharedPool';
 import { hasTitle, titleBy, titleFor, titleShare, titlesFor, withTitle } from './ui/titles';
-import { ACHIEVEMENTS, achievementsOf, CATEGORIES, REGIONS, pointsIn, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
+import { ACHIEVEMENTS, achievementsOf, CATEGORIES, REGIONS, pointsIn, pointsOf, progressOf, share, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
 import { completed, doneOf, dropsAt, tallies, zoneTallies, type Found, type Tally } from './ui/dungeonLeft';
 import { roadOf, riftSpot, stepOf, stepTier, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
@@ -64,7 +64,7 @@ import { matsLine, professionsScreen, readyCount } from './ui/professions';
 import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
-import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, CORNER, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
+import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, classIcon, FRAMES_CLEAR, PROCS, CORNER, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
@@ -93,11 +93,11 @@ import { GIVER_SPOTS, inTown, offWalls } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
 import { checkToken, getToken, setToken } from './ui/github';
 import { RUN_VERSION, loadRun, saveRun, staleRun, type RunSave } from './ui/runSave';
-import { heroLine, hhmm, losses, parseStats, purse } from './ui/dashboard';
+import { completion, heroLine, hhmm, losses, parseStats, purse } from './ui/dashboard';
 import { CharStage, RACE_SCENE, stageAhead } from './ui/charStage';
 import { FACE_WORD, choicesOf, fitting, randomLook, tidy, whoOf, type Look } from './ui/groom';
 import { HORN_COLOURS } from './ui/hairdo';
-import { activeId, canMake, characters, changeLook, changeRace, changeSex, deleteCharacter, dropTestCharacter, isStale, newborn, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
+import { activeId, characters, changeLook, changeRace, changeSex, deleteCharacter, dropTestCharacter, isStale, newborn, newCharacter, newcomer, renameCharacter, selectCharacter, untouched } from './ui/roster';
 
 /** A zone's level in words: the range it rises through with you, so it reads the same whatever level you are (Steve 2026-12-27). */
 const levelWords = (k: ZoneKind) => { const from = ZONE_LEVEL[k as WildKind], to = ZONE_TOP[k as WildKind] ?? from; return `Level ${to > from ? `${from}–${to}` : from}`; };
@@ -1071,7 +1071,7 @@ async function start() {
     return m ? markName(m.kind).replace(/^The /, 'the ') : 'the place marked on your map';
   };
   /** Who a giver is (as they stand now: one of their settlement's three, or someone out at a landmark). */
-  const personOf = (g: Giver, k: number): Person => { const m = awayAt(g); return g.risen ? { ...riserOf(g.quest), look: '' } : g.where === 'town' ? wardenOf(side()) : m ? contactOf(g.where, m, side()) : giverOf(g.where as WildKind, g.at ?? k, side()); };
+  const personOf = (g: Giver, k: number): Person => { const m = awayAt(g); return g.risen ? { ...riserOf(g.quest, g.step), look: '' } : g.where === 'town' ? wardenOf(side()) : m ? contactOf(g.where, m, side()) : giverOf(g.where as WildKind, g.at ?? k, side()); };
   /** The zone a quest is about: its giver's (the city gate warden's letter: the zone it's for, the quests'). */
   const aboutZone = (g?: Giver): ZoneKind => !g ? state.questZone : g.quest === 'trainer' ? 'town' : g.where === 'town' ? state.questZone : g.where; // (the trainer's visit: the city)
   /** Where an errand goes: whoever's at its landmark (once taken), or "someone out in the zone" (on offer). */
@@ -1556,16 +1556,16 @@ async function start() {
       const p = heroes[k].profile, l = heroLine(heroes[k]);
       return `<div class="dashrow" data-id="${r.id}" role="button" aria-label="${esc(nameOf(p))}" style="--cc:${CLASS_COLOUR[p.cls]}">
         <button class="dashface" aria-label="View ${esc(nameOf(p))}"><canvas></canvas><em>${p.level}</em></button>
-        <div class="dashwho">${gameIcon(`cls_${p.cls}`, 'clsicon')}<b>${esc(nameOf(p))}</b></div>
+        <div class="dashwho">${classIcon(p.cls)}<b>${esc(nameOf(p))}</b></div>
         <button class="dashedit" aria-label="Edit ${esc(nameOf(p))}">${gameIcon('edit')}</button>
-        <div class="dashfigs">${fig('Achievements', of(l.achievements))}${fig('Coins', money(purse(p.gold ?? 0)))}${fig('Played', hhmm(l.played))}</div></div>`;
+        <div class="dashfigs">${fig('Achievements', `${of(l.achievements)} <i>(${share(l.achievements[0], l.achievements[1])})</i>`)}${fig('Coins', money(purse(p.gold ?? 0)))}${fig('Played', hhmm(l.played))}</div></div>`;
     };
     show(`<div class="dash">
       <button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button>
       <button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button>
       <h1 class="dashtitle">Questfall</h1>
       <div class="dashlist">${rows.map(row).join('')}<button class="dashnew alt" id="cnew">+ New character</button>
-        <p class="dashtotal">Total time played: <b>${hhmm(getAccountStats().timePlayed)}</b></p></div>
+        <p class="dashtotal">Total time played: <b>${hhmm(getAccountStats().timePlayed)}</b><br>Total completion: <b>${share(completion(heroes), 1, 2)}</b></p></div>
       <button id="go" class="start">Enter world</button></div>`, false, swap);
     const els = [...overlay.querySelectorAll<HTMLElement>('.dashrow')];
     const pick = (r: Row) => { picked = r; session(PICK_KEY, r.id); els.forEach(el => el.classList.toggle('on', el.dataset.id === r.id)); };
@@ -1699,7 +1699,7 @@ async function start() {
       </div>
       <button id="invbtn" class="alt pdwide">Inventory</button>
       ${from === 'pause' && canArrange() ? '<button id="skbtn" class="alt pdwide">Skill loadout</button>' : ''}
-      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${tally(getStats().earned, undefined, profile.cls, mySide()).earned} / ${achievementsOf(profile.cls, mySide()).length}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}${PROFESSIONS.on ? `<button id="profbtn" class="alt">Professions${readyCount(profile, stores) ? ` <small>${readyCount(profile, stores)} ready</small>` : ''}</button>` : ''}</div>
+      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${achCount()}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}${PROFESSIONS.on ? `<button id="profbtn" class="alt">Professions${readyCount(profile, stores) ? ` <small>${readyCount(profile, stores)} ready</small>` : ''}</button>` : ''}</div>
       <button id="back" class="pdwide">Back</button>`, true, refresh);
     $('invbtn').addEventListener('click', () => bagScreen(from, false, true));
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
@@ -1762,6 +1762,8 @@ async function start() {
       if (bagFromChar) characterScreen(from); else if (from === 'pause') resumeGame(); else title();
     });
   };
+  /** How many this character has of all there are for them: "8 / 554 (1.4%)" (Steve 2026-12-30). */
+  const achCount = () => { const t = tally(getStats().earned, undefined, profile.cls, mySide()); return `${t.earned} / ${t.total} (${share(t.earned, t.total)})`; };
   // Achievements (Character → Achievements, under the inventory): the character's own, by category, each category with how
   // many are earned; time played at the top. Tap one not yet earned for a bar of how far along it is.
   const openCats = new Set<CategoryId>();
@@ -1911,7 +1913,7 @@ async function start() {
     statsBtn.classList.add('hidden');
     const level = from === 'pause' ? state.level : profile.level;
     checkAchievements(level, profile); // (anything already reached, such as gear just put on)
-    const st = getStats(), earned = getStats().earned, p = progress(level, profile), all = tally(earned, undefined, profile.cls, mySide()), mine = achievementsOf(profile.cls, mySide());
+    const st = getStats(), earned = getStats().earned, p = progress(level, profile), mine = achievementsOf(profile.cls, mySide());
     const fresh = new Set(mine.filter(a => unseenAch.has(a.id)).map(a => a.cat));
     fresh.forEach(c => openCats.add(c));
     const date = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -1922,7 +1924,7 @@ async function start() {
     };
     show(`<button id="achclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1 class="achh">Achievements</h1>
       <div class="played"><small>Time played</small><b>${hhmm(st.timePlayed)}</b></div>
-      <p class="achall"><b>${pointsOf(earned).toLocaleString('en-GB')}</b> / ${pointsIn(profile.cls, mySide()).toLocaleString('en-GB')} points · ${all.earned} / ${all.total} earned</p>
+      <p class="achall"><b>${pointsOf(earned).toLocaleString('en-GB')}</b> / ${pointsIn(profile.cls, mySide()).toLocaleString('en-GB')} points · ${achCount()} earned</p>
       ${CATEGORIES.map(c => { const t = tally(earned, c.id, profile.cls, mySide());
         return `<details class="achcat${fresh.has(c.id) ? ' glow' : ''}" data-cat="${c.id}"${openCats.has(c.id) ? ' open' : ''}><summary>${gameIcon(c.icon)}<b>${c.name}</b><span class="${t.earned === t.total ? 'all' : ''}">${t.earned} / ${t.total}</span></summary>
           <div class="achlist">${mine.filter(a => a.cat === c.id).sort((a, b) => +!!earned[b.id] - +!!earned[a.id]).map(row).join('')}</div></details>`; }).join('')}
@@ -2711,7 +2713,7 @@ async function start() {
     const BLURB: Record<ClassId, string> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].blurb])) as Record<ClassId, string>;
     const first = untouched(); // (a first-time player: the first screen there is)
     if (first) { document.body.classList.add('menu'); controls.setAutoRun(false); }
-    show(`${first ? `<button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1 class="dashtitle">Questfall</h1><h2>Choose a class</h2>` : '<h1>New character</h1>'}<div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length && (!first || canMake(c))).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt${canMake(c) ? '' : ' no'}" data-cls="${c}" style="--cc:${CLASS_COLOUR[c]}"${canMake(c) ? '' : ' disabled'}>${gameIcon(`cls_${c}`)}<b>${CLASS_NAMES[c]}</b><small>${canMake(c) ? BLURB[c] : `Reach level ${WAKING.level} with any character`}</small></button>`).join('')}</div>${first ? '' : '<button id="back">Back</button>'}`, !first);
+    show(`${first ? `<button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1 class="dashtitle">Questfall</h1><h2>Choose a class</h2>` : '<h1>New character</h1>'}<div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt" data-cls="${c}">${classIcon(c)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div>${first ? '' : '<button id="back">Back</button>'}`, !first);
     $(first ? 'hset' : 'back').addEventListener('click', () => first ? settingsScreen() : title());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
   };
@@ -3179,7 +3181,7 @@ async function start() {
             if (e.type === 'companion') { newCompanion(e.id); feed(`<span class="blue">[${esc(COMPANIONS[e.id].name)}]</span>`); }
             if (e.type === 'rival') { showBanner(esc(rivalName(e.who)), `<span class="nw">Level ${e.level} ${rivalKind(e.who)}<br>${FACTIONS[factionOf(e.who.race)].name}</span>`); sfx.voice(`rival_${e.who.race}`, 'a'); }
             if (e.type === 'honour') { profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); if (e.rank) showBanner(e.rank, `<span class="nw">Rank gained<br>${e.kills} Honourable Kill${e.kills === 1 ? '' : 's'}</span>`); else showBanner('Honourable Kill', esc(rivalName(e.who))); sfx.learn(); }
-            if (e.type === 'rep') { feed(`<span class="repline">+${e.points.toLocaleString('en-GB')} ${esc(REPS[e.id].name)}</span>`); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
+            if (e.type === 'rep') { if (!e.boss) feed(`<span class="repline">+${e.points.toLocaleString('en-GB')} ${esc(REPS[e.id].name)}</span>`); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'standing') { newStanding(e.id, e.standing); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'gloat') feed(`${esc(e.who.name)} laughs at you.`);
             if (e.type === 'tamed') { profile.pet = e.family; saveProfile(profile); sfx.voice(PET_FAMILIES[e.family].model, 'a'); showBanner(`${PET_FAMILIES[e.family].name} ${PET_FAMILIES[e.family].demon ? 'bound' : 'tamed'}`, PET_FAMILIES[e.family].trait); setTimeout(keepRun, 0); }

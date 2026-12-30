@@ -327,7 +327,7 @@ export type GameEvent =
   | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
   | { type: 'crumb'; to: ZoneKind; xp: number; name: string } // the breadcrumb's letter delivered: you've reached the settlement of the zone the quests moved to (name)
   | { type: 'rival'; id: number; who: Rival; level: number } // a rival adventurer comes for you
-  | { type: 'rep'; id: RepId; points: number; quest?: true } // reputation earned with a faction (reputation.ts), by a quest or a whole dungeon
+  | { type: 'rep'; id: RepId; points: number; quest?: true; boss?: true } // reputation earned with a faction (reputation.ts), by a quest, a dungeon's boss, or a whole dungeon (its bosses' in it)
   | { type: 'standing'; id: RepId; standing: Standing } // a new standing with one
   | { type: 'honour'; kills: number; who: Rival; rank?: string } // an Honourable Kill (all told), and the rank it brought
   | { type: 'fight'; what: 'on' | 'wave' | 'volley' | 'heal' | 'ice' | 'thaw' | 'rocket' | 'won'; boss: FightId; pos: Vec; to?: Vec } // (a raid's fight of its own kind, encounters.ts: begun, more of them, your cannons' answer, her health back, your guns frozen and free, off by rocket pack, and won)

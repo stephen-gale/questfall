@@ -200,7 +200,7 @@ export const progress = (level: number, p: Has, own = stats): Progress => ({ sta
 /** What a character has earned, without those that others' finds earned it while they were shared (none is ever lost by its finder). */
 const itsOwn = (level: number, p: Has, own: Stats): Record<string, number> => {
   if (SHARED.on) return own.earned;
-  const now = progress(level, p, own), lent = achievementsOf(p.cls).filter(a => /^(pets|mounts|found)/.test(a.id) && own.earned[a.id] && a.have(now) < a.goal);
+  const now = progress(level, p, own), lent = achievementsOf(p.cls, now.side).filter(a => /^(pets|mounts|found)/.test(a.id) && own.earned[a.id] && a.have(now) < a.goal);
   return lent.length ? Object.fromEntries(Object.entries(own.earned).filter(([id]) => !lent.some(a => a.id === id))) : own.earned;
 };
 /** Every achievement a character has, those it has reached but not yet been given included (it's waiting in the roster). */

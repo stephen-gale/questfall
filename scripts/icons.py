@@ -20,13 +20,10 @@ ICONS = {
   # The Mage's: staves and wands, orbs, and cloth
   'ranged_staff': 'lorc/wizard-staff', 'ranged_wand': 'lorc/fairy-wand', 'orb': 'lorc/crystal-ball',
   'c_head': 'lorc/pointy-hat', 'c_chest': 'lorc/robe', 'c_hands': 'delapouite/gloves', 'c_legs': 'lorc/trousers', 'c_feet': 'delapouite/sandal', 'c_shoulders': 'delapouite/cape',
-  # The classes
-  'cls_knight': 'lorc/visored-helm', 'cls_archer': 'lorc/high-shot', 'cls_mage': 'lorc/crystal-ball', 'cls_rogue': 'lorc/plain-dagger',  # (the Rogue's dagger gets its drops below: DRIPPING)
   # The interrupts (2026-12-18)
   'style_bear': 'delapouite/bear-head', 'style_cat': 'lorc/cat',
   # Mail (the Shaman's)
   'm_head': 'lorc/visored-helm', 'm_chest': 'lorc/scale-mail', 'm_hands': 'delapouite/gauntlet', 'm_legs': 'delapouite/leg-armor', 'm_feet': 'lorc/boots', 'm_shoulders': 'skoll/pauldrons',
-  'cls_priest': 'delapouite/sun-priest', 'cls_warlock': 'lorc/cultist', 'cls_paladin': 'lorc/sunbeams', 'cls_shaman': 'lorc/totem-head', 'cls_druid': 'delapouite/bear-head',
   # Abilities (the WoW-style kit)
   'heroic': 'lorc/sword-wound', 'execute': 'lorc/decapitation',
   # Fighting styles (the style button)
@@ -44,26 +41,6 @@ ICONS = {
   # An achievement earned: the banner's emblem
   'trophy': 'delapouite/laurels-trophy',
 }
-# Icons made from one: the dagger, shrunk into the top left, with a drop sliding off its tip and another falling below
-# (Steve, 2026-12-15: the Rogue's). Needs svgelements (pip install svgelements).
-DRIPPING = {'cls_rogue'}
-def dripping(d):
-    import math
-    from svgelements import Path, Matrix
-    p = Path(d); x0, y0, x1, y1 = p.bbox()
-    k = 320 / (y1 - y0)
-    for m in (f'translate({-(x0 + x1) / 2 - 40} {-y0})', f'scale({k})', 'translate(256 10)'): p = p * Matrix(m)
-    p.reify()
-    tx, ty = max(((s.end.x, s.end.y) for s in p if s.end is not None), key=lambda q: q[1])
-    def drop(cx, top, r, h):  # a teardrop: its point at (cx, top), its round bulb of radius r centred h below
-        a = math.asin(r / h); sx, sy = r * math.cos(a), top + h - r * math.sin(a)
-        return (f'M{cx:.1f} {top:.1f}C{cx + r * .15:.1f} {top + h * .35:.1f} {cx + sx:.1f} {sy - h * .12:.1f} {cx + sx:.1f} {sy:.1f}'
-                f'A{r:.1f} {r:.1f} 0 1 1 {cx - sx:.1f} {sy:.1f}C{cx - sx:.1f} {sy - h * .12:.1f} {cx - r * .15:.1f} {top + h * .35:.1f} {cx:.1f} {top:.1f}z')
-    q = Path(p.d() + ' ' + drop(tx, ty - 10, 21, 58) + ' ' + drop(tx, 400, 30, 78)); X0, Y0, X1, Y1 = q.bbox()
-    for m in (f'translate({-(X0 + X1) / 2} {-(Y0 + Y1) / 2})', f'scale({484 / max(X1 - X0, Y1 - Y0)})', 'translate(256 256)'): q = q * Matrix(m)
-    q.reify()
-    return re.sub(r'(\d+\.\d)\d+', r'\1', q.d().replace(' ', ' ')).replace(', ', ',')
-
 def absolute(d):
     """A zone's path in absolute cubics only (no arcs or shorthand): Blender's SVG importer misreads some of those into
     a spike, a stray line across the painted icon (scripts/blender/zone_icons.py). Needs svgelements."""
@@ -76,7 +53,6 @@ for key, path in ICONS.items():
     svg = subprocess.run(['git', '-C', REPO, 'show', f'HEAD:{path}.svg'], capture_output=True, text=True, check=True).stdout
     ds = [d for d in re.findall(r'<path[^>]*\sd="([^"]+)"', svg) if d != 'M0 0h512v512H0z']
     out[key] = ' '.join(ds)
-    if key in DRIPPING: out[key] = dripping(out[key])
     if key.startswith('zone_'): out[key] = absolute(out[key])
     authors.add(path.split('/')[0])
 # (and whoever drew the symbols the newer zones' painted icons are made from)

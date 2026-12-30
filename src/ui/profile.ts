@@ -117,8 +117,9 @@ export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.tri
 
 /** A level on the old 30 scale on the new 60 one (as strong: `pace` in tuning.ts). */
 export const to60 = (level: number) => Math.min(60, Math.ceil(1 + (level - 1) * 59 / 29));
-const fresh = (cls: ClassId = 'knight', shot?: ShotWith): Profile => (cls === 'dreadknight' ? { ...anew(cls), level: WAKING.level, worn: risenGear(), nextItem: 20, gold: WAKING.gold, skills: skillsFor(cls).map(k => k.id), style: 'two' } : anew(cls, shot)); // (the Death Knight wakes at 55 in the gear they were buried in: risen.ts)
-const anew = (cls: ClassId, shot?: ShotWith): Profile => ({ cls, cap60: true, slots8: true, tree1: true, xpScale: XP_SCALE, xpCurve: LEVEL_CURVE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls, shot), bag: [], nextItem: 3 }); // (a poor sword and shield, or dagger and bow)
+/** A Death Knight made while they woke at 55, and never played (till 2026-12-30): as they'd have been, in their city, the Enclave long outgrown. */
+const raisedAt55 = (): Profile => ({ ...fresh('dreadknight'), worn: risenGear(), nextItem: 20, gold: WAKING.gold, skills: skillsFor('dreadknight').map(k => k.id), style: 'two' });
+const fresh = (cls: ClassId = 'knight', shot?: ShotWith): Profile => ({ cls, cap60: true, slots8: true, tree1: true, xpScale: XP_SCALE, xpCurve: LEVEL_CURVE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls, shot), bag: [], nextItem: 3 }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {
   settleFinds();
@@ -132,7 +133,8 @@ export function parseProfile(json: string | null, shared?: Found): Profile {
   try {
     // (Slice and Dice took Rupture's place, 2026-12-27: whoever had trained it, or had it on a button, has that.)
     const stored = JSON.parse((json ?? '{}').replaceAll('"rupture"', '"sliceanddice"')) as Partial<Profile>, cls: ClassId = CLASSES.includes(stored.cls as ClassId) ? stored.cls as ClassId : 'knight';
-    const p = { ...fresh(cls, shotOf(stored)), ...stored, cls } as Profile; // (a new character is stored as just its class: roster.ts)
+    const old = cls === 'dreadknight' && !!stored.asleep && (stored.level ?? 1) >= WAKING.was;
+    const p = { ...(old ? raisedAt55() : fresh(cls, shotOf(stored))), ...stored, cls } as Profile; if (old) delete p.asleep; // (a new character is stored as just its class: roster.ts)
     // The level cap went from 30 to 60 (Steve 2026-12-17, WoW's zone levels): a character from before keeps its strength,
     // its level and its gear's moved onto the new scale (30 is 60), its XP into the new level from nothing.
     if (!stored.cap60) {
