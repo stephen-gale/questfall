@@ -3,6 +3,7 @@
 // standing behind one of the zone's camps (that camp's mobs guarding it), dressed round with its own clutter. The
 // models are built in headless Blender (scripts/blender/lm_*.py) as `lm_*` scenery.
 import { SOLID } from './landmarkSolids';
+import { VILLAGES } from './villages';
 import { rand } from './rng';
 import { TOWN_SCALE } from './town';
 import { DG_MODEL } from './dungeonModels';
@@ -235,7 +236,7 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   thandol: { r: 13, back: 8, mobs: ['ironguard', 'firebinder'] }, // (the Thandol Span)
   greymane: { r: 14, back: 9, mobs: ['worgen', 'worgencaster', 'worg'] }, // (the Greymane Wall)
   darnassus: { r: 11.5, back: 8, mobs: ['nightelf', 'nightelfdruid'] }, // (Darnassus's gate)
-  gnomeregan: { r: 12, back: 8, mobs: ['gnome', 'radguard', 'sparkwright'] }, // (Gnomeregan's door)
+  gnomeregan: { r: 12, back: 8, face: 30, mobs: ['gnome', 'radguard', 'sparkwright'] }, // (Gnomeregan's door)
   zulgurub: { r: 13.5, back: 9, mobs: ['troll', 'trollaxe', 'trollhexer'] }, // (Zul'Gurub's gate)
   bulwark: { r: 12, back: 8.5, mobs: ['zombie', 'minion', 'ghoul'] }, // (the Bulwark)
   longwall: { r: 14.5, back: 9, mobs: ['raptor', 'gryphon'] }, // (Thoradin's Wall)
@@ -620,8 +621,8 @@ export function farmFields(seed: number, cave: Cave, avoid: Vec[], cells: Map<st
 
 /** The mobs whose camps a landmark would rather stand behind. */
 export const markMobs = (k: MarkKind): EnemyType[] => MARK[k as OwnMark]?.mobs ?? [];
-/** How much ground a landmark keeps clear round it (m). */
-export const markRadius = (k: MarkKind): number => MARK[k as OwnMark]?.r ?? DG_MODEL[k].r + 0.8;
+/** How much ground a landmark keeps clear round it (m): a village laid out house by house (villages.ts), by whose zone and which of its kind there. */
+export const markRadius = (k: MarkKind, zone = '', nth = 0): number => VILLAGE_AT[`${zone}/${k}/${nth}`]?.r ?? MARK[k as OwnMark]?.r ?? DG_MODEL[k].r + 0.8;
 /** A landmark's name, as it's spoken of (a dungeon's set piece: its place's). */
 export const markName = (k: MarkKind): string => MARK_NAMES[k as OwnMark] ?? Object.values(MAPS).flatMap(m => m.marks).find(m => m[1] === k)?.[0] ?? 'the landmark';
 
@@ -714,8 +715,10 @@ const OLDER: [MarkKind, Record<string, string | string[]>][] = [
 ];
 for (const [kind, own] of OLDER) DRESSED[kind] = { ...DRESSED[kind], ...own };
 DRESSED.burntvillage!.teldrassil = 'lm_elven_hall_violet'; DRESSED.lighthouse!.cove = 'lm_eldara_tower';
+/** The villages, by zone, kind and which of that kind. */
+const VILLAGE_AT = Object.fromEntries(Object.entries(VILLAGES).map(([id, v]) => [v.at, { id, r: v.r }])) as Record<string, { id: string; r: number } | undefined>;
 /** Which model of its own a landmark has in a zone, if any (`nth`: of its kind there; a kind with several takes them in turn). */
-export const lookOf = (kind: MarkKind, zone: string, nth = 0): string | undefined => { const own = DRESSED[kind]?.[zone] ?? DRESSED[kind]?.all; return (Array.isArray(own) ? own[nth % own.length] : own) || undefined; };
+export const lookOf = (kind: MarkKind, zone: string, nth = 0): string | undefined => { const v = VILLAGE_AT[`${zone}/${kind}/${nth}`]; if (v) return `vg_${v.id}`; const own = DRESSED[kind]?.[zone] ?? DRESSED[kind]?.all; return (Array.isArray(own) ? own[nth % own.length] : own) || undefined; };
 /** How far a rebuilt landmark turns from the camera (radians): toward its camp, but never so far that its front is lost. */
 const FRONT_TURN = 0.6;
 /** Those on a shared model with a plain back (a cliff, a slab), which is all that's seen from behind: they face the camera too. */
@@ -730,7 +733,7 @@ export function placeMarksAt(seed: number, anchors: { kind: MarkKind; x: number;
   return anchors.map(a => {
     const nth = seen[a.kind] ?? 0, look = lookOf(a.kind, zone, nth);
     seen[a.kind] = nth + 1;
-    const R = markRadius(a.kind), m: Mark = { kind: a.kind, x: a.x, z: a.z, r: R, rot: square ? (isSet(a.kind) ? 0 : Math.round(a.rot / (Math.PI / 2)) * Math.PI / 2) : isSet(a.kind) ? Math.max(-SET_TURN, Math.min(SET_TURN, a.rot)) : turned(a.kind) ?? (look || BACKED.has(a.kind) ? Math.max(-FRONT_TURN, Math.min(FRONT_TURN, a.rot)) : a.rot), ...(look ? { look } : {}) };
+    const R = markRadius(a.kind, zone, nth), m: Mark = { kind: a.kind, x: a.x, z: a.z, r: R, rot: look?.startsWith('vg_') ? 0 : square ? (isSet(a.kind) ? 0 : Math.round(a.rot / (Math.PI / 2)) * Math.PI / 2) : isSet(a.kind) ? Math.max(-SET_TURN, Math.min(SET_TURN, a.rot)) : turned(a.kind) ?? (look || BACKED.has(a.kind) ? Math.max(-FRONT_TURN, Math.min(FRONT_TURN, a.rot)) : a.rot), ...(look ? { look } : {}) };
     for (const p of markProps(m, r)) { const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL)); cells.set(k, [...(cells.get(k) ?? []), p]); }
     for (let cx = Math.floor((a.x - R) / CELL); cx <= Math.floor((a.x + R) / CELL); cx++) for (let cz = Math.floor((a.z - R) / CELL); cz <= Math.floor((a.z + R) / CELL); cz++) {
       if (Math.hypot((cx + 0.5) * CELL - a.x, (cz + 0.5) * CELL - a.z) < R) clear.add(key(cx, cz));
@@ -873,6 +876,14 @@ export function markProps(m: Mark, r: () => number): Prop[] {
     for (const [lx, lz, rad] of blocks) local(f + turn, lx, lz, rad);
   };
   if (isSet(m.kind)) return placed(m.kind, m.x, m.z, f);
+  const village = m.look?.startsWith('vg_') && VILLAGES[m.look.slice(3)];
+  if (village) {
+    for (const [kind, x, z, turn, k] of village.pieces) {
+      const c = Math.cos(turn), s = Math.sin(turn); out.push({ kind, x: m.x + x, z: m.z + z, rot: turn, scale: k, r: 0 });
+      for (const [lx, lz, rad] of BUILT[kind]?.[0] ?? []) out.push({ kind: '_block', x: m.x + x + (lx * c + lz * s) * k, z: m.z + z + (lz * c - lx * s) * k, rot: 0, scale: 1, r: rad * k });
+    }
+    return out;
+  }
   const built = m.look && BUILT[m.look];
   if (built) { model(m.look!, built[0]); ring(4, m.r - 1.5, m.r - 0.3, built[1], 0.4, 1.0); return out; }
   if (m.kind === 'mill' || m.kind === 'stones') return forestMark(m, r);

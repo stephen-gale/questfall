@@ -251,11 +251,12 @@ describe('abilities', () => {
     expect(hits(make())).toBe(ABILITIES.cleave.targets); expect(hits(make(1))).toBe(ABILITIES.cleave.targets + 1);
   });
 
-  it('no global cooldown (Steve 2026-12-26): another move goes as soon as the last is done, one kept for a fight that is over does not, and an interrupt never waits', () => {
+  it('another move goes once the global cooldown is over (Steve 2026-12-30), one kept for a fight that is over does not, and an interrupt never waits', () => {
     const s = sure(at(lv(18), ['brute', 0, -1.6])); s.enemies[0].hp = 9999; s.enemies[0].cd = 99; s.player.rage = 100; s.player.overpowerT = 1;
     const r = run(s, 2, press('rend'));
-    expect(r.s.player.gcd).toBe(0); r.s.enemies[0].cd = 99;
-    const early = run(r.s, secs(0.6), press('overpower')); early.s.enemies[0].cd = 99;
+    expect(r.s.player.gcd).toBeGreaterThan(1); r.s.enemies[0].cd = 99; r.s.player.overpowerT = 5;
+    expect(run(r.s, secs(1), press('overpower')).events.some(e => e.type === 'overpower')).toBe(false);
+    const early = run(r.s, secs(1.7), press('overpower')); early.s.enemies[0].cd = 99;
     expect(early.events.some(e => e.type === 'overpower')).toBe(true);
     // (The fight over before it's done: it doesn't start another.)
     const gone = structuredClone(early.s); gone.enemies[0].state = 'idle'; gone.player.auto = false; gone.player.gcd = 0; gone.player.press = { id: 'rend', t: 1, fight: true };

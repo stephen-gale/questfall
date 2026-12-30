@@ -23,24 +23,24 @@ const PAVED = /tower|azora|ilgalar|keep|abbey|chapel|cemetery|mausoleum|monaster
 const BURNT = /firepit|forge|infernal|fire_plume|ember|fel_|demon|blackrock|ash_pillar|meteor|crater|reaver/;
 
 interface Spot { x: number; z: number; r: number }
-/** What a landmark's made of that wears the ground: its solid parts, and anything big set round it (not its bushes). */
-function solids(z: Zone, m: Mark): { spots: Spot[]; model?: Prop; fires: Spot[] } {
-  const spots: Spot[] = [], fires: Spot[] = []; let model: Prop | undefined;
+/** What a landmark's made of that wears the ground (a village's: `houses`, each with its own path): its solid parts, and anything big set round it (not its bushes). */
+function solids(z: Zone, m: Mark): { spots: Spot[]; model?: Prop; houses?: Prop[]; fires: Spot[] } {
+  const spots: Spot[] = [], fires: Spot[] = []; let model: Prop | undefined; const houses: Prop[] | undefined = m.look?.startsWith('vg_') ? [] : undefined;
   const R = m.r + 1;
   for (let cx = Math.floor((m.x - R) / CELL); cx <= Math.floor((m.x + R) / CELL); cx++) for (let cz = Math.floor((m.z - R) / CELL); cz <= Math.floor((m.z + R) / CELL); cz++) for (const p of z.siteCells.get(`${cx},${cz}`) ?? []) {
     const d = Math.hypot(p.x - m.x, p.z - m.z); if (d > R) continue;
-    if (d < 0.01 && !p.kind.startsWith('_')) model = p;
+    if (!houses && d < 0.01 && !p.kind.startsWith('_')) model = p; else if (houses && !p.kind.startsWith('_')) houses.push(p);
     if (p.kind === 'lm_firepit') fires.push({ x: p.x, z: p.z, r: 1.1 });
     if (p.kind === '_block' || p.r > 0.5 || p.kind === 'lm_firepit') spots.push({ x: p.x, z: p.z, r: Math.max(p.r, 0.5) });
   }
-  return { spots, model, fires };
+  return { spots, model, ...(houses ? { houses } : {}), fires };
 }
 
 /** Whether a spot lies on the worn earth round a landmark (nothing grows there: cover.ts). */
 export function worn(z: Zone, x: number, zz: number): boolean {
   for (const m of z.marks ?? []) {
     if (Math.hypot(m.x - x, m.z - zz) > m.r + 4) continue;
-    let list = wornOf.get(m); if (!list) { const s = solids(z, m); list = [...s.spots, ...doorPaths(m, s.model)]; wornOf.set(m, list); }
+    let list = wornOf.get(m); if (!list) { const s = solids(z, m); list = [...s.spots, ...(s.houses ?? [s.model]).flatMap(h => doorPaths(m, h))]; wornOf.set(m, list); }
     if (!list.length || list.some(p => Math.hypot(p.x - x, p.z - zz) < p.r + 0.8)) return true;
   }
   return false;
@@ -54,8 +54,8 @@ function doorPaths(m: Mark, model?: Prop): (Spot & { a: number })[] {
   const c = Math.cos(model.rot), s = Math.sin(model.rot), k = model.scale;
   for (const [x, y, z, nx, nz, w] of DOORWAYS[file] ?? []) {
     if (y > 2.2 || w < 0.5) continue; // (an upper door)
-    const lx = x * k, lz = z * k, px = m.x + lx * c + lz * s, pz = m.z - lx * s + lz * c, dx = nx * c + nz * s, dz = -nx * s + nz * c;
-    const out0 = Math.max(2, m.r + 2 - Math.hypot(px - m.x, pz - m.z)), long = dz > 0.2 ? out0 : Math.min(3, out0); // (out to the edge from those that face you)
+    const lx = x * k, lz = z * k, px = model.x + lx * c + lz * s, pz = model.z - lx * s + lz * c, dx = nx * c + nz * s, dz = -nx * s + nz * c;
+    const out0 = m.look?.startsWith('vg_') ? 3 : Math.max(2, m.r + 2 - Math.hypot(px - m.x, pz - m.z)), long = dz > 0.2 ? out0 : Math.min(3, out0); // (out to the edge from those that face you)
     for (let d = 0.3; d < long; d += 0.45) { const bend = Math.sin(d * 0.7 + m.x) * 0.25; out.push({ x: px + dx * d - dz * bend, z: pz + dz * d + dx * bend, r: Math.min(FOOT.path, w * k * 0.75) * (0.75 + 0.25 * Math.sin(d * 2.3 + m.z)), a: Math.min(1, (long - d) / 2.5) }); }
   }
   return out;
@@ -73,7 +73,7 @@ export function* footingSheets(seed: number): Generator<void, THREE.Mesh[]> {
   g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   g.globalCompositeOperation = 'lighten';
   const geos: THREE.BufferGeometry[] = [];
-  for (const [i, { m, model, spots, fires }] of marks.entries()) {
+  for (const [i, { m, model, houses, spots, fires }] of marks.entries()) {
     yield;
     const ox = (i % across) * S, oy = Math.floor(i / across) * S, kind = model?.kind ?? m.kind, paved = PAVED.test(kind) && !/demon|dream|fel_/.test(kind);
     let s = (Math.round(m.x * 31 + m.z * 17) >>> 0) % 2147483646 + 1; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -87,7 +87,7 @@ export function* footingSheets(seed: number): Generator<void, THREE.Mesh[]> {
       if (BURNT.test(kind)) dab(p.x, p.z, p.r + 0.8, '#00f', 0.8);
     }
     for (const f of fires) dab(f.x, f.z, f.r, '#00f', 0.9);
-    for (const p of doorPaths(m, model)) { dab(p.x, p.z, p.r, '#f00', p.a * 0.9); if (paved) dab(p.x, p.z, p.r * 0.8, '#0f0', p.a * p.a * 0.62); }
+    for (const h of houses ?? [model]) for (const p of doorPaths(m, h)) { dab(p.x, p.z, p.r, '#f00', p.a * 0.9); if (paved) dab(p.x, p.z, p.r * 0.8, '#0f0', p.a * p.a * 0.62); }
     g.restore();
     const n = side / 2, geo = new THREE.PlaneGeometry(side, side, n, n); // (2 m squares, as the ground's)
     geo.rotateX(-Math.PI / 2); geo.translate(m.x, 0, m.z);

@@ -116,7 +116,7 @@ export function placesOf(t: Town): Place[] {
 /** Sets a town's people about their day: `seed` its zone's, `past` how far a point is past the edge of a city that has one of its own. */
 export function enliven(t: Town, seed: number, past?: (x: number, z: number) => number) {
   if (past) edges.set(t, past);
-  const city = t.wide > 60, n = city ? LIFE.city : LIFE.settlement;
+  const city = t.wide > 70, n = city ? LIFE.city : LIFE.settlement;
   let s = (Math.round(t.x * 31 + t.z * 17 + t.pieces.length * 7) ^ 0x51f7a3) >>> 0; const r = () => { let v: number; [v, s] = rand(s); return v; };
   // (A capital's plan has forty standing in pairs: most of them have something to do now.)
   const leaders = city ? CITY_PEOPLE[cityOf(seed)] : [];

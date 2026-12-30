@@ -195,6 +195,7 @@ export function paintRole(kind: string, file: string): Role {
   const k = `${kind} ${file}`;
   if (/lm_[a-z]{2}_(tree|planter|bed)/.test(k)) return 'plant'; // (the capitals' trees and flower beds)
   if (/lm_((if|da|ex|uc|sm|sh|dl|sw)_|tb_(rim|hall))/.test(k)) return 'rock'; // (the capitals', their blocks and tiles modelled one by one: worn like stone, never grained as wood for being brown)
+  if (kind.startsWith('lm_vh_')) return 'built'; // (the villages' houses: each part says what it's of)
   if (kind.startsWith('hall_')) return /pillar|column/.test(kind) ? 'plain' : 'hall'; // (a dungeon's halls: courses of blocks up their walls, flagstones underfoot)
   if (kind.startsWith('dg_')) { // (the dungeons' own, already coloured face by face: dungeonkit.py)
     if (/^dg_[a-z]+_(floor|lair|inlay)/.test(kind)) return 'floor'; // (its stones are modelled, each its own size: slabs.ts)

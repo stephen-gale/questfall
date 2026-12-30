@@ -72,10 +72,26 @@ describe('reputations', () => {
 
   it('a dungeon earns it by its kills and by being completed, about as much as three quests', () => {
     const r = cleared(inDungeon('stratholmedead')), at = RIFT.boss * REPUTATION.kill + REPUTATION.clear;
-    expect(told(r.ev)).toEqual([expect.objectContaining({ id: 'argentdawn', points: at })]); // (told once, all together)
+    expect(told(r.ev)).toEqual([{ type: 'rep', id: 'argentdawn', points: RIFT.boss * REPUTATION.kill, boss: true }, { type: 'rep', id: 'argentdawn', points: at }]); // (his as he falls, then the whole)
     expect(r.s.recent.reps).toEqual({ argentdawn: at }); expect(r.s.rift!.rep).toBeUndefined();
     const whole = RIFT.packs[0] * RIFT.pack * REPUTATION.kill + at; expect(whole / (BOUNTY.board * REPUTATION.quest)).toBeCloseTo(1.2, 1);
     expect(cleared(inDungeon('zulaman')).s.recent.reps).toEqual({}); // (WoW gives it to no one)
+  });
+
+  it('a boss gives his as he falls, one left till after the last too (Steve 2026-12-30)', () => {
+    const each = RIFT.boss * REPUTATION.kill;
+    for (const after of [false, true]) {
+      let s = inDungeon('stratholmedead'); if (after) s = cleared(s).s;
+      const c = zone(s.worldSeed).camps.find(c => c.boss)!, had = s.recent.reps?.argentdawn ?? 0, whole = s.rift!.rep ?? 0, ev: GameEvent[] = [];
+      delete s.rift!.armed; s.player.pos = { x: c.x + 1.6, z: c.z };
+      for (let k = 0; k < 1200 && !told(ev).length; k++) {
+        s.player.hp = s.player.maxHp = 1e6; for (const e of s.enemies) if (e.camp === c.id) e.hp = Math.min(e.hp, 1);
+        const b = s.enemies.find(e => e.camp === c.id && e.hp > 0); if (b) s.player.pos = { x: b.pos.x + 1.6, z: b.pos.z };
+        const r = step(s, { ...idle, strike: k % 20 === 0 }); s = r.state; ev.push(...r.events);
+      }
+      expect(told(ev), String(after)).toEqual([{ type: 'rep', id: 'argentdawn', points: each, boss: true }]);
+      const got = s.recent.reps!.argentdawn! - had; expect(got).toBeGreaterThanOrEqual(each); expect(s.rift!.rep ?? 0).toBe(after ? 0 : whole + got);
+    }
   });
 
   it('is kept with the character, whatever the save', () => {

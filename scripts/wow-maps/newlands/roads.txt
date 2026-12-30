@@ -1,5 +1,5 @@
 # zone | settlement x,y name ; then roads in map %
-eversong 47,53
+eversong 48,48
  38,20 36,24 39,28 41,33 43,39 46,46 47,50
  36,24 32,21 30,19
  36,24 32,28 30,29

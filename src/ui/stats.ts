@@ -174,7 +174,7 @@ export function track(events: GameEvent[], s: State) {
       case 'bountiesDone': st.boards = (st.boards ?? 0) + 1; break;
       case 'interrupted': if (!e.by) continue; st.interrupts = (st.interrupts ?? 0) + 1; break;
       case 'levelUp': st.bestLevel = Math.max(st.bestLevel, e.level); break;
-      case 'pickup': st.itemsFound++; if (e.item.rarity === 'blue') st.blues++; if (e.item.rarity === 'epic') st.epics = (st.epics ?? 0) + 1; break;
+      case 'pickup': if (e.again) break; st.itemsFound++; if (e.item.rarity === 'blue') st.blues++; if (e.item.rarity === 'epic') st.epics = (st.epics ?? 0) + 1; break;
       case 'dodge': st.dodges++; break;
       case 'campCleared': st.campsCleared++; break;
       case 'questDone': {
@@ -200,7 +200,7 @@ export const progress = (level: number, p: Has, own = stats): Progress => ({ sta
 /** What a character has earned, without those that others' finds earned it while they were shared (none is ever lost by its finder). */
 const itsOwn = (level: number, p: Has, own: Stats): Record<string, number> => {
   if (SHARED.on) return own.earned;
-  const now = progress(level, p, own), lent = achievementsOf(p.cls).filter(a => /^(pets|mounts|found)/.test(a.id) && own.earned[a.id] && a.have(now) < a.goal);
+  const now = progress(level, p, own), lent = achievementsOf(p.cls, now.side).filter(a => /^(pets|mounts|found)/.test(a.id) && own.earned[a.id] && a.have(now) < a.goal);
   return lent.length ? Object.fromEntries(Object.entries(own.earned).filter(([id]) => !lent.some(a => a.id === id))) : own.earned;
 };
 /** Every achievement a character has, those it has reached but not yet been given included (it's waiting in the roster). */

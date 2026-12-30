@@ -180,6 +180,18 @@ export class Fx {
     el.addEventListener('animationend', gone); setTimeout(gone, 3200); // (each lasts as long as its animation)
   }
 
+  private quests = new Map<string, () => void>();
+  /** A quest's count gone up: its name and how many, large. The quest's last one makes way; another quest's stands above it. */
+  quest(pos: THREE.Vector3, id: string, name: string, count: string) {
+    this.quests.get(id)?.();
+    const v = pos.clone(); v.y += 1.9 + heightAt(v.x, v.z);
+    const el = document.createElement('div'), b = document.createElement('b'), n = document.createElement('span');
+    el.className = 'pop quest'; b.textContent = name; n.textContent = count; el.append(b, n); el.style.setProperty('--up', String(this.quests.size));
+    const pop = { el, pos: v }; this.place(pop); this.layer.appendChild(el); this.pops.add(pop);
+    const gone = () => { el.remove(); this.pops.delete(pop); if (this.quests.get(id) === gone) this.quests.delete(id); };
+    this.quests.set(id, gone); el.addEventListener('animationend', gone); setTimeout(gone, 3200);
+  }
+
   /** The same at a set place on the screen, over whatever card is up: `y` px down, in the middle. */
   textOver(y: number, label: string, cls: string) {
     const el = document.createElement('div');

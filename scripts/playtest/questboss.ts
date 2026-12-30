@@ -1,5 +1,5 @@
 // A zone's quest boss in his lair, one life, every class in the greens of its level: won or lost, how long, the lowest your health got. Not logged; for weighing LAIR (tuning.ts).
-// Z= zones, CL= classes, LV= another level, BLOW= in place of LAIR.blow, GCD=1 with the global cooldown on, PART=0/4, OUT=.
+// Z= zones, CL= classes, LV= another level, BLOW= in place of LAIR.blow, PART=0/4, OUT=.
 import { Play, SIDE, character, styleFor, zoneQuests, zone, standable, TICK } from './lib';
 import { CLASSES, type ClassId } from '../../src/engine/loot';
 import { ZONES } from '../../src/engine/world';

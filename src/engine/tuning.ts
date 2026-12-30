@@ -135,12 +135,12 @@ export const LEVEL_CURVE = 2;
  *  by level (Classic)", warcraft.wiki.gg), stopping three short of WoW's top, as a zone stays white two levels past its last; those
  *  WoW runs to 60 stop at 58, still white at 60 (the rest stay low there: Steve 2026-12-26). */
 const RANGE = {
-  plains: [1, 9], dunmorogh: [1, 9], teldrassil: [1, 9], tirisfal: [1, 9], durotar: [1, 9], mulgore: [1, 9], eversong: [1, 9], azuremyst: [1, 9],
+  plains: [1, 9], dunmorogh: [1, 9], teldrassil: [1, 9], tirisfal: [1, 9], durotar: [1, 9], mulgore: [1, 9], eversong: [1, 9], azuremyst: [1, 9], enclave: [1, 9],
   westfall: [10, 17], darkshore: [10, 17], lochmodan: [10, 17], silverpine: [10, 17], ghostlands: [10, 17], bloodmyst: [10, 17], barrens: [10, 22],
   redridge: [15, 22], canyons: [15, 24], moonwood: [18, 27], haunted: [18, 27], wetlands: [20, 27], hillsbrad: [20, 32], thousandneedles: [25, 32],
   alterac: [30, 37], arathi: [30, 37], desolace: [30, 37], jungle: [30, 42], dustwallow: [35, 42], badlands: [35, 42], swamp: [35, 42],
   hinterlands: [40, 47], forest: [40, 47], desert: [40, 47], searinggorge: [45, 47], blastedlands: [45, 52], cove: [45, 52], crater: [48, 52], felwood: [48, 52],
-  peaks: [50, 55], plague: [51, 55], epl: [53, 58], snow: [55, 58], deadwind: [55, 58], silithus: [55, 58], moonglade: [55, 58], enclave: [55, 58],
+  peaks: [50, 55], plague: [51, 55], epl: [53, 58], snow: [55, 58], deadwind: [55, 58], silithus: [55, 58], moonglade: [55, 58],
 } satisfies Partial<Record<ZoneId, [number, number]>>;
 const lowest = Object.fromEntries(Object.entries(RANGE).map(([k, [from]]) => [k, from])) as Record<keyof typeof RANGE, number>;
 /** The highest level a zone rises to (`RANGE`); one that isn't here keeps its `ZONE_LEVEL`. */
@@ -530,10 +530,11 @@ export const HAMMER = { speed: 24, recover: 0.35 };
 export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, dual: 1.15 };
-/** The global cooldown, s after a move before another: WoW's (`rogue`: the Rogue and Cat Form), on trial again behind Settings → Gameplay (Steve 2026-12-30, "I want
- *  to re test adding the global cooldown back in"; Input.paced). Off, as it is till switched on, there's none (Steve 2026-12-26). Mobs' and bosses' health (TOUGH, bossHp) is weighed
- *  for the moves made without it, so with it on they've this share of it (`mob`, `boss`: [level, share]), to last as long. */
-export const GCD = { all: 1.5, rogue: 1, mob: [[1, 0.95], [10, 0.81], [30, 0.79], [48, 0.73], [60, 0.75]] as [number, number][], boss: [[1, 0.95], [17, 0.8], [44, 0.62], [60, 0.58]] as [number, number][] };
+/** The global cooldown, s after a move before another: WoW's (`rogue`: the Rogue and Cat Form), everywhere but Diablo mode (Steve 2026-12-30, after a trial: "make it
+ *  the standard except in diablo mode"; State.paced). Mobs' and bosses' health (TOUGH, bossHp) is weighed for the moves made without it, so with it they've this share
+ *  of it (`mob`, `boss`: [level, share]), to last as long. `power`: how many times as hard the classes who lived by many quick casts hit with it, by level. */
+export const GCD = { all: 1.5, rogue: 1, mob: [[1, 0.95], [10, 0.81], [30, 0.79], [48, 0.73], [60, 0.75]] as [number, number][], boss: [[1, 0.95], [17, 0.8], [44, 0.62], [60, 0.58]] as [number, number][],
+  power: { archer: [[30, 1], [48, 1.3], [60, 1.5]], mage: [[30, 1], [48, 1.35], [60, 1.75]], shaman: [[30, 1], [48, 1.25], [60, 1.5]], warlock: [[30, 1], [48, 1.25], [60, 1.6]], priest: [[30, 1], [48, 1.1], [60, 1.2]] } as Partial<Record<import('./loot').ClassId, [number, number][]>> };
 /** The moves outside it: they neither wait for it nor start it (the interrupts: Pummel, Scatter Shot and their twins), as WoW's. */
 export const OFF_GCD: string[] = ['pummel', 'scatter'];
 /** The channelled spells, WoW's own (Steve 2026-12-25): standing still, one tick `every` s, each `each` times what the move
@@ -1607,24 +1608,25 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
 export const RIFT = { quick: 0.2, blow: [[1, 0.7], [10, 0.7]] as [number, number][], level: 60, xp: 0.35, pack: 9, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.45, other: [[1, 1.2], [2, 1.1], [4, 0.85], [11, 0.6]] as [number, number][], last: 0.75, half: 2, halfTo: 2, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [15, 22, 40], beside: 12, bare: 14, notice: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
 /** A quest's boss out in the zones no longer flinches at your blows either (Steve 2026-12-30, picking "Quest bosses stop flinching, tuned to stay fair"): how hard each of
  *  his own lands now that he gets to strike them all, [your level, times], straight between, `soft` × that on
- *  the classes who bore it worst, and `paced` × on a Mage with the global cooldown on. Measured: scripts/playtest/questboss.ts. */
-export const LAIR = { blow: [[1, 0.85], [15, 0.8], [30, 0.85], [45, 1]] as [number, number][], soft: { mage: 0.65, warlock: 0.7, shaman: 0.8, druid: 0.85 } as Partial<Record<import('./loot').ClassId, number>>, paced: 0.7 };
+ *  the classes who bore it worst, and `paced` × on a Mage with the global cooldown. Measured: scripts/playtest/questboss.ts. */
+export const LAIR = { blow: [[1, 0.85], [15, 0.8], [30, 0.85], [45, 1]] as [number, number][], soft: { mage: 0.65, warlock: 0.7, shaman: 0.8, druid: 0.85 } as Partial<Record<import('./loot').ClassId, number>>, paced: 0.85 };
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
- *  `early`: is hit up to Tier 0.5, in place of `taken`; `paced`: and × this with the global cooldown on, from Tier 0.5; `heal`: how much of its healing in the fight does it good.
+ *  `early`: is hit up to Tier 0.5, in place of `taken`; `paced`: and × this with the global cooldown, from Tier 0.5; `heal`: how much of its healing in the fight does it good.
  *  Measured 2026-12-30, once bosses no longer flinched (scripts/playtest/guardian.ts). */
-export const BOSS_CLASS: Partial<Record<import('./loot').ClassId | 'cat', { dealt?: number; taken?: number; early?: number; paced?: number; heal?: number }>> = { knight: { taken: 0.46 }, archer: { paced: 0.45, taken: 0.65 }, mage: { paced: 0.3, dealt: 0.95, taken: 0.6, early: 0.75 }, rogue: { taken: 0.6 }, priest: { paced: 0.75, dealt: 1.2, taken: 2.5, early: 1.4, heal: 0.3 }, warlock: { paced: 0.5, dealt: 1.1, taken: 0.68, early: 0.9 },
-  paladin: { dealt: 1.2, taken: 1.18, early: 1.3 }, shaman: { paced: 0.5, taken: 1.9, early: 0.8, heal: 0.35 }, druid: { paced: 0.8, taken: 1.75, early: 0.9, heal: 0.4 }, dreadknight: { dealt: 1.25, taken: 0.55, early: 1.2 }, cat: { dealt: 0.8, taken: 1.5, heal: 0.4 } };
+export const BOSS_CLASS: Partial<Record<import('./loot').ClassId | 'cat', { dealt?: number; taken?: number; early?: number; paced?: number; heal?: number }>> = { knight: { taken: 0.46 }, archer: { paced: 0.6, taken: 0.65 }, mage: { paced: 0.5, dealt: 0.95, taken: 0.6, early: 0.75 }, rogue: { taken: 0.6 }, priest: { paced: 0.85, dealt: 1.2, taken: 2.5, early: 1.4, heal: 0.3 }, warlock: { paced: 0.7, dealt: 1.1, taken: 0.68, early: 0.9 },
+  paladin: { paced: 0.8, dealt: 1.2, taken: 1.18, early: 1.3 }, shaman: { paced: 0.55, taken: 1.9, early: 0.8, heal: 0.35 }, druid: { paced: 0.8, taken: 1.75, early: 0.9, heal: 0.4 }, dreadknight: { dealt: 1.25, taken: 0.55, early: 1.2 }, cat: { dealt: 0.8, taken: 1.5, heal: 0.4 } };
 /** What a dungeon's bosses leave (Steve 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss
  *  drops a token and set piece, sub bosses drop a non set epic"), always: the piece any of its set's, had already or not ("like in wow. Makes it
  *  that much sweeter the right piece drops"), and Tier 0's places the same ("anything with a set piece should drop from the final boss. Other bosses a standalone
- *  epic"). Since 2026-12-29 who leaves which piece is WoW's own (setDrops.ts; Steve: "Do they drop from the right sub bosses?"): the last boss one every time if any is his
- *  there, any other boss `piece` of the time besides what else he leaves (WoW's own is about one in five a class), and each kind its ordinary mobs have, `trash` of a time a full clear.
+ *  epic"). Since 2026-12-29 who leaves which piece is WoW's own (setDrops.ts; Steve: "Do they drop from the right sub bosses?"): the last boss, if any is his
+ *  there, `end` of the time (Steve 2026-12-30: "Don't guarantee a drop from the final boss either - so it gives the excitement whether your set has dropped like in wow - but keep tokens"; every time till then), any other boss `piece` of the time besides what else he leaves (WoW's own is about one in five a class). Bracers, belts and boots, `small` of the time,
+ *  a boss's or each kind the ordinary mobs have over a full clear (Steve 2026-12-30: "if the main pieces come easy those smaller items like bracers shouldn't be harder. It should match or be easier"; 0.2 till then).
  *  Where there's no set, any boss a rare, or an epic `epic`
  *  of the time (Steve, later that day: "have bosses drop a rare with a chance of an epic"). `price` tokens are a piece you
  *  choose, at the Meeting Stone ("So always progressing"; 4 since sets had bracers and belts, 5 before: about as many runs a set). `blue`: how much likelier the mobs' drops are blue, a step of `hard`; `coin`: how
  *  much more coin they carry, a step (both by `late` of a step past RIFT.late). `own`: how often what a boss leaves is a weapon, shield or armour of his
  *  own (bossLoot.ts) if he has one for you (the last of a place with a set leaves that besides its piece). */
-export const RIFT_LOOT = { price: 4, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.4, own: 0.75, piece: 0.2, trash: 0.2 };
+export const RIFT_LOOT = { price: 4, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.4, own: 0.75, piece: 0.2, small: 0.35, end: 0.35 };
 
 /** Why nobody runs past everything in WoW (Steve 2026-12-25: "Consider how / why people don't speed run in wow. There's the daze debuff"):
  *  its mobs run faster than you do (8 yards a second to your 7), those in a dungeon never give up, and a blow from behind as you

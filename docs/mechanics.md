@@ -58,7 +58,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   attributes, weighted by class: each point of the main attribute (a Warrior's Strength, a Hunter's Agility) 1, of
   Stamina 0.5, of a Warrior's or Paladin's Agility 0.3, of Spirit 0.25, and nothing for an attribute that isn't the
   class's (a caster's Agility, a Hunter's, Rogue's or Druid's Strength; Steve 2026-12-23). Tap one to compare it with
-  what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand, the Off hand offered only once Dual Wield is learnt (Steve, 2026-12-18); before, it just goes in the main hand) or Discard it;
+  what's worn (base and stat differences) and Equip it (a one-handed weapon: Main hand or Off hand, the Off hand offered only once Dual Wield is learnt (Steve, 2026-12-18); before, it just goes in the main hand) or **Drop** it (Steve 2026-12-30, in place of Discard): it lies on the ground by your feet till you leave the zone, and is picked up again only by walking back over it once you've been 6 m away (`LOOT.away`, `layDown`);
   tap a worn piece to see it. Changes made from the pause menu work straight away.
 - **Selling is done at a merchant**, not from the Character screen (Steve, 2026-12-17): tap the city's **market**, or a
   settlement's market, the only place to sell (Steve 2026-12-18: every settlement has a market and a tavern, both
@@ -75,8 +75,8 @@ stats. Everything is saved in the browser (`warrior-character`).
 - **Grey junk:** a kill has a **40%** chance, **15%** in a dungeon or raid (a boss or rare elite always, worth ×4), of a piece of junk
   (15% and 10% while mobs came in packs of three to six, Steve's bag filling too fast; each is worth as much more in a dungeon, so a kill pays the same), one of what WoW's own creature leaves in that place, as often as it does
   (Steve 2026-12-28; 481 of WoW's, each with its own picture: `docs/junk.md`; `greysOf` in `src/engine/junk.ts`),
-  worth `(2 + 3 × pace(level)) × 0.4 ÷ its chance` copper ±30% (a boss's or rare's `(2 + 3 × pace(level)) × 4`). It can't be worn: it's kept until sold (or discarded).
-  The same greys **stack**, up to **64** a slot (`BAG.stack`), sold or discarded a stack at a time; one with a stack to go on is picked up even with the bag full.
+  worth `(2 + 3 × pace(level)) × 0.4 ÷ its chance` copper ±30% (a boss's or rare's `(2 + 3 × pace(level)) × 4`). It can't be worn: it's kept until sold (or dropped).
+  The same greys **stack**, up to **64** a slot (`BAG.stack`), sold or dropped a stack at a time; one with a stack to go on is picked up even with the bag full.
   **Auto loot junk** (a tick in the inventory, on to start, each character's own): off, greys are left behind (Steve 2026-12-24).
 - **Loose copper** (Steve, 2026-12-18, from a WoW levelling clip): the folk who carry money (`COIN_FOLK`: people of every
   kind, not beasts, spirits or the mindless dead) have an **80%** chance of `1.5 × pace(level)` copper ±60% in their
@@ -156,7 +156,7 @@ but show the zone's level and are hit as often as the rest. A mob keeps the leve
 | White | within 2 | normal | full |
 | Red | 3–9 above | hard: more misses, harder blows | +15% a level over yours, up to ×2.2 (`MOB.xpRed`, `xpRedMax`) |
 
-- **The ranges**, WoW Classic's own stopping three levels short of its top (a zone stays white two levels past its last), but for those WoW runs to 60, which stop at 58: Elwynn Forest, Dun Morogh, Teldrassil, Tirisfal Glades, Durotar, Mulgore, Eversong Woods, Azuremyst Isle **1–9**; Westfall, Darkshore, Loch Modan, Silverpine Forest, Ghostlands, Bloodmyst Isle **10–17**; The Barrens **10–22**; Redridge Mountains **15–22**; Stonetalon Mountains **15–24**; Ashenvale, Duskwood **18–27**; Wetlands **20–27**; Hillsbrad Foothills **20–32**; Thousand Needles **25–32**; Alterac Mountains, Arathi Highlands, Desolace **30–37**; Stranglethorn Vale **30–42**; Dustwallow Marsh, Badlands, Swamp of Sorrows **35–42**; The Hinterlands, Feralas, Tanaris **40–47**; Searing Gorge **45–47**; Blasted Lands, Azshara **45–52**; Un'Goro Crater, Felwood **48–52**; Burning Steppes **50–55**; Western Plaguelands **51–55**; Eastern Plaguelands **53–58**; Winterspring, Deadwind Pass, Silithus, Moonglade, Plaguelands: The Scarlet Enclave **55–58**.
+- **The ranges**, WoW Classic's own stopping three levels short of its top (a zone stays white two levels past its last), but for those WoW runs to 60, which stop at 58: Elwynn Forest, Dun Morogh, Teldrassil, Tirisfal Glades, Durotar, Mulgore, Eversong Woods, Azuremyst Isle, the Scarlet Enclave (the Death Knights') **1–9**; Westfall, Darkshore, Loch Modan, Silverpine Forest, Ghostlands, Bloodmyst Isle **10–17**; The Barrens **10–22**; Redridge Mountains **15–22**; Stonetalon Mountains **15–24**; Ashenvale, Duskwood **18–27**; Wetlands **20–27**; Hillsbrad Foothills **20–32**; Thousand Needles **25–32**; Alterac Mountains, Arathi Highlands, Desolace **30–37**; Stranglethorn Vale **30–42**; Dustwallow Marsh, Badlands, Swamp of Sorrows **35–42**; The Hinterlands, Feralas, Tanaris **40–47**; Searing Gorge **45–47**; Blasted Lands, Azshara **45–52**; Un'Goro Crater, Felwood **48–52**; Burning Steppes **50–55**; Western Plaguelands **51–55**; Eastern Plaguelands **53–58**; Winterspring, Deadwind Pass, Silithus, Moonglade **55–58**.
   All of Outland and Northrend is 60. Each side has two white zones or more at every level (`pact.test.ts`). The range is what's shown, at the flight master, on the board and in the Lore Library (`levelWords`), in its colour for you.
 - **Your race's own capital is at the top of the flight master's list**, and **All cities** under it shows your side's others (Steve 2026-12-26).
 - **The flight master lists only Normal zones** until you tick more under **Filters** (Steve 2026-12-26): Impossible (skull), Difficult (red), Normal (white), Easy (green), Trivial (grey), after WoW's
@@ -835,7 +835,7 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
 - **Greens:** a cleared camp gives one **24%** of the time up to level 20, **18%** after (`LOOT.campChance`) (camps no longer count towards anything else); **10%** of those are a **blue** instead (`LOOT.blueChance`; quests give greens). Wherever a blue would drop (a camp, a rare elite, a chest, the board's reward), **10%** of the time it's an **epic** instead (`LOOT.epicShare`).
   **Gear is looted, not dropped on the ground** (Steve, 2026-12-17): the green goes into the body of the last of the camp
   to fall, a rare elite's blue and an epic into the killer's own body, and you take them with **Loot** along with any
-  quest items (AoE, as above). A body with loot in it glows, pulsing, under a soft halo with bright glints drifting up off it (Steve: "needs to be more obvious"), all tinted by the best in it (purple an epic, blue a blue, green a green, gold quest items, grey only greys). Each item looted floats up over your head in its rarity's colour, as WoW's (grey, green, blue, purple), several at once stacked (Steve).
+  quest items (AoE, as above). A body with loot in it glows, pulsing, under a soft halo with bright glints drifting up off it (Steve: "needs to be more obvious"), all tinted by the best in it (purple an epic, blue a blue, green a green, gold quest items, grey only greys). Each item looted floats up over your head in its rarity's colour, as WoW's (green, blue, purple), several at once stacked (Steve); grey junk is named only in the loot feed by the bag. A quest's item or kill shows its name and a large count over your head on a soft dark ground, with a chime and a buzz: one a quest, always its newest count (Steve 2026-12-30).
   With the bag full, what doesn't fit stays in the body ("Bag full"), and a body holding anything of yours never sinks
   away, and its mob doesn't come back while it does (nothing earned runs out with time). Only a quest's reward with a
   full bag still lands at your feet under a beam; walk within **2.6 m** to pick it up.
@@ -936,7 +936,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   (`lookAhead` in `view.ts`).
 - **Where a new character starts** (Steve 2026-12-26): in their race's starting zone, as in WoW, set down in its settlement where a flight would land them, the quest board near
   (`RACE_HOME`, `startsIn` in `src/ui/profile.ts`; `Build.lands`): Humans in Elwynn Forest, Dwarves and Gnomes in Dun Morogh, Night Elves in Teldrassil, Draenei on Azuremyst Isle, Orcs and Trolls in Durotar, Tauren in Mulgore,
-  the Undead in Tirisfal Glades, Blood Elves in Eversong Woods. A Death Knight wakes in the Scarlet Enclave. Till they've taken quests at a board the Hearthstone brings them back to that one (its flight master is off till then); after that, to their race's own capital (`RACE_CITY`: Stormwind, Ironforge for Dwarves and Gnomes, Darnassus, the Exodar; Orgrimmar for Orcs and Trolls, Thunder Bluff, the Undercity, Silvermoon City), which is how they first reach their trainer; from then on, to the capital last flown to.
+  the Undead in Tirisfal Glades, Blood Elves in Eversong Woods. A Death Knight of any race wakes in the Scarlet Enclave. Till they've taken quests at a board the Hearthstone brings them back to that one (its flight master is off till then); after that, to their race's own capital (`RACE_CITY`: Stormwind, Ironforge for Dwarves and Gnomes, Darnassus, the Exodar; Orgrimmar for Orcs and Trolls, Thunder Bluff, the Undercity, Silvermoon City), which is how they first reach their trainer; from then on, to the capital last flown to.
 - **The flight master**: one in your side's city (a gold **wing** over his head, a banner of
   his beast beside him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
   the city (with its name; from a city, your side's other capitals, five of them) and every zone out in the wild your side has quests in but the one you're in (by name, with its **level in its colour** under it (Steve 2026-12-25): the zones you hold quests in first, then the white ones, the red, the green and the grey, nearest your level first; those with no quests for you yet greyed at the foot, "Quests from level N"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; each capital a view of itself), a zone you hold quests in (and the city, with a
@@ -993,7 +993,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   fortified ones are **walled** (`WALLED`: the Reach, the Fen, Feralas, the Expanse, Winterspring, the Marches, as the
   Crossroads, Menethil, Feathermoon, Gadgetzan, Everlook and Light's Hope Chapel); the rest are open villages and camps, no
   walls or towers, banners where the gates would be (Steve: "Not every settlement needs walls and gates though. Match
-  the vibe of the zone"). Laid out with the zone: **48 × 32 m** (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the
+  the vibe of the zone"). Laid out with the zone: **48 × 32 m**, up to 64 × 40 where WoW has more buildings (`sizeOf`, `town.ts`) (was the first town's 32 × 24; grown 2026-12-17 so its buildings, drawn bigger, have room; a tower at each corner, the
   south wall low) with its gates **open**, a well, two homes by the gate, a market (the only place to sell) and a tavern (its inn, where you can set your Hearthstone), a church, lumber mill,
   windmill or blacksmith, and two more homes (as many as fit); two guards inside the first gate, folk at doors and by the
   well, one or two walking; the **flight master** inside, near the first gate. **No quest givers** (Steve 2026-12-20): every
@@ -1489,9 +1489,9 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **No global cooldown** (Steve 2026-12-26) unless it's switched on in Settings → Gameplay, on trial (Steve 2026-12-30): then WoW's, 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept, shown by a faint sweep on every button,
+- **The global cooldown** is WoW's, everywhere but Diablo mode (Steve 2026-12-30, after a trial): 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept, shown by a faint sweep on every button,
 - **Diablo mode** (Steve 2026-12-30; Settings → Gameplay, off till switched on; `DIABLO`, `blowGround` in `tuning.ts`, `setDiablo` in `sim.ts`, `diablo.test.ts`), for any character at any time, in zones, dungeons and raids alike, never with the global cooldown:
-  - **Four times the mobs**: every pack is 4 × as big, close about its first. Each has 25% of its health and lands 40% of its blows, and gives a quarter of the XP, healing and cooldown a kill gives; one kill in four leaves what one used to (junk, coin, companions, mounts, standing). Bosses, their helpers, rare elites and named villains are as many and as strong as ever.
+  - **Four times the mobs**: every pack is 4 × as big, close about its first. Each has 25% of its health (all health is what it was before the global cooldown eased it) and lands 40% of its blows, and gives a quarter of the XP, healing and cooldown a kill gives; one kill in four leaves what one used to (junk, coin, companions, mounts, standing). Bosses, their helpers, rare elites and named villains are as many and as strong as ever.
   - **Quests**: 4 × as many to slay or to loot from them, each kill as likely to have one as ever; things to gather or use in the world, bosses and villains as many as ever. Switched mid-quest, the count is turned to match, as far along as it was (`matchCounts`; a quest or a dungeon says how many `times` over it's counted).
   - **You step out of attacks**: a blow is aimed as it begins and lands only on the ground it marks (before it, its reach and arc); a shot flies straight at where you stood when it was let go; a boss's charge runs 18 m straight, down a lane marked first, and great blows mark theirs. No mob's blow follows you, and none dazes. Dodge, parry and block from gear still count for what does reach you. Rings on the ground are as ever.
   - **Splash**: your auto attacks and your Primary catch the 3 nearest within 2.5 m of their target for half the damage. All else that's aimed at one still hits one.
@@ -1547,7 +1547,7 @@ block button, no parry window.
 
 ## Pace and packs (every class)
 Steve 2026-12-25: "the game currently is way too fast-paced ... I would like us to return to a World of Warcraft style of play which feels more
-rhythmic and intentional", and "hacking through wolves and bears just feels odd". He chose WoW's pace and WoW's packs (`TOUGH`, `ARPG` in `tuning.ts`; the global cooldown that came with it went on 2026-12-26, and health went up for it):
+rhythmic and intentional", and "hacking through wolves and bears just feels odd". He chose WoW's pace and WoW's packs (`TOUGH`, `ARPG` in `tuning.ts`; the global cooldown that came with it went on 2026-12-26, and health went up for it; it came back on 2026-12-30, and health down again, `GCD.mob`, `GCD.boss`. The classes who lived by many quick casts hit harder for it from level 30 up, `GCD.power`: at 60 a Mage 1.75×, Warlock 1.6×, Hunter and Shaman 1.5×, Priest 1.2×):
 - **A mob lasts about 6 s** of your moves at every level: its health is multiplied by `TOUGH.at` (×3 at level 1, a little over 4 from 5 to 20, 10.3 at 60),
   and the kinds are drawn together about 150 health (`close`), so a wolf takes about 4 s and an ogre about 11. What they hit for hasn't changed.
 - **Out in the zones** beasts, elementals, plants and dragons stand **alone** (`lives`), and so do the heavies; folk stand in **twos** (`ARPG.out`), and the little
@@ -1556,7 +1556,7 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
   raids should be stronger than in outdoor zones"; `DEEP`): at least **1.1×** the health it would have in a zone at its level, and blows and shots at least **1.1×** as hard (1.2× till Steve found them harder than the bosses, 2026-12-30). The harder places' own numbers take over
   once they come to more: the health above × `TOUGH.deep` (26% at Tier 1, 18.5% in Northrend) × the place's (the table under Dungeons and raids), and its damage × 1.15 (`DEEP.least`).
   Until then they had a third of the health outdoors and under half the damage up to level 60, in packs of 3, and 4 from level 20. A boss's escort and helpers have less health (`TOUGH.aid`) and hit as before.
-- **Bosses:** a zone's about 25 s (`bossHp`). He never flinches at your blows (Steve, 2026-12-30), and since he gets to strike them all, each lands 0.8× to 0.85× as hard up to level 30, rising to 1× at 45, and softer still on a Mage (0.65×), Warlock (0.7×), Shaman (0.8×) and Druid (0.85×) (`LAIR`; a Mage 0.7× of that with the global cooldown on). A dungeon's or raid's has 0.7× to 0.96× of what his health was, by how hard the place is (`TOUGH.boss`).
+- **Bosses:** a zone's about 25 s (`bossHp`). He never flinches at your blows (Steve, 2026-12-30), and since he gets to strike them all, each lands 0.8× to 0.85× as hard up to level 30, rising to 1× at 45, and softer still on a Mage (0.65×), Warlock (0.7×), Shaman (0.8×) and Druid (0.85×) (`LAIR`; a Mage 0.85× of that but in Diablo mode). A dungeon's or raid's has 0.7× to 0.96× of what his health was, by how hard the place is (`TOUGH.boss`).
 - **A kill is worth more**, there being fewer: XP (`ARPG.kill`), copper, junk, 8% of your health back (3% before), and three times the chance of a companion or rare mount.
 - **The first quest** (`OPENING`): a new character's first quests are all to slay or loot mobs that fight, in WoW's own starting zones (Elwynn Forest, Dun Morogh, Teldrassil,
   Tirisfal, Durotar, Mulgore: `ZONE_LEVEL` 1). Landing for the first finds its nearest camp an easy one: half its health, hitting for about a third (3 at most), each sure to have the
@@ -1962,12 +1962,12 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 ## Death Knight
 Melee, in plate, Strength: a two-hander, or a blade in each hand (one blade until level 20); never a shield, so no block. Open to every race.
 
-**Waking** (`src/engine/risen.ts`): made only once any character has reached level 55 (`canMake`, `roster.ts`), and starts there, with every ability and
-rank of that level trained, greens of it in every slot, a two-handed sword, 5 gold and every talent point to spend. They wake under **Acherus: The Ebon Hold** in
-**Plaguelands: The Scarlet Enclave**, as WoW's do (Steve, 2026-12-26), and have four quests of their own, one after another, each paid out there with an item at their feet, the first three told by the Lich King:
-**Tonight We Dine In Havenshire** (gather 8 saronite arrows), **Massacre At Light's Point** (slay 10 Scarlet Fleet Defenders), **Noth's Special Brew** (7 crusader skulls, 70%, off the infantrymen, marksmen and
-captains) and **High Inquisitor Valroth**. Then a visit to their trainer at the **Ebon Hold**, a burial mound in Stormwind's north-east corner and in Orgrimmar's Valley of Wisdom, and after that any zone's board, as
-everybody (the Enclave's own, in Death's Breach, is white to them). Nobody else can fly to the Enclave, and nothing of it is asked of them: no achievement, no boss to have beaten (`barred`). Played by a bot: about eight minutes, to level 56, without falling.
+**Waking** (`src/engine/risen.ts`): at level 1, as every class, with a grey **Pitted Sword**, one move and no money, and open to anyone from the start (Steve 2026-12-30: "from level 1, like all other classes, and its starting zone was levelled to be as such"; until then at 55, once any character had reached it).
+They wake under **Acherus: The Ebon Hold** in **Plaguelands: The Scarlet Enclave**, as WoW's do (Steve, 2026-12-26), whatever their race, and have four quests of their own, one after another, each paid out there with an item at their feet, told by the Lich King:
+**Tonight We Dine In Havenshire** (gather saronite arrows; the camp nearest Acherus is an easy one, as any new character's first), then Instructor Razuvious sends them to their trainer at the **Ebon Hold**, a burial mound in Stormwind's north-east corner and in Orgrimmar's Valley of Wisdom (passed over if they've been already and there's nothing new to learn),
+and they fly back for **Massacre At Light's Point** (slay Scarlet Fleet Defenders), **Noth's Special Brew** (crusader skulls, 70%, off the infantrymen, marksmen and captains) and **High Inquisitor Valroth**. Then Mograine sends them to the trainer again, and after that any zone's board, as
+everybody. Nobody else can fly to the Enclave, and nothing of it is asked of them: no achievement, no boss to have beaten (`barred`). Played by a bot (`hour.mjs`, `CL=dreadknight`): the four in 11 to 14 minutes, to level 9, level 10 at 15 to 17, as in the other starting zones.
+A Death Knight from before keeps their level and gear: one half-way through those quests is past them, and one never played wakes in their city at 55, in the Acherus suit.
 
 He works as the Warrior does move for move (`TWIN`), with four things of his own (`IDENTITY`):
 
@@ -2463,7 +2463,7 @@ either hand. Only the style in use counts its weapons (armour always counts).
 | Imperial Plate | 41–50 |
 | Warleader's | 51–60 |
 
-(The Death Knight's own at 51–60 are the Acherus Knight's, the suit he wakes in.)
+(The Death Knight's own at 51–60 are the Acherus Knight's, WoW's first suit for him.)
 
 These are the greens' suits; the blues' are more famous ones ("The suits by level", below). Every item goes by its name in WoW
 (`src/engine/gearNames.ts`), a green's with its suffix ("Imperial Plate Helm of the Bear"); spears are two-handed only.
@@ -3054,7 +3054,7 @@ the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 
 - **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions': an Alliance character knows 42 and a Horde one 40, never the other side's (Steve, 2026-12-28). It's named on a zone's board and on a dungeon's page at the Meeting Stone.
 - **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** a point (a whole pack 9 points whatever its size at your level, half that in a raid with several bosses, a rare elite 10, a passive beast 1, a boss 25), and completing it **500**
-  more, told together at the end; so a dungeon cleared on the way to its boss is worth three or four quests. Points are each character's own, never fall, and stop at 42,000.
+  more, told together at the end; each boss's **200** also floats up as he falls ("+200 Argent Dawn"; Steve 2026-12-30), and counts even if you go back for him once the last is down. A raid's fight that isn't one boss gives the same. So a dungeon cleared on the way to its boss is worth three or four quests. Points are each character's own, never fall, and stop at 42,000.
   A quest's floats up under its XP ("+500 Stormwind"), several handed in at once added together; the board's card still up, both rise off its top edge.
 - **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honored 9,000, Revered 21,000, Exalted 42,000 (6, 18, 42 and 84 quests). They bring achievements
   and, Exalted, a title (Titles, below; Steve, 2026-12-24 and 25): no coin or items, and nothing to hand in. They open mounts at a city's market (Mounts, below; Steve 2026-12-28).
@@ -3329,18 +3329,18 @@ pulling too many mobs, or clear them out as they go"; until then a bar filled by
 - **The bosses are evened out** (`BOSS_EASE` in `src/engine/bossEase.ts`): their moves differ far more than their numbers, so each place's last boss, his escort and whom he calls in have their health and blows multiplied by a number of the place's own, measured with every class (`scripts/playtest/guardian.ts`). A bot with one life beats the raids' and later dungeons' about eight times in ten in the whole of the set before, under half the time one set behind and one in five two behind; Tier 0.5's nearly always in Tier 0, and about nine in ten in the blues of the levelling dungeons (all numbers Claude's).
 - **Bosses hold their ground** (Steve, 2026-12-30: "I found the trash mobs harder than the bosses now ... make bosses and sub bosses a little harder"). Every blow used to make a boss flinch, and with no global cooldown he hardly got to swing: now nothing of yours interrupts a dungeon's or raid's boss but a stun or a kick. He rests a fifth as long between blows as his kind elsewhere (`RIFT.quick`), each blow 0.7× as hard (`RIFT.blow`). And while he's fighting you, your health and your pet's don't come back by themselves, only by your heals, kills and potions.
 - **Their blows** (`BLOW_EASE`, 2026-12-27): once a blow begun always lands, a wide boss who used to swing past you hit harder than he was measured at, so 42 places' last bosses' blows (his escort's too) are 0.42 to 0.86× what they'd be, which makes the damage taken what it was. Ordinary mobs' shots in dungeons and raids do 0.7× (`SHOT.deep`).
-- **The classes against them** (`BOSS_CLASS`, in every boss's fight there; Claude's numbers, measured 2026-12-30 so each class wins about as often): what each deals and takes, what it takes below level 60 and in Tier 0.5 (early), and how much of its healing works on it in the fight. With the global cooldown switched on, a boss from Tier 0.5 on hits those it slows most more softly still.
+- **The classes against them** (`BOSS_CLASS`, in every boss's fight there; Claude's numbers, measured 2026-12-30 so each class wins about as often): what each deals and takes, what it takes below level 60 and in Tier 0.5 (early), and how much of its healing works on it in the fight. Except in Diablo mode, a boss from Tier 0.5 on hits those it slows most more softly still.
 
   | Class | Deals | Takes | Early | Healing | Takes, × with the global cooldown |
   |---|---|---|---|---|---|
   | Warrior | 1× | 0.5× | 1× | 1× | 1× |
-  | Hunter | 1× | 0.65× | 1× | 1× | 0.45× |
-  | Mage | 0.95× | 0.6× | 0.75× | 1× | 0.3× |
+  | Hunter | 1× | 0.65× | 1× | 1× | 0.6× |
+  | Mage | 0.95× | 0.6× | 0.75× | 1× | 0.5× |
   | Rogue | 1× | 0.6× | 1× | 1× | 1× |
-  | Priest | 1.2× | 2.5× | 1.4× | 0.3× | 0.75× |
-  | Warlock | 1.1× | 0.68× | 0.9× | 1× | 0.5× |
-  | Paladin | 1.2× | 1.3× | 1.3× | 1× | 1× |
-  | Shaman | 1× | 1.9× | 0.8× | 0.35× | 0.5× |
+  | Priest | 1.2× | 2.5× | 1.4× | 0.3× | 0.85× |
+  | Warlock | 1.1× | 0.68× | 0.9× | 1× | 0.7× |
+  | Paladin | 1.2× | 1.3× | 1.3× | 1× | 0.8× |
+  | Shaman | 1× | 1.9× | 0.8× | 0.35× | 0.55× |
   | Druid (Bear) | 1× | 1.75× | 0.9× | 0.4× | 0.8× |
   | Druid (Cat) | 0.8× | 1.5× | 1× | 0.4× | 1× |
   | Death Knight | 1.25× | 0.55× | 1.2× | 1× | 1× |
@@ -3353,7 +3353,7 @@ pulling too many mobs, or clear them out as they go"; until then a bar filled by
   Standing and fighting, nothing of this changes. Bots that ran past everything to the boss fell 1 to 9 times (most dungeons cleared cost none), and seldom saved much time (`RUN=1` in `scripts/playtest/rift.ts`).
 - **A raid's bosses** wait in their rooms and can be left be (Steve, 2026-12-24: "Sub bosses should be optional"), each with 0.45× a guardian's health and blows (a dungeon's other bosses 1.2× in the levelling dungeons, 1.1× to 0.85× in Tier 0.5's, 0.6× past Molten Core: `RIFT.other`) and each leaving an epic of no set, as good as a piece of the set before (Steve, 2026-12-24: no token, "or it'd be too quickly and easy to farm the full set. However they should drop a non set epic"). Its last boss is its guardian (0.75× a dungeon's strength for his kind, being made harder).
 - **The boss** (`docs/guardians.md`) stands with his escort in his own room, where WoW has him (`bossRoom` in `packs.ts`), and waits there for you. He's down, and it's over: his skull goes from the maps and a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
-- **Loot** (Steve, 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss drops a token and set piece, sub bosses drop a non set epic"), every time. The last boss of a place with a set leaves a token, a non-set piece **and**, if WoW's leaves any piece your class wears, that (Steve, 22:12: "bosses should drop a set piece and a non set piece. So it could be a set helmet and a non piece sword"). Tier 0's places, below 60, go by the second rule too ("Basically anything with a set piece should drop from the final boss. Other bosses a standalone" epic), but which pieces are whose is WoW's own since 2026-12-29 (`docs/set-drops.md`): any other boss who has one for your class leaves it 20% of the time besides his epic (`RIFT_LOOT.piece`; WoW's own rate is about that), a rare elite who has one always, and a dungeon's ordinary mobs theirs about one full clear in five each (`trash`). Emalon's, Koralon's and Toravon's in the Vault of Archavon come once you've got as far as Ulduar, the Trial of the Crusader and Icecrown Citadel (it or the place before it beaten: `stepReached`). Where there's no set, any boss leaves a rare, or an epic 20% of the time (Steve, later that day: "Dungeons with no set: have bosses drop a rare with a chance of an epic"). The mobs' own drops are 15% likelier to be blue, and carry 15% more coin, a step (6% past 10).
+- **Loot** (Steve, 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss drops a token and set piece, sub bosses drop a non set epic"), every time. The last boss of a place with a set leaves a token, a non-set piece **and**, 35% of the time (`end`; Steve, 2026-12-30: "Don't guarantee a drop from the final boss either - so it gives the excitement"; every time till then), if WoW's leaves any piece your class wears, that (Steve, 22:12: "bosses should drop a set piece and a non set piece. So it could be a set helmet and a non piece sword"). Tier 0's places, below 60, go by the second rule too ("Basically anything with a set piece should drop from the final boss. Other bosses a standalone" epic), but which pieces are whose is WoW's own since 2026-12-29 (`docs/set-drops.md`): any other boss who has one for your class leaves it 20% of the time besides his epic (`RIFT_LOOT.piece`; WoW's own rate is about that), or 35% if it's bracers, a belt or boots (`small`; Steve, 2026-12-30: "if the main pieces come easy those smaller items like bracers shouldn't be harder"), a rare elite who has one always, and a dungeon's ordinary mobs each of theirs 35% of the time over a full clear, spread evenly over its packs. Emalon's, Koralon's and Toravon's in the Vault of Archavon come once you've got as far as Ulduar, the Trial of the Crusader and Icecrown Citadel (it or the place before it beaten: `stepReached`). Where there's no set, any boss leaves a rare, or an epic 20% of the time (Steve, later that day: "Dungeons with no set: have bosses drop a rare with a chance of an epic"). The mobs' own drops are 15% likelier to be blue, and carry 15% more coin, a step (6% past 10).
 - **Nothing comes back till you reset it** (Steve, 2026-12-30: "Mobs in instances shouldn't respawn until the instance is reset"): every mob, boss, escort and rare elite you've killed in a dungeon or raid stays dead, one of a pack too, whether you leave, fall, log out or go into another meanwhile. Each place is kept by itself (`Rift.slain`, `State.kept`) till **Reset instance** at the Meeting Stone. Only if an update lays the place out otherwise are its mobs back.
 - **Set pieces and tokens** (Steve, 2026-12-24: "Have it so bosses drop a random piece for the set. They will also drop a token. Trade X tokens for a set piece. So always progressing"): a piece may come whether you've had it or not ("Even pieces that have been got can drop again, like in wow. Makes it that much sweeter the right piece drops"), from whoever WoW has leave it (above), and the last boss of any place with a set always leaves a **token** of it, straight to your purse (`State.recent.tokens`, the character's own; they take no room). **Four tokens** buy the piece of that set you choose, at the Meeting Stone: Set pieces on the set's page, where the ones you've found are ticked and each says who leaves it. It goes into your bag, so it needs room there. A token buys only its own set.
 - **XP:** a dungeon's mobs give **0.35×** what they would outdoors (`RIFT.xp`; 0.3× till they were fewer and stronger, 2026-12-29), its bosses all of theirs: a whole one gives about a level at 20 and half of one near 60 (half what it did, levels taking twice as long: Steve 2026-12-30, dungeons "are primarily to get better gear, that will help with quests"). Questing levels you faster; a dungeon is for its gear (Steve, 2026-12-25: "Dungeons are a bit OP for xp. I've got a level and a half and the boss hasn't spawned yet"; the number is Claude's, measured with `scripts/playtest/rift.ts`).
@@ -3702,25 +3702,28 @@ A building in every capital (Steve, 2026-12-27: "Remove lore library from main m
 The words are our own, on WoW's story: `src/ui/lore/places.ts` and `bosses.ts`. Names in them are written `{id}`, a zone's, a boss's or one of `PEOPLE`'s (`index.ts`), so they keep to the game's. A new zone or boss needs its words there (the types ask for them) and a boss his picture: `python3 -I scripts/companion_icons.py bosses <id>` into `public/bosses/`.
 
 ## Achievements
-Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Each is the character's own: a new one, of any class, starts with none (Steve 2026-12-26: "New characters shouldn't have any achievements"). Nothing another character has done or found counts, so the two for every class are out while sharing is off (`SHARED`, `tuning.ts`; Steve 2026-12-26: "Scrap shared achievements and collectables for now"). A Death Knight isn't asked for the levels they wake past, nor to learn to ride.
+Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Each is the character's own: a new one, of any class, starts with none (Steve 2026-12-26: "New characters shouldn't have any achievements"). Nothing another character has done or found counts, so the two for every class are out while sharing is off (`SHARED`, `tuning.ts`; Steve 2026-12-26: "Scrap shared achievements and collectables for now").
 Tapping one not yet earned shows how far along it is, and, where it asks for all of something (a continent's zones, a zone's rare elites, a set's pieces), each of them with what's left first. Progress comes from the lifetime stats (`src/ui/stats.ts`) and what the character has, so what was counted before an achievement came in counts towards it. Defined in `src/ui/achievements.ts`.
 The regions are the four continents' zones, the dungeons (Outland's and Northrend's apart) and the raids, all read from the zones there are: a new zone, dungeon or raid gets its own achievements by itself, and a region with nothing in it yet isn't shown. A raid is a zone whose map says `raid`. Old bosses and foes that are in no zone any more aren't asked for.
-Each asks for real progress, as most of WoW's do (Steve 2026-12-27: "Make all the cuts"): a new one should take hours or be one of WoW's own, never the first few of a count, a single zone boss, a raid's lesser boss or a hundred of one family. One cut is worth nothing any more to whoever had it.
+Each asks for real progress, as most of WoW's do (Steve 2026-12-27: "Make all the cuts"): a new one should take hours or be one of WoW's own, never the first few of a count, a single zone boss, a raid's lesser boss or a hundred of one family, and **never not falling, nor a clock** (Steve 2026-12-30: "There should be no pressure when playing. It's all steady progress"). One cut is worth nothing any more to whoever had it.
 In each category those earned come first, then the rest, both in the same set order (Steve 2026-12-24: "There should be a defined order that is followed"), the one you come to them in: the old world's zones and dungeons by level, its raids, then Outland's and Northrend's zones, dungeons and raids (`IN_ORDER`).
+
+**Completion** (Steve 2026-12-30): after how many are earned comes the share in brackets, "8/554 (1.4%)", on the home screen, the Character screen and Achievements. Under the home screen's total time played is **Total completion**: 100% is twenty characters, one of every class on each side, each with every achievement it can have.
+Each of the twenty is worth the same (`completion`, `src/ui/dashboard.ts`); of two of one class on one side the one further along counts. Neither is ever rounded up. So nobody may be asked for what they can't get (`achievements.test.ts`).
 
 | Category | Achievements |
 |---|---|
-| Character | Reach level 10, 20, 30, 40 and 50; learn each riding; level 60 as your class |
+| Character | Reach level 10, 20, 30, 40 and 50; learn each riding; level 60 as your class; Exalted with 1, 5 (25), 10 (25) and 20 (50) factions, with each (25), with WoW's own groups of them (50), and with every one your side knows (100) |
 | Exploration | Discover 50, 200 and 500 places; explore each zone, every zone of each region, and all of them (dungeons and raids aren't explored for one) |
 | Quests | Hand in 50, 100, 250, 500, 1,000 and 2,500; the board's three together 10 and 100 times; one for every zone of each region that gives them (dungeons and raids don't), and of all; 25 in each |
 | Bosses | Defeat each dungeon's last boss, each raid's (25) and Algalon; every one of each raid (25), of each region's zones, dungeons and raids (the raids' 100), and all; 50, 250 and 1,000 bosses |
 | Villains | Defeat 50, 150 (25) and 300 (25) different ones; every one of each zone, of each continent (50), and of all (100): those your side fights |
 | Rare Elites | Defeat 1, 10, 50, 100 and 250 different ones; every one of each zone that has two or more, of each region, and of all |
-| Dungeons and Raids | Complete 10, 20 and each ten to 80 different places at the Meeting Stone (Tier 0.5's count apart), and every one (100); complete 50, 200 and 500; without falling, every dungeon of each of the three regions and every raid (50 each), and all of them (100) |
+| Dungeons and Raids | Complete 10, 20 and each ten to 80 different places at the Meeting Stone (Tier 0.5's count apart), and every one (100); complete 50, 200 and 500 |
 | Slayer | Defeat 10,000, 50,000 and 100,000 enemies; 100 of every family; 1,000 of each of the twelve big families; one of every kind of foe |
-| Combat | Deal a billion and ten billion damage; 75,000 in one hit; defeat 15 within two seconds, and 1,000 and 5,000 in a row without falling; 25,000 critical hits; dodge 1,000 blows; interrupt 100 spells; clear 2,500 camps |
+| Combat | Deal a billion and ten billion damage; 75,000 in one hit; defeat 15 within two seconds; 25,000 critical hits; dodge 1,000 blows; interrupt 100 spells; clear 2,500 camps |
 | Loot | Pick up 2,500 items, 250 blues, 100 epics; open 25 and 100 chests; earn 25 and 250 gold from quests and bodies; buy every bag; wear blue or better, epic, or one class set in all eight armour slots |
-| Collections | Find each of your class's 13 sets, and all; own 10 and 25 mounts, one of each kind sold, and all sold; find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
+| Collections | Find each of your class's 13 sets, and all; own 10 and 25 mounts, one of each kind sold, all sold, and every one there is for you, your trainer's too (100); find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
 
 ## Titles
 Some achievements bring a **title** to wear with the name (Steve, 2026-12-24: "Add titles"). Pick one in Character → Collections → **Titles** (or tap the name on the Character screen, once one's earned); tap the one worn to take it off. It shows on the Character screen and on the character select's dais, never over the player's head (Steve, 2026-12-18). Defined in `src/ui/titles.ts`.
@@ -3766,8 +3769,6 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | *name* the Insane | Defeat every rare elite |
 | *name* the Patient | Complete 200 dungeons and raids |
 | *name* the Light of Dawn | Complete every dungeon and raid at the Meeting Stone, Tier 0.5 and all |
-| *name* the Undying | Complete every raid without falling |
-| *name* the Immortal | Complete every dungeon and raid without falling |
 | *name* the Merciless | Defeat 10,000 enemies |
 | *name* the Bloodthirsty | Defeat 100,000 enemies |
 | Dragonslayer *name* | Defeat 1,000 dragonkin |
@@ -3776,7 +3777,6 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | Salty *name* | Defeat 1,000 naga, gorlocs and creatures of the sea |
 | *name* Jenkins | Defeat 15 enemies within two seconds |
 | *name* the Mighty | Deal 75,000 damage in one hit |
-| *name* the Invincible | Defeat 5,000 enemies in a row without falling |
 | *name* the Untouchable | Dodge 1,000 blows |
 | Spellbreaker *name* | Interrupt 100 spells |
 | *name* the Hoarder | Pick up 2,500 items |

@@ -336,7 +336,7 @@ export const sfx = {
   awaken() { play('wood', 0.45, { rate: 1.9, vary: 0.15 }); play('stone', 0.3, { rate: 1.6, delay: 0.12, vary: 0.2 }); },
   /** A quest item: a soft rising chime (the last one's flourish is questReady's, which comes with it). */
   questItem(last: boolean) {
-    if (has('u_questItem')) { play('u_questItem', 0.3, { rate: 1.12, vary: 0.03, wet: 0.1 }); return; } // (a small hand bell, softly)
+    if (has('u_questItem')) { play('u_questItem', 0.55, { rate: 1.12, vary: 0.03, wet: 0.1 }); return; } // (a small hand bell)
     tone('sine', 880, 1175, 0.12, 0.08); if (last && !has('u_questReady')) [988, 1319, 1568].forEach((f, k) => tone('triangle', f, f, 0.35, 0.09, k * 0.09)); },
   /** All of a quest's objectives done: a harp's glissando ringing out (Steve, 2026-12-18: the synth arpeggio it
    *  replaces sounded like a mobile game); the old arpeggio if the sprite hasn't loaded. */

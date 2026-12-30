@@ -49,7 +49,7 @@ it("the other side's towns, and the Alliance's landings in the Horde's country, 
     const m = mapFor(k, side); if (m === MAPS[k]) continue;
     for (const at of [m.settle, ...(m.rival ? [m.rival.at] : [])]) {
       const far = (x: number, y: number, r: number) => Math.max((Math.abs(x - at[0]) * 4 - r) - SETTLEMENT.wide / 2, (Math.abs(y - at[1]) * 4 - r) - SETTLEMENT.deep / 2);
-      for (const [name, kind, x, y] of m.marks) if (kind) expect(far(x, y, markRadius(kind)), `${side} ${k}: ${name}`).toBeGreaterThan(-1);
+      for (const [i, [name, kind, x, y]] of m.marks.entries()) if (kind) expect(far(x, y, markRadius(kind, k, m.marks.slice(0, i).filter(q => q[1] === kind).length)), `${side} ${k}: ${name}`).toBeGreaterThan(-1);
       expect(far(...m.lair, 12), `${side} ${k}: lair`).toBeGreaterThan(-1);
     }
     if (m.rival) expect(Math.abs(m.rival.at[0] - m.settle[0]) * 4 > SETTLEMENT.wide + 8 || Math.abs(m.rival.at[1] - m.settle[1]) * 4 > SETTLEMENT.deep + 8, `${side} ${k}: the towns`).toBe(true);
@@ -67,7 +67,7 @@ describe("the Horde's towns", () => {
       const m = mapFor(k, 'horde'), a = PACT_TOWNS[k]!.at;
       if (typeof a === 'string') expect(MAPS[k].marks.some(q => q[0] === a), `${k} ${a}`).toBe(true);
       const far = (x: number, y: number, r: number) => Math.max((Math.abs(x - m.settle[0]) * 4 - r) - SETTLEMENT.wide / 2, (Math.abs(y - m.settle[1]) * 4 - r) - SETTLEMENT.deep / 2);
-      for (const [name, kind, x, y] of m.marks) if (kind) expect(far(x, y, markRadius(kind)), `${k}: ${name}`).toBeGreaterThan(-1);
+      for (const [i, [name, kind, x, y]] of m.marks.entries()) if (kind) expect(far(x, y, markRadius(kind, k, m.marks.slice(0, i).filter(q => q[1] === kind).length)), `${k}: ${name}`).toBeGreaterThan(-1);
       expect(far(...m.lair, 12), `${k}: lair`).toBeGreaterThan(-1);
       expect(m.settle[0], k).toBeGreaterThan(8); expect(m.settle[1], k).toBeGreaterThan(6); expect(m.w - m.settle[0], k).toBeGreaterThan(8); expect(m.h - m.settle[1], k).toBeGreaterThan(6);
     }
@@ -97,7 +97,7 @@ describe("the Horde's towns", () => {
   it("gives quests in every zone but the Alliance's own country, and a new character's in his", () => {
     const s = newGame(1, zoneSeed(HOME, 'town'), { level: 1, xp: 0, bounty: true });
     for (const k of ZONES) if (hasQuests(k)) { if (questsFor(k, 'horde')) expect(zoneQuests(s, k).length, k).toBeGreaterThanOrEqual(3); else expect(zoneQuests(s, k)).toEqual([]); }
-    expect(ZONES.filter(k => questsFor(k, 'horde') && hasQuests(k) && con(zoneLevelOf(s, k), 1) === 'white').sort()).toEqual(['durotar', 'eversong', 'mulgore', 'tirisfal']);
+    expect(ZONES.filter(k => questsFor(k, 'horde') && hasQuests(k) && k !== 'enclave' /* (the Death Knights') */ && con(zoneLevelOf(s, k), 1) === 'white').sort()).toEqual(['durotar', 'eversong', 'mulgore', 'tirisfal']);
   });
 });
 

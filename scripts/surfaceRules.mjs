@@ -1,10 +1,12 @@
 // What scripts/surfaces.mjs can't tell from a model's shape.
 /** Level sheets that aren't liquid (painted floors, runes, trays, lids), by model. */
-export const DRY = /^dg_[a-z]+_(floor|inlay|wall|low|col)|^lm_bridge_|banner|_glyph|_rune|_seal|_dial|kr_planter/;
+export const DRY = /submarine|^dg_[a-z]+_(floor|inlay|wall|low|col)|^lm_bridge_|banner|_glyph|_rune|_seal|_dial|kr_planter/;
 /** Pools lie on the ground in these: whatever's blue and level higher up is a tent or a lamp. */
 export const LOW = /od_fen|^lm_(odesyus|crashsite|nightcamp|valaar|murlochuts)/;
 /** Sheets that don't glow but are water all the same: only in these. */
 export const WET = /pool|fountain|lake|well|water|moonshrine|askar|falls|hydra|cistern|pump|oasis|shore|landing|thandol|bridge|dam$|geyser|sindragosa|spring|quagmire|condenser|font|tuskarr|element_rock|wolf|garden|prison|cloister|lurker|hydross|gahz|sewer|drip|kr_|org_|hor_|bfd_|tauren|gyro|sarevess|akumai|lynx|eggs|tarpit|tar_pit|farstriders_enclave|bloodsanctum_moon|nightcamp|murlochuts|valaar|odesyus|crashsite|sunsail|od_fen|helmsbed/;
+/** Whose water is only a trough's. */
+export const TROUGH = /stable|husmith/;
 /** Black level faces that are drops, not floors, by model: the walls' colour, how deep (m; 0: no bottom), and whether its sides are square. */
 const STONE = 0x9e8fa2, EARTH = 0x8a6242;
 export const PIT = {

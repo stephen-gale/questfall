@@ -490,10 +490,12 @@ def make(s, b, at):
 
 # ── The class sets' (sheets numbered from 200) ────────────────────────────────────────────────────────────────────────────────
 def classset(n): return n[-3:].isdigit() and int(n[-3:]) >= 200
-_place, _sheet, _lit = {k: SHEET[k] for k in ('leg', 'boot', 'hand', 'fore')}, sheet, lit
+MORE = {f'{k}{i}' for k, a, b in (('leather', 30, 40), ('plate', 30, 40), ('cloth', 50, 70)) for i in range(a, b)}   # (the second suit of each level, 2026-12-30: the first two places also cured of the boots' paint on the back of the arms)
+_place, _sheet, _lit = {k: SHEET[k] for k in ('leg', 'boot', 'hand', 'fore', 'arm')}, sheet, lit
 def sheet(s):   # (their boots, gloves and bracers painted a hair smaller, each clear of the next: the older place runs the glove off the sheet's edge)
     q = dict(leg=(2.5, 3, 660), boot=(2.5, 342, 660), hand=(2.36, 678, 660), fore=(2.5, 379, 980))
-    for k, v in _place.items(): SHEET[k] = v[:5] + q[k] if classset(s.name) else v
+    if s.name in MORE: q['arm'] = (2.56, 0, 980)
+    for k, v in _place.items(): SHEET[k] = v[:5] + q[k] if k in q and (classset(s.name) or s.name in MORE) else v
     return _sheet(s)
 def lit(b, p):   # (a light on the right shoulder alone, its place written as if for the left)
     if p['on'] != 'pad.r': return _lit(b, p)
