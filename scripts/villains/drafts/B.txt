@@ -1,6 +1,6 @@
 Captain Perrine | knight human he hair=b8843c beard=goatee | suit plate340; shoulders plate340; main merc_sword
 Captain Vachon | knight human he hair=4c2416 cut=long beard=droop | suit plate340; shoulders plate340; main merc_sword
-Captain Melrache | knight human he hair=17120f skin=6b4630 cut=bald beard=moustache | suit plate340; shoulders plate340; main merc_sword
+Captain Melrache | knight human he hair=17120f skin=74503a cut=bald beard=moustache | suit plate340; shoulders plate340; main merc_sword
 Meven Korgal | knight human he hair=2c2826 beard=full beardhair=68686c | suit plate341; shoulders bare; head cloth_crimson_felt_hat e0421c b83214 f08040; main merc_sword
 Cavalier Durgen | knight human he hair=17120f skin=c89872 | suit plate342; feet plate340; shoulders plate342; main merc_sword
 Huntsman Radley | knight human she hair=5c2420 | suit plate343; -wrists; head plate343; shoulders plate343; main merc_sword
