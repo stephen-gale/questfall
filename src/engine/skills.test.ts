@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { chargesLeft, debuffLeft, debuffTime, inRangeFor, newGame, opensNow, setStyle, step } from './sim';
 import { abilityFigure, mods } from './talents';
 import { CLASSES, isRanged, kitOf, ratingFor, type ClassId, type Item, type Style } from './loot';
-import { ABILITIES, CLASS_ABILITIES, ENEMIES, TICK, TWIN, ownMove, rankLevels, type AbilityId, type EnemyType } from './tuning';
+import { ABILITIES, CHANNELS, CLASS_ABILITIES, ENEMIES, TICK, TWIN, ownMove, rankLevels, type AbilityId, type EnemyType } from './tuning';
 import { CLASS_SKILLS, IDENTITY, SKILL_FALL, SKILLS, skillOf, strikes, SYNERGY, type SkillId } from './skills';
 import { standable, zone } from './world';
 import type { Enemy, GameEvent, Input, State } from './types';
@@ -63,6 +63,28 @@ describe('what hits one, and what hits a crowd (Steve 2026-12-27: "We need the a
       };
       expect(worth(crowd, 2) / worth(single, 2), `${crowd} ${level} ${style}`).toBeGreaterThan(1.15); expect(worth(crowd, 1) / worth(single, 1), `${crowd} ${level} ${style}`).toBeLessThan(1);
     }
+  });
+});
+
+describe('every ability has a job of its own in its class (Steve 2026-12-30: "Ensure there\'s a reason for each")', () => {
+  /** What a move does besides damage: the reasons to take it that its damage doesn't show. */
+  const besides = (id: AbilityId): string[] => {
+    const k = skillOf(id), base = TWIN[id] ?? id;
+    if (!k) return [...(base === 'trap' || base === 'thunderclap' ? ['slow'] : []), ...((ABILITIES[id] as { stun?: number }).stun ? ['stun all'] : []), ...(base === 'heroic' || base === 'arcane' ? ['mark'] : []), ...(base === 'trap' || base === 'thunderclap' ? [] : ['far'])];
+    return [...(k.aim === 'target' ? ['far'] : []), ...(k.stun ? [k.radius ? 'stun all' : 'stun'] : []), ...(k.slow || k.ground?.slow ? ['slow'] : []), ...(['vanish', 'next', 'quick', 'poison', 'petNext', 'renew'] as const).filter(x => k[x])];
+  };
+  const mends = (id: AbilityId) => { const k = skillOf(id), g = id === 'consecration' ? IDENTITY.ground : k?.ground; return (k?.heal ?? 0) + (g?.heal ?? 0) * (g?.ticks ?? 0) + (k?.dot?.leech ? 0.02 : 0); };
+  for (const cls of CLASSES) it(`${cls}: no move is beaten by another at everything`, () => {
+    /** What a press does to three close together, set up for whatever it works with: to the first in all, to the three, and to the first at once. */
+    const did = (id: AbilityId) => {
+      const z = isRanged(cls) && besides(id).includes('far') ? -6 : -1.6, w = fight(cls, 60, [[0, z], [0.9, z], [-0.9, z]]); if (cls === 'archer') w.petFamily = 'wolf' as never;
+      const s = run(w, 0.1).s; s.player.swingT = s.player.offT = s.player.shotT = 99; s.player.rage = 100; s.player.poison = 9;
+      for (const e of s.enemies) { e.hp = e.maxHp; e.slow = 30; e.bleed = 30; e.bleedT = 1; e.bleedDmg = 0; if (cls === 'warlock' && id !== 'immolate') e.dots = [{ id: 'immolate', n: 30, t: 1, dmg: 0 }]; }
+      const a = run(s, 1.2, id), h = hits(a.events), all = [...h, ...hits(run(a.s, 9.5).events)].filter(x => x.kind !== 'pet' || skillOf(id)?.pet), sum = (l: typeof h) => l.reduce((n, x) => n + x.damage, 0);
+      return { one: sum(all.filter(x => x.id === 100)), three: sum(all), now: sum(h.filter(x => x.id === 100 && (x.kind !== 'pet' || !!skillOf(id)?.pet))) };
+    };
+    const all = CLASS_ABILITIES[cls].filter(id => ABILITIES[id].rage > 0 || id === 'vanish').map(id => ({ id, ...(!skillOf(id) || strikes(skillOf(id)!) ? did(id) : { one: 0, three: 0, now: 0 }), cost: ABILITIES[id].rage, wait: mods(fight(cls, 60)).cooldown(id), hold: (CHANNELS[id]?.ticks ?? 0) * (CHANNELS[id]?.every ?? 0), mends: mends(id), shield: skillOf(id)?.guard ?? 0, besides: besides(id) }));
+    for (const a of all) expect(all.filter(b => b !== a && (['one', 'three', 'now', 'mends', 'shield'] as const).every(x => b[x] >= a[x]) && (['cost', 'wait', 'hold'] as const).every(x => b[x] <= a[x]) && a.besides.every(x => b.besides.includes(x))).map(b => `${b.id} does all ${a.id} does`)).toEqual([]);
   });
 });
 

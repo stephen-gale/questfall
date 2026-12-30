@@ -97,7 +97,6 @@ troggcaster: Stonesplinter Seer
 vulture: Mountain Buzzard
 
 @wetlands
-banshee: Cursed Marine
 crocolisk: Wetlands Crocolisk
 dragonspawn: Red Dragonspawn
 fencreeper: Fen Creeper
@@ -111,6 +110,7 @@ orc: Dragonmaw Raider
 orccaster: Dragonmaw Shadowwarder
 raptor: Highland Razormaw
 scalebane: Scalebane Royal Guard
+spectralfootman: Cursed Marine
 spider: Leech Stalker
 tarooze: Black Ooze
 tideseer: Bluegill Oracle

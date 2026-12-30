@@ -3,7 +3,7 @@
 // world (2 px a metre) and the window just shows the part round him each frame.
 import { FAR_LOOK } from './farLooks';
 import { CELL, WORLD, sceneKind, townsIn, type Zone, tarOf } from '../engine/world';
-import { footprint, type Town } from '../engine/town';
+import { footprint, type Side, type Town } from '../engine/town';
 import { outOfCapital, poolOf } from '../engine/capitals';
 import { isCapital } from '../engine/maps';
 import { outOf } from '../engine/orgrimar';
@@ -55,7 +55,7 @@ const SPAN_SMALL = 50;
 function paintTown(g: CanvasRenderingContext2D, t: Town) {
   const w = t.wide / 2, d = t.deep / 2, walled = t.pieces.some(p => p.kind.startsWith('t_wall')), city = t.wide > 60;
   g.save(); g.lineCap = g.lineJoin = 'round';
-  g.fillStyle = TOWN; g.globalAlpha = walled ? 1 : 0.75; g.beginPath(); g.roundRect(t.x - w, t.z - d, t.wide, t.deep, walled ? 0 : 8); g.fill(); g.globalAlpha = 1; g.clip();
+  g.fillStyle = TOWN; g.globalAlpha = walled ? 1 : 0.75; g.beginPath(); g.roundRect(t.x - w, t.z - d, t.wide, t.deep, walled ? 0 : 8); g.fill(); g.globalAlpha = 1; g.save(); g.clip();
   g.strokeStyle = STREET;
   for (const [ways, wide] of [[t.lanes, 1.6], [t.streets, 3.4]] as const) { g.lineWidth = wide; g.beginPath(); for (const [a, b] of ways) { g.moveTo(a.x, a.z); g.lineTo(b.x, b.z); } g.stroke(); }
   // (The buildings: the homes and the tavern by their own footprints, the rest by where they're solid; a dark edge under all, then the roofs.)
@@ -66,8 +66,14 @@ function paintTown(g: CanvasRenderingContext2D, t: Town) {
     for (const { p, f } of homes) { g.save(); g.translate(p.x, p.z); g.rotate(-p.rot); g.fillRect(-f[0] - grow, -f[1] - grow, (f[0] + grow) * 2, (f[1] + grow) * 2); g.restore(); }
     for (const p of round) { g.beginPath(); g.arc(p.x, p.z, p.r + grow, 0, Math.PI * 2); g.fill(); }
   }
+  g.restore(); // (the walls run on past its edge into a harbour)
   if (walled) {
-    g.strokeStyle = WALL; g.lineWidth = 3; g.strokeRect(t.x - w, t.z - d, t.wide, t.deep);
+    g.strokeStyle = WALL; g.lineWidth = 3; g.beginPath();
+    // (None where it meets the water, a harbour's running on out into it.)
+    const open = (s: Side) => !!t.front?.sides.includes(s), on = (s: Side) => (open(s) ? t.front!.arm : 0), x0 = t.x - w, x1 = t.x + w, z0 = t.z - d, z1 = t.z + d;
+    for (const [s, z] of [['n', z0], ['s', z1]] as const) if (!open(s)) { g.moveTo(x0 - on('w'), z); g.lineTo(x1 + on('e'), z); }
+    for (const [s, x] of [['w', x0], ['e', x1]] as const) if (!open(s)) { g.moveTo(x, z0 - on('n')); g.lineTo(x, z1 + on('s')); }
+    g.stroke();
     g.strokeStyle = STREET; g.lineWidth = 3.2; g.lineCap = 'butt';
     for (const { side, at } of t.gates) { const o = side === 'n' || side === 's'; g.beginPath(); g.moveTo(at.x - (o ? 2 : 0), at.z - (o ? 0 : 2)); g.lineTo(at.x + (o ? 2 : 0), at.z + (o ? 0 : 2)); g.stroke(); }
   }

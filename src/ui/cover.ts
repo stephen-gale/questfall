@@ -12,7 +12,7 @@
 import { bossFloors, dressOf, dungeonFloor } from '../engine/dungeons';
 import * as THREE from 'three';
 import { worn } from './footings';
-import { CELL, cellProps, dungeonAt, openness, townsIn, zone, type Zone } from '../engine/world';
+import { CELL, cellProps, dungeonAt, openness, townsIn, zone, atSea, type Zone } from '../engine/world';
 import { inTown } from '../engine/town';
 import { COVER_DENSITY, GFX } from './gfx';
 import { TREAD_GLSL, treadUniforms } from './tread';
@@ -533,7 +533,8 @@ export function coverIn(seed: number, z: Zone, cx: number, cz: number): Placed[]
   if (site && z.dungeons[0]?.dungeon) return out;
   if (bossFloors(z).some(c => Math.abs(c.x - mid.x) < 12 && Math.abs(c.z - mid.z) < 12)) return out; // (nor a boss's own floor)
   { const D = dressOf(z.kind), d = z.dungeons[0]; if (D && ((D.build !== 'rock' && !D.bare && !d?.soft?.has(k)) || (d && dungeonFloor(z, d, D, cx, cz).length))) return out; } // (a dungeon with a floor laid there)
-  const dg = dungeonAt(z, mid), kind = dg ? (dg.farm?.cells.has(k) && COVER[`${dg.kind}_farm`] ? `${dg.kind}_farm` : dg.patch?.has(k) && COVER[`${dg.zone}_patch`] ? `${dg.zone}_patch` : dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : COVER[dg.zone] ? dg.zone : dg.kind) : z.dungeons[0]?.kind ?? 'forest', C = COVER[kind];
+  const dg = dungeonAt(z, mid); if (!dg && atSea(z, mid)) return out; // (nor out on the open sea past a zone's edge)
+  const kind = dg ? (dg.farm?.cells.has(k) && COVER[`${dg.kind}_farm`] ? `${dg.kind}_farm` : dg.patch?.has(k) && COVER[`${dg.zone}_patch`] ? `${dg.zone}_patch` : dg.alt?.has(k) && COVER[`${dg.kind}_alt`] ? `${dg.kind}_alt` : COVER[dg.zone] ? dg.zone : dg.kind) : z.dungeons[0]?.kind ?? 'forest', C = COVER[kind];
   if (!C || (!dg && z.dungeons[0]?.hall)) return out; // (nothing grows on the drop round built halls)
   if (dg && (!dg.open.has(k) || dg.lava.has(k) || dg.built.has(k) || dg.road?.has(k) || dg.deck?.has(k))) return out; // (nor on a zone's roads or bridges)
   let n = 0;

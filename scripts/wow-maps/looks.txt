@@ -25,7 +25,8 @@ frenzy frenzy = Loch Frenzy 1004: toothy jaw jutting under, teal head and back, 
 ~ kobold ogre ironguard boar crocolisk vulture spiderlurker bear tarantula troggcaster rockcaller firebinder ogremage
 
 @wetlands
-~ orc ironguard murloc gnoll banshee raptor spider scalebane wyrmkin crocolisk orccaster tideseer gnollmystic gnollbrute dragonspawn firebinder
+spectralfootman cursedmarine_ghost = Cursed Marine 11372: see-through, a tall pointed steel helm with a T slit rimmed in green, green plume in a gold socket, square steel shoulders with a green inner plate and gold rivets, green tabard edged in gold with a gold anchor, belt of steel roundels, steel gauntlets with green bands, black mail gloves, steel legs banded green at the knee, rapier with a brass cup
+~ orc ironguard murloc gnoll raptor spider scalebane wyrmkin crocolisk orccaster tideseer gnollmystic gnollbrute dragonspawn firebinder
 
 @arathi
 ~ footpad kobold rockelemental waterelemental ironguard raptor spiderlurker naga vulture nagacaster buccaneer firebinder roc rockcaller shadowmage
@@ -51,7 +52,8 @@ scarletpeasant tirisfalfarmer = Tirisfal Farmer 3532: white shirt with short sle
 ~ crusader minion murloc spider banshee worg bat wolf gnoll tideseer brute inquisitor skelmage
 
 @plague
-~ banshee crusader ghoul minion zombie bogbeast spiderlurker ooze wolf spider abomination grub brute inquisitor skelmage
+banshee shade = Hungering Wraith 4629: a grey-black body of shadow, two horned shoulders, yellow slits for eyes, long arms with claws, no legs but a point, black smoke round it
+~ crusader ghoul minion zombie bogbeast spiderlurker ooze wolf spider abomination grub brute inquisitor skelmage
 
 @epl
 ~ crusader zombie mosscannibal cryptfiend necromancer mossflayer minion waterelemental bat ooze ghoul banshee gargoyle brute inquisitor nightwing
@@ -76,7 +78,8 @@ helboar helboar_blasted = Helboar 11410: raw red hide, black mane down the back,
 ~ pactwarlock ogre felguard hyena scorpid boar basilisk vulture pactenforcer ogremage
 
 @deadwind
-~ banshee phantomguest spectralpatron ogremage ogre vulture pactwarlock zombie
+banshee apparition_violet = Wailing Spectre 11649: a wraith of light with no face, peaked hood, bands of glowing violet, long clawed hands, no legs but a tail of light, wisps trailing off it
+~ phantomguest spectralpatron ogremage ogre vulture pactwarlock zombie
 
 @jungle
 frenzy frenzy = Sharptooth Frenzy 705: toothy jaw jutting under, teal head and back, orange flanks, lure on a long stalk, tall back fin, spined orange fan tail, spined side fins
@@ -86,7 +89,8 @@ frenzy frenzy = Sharptooth Frenzy 705: toothy jaw jutting under, teal head and b
 ~ furbolg imp spiderlurker treant frostsaber boar furbolgshaman voidwalker
 
 @darkshore
-~ banshee naga pactwarlock moonkin furbolg murloc imp duskdoomsayer crab bear strider frostsaber wargolem threshadon nagacaster pactenforcer furbolgshaman tideseer duskzealot rockelemental satyr
+banshee apparition = Writhing Highborne 5430: a wraith of light with no face, peaked hood, bands of glowing blue, long clawed hands, no legs but a tail of light, wisps trailing off it
+~ naga pactwarlock moonkin furbolg murloc imp duskdoomsayer crab bear strider frostsaber wargolem threshadon nagacaster pactenforcer furbolgshaman tideseer duskzealot rockelemental satyr
 
 @moonwood
 ~ furbolg satyr treant murloc naga pactwarlock waterelemental succubus infernal felguard worgen scalebane wolf banshee bear felhound crab spiderlurker ooze furbolgshaman satyrcaster treantcaster tideseer nagacaster pactenforcer worgencaster wyrmkin dragonspawn faerie
@@ -135,7 +139,8 @@ hydra wavethrasher = Wavethrasher 10899: three heads on long necks, orange back 
 ~ deadfurbolg pactwarlock satyr furbolg voidwalker waterelemental plaguebear wolf felhound owl infernal pactenforcer satyrcaster satyrrogue felguard
 
 @snow
-~ owlbeast banshee yeti wyrmkin furbolg giant whelp bear felhound chimaera owl succubus scalebane furbolgshaman
+banshee apparition_violet = Suffering Highborne 10701: a wraith of light with no face, peaked hood, bands of glowing violet, long clawed hands, no legs but a tail of light, wisps trailing off it
+~ owlbeast yeti wyrmkin furbolg giant whelp bear felhound chimaera owl succubus scalebane furbolgshaman
 
 @moonglade
 ~ silvermane
@@ -166,7 +171,8 @@ threshadon threshadon_deep = Deep Pool Threshfin 2836: teal back, grey-green bel
 ~ quilboar earthcaller bat nightwing
 
 @scarletgraveyard
-~ crusader inquisitor zombie ghoul minion banshee
+banshee shade = Haunting Phantasm 4629: a grey-black body of shadow, two horned shoulders, yellow slits for eyes, long arms with claws, no legs but a point, black smoke round it
+~ crusader inquisitor zombie ghoul minion
 
 @scarletlibrary
 ~ crusader wolf inquisitor
@@ -178,7 +184,8 @@ threshadon threshadon_deep = Deep Pool Threshfin 2836: teal back, grey-green bel
 ~ crusader
 
 @razorfendowns
-~ quilboar minion skelmage ghoul zombie abomination plagueboar necromancer spider cryptfiend earthcaller banshee brute
+banshee apparition = Frozen Soul 146: a wraith of light with no face, peaked hood, bands of glowing blue, long clawed hands, no legs but a tail of light, wisps trailing off it
+~ quilboar minion skelmage ghoul zombie abomination plagueboar necromancer spider cryptfiend earthcaller brute
 
 @uldaman
 ~ ironguard trogg firebinder bat scorpid basilisk rockelemental wargolem troggcaster
@@ -212,7 +219,8 @@ serpent serpent_sandfury = Sandfury Guardian 4305: dark green belly plates, brig
 ~ ogre scarab hyena ogremage
 
 @crypt
-~ zombie minion ghoul skelmage abomination banshee whelp
+banshee apparition = Spectral Researcher 3942: a wraith of light with no face, peaked hood, bands of glowing blue, long clawed hands, no legs but a tail of light, wisps trailing off it
+~ zombie minion ghoul skelmage abomination whelp
 
 @stratholmeliving
 ~ zombie ghoul skelmage crusader inquisitor abomination banshee brute minion
@@ -473,7 +481,8 @@ waterelemental waterelemental_enraged = Enraged Water Spirit 20076: green water 
 
 @blacktemple
 scarletpeasant enslavedservant = Enslaved Servant 21196: bald, bare chest, green bands on the forearms edged in violet, violet belt with a skull, black breeches, violet boots open at the toe, hammer
-~ naga dragonturtle waterelemental felorc felorccaster broken brokenseer warhound banshee succubus bloodelfcaster nagacaster arcaneguard bloodelf doomguard felguard orc
+banshee apparition_violet = Hungering Soul Fragment 21587: a wraith of light with no face, peaked hood, bands of glowing violet, long clawed hands, no legs but a tail of light, wisps trailing off it
+~ naga dragonturtle waterelemental felorc felorccaster broken brokenseer warhound succubus bloodelfcaster nagacaster arcaneguard bloodelf doomguard felguard orc
 
 @zulaman
 ~ gurubashi gurubashaxe hakkaripriest crocolisk dragonhawk gurubashberserker
@@ -482,7 +491,8 @@ scarletpeasant enslavedservant = Enslaved Servant 21196: bald, bare chest, green
 ~ bloodelf homunculus bloodelfcaster arcaneguard deathwatcher doomguard eredar shivarra corehound voidwraith
 
 @naxxramas
-~ spiderlurker cryptfiend fleshgiant zombie geist ooze bat grub ghoul minion banshee cavalier eyetentacle naxxcaptain nightwing plaguehound skelmage
+banshee shade = Spirit of Naxxramas 10553: a grey-black body of shadow, two horned shoulders, yellow slits for eyes, long arms with claws, no legs but a point, black smoke round it
+~ spiderlurker cryptfiend fleshgiant zombie geist ooze bat grub ghoul minion cavalier eyetentacle naxxcaptain nightwing plaguehound skelmage
 
 @moltencore
 ~ golemling imp

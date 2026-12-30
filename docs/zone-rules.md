@@ -81,6 +81,7 @@ a look in `SETTLES`, a guardian and an icon (`public/zones/`).
     Built ones' set pieces stand square to the floor, and no room's middle is left bare (Steve 2026-12-24).
 16. **Elevation everywhere** except the settlement, water, the rim, bridges and landmark grounds (2026-12-16).
     **A road crosses water by a bridge**, never a strip of land (Steve 2026-12-28; `docs/bridges.md`); by a shore or through a shallow stream it fords, a few steps' wade, and it goes round a lake.
+    **A town WoW has on the water stands on it** (Steve 2026-12-30; `WATERFRONT`, `docs/docks.md`): water in place of its wall on those sides, its docks starting inside it, no gate or road out that way.
     An island of WoW's is an island here, waded to over the shallows (`scripts/wow-maps/isles.txt`).
     **No hard line between two kinds of ground** (Steve 2026-12-28: "The harsh line between one texture of floor and the other looks unrealistic"):
     grass, earth, road, paving or a dungeon's floors wear into each other in ragged patches. A straight edge only where something's built: a kerb,

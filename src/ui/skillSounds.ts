@@ -10,7 +10,7 @@ export interface Sound { shot?: Missile; cast?: string; land?: string; tick?: st
 
 /** The later skills (skills.ts), every one of them. */
 export const SKILL_SOUNDS: Record<SkillId, Sound> = {
-  whirlwind: { cast: 'p_whirlwind', tick: 'p_whirlwind' }, victoryrush: { land: 's_heal' }, mortalstrike: { land: 'p_crit' }, heroicleap: { land: 'p_thunderclap' }, intimidatingshout: { cast: 's_shout' },
+  whirlwind: { cast: 'p_whirlwind' }, victoryrush: { land: 's_heal' }, mortalstrike: { land: 'p_crit' }, heroicleap: { land: 'p_thunderclap' }, intimidatingshout: { cast: 's_shout' },
   concussionblow: { land: 's_stun' }, bladestorm: { cast: 'p_whirlwind', tick: 'p_whirlwind' },
   aimedshot: { shot: 'killShot' }, explosiveshot: { shot: 'explosive' }, killcommand: { pet: true }, volley: { cast: 'cast_bow', tick: 'land_bow' }, disengage: { shot: 'bow', cast: 's_leap' }, bestialwrath: { pet: true, cast: 's_roar' },
   chimerashot: { shot: 'killShot', land: 's_poison' },
