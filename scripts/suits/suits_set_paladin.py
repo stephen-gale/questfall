@@ -751,8 +751,10 @@ with suit('plate232', 'knight'):   # Lightsworn Battlegear
     horn('0.44,1.76,0.05 0.50,1.76,0.05 0.52,1.76,0.05', [0.115, 0.10, 0.07], 'copper:8c5c3c', sides=9, rings=4, flat=0.8, **HEA); horn('0.515,1.76,0.05 0.535,1.76,0.05', [0.05, 0.03], D(BR, 0.8), sides=8, rings=3, **HEA)
     for h, w, m, a in ((0.42, 0.16, 'ff5c08', 0.8), (0.28, 0.10, 'ffc040', 0.85)): flame('0.16,2.05,0.60', h, w, m, lean='0.02,0,-0.08', alpha=a, **HEA)
     halo('0.17,2.06,0.62', 0.11, 'ff8c20', alpha=0.6, **HEA)
-    with form(around(1.33, 0.455, 0.50, -0.02, dip=0.05), around(1.19, 0.50, 0.56, -0.02, dip=0.08), around(1.03, 0.53, 0.60, -0.02, dip=0.11), both=False, thick=0.03, step=(16, 6), **HEA):   # (the collar)
-        P('-52,-4! 52,-4! 52,84! -52,84!', TL, t=3, b=3); I('-52,3 52,3', 7, 'steel:7c9890'); I('-52,77 52,77', 8, D(BZ, 0.9)); I('-52,73 52,73', 1.4, HI); I('-52,11 52,11', 1.6, D(TL, 0.4)); [rs(x, 43, 1.1, 13, i, HI, 0.5) for i, x in enumerate(np.linspace(-48, 48, 23))]
+    with form(around(1.33, 0.455, 0.50, -0.02, dip=0.05), around(1.19, 0.50, 0.56, -0.02, dip=0.08), around(1.03, 0.53, 0.60, -0.02, dip=0.11), both=False, thick=0.03, step=(3, 16), **HEA):   # (the collar)
+        P('-52,-4! 52,-4! 52,84! -52,84!', TL, t=3, b=3); I('-52,3 52,3', 7, 'steel:7c9890'); I('-52,77 52,77', 8, D(BZ, 0.9)); I('-52,73 52,73', 1.4, HI); I('-52,11 52,11', 1.6, D(TL, 0.4)); [rs(x, 43, 1.7, 14, i, HI, 0.9) for i, x in enumerate(np.linspace(-49, 49, 15)) if abs(x) > 24]
+    with form(around(1.29, 0.478, 0.54, -0.02, a=78, dip=0.045), around(1.19, 0.503, 0.565, -0.02, a=78, dip=0.055), around(1.09, 0.523, 0.59, -0.02, a=78, dip=0.065), both=False, thick=0.02, step=(8, 11), **HEA):   # (its front, where it's read)
+        P('-50,-4! 50,-4! 50,84! -50,84!', TL, t=3, b=3); I('-50,3 50,3', 5, 'steel:7c9890'); I('-50,77 50,77', 5, D(BZ, 0.9)); [rs(x, 40, 3.4, 17, i, HI, 2.0) for i, x in enumerate(np.linspace(-42, 42, 9))]
     # Lightsworn Shoulderplates: two peaked bronze plates one behind the other with green in them, a dark ball of rock split open and burning, a runed band round it, claws under that, a ram's horn before and behind with runed ribbons on it
     TI = (14, 8)
     with form(*tilt((ar(0.88, 1.12, 0.95, 0.29, 0.0, sq=0.5), ar(1.0, 1.02, 0.84, 0.31, 0.0, sq=0.5), ar(1.03, 0.80, 0.72, 0.27, 0.0, sq=0.5)), *TI), thick=0.05, step=(6, 9)):   # (the claws)
