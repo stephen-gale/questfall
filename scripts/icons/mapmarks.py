@@ -34,7 +34,7 @@ def book(p):
 
 class Cut:
     """A subject on nothing: its colours as `Pic.done` leaves them, and how much of it there is."""
-    def __init__(self, parts, **k): self.l = solid(parts, '#fff2d0', keyk=1.25, under='#7a8cc0', **k)
+    def __init__(self, parts, rim='#fff2d0', **k): self.l = solid(parts, rim, keyk=1.25, under='#7a8cc0', **k)
     def done(self):
         c = self.l.col * 1.3; c = c * (1 + c * .12) / (1 + c * .55); c = np.clip(c * 1.3, 0, 1) ** (1 / 2.2); g = (c @ V(.3, .59, .11))[..., None]; c = g + (c - g) * 1.2
         return (np.clip(np.dstack([c, self.l.a]), 0, 1) * 255 + .5).astype(np.uint8)

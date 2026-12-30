@@ -111,7 +111,7 @@ Steve, 2026-12-26: "Blood elf and Draenai seem to be missing. If they are, we ne
 | [Ghostlands](zone-maps/ghostlands.jpg) | `ghostlands` | Ghostlands | 10–17 | Tranquillien | haunted |
 | [Azuremyst Isle](zone-maps/azuremyst.jpg) | `azuremyst` | Azuremyst Isle | 1–9 | Azure Watch | moonwood |
 | [Bloodmyst Isle](zone-maps/bloodmyst.jpg) | `bloodmyst` | Bloodmyst Isle | 10–17 | Blood Watch | moonwood |
-| [Plaguelands: The Scarlet Enclave](zone-maps/enclave.jpg) | `enclave` | Plaguelands: The Scarlet Enclave | 55–58 | Death's Breach | plaguelands |
+| [Plaguelands: The Scarlet Enclave](zone-maps/enclave.jpg) | `enclave` | Plaguelands: The Scarlet Enclave | 1–9 | Death's Breach | plaguelands |
 
 WoW's other zones that ours has not: the Isle of Quel'Danas (dailies and Sunwell Plateau, which is its own place here; Steve asked for it only if needed: it isn't) and Hrothgar's Landing.
 

@@ -7,12 +7,12 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-30', lines: [
     'Levels from 10 take twice as long; dungeons open at their level, cleared till you reset',
     'Bosses fight harder, in dungeons, raids and quests; dungeon mobs are a little easier',
-    'All 121 tier sets reworked after WoW\'s from every side: shoulders, helms and glows most',
+    'Tier sets and class emblems reworked; last bosses\' set pieces by chance, tokens always',
     'Diablo mode to try in Settings: 4x the mobs, 4x quest counts, attacks you step out of',
     'Rares hidden till near; villains on maps; total completion; reputation shown per boss',
     'Each people\'s own towns, on WoW\'s spots; 52 villages with every house; 24 more places',
     'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
-    'About 30 abilities changed; WoW\'s global cooldown; Drop for items; bigger quest pickups',
+    'Death Knights from level 1; 30 abilities changed; WoW\'s global cooldown; Drop for items',
   ] },
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',

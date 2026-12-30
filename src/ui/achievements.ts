@@ -17,7 +17,7 @@ import { ZONES, type ZoneKind } from '../engine/world';
 import { ROAD, roadOf, stepOf, stepTier } from '../engine/rifts';
 import { MAPS, WORLD_AT, hasQuests, isRift, mapOf } from '../engine/maps';
 import { offLimits, questsFor } from '../engine/maps/pact';
-import { WAKING, barred } from '../engine/risen';
+import { barred } from '../engine/risen';
 import type { Faction } from '../engine/sides';
 import { FAR, type FarZone } from '../engine/maps/continents';
 import { BIOME_LABEL } from '../engine/names';
@@ -186,13 +186,11 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   const label = (z: ZoneKind) => BIOME_LABEL[z];
 
   // Character: levels, riding, and every class.
-  // (A Death Knight wakes past most of them, and riding.)
-  const start = cls === 'dreadknight' ? WAKING.level : 0;
-  for (const l of [10, 20, 30, 40, 50]) if (l > start) add('character', `level${l}`, `Level ${l}`, `Reach level ${l}`, l, p => Math.max(p.level, p.stats.bestLevel)); // (60 is the class's own, below)
-  if (!start) add('character', 'rides', 'In the Saddle', 'Learn to ride', 1, p => p.rides ? 1 : 0);
+  for (const l of [10, 20, 30, 40, 50]) add('character', `level${l}`, `Level ${l}`, `Reach level ${l}`, l, p => Math.max(p.level, p.stats.bestLevel)); // (60 is the class's own, below)
+  add('character', 'rides', 'In the Saddle', 'Learn to ride', 1, p => p.rides ? 1 : 0);
   add('character', 'swiftrides', 'Full Gallop', 'Learn to ride a swift mount', 1, p => p.swiftRides ? 1 : 0);
   // (The highest any character has reached as it; but this one's own class must be its own doing, so a new character has none of these.)
-  const classLevel = (p: Progress, c: string) => { if (c !== p.cls) return p.account?.classes?.[c] ?? 0; const l = Math.max(p.level, p.stats.bestLevel); return l > start ? l : 0; };
+  const classLevel = (p: Progress, c: string) => { if (c !== p.cls) return p.account?.classes?.[c] ?? 0; return Math.max(p.level, p.stats.bestLevel); };
   if (SHARED.on) every('character', 'classes10', 'Jack of All Trades', 'Reach level 10 as every class', CLASSES, c => CLASS_NAMES[c], (p, c) => classLevel(p, c) >= 10, 25);
   for (const c of CLASSES) { add('character', `class-${c}`, `Master ${CLASS_NAMES[c]}`, `Reach level ${MAX_LEVEL} as a ${CLASS_NAMES[c]}`, MAX_LEVEL, p => classLevel(p, c), 25); a[a.length - 1].cls = c; }
   if (SHARED.on) every('character', 'classes60', 'Master of All', `Reach level ${MAX_LEVEL} as every class`, CLASSES, c => CLASS_NAMES[c], (p, c) => classLevel(p, c) >= MAX_LEVEL, 100);

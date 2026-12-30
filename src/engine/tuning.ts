@@ -135,12 +135,12 @@ export const LEVEL_CURVE = 2;
  *  by level (Classic)", warcraft.wiki.gg), stopping three short of WoW's top, as a zone stays white two levels past its last; those
  *  WoW runs to 60 stop at 58, still white at 60 (the rest stay low there: Steve 2026-12-26). */
 const RANGE = {
-  plains: [1, 9], dunmorogh: [1, 9], teldrassil: [1, 9], tirisfal: [1, 9], durotar: [1, 9], mulgore: [1, 9], eversong: [1, 9], azuremyst: [1, 9],
+  plains: [1, 9], dunmorogh: [1, 9], teldrassil: [1, 9], tirisfal: [1, 9], durotar: [1, 9], mulgore: [1, 9], eversong: [1, 9], azuremyst: [1, 9], enclave: [1, 9],
   westfall: [10, 17], darkshore: [10, 17], lochmodan: [10, 17], silverpine: [10, 17], ghostlands: [10, 17], bloodmyst: [10, 17], barrens: [10, 22],
   redridge: [15, 22], canyons: [15, 24], moonwood: [18, 27], haunted: [18, 27], wetlands: [20, 27], hillsbrad: [20, 32], thousandneedles: [25, 32],
   alterac: [30, 37], arathi: [30, 37], desolace: [30, 37], jungle: [30, 42], dustwallow: [35, 42], badlands: [35, 42], swamp: [35, 42],
   hinterlands: [40, 47], forest: [40, 47], desert: [40, 47], searinggorge: [45, 47], blastedlands: [45, 52], cove: [45, 52], crater: [48, 52], felwood: [48, 52],
-  peaks: [50, 55], plague: [51, 55], epl: [53, 58], snow: [55, 58], deadwind: [55, 58], silithus: [55, 58], moonglade: [55, 58], enclave: [55, 58],
+  peaks: [50, 55], plague: [51, 55], epl: [53, 58], snow: [55, 58], deadwind: [55, 58], silithus: [55, 58], moonglade: [55, 58],
 } satisfies Partial<Record<ZoneId, [number, number]>>;
 const lowest = Object.fromEntries(Object.entries(RANGE).map(([k, [from]]) => [k, from])) as Record<keyof typeof RANGE, number>;
 /** The highest level a zone rises to (`RANGE`); one that isn't here keeps its `ZONE_LEVEL`. */
@@ -1618,14 +1618,15 @@ export const BOSS_CLASS: Partial<Record<import('./loot').ClassId | 'cat', { deal
 /** What a dungeon's bosses leave (Steve 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss
  *  drops a token and set piece, sub bosses drop a non set epic"), always: the piece any of its set's, had already or not ("like in wow. Makes it
  *  that much sweeter the right piece drops"), and Tier 0's places the same ("anything with a set piece should drop from the final boss. Other bosses a standalone
- *  epic"). Since 2026-12-29 who leaves which piece is WoW's own (setDrops.ts; Steve: "Do they drop from the right sub bosses?"): the last boss one every time if any is his
- *  there, any other boss `piece` of the time besides what else he leaves (WoW's own is about one in five a class), and each kind its ordinary mobs have, `trash` of a time a full clear.
+ *  epic"). Since 2026-12-29 who leaves which piece is WoW's own (setDrops.ts; Steve: "Do they drop from the right sub bosses?"): the last boss, if any is his
+ *  there, `end` of the time (Steve 2026-12-30: "Don't guarantee a drop from the final boss either - so it gives the excitement whether your set has dropped like in wow - but keep tokens"; every time till then), any other boss `piece` of the time besides what else he leaves (WoW's own is about one in five a class). Bracers, belts and boots, `small` of the time,
+ *  a boss's or each kind the ordinary mobs have over a full clear (Steve 2026-12-30: "if the main pieces come easy those smaller items like bracers shouldn't be harder. It should match or be easier"; 0.2 till then).
  *  Where there's no set, any boss a rare, or an epic `epic`
  *  of the time (Steve, later that day: "have bosses drop a rare with a chance of an epic"). `price` tokens are a piece you
  *  choose, at the Meeting Stone ("So always progressing"; 4 since sets had bracers and belts, 5 before: about as many runs a set). `blue`: how much likelier the mobs' drops are blue, a step of `hard`; `coin`: how
  *  much more coin they carry, a step (both by `late` of a step past RIFT.late). `own`: how often what a boss leaves is a weapon, shield or armour of his
  *  own (bossLoot.ts) if he has one for you (the last of a place with a set leaves that besides its piece). */
-export const RIFT_LOOT = { price: 4, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.4, own: 0.75, piece: 0.2, trash: 0.2 };
+export const RIFT_LOOT = { price: 4, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.4, own: 0.75, piece: 0.2, small: 0.35, end: 0.35 };
 
 /** Why nobody runs past everything in WoW (Steve 2026-12-25: "Consider how / why people don't speed run in wow. There's the daze debuff"):
  *  its mobs run faster than you do (8 yards a second to your 7), those in a dungeon never give up, and a blow from behind as you
