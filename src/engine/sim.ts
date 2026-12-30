@@ -9,7 +9,7 @@ import { clone } from './clone';
 import { greyFor } from './junk';
 import { rand } from './rng';
 import {
-  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, DEEP, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, GCD, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, DEEP, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, GCD, gcdOf, OFF_GCD, TOUGH, FIELD, LAIR, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -1140,7 +1140,7 @@ const raidEase = (s: State, last: boolean) => !s.rift?.on ? 1 : last ? (isRaid(s
 /** A dungeon's or raid's boss's health beside what it was before there was a global cooldown (TOUGH.boss). */
 const bossPace = (s: State) => s.rift?.on ? between(TOUGH.boss, hardIn(s)) : 1;
 /** How much harder its bosses hit than its numbers say (RIFT.blow). */
-const bossBlow = (s: State) => s.rift?.on ? between(RIFT.blow, hardIn(s)) : 1;
+const bossBlow = (s: State) => s.rift?.on ? between(RIFT.blow, hardIn(s)) : between(LAIR.blow, s.level) * (LAIR.soft[s.cls ?? 'knight'] ?? 1) * (s.paced && s.cls === 'mage' ? LAIR.paced : 1);
 /** A new one, from its way in. */
 function openRift(s: State, id: string, k: WildKind) {
   const sp = riftSpot(zone(zoneSeed(s.townSeed, k)));
@@ -3022,7 +3022,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   // by a hit, only pushed back (CAST).
   if (e.state === 'stunned' || e.state === 'staggered') return;
   if (e.state === 'windup' && e.move !== undefined) return; // (a guardian's spell isn't pushed back, or quick blows would hold it off for good: interrupt it)
-  if (s.rift?.on && isBoss(e.type)) return; // (a dungeon's or raid's boss never flinches: since the global cooldown went, blow after blow held him flinching all fight and he hardly struck, 2026-12-30)
+  if (isBoss(e.type)) return; // (a boss never flinches: since the global cooldown went, blow after blow held him flinching all fight and he hardly struck, 2026-12-30)
   if (e.rival) return; // (nor a rival: he keeps swinging through your blows, as you do through his)
   if (e.state === 'windup' && e.castT) { e.t = Math.min(e.castT, e.t + CAST.pushback); return; }
   if (e.state === 'windup' || e.state === 'strike') return; // (Last Stand: a blow never breaks a wind-up off, or quick swings would hold every mob still)
@@ -3410,9 +3410,10 @@ function guardianMoves(s: State, e: Enemy, gap: number, face: number, pet: boole
     }
   });
   if (e.cd > 0) return false;
-  const k = moves.findIndex((m, k) => 'every' in m && e.cds![k] <= 0 && (m.kind === 'blow' ? gap < m.reach && !e.lockT : m.kind === 'nova' ? gap < m.radius * 0.7
+  const can = moves.map((m, k) => 'every' in m && e.cds![k] <= 0 && (m.kind === 'blow' ? gap < m.reach && !e.lockT : m.kind === 'nova' ? gap < m.radius * 0.7
     : m.kind === 'charge' ? !pet && gap > m.from && gap < 16 && clearRun(s, e.pos, s.player.pos)
     : m.kind === 'bolt' ? !pet && !e.lockT && gap < 14 : !e.lockT && (e.foe ? share(neediest(s, e)) : left) < m.below));
+  const k = can.reduce((at, ok, k) => ok && (at < 0 || e.cds![k] < e.cds![at]) ? k : at, -1); // (the one that's waited longest, or those listed last never got their turn)
   const m = moves[k];
   if (!m || !('every' in m)) return false;
   e.state = 'windup'; e.move = k; e.t = e.windT = m.time; e.facing = face; e.bolting = false; e.cds[k] = m.every;
@@ -3463,9 +3464,9 @@ function rushing(s: State, e: Enemy, to: Vec, gap: number, ev: GameEvent[]): boo
 const isBossHere = (s: State, e: Enemy) => bossFight(s, e) || !!s.rift?.on && isBoss(e.type);
 /** How long a dungeon's or raid's boss rests between blows beside one elsewhere (RIFT.quick). */
 const bossRest = (s: State, e: Enemy) => s.rift?.on && isBoss(e.type) ? RIFT.quick : 1;
-/** Whether a dungeon's or raid's boss is fighting you: no health comes back by itself then, as in WoW (his blows come seconds apart, and standing
+/** Whether a boss is fighting you, in a dungeon, a raid or his lair: no health comes back by itself then, as in WoW (his blows come seconds apart, and standing
  *  still between them undid each one: 2026-12-30). */
-const bossOn = (s: State) => !!s.rift?.on && s.enemies.some(e => isBoss(e.type) && !['dead', 'idle', 'home', 'lying', 'spawn'].includes(e.state));
+const bossOn = (s: State) => s.enemies.some(e => isBoss(e.type) && !['dead', 'idle', 'home', 'lying', 'spawn'].includes(e.state));
 /** The last boss's fight in a dungeon or raid, him, his escort and whom he calls in: how strong the place has them all (BOSS_EASE). */
 const bossFight = (s: State, e: Enemy) => !!s.rift?.on && e.camp === 0 && !e.rival;
 const HOME_BY = 3; // (m from its spot that's near enough, when it can't get nearer)

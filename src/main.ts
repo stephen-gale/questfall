@@ -55,7 +55,7 @@ import { sharedFinds } from './ui/sharedPool';
 import { hasTitle, titleBy, titleFor, titleShare, titlesFor, withTitle } from './ui/titles';
 import { ACHIEVEMENTS, achievementsOf, CATEGORIES, REGIONS, pointsIn, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
 import { completed, doneOf, dropsAt, tallies, zoneTallies, type Found, type Tally } from './ui/dungeonLeft';
-import { roadOf, riftSpot, stepOf, stepTier, stepOpen, stepsOpen, type Step } from './engine/rifts';
+import { roadOf, riftSpot, stepOf, stepTier, gearFor, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { fetchPicture, hideLoading, keepPlace, loadBar, loadingUp, showLoading } from './ui/loading';
 import { buzz, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
@@ -2324,7 +2324,7 @@ async function start() {
       q('.art').innerHTML = `<span class="zone">${zoneIcon(st.zone)}</span>`;
       q('.tolore span').textContent = placeLore(st.zone); // (how its story starts, beside its picture; tapped, all of it and its bosses')
       // What's left there (its set has a line of its own, below).
-      q('.left').innerHTML = leftLines(tallies(st, found));
+      const gear = gearFor(st, profile.cls); q('.left').innerHTML = (gear ? `<p>Suggested gear<b>${gear}</b></p>` : '') + leftLines(tallies(st, found));
       const rep = REPUTATION.on ? repAt(st.zone, sideOf(state.townSeed)) : null; if (rep) q('.left').innerHTML += `<p>${esc(REPS[rep].name)}<b>${STANDINGS[standingWith(state.recent, rep)]}</b></p>`;
       q('.toarms').hidden = !one;
       const got = set === null ? null : setGot(set);

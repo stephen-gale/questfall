@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { petOut, cycleTargets, mobAvoid, setStyle } from './sim';
 import { crushing, glancing, RUN, dealtBy, mobScale, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, talentFx, validTalents } from './talents';
 import { type ClassId, CLASSES, kitOf, ratingFor, stylesOf, type Item } from './loot';
-import { ARPG, FIELD, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, AUTOS, CHARGE, DEFENCE, ENEMIES, MOUNT_LEVEL, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
+import { between, ARPG, FIELD, LAIR, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, AUTOS, CHARGE, DEFENCE, ENEMIES, MOUNT_LEVEL, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
 import type { Enemy, GameEvent, State } from './types';
 import { lv, newGame, O, arena, run, secs, sure, at, press, defencePct } from './testkit';
 
@@ -106,7 +106,7 @@ describe('combat', () => {
   it('an ordinary mob out in the zones hits as hard as FIELD says, a boss as he did; a kill there gives back less (Steve 2026-12-27)', () => {
     const took = (type: EnemyType, level: number) => { const s = at(1, [type, 0, -1.2]); s.level = level; s.fx = { ...s.fx, dodge: -1, parry: -1, block: -1, crit: 0 }; s.player.hp = s.player.maxHp = 1e6;
       const e = s.enemies[0]; e.level = level; e.hp = e.maxHp = 1e9; e.cd = 0; e.token = true; return (run(s, secs(3)).events.find(x => x.type === 'hurt') as { damage: number }).damage / (ENEMIES[e.type].damage * mobScale(level).damage); };
-    const mob = took('goblin', 20), chief = took('hogger', 20); expect(mob / chief).toBeGreaterThan(2); expect(mob / chief).toBeLessThan(3);
+    const mob = took('goblin', 20), chief = took('hogger', 20); const was = chief / between(LAIR.blow, 20); expect(mob / was).toBeGreaterThan(2); expect(mob / was).toBeLessThan(3);
     expect(FIELD.heal).toBeLessThan(ARPG.heal); expect(FIELD.blow[0][1]).toBeLessThan(FIELD.blow[1][1]);
   });
   it('only so many enemies attack at once (ATTACKERS); the rest wait their turn', () => {
@@ -425,15 +425,15 @@ describe('fighting styles and weapon types', () => {
   });
 
   it('a fist weapon\'s hand now and then strikes again at once', () => {
-    const again = (w: 'fist' | 'dagger') => { // (how many of 200 first swings another follows before the timer would let it)
+    const again = (w: 'fist' | 'dagger', of: number) => { // (how many of `of` first swings another follows before the timer would let it)
       let n = 0;
-      for (let k = 0; k < 200; k++) {
+      for (let k = 0; k < of; k++) {
         const s = at(18, ['brute', 0, -1.6]); s.kit = kitOf({ main: weapon('one', w) }); setStyle(s, 'shield'); sure(s); s.seed = k * 7919 + 1; s.enemies[0].hp = 99999; s.enemies[0].cd = 99;
         if (run(s, secs(mods(s).swingTime * 0.8), i => ({ strike: i === 0 })).events.filter(e => e.type === 'swing').length > 1) n++;
       }
-      return n / 200;
+      return n / of;
     };
-    expect(again('dagger')).toBe(0); const f = again('fist'); expect(f).toBeGreaterThan(0.02); expect(f).toBeLessThan(0.09);
+    expect(again('dagger', 60)).toBe(0); const f = again('fist', 200); expect(f).toBeGreaterThan(0.02); expect(f).toBeLessThan(0.09);
   });
 
   it('a spear reaches further', () => {

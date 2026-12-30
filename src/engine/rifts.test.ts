@@ -4,7 +4,8 @@ import { armOf } from './bossLoot';
 import { describe, expect, it } from 'vitest';
 import { blowOf, mobHp, newGame as fresh, bossesUp, bountiesReady, tidyBounties, carryOver, flights, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
 import { questsFor } from './maps/pact';
-import { ORDER, ROAD, roadOf, stepBefore, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, sparePacks, stepOf, stepTier, stepOpen, stepReached, stepsOpen } from './rifts';
+import type { ClassId } from './loot';
+import { ORDER, ROAD, roadOf, stepBefore, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, sparePacks, stepOf, stepTier, gearFor, stepOpen, stepReached, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { mods } from './talents';
 import { DEEP, ENEMIES, PASSIVE, RIFT, RIFT_LOOT, SHOOTERS, SHOT, TICK, TOUGH, between } from './tuning';
@@ -411,5 +412,9 @@ describe('XP in a dungeon', () => {
     };
     expect(kill(false, true) / kill(false, false)).toBeCloseTo(RIFT.xp, 1);
     expect(kill(true, true)).toBe(kill(true, false));
+  });
+  it('each place from Tier 0.5 on names the gear it wants (Steve 2026-12-30)', () => {
+    const want = (id: string, cls: ClassId = 'knight') => gearFor(stepOf(id)!, cls);
+    expect([want('wailingcaverns'), want('crypt'), want('crypt+'), want('moltencore'), want('blackwinglair'), want('blackwinglair', 'dreadknight'), want('ulduar', 'dreadknight')]).toEqual([null, null, 'Rare', 'Tier 0.5', 'Tier 1', 'Epic', 'Tier 7']);
   });
 });
