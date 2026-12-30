@@ -136,7 +136,7 @@ Nethander Stead|barn|Nethander Stead
 Dun Garok|dwarfgate|71,71
 Eastern Strand|sunken|62,70
 Western Strand|nagashrine|35,66
-@alterac|Alterac Mountains|Chillwind Camp|snow
+@alterac|Alterac Mountains|Chillwind Point|snow
 Lordamere Internment Camp|internment|20,86
 Dalaran|violetdome|22,75
 Strahnbrad|burntvillage|Strahnbrad
@@ -185,7 +185,7 @@ Ruins of Lordaeron|lordaeron|62,68
 Faol's Rest|faolsrest|77,60
 The Zeppelin Tower|zeppelin|60.5,58.8
 Night Web's Hollow|minehead|26,59
-@wpl|Western Plaguelands|Chillwind Point|plague
+@wpl|Western Plaguelands|Chillwind Camp|plague
 Hearthglen|crusade|45,17
 Northridge Lumber Camp|loggingcamp|Northridge Lumber Camp
 Ruins of Andorhal|towngate|45,70

@@ -142,7 +142,7 @@ export const MAPS: Record<ZoneId, ZoneMap> = {
   },
   alterac: {
     name: "Alterac Mountains",
-    sett: "Chillwind Camp",
+    sett: "Chillwind Point",
     w: 172,
     h: 126,
     look: "snow",
@@ -202,7 +202,7 @@ export const MAPS: Record<ZoneId, ZoneMap> = {
   },
   plague: {
     name: "Western Plaguelands",
-    sett: "Chillwind Point",
+    sett: "Chillwind Camp",
     w: 172,
     h: 172,
     look: "plague",

@@ -182,9 +182,9 @@ class Human(Kit):
         for u in range(k): self.tube([pt(1, 1, u / k, 0.1), pt(1, 1, (u + 1) / k, 0.1)], 0.16, tiles.ridge, n=6)
         if ends:
             for u, q in ((0.0, 1), (1.0, -1)):
-                Y = y0 + L * u + q * (0.35 if L > 1.5 else 0.12); pts = [pt(-1, t / 6, u, -0.08) for t in range(7)] + [pt(1, t / 6, u, -0.08) for t in range(5, -1, -1)]
+                Y = y0 + L * u + q * (0.35 if L > 1.5 else 0.12); v = (Y + q * 0.15 - y0) / L; pts = [min((pt(-1, t / 6, e, -0.08) for e in (u, v)), key=lambda p: p.z) for t in range(7)] + [min((pt(1, t / 6, e, -0.08) for e in (u, v)), key=lambda p: p.z) for t in range(5, -1, -1)]
                 self.prism([(p.x * 0.97, p.z) for p in pts], Y, Y + q * 0.15, ends)
-                for s in (-1, 1): self.tube([pt(s, t / 4, u, 0.0) for t in range(5)], 0.13, TIMBER, n=4)
+                for s in (-1, 1): self.tube([pt(s, t / 4, u, 0.0) for t in range(5)], 0.13, getattr(self, 'barge', TIMBER), n=4)
 
     @staticmethod
     def _up(bm):

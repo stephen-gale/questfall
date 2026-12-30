@@ -10,7 +10,7 @@ export const CHANGE_LOG: LogDay[] = [
     'All 121 tier sets reworked after WoW\'s from every side: shoulders, helms and glows most',
     'Diablo mode to try in Settings: 4x the mobs, 4x quest counts, attacks you step out of',
     'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
-    'Goblin, Night Elf, Draenei and dwarven towns built as WoW\'s; harbours on the water',
+    'Every town of buildings of its own, as WoW\'s: Human, Northrend, goblin, elven, dwarven',
     'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
     'Every ability has its own use: about 30 changed; a global cooldown to try',
   ] },
