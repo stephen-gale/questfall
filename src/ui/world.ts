@@ -28,6 +28,7 @@ import { FAR_LOOK } from './farLooks';
 import { TINTS } from './tints';
 import { ON_GROUND, effects, windOf, windy } from './gfx';
 import { floorAt, hillAt, NO_DECK } from './terrain';
+import { apart, BITS } from './apart';
 import { BEHIND, type Glass, type Seen } from './behind';
 import { crowned, markCrown } from './crowns';
 import { Pool, newPools, tiles, type Eye, type Hides } from './cull';
@@ -193,7 +194,7 @@ function placed(mat: THREE.Material) {
   mat.userData.placed = true;
   const before = mat.onBeforeCompile.bind(mat);
   mat.onBeforeCompile = (sh, r) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld; varying float vFoot;\n#ifdef GLASS\nattribute float aLeft; varying float vLeft;\n#ifdef CROWN\nattribute float crown;\n#endif\n#endif')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSeeWorld; varying float vFoot;\n#ifdef GLASS\nattribute float aLeft; varying float vLeft;\n#ifdef BITS\nattribute float bit; attribute vec4 aBits; attribute vec4 aBitsB;\n#endif\n#ifdef CROWN\nattribute float crown;\n#endif\n#endif')
       .replace('#include <project_vertex>', `#include <project_vertex>
   #ifdef USE_INSTANCING
     vFoot = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).y; // (how far up from the ground, before the hills)
@@ -202,6 +203,9 @@ function placed(mat: THREE.Material) {
   #endif
   #ifdef GLASS
     vLeft = aLeft;
+    #ifdef BITS
+      int own = int(bit + 0.5); vLeft = own < 4 ? aBits[own] : aBitsB[own - 4]; // (a village's houses, each by itself: apart.ts)
+    #endif
     #ifdef CROWN
       if (crown > 0.5) vLeft = max(0.0, (aLeft - ${BEHIND.leaves}) / ${(1 - BEHIND.leaves).toFixed(2)}); // (a tree's crown goes altogether: crowns.ts)
     #endif
@@ -397,9 +401,16 @@ function parts(kind: string, g: GLTF) {
   if (BRIDGE.test(kind)) for (const p of list) p.material.defines = { ...p.material.defines, ...NO_DECK }; // (its deck is its own: it isn't lifted by it again)
   const walkIn = BRIDGE.test(kind) && !kind.endsWith('_top') || LIGHT[aliasOf(kind)?.file ?? kind]?.some(l => l[0] === 'bubble'); // (you stand inside it, or on it: it never turns to glass)
   for (const p of list) if (!AIRY.test(p.material.name) && !walkIn) Object.assign(p, { hides: { built: role === 'built', slim: leafy(p.material) ? 0.8 : 1 }, tall: size[0] * k, wide: size[1] });
+  if (/^lm_/.test(kind) && role === 'built' && !walkIn && !BRIDGE.test(kind) && size[1] > VILLAGE) { // (a village: each of its houses turns by itself)
+    const hiders = list.filter(p => p.hides), bits = apart(hiders);
+    if (bits) hiders.forEach((p, i) => { p.hides = { ...p.hides!, bits: bits[i] }; });
+  }
   partsCache.set(kind, list);
   return list;
 }
+
+/** What's built wider than this (m) may be several houses (apart.ts). */
+const VILLAGE = 14;
 
 /** One prop as an ordinary group of meshes (for the odd piece placed by hand). */
 /** Flat things lifted a hair off the ground, so they don't flicker against it as the camera moves. */
@@ -807,7 +818,7 @@ export class WorldView {
     void Promise.all(kinds.map(k => loadProp(k).then(g => [k, g] as const))).then(loaded => {
       if (this.chunks.get(key) !== chunk) return; // dropped while loading
       const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), hall = !!zone(this.seed).dungeons[0]?.hall, level = hall || dressOf(zoneKind(this.seed))?.build === 'houses'; // (a hall's landmarks stand on its tiles)
-      const glass = new Map<Prop, Glass>(), glassOf = (p: Prop, { tall = 0, wide = 0 }) => { let g = glass.get(p); if (!g) glass.set(p, g = { a: 1, to: 1, tall: tall * p.scale * (p.sy ?? 1), wide: wide * p.scale }); return g; }; // (one for all its parts)
+      const glass = new Map<Prop, Glass>(), glassOf = (p: Prop, { tall = 0, wide = 0, hides }: { tall?: number; wide?: number; hides?: Hides }) => { let g = glass.get(p); if (!g) glass.set(p, g = { a: 1, to: 1, tall: tall * p.scale * (p.sy ?? 1), wide: wide * p.scale }); hides?.bits?.forEach((b, i) => { const one = (g!.bits ??= Array.from({ length: BITS }, () => ({ a: 1, to: 1, tall: 0, wide: 0 })))[i]; if (b) one.tall = Math.max(one.tall, b.tall * p.scale); }); return g; }; // (one for all its parts)
       for (const [kind, g] of loaded) {
         const mine = list.filter(p => p.kind === kind);
         parts(kind, g).forEach((part, i) => {

@@ -16,6 +16,10 @@ for l in open(HERE+'zonekinds.txt'):
     if l[0]=='@':z=NAMED.setdefault(l[1:].strip(),{})
     elif z is not None and ':' in l and l[0]!='#':
         a,b=l.strip().split(':',1);z[a.strip()]=[q.strip(' ?') for q in re.split(r'[,;/]',b)]
+ISLES={};z=None  # (islands brought in from further out than our maps reach: where their mobs stand is isles.txt's)
+for l in open(HERE+'isles.txt'):
+    if l[0]=='@':z=l[1:].strip()
+    elif l.startswith('band '):q=l.split();ISLES.setdefault((z,fam(q[1])),[]).extend(tuple(float(v) for v in p.split(',')) for p in q[3:])
 out=['# Where WoW stands the mobs, places and towns of every outdoor zone, on our maps: made by zonespots.py (what its lines mean), never by hand.']
 for d,data,name in SETS:
     SP=json.load(open(SRC+'sp_%s.json'%name));src=open(MAPS+data+'.ts').read();M=places(d+'marks.txt')
@@ -38,5 +42,6 @@ for d,data,name in SETS:
                 if (kind and fam(kind)==f) or who in ours[f]:
                     x,y=cell(x,y)
                     if 0<x<W and 0<y<H and all((x-i)**2+(y-j)**2>=STEP**2 for i,j in S):S.append((x,y))
+            S+=[p for p in ISLES.get((k,f),[]) if all((p[0]-i)**2+(p[1]-j)**2>=STEP**2 for i,j in S)]
             out.append('m '+' '.join([f]+['%d,%d'%p for p in S]))
 open(HERE+'zonespots.txt','w').write('\n'.join(out)+'\n')

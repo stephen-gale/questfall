@@ -180,10 +180,13 @@ export { MAX_LEVEL };
 /** XP from one level to the next. The first few come quickly (Steve, 2026-12-17: about 5 kills to level 2, 10 more to
  *  level 3; a starting zone's nearest mobs give about 2.3 XP each), so your first talents and the feel of levelling come
  *  early; from level 10 it's the grind. */
-export const EARLY_XP = [200, 480, 720, 1000, 1800, 2300, 2800, 3300, 3750]; // (the first about the first quest, then a quest or so each to levels 3–5; from 5 on a climb to LEVELLING's own pace at 10, no level a wall after the one before: Steve 2026-12-25)
+export const EARLY_XP = [200, 480, 720, 1000, 1800, 2800, 4000, 5500, 7000]; // (the first about the first quest, then a quest or so each to levels 3–5; from 5 on a climb to LEVELLING's own pace at 10, no level a wall after the one before: Steve 2026-12-25)
 /** How many times level 20's work a level takes past it (LEVELLING.longer): 1.02 at 21, 2 at 59. */
 const longer = (level: number) => { const [a, b, most] = LEVELLING.longer; return most ** (Math.max(0, level - a) / (b - a)); };
 export const xpToNext = (level: number) => level < LEVELLING.from ? EARLY_XP[level - 1] : Math.round(LEVELLING.quests * QUEST.xp * mobScale(level).xp * longer(level) / 10) * 10; // (a level as many quests' XP at your level from LEVELLING.from, and past 20 a little more each: Steve 2026-12-25)
+/** XP into a level as saved before levels took twice as long (LEVEL_CURVE 2, 2026-12-30), moved so it's as far into it as it was. */
+const EARLY_ONCE = [200, 480, 720, 1000, 1800, 2300, 2800, 3300, 3750];
+export const onNewCurve = (level: number, xp: number) => Math.min(xpToNext(level) - 1, Math.round(xp * (level < LEVELLING.from ? xpToNext(level) / EARLY_ONCE[level - 1] : LEVELLING.quests / 2.8)));
 /** Each level past the first also raises the character's attributes (BASE_STATS in loot.ts: +3 Strength, +2 Stamina,
  *  +1 Agility, +1 Spirit), which is +3% damage, +4 health, +0.4% crit and 3% faster health back. */
 
@@ -695,7 +698,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'chiefIronVrykul', kind: 'slay', name: 'Metal Fatigue', item: 'Siegebreaker broken', items: 'Siegebreakers broken', need: 9, chance: 1, from: ['ironvrykul'], xp: 200 },
   { id: 'chiefArgents', kind: 'slay', name: 'Best of Ten', item: 'Champion bested', items: 'Champions bested', need: 10, chance: 1, from: ['argent', 'argentpriest'], xp: 200 },
   { id: 'chiefSoulguards', kind: 'slay', name: 'Reaping What They Sow', item: 'Soulguard slain', items: 'Soulguards slain', need: 9, chance: 1, from: ['soulreaper'], xp: 200 },
-  { id: 'chiefPhantoms', kind: 'slay', name: 'The Whole Shift', item: 'Phantom laid to rest', items: 'Phantoms laid to rest', need: 10, chance: 1, from: ['spectralfootman', 'phantommage', 'ghostlypriest'], xp: 200, not: ['wetlands', 'silithus', 'epl'] },
+  { id: 'chiefPhantoms', kind: 'slay', name: 'The Whole Shift', item: 'Phantom laid to rest', items: 'Phantoms laid to rest', need: 10, chance: 1, from: ['spectralfootman', 'phantommage', 'ghostlypriest'], xp: 200, not: ['wetlands', 'silithus', 'epl', 'hillsbrad'] },
   { id: 'thirdFleet', kind: 'slay', name: 'The Third Fleet', item: 'Cursed crewman laid to rest', items: 'Cursed crew laid to rest', need: 10, chance: 1, from: ['spectralfootman'], xp: 200, zones: ['wetlands'] },
   { id: 'southwindSpirits', kind: 'slay', name: 'The Spirits of Southwind', item: 'Spirit freed', items: 'Spirits freed', need: 10, chance: 1, from: ['spectralfootman'], xp: 200, zones: ['silithus'] },
   { id: 'ghostoplasm', kind: 'collect', name: 'Ghost-o-plasm Round Up', item: 'Ghost-o-plasm', items: 'Ghost-o-plasms', need: 8, chance: 0.6, from: ['centaurghost'], xp: 260, zones: ['desolace'] },

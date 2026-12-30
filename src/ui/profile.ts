@@ -1,10 +1,10 @@
 import { WAKING, risenGear } from '../engine/risen';
-import { DEFENCE, PLAYER, PROFESSIONS, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
+import { DEFENCE, PLAYER, PROFESSIONS, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, TWIN, XP_SCALE, LEVEL_CURVE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up).
 import { CLASS_STAT_FX, PRIMARY, levelFx, levelScale, QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, toShot, setOf, setTier, epicItem, pieceKey, sharedOut, matching, SETS, type ClassId, type GearSlot, type Item, type SetTier, type ShotWith, type Stat, type Style } from '../engine/loot';
 import { armOf } from '../engine/bossLoot';
-import { MAX_LEVEL, validTalents, type Build, type Talents } from '../engine/talents';
+import { MAX_LEVEL, onNewCurve, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
 import { markSaved } from './cloud';
 import { RACE_HOME, raceOf, shotOf, type RaceId, type Sex } from './races';
@@ -87,6 +87,7 @@ export interface Profile {
   gold?: number; // money, in copper (MONEY): from selling at merchants and from quests
   leaveTrash?: boolean; // Auto loot junk turned off (the inventory's tick): greys are left behind (the key keeps its old word, for the saves that have it)
   bags?: number; // how many of BAG.bags have been bought (each adds its slots)
+  xpCurve?: number; // the LEVEL_CURVE its XP was earned on (none: before levels took twice as long, 2026-12-30)
   xpScale?: number; // the XP_SCALE its XP was saved at (none: 1, before XP was shown ten times bigger, 2026-12-20)
   dots4?: boolean; // saved in the hour the opening moves came sooner (2026-12-23): put right on loading
   slots8?: boolean; // gear with bracers and belts (2026-12-24: a character from before was given its own, `withWrists`)
@@ -117,7 +118,7 @@ export const nameOf = (p: { name?: string | null; cls: ClassId }) => p.name?.tri
 /** A level on the old 30 scale on the new 60 one (as strong: `pace` in tuning.ts). */
 export const to60 = (level: number) => Math.min(60, Math.ceil(1 + (level - 1) * 59 / 29));
 const fresh = (cls: ClassId = 'knight', shot?: ShotWith): Profile => (cls === 'dreadknight' ? { ...anew(cls), level: WAKING.level, worn: risenGear(), nextItem: 20, gold: WAKING.gold, skills: skillsFor(cls).map(k => k.id), style: 'two' } : anew(cls, shot)); // (the Death Knight wakes at 55 in the gear they were buried in: risen.ts)
-const anew = (cls: ClassId, shot?: ShotWith): Profile => ({ cls, cap60: true, slots8: true, tree1: true, xpScale: XP_SCALE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls, shot), bag: [], nextItem: 3 }); // (a poor sword and shield, or dagger and bow)
+const anew = (cls: ClassId, shot?: ShotWith): Profile => ({ cls, cap60: true, slots8: true, tree1: true, xpScale: XP_SCALE, xpCurve: LEVEL_CURVE, level: 1, xp: 0, talents: {}, ranks: {}, worn: starterGear(cls, shot), bag: [], nextItem: 3 }); // (a poor sword and shield, or dagger and bow)
 
 export function loadProfile(): Profile {
   settleFinds();
@@ -141,6 +142,7 @@ export function parseProfile(json: string | null, shared?: Found): Profile {
     }
     if ((stored.xpScale ?? 1) !== XP_SCALE) { p.xp = Math.round((p.xp ?? 0) * XP_SCALE / (stored.xpScale ?? 1)); p.xpScale = XP_SCALE; } // (as far into its level as before)
     p.level = Math.max(1, Math.min(MAX_LEVEL, p.level));
+    if (stored.xpCurve !== LEVEL_CURVE) { p.xp = onNewCurve(p.level, p.xp ?? 0); p.xpCurve = LEVEL_CURVE; }
     if (!stored.tree1) { p.talents = {}; p.tree1 = true; } // (one tree for each class, 2026-12-26: the points spent in the ones before to spend again)
     p.talents = validTalents(p.talents, p.level, p.cls);
     // Money (2026-12-17): characters from before keep every ability their level had given them, and riding if they had it.

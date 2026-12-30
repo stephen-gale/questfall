@@ -6,6 +6,7 @@
 // - figures (mobs, townsfolk) off the screen aren't drawn, posed or animated (`Eye.figure`);
 // - scenery is one instanced mesh per kind for the whole zone, holding only the pieces in view (`Pool`).
 import * as THREE from 'three';
+import type { Bit } from './apart';
 import { BEHIND, type Glass, type Seen } from './behind';
 import { between, meets } from './sightline';
 import { heightAt } from './terrain';
@@ -90,7 +91,7 @@ export const newPools: THREE.InstancedMesh[] = [];
 /** At most how many of a kind are glass at once (any more stay whole). */
 const PANES = 48;
 /** What a kind that can hide someone (behind.ts) is like: whether it's built, and how much of its box across is really filled. */
-export interface Hides { built: boolean; slim: number }
+export interface Hides { built: boolean; slim: number; bits?: (Bit | null)[] }
 /** One part of one kind of scenery, over the whole zone: every piece's place, by the chunk that brought it, and an
  *  instanced mesh holding only those in view. One draw for the kind, however many chunks it's spread over. */
 export class Pool {
@@ -105,6 +106,7 @@ export class Pool {
   /** What's turned to glass (behind.ts): first its depth alone, then its colour over it, so only its nearest face shows. */
   private panes: THREE.InstancedMesh[] = [];
   private left: THREE.InstancedBufferAttribute | null = null;
+  private bits: THREE.InstancedBufferAttribute[] | null = null; // (how much is left of each of a village's houses: apart.ts)
   constructor(private geometry: THREE.BufferGeometry, private material: THREE.Material, private kind: string, private group: THREE.Group, private shadows: { cast: boolean; receive: boolean }, private hides: Hides | null = null, private fades = false) {
     if (!geometry.boundingSphere) geometry.computeBoundingSphere();
     if (!geometry.boundingBox) geometry.computeBoundingBox();
@@ -125,9 +127,10 @@ export class Pool {
     for (const [name, a] of Object.entries(this.geometry.attributes)) g.setAttribute(name, a);
     g.setIndex(this.geometry.index); g.boundingSphere = this.geometry.boundingSphere;
     this.left = new THREE.InstancedBufferAttribute(new Float32Array(PANES), 1); this.left.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aLeft', this.left);
+    if (this.hides?.bits) this.bits = ['aBits', 'aBitsB'].map(name => { const a = new THREE.InstancedBufferAttribute(new Float32Array(PANES * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, a); return a; });
     this.panes = [0, 1].map(k => {
       const mat = own.clone(); mat.onBeforeCompile = own.onBeforeCompile; mat.customProgramCacheKey = own.customProgramCacheKey;
-      mat.defines = { ...own.defines, GLASS: k, ...(g.getAttribute('crown') ? { CROWN: '' } : null) }; mat.transparent = true; mat.depthWrite = !k; mat.colorWrite = !!k;
+      mat.defines = { ...own.defines, GLASS: k, ...(g.getAttribute('crown') ? { CROWN: '' } : null), ...(this.bits ? { BITS: '' } : null) }; mat.transparent = true; mat.depthWrite = !k; mat.colorWrite = !!k;
       const m = new THREE.InstancedMesh(g, mat, PANES);
       m.name = `${this.kind} (glass)`; m.count = 0; m.visible = false; m.frustumCulled = false; m.renderOrder = 30 + k; // (over all that's see-through behind it)
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.castShadow = !k && this.shadows.cast; m.receiveShadow = this.shadows.receive;
@@ -176,6 +179,14 @@ export class Pool {
       const c = this.chunks.get(chunk)!, g = c.glass?.[n]; if (!g || g.tall < BEHIND.head) continue;
       if (h.built && !this.kind.startsWith('dg_') && g.tall <= high && g.wide <= wide) continue; // (a dungeon's bookcase isn't a place to find: it turns)
       const left = h.built ? BEHIND.house : BEHIND.glass;
+      if (h.bits && g.bits) { // (each house by itself)
+        h.bits.forEach((b, k) => {
+          const one = g.bits![k]; if (!b) return;
+          if (one.to > left && one.tall >= BEHIND.head && seen.some(p => between(c.into!, n * 16, b.box, c.hill![n], h.slim, p, cam) && meets(c.into!, n * 16, b.shape, c.hill![n], p, cam))) one.to = left;
+          if (one.to < 1 || one.a < 1) turned.add(one);
+        });
+        continue;
+      }
       if (g.to > left && seen.some(p => between(c.into!, n * 16, box, c.hill![n], h.slim, p, cam) && (!h.built || meets(c.into!, n * 16, this.geometry, c.hill![n], p, cam)))) g.to = left;
       if (!h.built) {
         const up = Math.min(cam.y, c.ball[n * 4 + 1] + c.ball[n * 4 + 3] + c.hill![n]); // (the nearest it comes)
@@ -188,14 +199,14 @@ export class Pool {
   fill() {
     const whole: [Float32Array, number][] = [], glass: [Float32Array, number, number][] = [], fade: number[] = []; let key = '';
     for (const { chunk, n } of this.pick) {
-      const c = this.chunks.get(chunk)!, a = c.glass?.[n].a ?? 1;
+      const c = this.chunks.get(chunk)!, own = c.glass?.[n], a = this.bits && own?.bits ? Math.min(...own.bits.map(b => b.a)) : own?.a ?? 1;
       if (this.fades) { whole.push([c.at, n]); fade.push(a); key += `${chunk}/${n}${a < 1 ? a.toFixed(2) : ''},`; continue; } // (a contact sheet, going with what stands on it: feet.ts)
-      if (a < 1 && glass.length < PANES) glass.push([c.at, n, a]); else { whole.push([c.at, n]); key += `${chunk}/${n},`; }
+      if (a < 1 && glass.length < PANES) { if (this.bits) own!.bits!.forEach((b, k) => this.bits![k >> 2].setComponent(glass.length, k & 3, b.a)); glass.push([c.at, n, a]); } else { whole.push([c.at, n]); key += `${chunk}/${n},`; }
     }
     if (this.panes.length && (glass.length || this.panes[0].count)) {
       const to = this.panes[0].instanceMatrix;
       glass.forEach(([at, n, a], k) => { (to.array as Float32Array).set(at.subarray(n * 16, n * 16 + 16), k * 16); this.left!.setX(k, a); });
-      to.needsUpdate = this.left!.needsUpdate = true;
+      to.needsUpdate = this.left!.needsUpdate = true; for (const b of this.bits ?? []) b.needsUpdate = true;
       for (const m of this.panes) { m.count = glass.length; m.visible = glass.length > 0; }
     }
     if (key === this.shown) return;
@@ -210,7 +221,7 @@ export class Pool {
   close() {
     this.free();
     if (!this.panes.length) return;
-    const g = this.panes[0].geometry; for (const name of Object.keys(g.attributes)) if (name !== 'aLeft') g.deleteAttribute(name); // (the shape is the whole ones' too)
+    const g = this.panes[0].geometry; for (const name of Object.keys(g.attributes)) if (!/^a(Left|Bits)/.test(name)) g.deleteAttribute(name); // (the shape is the whole ones' too)
     g.setIndex(null); g.dispose();
     for (const m of this.panes) { this.group.remove(m); m.dispose(); (m.material as THREE.Material).dispose(); }
     this.panes = [];
