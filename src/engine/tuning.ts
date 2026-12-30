@@ -432,7 +432,7 @@ export const ABILITIES = {
   ignite: { name: 'Ignite', level: 4, rage: 10 }, // as Serpent Sting: her target burns
   weakness: { name: 'Fire Vulnerability', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Fire Blast's target takes more from everything
   wandspec: { name: 'Wand Specialization', level: 26, rage: 0, bonus: 0.25 }, // a passive: Shoot deals this much more (WoW's)
-  nova: { name: 'Frost Nova', level: 6, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
+  nova: { name: 'Frost Nova', level: 6, rage: 15, radius: 5, stun: 3, cooldown: 12 }, // as Frost Trap, sprung at once round her, and it freezes them first (Cone of Cold only slows)
   icelance: { name: 'Ice Lance', level: 12, rage: 0 }, // as Rapid Fire: after a crit (WoW's Fingers of Frost)
   pyroblast: { name: 'Pyroblast', level: 34, rage: 0 }, // as Kill Shot: a target under 20% health
   // The Rogue's (Focus for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
@@ -443,7 +443,7 @@ export const ABILITIES = {
   eviscerate: { name: 'Eviscerate', level: 16, rage: 0 }, // as Execute: a target under 20% health
   expose: { name: 'Expose Armor', level: 14, rage: 0 }, // a passive, as Sunder Armor: Sinister Strike's target takes more
   riposte: { name: 'Riposte', level: 26, rage: 0 }, // as Overpower: after her target dodges or parries
-  fanofknives: { name: 'Fan of Knives', level: 40, rage: 20, more: 1.2 }, // as Thunder Clap: knives all round, slowing
+  fanofknives: { name: 'Fan of Knives', level: 40, rage: 20 }, // as Thunder Clap: knives all round, slowing
   garrote: { name: 'Garrote', level: 4, rage: 10 }, // as Rend: her target bleeds
   // The Priest's (Mana; Classic WoW's priest spells), each as its Hunter twin.
   smite: { name: 'Smite', level: 1, rage: -GIVES }, // as Concussive Shot: gives Mana, her target slowed (her first spell, holy: Steve 2026-12-19)
@@ -469,7 +469,7 @@ export const ABILITIES = {
   hammerjustice: { name: 'Hammer of Justice', level: 1, rage: -GIVES }, // as Charge, thrown (no rush): a stun and Mana
   judgement: { name: 'Judgement', level: 2, rage: 15 }, // as Heroic Strike
   sealcommand: { name: 'Seal of Command', level: 6, rage: 20, more: 1.6 }, // as Cleave
-  consecration: { name: 'Consecration', level: 4, rage: 10, more: 1.4 }, // as Rend: holy ground under his target
+  consecration: { name: 'Consecration', level: 4, rage: 15, more: 1.4 }, // as Rend: holy ground under his target
   crusader: { name: 'Judgement of the Crusader', level: 14, rage: 0 }, // a passive, as Sunder Armor: Judgement's target takes more
   reckoning: { name: 'Reckoning', level: 12, rage: 0 }, // as Overpower
   holywrath: { name: 'Holy Wrath', level: 26, rage: 20, more: 1.45 }, // as Thunder Clap
@@ -481,7 +481,7 @@ export const ABILITIES = {
   flameshock: { name: 'Flame Shock', level: 4, rage: 10 }, // as Serpent Sting
   stormstrike: { name: 'Stormstrike', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Lightning Bolt's target takes more
   searing: { name: 'Searing Totem', level: 10, rage: 0 }, // a passive, as Tame Beast: a totem planted by him, throwing fire
-  earthbind: { name: 'Earthbind Totem', level: 22, rage: 15 }, // as Frost Trap: set at his feet
+  earthbind: { name: 'Earthbind Totem', level: 22, rage: 15, stun: 2.5, cooldown: 10 }, // as Frost Trap: set at his feet, and it holds them first (Thunderstorm only slows)
   earthshock: { name: 'Earth Shock', level: 12, rage: 0 }, // as Rapid Fire
   elemastery: { name: 'Elemental Mastery', level: 34, rage: 0 }, // as Kill Shot
   // The Druid's (each as its Warrior twin; Rage in Bear Form, Focus in Cat Form).
@@ -501,7 +501,7 @@ export const ABILITIES = {
   creepingrot: { name: 'Ebon Plague', level: 14, rage: 0 }, // a passive, as Sunder Armor: Frost Strike's target takes more
   thrall: { name: 'Raise Dead', level: 10, rage: 0 }, // a passive, as Tame Beast: a ghoul at his side
   grimanswer: { name: 'Rune Strike', level: 12, rage: 0 }, // as Overpower
-  gravechill: { name: 'Hungering Cold', level: 6, rage: 20, more: 1.15 }, // as Thunder Clap
+  gravechill: { name: 'Hungering Cold', level: 6, rage: 20, more: 1.15, stun: 3, cooldown: 12 }, // as Thunder Clap, and it freezes them first
   reap: { name: 'Soul Reaper', level: 34, rage: 0 }, // as Execute
   throttle: { name: 'Mind Freeze', level: 26, rage: 0 }, // as Pummel
   // The interrupts (Steve 2026-12-18, from a WoW clip: "enemy cast bars, and interrupts"): each pops up while your
@@ -539,9 +539,9 @@ export const OFF_GCD: string[] = ['pummel', 'scatter'];
  *  tick), as does an interrupt, a heal, a shield or an escape; anything else pressed waits for its end. `beam`: held on
  *  the target, nothing flies. */
 export const CHANNELS: Partial<Record<AbilityId, { ticks: number; every: number; each: number; beam?: true; slow?: number }>> = {
-  missiles: { ticks: 5, every: 0.45, each: 1.52 / 1.5 },
+  missiles: { ticks: 5, every: 0.35, each: 1.2 },
   mindflay: { ticks: 3, every: 0.7, each: 1.05, beam: true, slow: 3 },
-  drainlife: { ticks: 5, every: 0.5, each: 0.6, beam: true },
+  drainlife: { ticks: 5, every: 0.4, each: 0.7, beam: true },
   drainsoul: { ticks: 4, every: 0.55, each: 0.52, beam: true },
 };
 /** An instant ability's animation (Rend, Overpower, Execute): the hit after `windup`. */
@@ -1596,8 +1596,8 @@ export const LAIR = { blow: [[1, 0.85], [15, 0.8], [30, 0.85], [45, 1]] as [numb
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
  *  `early`: is hit up to Tier 0.5, in place of `taken`; `paced`: and × this with the global cooldown on, from Tier 0.5; `heal`: how much of its healing in the fight does it good.
  *  Measured 2026-12-30, once bosses no longer flinched (scripts/playtest/guardian.ts). */
-export const BOSS_CLASS: Partial<Record<import('./loot').ClassId | 'cat', { dealt?: number; taken?: number; early?: number; paced?: number; heal?: number }>> = { knight: { taken: 0.5 }, archer: { paced: 0.45, taken: 0.65 }, mage: { paced: 0.3, dealt: 0.95, taken: 0.6, early: 0.75 }, rogue: { taken: 0.6 }, priest: { paced: 0.75, dealt: 1.2, taken: 2.5, early: 1.4, heal: 0.3 }, warlock: { paced: 0.5, dealt: 1.1, taken: 0.68, early: 0.9 },
-  paladin: { dealt: 1.2, taken: 1.3, early: 1.3 }, shaman: { paced: 0.5, taken: 1.9, early: 0.8, heal: 0.35 }, druid: { paced: 0.8, taken: 1.75, early: 0.9, heal: 0.4 }, dreadknight: { dealt: 1.25, taken: 0.55, early: 1.2 }, cat: { dealt: 0.8, taken: 1.5, heal: 0.4 } };
+export const BOSS_CLASS: Partial<Record<import('./loot').ClassId | 'cat', { dealt?: number; taken?: number; early?: number; paced?: number; heal?: number }>> = { knight: { taken: 0.46 }, archer: { paced: 0.45, taken: 0.65 }, mage: { paced: 0.3, dealt: 0.95, taken: 0.6, early: 0.75 }, rogue: { taken: 0.6 }, priest: { paced: 0.75, dealt: 1.2, taken: 2.5, early: 1.4, heal: 0.3 }, warlock: { paced: 0.5, dealt: 1.1, taken: 0.68, early: 0.9 },
+  paladin: { dealt: 1.2, taken: 1.18, early: 1.3 }, shaman: { paced: 0.5, taken: 1.9, early: 0.8, heal: 0.35 }, druid: { paced: 0.8, taken: 1.75, early: 0.9, heal: 0.4 }, dreadknight: { dealt: 1.25, taken: 0.55, early: 1.2 }, cat: { dealt: 0.8, taken: 1.5, heal: 0.4 } };
 /** What a dungeon's bosses leave (Steve 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss
  *  drops a token and set piece, sub bosses drop a non set epic"), always: the piece any of its set's, had already or not ("like in wow. Makes it
  *  that much sweeter the right piece drops"), and Tier 0's places the same ("anything with a set piece should drop from the final boss. Other bosses a standalone
