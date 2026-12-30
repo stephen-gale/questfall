@@ -34,4 +34,4 @@ it('and those not gone through yet only get fewer', () => {
   expect(towns.filter(t => t.owed === '').length).toBeLessThanOrEqual(OWED);
   expect(towns.filter(t => t.owed === 'pictures').length).toBeLessThanOrEqual(PICTURED);
 });
-const OWED = 0, PICTURED = 51;
+const OWED = 0, PICTURED = 0;
