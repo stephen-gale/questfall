@@ -9,7 +9,7 @@ import { clone } from './clone';
 import { greyFor } from './junk';
 import { rand } from './rng';
 import {
-  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, DEEP, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, DEEP, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, GCD, gcdOf, OFF_GCD, TOUGH, FIELD, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -1080,14 +1080,14 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
   const z = zone(s.worldSeed);
   let at = { ...lair };
   for (let k = 0; k < 24 && !fits(z, at, ENEMIES[boss].radius); k++) at = { x: lair.x + Math.sin(k * 2.4) * (1 + k * 0.4), z: lair.z + Math.cos(k * 2.4) * (1 + k * 0.4) };
-  const d = ENEMIES[boss], as = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(as).hp * bossHp(as) * riftHp(s) * raidEase(s, true) * bossPace(s));
+  const d = ENEMIES[boss], as = bossLevel(questLevelOf(s)), hp = Math.round(d.hp * mobScale(as).hp * bossHp(as) * riftHp(s) * raidEase(s, true) * bossPace(s) * eased(s, as, true));
   const id = s.nextId++;
   s.enemies.push({ id, type: boss, ...ranked(s, as), camp: 0, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: watchFacing(z, at), hp, maxHp: hp,
     state: waiting ? 'idle' : 'spawn', t: d.spawn, cd: 1, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
   s.boss = id;
   if (!waiting) ev.push({ type: 'spawn', id }, { type: 'bossRises', id, pos: { ...at } });
   // His escort, either side of him: two of his ground's toughest, never softer than 480.
-  const g = ENEMIES[escort], glevel = bossLevel(questLevelOf(s), true), ghp = Math.round(Math.max(g.hp, 480) * mobScale(glevel).hp * tough(glevel, escort) * between(TOUGH.aid, hardIn(s)) * riftHp(s) * easeOf(s));
+  const g = ENEMIES[escort], glevel = bossLevel(questLevelOf(s), true), ghp = Math.round(Math.max(g.hp, 480) * mobScale(glevel).hp * tough(glevel, escort) * between(TOUGH.aid, hardIn(s)) * riftHp(s) * easeOf(s) * eased(s, glevel));
   for (const side of [-1, 1]) {
     if (s.rift?.on && s.rift.slain?.[0]?.[side < 0 ? 0 : 1]) continue; // (killed already, and he left standing)
     // Either side of him if there's room; in a narrow tunnel, in front of or behind him instead; never inside a wall.
@@ -1307,7 +1307,7 @@ export function padsHere(s: State): [Vec, Vec] | null { const g = zone(s.worldSe
 /** One of a fight's own, `at` a spot: as many levels up as a boss, his health and blow a share of the boss's there. */
 function addFoe(s: State, f: Fight, name: string, at: Vec, ev: GameEvent[], o: { idle?: true; owner?: number; face?: number } = {}): Enemy {
   const foe = FOES[name], d = ENEMIES[foe.type], b = ENEMIES[f.boss], z = zone(s.worldSeed), as = bossLevel(questLevelOf(s));
-  const hp = Math.max(1, Math.round(b.hp * mobScale(as).hp * bossHp(as) * raidEase(s, false) * bossPace(s) * riftHp(s) * WORK[f.boss].hp * foe.hp)), id = s.nextId++;
+  const hp = Math.max(1, Math.round(b.hp * mobScale(as).hp * bossHp(as) * raidEase(s, false) * bossPace(s) * riftHp(s) * WORK[f.boss].hp * foe.hp * eased(s, as, true))), id = s.nextId++;
   let pos = { ...at };
   for (let k = 0; k < 16 && !fits(z, pos, d.radius); k++) pos = { x: at.x + Math.sin(k * 2.4) * (0.8 + k * 0.3), z: at.z + Math.cos(k * 2.4) * (0.8 + k * 0.3) };
   collide(s.worldSeed, pos, d.radius);
@@ -1464,7 +1464,7 @@ function updateRival(s: State, ev: GameEvent[]) {
   const at = [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 2, -2, 2.7, -2.7, Math.PI].map(a => ({ x: p.pos.x + Math.sin(way + a) * RIVAL.ahead, z: p.pos.z + Math.cos(way + a) * RIVAL.ahead }))
     .find(o => fits(z, o, d.radius) && !(z.town && inTown(z.town, o)) && clearRun(s, o, p.pos));
   if (!at) return;
-  const level = s.level /* (a match for you, whatever the zone's) */, hp = Math.round(d.hp * mobScale(level).hp * bossHp(level) * (1 + RIVAL.early * Math.max(0, 40 - level) / 30)), id = s.nextId++;
+  const level = s.level /* (a match for you, whatever the zone's) */, hp = Math.round(d.hp * mobScale(level).hp * bossHp(level) * (1 + RIVAL.early * Math.max(0, 40 - level) / 30) * eased(s, level, true)), id = s.nextId++;
   s.enemies.push({ id, type, level, camp: RIVAL_CAMP, home: { ...at }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: angleOf(sub(p.pos, at)), hp, maxHp: hp,
     state: 'idle', t: RIVAL.patience, cd: 0, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, rival: who });
   if (who.cls !== 'rogue') ev.push({ type: 'rival', id, who, level }); // (a Rogue isn't announced till he strikes: hunt)
@@ -1637,11 +1637,20 @@ export function inRangeFor(s: State, want: AbilityId): boolean {
 }
 
 /** Advance one tick. */
+/** The share of its health an enemy of `level` has: less with the global cooldown on, as you make fewer moves (GCD). */
+const eased = (s: State, level: number, boss = false) => !s.paced ? 1 : between(boss ? GCD.boss : GCD.mob, level);
+/** The global cooldown switched on or off: whoever's about has their health changed for it, as hurt as they were. */
+function setPace(s: State, on: boolean) {
+  const share = (e: Enemy) => eased(s, mightOf(e), isBoss(e.type)), was = s.enemies.map(share);
+  if (on) s.paced = true; else { delete s.paced; s.player.gcd = 0; }
+  s.enemies.forEach((e, i) => { const k = share(e) / was[i], left = e.hp / e.maxHp; e.maxHp = Math.max(1, Math.round(e.maxHp * k)); if (e.hp > 0) e.hp = Math.max(1, Math.round(e.maxHp * left)); });
+}
 export function step(prev: State, input: Input): { state: State; events: GameEvent[] } {
   const s: State = clone(prev);
   const ev: GameEvent[] = [];
   bagRoom = input.bagRoom ?? (input.bagFull ? 0 : Infinity); stacks = input.stacks ?? []; noJunk = !!input.noJunk; raresGot = input.raresGot ?? {}; villainsGot = input.villainsGot ?? {}; slain = input.slain;
   s.tick++;
+  if (!!input.paced !== !!s.paced) setPace(s, !!input.paced);
   updateChests(s);
   if (PROFESSIONS.on) { if (!s.player.flight) gather(s, ev); regrow(s); }
   if (s.phase !== 'fight') { fallen(s, input, ev); return { state: s, events: ev }; }
@@ -1919,7 +1928,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       if (!t || !inReach(t, 0.5) || p.rage < cost) fail();
       else {
         attack(t);
-        pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style); if (!moving) p.facing = angleOf(sub(t.pos, p.pos));
+        pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style, s.paced); if (!moving) p.facing = angleOf(sub(t.pos, p.pos));
         p.action = { kind: 'swing', hand: 'main', t: 0, target: t.id, hit: false, with: id, n: p.swings++ };
         ev.push({ type: 'ability', id }, { type: 'swing', step: p.swings, hand: 'main', with: id });
       }
@@ -1928,14 +1937,14 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       // Consecration: the ground he stands on burns what's on it, and heals him while he's there.
       const g = IDENTITY.ground;
       if (p.rage < cost || !s.enemies.some(e => targetable(e) && len(sub(e.pos, p.pos)) <= g.radius + ENEMIES[e.type].radius)) fail();
-      else { pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style); layGround(s, 'consecration', p.pos, g, mm.rank('rend')); ev.push({ type: 'ability', id }, { type: 'shock', pos: { ...p.pos }, radius: g.radius }); empower(s, 'consecration', null, p.pos, ev); }
+      else { pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style, s.paced); layGround(s, 'consecration', p.pos, g, mm.rank('rend')); ev.push({ type: 'ability', id }, { type: 'shock', pos: { ...p.pos }, radius: g.radius }); empower(s, 'consecration', null, p.pos, ev); }
     }
     else if (id === 'charge' && s.cls === 'paladin') {
       // Hammer of Justice: Charge's numbers, thrown (no rush: Steve, paladins don't rush about): it lands a moment later.
       const t = tgt && len(sub(tgt.pos, p.pos)) <= CHARGE.range + ENEMIES[tgt.type].radius ? tgt : pickTarget(s, CHARGE.range, aim) ?? undefined;
       if (!ready(s, mm, id) || !t) fail();
       else {
-        p.chargeCd += mm.chargeCd; p.gcd = gcdOf(s.cls, s.style); p.facing = angleOf(sub(t.pos, p.pos));
+        p.chargeCd += mm.chargeCd; p.gcd = gcdOf(s.cls, s.style, s.paced); p.facing = angleOf(sub(t.pos, p.pos));
         p.action = { kind: 'recover', t: 0, dur: HAMMER.recover };
         addRage(s, mm.chargeGain);
         attack(t);
@@ -1948,7 +1957,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       const t = tgt && len(sub(tgt.pos, p.pos)) <= CHARGE.range + ENEMIES[tgt.type].radius ? tgt : pickTarget(s, CHARGE.range, aim) ?? undefined;
       if (!ready(s, mm, id) || !t) fail();
       else {
-        p.chargeCd += mm.chargeCd; p.gcd = gcdOf(s.cls, s.style); p.facing = angleOf(sub(t.pos, p.pos));
+        p.chargeCd += mm.chargeCd; p.gcd = gcdOf(s.cls, s.style, s.paced); p.facing = angleOf(sub(t.pos, p.pos));
         p.action = { kind: 'recover', t: 0, dur: GRIP.recover };
         addRage(s, mm.chargeGain);
         attack(t); aggroCamp(s, t.camp);
@@ -1964,14 +1973,14 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       else {
         const dir = norm(sub(t.pos, p.pos));
         p.action = { kind: 'charge', t: 0, target: t.id, dir, hit: false };
-        p.chargeCd += mm.chargeCd; p.gcd = gcdOf(s.cls, s.style); p.facing = angleOf(dir);
+        p.chargeCd += mm.chargeCd; p.gcd = gcdOf(s.cls, s.style, s.paced); p.facing = angleOf(dir);
         addRage(s, mm.chargeGain);
         attack(t);
         ev.push({ type: 'charge' }, { type: 'ability', id });
       }
     } else if (id === 'thunderclap') {
       if (p.rage < cost || !ready(s, mm, id)) fail();
-      else { pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style); p.clapCd += mm.cooldown(id); p.action = { kind: 'clap', t: 0, hit: false }; ev.push({ type: 'ability', id }); }
+      else { pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style, s.paced); p.clapCd += mm.cooldown(id); p.action = { kind: 'clap', t: 0, hit: false }; ev.push({ type: 'ability', id }); }
     } else if (id === 'pummel') {
       // Pummel (Kick, Rebuke, Bash): your target's spell broken off, if it's casting one in your reach.
       const t = tgt && inReach(tgt, 0.5) && casting(tgt) ? tgt : undefined;
@@ -1985,7 +1994,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       if (!ok) fail();
       else {
         attack(t);
-        pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style);
+        pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style, s.paced);
         if (id === 'overpower') p.overpowerT = 0;
         if (id === 'execute') p.sure = undefined;
         if (!moving) p.facing = angleOf(sub(t!.pos, p.pos));
@@ -2161,12 +2170,12 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
     if (!ready(s, mm, id)) { fail(); return; }
     if (SPRUNG.includes(s.cls ?? 'knight')) {
       if (!s.enemies.some(e => targetable(e) && len(sub(e.pos, p.pos)) <= ABILITIES.nova.radius + ENEMIES[e.type].radius)) { fail(); return; }
-      p.trapCd += mm.cooldown(id); pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style);
+      p.trapCd += mm.cooldown(id); pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style, s.paced);
       ev.push({ type: 'ability', id });
       spring(s, p.pos, ABILITIES.nova.radius, ev);
       return;
     }
-    s.trap = { ...p.pos }; p.trapCd += mm.cooldown(id); pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style);
+    s.trap = { ...p.pos }; p.trapCd += mm.cooldown(id); pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style, s.paced);
     ev.push({ type: 'ability', id });
     return;
   }
@@ -2181,7 +2190,7 @@ function archerAbility(s: State, p: Player, id: AbilityId, tgt: Enemy | undefine
   const t = tgt && inRange(tgt) ? tgt : pickTarget(s, RANGED.range, aim) ?? undefined;
   if (!t || (id === 'rapidfire' && p.rapidT <= 0) || (id === 'killshot' && !finishable(p, t))) { fail(); return; }
   attack(t);
-  pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style);
+  pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style, s.paced);
   if (id === 'concussive') { p.chargeCd += mm.concCd; addRage(s, mm.concGain); } // (gives Focus, as Charge gives rage)
   if (id === 'rapidfire') p.rapidT = 0;
   if (id === 'killshot') p.sure = undefined;
@@ -2313,7 +2322,7 @@ function castSkill(s: State, p: Player, id: SkillId, tgt: Enemy | undefined, aim
   // (Nothing to mend, or a shield still whole: not wasted.)
   if (k.aim === 'self' && !k.damage && !k.next && ((k.heal && p.hp >= p.maxHp) || (k.guard && (p.shield ?? 0) >= Math.round(p.maxHp * k.guard * mm.guard)))) { fail(); return; }
   if (t) attack(t);
-  pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style);
+  pay(p, id, cost); p.gcd = gcdOf(s.cls, s.style, s.paced);
   if (builder) { p.chargeCd += mm.cooldown(id); addRage(s, (-k.rage + RANK.extra.gain * (mm.rankN(id) - 1)) * (1 + mm.skill(id).gain)); }
   else if (k.cooldown) (p.cds ??= {})[id] = (p.cds[id] ?? 0) + mm.cooldown(id);
   if (t && !moving) p.facing = angleOf(sub(t.pos, p.pos));
@@ -3403,7 +3412,7 @@ const clearRun = (s: State, a: Vec, b: Vec) => { const z = zone(s.worldSeed), n 
 
 /** One of those a boss, a rare elite or a rival calls to his side runs in from behind him, already after you. */
 function callIn(s: State, e: Enemy, type: EnemyType, way: number, ev: GameEvent[], as_?: string) {
-  const z = zone(s.worldSeed), d = ENEMIES[type], as = Math.max(1, mightOf(e) - 2), hp = Math.round(d.hp * mobScale(as).hp * tough(as, type) * between(TOUGH.aid, hardIn(s)) * HELPER * riftHp(s) * (bossFight(s, e) ? easeOf(s) : 1)), id = s.nextId++;
+  const z = zone(s.worldSeed), d = ENEMIES[type], as = Math.max(1, mightOf(e) - 2), hp = Math.round(d.hp * mobScale(as).hp * tough(as, type) * between(TOUGH.aid, hardIn(s)) * HELPER * riftHp(s) * (bossFight(s, e) ? easeOf(s) : 1) * eased(s, as)), id = s.nextId++;
   const at = [6, 4.5, 3, 1.5].map(r => ({ x: e.pos.x + Math.sin(way) * r, z: e.pos.z + Math.cos(way) * r })).find(p => fits(z, p, d.radius)) ?? { ...e.pos };
   s.enemies.push({ id, type, ...(as_ ? { as: as_ } : {}), ...ranked(s, as), camp: e.rival ? e.camp : 0, ...(e.rival ? { owner: e.id } : {}), home: { ...e.home }, pos: { ...at }, knock: { x: 0, z: 0 }, facing: way + Math.PI, hp, maxHp: hp,
     state: 'chase', t: 0, cd: 1, token: false, orbit: id % 2 ? 1 : -1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
@@ -3779,7 +3788,7 @@ export const packSize = (t: EnemyType, level: number, deep = false) => isBoss(t)
 /** An ordinary mob's toughness here (TOUGH), one of `n` out in the zones: in a dungeon or raid never under DEEP.hp of what it is there. */
 const toughHere = (s: State, t: EnemyType, level: number, n = 1) => {
   const out = n > 2 ? TOUGH.three : n > 1 ? TOUGH.pair : 1;
-  return tough(level, t) * (isRift(hereKind(s)) ? Math.max(between(TOUGH.deep, hardIn(s)), DEEP.hp * out / riftHp(s)) : out);
+  return tough(level, t) * eased(s, level) * (isRift(hereKind(s)) ? Math.max(between(TOUGH.deep, hardIn(s)), DEEP.hp * out / riftHp(s)) : out);
 };
 /** An ordinary mob's health here, of `level`. */
 export const mobHp = (s: State, t: EnemyType, level: number) => ENEMIES[t].hp * mobScale(level).hp * toughHere(s, t, level, packSize(t, s.level)) * riftHp(s);
@@ -3791,7 +3800,7 @@ function spawnOne(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent
   // (Not in the rock, the woods or a tent: round the ring to the first clear spot.)
   if (i) { const z = zone(s.worldSeed); for (let j = 1; j < 9 && !standable(z, home); j++) { home.x = def.x + Math.sin(a + j * 0.7) * ring; home.z = def.z + Math.cos(a + j * 0.7) * ring; } if (!standable(z, home)) collide(s.worldSeed, home, ENEMIES[type].radius); }
   if (!isBoss(type)) collide(s.worldSeed, home, Math.min(0.5, ENEMIES[type].radius)); // (nor inside the mountains round the zone's edge, where no one can follow)
-  const d = ENEMIES[type], as = isBoss(type) ? bossLevel(questLevelOf(s)) : campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(as).hp * (isBoss(type) ? bossHp(as) * raidEase(s, false) * bossPace(s) : toughHere(s, type, as, packSize(def.enemies[k], s.level))) * riftHp(s)), hp = c.swarm ? Math.ceil(full * OPENING.hp) : full;
+  const d = ENEMIES[type], as = isBoss(type) ? bossLevel(questLevelOf(s)) : campLevel(baseOf(s), s.bounty ? 0 : def.tier, !!d.poise), full = Math.round(d.hp * mobScale(as).hp * (isBoss(type) ? bossHp(as) * raidEase(s, false) * bossPace(s) * eased(s, as, true) : toughHere(s, type, as, packSize(def.enemies[k], s.level))) * riftHp(s)), hp = c.swarm ? Math.ceil(full * OPENING.hp) : full;
   const e: Enemy = { id: s.nextId++, type, ...ranked(s, as), camp: c.id, slot: k, home: { ...home }, pos: { ...home }, knock: { x: 0, z: 0 }, facing: isBoss(type) ? watchFacing(zone(s.worldSeed), home) : r * 6.28,
     hp, maxHp: hp, state: rising ? 'spawn' : lying && RISEN.includes(type) ? 'lying' : 'idle', t: rising ? CAMP.rise : 0, cd: 0.5 + r * 0.5, token: false, orbit: r < 0.5 ? -1 : 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, ...(c.swarm ? { weak: true as const } : {}) };
   s.enemies.push(e);

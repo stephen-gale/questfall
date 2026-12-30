@@ -528,9 +528,10 @@ export const HAMMER = { speed: 24, recover: 0.35 };
 export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, dual: 1.15 };
-/** The global cooldown, s after a move before another: none (Steve 2026-12-26, "Get rid of the global cooldown"; WoW's 1.5, 1 on Energy, till then, and 1.2 and
- *  1.0 before). Set above 0 it's back, with its sweep on the buttons; mobs' and bosses' health (TOUGH, bossHp) is weighed for the moves made without it. */
-export const GCD = 0, GCD_ENERGY = 0;
+/** The global cooldown, s after a move before another: WoW's (`rogue`: the Rogue and Cat Form), on trial again behind Settings → Gameplay (Steve 2026-12-30, "I want
+ *  to re test adding the global cooldown back in"; Input.paced). Off, as it is till switched on, there's none (Steve 2026-12-26). Mobs' and bosses' health (TOUGH, bossHp) is weighed
+ *  for the moves made without it, so with it on they've this share of it (`mob`, `boss`: [level, share]), to last as long. */
+export const GCD = { all: 1.5, rogue: 1, mob: [[1, 0.95], [10, 0.81], [30, 0.79], [48, 0.73], [60, 0.75]] as [number, number][], boss: [[1, 0.95], [17, 0.8], [44, 0.62], [60, 0.58]] as [number, number][] };
 /** The moves outside it: they neither wait for it nor start it (the interrupts: Pummel, Scatter Shot and their twins), as WoW's. */
 export const OFF_GCD: string[] = ['pummel', 'scatter'];
 /** The channelled spells, WoW's own (Steve 2026-12-25): standing still, one tick `every` s, each `each` times what the move
@@ -601,8 +602,8 @@ export const LEVEL_GAP = {
 export const RAGE = { max: 100, swing: 2.5, off: 0.5, hit: 2 };
 export type Resource = 'dread' | 'rage' | 'focus' | 'mana';
 export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'dreadknight' ? 'dread' : cls === 'archer' || cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
-/** This character's global cooldown, s. */
-export const gcdOf = (cls: ClassKey | undefined, style: Style) => cls === 'rogue' || (cls === 'druid' && style === 'two') ? GCD_ENERGY : GCD;
+/** This character's global cooldown, s (`paced`: State.paced). */
+export const gcdOf = (cls: ClassKey | undefined, style: Style, paced: boolean | undefined) => !paced ? 0 : cls === 'rogue' || (cls === 'druid' && style === 'two') ? GCD.rogue : GCD.all;
 /** Death Grip: how fast what it drags comes, as a knock (it slides and fades), and how near him it stops, m. */
 export const GRIP = { pull: 4.9, stop: 1.4, recover: 0.35 };
 /** A press made while a move is still on its way is kept this long, s, and goes off as soon as it can: `after` s past the
