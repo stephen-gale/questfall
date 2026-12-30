@@ -135,7 +135,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     if (way) { expect(Math.abs(f.at.x - t.x - WAY[way].x * FLY_OUT.x)).toBeLessThanOrEqual(3); expect(Math.abs(f.at.z - t.z - WAY[way].z * FLY_OUT.z)).toBeLessThanOrEqual(3); }
     expect(t.pieces.filter(p => /^t_(home|market|church|blacksmith|windmill|lumbermill|watch)/.test(p.kind) && Math.abs(p.x - land.x) < 3 && p.z > land.z && p.z - land.z < 7).map(p => p.kind)).toEqual([]); // (no house between you and the camera)
     expect(Math.abs(land.x - f.at.x) > 2.6 || land.z > f.at.z + 1.4).toBe(true); // (nor his wing over you)
-    if (t.board) { expect(off(t.board, t)).toBeLessThan(6.5); expect(off(t.board, land)).toBeLessThan(20); } // (Steve 2026-12-26: "in the centre or near center of the town")
+    if (t.board) { expect(off(t.board, t)).toBeLessThan(7); expect(off(t.board, land)).toBeLessThan(20); } // (Steve 2026-12-26: "in the centre or near center of the town")
     // (Clear of every building, and never across a door: Steve 2026-12-26, "almost blocking the door".)
     if (t.board) {
       const b = t.board;

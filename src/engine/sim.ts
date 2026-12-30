@@ -914,9 +914,18 @@ function quested(s: State, where: ZoneKind, ev: GameEvent[]) {
     repute(s, id, REPUTATION.quest, ev);
   }
 }
-/** A dungeon's kill: earned as it falls, told all together once the dungeon's done (`endRift`). */
+/** A dungeon's boss down: his told as he falls (Steve 2026-12-30), one left till after the last too, and counted in what's told of the whole. */
+function reputeBoss(s: State, type: EnemyType, ev: GameEvent[]) {
+  const r = s.rift, id = REPUTATION.on && r?.on ? repAt(r.zone, sideOf(s.townSeed)) : null;
+  if (!id) return;
+  const points = riftWorth(type, 1, false, r!.zone) * REPUTATION.kill;
+  if (!r!.home) r!.rep = (r!.rep ?? 0) + points;
+  ev.push({ type: 'rep', id, points, boss: true });
+  repute(s, id, points, ev);
+}
+/** Any other kill in a dungeon: earned as it falls, told all together once the dungeon's done (`endRift`). */
 function reputeKill(s: State, e: Enemy, ev: GameEvent[]) {
-  const r = s.rift, id = REPUTATION.on && r?.on && !r.home && (e.camp > 0 || e.id === s.boss) ? repAt(r.zone, sideOf(s.townSeed)) : null;
+  const r = s.rift, id = REPUTATION.on && r?.on && !r.home && e.camp > 0 && !isBoss(e.type) ? repAt(r.zone, sideOf(s.townSeed)) : null;
   if (!id) return;
   const points = riftWorth(e.type, packSize(e.type, s.level, isRift(hereKind(s))), !!e.rare, r!.zone) * REPUTATION.kill;
   r!.rep = (r!.rep ?? 0) + points;
@@ -3114,6 +3123,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
 /** A boss down: the quest for him, if you have it, is done. */
 function bossFell(s: State, e: Pick<Enemy, 'type' | 'pos'>, ev: GameEvent[]) {
   ev.push({ type: 'bossDown', pos: { ...e.pos }, boss: e.type });
+  reputeBoss(s, e.type, ev);
   const g = s.givers.find(g => g.status === 'taken' && g.where === hereKind(s) && questDef(s, g.quest).kind === 'boss');
   if (g && (!raidHere(s) || questDef(s, g.quest).from.includes(e.type))) { g.have = 1; questReady(s, g, ev); }
 }

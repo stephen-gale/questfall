@@ -989,7 +989,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   **Cathedral Square** north-west; the **Dwarven District** north-east; **Stormwind Keep** and, below it, **Old Town** east (SI:7, Champions' Hall, the tavern); the **Mage Quarter** south-west, **Lion's Rest** west of it, and the **Harbour** in the north-west corner.
   Each district has its own roofs and paving. A low parapet runs along every bank and outer edge, always drawn, and marks where you stop. The arrow leads round its houses and over its bridges to whatever you're after (`townWay`, `nav.ts`).
 - **Settlements:** every wild zone has a small one where you land (`layTown` in `src/engine/town.ts`, kind
-  `settlement`). It has one or two **gates**, where the roads to its farthest landmarks leave it (`gates` from `layMap`). Only the
+  `settlement`), its buildings, wells, wagons and the like on WoW's own spots drawn in to its walls (`townPlaces.ts`, `townMore.ts`; `docs/human-towns.md`). It has one or two **gates**, where the roads to its farthest landmarks leave it (`gates` from `layMap`). Only the
   fortified ones are **walled** (`WALLED`: the Reach, the Fen, Feralas, the Expanse, Winterspring, the Marches, as the
   Crossroads, Menethil, Feathermoon, Gadgetzan, Everlook and Light's Hope Chapel); the rest are open villages and camps, no
   walls or towers, banners where the gates would be (Steve: "Not every settlement needs walls and gates though. Match
@@ -3054,7 +3054,7 @@ the code: `src/engine/reputation.ts`, `REPUTATION` in `tuning.ts`.
 
 - **Whose:** every zone, dungeon and raid (but Zul'Aman) is one of WoW's factions': an Alliance character knows 42 and a Horde one 40, never the other side's (Steve, 2026-12-28). It's named on a zone's board and on a dungeon's page at the Meeting Stone.
 - **Earning:** a quest handed in gives **500**. A dungeon's or raid's kills give **8** a point (a whole pack 9 points whatever its size at your level, half that in a raid with several bosses, a rare elite 10, a passive beast 1, a boss 25), and completing it **500**
-  more, told together at the end; so a dungeon cleared on the way to its boss is worth three or four quests. Points are each character's own, never fall, and stop at 42,000.
+  more, told together at the end; each boss's **200** also floats up as he falls ("+200 Argent Dawn"; Steve 2026-12-30), and counts even if you go back for him once the last is down. A raid's fight that isn't one boss gives the same. So a dungeon cleared on the way to its boss is worth three or four quests. Points are each character's own, never fall, and stop at 42,000.
   A quest's floats up under its XP ("+500 Stormwind"), several handed in at once added together; the board's card still up, both rise off its top edge.
 - **Standings**, WoW's own steps: Neutral from 0, Friendly 3,000, Honored 9,000, Revered 21,000, Exalted 42,000 (6, 18, 42 and 84 quests). They bring achievements
   and, Exalted, a title (Titles, below; Steve, 2026-12-24 and 25): no coin or items, and nothing to hand in. They open mounts at a city's market (Mounts, below; Steve 2026-12-28).
@@ -3705,22 +3705,25 @@ The words are our own, on WoW's story: `src/ui/lore/places.ts` and `bosses.ts`. 
 Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Each is the character's own: a new one, of any class, starts with none (Steve 2026-12-26: "New characters shouldn't have any achievements"). Nothing another character has done or found counts, so the two for every class are out while sharing is off (`SHARED`, `tuning.ts`; Steve 2026-12-26: "Scrap shared achievements and collectables for now").
 Tapping one not yet earned shows how far along it is, and, where it asks for all of something (a continent's zones, a zone's rare elites, a set's pieces), each of them with what's left first. Progress comes from the lifetime stats (`src/ui/stats.ts`) and what the character has, so what was counted before an achievement came in counts towards it. Defined in `src/ui/achievements.ts`.
 The regions are the four continents' zones, the dungeons (Outland's and Northrend's apart) and the raids, all read from the zones there are: a new zone, dungeon or raid gets its own achievements by itself, and a region with nothing in it yet isn't shown. A raid is a zone whose map says `raid`. Old bosses and foes that are in no zone any more aren't asked for.
-Each asks for real progress, as most of WoW's do (Steve 2026-12-27: "Make all the cuts"): a new one should take hours or be one of WoW's own, never the first few of a count, a single zone boss, a raid's lesser boss or a hundred of one family. One cut is worth nothing any more to whoever had it.
+Each asks for real progress, as most of WoW's do (Steve 2026-12-27: "Make all the cuts"): a new one should take hours or be one of WoW's own, never the first few of a count, a single zone boss, a raid's lesser boss or a hundred of one family, and **never not falling, nor a clock** (Steve 2026-12-30: "There should be no pressure when playing. It's all steady progress"). One cut is worth nothing any more to whoever had it.
 In each category those earned come first, then the rest, both in the same set order (Steve 2026-12-24: "There should be a defined order that is followed"), the one you come to them in: the old world's zones and dungeons by level, its raids, then Outland's and Northrend's zones, dungeons and raids (`IN_ORDER`).
+
+**Completion** (Steve 2026-12-30): after how many are earned comes the share in brackets, "8/554 (1.4%)", on the home screen, the Character screen and Achievements. Under the home screen's total time played is **Total completion**: 100% is twenty characters, one of every class on each side, each with every achievement it can have.
+Each of the twenty is worth the same (`completion`, `src/ui/dashboard.ts`); of two of one class on one side the one further along counts. Neither is ever rounded up. So nobody may be asked for what they can't get (`achievements.test.ts`).
 
 | Category | Achievements |
 |---|---|
-| Character | Reach level 10, 20, 30, 40 and 50; learn each riding; level 60 as your class |
+| Character | Reach level 10, 20, 30, 40 and 50; learn each riding; level 60 as your class; Exalted with 1, 5 (25), 10 (25) and 20 (50) factions, with each (25), with WoW's own groups of them (50), and with every one your side knows (100) |
 | Exploration | Discover 50, 200 and 500 places; explore each zone, every zone of each region, and all of them (dungeons and raids aren't explored for one) |
 | Quests | Hand in 50, 100, 250, 500, 1,000 and 2,500; the board's three together 10 and 100 times; one for every zone of each region that gives them (dungeons and raids don't), and of all; 25 in each |
 | Bosses | Defeat each dungeon's last boss, each raid's (25) and Algalon; every one of each raid (25), of each region's zones, dungeons and raids (the raids' 100), and all; 50, 250 and 1,000 bosses |
 | Villains | Defeat 50, 150 (25) and 300 (25) different ones; every one of each zone, of each continent (50), and of all (100): those your side fights |
 | Rare Elites | Defeat 1, 10, 50, 100 and 250 different ones; every one of each zone that has two or more, of each region, and of all |
-| Dungeons and Raids | Complete 10, 20 and each ten to 80 different places at the Meeting Stone (Tier 0.5's count apart), and every one (100); complete 50, 200 and 500; without falling, every dungeon of each of the three regions and every raid (50 each), and all of them (100) |
+| Dungeons and Raids | Complete 10, 20 and each ten to 80 different places at the Meeting Stone (Tier 0.5's count apart), and every one (100); complete 50, 200 and 500 |
 | Slayer | Defeat 10,000, 50,000 and 100,000 enemies; 100 of every family; 1,000 of each of the twelve big families; one of every kind of foe |
-| Combat | Deal a billion and ten billion damage; 75,000 in one hit; defeat 15 within two seconds, and 1,000 and 5,000 in a row without falling; 25,000 critical hits; dodge 1,000 blows; interrupt 100 spells; clear 2,500 camps |
+| Combat | Deal a billion and ten billion damage; 75,000 in one hit; defeat 15 within two seconds; 25,000 critical hits; dodge 1,000 blows; interrupt 100 spells; clear 2,500 camps |
 | Loot | Pick up 2,500 items, 250 blues, 100 epics; open 25 and 100 chests; earn 25 and 250 gold from quests and bodies; buy every bag; wear blue or better, epic, or one class set in all eight armour slots |
-| Collections | Find each of your class's 13 sets, and all; own 10 and 25 mounts, one of each kind sold, and all sold; find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
+| Collections | Find each of your class's 13 sets, and all; own 10 and 25 mounts, one of each kind sold, all sold, and every one there is for you, your trainer's too (100); find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
 
 ## Titles
 Some achievements bring a **title** to wear with the name (Steve, 2026-12-24: "Add titles"). Pick one in Character → Collections → **Titles** (or tap the name on the Character screen, once one's earned); tap the one worn to take it off. It shows on the Character screen and on the character select's dais, never over the player's head (Steve, 2026-12-18). Defined in `src/ui/titles.ts`.
@@ -3766,8 +3769,6 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | *name* the Insane | Defeat every rare elite |
 | *name* the Patient | Complete 200 dungeons and raids |
 | *name* the Light of Dawn | Complete every dungeon and raid at the Meeting Stone, Tier 0.5 and all |
-| *name* the Undying | Complete every raid without falling |
-| *name* the Immortal | Complete every dungeon and raid without falling |
 | *name* the Merciless | Defeat 10,000 enemies |
 | *name* the Bloodthirsty | Defeat 100,000 enemies |
 | Dragonslayer *name* | Defeat 1,000 dragonkin |
@@ -3776,7 +3777,6 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | Salty *name* | Defeat 1,000 naga, gorlocs and creatures of the sea |
 | *name* Jenkins | Defeat 15 enemies within two seconds |
 | *name* the Mighty | Deal 75,000 damage in one hit |
-| *name* the Invincible | Defeat 5,000 enemies in a row without falling |
 | *name* the Untouchable | Dodge 1,000 blows |
 | Spellbreaker *name* | Interrupt 100 spells |
 | *name* the Hoarder | Pick up 2,500 items |

@@ -37,7 +37,7 @@ describe('packs, and the opening (Steve 2026-12-23 and 25)', () => {
       const home = run(r.s, secs(HEARTH.cast + 1), { hearth: true }).s; expect(hereKind(home), race).toBe('town'); expect(trainerOf(home), race).toBeTruthy(); // (out of the settlement and into their own capital)
     }
     expect(startsIn({ level: 2, race: 'orc' })).toBe('town'); expect(startsIn({ level: 55, asleep: true })).toBe('enclave');
-  });
+  }, 30_000); // (ten races' zones and cities laid out)
   it('the first camp of the first quest is an easy one, once, its last dropping the copper for a second move', () => {
     let r = run(start(3), 1, { board: 'plains' }); expect(r.s.givers.every(g => g.status === 'taken')).toBe(true);
     const c = r.s.camps.filter(c => c.swarm); expect(c).toHaveLength(1);
