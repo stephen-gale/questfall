@@ -75,7 +75,7 @@ export interface Flight { to: ZoneKind; /** Bound for a capital: which. */ city?
 
 /** A quest giver in the quest zone's settlement: the quest they offer (!), the one you've taken from them (a grey ? till
  *  it's done, then a gold ? to hand it in), or nothing more once it's handed in ('turned'). */
-export interface Giver { risen?: true; /* (the Death Knight's own first quests: the hill's words, risen.ts) */ quest: QuestId; have: number; need?: number; /* (how many it asks, fixed as it's taken, whatever levels follow: Steve 2026-12-23) */ status: 'offer' | 'taken' | 'done' | 'turned'; at?: number; where: ZoneKind; step?: number; rewards?: Item[]; dest?: MarkKind; prev?: QuestId; intro?: true } // (intro: a new character's first giver, in Goldshire: their boars, then the visit to the class trainer) // (dest: an errand taken, handed in to whoever's out at that landmark (every quest is offered in the settlement). prev: the quest before this one in their chain)
+export interface Giver { risen?: true; /* (the Death Knight's own first quests: the hill's words, risen.ts) */ quest: QuestId; have: number; need?: number; /* (how many it asks, fixed as it's taken, whatever levels follow: Steve 2026-12-23) */ times?: number; /* (how many times over it's counted: DIABLO.many in Diablo mode) */ status: 'offer' | 'taken' | 'done' | 'turned'; at?: number; where: ZoneKind; step?: number; rewards?: Item[]; dest?: MarkKind; prev?: QuestId; intro?: true } // (intro: a new character's first giver, in Goldshire: their boars, then the visit to the class trainer) // (dest: an errand taken, handed in to whoever's out at that landmark (every quest is offered in the settlement). prev: the quest before this one in their chain)
 /** A thing in the world for a gather or use quest (a crate to pick up, a tent to burn): laid out for the layout you're in. */
 export interface QuestNode { id: number; quest: QuestId; pos: Vec; done?: boolean } // (step: which of their follow-ups this is, from 1 (CHAIN.steps in all). rewards: the items on offer for it, one picked on handing it in) // (at: which of the settlement's giver spots they stand at. where: the zone it's in, whose mobs count: the quest zone)
 
@@ -159,6 +159,7 @@ export interface Rift {
   rep?: number; // the reputation it's earned so far (REPUTATION), told once it's done
   slain?: Record<number, Record<number, number>>; // what you've killed in it, by camp and slot: how many of that pack, or -1 for all of it. None come back till it's reset (Steve 2026-12-30)
   lay?: number; // how its camps were laid out then (layOf): laid out otherwise since, its mobs are all back
+  times?: number; // how many times over `slain` is counted (DIABLO.many in Diablo mode)
   rare?: true; // its rare elite slain: no other till it's reset
   met?: number[]; left?: number[]; // a raid's other bosses you've come up to, and those you then went on past (the arrow leaves them be)
   armed?: true; // (and you've been clear of that since, so stepping in is meant)
