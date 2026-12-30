@@ -3,14 +3,14 @@ Jugkar Grim'rod | mage orc he hair=5c5030 skin=68702a beard=point | suit cloth38
 Twilight Keeper Havunth | mage orc he hair=c8c0a8 skin=4c7828 beard=point | suit cloth382; head cloth382; shoulders cloth382; hands cloth381; feet bare; under chest bare; under shoulders bare; -legs
 Trade Master Kovic | mage gnome he hair=3c2010 skin=b87c54 beard=tuft | suit cloth383; head cloth383; shoulders cloth383; -legs
 Lady Sevine | mage orc she hair=5c1c24 skin=5c6c2c | suit cloth384; shoulders cloth384; hands cloth381 a01c34; under chest bare; under shoulders bare; -legs
-Twilight Keeper Mayna | mage human she hair=3c1c14 cut=bald | suit cloth385; head cloth385; shoulders cloth240 d8bcb4 5c2070 c08850; hands bare; under chest bare; -legs
+Twilight Keeper Mayna | mage human she hair=3c1c14 cut=bald | suit cloth385; head cloth385; shoulders cloth385; hands bare; under chest bare; -legs
 Twilight Prophet | mage human she hair=8c8c90 | suit cloth386; head cloth386; feet bare; -legs
 Twilight Keeper Exeter | knight human he hair=4c2416 | all plate380; -wrists; two barovian_sword
-Vyral the Vile | knight human he skin=8c5c3c | all plate381; head cloth240; shoulders cloth240 d8bcb4 5c2070 c08850; -wrists; under shoulders bare; two barovian_sword
+Vyral the Vile | knight human he skin=8c5c3c | all plate381; head cloth240; -wrists; under shoulders bare; two barovian_sword
 Twilight Marauder Morna | rogue human she hair=1c1614 | all leather380; -wrists; under chest bare; under shoulders bare; under legs bare; main cross_dagger dagger; off cross_dagger dagger
-Magus Rimtori | mage bloodelf she hair=544c74 | suit cloth387; head cloth387; shoulders cloth202 a85c20 7c2c10 c07828; hands bare; -legs
+Magus Rimtori | mage bloodelf she hair=544c74 | suit cloth387; head cloth387; shoulders cloth387; hands bare; -legs
 Arch Mage Xintor | mage human he hair=6c3c1c cut=long beard=goatee | suit cloth388; shoulders cloth388; hands bare; wrists bare; -legs
-Giselda the Crone | mage orc she hair=a8a48c skin=54604c cut=long | suit cloth240; shoulders cloth240 d8bcb4 5c2070 c08850; under shoulders bare; -legs
+Giselda the Crone | mage orc she hair=a8a48c skin=54604c | suit cloth240; shoulders cloth385; under shoulders bare; -legs
 Battle-Mage Dathric | mage human he hair=5c2c14 cut=long | suit cloth389; shoulders cloth206; hands bare; wrists bare; -legs
 Shadow Lord Fel'dan | mage orc he hair=c4bca4 skin=943430 beard=point | suit cloth390; head cloth390; shoulders cloth390; under chest bare; under shoulders bare; under hands bare; under wrists bare; -legs
 Ambassador Malcin | mage deathless he hair=8c8478 cut=thinning face=Toothy | suit cloth391; shoulders cloth391; feet bare; under shoulders bare; under hands bare; under wrists bare; -legs
