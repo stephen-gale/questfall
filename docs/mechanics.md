@@ -3705,7 +3705,7 @@ The words are our own, on WoW's story: `src/ui/lore/places.ts` and `bosses.ts`. 
 Character → **Achievements**. Each is worth points (10 unless said; harder ones 25, 50 or 100), and an earned one is announced in the banner. Each is the character's own: a new one, of any class, starts with none (Steve 2026-12-26: "New characters shouldn't have any achievements"). Nothing another character has done or found counts, so the two for every class are out while sharing is off (`SHARED`, `tuning.ts`; Steve 2026-12-26: "Scrap shared achievements and collectables for now"). A Death Knight isn't asked for the levels they wake past, nor to learn to ride.
 Tapping one not yet earned shows how far along it is, and, where it asks for all of something (a continent's zones, a zone's rare elites, a set's pieces), each of them with what's left first. Progress comes from the lifetime stats (`src/ui/stats.ts`) and what the character has, so what was counted before an achievement came in counts towards it. Defined in `src/ui/achievements.ts`.
 The regions are the four continents' zones, the dungeons (Outland's and Northrend's apart) and the raids, all read from the zones there are: a new zone, dungeon or raid gets its own achievements by itself, and a region with nothing in it yet isn't shown. A raid is a zone whose map says `raid`. Old bosses and foes that are in no zone any more aren't asked for.
-Each asks for real progress, as most of WoW's do (Steve 2026-12-27: "Make all the cuts"): a new one should take hours or be one of WoW's own, never the first few of a count, a single zone boss, a raid's lesser boss or a hundred of one family. One cut is worth nothing any more to whoever had it.
+Each asks for real progress, as most of WoW's do (Steve 2026-12-27: "Make all the cuts"): a new one should take hours or be one of WoW's own, never the first few of a count, a single zone boss, a raid's lesser boss or a hundred of one family, and **never not falling, nor a clock** (Steve 2026-12-30: "There should be no pressure when playing. It's all steady progress"). One cut is worth nothing any more to whoever had it.
 In each category those earned come first, then the rest, both in the same set order (Steve 2026-12-24: "There should be a defined order that is followed"), the one you come to them in: the old world's zones and dungeons by level, its raids, then Outland's and Northrend's zones, dungeons and raids (`IN_ORDER`).
 
 **Completion** (Steve 2026-12-30): after how many are earned comes the share in brackets, "8/554 (1.4%)", on the home screen, the Character screen and Achievements. Under the home screen's total time played is **Total completion**: 100% is twenty characters, one of every class on each side, each with every achievement it can have.
@@ -3719,9 +3719,9 @@ Each of the twenty is worth the same (`completion`, `src/ui/dashboard.ts`); of t
 | Bosses | Defeat each dungeon's last boss, each raid's (25) and Algalon; every one of each raid (25), of each region's zones, dungeons and raids (the raids' 100), and all; 50, 250 and 1,000 bosses |
 | Villains | Defeat 50, 150 (25) and 300 (25) different ones; every one of each zone, of each continent (50), and of all (100): those your side fights |
 | Rare Elites | Defeat 1, 10, 50, 100 and 250 different ones; every one of each zone that has two or more, of each region, and of all |
-| Dungeons and Raids | Complete 10, 20 and each ten to 80 different places at the Meeting Stone (Tier 0.5's count apart), and every one (100); complete 50, 200 and 500; without falling, every dungeon of each of the three regions and every raid (50 each), and all of them (100) |
+| Dungeons and Raids | Complete 10, 20 and each ten to 80 different places at the Meeting Stone (Tier 0.5's count apart), and every one (100); complete 50, 200 and 500 |
 | Slayer | Defeat 10,000, 50,000 and 100,000 enemies; 100 of every family; 1,000 of each of the twelve big families; one of every kind of foe |
-| Combat | Deal a billion and ten billion damage; 75,000 in one hit; defeat 15 within two seconds, and 1,000 and 5,000 in a row without falling; 25,000 critical hits; dodge 1,000 blows; interrupt 100 spells; clear 2,500 camps |
+| Combat | Deal a billion and ten billion damage; 75,000 in one hit; defeat 15 within two seconds; 25,000 critical hits; dodge 1,000 blows; interrupt 100 spells; clear 2,500 camps |
 | Loot | Pick up 2,500 items, 250 blues, 100 epics; open 25 and 100 chests; earn 25 and 250 gold from quests and bodies; buy every bag; wear blue or better, epic, or one class set in all eight armour slots |
 | Collections | Find each of your class's 13 sets, and all; own 10 and 25 mounts, one of each kind sold, all sold, and every one there is for you, your trainer's too (100); find 1, 5, 15, 30 and all 45 companions; 1, 5 and all 23 rare mounts; the five Qiraji Battle Tanks |
 
@@ -3769,8 +3769,6 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | *name* the Insane | Defeat every rare elite |
 | *name* the Patient | Complete 200 dungeons and raids |
 | *name* the Light of Dawn | Complete every dungeon and raid at the Meeting Stone, Tier 0.5 and all |
-| *name* the Undying | Complete every raid without falling |
-| *name* the Immortal | Complete every dungeon and raid without falling |
 | *name* the Merciless | Defeat 10,000 enemies |
 | *name* the Bloodthirsty | Defeat 100,000 enemies |
 | Dragonslayer *name* | Defeat 1,000 dragonkin |
@@ -3779,7 +3777,6 @@ A title does nothing but look good. Each is worn by the character who earned it.
 | Salty *name* | Defeat 1,000 naga, gorlocs and creatures of the sea |
 | *name* Jenkins | Defeat 15 enemies within two seconds |
 | *name* the Mighty | Deal 75,000 damage in one hit |
-| *name* the Invincible | Defeat 5,000 enemies in a row without falling |
 | *name* the Untouchable | Dodge 1,000 blows |
 | Spellbreaker *name* | Interrupt 100 spells |
 | *name* the Hoarder | Pick up 2,500 items |

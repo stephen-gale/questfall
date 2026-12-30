@@ -5,7 +5,7 @@
 // Each reads its progress from the lifetime stats (src/ui/stats.ts) or the character, so what was counted before one came in
 // counts towards it. The lists of zones, dungeons, raids, bosses, rare elites and foes are made from the game's own data: a
 // new zone has its achievements by being there.
-// Each asks for real progress (Steve 2026-12-27, having them held against WoW's: "Make all the cuts"): no first of a count, no
+// Each asks for real progress, and none hangs on not falling (Steve 2026-12-30: "There should be no pressure when playing. It's all steady progress") (Steve 2026-12-27, having them held against WoW's: "Make all the cuts"): no first of a count, no
 // single zone boss or lesser raid boss, no hundred of one family. A new one should take hours, or be one of WoW's own.
 import { GARRISON, GARRISON_TYPES, isGarrison, sideHeld } from '../engine/garrison';
 import { isRival, RIVAL_TYPES } from '../engine/rivals';
@@ -251,15 +251,12 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   every('rares', 'rares-all', 'The Rarest of Them All', 'Defeat every rare elite', named, n => n, beaten, 100);
   for (const z of inOrder) { const names = raresOf(z); if (names.length > 1) every('rares', `rares-${z}`, `Rares of ${label(z)}`, `Defeat every rare elite of ${label(z)}`, names, n => n, beaten); }
 
-  // Dungeons and raids: how far along the road, how many, then every place of each region without falling. (Completing each is
+  // Dungeons and raids: how far along the road, how many. (Completing each is
   // defeating its boss, counted there.)
   counts('rifts', 'dungeons', [[50, 'Dungeon Crawler'], [200, 'Set in Stone', 25], [500, 'Part of the Furniture', 50]], n => `Complete ${n} dungeons and raids`, p => p.stats.dungeons ?? 0);
   const passed = (p: Progress) => road.filter(st => st.id in (p.stats.riftZones ?? {})).length;
   for (const n of [10, 20, 30, 40, 50, 60, 70, 80]) if (n < road.length) add('rifts', `road${n}`, `${n} Down the Road`, `Complete ${n} different dungeons and raids at the Meeting Stone`, n, passed, n < 30 ? 10 : n < 60 ? 25 : 50);
   every('rifts', 'road-all', 'The End of the Road', `Complete every dungeon and raid at the Meeting Stone, ${hasSet(cls, 1) ? 'Tier 0.5' : 'the harder ones'} and all`, road.map(st => st.id), id => label(stepOf(id)!.zone) + (id.endsWith('+') ? ` (${stepTier(stepOf(id)!, cls)})` : ''), (p, id) => id in (p.stats.riftZones ?? {}), 100);
-  const unscathed = (p: Progress, z: ZoneKind) => z in (p.stats.cleanZones ?? {});
-  for (const r of regions) if (r.zones.some(isRift)) every('rifts', `cleanrifts-in-${r.id}`, `Unscathed in ${r.of}`, `Complete every ${r.each} without falling`, r.zones.filter(isRift), label, unscathed, 50);
-  every('rifts', 'cleanrifts-all', 'Dungeon Master', 'Complete every dungeon and raid without falling', inOrder.filter(isRift), label, unscathed, 100);
 
   // Slayer: enemies defeated, each family, and one of every kind.
   counts('slayer', 'kills', [[10000, '10,000 Kills'], [50000, '50,000 Kills', 25], [100000, '100,000 Kills', 50]], n => `Defeat ${num(n)} enemies`, p => p.stats.enemiesDefeated);
@@ -274,7 +271,6 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   // (It keeps the id it had before damage was shown as WoW's, half as much at 60: SHOWN.)
   add('combat', 'bighit150000', 'Overkill', 'Deal 75,000 damage in one hit', 75000, p => p.stats.bigHit ?? 0, 50);
   counts('combat', 'atonce', [[15, 'Clean Sweep', 25]], n => `Defeat ${n} enemies within two seconds`, p => p.stats.atOnce ?? 0);
-  counts('combat', 'streak', [[1000, 'Hard to Kill', 25], [5000, 'Living Legend', 50]], n => `Defeat ${num(n)} enemies in a row without falling`, p => p.stats.bestStreak ?? 0);
   counts('combat', 'crits', [[25000, 'Surgical', 25]], n => `Land ${num(n)} critical hits`, p => p.stats.crits);
   counts('combat', 'dodges', [[1000, 'Untouchable']], n => `Dodge ${num(n)} blows`, p => p.stats.dodges);
   counts('combat', 'interrupts', [[100, 'Spellbreaker']], n => `Interrupt ${n} spells`, p => p.stats.interrupts ?? 0);
