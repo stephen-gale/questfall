@@ -149,7 +149,7 @@ const heldBy = (race: string | undefined) => { const b = buildOf(race, false); r
 /** Whether it's one of the famous ones (a blue, an epic) or a plain green. */
 export const fineOf = (it: Item) => it.rarity === 'blue' || it.rarity === 'epic';
 /** The suit an armour piece belongs to (gearNames.ts), if it's no class's set nor a boss's own. */
-export const suitFor = (it: Item): Suit | undefined => { const m = armourType(it); return !m || classSet(it) || armOf(it) ? undefined : suitOf(m, bracketOf(it.level), fineOf(it), it.name.startsWith(ACHERUS.name)); };
+export const suitFor = (it: Item): Suit | undefined => { const m = armourType(it); return !m || classSet(it) || armOf(it) ? undefined : suitOf(m, bracketOf(it.level), fineOf(it), it.name.startsWith(ACHERUS.name), it.kind, it.name); };
 /** A piece of somebody's costume (costume.ts): its shape, a shared set's or a file of its own, and its colours if not its own. */
 const costumeOf = (it: Item | undefined) => (it as Costume | undefined)?.costume;
 const SHARED_SHAPE = /^(plate|leather|cloth)(\d+)$/;
