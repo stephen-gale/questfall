@@ -17,9 +17,9 @@ import type { GuardianId } from '../guardians';
 import { eachFar } from './continents';
 import { MAPS, type ZoneId } from './zones';
 import type { HallStyle, ZoneMap } from './types';
-import { alongOf, ASHORE, berthOf, bridgeOf, endOf, REACH, spansOf, type Bridge } from './bridges';
+import { alongOf, ASHORE, berthOf, bridgeOf, endOf, REACH, spansOf, WATERFRONT, type Bridge } from './bridges';
 
-export { AT_ANCHOR, berthOf, BRIDGES, DOCKS, SHIPS, alongOf, deckHeight, endOf, OVERHEAD, RAIL, spansOf, type Bridge } from './bridges';
+export { AT_ANCHOR, berthOf, BRIDGES, DOCKS, WATERFRONT, SHIPS, alongOf, deckHeight, endOf, OVERHEAD, RAIL, spansOf, type Bridge } from './bridges';
 export { MAPS, type HallStyle, type ZoneId, type ZoneMap };
 /** A zone's map (none for the city). */
 export const mapOf = (k: ZoneKind): ZoneMap | undefined => (k === 'town' ? undefined : MAPS[k]);
@@ -188,9 +188,10 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   /** Open ground round a point (m), `r` cells across from its middle; dry it too if asked. */
   const clear = (p: Vec, r: number, dry = false) => { const cx = p.x / C - ox, cy = p.z / C - oz; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= r) dig(x, y, dry); };
 
-  // Its bridges' channels, dug to join the water under them up.
+  const fronts = [map.sett, map.rival?.name].flatMap(t => (t && !map.dungeon && WATERFRONT[t]) || []);
+  // Its bridges' channels, dug to join the water under them up; and the bays some towns stand on.
   const plans = id ? spansOf(id) : [], bridges = plans.map(p => bridgeOf(p, [ox, oz], C)), deck = new Uint8Array(n), beneath = new Uint8Array(n);
-  for (const { along, wide, deep } of plans.flatMap(p => p.cut ?? [])) for (let i = 0; i < n; i++) {
+  for (const { along, wide, deep } of [...plans, ...fronts].flatMap(p => p.cut ?? [])) for (let i = 0; i < n; i++) {
     const x = i % W, y = Math.floor(i / W); if (rim(x, y)) continue;
     const off = Math.min(...along.slice(1).map(([bx, by], k) => { const [ax, ay] = along[k], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x + 0.5 - ax) * dx + (y + 0.5 - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x + 0.5 - ax - dx * t, y + 0.5 - ay - dy * t); }));
     if (off <= wide / 2) { ground[i] = deep ? DEEP : OPEN; wet[i] = deep ? 0 : 1; traced[i] = 0; }
@@ -198,7 +199,8 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
 
   // The settlement's yard, on whole cells, a cell clear round its walls; and the other side's town's.
   const yardAt = ([x, y]: [number, number]): Vec => ({ x: Math.round(x + ox) * C, z: Math.round(y + oz) * C }), yard = yardAt(map.settle), theirs = map.rival && yardAt(map.rival.at);
-  for (const t of theirs ? [yard, theirs] : [yard]) { const i = at(t), cx = i % W, cy = Math.floor(i / W), hw = SETTLEMENT.wide / 2 / C + 1, hd = SETTLEMENT.deep / 2 / C + 1; for (let y = cy - hd; y < cy + hd; y++) for (let x = cx - hw; x < cx + hw; x++) { dig(x, y, true); if (!rim(x, y)) traced[y * W + x] = 0; } }
+  const frontOf = (t: Vec) => (map.dungeon ? undefined : WATERFRONT[(t === yard ? map.sett : map.rival?.name) ?? '']), towns = theirs ? [yard, theirs] : [yard];
+  for (const t of towns) { const i = at(t), cx = i % W, cy = Math.floor(i / W), f = frontOf(t)?.sides ?? [], by = (s: Side) => (f.includes(s) ? 0 : 1), hw = SETTLEMENT.wide / 2 / C, hd = SETTLEMENT.deep / 2 / C; for (let y = cy - hd - by('n'); y < cy + hd + by('s'); y++) for (let x = cx - hw - by('w'); x < cx + hw + by('e'); x++) { dig(x, y, true); if (!rim(x, y)) traced[y * W + x] = 0; } }
   const lair = vec(map.lair), marks = map.marks.map(([name, kind, x, y]) => ({ name, kind, ...vec([x, y]) }));
   const bosses = (map.bosses ?? []).map(([boss, x, y]) => ({ boss, ...vec([x, y]) }));
   clear(lair, lairR);
@@ -227,10 +229,22 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     if (rim(i % W, Math.floor(i / W)) || at < -ASHORE - 3) continue;
     const under = by < b.wide - 0.3 + half && at < b.long - 0.3 + half;
     if (at < ASHORE) { if (by < b.wide + 2) { ground[i] = OPEN; wet[i] = 0; if (under && at > 0) deck[i] = traced[i] = 1; } continue; }
+    const built = !under && towns.some(o => Math.abs(q.x - o.x) < SETTLEMENT.wide / 2 && Math.abs(q.z - o.z) < SETTLEMENT.deep / 2); if (built) continue; // (never a town's own ground)
     if (under) { ground[i] = OPEN; deck[i] = traced[i] = 1; if (at > ASHORE + 2) wet[i] = 1; }
     else if (moored && Math.abs(t - moored.t) < moored.long / 2 + half && Math.abs(s - moored.s) < moored.beam / 2 + half) { ground[i] = DEEP; wet[i] = 0; }
     else if (at > ASHORE + 2 && at < b.long + C * 1.5 && by < b.wide + C * 1.5 && !wet[i] && ground[i] !== DEEP) { if (ground[i] === OPEN) wet[i] = 1; else ground[i] = DEEP; } // (a lake you can wade stays one)
   }
+
+  // The towns on the water: whatever land lies off a side that meets it is dug away, right up to the town's edge.
+  for (const t of towns) { const f = frontOf(t); if (f) for (let i = 0; i < n; i++) {
+    const q = mid(i), out = (f.out ?? 3) * C, dx = q.x - t.x, dz = q.z - t.z, w = SETTLEMENT.wide / 2, d = SETTLEMENT.deep / 2; if (deck[i] || ground[i] === DEEP || (f.wade && wet[i])) continue;
+    const off: Record<Side, number> = { n: -dz - d, s: dz - d, w: -dx - w, e: dx - w }, reach = (s: Side) => (f.sides.includes(s) ? out : 0);
+    if (!f.sides.some(s => off[s] > 0) || (Object.keys(off) as Side[]).some(s => off[s] > reach(s)) || (rim(i % W, Math.floor(i / W)) && f.wade)) continue;
+    if (bridges.some(b => !b.pier && Math.abs(alongOf(b, q.x, q.z).s) < b.wide + C && Math.abs(alongOf(b, q.x, q.z).t) < b.long / 2 + 2 * C)) continue; // (a bridge's own bank)
+    ground[i] = f.wade ? OPEN : DEEP; wet[i] = f.wade ? 1 : 0; traced[i] = 0;
+  } }
+  /** Whether a cell is right by a town on the side it has its water: no road goes out that way, to wade. */
+  const offShore = (q: Vec) => towns.some(t => frontOf(t)?.sides.some(s => { const o = SIDE_OUT[s], out = o.x ? (q.x - t.x) * o.x - SETTLEMENT.wide / 2 : (q.z - t.z) * o.z - SETTLEMENT.deep / 2, by = o.x ? Math.abs(q.z - t.z) - SETTLEMENT.deep / 2 : Math.abs(q.x - t.x) - SETTLEMENT.wide / 2; return out > 0 && out < 2 * C && by < 0; }));
 
   // Whatever can't be walked to from the settlement: a landmark or the lair is joined up by a way three cells
   // wide, the rest is closed.
@@ -263,7 +277,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   const noise = smooth(seed ^ 0x7f4a7c15, 4), cost = new Float64Array(n);
   const price = () => { for (let i = 0; i < n; i++) {
     const g = ground[i], x = i % W, y = Math.floor(i / W);
-    if (g !== OPEN && !(g === WOODS && !rim(x, y))) { cost[i] = 0; continue; }
+    if ((g !== OPEN && !(g === WOODS && !rim(x, y))) || (wet[i] && !deck[i] && offShore(mid(i)))) { cost[i] = 0; continue; }
     if (beside[i]) { cost[i] = COST.over; continue; }
     if (traced[i]) { cost[i] = COST.traced + (wet[i] && !deck[i] && !map.dungeon ? COST.ford : 0); continue; }
     let rock = 0;
@@ -276,7 +290,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   const through = (t: Vec, to: Vec): MapLayout['gates'][number] => {
     const goal = at(to), way = walker.walk(start, i => i === goal)?.map(mid) ?? [], beyond = (q: Vec) => Math.abs(q.x - t.x) >= hw || Math.abs(q.z - t.z) >= hd;
     const out = (t === yard ? way.reverse() : way).find(beyond) ?? (t === yard ? to : yard);
-    const rx = (out.x - t.x) / hw, rz = (out.z - t.z) / hd, side: Side = Math.abs(rx) >= Math.abs(rz) ? (rx > 0 ? 'e' : 'w') : rz > 0 ? 's' : 'n';
+    const rx = (out.x - t.x) / hw, rz = (out.z - t.z) / hd, h: Side = rx > 0 ? 'e' : 'w', v: Side = rz > 0 ? 's' : 'n', across = Math.abs(rx) >= Math.abs(rz), sea = frontOf(t)?.sides ?? [], side = across ? (sea.includes(h) ? v : h) : sea.includes(v) ? h : v; // (never on to the water)
     return { side, toward: out, at: gateAt(t, side, out, SETTLEMENT.wide, SETTLEMENT.deep) };
   };
   const rival = theirs && { yard: theirs, gate: through(theirs, theirs) };
@@ -292,7 +306,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
     const out = (i: number, by = 0) => { const q = mid(i); return Math.abs(q.x - yard.x) >= hw + by || Math.abs(q.z - yard.z) >= hd + by; }, tried = new Uint8Array(n);
     for (let i = 0; i < n && gates.length < GATES; i++) if (traced[i] && cost[i] && !tried[i] && out(i) && !out(i, C * 2)) {
       const q = mid(i), rx = (q.x - yard.x) / hw, rz = (q.z - yard.z) / hd, side: Side = Math.abs(rx) >= Math.abs(rz) ? (rx > 0 ? 'e' : 'w') : rz > 0 ? 's' : 'n';
-      if (gates.some(o => o.side === side)) continue;
+      if (gates.some(o => o.side === side) || frontOf(yard)?.sides.includes(side)) continue;
       const way = [i]; tried[i] = 1;
       for (const c of way) for (const j of [c - 1, c + 1, c - W, c + W, c - W - 1, c - W + 1, c + W - 1, c + W + 1]) if (j >= 0 && j < n && traced[j] && cost[j] && !tried[j] && out(j)) { tried[j] = 1; way.push(j); }
       const to = sites.find(p => p !== theirs && way.some(c => Math.hypot(mid(c).x - p.x, mid(c).z - p.z) < 12 * C));

@@ -3017,16 +3017,19 @@ export class View {
     if (!all.size) return;
     const [shallow, deep, glow, bank, glint = 1, foam = 0.6, murk = 0.65] = (c.hall ? View.WATER.cave : FAR_LOOK[c.zone]?.water ?? View.WATER[c.kind]) ?? View.WATER.other; // (a hall's: dark, whatever its look)
     const look = { shallow, deep, glow, bank, glint, foam, murk };
-    this.caveBits.add(wetSheet('water', all, c.deep, look, 0.05, 1)); // (drawn after the zone's floor, whatever their distance)
+    // (Where the sea runs on past the zone's edge, a strip of it is told of, so no shore shows along the seam.)
+    const beyond = new Set<string>(), { cx0, cx1, cz0, cz1 } = c.box, strip = (x: number, z: number, i: number, j: number) => { if (c.deep.has(`${x},${z}`)) for (let k = 1; k <= 4; k++) beyond.add(`${x + i * k},${z + j * k}`); };
+    for (const s of c.sea ?? []) if (s === 'n' || s === 's') for (let x = cx0; x <= cx1; x++) strip(x, s === 'n' ? cz0 : cz1, 0, s === 'n' ? -1 : 1); else for (let z = cz0; z <= cz1; z++) strip(s === 'w' ? cx0 : cx1, z, s === 'w' ? -1 : 1, 0);
+    this.caveBits.add(wetSheet('water', all, c.deep, look, 0.05, 1, beyond.size ? beyond : undefined)); // (drawn after the zone's floor, whatever their distance)
     if (!c.sea?.length) return;
     const b = c.box, X0 = b.cx0 * CELL, X1 = (b.cx1 + 1) * CELL, Z0 = b.cz0 * CELL, Z1 = (b.cz1 + 1) * CELL, far = 400, round = 120, near = 40, mat = seaMat(look);
     // (Cut into 8 m squares near the shore, for the light round you; one long strip past that.)
     const plane = (x0: number, x1: number, z0: number, z1: number, cut = false) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0, cut ? Math.ceil((x1 - x0) / 8) : 1, cut ? Math.ceil((z1 - z0) / 8) : 1).rotateX(-Math.PI / 2), mat); m.position.set((x0 + x1) / 2, 0.05, (z0 + z1) / 2); this.caveBits.add(m); };
     for (const side of c.sea) {
-      if (side === 'n') { plane(X0 - round, X1 + round, Z0 + 2 - near, Z0 + 2, true); plane(X0 - round, X1 + round, Z0 + 2 - far, Z0 + 2 - near); }
-      if (side === 's') { plane(X0 - round, X1 + round, Z1 - 2, Z1 - 2 + near, true); plane(X0 - round, X1 + round, Z1 - 2 + near, Z1 - 2 + far); }
-      if (side === 'w') { plane(X0 + 2 - near, X0 + 2, Z0 - round, Z1 + round, true); plane(X0 + 2 - far, X0 + 2 - near, Z0 - round, Z1 + round); }
-      if (side === 'e') { plane(X1 - 2, X1 - 2 + near, Z0 - round, Z1 + round, true); plane(X1 - 2 + near, X1 - 2 + far, Z0 - round, Z1 + round); }
+      if (side === 'n') { plane(X0 - round, X1 + round, Z0 - near, Z0, true); plane(X0 - round, X1 + round, Z0 - far, Z0 - near); }
+      if (side === 's') { plane(X0 - round, X1 + round, Z1, Z1 + near, true); plane(X0 - round, X1 + round, Z1 + near, Z1 + far); }
+      if (side === 'w') { plane(X0 - near, X0, Z0 - round, Z1 + round, true); plane(X0 - far, X0 - near, Z0 - round, Z1 + round); }
+      if (side === 'e') { plane(X1, X1 + near, Z0 - round, Z1 + round, true); plane(X1 + near, X1 + far, Z0 - round, Z1 + round); }
     }
   }
 
