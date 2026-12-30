@@ -288,7 +288,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     if (kit && tries >= 600) for (let z = z0; z <= z0 + deep; z += 0.5) for (let x = x0; x <= x0 + wide; x += 0.5) { const p = { x, z }; if (!onGreen(p, rr - 2) && ok(p) && room(p, rr) && placed.every(q => Math.hypot(q.x - p.x, q.z - p.z) >= q.rr + rr + 0.6) && seen(p, rr)) return p; }
     return null;
   };
-  /** Where WoW has the next of these (townSpots.ts), drawn in to our ground, `rr` clear of the wall. */
+  /** Where WoW has the next of these (townPlaces.ts), drawn in to our ground, `rr` clear of the wall. */
   const left: Record<string, [number, number][]> = Object.fromEntries(Object.entries(spots ?? {}).map(([k, v]) => [k, [...v]])), inside = (v: number, half: number) => Math.max(-half, Math.min(half, v / 100 * half));
   const drawnIn = (q: [number, number], rr: number): Vec => ({ x: c.x + inside(q[0], wide / 2 - rr - 1.7), z: c.z + inside(q[1], deep / 2 - rr - 1.7) }), spotOf = (id: string, rr: number): Vec | undefined => { const q = left[id]?.shift(); return q && drawnIn(q, rr); };
   /** The nearest spot to there it can stand, every metre looked at from there outward: a little less room about it before it goes far from its place. */

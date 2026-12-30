@@ -2717,7 +2717,9 @@ export class View {
           const g = this.beams.get(e.id);
           if (g && s.phase === 'fight') { this.fx.sparksAt(g.position.clone().setY(0.6), new THREE.Vector3(0, 1, 0), 12, LOOT_COLOURS[e.item.rarity ?? 'green'].trail); this.scene.remove(g); this.beams.delete(e.id); }
           // Its name over your head in its rarity's colour (WoW's: grey, green, blue, purple); several looted at once stack up.
-          const n = events.slice(0, events.indexOf(e)).filter(x => x.type === 'pickup').length;
+          // (Grey junk only in the loot feed by the bag: its name sat over the quest's own, Steve 2026-12-30.)
+          if (e.item.rarity === 'poor') break;
+          const n = events.slice(0, events.indexOf(e)).filter(x => x.type === 'pickup' && x.item.rarity !== 'poor').length;
           this.fx.text(at(p.pos.x, p.pos.z, 1.6 + n * 0.45), e.item.name, `loot ${{ poor: 'poor', green: '', blue: 'rare', epic: 'epic' }[e.item.rarity ?? 'green']}`.trim());
           break;
         }
@@ -2751,12 +2753,12 @@ export class View {
           break;
         }
         case 'questItem': {
-          // One of the quest's items (or a slay quest's kill, "Bat slain"): "Strider beak 3/10" over your head in quest gold,
-          // held long enough to read, with a soft chime (Steve 2026-12-21: over the character, not off at the kill).
-          const q = questDef(s, e.id);
-          const n = events.slice(0, events.indexOf(e)).filter(x => x.type === 'questItem').length;
-          this.fx.text(at(p.pos.x, p.pos.z, 2.3 + n * 0.5), `${q.item} ${e.have}/${e.need}`, 'quest');
-          sfx.questItem(e.have >= e.need);
+          // One of the quest's items (or a slay quest's kill, "Bat slain"): its name and a large count over your head on a soft
+          // dark ground (Steve 2026-12-30: he often missed it), with a chime and a buzz. One a quest, always its newest count.
+          const q = questDef(s, e.id), later = events.slice(events.indexOf(e) + 1);
+          if (later.some(x => x.type === 'questItem' && x.id === e.id)) break;
+          this.fx.quest(at(p.pos.x, p.pos.z, 2.6), e.id, q.item, `${e.have}/${e.need}`);
+          sfx.questItem(e.have >= e.need); if (!later.some(x => x.type === 'questReady')) buzz([30, 40, 30]);
           break;
         }
         case 'awaken': {

@@ -23,10 +23,10 @@ interface Landing {
   scouts?: true;
 }
 export const PACT_TOWNS: Partial<Record<ZoneId, Landing>> = {
-  hillsbrad: { at: 'Tarren Mill' }, arathi: { at: 'Hammerfall' }, alterac: { at: [106, 92], sett: 'Frostwolf Village' },
-  hinterlands: { at: [144, 112], sett: 'Revantusk Village' }, plague: { at: 'The Bulwark' }, peaks: { at: [110, 30], sett: 'Flame Crest' },
-  moonwood: { at: [130, 78], sett: 'Splintertree Post' }, desolace: { at: 'Shadowprey Village' }, dustwallow: { at: 'Brackenwall Village' },
-  cove: { at: 'Valormok' }, felwood: { at: [48, 96], sett: 'Bloodvenom Post', was: 'moonwell' }, jungle: { at: "Grom'gol Base Camp", was: 'piratelanding' },
+  hillsbrad: { at: 'Tarren Mill' }, arathi: { at: 'Hammerfall' }, alterac: { at: [113, 73], sett: 'Frostwolf Village' },
+  hinterlands: { at: [151, 118], sett: 'Revantusk Village' }, plague: { at: 'The Bulwark' }, peaks: { at: [109, 17], sett: 'Flame Crest' },
+  moonwood: { at: [123, 83], sett: 'Splintertree Post' }, desolace: { at: 'Shadowprey Village' }, dustwallow: { at: 'Brackenwall Village' },
+  cove: { at: 'Valormok' }, felwood: { at: [28, 91], sett: 'Bloodvenom Post', was: 'moonwell' }, jungle: { at: "Grom'gol Base Camp", was: 'piratelanding' },
   borean: { at: 'Warsong Hold' }, howlingfjord: { at: 'Vengeance Landing' }, dragonblight: { at: "Agmar's Hammer" }, grizzly: { at: 'Conquest Hold' }, wintergrasp: { at: 'Warsong Camp', sett: 'Horde Landing' },
   hellfire: { at: 'Thrallmar' }, zangarmarsh: { at: "Zabra'jin", was: 'elftower' }, terokkar: { at: 'Stonebreaker Hold' }, nagrand: { at: 'Garadar' },
   bladesedge: { at: 'Thunderlord Stronghold' }, shadowmoon: { at: 'Shadowmoon Village' },
@@ -40,7 +40,7 @@ export const PACT_TOWNS: Partial<Record<ZoneId, Landing>> = {
  *  (`scouts`: it has no town there, only a fort or a dig at most). */
 export const CAMPS: Partial<Record<ZoneId, Landing>> = {
   durotar: { at: 'Tiragarde Keep', scouts: true }, barrens: { at: 'Northwatch Hold', scouts: true }, mulgore: { at: "Bael'dun Digsite", scouts: true }, canyons: { at: 'Stonetalon Peak' }, badlands: { at: "Hammertoe's Digsite", scouts: true }, swamp: { at: 'The Harborage' },
-  silverpine: { at: 'Ambermill', scouts: true }, tirisfal: { at: 'Nightmare Vale', scouts: true }, thousandneedles: { at: [14, 66], sett: 'Thalanaar' }, forest: { at: 'The Forgotten Coast', sett: 'Feathermoon Stronghold' },
+  silverpine: { at: 'Ambermill', scouts: true }, tirisfal: { at: 'Nightmare Vale', scouts: true }, thousandneedles: { at: [11, 22], sett: 'Thalanaar' }, forest: { at: 'The Forgotten Coast', sett: 'Feathermoon Stronghold' },
   eversong: { at: 'Goldenbough Pass', scouts: true }, ghostlands: { at: "An'daroth", scouts: true },
 };
 /** The Horde's towns that are a landmark of their own: that stands, held as its posts are, not a town of huts in its place. */

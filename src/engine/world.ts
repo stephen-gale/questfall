@@ -21,7 +21,7 @@ import { CITY_LABEL, cityOf, cityless, otherSide, sideOf, type Capital, type Fac
 import { enliven } from './townLife';
 import { inTown, layTown, sizeOf, type Side, type Town, walledOf } from './town';
 import { TOWN_MORE } from './townMore';
-import { TOWN_SPOTS } from './townSpots';
+import { TOWN_SPOTS } from './townPlaces';
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
 import { villainsIn } from './villains';

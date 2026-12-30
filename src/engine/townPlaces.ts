@@ -1,5 +1,5 @@
 /** Where WoW stands each building and thing of every settlement (Steve 2026-12-30: "Don't guess where to place them"), by zone and side: hundredths of the way from
- *  the middle to our wall, east and south. Made by scripts/wow-maps/townspots.py, never by hand. */
+ *  the middle to our wall, east and south. Made by scripts/wow-maps/townplaces.py, never by hand. */
 export const TOWN_SPOTS: Record<string, Record<string, [number, number][]>> = {
   'alterac/alliance': { hutorch: [[-24,92],[-8,100]], hustores: [[-8,99]] },
   'alterac/horde': { bivouac: [[58,-14]], stall: [[-86,59]], stores: [[46,-17],[-63,51],[-86,13],[-40,91],[100,19],[100,50]], spears: [[100,31]] },

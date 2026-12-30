@@ -1,5 +1,5 @@
-/** What WoW has in each settlement that its own kit lacks (pactTowns.ts): the model, how wide it's solid (m), and where, as in townSpots.ts.
- *  Made by scripts/wow-maps/townspots.py, never by hand. */
+/** What WoW has in each settlement that its own kit lacks (pactTowns.ts): the model, how wide it's solid (m), and where, as in townPlaces.ts.
+ *  Made by scripts/wow-maps/townplaces.py, never by hand. */
 export const TOWN_MORE: Record<string, [kind: string, r: number, east: number, south: number][]> = {
   'arathi/horde': [['lm_pt_hushed', 2.2, -35, -48], ['lm_pt_hupav', 2, -39, -39], ['lm_pt_huwaggone', 1.5, 74, 42], ['lm_pt_gibbet', 1.4, -94, -13], ['lm_pt_huouthouse', 1, 77, -61], ['lm_pt_hushed', 2.2, 38, -54]],
   'badlands/alliance': [['lm_pt_nhcrane', 1.6, 41, 80], ['lm_pt_huwaggone', 1.5, 64, -100], ['lm_pt_huouthouse', 1, -100, 84]],

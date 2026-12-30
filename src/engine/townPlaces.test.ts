@@ -6,7 +6,7 @@ import { settleOf } from './settlements';
 import { seedFor, type Faction } from './sides';
 import { TOWN_MORE } from './townMore';
 import { sizeOf } from './town';
-import { TOWN_SPOTS } from './townSpots';
+import { TOWN_SPOTS } from './townPlaces';
 import { zone, zoneSeed, ZONES } from './world';
 
 // Steve 2026-12-30, of the towns' buildings: "Don't guess where to place them". Each stands as near as it can to where WoW's own lists of what stands where have it.
@@ -34,7 +34,7 @@ it('every town building stands where WoW has it, as near as our ground lets it, 
   expect(far.length / all.length, far.map(says).join('; ')).toBeLessThan(0.13);
   expect(more.filter(m => m.up).length / more.length).toBeGreaterThan(0.7); // (the rest have no room by their place, and aren't put anywhere else)
 }, 60000);
-// (For scripts/wow-maps/townspots.py: what each town of ours is made of.)
+// (For scripts/wow-maps/townplaces.py: what each town of ours is made of.)
 if (import.meta.env.VITE_KITS) it('kits', async () => {
   const fs = await import(/* @vite-ignore */ 'node:fs' as string) as { writeFileSync(path: string, text: string): void };
   fs.writeFileSync(import.meta.env.VITE_KITS, JSON.stringify(Object.fromEntries(towns.map(({ k, side, name }) => { const s = settleOf(k, side); return [`${k}/${side}`, { name, lie: s?.lie, kit: s?.kit, own: s?.own, size: sizeOf(name) }]; }))));
