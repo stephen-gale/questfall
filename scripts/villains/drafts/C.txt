@@ -3,7 +3,7 @@ Rageclaw | mage nightelf he hair=2c9c8c skin=74747e beard=point | chest cloth365
 Yarrog Baneshadow | mage orc he hair=3c2468 beard=full | chest cloth371; waist cloth371; wrists cloth371; shoulders bare; hands bare; feet bare
 Surveyor Candress | mage bloodelf she hair=8a2418 cut=long | chest cloth360; waist cloth360; hands cloth360; feet cloth360
 Lisaile Fireweaver | mage bloodelf she hair=343454 skin=c89478 cut=long | chest cloth360; waist cloth360; feet cloth360; hands bare
-Morbent Fel | mage human he hair=1c1614 beard=chin beardhair=5c5c60 | chest cloth361; hands cloth361; feet cloth361; head cloth361
+Morbent Fel | mage human he hair=1c1614 beard=goatee beardhair=5c5c60 | chest cloth361; hands cloth361; feet cloth361; head cloth361
 Sarilus Foulborne | mage deathless he hair=1a1716 cut=thinning skin=98aca0 face=Rotting_Slackjaw | chest cloth362; shoulders cloth367 4c3438 7868b4; hands bare; feet bare
 Morganth | mage human he hair=1c1614 cut=long beard=droop | chest cloth363; waist cloth363; hands cloth363; feet cloth363; shoulders cloth363
 Balgaras the Foul | mage dwarf he hair=1a1630 skin=6a5a4c | chest cloth364; waist cloth364; head cloth364; wrists bare; hands bare; feet bare
