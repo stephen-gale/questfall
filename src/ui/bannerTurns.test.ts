@@ -24,6 +24,12 @@ describe('whose turn the banner is', () => {
       expect(s.said.map(x => x[1])).toEqual([kind, 'later']); expect(s.said[1][0] - at).toBeGreaterThanOrEqual(ms);
     }
   });
+  it('says a rare elite or a villain is near though a place is discovered in the same breath', () => {
+    for (const order of [['near', 'plain'], ['plain', 'near']] as const) {
+      const s = stand(); for (const k of order) s.say(k, k); s.to(20000);
+      expect(s.said.map(x => x[1])).toEqual([...order]); expect(s.said[1][0]).toBeGreaterThanOrEqual(1800);
+    }
+  });
   it('lets a level cut in at once, and an achievement it cut off comes again', () => {
     const s = stand(); s.say('achieve', 'ach'); s.to(500); s.say('level', '20'); expect(s.said[1]).toEqual([500, '20']);
     s.to(20000); expect(s.said.map(x => x[1])).toEqual(['ach', '20', 'ach']);

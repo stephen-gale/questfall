@@ -7,12 +7,12 @@
 //   hundred points that wrap round the camera, moved wholly on the GPU.
 // - A colour grade and vignette per zone: the grade folded into every material's last line (no post-processing pass,
 //   too slow on phones), the vignette a CSS gradient over the canvas.
-// - Settings → Graphics: shadows (off, low, high) and their distance, resolution, a 30/60 fps cap, ground cover density,
+// - Settings → Graphics: shadows (off, low, high), resolution, a 30/60 fps cap, ground cover density,
 //   particles and anti-aliasing. With shadows off, every figure's soft blob under it darkens to stand in for them.
 // - Mobs stand out from the landscape (Steve, 2026-12-17: "why are mobs harder to spot against the landscape in our game,
 //   easier in WoW?"): as WoW does, figures are lit apart from the world. A brighter, whiter rim, a fill light so their
-//   shadowed sides don't sink into the ground, a touch more colour, less of the distance haze, a darker contact shadow,
-//   and a thin dark outline round every mob (STANDOUT; the outline can be turned off in Settings → Graphics).
+//   shadowed sides don't sink into the ground, a touch more colour, less of the distance haze, a darker contact shadow
+//   (STANDOUT). No dark outline round them: Steve found it cel-shaded, and the option went 2026-12-30.
 import * as THREE from 'three';
 import type { DungeonKind, Scene } from '../engine/world';
 import { lookOf } from '../engine/maps';
@@ -23,7 +23,7 @@ import { TREAD_GLSL, treadUniforms } from './tread';
 
 export type ShadowQ = 'off' | 'low' | 'high';
 export type ResQ = 'auto' | 'high' | 'medium' | 'low';
-export interface Gfx { shadows: ShadowQ; shadowDist: 'near' | 'normal' | 'far'; res: ResQ; fps: 30 | 60; cover: 'off' | 'low' | 'medium' | 'full'; particles: boolean; outline: boolean; aa: boolean }
+export interface Gfx { shadows: ShadowQ; res: ResQ; fps: 30 | 60; cover: 'off' | 'low' | 'medium' | 'full'; particles: boolean; aa: boolean }
 const KEY = 'laststand-gfx';
 // Shadows are off unless picked (Steve 2026-12-19, after tablet lag). Settings saved before then (no `v`) had High
 // stored with the rest, so their shadows setting is dropped once, back to the default. Anti-aliasing likewise off
@@ -32,34 +32,30 @@ const KEY = 'laststand-gfx';
 // phone's) grows less ground cover by default (Steve 2026-12-20, "really laggy compared to my phone"): saved before `v` 4
 // on one, it's dropped once to that.
 export const TABLET = typeof screen !== 'undefined' && Math.min(screen.width, screen.height) >= 600 && matchMedia('(pointer: coarse)').matches;
-export const GFX_DEFAULT: Gfx = { shadows: 'off', shadowDist: 'normal', res: 'auto', fps: 60, cover: TABLET ? 'medium' : 'full', particles: true, outline: false, aa: false };
+export const GFX_DEFAULT: Gfx = { shadows: 'off', res: 'auto', fps: 60, cover: TABLET ? 'medium' : 'full', particles: true, aa: false };
 export const GFX: Gfx = (() => {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Gfx> & { v?: number };
     if (!saved.v) delete saved.shadows;
     if ((saved.v ?? 0) < 3) delete saved.aa;
     if ((saved.v ?? 0) < 4 && TABLET) delete saved.cover;
-    delete saved.v;
-    return { ...GFX_DEFAULT, ...saved };
+    return Object.fromEntries((Object.keys(GFX_DEFAULT) as (keyof Gfx)[]).map(k => [k, saved[k] ?? GFX_DEFAULT[k]])) as unknown as Gfx; // (only what's still a setting: Shadow distance and Mob outlines went 2026-12-30)
   } catch { return { ...GFX_DEFAULT }; }
 })();
 export const saveGfx = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...GFX, v: 4 })); } catch { /* (private mode) */ } };
 /** What each setting's choices are called and are, in the order a tap goes round them. */
 export const GFX_CHOICES = {
   shadows: [['off', 'Off'], ['low', 'Low'], ['high', 'High']],
-  shadowDist: [['near', 'Near'], ['normal', 'Normal'], ['far', 'Far']],
   res: [['auto', 'Auto'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']],
   fps: [[30, '30 fps'], [60, '60 fps']],
   cover: [['off', 'Off'], ['low', 'Low'], ['medium', 'Medium'], ['full', 'Full']],
   particles: [[false, 'Off'], [true, 'On']],
-  outline: [[false, 'Off'], [true, 'On']],
   aa: [[false, 'Off'], [true, 'On']],
 } as const satisfies { [K in keyof Gfx]: readonly (readonly [Gfx[K], string])[] };
 /** How much of the ground cover is drawn. */
 export const COVER_DENSITY: Record<Gfx['cover'], number> = { off: 0, low: 0.35, medium: 0.65, full: 1 };
-/** The shadow map's size and how far round you it reaches (× the normal box). */
+/** The shadow map's size. */
 export const SHADOW_MAP: Record<Exclude<ShadowQ, 'off'>, number> = { low: 512, high: 1024 };
-export const SHADOW_REACH: Record<Gfx['shadowDist'], number> = { near: 0.65, normal: 1, far: 1.5 };
 /** Fixed resolutions (pixel ratio, at most the screen's own); Auto follows the frame rate (view.ts adapt). */
 export const RES_RATIO: Record<Exclude<ResQ, 'auto'>, number> = { high: 1.75, medium: 1.25, low: 1 };
 
@@ -278,11 +274,9 @@ export function gradeColour(c: THREE.Color): THREE.Color {
  *  edge, `rim` strong), a fill (their own colour added back, so the side away from the sun isn't lost in the ground's
  *  shadow) and a soft light from above on their tops (`top`), their colour richer (`sat`) and its lights and darks
  *  pushed apart (`pop`), and only `haze` of the distance fog. The ground under them a step darker (`ground`, × its
- *  colour; snow less) and patchier (`mottle`), as WoW's is (Steve picked both, 2026-12-17, from WoW screenshots). A thin
- *  dark outline round every mob (`outline` CSS px wide, in `outlineColour`) is an option, off by default: Steve found
- *  it cel-shaded, like a cartoon game. Calmer since 2026-12-23 (the premium look): pale fur and shell had burnt out to
+ *  colour; snow less) and patchier (`mottle`), as WoW's is (Steve picked both, 2026-12-17, from WoW screenshots). Calmer since 2026-12-23 (the premium look): pale fur and shell had burnt out to
  *  white, and the pool of light now does part of the work; `sheen` is a small shine on every figure's upper left. */
-export const STANDOUT = { rim: 0.5, rimFrom: 0.5, rimWhite: 0.2, fill: 0.06, top: 0.16, pop: 1.12, sat: 1.12, haze: 0.8, sheen: 0.7, ground: 0.66, mottle: 0.3, outline: 1.6, outlineColour: 0x1a120c };
+export const STANDOUT = { rim: 0.5, rimFrom: 0.5, rimWhite: 0.2, fill: 0.06, top: 0.16, pop: 1.12, sat: 1.12, haze: 0.8, sheen: 0.7, ground: 0.66, mottle: 0.3 };
 applyStandout();
 
 /** The mob you're targeting, outlined in red as Diablo Immortal's is (Steve, 2026-12-23: "especially with packs getting
@@ -310,19 +304,18 @@ gl_Position = projectionMatrix * mvPosition;
   m.customProgramCacheKey = () => THREE.Material.prototype.customProgramCacheKey.call(m) + key; // (with the world's hills in the key: terrain.ts)
   return m;
 }
-const OUTLINE_W = { value: 0.0023 }, AIM_W = { value: 0.0035 };
-const OUTLINE_MAT = shell('outline', STANDOUT.outlineColour, OUTLINE_W, 0.35);
-const AIM_MAT = shell('aim', AIM.colour, AIM_W, 0.3); // (nearer than the dark one, so it covers it)
+const AIM_W = { value: 0.0035 };
+const AIM_MAT = shell('aim', AIM.colour, AIM_W, 0.3);
 // (Only outside the figure, never along a folded wing or an arm across it: the figure marks its pixels in the stencil as
 // it's drawn, and the red keeps off them.)
 Object.assign(AIM_MAT, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc });
 /** Light a mob's materials apart from the world (STANDOUT): only mobs, not you, your pet or the townsfolk (Steve,
  *  2026-12-17: the glow round him and the NPCs made them look like things to click). */
 export function markMob(mats: THREE.Material[]) { for (const m of mats) { m.defines = { ...m.defines, MOB: '' }; m.needsUpdate = true; } }
-/** Size the outlines for the camera: their CSS pixels at any distance. */
+/** Size the target's outline for the camera: its CSS pixels at any distance. */
 export function outlineFor(cam: THREE.PerspectiveCamera, cssHeight: number) {
   const px = 2 * Math.tan(cam.fov * Math.PI / 360) / Math.max(1, cssHeight);
-  OUTLINE_W.value = STANDOUT.outline * px; AIM_W.value = AIM.width * px;
+  AIM_W.value = AIM.width * px;
 }
 /** A live build doesn't ask the graphics chip whether each new shader came out well: the asking makes the game stand still
  *  until it's built, where otherwise the chip builds it alongside. */
@@ -343,11 +336,6 @@ function shells(body: THREE.Object3D, mat: THREE.Material, wanted: (m: THREE.Mes
   for (const [p, o2] of add) p.add(o2);
   return add.map(([, o2]) => o2);
 }
-/** Give a figure its dark outline, shown while Settings → Graphics → Outlines is on. See-through and self-lit parts
- *  (ghosts, glows) go without. */
-export function outline(body: THREE.Object3D) {
-  for (const o of shells(body, OUTLINE_MAT, (m, mats) => (m as THREE.SkinnedMesh).isSkinnedMesh && !mats.some(x => x.transparent || /_(glow|lit)$/.test(x.name)))) { o.userData.outline = true; o.visible = GFX.outline; }
-}
 /** Outline a figure in red, or stop: every part of it, what it holds, ghosts and living flames too (built the first
  *  time it's targeted, so the rest of a pack costs nothing). */
 export function aimAt(body: THREE.Object3D, on: boolean) {
@@ -360,9 +348,6 @@ export function aimAt(body: THREE.Object3D, on: boolean) {
     for (const x of Array.isArray(m.material) ? m.material : [m.material]) { x.stencilWrite = on; x.stencilRef = 1; x.stencilZPass = THREE.ReplaceStencilOp; }
   });
 }
-/** Show or hide every outline under `root` (Settings → Graphics). */
-export function showOutlines(root: THREE.Object3D) { root.traverse(o => { if (o.userData.outline) o.visible = GFX.outline; }); }
-
 // ---- the grade and the rim light, in every material of the game's renderer (called from terrain.ts's lift) ----
 
 const GRADE_GLSL = `uniform float uGradeSat; uniform float uGradeContrast; uniform vec3 uGradeGain; uniform vec3 uGradeLift;

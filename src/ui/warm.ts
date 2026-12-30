@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { critterSamples } from './critters';
 import { newPools } from './cull';
-import { aimAt, markMob, outline } from './gfx';
+import { aimAt, markMob } from './gfx';
 import { freeFigure, makeFigure, ready, type ModelKey } from './models';
 import { seaMat, wetSheet } from './water';
 
@@ -60,11 +60,11 @@ export class Warmer {
     if (k) { this.mob(k); this.wait = 0.15; }
   }
 
-  /** A mob as it will be drawn: lit apart, its outline, and the red one it has as your target. */
+  /** A mob as it will be drawn: lit apart, and with the red outline it has as your target. */
   private mob(k: ModelKey) {
     this.asked.add(k); this.mobs = this.mobs.filter(x => x !== k);
     const f = makeFigure(k);
-    markMob(f.materials); outline(f.body); aimAt(f.body, true);
+    markMob(f.materials); aimAt(f.body, true);
     this.renderer.compile(f.root, this.camera, this.scene);
     freeFigure(f.root);
   }

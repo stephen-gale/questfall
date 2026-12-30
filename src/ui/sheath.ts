@@ -20,7 +20,7 @@ function within(o: THREE.Object3D, body: THREE.Object3D, out: THREE.Matrix4) { o
 /** A thing's size in its own frame, its grip at 0. */
 function measure(o: THREE.Object3D): THREE.Box3 {
   const box = new THREE.Box3(), at = new THREE.Matrix4();
-  o.traverse(x => { const g = (x as THREE.Mesh).isMesh && !x.userData.outline ? (x as THREE.Mesh).geometry : null; if (!g) return; at.identity(); for (let b: THREE.Object3D | null = x; b && b !== o; b = b.parent) { b.updateMatrix(); at.premultiply(b.matrix); } const P = g.attributes.position; for (let i = 0; i < P.count; i++) box.expandByPoint(v.fromBufferAttribute(P, i).applyMatrix4(at)); });
+  o.traverse(x => { const g = (x as THREE.Mesh).isMesh && !x.userData.shell ? (x as THREE.Mesh).geometry : null; if (!g) return; at.identity(); for (let b: THREE.Object3D | null = x; b && b !== o; b = b.parent) { b.updateMatrix(); at.premultiply(b.matrix); } const P = g.attributes.position; for (let i = 0; i < P.count; i++) box.expandByPoint(v.fromBufferAttribute(P, i).applyMatrix4(at)); });
   return box;
 }
 /** What there is to hang things on, in each bone's own frame: how far behind the chest's joint the back is, with its armour and the top of its cape, and how wide the hips. Found from what's worn, each time it's changed. */
@@ -29,7 +29,7 @@ function backOf(f: Figure): Back {
   const had = f.body.userData.back as Back | undefined, of = f.body.userData.wearing; if (had && had.of === of) return had;
   let deep = 0.2, wide = 0.2; const seen = new Set<THREE.BufferGeometry>();
   f.body.traverseVisible(o => {
-    const k = o as THREE.SkinnedMesh; if (!k.isSkinnedMesh || o.userData.outline || seen.has(k.geometry)) return; seen.add(k.geometry);
+    const k = o as THREE.SkinnedMesh; if (!k.isSkinnedMesh || o.userData.shell || seen.has(k.geometry)) return; seen.add(k.geometry);
     const P = k.geometry.attributes.position, J = k.geometry.attributes.skinIndex, W = k.geometry.attributes.skinWeight, at = (name: string) => k.skeleton.bones.findIndex(b => b.name === name), chest = at('chest'), hips = at('hips');
     for (const [bone, i] of [['chest', chest], ['hips', hips]] as const) {
       if (i < 0) continue; m.multiplyMatrices(k.skeleton.boneInverses[i], k.bindMatrix);

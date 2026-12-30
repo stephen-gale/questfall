@@ -836,11 +836,10 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   With the bag full, what doesn't fit stays in the body ("Bag full"), and a body holding anything of yours never sinks
   away, and its mob doesn't come back while it does (nothing earned runs out with time). Only a quest's reward with a
   full bag still lands at your feet under a beam; walk within **2.6 m** to pick it up.
-- **The arrow** (off unless switched on: Settings → Waypoint arrow, `warrior-guide`; always on, to a giver, for a character below level 3 with no quest taken, `GUIDE_UNTIL`, so a new player finds the first givers) is a guide, as in Diablo III, sitting at the edge of the screen on the side the target is (clear of the
-  bars at the top and the buttons at the bottom). It **always** points to the nearest of the taken quests' mobs (one already
-  up, or the nearest camp of them), or a giver with a quest done (or, with nothing taken, one with a quest on offer), **down the way you'd walk**: it finds the shortest way along the paths and trails
+- **The waypoint arrow** (only for a character below level 3 with no quest taken, to a giver, `GUIDE_UNTIL`, so a new player finds the first givers, and for a ghost, to its corpse; no setting since 2026-12-30, the quest arrow does the rest) is a guide, as in Diablo III, sitting at the edge of the screen on the side the target is (clear of the
+  bars at the top and the buttons at the bottom). It points **down the way you'd walk**: it finds the shortest way along the paths and trails
   and through the areas' passages and open cells (Feralas' glades and the woods' edges too; never across an area's wall) and points at a spot 12 m
-  along it, worked out four times a second. While a boss is up it points to him. Hidden once the target's on screen, or within 12 m.
+  along it, worked out four times a second. Hidden once the target's on screen, or within 12 m.
 - **The quest arrow** (Steve, 2026-12-19; no active quest to pick since 2026-12-27): a golden arrow head round your character
   (`#qarrow`, `view.questArrow`) points the way to the closest objective of any quest you're on in the zone
   (`questWay` in `sim.ts`): the nearest mob out (or a camp of them), boss, villain or thing to find or use. All done, the quest
@@ -862,7 +861,7 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   or three make a fan before you and six or seven a ring (closer together if there isn't the room). One still in another's way steps round before it strikes, for a second at most. A boss, and any in the middle of a blow or stunned, stays put and the others make room. Those waiting
   their turn stand behind, and casters and archers spread out at their own distance. The same round your pet. One running you down in a dungeon comes straight at you.
 - No one blow takes more than **70%** of all your health (`PLAYER.most`).
-- Health comes back at **8 per second**, or **4% of it all** a second if that's more (`PLAYER.regenShare`), after **5 s** without being hurt; not while a dungeon's or raid's boss is fighting you.
+- Health comes back at **8 per second**, or **4% of it all** a second if that's more (`PLAYER.regenShare`), after **5 s** without being hurt; not while a boss is fighting you, in a dungeon, a raid or his lair.
 - Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found)
   for the achievements; there's no Stats screen.
 
@@ -1392,13 +1391,13 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   him, easing in and out (a damped spring, at most about 63°/s); and a push on the stick keeps the direction it had
   when it started until you let go, so he runs straight while the camera comes round; the stick pushes relative to the view (up is the way the camera looks). **Top-down**: the original high
   view, always looking north. With the behind camera, scenery standing between it and him dithers away round the line
-  to him, so he's never hidden. Settings → Camera switches between them (kept in the browser, `warrior-camera`); Settings → Zoom brings either closer
+  to him, so he's never hidden. Settings → Gameplay switches between them (kept in the browser, `warrior-camera`); Settings → Gameplay → Zoom brings either closer
   or further out, 70–160%, more is closer (`warrior-zoom`). Settings → View distance: Normal (1.5×: the haze from 72 to 150 m
   from the camera, scenery built round him to 102 m), Far (the default, 2×) or Farthest (2.5×), all times the original
   view (the haze from 48 to 100 m, scenery to 68 m): the haze, the scenery built round him, the townsfolk shown round
   a town and the camera's far plane all scale with it (`SIGHT` in `src/ui/world.ts`; `warrior-sight`; the
   grass stays within about 40 m). Mobs show from 90 m (camps wake there); those over 45 m from the camera animate every
-  second frame, over 75 m every fourth, to keep the cost down. Settings → Frame rate shows frames a second and the adaptive resolution top middle (`warrior-fps`).
+  second frame, over 75 m every fourth, to keep the cost down. Settings → Graphics → Frame rate shows frames a second and the adaptive resolution top middle (`warrior-fps`).
 
 - **His frame** (beside and under him, on the left, 112 px wide and inset from the edge, as WoW's player frame: his portrait, with his name, health and rage stacked under it; his target's frame mirrored on the right, both aligned at the top). His portrait: his head as he's dressed (live: idling, blinking, now and then rolling his neck), the level on the frame's lower left, a red dot
   on its upper right when there's an upgrade in the inventory or a piece of gear has gone on by itself (picked up into
@@ -1419,8 +1418,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   else a gold ! if there's one you can take, else a grey ? (taken, not yet done). Over their heads the marks are big and
   chunky too, bobbing gently. With any of the zone's quests to hand in, its **bounty board** has the gold **?** on both maps, as over the board itself
   (Steve 2026-12-28); past the mini map's window it sits at its edge with a gold pointer out to the rim, whatever else is marked.
-- **The mini map** (top-right corner, round): north up (Settings → Mini map turns it with the view instead, up the way the camera
-  looks, `warrior-mapnorth` `0`), an N on its rim, the warrior a white arrow in the middle pointing his way, 126 m
+- **The mini map** (top-right corner, round): north up, an N on its rim, the warrior a white arrow in the middle pointing his way, 126 m
   each way. Tap it for **the zone map**, the whole zone north up with him on it, titled with its name and level (the game waits; × closes): the forest's paths and clearings, the rock ridges, the town and the areas (their open ground lighter, the
   swamp's water blue).
 
@@ -1456,8 +1454,8 @@ block button, no parry window.
   The first time one runs the same way for 5 s (give or take 30°) out of a fight: "Double tap Primary button to auto run", for 4 s or till they do, the big button lit; never to one
   who has already used auto-run, and a hint already up is left 4 s first (Steve 2026-12-27).
   What's been done counts for every character on the
-  device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
-  **Reset hints** brings them all back.
+  device; one already at level 10 when hints came in is past them all. Settings → Gameplay → **Helper tips** off hides them;
+  on again, each is shown afresh.
 - **Movement** (Settings → Gameplay → Movement, `questfall-joystick`): **Drag** (a phone's default), **Joystick** (the
   tablet's fixed joystick, a tablet's default; smaller on a phone, `PAD_PHONE` in `layout.ts`, the bag, Hearthstone and
   Auto-run in its arc) or **Arrows** (Steve 2026-12-19, WoW's WASD): four arrow keys in an inverted T bottom left
@@ -1488,7 +1486,7 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **No global cooldown** (Steve 2026-12-26) unless it's switched on in Settings → Gameplay, on trial (Steve 2026-12-30): then WoW's, 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept,
+- **No global cooldown** (Steve 2026-12-26) unless it's switched on in Settings → Gameplay, on trial (Steve 2026-12-30): then WoW's, 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept, shown by a thin ring round the big button (or as picked under Cooldown display),
   and mobs and bosses with less health (a mob's 95% to 73%, a boss's 95% to 58%, by level) so fights last about as long. Off, only a move on its way to landing, its own cooldown and its cost hold the next. A button cooling goes dark and clears
   clockwise behind a bright hand, counting down in seconds, then glints; one waiting its turn is ringed in its colour.
 - **Where you step never decides a hit** (Steve 2026-12-27: "dodges and misses are not based on character movement but stats"). A blow
@@ -1532,7 +1530,7 @@ block button, no parry window.
 - **Nameplates** (Classic WoW's): your target's lit, the others within 24 m dimmed (at most 10, nearest first, stacked
   clear of each other); each its name on a soft shade, health, level, the quest sword on a gold medal, its debuffs over it and its cast bar under it. Each debuff's icon, there and in your target's frame, darkens round from the top as its time runs out (`debuffTime`, `sim.ts`), and in its last 1.2 s grows, shakes, drops and fades, gone just as the debuff is (`ENDING`, `src/ui/debuffRow.ts`).
   With more than four up, only your target's, rares' and villains' keep their names (Steve 2026-12-23).
-  Settings → Interface → Nameplates: All enemies (the default) or Target only.
+  Settings → Gameplay → Nameplates: All enemies (the default) or Target only.
 - **Crits** (from Cruelty and Agility) double a hit's damage (more with Impale).
 - Hits have hit-stop: 50 ms (a swing), 80 ms (Charge), 100–160 ms (abilities), 70 ms on a crit.
 - **No blow moves a living mob** (Steve, 2026-12-28): it rocks back where it stands, harder for a heavy blow or a crit (`JOLT` in `src/ui/view.ts`). Only the blow that kills it knocks the body back (`THROW`).
@@ -1548,7 +1546,7 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
   raids should be stronger than in outdoor zones"; `DEEP`): at least **1.1×** the health it would have in a zone at its level, and blows and shots at least **1.1×** as hard (1.2× till Steve found them harder than the bosses, 2026-12-30). The harder places' own numbers take over
   once they come to more: the health above × `TOUGH.deep` (26% at Tier 1, 18.5% in Northrend) × the place's (the table under Dungeons and raids), and its damage × 1.15 (`DEEP.least`).
   Until then they had a third of the health outdoors and under half the damage up to level 60, in packs of 3, and 4 from level 20. A boss's escort and helpers have less health (`TOUGH.aid`) and hit as before.
-- **Bosses:** a zone's about 25 s (`bossHp`). A dungeon's or raid's has 0.7× to 0.96× of what his health was, by how hard the place is (`TOUGH.boss`).
+- **Bosses:** a zone's about 25 s (`bossHp`). He never flinches at your blows (Steve, 2026-12-30), and since he gets to strike them all, each lands 0.8× to 0.85× as hard up to level 30, rising to 1× at 45, and softer still on a Mage (0.65×), Warlock (0.7×), Shaman (0.8×) and Druid (0.85×) (`LAIR`; a Mage 0.7× of that with the global cooldown on). A dungeon's or raid's has 0.7× to 0.96× of what his health was, by how hard the place is (`TOUGH.boss`).
 - **A kill is worth more**, there being fewer: XP (`ARPG.kill`), copper, junk, 8% of your health back (3% before), and three times the chance of a companion or rare mount.
 - **The first quest** (`OPENING`): a new character's first quests are all to slay or loot mobs that fight, in WoW's own starting zones (Elwynn Forest, Dun Morogh, Teldrassil,
   Tirisfal, Durotar, Mulgore: `ZONE_LEVEL` 1). Landing for the first finds its nearest camp an easy one: half its health, hitting for about a third (3 at most), each sure to have the
@@ -2846,7 +2844,7 @@ left out and why: `docs/villains.md` (`src/engine/villains.ts`, made from `scrip
   the quest's sword only while you're on it. What he carries is in your bag as he falls. A set of three has one named enemy at most, a
   villain or the zone's boss, and a new character's first three quests have none. A zone's villains together come up `RAMP.villains`
   times as often as any one of its other quests, so each has his turn.
-- **On the maps as rares are** (Steve, 2026-12-30: "Same way as rares"; `spotVillains`): a **silver skull** from when you've been within 35 m of him, or, with the zone's boss slain and its places found, on every one left, till you've slain him; his name on a tap on the full map, the nearest at the mini map's edge. While you're on his quest its own mark shows him instead.
+- **On the maps as rares are** (Steve, 2026-12-30: "Same way as rares"; `spotVillains`): a **silver skull** from when you've been within 35 m of him, or, if the zone's boss was slain and its places found when you came in ("Villains on the map"), on every one left, till you've slain him; his name on a tap on the full map, the nearest at the mini map's edge. While you're on his quest its own mark shows him instead.
 - One who is only one side's enemy (`side`) isn't there for the other.
 - Each beaten is kept (`stats.villains`, from 2026-12-28) and counts towards his zone's per cent and the Villains achievements, quest or no quest. Villains left hold back the hunt for the zone's last rare elites (from 2026-12-30; `restDone`), never its boss's quest (`bossNext`).
 - One in three of the outlaws (cutthroats, bandits, footpads) carries a lit torch in the off hand.
@@ -2861,12 +2859,12 @@ dungeons and raids the same. It's one **none of your characters has slain** whil
 back changes nothing; then it's settled anew, at once if you're there. After one is slain the next is settled 20 minutes on.
 **It's off the maps till you're near** (Steve, 2026-12-30: "Hidden first, then a hunt"; `spotRare`): within **35 m** (`RARE.near`) its star comes up with a far horn, and stays till it's slain.
 **With only rare elites left to do, it's a hunt** (Steve, 2026-12-28 and 30; `raresOwed`, `restDone`): the boss slain and every place found and named villain slain (in a dungeon or raid, every boss), one you've never slain is always
-out, starred from the start, and the next comes out **2 seconds** after it falls (`RARE.next`), with no need to leave (in a dungeon or raid, one each time it's reset), till you've had them all; then it's one visit in three again, starred. Companions, mounts and sets are for farming: they don't
+out, starred from the start, and the next comes out **2 seconds** after it falls (`RARE.next`), with no need to leave (in a dungeon or raid, one each time it's reset), till you've had them all; then it's one visit in three again. **Each hunt starts as you next come in** (Steve, 2026-12-30: "so after a quest or final boss is defeated it feels like the end of the zone"; `huntOf`, `State.hunt`), the villains' and then the rares', never on the visit that finished what came before; logging out and in is the same visit. Companions, mounts and sets are for farming: they don't
 hold this back, and their chances never change.
 
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
 frame on its portrait (as WoW's rares; villains' are silver too, bosses' gold), and moves between its blows as a guardian has, by its kind. A silver
-star marks it on the mini map and the full map once it's been found, and a tap on the full map's star says its name (Steve, 2026-12-28; no longer named on the main screen); out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
+star marks it on the mini map and the full map once it's been found, and a tap on the full map's star says its name (Steve, 2026-12-28; no longer named on the main screen); **"Rare elite nearby"** (or "Villain nearby") comes up in the banner as you first come within 35 m of one (Steve, 2026-12-30: "so it's not reliant on sound"; `nearby`), and "Rare elite on the map" when the hunt stars one farther off; out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
 
 | Kind | Moves |
 |---|---|
@@ -3296,8 +3294,8 @@ pulling too many mobs, or clear them out as they go"; until then a bar filled by
   **Completed** is nothing left to do there (`src/ui/dungeonLeft.ts`): its boss beaten, and each of a raid's; every rare elite that roams it defeated; every companion and mount that drops only there found; and every set piece anyone there leaves your class, wherever it was found. A place that comes twice has its boss to beat each time. Its bosses' other loot doesn't count (Steve, 2026-12-28: "Set pieces yes but other drops are not required to collect"; "Companions and mounts should be needed too"), and there's no exploring: a dungeon's or raid's whole map shows from the start, with no places to discover.
   Till the first dungeon opens (Ragefire Chasm at level 13 for the Horde, Wailing Caverns at 17 for the Alliance) it does nothing: no card, no mark on the map (Steve, 2026-12-27; `stoneInUse`, `main.ts`).
   It **glows** when something has opened since you last looked (`stepsOpen`; "Meeting stones should glow when a new dungeon becomes available").
-- **Each side's capital has its own dungeon** (Steve, 2026-12-28): Ragefire Chasm is closed to the Alliance and The Stockade to the Horde, never listed, not even with every dungeon opened in Settings, and the road goes on past them (`closedTo`, `sides.ts`; `roadOf`, `rifts.ts`). Neither leaves a set, a companion or a mount. The Lore Library and the achievements ask a character for nothing in them, nor in a zone or for a mob, companion or mount only the other side can get to (`offLimits`, `maps/pact.ts`).
-- **A step opens** at its level, whatever's been beaten (Steve, 2026-12-30: "Dungeons shouldn't be locked until the previous one is completed anymore. At level 60 it should be too difficult to do black wing lair until Molten core has been completed and it's loot obtained, and so on, however before molten core then being the correct level and having found loot from quests and other dungeons should be enough"; `stepOpen`). So everything from Tier 0.5 on opens at 60, and how hard it is does the rest. Settings → Gameplay → Dungeons opens them all below their level too, for trying them.
+- **Each side's capital has its own dungeon** (Steve, 2026-12-28): Ragefire Chasm is closed to the Alliance and The Stockade to the Horde, never listed, and the road goes on past them (`closedTo`, `sides.ts`; `roadOf`, `rifts.ts`). Neither leaves a set, a companion or a mount. The Lore Library and the achievements ask a character for nothing in them, nor in a zone or for a mob, companion or mount only the other side can get to (`offLimits`, `maps/pact.ts`).
+- **A step opens** at its level, whatever's been beaten (Steve, 2026-12-30: "Dungeons shouldn't be locked until the previous one is completed anymore. At level 60 it should be too difficult to do black wing lair until Molten core has been completed and it's loot obtained, and so on, however before molten core then being the correct level and having found loot from quests and other dungeons should be enough"; `stepOpen`). So everything from Tier 0.5 on opens at 60, and how hard it is does the rest.
 
 | Places, in order | Level | Leaves | Enemies' health, first to last (ordinary mobs never under 1.1× outside) | Damage (the same) |
 |---|---|---|---|---|
