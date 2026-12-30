@@ -55,7 +55,7 @@ import { sharedFinds } from './ui/sharedPool';
 import { hasTitle, titleBy, titleFor, titleShare, titlesFor, withTitle } from './ui/titles';
 import { ACHIEVEMENTS, achievementsOf, CATEGORIES, REGIONS, pointsIn, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
 import { completed, doneOf, dropsAt, tallies, zoneTallies, type Found, type Tally } from './ui/dungeonLeft';
-import { roadOf, riftSpot, roadReached, stepOf, stepTier, stepOpen, stepsOpen, type Step } from './engine/rifts';
+import { roadOf, riftSpot, stepOf, stepTier, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { fetchPicture, hideLoading, keepPlace, loadBar, loadingUp, showLoading } from './ui/loading';
 import { buzz, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
@@ -1553,11 +1553,6 @@ async function start() {
       return { ...r, v: RUN_VERSION, state: st, runTime: r.runTime || 0, runLost: r.runLost || 0 };
     } catch { return null; } // (nothing to carry: a new run from the town)
   };
-  /** A character from before the road of dungeons (2026-12-24) keeps what was open to it, once: by its level and its best rift. */
-  const roadReady = () => {
-    if (profile.recent?.road !== undefined) return;
-    profile.recent = { zones: [], quests: [], ...profile.recent, road: roadReached(profile.level, getStats().bestRift) }; saveProfile(profile);
-  };
   /** Auto attack on: the weapon's disc on the portrait, pulsing (as WoW's Attack button). */
   const showAttack = () => {
     const w = profile.worn.ranged?.weapon;
@@ -1574,7 +1569,7 @@ async function start() {
     state.bounty = true; // (Last Stand: bounties, whatever the save)
     fixCounts(state); tidyBounties(state); // (an old save's Questfall quests gone: three bounties, one a zone)
     fitCamps(state); // (camps from an older layout started afresh)
-    roadReady(); { const { road, rifts, tokens, arms } = profile.recent!; Object.assign(state.recent, { road, rifts: [...(rifts ?? [])], tokens: { ...tokens }, arms: [...(arms ?? [])] }); } // (the character's own, whatever the save)
+    { const { rifts, tokens, arms } = profile.recent!; Object.assign(state.recent, { rifts: [...(rifts ?? [])], tokens: { ...tokens }, arms: [...(arms ?? [])] }); } // (the character's own, whatever the save)
     state.looks = [...(profile.looks ?? [])]; state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
     state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = mounted(profile); state.mount = profile.mount; state.pets = [...(profile.pets ?? [])]; state.mounts = [...(profile.mounts ?? [])]; state.player.shotT ??= 0;
     state.skills = [...(profile.skills ?? [])]; state.kit = kitOf(profile.worn, profile.cls, profile.level, state.skills); state.style = styleIn(state.kit, state.style, state.level, state.skills);
@@ -1634,7 +1629,7 @@ async function start() {
   const beginRun = async () => {
     live = true; warmed = null; laid = false;
     statsBtn.classList.add('hidden');
-    runLost = 0; roadReady();
+    runLost = 0;
     state = setOut(); prev = state; knownBefore = null; view.reset(state); view.dress(shownWorn(profile), state.style); showAttack(); runTime = 0;
     paused = true;
     await view.prepare(state); // (the town's scenery and folk, so nothing pops in)
@@ -2062,7 +2057,7 @@ async function start() {
   const loreOf = (k: WildKind) => `<p class="lore">${esc(placeLore(k))}</p>${bossesIn(k, SIDE).map(b => `<div class="loreboss"><img src="${asset(`bosses/${b}.webp`)}" alt="" loading="lazy"><h3>${esc(ENEMY_NAMES[b])}</h3><p>${esc(bossLore(b))}</p></div>`).join('')}`;
   /** Whether his lore's open yet, and if not what opens it. */
   const canRead = (k: WildKind) => (isRift(k) && riftsAny()) || loreOpen(state.level, state.recent, k, SIDE);
-  const stepLock = (at: number) => state.level < ROAD[at].level ? `Level ${ROAD[at].level}` : `Defeat ${BIOME_LABEL[ROAD[at - 1].zone]} first`;
+  const stepLock = (at: number) => `Level ${ROAD[at].level}`;
   /** A region's places in the library: those your side can go to, and any you've been to all the same. */
   const lorePlaces = (r: { zones: readonly string[] }) => (r.zones as WildKind[]).filter(k => !offLimits(k, SIDE) && !barred(k, profile.cls) || !!state.recent.places?.[k]?.length);
   const loreLock = (k: WildKind) => isRift(k) ? stepLock(ROAD.findIndex(st => st.zone === k)) : 'Not visited';
@@ -2268,7 +2263,7 @@ async function start() {
   const TOKEN = '<svg class="token" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#8a5a14"/><circle cx="12" cy="12" r="9" fill="#f0c860"/><circle cx="12" cy="12" r="7" fill="#c98f2c"/><path d="M8.2 9.6a4.6 4.6 0 1 0 7.4 0c-.2 2.6-1.7 3.9-3.5 3.9s-2.6-1.2-2.3-2.7" fill="none" stroke="#fff0b8" stroke-width="1.7" stroke-linecap="round"/></svg>';
   /** The Meeting Stone, once it has a dungeon open to you or yours to go on with: only scenery till then (Steve 2026-12-27: "Meeting
    *  stone shouldn't do anything until the first dungeon is available"). */
-  const stoneInUse = () => riftsAny() || state.rift || stepsOpen(state.level, state.recent, SIDE) ? stoneAt(state) : null;
+  const stoneInUse = () => riftsAny() || state.rift || stepsOpen(state.level, SIDE) ? stoneAt(state) : null;
   /** What can be read at the Lore Library now, and what's come since it was last looked in: it lights up for that (Steve 2026-12-27). */
   const readable = () => REGIONS.flatMap(lorePlaces).filter(canRead);
   const freshLore = () => { const seen = new Set(profile.loreSeen); return readable().filter(k => !seen.has(k)); };
@@ -2276,7 +2271,7 @@ async function start() {
   /** Whether the library's lit (worked out once a second: there's a lot to look through). */
   const libraryLit = () => { if (performance.now() > libraryAt) { libraryAt = performance.now() + 1000; libraryNew = freshLore().length > 0; } return libraryNew; };
   /** Whether something's opened at the Meeting Stone since you last looked. */
-  const stoneFresh = () => stepsOpen(state.level, state.recent, SIDE) > (profile.stoneOpen ?? 0);
+  const stoneFresh = () => stepsOpen(state.level, SIDE) > (profile.stoneOpen ?? 0);
   /** The rare elites slain: by this character, or by any while finds are shared. */
   const raresSlain = () => (SHARED.on ? getAccountStats() : getStats()).rares, villainsSlain = () => (SHARED.on ? getAccountStats() : getStats()).villains;
   /** What's been done and found, for what's left in a dungeon. */
@@ -2301,9 +2296,9 @@ async function start() {
       const here = ROAD[at].zone;
       return `<p class="leftby">${[...by].sort(([a], [b]) => +(b === here) - +(a === here)).map(([k, who]) => `${who.map(esc).join(', ')} (${esc(BIOME_LABEL[k as WildKind])})`).join('<br>')}</p>`;
     };
-    if (stepsOpen(state.level, state.recent, SIDE) !== (profile.stoneOpen ?? 0)) { profile.stoneOpen = stepsOpen(state.level, state.recent, SIDE); saveProfile(profile); }
-    const r = state.rift, open = (st: Step) => riftsAny() || stepOpen(state.level, state.recent, st.id, SIDE);
-    const furthest = ROAD.reduce((at, st, i) => stepOpen(state.level, state.recent, st.id, SIDE) ? i : at, 0);
+    if (stepsOpen(state.level, SIDE) !== (profile.stoneOpen ?? 0)) { profile.stoneOpen = stepsOpen(state.level, SIDE); saveProfile(profile); }
+    const r = state.rift, open = (st: Step) => riftsAny() || stepOpen(state.level, st.id, SIDE);
+    const furthest = ROAD.reduce((at, st, i) => st.hard <= 1 && stepOpen(state.level, st.id, SIDE) ? i : at, 0); // (nowhere that wants a set first)
     let face: 'dungeon' | 'pieces' | 'arms' | 'lore' | 'all' = 'all', at = ROAD.findIndex(st => st.id === (r && !r.home ? r.id : profile.stoneLast)); // (Steve: "default selected on the previous one ran")
     if (at < 0) at = furthest;
     const under = (st: Step) => stepTier(st, profile.cls) ?? `Level ${st.level}`;

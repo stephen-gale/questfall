@@ -12,7 +12,7 @@ import { idle, newGame, sure } from './testkit';
 const up = (s: State) => s.enemies.filter(e => e.foe && e.state !== 'dead');
 /** Come to a fight in its raid, its other mobs away and you too tough to fall. */
 function come(boss: FightId, side: Faction = 'alliance'): State {
-  let s = newGame(5, zoneSeed(seedFor(7, side), 'town'), { level: 60 }); s.recent.road = ROAD[ROAD.length - 1].id;
+  let s = newGame(5, zoneSeed(seedFor(7, side), 'town'), { level: 60 });
   s.player.pos = { ...stoneAt(s)! };
   s = step(s, { ...idle, rift: { id: ROAD.find(st => st.zone === GUARDIANS[boss].zone)!.id }, riftAny: true }).state;
   const def = zone(s.worldSeed).camps.find(c => c.enemies[0] === boss)!;

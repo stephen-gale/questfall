@@ -33,8 +33,7 @@ describe('the Lore Library', () => {
     expect(loreOpen(1, { places: { plains: [0] } }, 'plains', 'horde')).toBe(true);
     expect(loreOpen(first.level - 1, {}, first.zone, 'horde')).toBe(false);
     expect(loreOpen(first.level, {}, first.zone, 'horde')).toBe(true); // (not beaten)
-    expect(loreOpen(60, {}, second.zone, 'horde')).toBe(false);
-    expect(loreOpen(60, { rifts: [first.id] }, second.zone, 'horde')).toBe(true);
+    expect(loreOpen(second.level, {}, second.zone, 'horde')).toBe(true);
   });
   it('writes a "The" small unless it starts a sentence', () => {
     expect(fillNames('{barrens} are dry. {barrens} end at {barrens}.')).toBe('The Barrens are dry. The Barrens end at the Barrens.');
