@@ -9,7 +9,7 @@ import { clone } from './clone';
 import { greyFor } from './junk';
 import { rand } from './rng';
 import {
-  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, DEEP, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, GCD, gcdOf, OFF_GCD, DIABLO, TOUGH, FIELD, LAIR, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, DEEP, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, GCD, gcdOf, OFF_GCD, DIABLO, blowGround, TOUGH, FIELD, LAIR, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -3371,7 +3371,7 @@ function act(s: State, e: Enemy, ev: GameEvent[], place?: number) { // (place: i
     }
     case 'windup':
       // Begun in reach, it lands: it keeps up with you, and the hit table alone says whether you dodge it (Steve 2026-12-27).
-      runOn(s, e, to, dist - touch); if (!s.diablo) e.facing = turnTo(e.facing, face, 6 * TICK); // (Diablo mode: where it aimed as it began)
+      runOn(s, e, to, dist - touch); if (!s.diablo || !strikes(e) && !(e.move !== undefined && movesFor(e)?.[e.move]?.kind === 'charge')) e.facing = turnTo(e.facing, face, 6 * TICK); // (Diablo mode: a blow or charge goes where it was aimed as it began)
       if (e.t <= 0) {
         if (!s.diablo && strikes(e) && outOfReach(s, e, dist - touch)) { e.state = 'chase'; e.cd = 0; e.move = undefined; e.castT = 0; break; } // (left behind, slowed or held: no blow to make)
         e.state = 'strike'; e.t = d.active; if (e.move !== undefined) landMove(s, e, ev); else enemyStrike(s, e, ev);
@@ -3467,7 +3467,7 @@ function callIn(s: State, e: Enemy, type: EnemyType, way: number, ev: GameEvent[
 /** A guardian's move lands: the ring round him, the shot let go, the health back; or he's off on his charge. */
 function landMove(s: State, e: Enemy, ev: GameEvent[]) {
   const m = movesFor(e)![e.move!], p = s.player;
-  if (m.kind === 'charge') { e.t = s.diablo ? (len(sub(p.pos, e.pos)) + DIABLO.past) / RUSH : RUSH_FOR; return; } // (its blow lands as he reaches you: `rushing`)
+  if (m.kind === 'charge') { e.t = s.diablo ? DIABLO.lane / RUSH : RUSH_FOR; return; } // (its blow lands as he reaches you: `rushing`)
   ev.push({ type: 'enemySwing', id: e.id }, { type: 'move', id: e.id, move: e.move!, at: 'land', pos: { ...e.pos } });
   if (m.kind === 'heal') { const o = e.foe ? neediest(s, e) : e; o.hp = Math.min(o.maxHp, o.hp + o.maxHp * m.share); if (o !== e) ev.push({ type: 'move', id: o.id, move: e.move!, at: 'land', pos: { ...o.pos } }); }
   if (m.kind === 'bolt') fire(s, { kind: m.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: m.speed, damage: m.hit * blowOf(s, e) }, ev);
@@ -3502,8 +3502,8 @@ const bossFight = (s: State, e: Enemy) => !!s.rift?.on && e.camp === 0 && !e.riv
 const HOME_BY = 3; // (m from its spot that's near enough, when it can't get nearer)
 const HELPER = 0.6; // (a called-in helper's health beside its kind's)
 const RUSH = 14, RUSH_FOR = 3; // (m/s of a guardian's charge, and the s he keeps it up: long enough to catch you at a run from as far as he starts)
-/** Diablo mode: whether you've stepped out of a blow reaching `reach` m from its edge, before it or to its side. */
-const sidestepped = (s: State, e: Enemy, reach: number) => { if (!s.diablo) return false; const to = sub(s.player.pos, e.pos); return len(to) - ENEMIES[e.type].radius - PLAYER.radius > reach + DIABLO.leeway || Math.abs(wrap(angleOf(to) - e.facing)) > DIABLO.arc; };
+/** Diablo mode: whether you've stepped out of its blow, or out of its great one of `reach` m, by the time it lands. */
+const sidestepped = (s: State, e: Enemy, reach?: number) => { if (!s.diablo) return false; const to = sub(s.player.pos, e.pos), g = blowGround(e.type, reach); return len(to) > g.far || Math.abs(wrap(angleOf(to) - e.facing)) > g.half; };
 const LEEWAY = 1.5; // (m past its reach a blow already begun still lands)
 /** How much harder an ordinary mob hits you (FIELD): never a boss, his helpers or a rival. In a dungeon or raid, as much as it takes
  *  for its blow (`shot`: its shot, SHOT.deep) to be DEEP.blow of what one of its kind lands out in the zones, or DEEP.least where that's more. */
@@ -3556,7 +3556,7 @@ function enemyStrike(s: State, e: Enemy, ev: GameEvent[]) {
     fire(s, { kind: e.type === 'wyrmkin' ? FLIGHT_BOLT[flightOf(zone(s.worldSeed).kind)] : shot.shot, mine: false, owner: e.id, from: e.pos, dir: norm(sub(p.pos, e.pos)), speed: shot.speed, damage: blowOf(s, e, true) * (isRift(hereKind(s)) && !isBoss(e.type) ? SHOT.deep : 1) }, ev);
     return;
   }
-  if (p.invuln > 0 || sidestepped(s, e, d.reach)) return;
+  if (p.invuln > 0 || sidestepped(s, e)) return;
   const m = mods(s), hit = blowOf(s, e) * defence(s, e.level); // (harder from higher-level mobs; armour and damage reduction take some off)
   // Your hit table: dodge, parry, block (with a shield), or it lands. A parry knocks it off balance for a moment.
   const behind = len(p.vel) > 1.5 && Math.abs(wrap(angleOf(sub(e.pos, p.pos)) - p.facing)) > Math.PI / 2; // (running from it: WoW's, no parrying or blocking what's behind you)

@@ -1414,11 +1414,15 @@ export const DEEP = { hp: 1.1, blow: 1.1, least: 1.15 };
 /** Diablo mode (Steve 2026-12-30: "4x more mobs. Reduce health and damage of mobs to balance difficulty. Allow players to dodge spells and attacks", by
  *  moving "out the way of attacks"), off till it's switched on in Settings: each pack `many` times as big, each of them with `hp` of its health, landing `blow`
  *  of its blows and worth a `many`th of the XP, coin, junk and healing. A slay quest asks for `slay` × as many, a collect quest's things come `slay` × as seldom.
- *  Bosses, rare elites and villains are as they were, but every blow, shot and charge is aimed where you stood: it misses if you're `leeway` m past
- *  its reach or more than `arc` round from where it faced; a charge runs on `past` m beyond you. Your auto attack and Primary catch the `most` nearest
+ *  Bosses, rare elites and villains are as they were, but every blow, shot and charge is aimed where you stood: it misses once you're out of the
+ *  ground it marks (`blowGround`; a great blow's `arc` wide each side); a charge runs `lane` m, straight. Your auto attack and Primary catch the `most` nearest
  *  within `splash.radius` m of their target for `share` of the damage. Now and then (`elite.chance`) a pack outdoors has a leader too, `elite.hp` × as hardy
  *  as a dungeon's for its mode, leaving a green or better `elite.loot` of the time. */
-export const DIABLO = { many: 4, hp: 0.25, blow: 0.4, slay: 3, leeway: 0.35, arc: 1.2, past: 4, splash: { radius: 2.5, most: 3, share: 0.5 }, elite: { chance: 0.12, hp: 2.5, loot: 0.35 } };
+/** The ground a blow takes in Diablo mode, as it's drawn and as it lands: `far` m from the middle of whoever strikes, `half` radians each side of where he faced
+ *  (`reach`: a great blow's own). Always a little further than he begins one from. */
+export const blowGround = (t: EnemyType, reach?: number) => { const d = ENEMIES[t], touch = d.radius + PLAYER.radius;
+  return reach !== undefined ? { far: touch + reach + DIABLO.leeway, half: DIABLO.arc } : { far: Math.max(d.reach + 0.45, d.reach * 0.8 + touch - 0.4 + DIABLO.leeway), half: d.arc / 2 }; };
+export const DIABLO = { many: 4, hp: 0.25, blow: 0.4, slay: 3, leeway: 0.35, arc: 1.2, lane: 18, splash: { radius: 2.5, most: 3, share: 0.5 }, elite: { chance: 0.12, hp: 2.5, loot: 0.35 } };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
   const k = at.findIndex(([l]) => l >= n);

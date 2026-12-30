@@ -66,7 +66,7 @@ export function rest(root: THREE.Object3D) {
   root.traverseVisible(o => {
     o.castShadow = false;
     const m = o as THREE.SkinnedMesh;
-    if (!m.isSkinnedMesh || Array.isArray(m.material) || m.userData.outline) return;
+    if (!m.isSkinnedMesh || Array.isArray(m.material) || m.userData.shell) return;
     let by: THREE.Matrix4 | null = null;
     const g = groups.find(([a]) => sameLook(a.m.material as THREE.MeshStandardMaterial, m.material as THREE.MeshStandardMaterial) && sameParts(a.m.geometry, m.geometry) && (by = between(a.m, m)));
     if (g) g.push({ m, by: by! }); else groups.push([{ m, by: new THREE.Matrix4() }]);

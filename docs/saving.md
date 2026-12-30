@@ -7,15 +7,13 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 |---|---|---|
 | The character: its name and class (Warrior, Hunter or Mage, ids `knight`, `archer`, `mage`), race (`race`, none for Human), man or woman (`sex`) and looks chosen (`look`: `docs/customisation.md`; a new one is stored as just `{ cls, name, race }` till first loaded), level, XP, talents, gear worn, bag, difficulty, rage ability, the upgrade dot, their town's seed (`townSeed`), the Hunter's tamed beast (`pet`), the zones flown to and quests taken lately, flight paths found and places explored per zone (`recent`, `recent.paths`, `recent.explored`), the mounts bought and the one ridden (`mounts`, `mount`), riding learnt (`rides`, `swiftRides`), the companion out (`petOut`), transmog's looks collected (`looks`) and looks picked (`mog`) | `warrior-character` | `src/ui/profile.ts` |
 | The camera: behind him or top-down (Settings → Camera) | `warrior-camera` | `src/main.ts` |
-| Camera zoom, 70–160%, more is closer (Settings → Zoom) | `warrior-zoom` | `src/main.ts` |
+| Camera zoom, 70–160%, more is closer (Settings → Gameplay → Zoom) | `warrior-zoom` | `src/main.ts` |
 | View distance: 1.5, 2 or 2.5 (Normal, Far, Farthest; Settings → View distance; Far by default) | `warrior-sight` | `src/main.ts` |
-| Graphics: shadows, shadow distance, resolution, frame-rate cap, ground cover, particles, anti-aliasing (Settings → Graphics) | `questfall-gfx` | `src/ui/gfx.ts` |
-| The frame-rate counter, shown or hidden (Settings → Frame rate; hidden by default) | `warrior-fps` | `src/main.ts` |
-| Mini map: north up (default), or turns (Settings → Mini map) | `warrior-mapnorth` | `src/main.ts` |
-| The waypoint arrow, on or off (Settings → Waypoint arrow; off by default) | `warrior-guide` | `src/main.ts` |
+| Graphics: shadows, resolution, frame-rate cap, ground cover, particles, anti-aliasing (Settings → Graphics) | `questfall-gfx` | `src/ui/gfx.ts` |
+| The frame-rate counter, shown or hidden (Settings → Graphics → Frame rate; hidden by default) | `warrior-fps` | `src/main.ts` |
 | The quest arrow round you, on or off (Settings → Quest arrow; on by default) | `questfall-quest-arrow` | `src/main.ts` |
 | Helper tips on or off: the bag-full reminder, the red line for an ability short of its resource (Settings → Helper tips; on by default) | `laststand-tips` | `src/main.ts` |
-| The new players' hints already done, for every character on this device (Settings → Reset hints empties it; not part of the GitHub save) | `laststand-hints` | `src/ui/hints.ts` |
+| The new players' hints already done, for every character on this device (switching Helper tips on again empties it; not part of the GitHub save) | `laststand-hints` | `src/ui/hints.ts` |
 | Lifetime stats (the character's), which feed its achievements, and the achievements it has earned (`earned`: id → when) | `warrior-stats` | `src/ui/stats.ts` |
 | Account-wide stats: every character's rolled up afresh as the game opens (counts summed, bests kept), so a deleted character's go with them (Steve 2026-12-26). Its own are only the time played (deleted characters' too; at the foot of the character select) and when the achievements that were shared till 2026-12-26 were `earned`, read once to date each character's own; part of the GitHub save | `warrior-account` | `src/ui/stats.ts` |
 | What each character found itself, companions and rare mounts: `found` in its character. Each has the use of its own only (Steve 2026-12-26; `SHARED.on` in `tuning.ts` would share all of theirs together); a deleted character's go with them; loading GitHub's copy joins what each character had found on this device | `laststand-character`, `laststand-roster` | `src/ui/sharedPool.ts` |
@@ -54,12 +52,12 @@ repo, so progress survives a cleared browser and moves between devices, a run in
 
 ## GitHub
 
-- **Link a token** in Settings → Cloud save: a fine-grained token with repository access to `stephen-gale/questfall`
+- **Link a token** in Settings → System → Cloud save: a fine-grained token with repository access to `stephen-gale/questfall`
   and **Contents: Read and write**. The game checks it can write to the repo before keeping it.
 - Saves go to **`progress.json` on the `saves` branch** (created from `main` the first time), one bundle of the three
   saves above plus the save counter. The `saves` branch never deploys.
 - **Uploads**: when you pause or leave the app, finish a quest or a run, and a few seconds after the character changes
-  (talents, gear); nothing is sent if nothing has changed. Settings → Cloud save also has **Save now**.
+  (talents, gear); nothing is sent if nothing has changed. Settings → System → Cloud save also has **Save now**.
   Uploads go one at a time; each write remembers the file's new version (sha), and on a conflict it re-reads and
   retries up to 3 times.
 - **Loading**: when the game opens it loads GitHub's copy if that has been saved more times than this device's (the

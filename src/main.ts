@@ -114,17 +114,13 @@ const questsEl = $('quests'), hearthBtn = $('hearth'), bagBtn = $('bagbtn'), aut
 const bStyle = $('b-style'), bStrike = $('b-charge'), bPrev = $('b-tprev'), bNext = $('b-tnext'), tcycle = $('tcycle'); // (the big button: Charge)
 const procs = $('procs');
 /** The view: Diablo 3's, high and far back (the default), or behind him, WoW's third person (Steve's backlog, 2026-12-21);
- *  kept in the browser (Settings → Camera). (A new key: a browser may still hold the old setting's, from before the high view.) */
+ *  kept in the browser (Settings → Gameplay). (A new key: a browser may still hold the old setting's, from before the high view.) */
 const CAMERA_KEY = 'laststand-view';
 /** The view from behind, as an option in Settings: off for now (Steve 2026-12-23), may come back. */
 const BEHIND_VIEW: boolean = false;
 const cameraMode = (): 'behind' | 'top' => (BEHIND_VIEW && localStorage.getItem(CAMERA_KEY) === 'behind' ? 'behind' : 'top');
 /** Camera zoom, 70–160% (more is closer: the camera's distance is divided by it), in steps of 10; kept in the browser. */
-/** The mini map keeps north up, unless set to turn with the view (Settings → Mini map). */
-const MAP_KEY = 'laststand-mapnorth';
-/** The waypoint arrow at the screen's edge pointing to the quest: off unless switched on (Settings → Waypoint arrow). */
-const GUIDE_KEY = 'laststand-guide';
-/** Below this level with no quest taken, the waypoint arrow shows whatever Settings say, to a giver (Steve's kids missed the givers, 2026-12-19). */
+/** Below this level with no quest taken, the waypoint arrow at the screen's edge points to a giver (Steve's kids missed the givers, 2026-12-19). */
 const GUIDE_UNTIL = 3;
 /** How he's moved (Settings → Gameplay → Movement): dragging anywhere (a phone's own), the tablet's fixed joystick ('1';
  *  a tablet's own), or the arrow keys ('arrows', Steve 2026-12-19: WoW's WASD, the camera turned by dragging). */
@@ -132,7 +128,6 @@ const PAD_KEY = 'laststand-joystick';
 type MoveMode = 'drag' | 'pad' | 'arrows';
 const moveMode = (): MoveMode => (isTablet(innerWidth, innerHeight) ? 'pad' : 'drag'); // (Last Stand, Steve 2026-12-19: one-handed as Questfall: drag anywhere, or drag the big button, to move)
 for (const k of ['', '-cover', '-swap']) localStorage.removeItem(`laststand-flippad${k}`); // (FlipPad mode's, taken out: Steve 2026-12-30)
-const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
 /** The quest arrow head round him (Settings, on unless switched off: Steve 2026-12-19). */
 const QARROW_KEY = 'laststand-quest-arrow';
 const qArrowOn = () => localStorage.getItem(QARROW_KEY) !== '0';
@@ -141,26 +136,24 @@ const TIPS_KEY = 'laststand-tips';
 const tipsOn = () => localStorage.getItem(TIPS_KEY) !== '0';
 /** The global cooldown, on trial (Steve 2026-12-30): off unless switched on. */
 const GCD_KEY = 'laststand-gcd';
-const gcdOn = () => localStorage.getItem(GCD_KEY) === '1';
+const gcdOn = () => localStorage.getItem(GCD_KEY) === '1' && !diabloOn();
+/** Diablo mode (DIABLO): four times the mobs, weaker, and blows you step out of. Never with the global cooldown. */
+const DIABLO_KEY = 'laststand-diablo', diabloOn = () => localStorage.getItem(DIABLO_KEY) === '1';
 /** How it's shown, to be picked from (Steve 2026-12-30: every button swept by a bright hand made him "a bit dizzy"): a thin ring round the big button, a faint sweep or a fading shade on them all, or nothing. */
 const GCD_LOOKS = { ring: 'Ring', sweep: 'Soft sweep', fade: 'Fade', none: 'Hidden' } as const, GCD_LOOK_KEY = 'laststand-gcd-look';
 type GcdLook = keyof typeof GCD_LOOKS;
 const gcdLook = (): GcdLook => { const v = localStorage.getItem(GCD_LOOK_KEY); return v && v in GCD_LOOKS ? v as GcdLook : 'ring'; };
-/** Every dungeon and raid open, for trying them out (Settings → Gameplay). */
-const RIFTS_KEY = 'laststand-rifts-any';
-const riftsAny = () => localStorage.getItem(RIFTS_KEY) === '1';
-const mapNorth = () => localStorage.getItem(MAP_KEY) !== '0';
 const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
 const zoomKey = () => (cameraMode() === 'behind' ? `${ZOOM_KEY}-behind` : ZOOM_KEY); // (each view keeps its own)
 const zoomLevel = () => { const z = Number(localStorage.getItem(zoomKey())); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
 /** How far you can see (Settings → View distance): Normal (the original 100 m haze), Far (1.5×, the default) or
- *  Farthest (2×); and the frame-rate counter (Settings → Frame rate), to see what the distance costs on a phone. */
+ *  Farthest (2×); and the frame-rate counter (Settings → Graphics → Frame rate), to see what the distance costs on a phone. */
 /** Last Stand: the high camera sees only a patch round you, so the world is built and drawn only that far (no view-distance setting). */
 const TOP_SIGHT = 0.9;
 /** From behind you look out over the country, so more of it is built, and camps are already standing further off (m; the engine's `State.wake`). */
 const BEHIND = { sight: 1.2, wake: 80 };
 const FPS_KEY = 'laststand-fps', fpsEl = $('fps');
-/** Nameplates on every enemy nearby (the default) or only your target's (Settings → Interface → Nameplates). */
+/** Nameplates on every enemy nearby (the default) or only your target's (Settings → Gameplay → Nameplates). */
 const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, named: 4, broken: 1, wide: 136, above: 17, bare: 4, below: 7, cast: 22, debuffs: 18 }; // (wide: a plate, its level and the quest's sword on its left; named: with more plates than this up, only your target and the rares and villains keep their names, the rest stacked close as bare bars, so a big pack doesn't fill the screen (`bare`: its reach above); px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
 /** A debuff's pop over the mob it takes (px and ms): its size, smaller when more than `crowd` go on at once, how far over
  *  the health bar, each `step` after the last, and no more than `most` at a time. */
@@ -1957,7 +1950,7 @@ async function start() {
   /** A place's lore, then its bosses', each with his picture (the Lore Library's page for it, and the Meeting Stone's). */
   const loreOf = (k: WildKind) => `<p class="lore">${esc(placeLore(k))}</p>${bossesIn(k, SIDE).map(b => `<div class="loreboss"><img src="${asset(`bosses/${b}.webp`)}" alt="" loading="lazy"><h3>${esc(ENEMY_NAMES[b])}</h3><p>${esc(bossLore(b))}</p></div>`).join('')}`;
   /** Whether his lore's open yet, and if not what opens it. */
-  const canRead = (k: WildKind) => (isRift(k) && riftsAny()) || loreOpen(state.level, state.recent, k, SIDE);
+  const canRead = (k: WildKind) => loreOpen(state.level, state.recent, k, SIDE);
   const stepLock = (at: number) => `Level ${ROAD[at].level}`;
   /** A region's places in the library: those your side can go to, and any you've been to all the same. */
   const lorePlaces = (r: { zones: readonly string[] }) => (r.zones as WildKind[]).filter(k => !offLimits(k, SIDE) && !barred(k, profile.cls) || !!state.recent.places?.[k]?.length);
@@ -2164,7 +2157,7 @@ async function start() {
   const TOKEN = '<svg class="token" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#8a5a14"/><circle cx="12" cy="12" r="9" fill="#f0c860"/><circle cx="12" cy="12" r="7" fill="#c98f2c"/><path d="M8.2 9.6a4.6 4.6 0 1 0 7.4 0c-.2 2.6-1.7 3.9-3.5 3.9s-2.6-1.2-2.3-2.7" fill="none" stroke="#fff0b8" stroke-width="1.7" stroke-linecap="round"/></svg>';
   /** The Meeting Stone, once it has a dungeon open to you or yours to go on with: only scenery till then (Steve 2026-12-27: "Meeting
    *  stone shouldn't do anything until the first dungeon is available"). */
-  const stoneInUse = () => riftsAny() || state.rift || stepsOpen(state.level, SIDE) ? stoneAt(state) : null;
+  const stoneInUse = () => state.rift || stepsOpen(state.level, SIDE) ? stoneAt(state) : null;
   /** What can be read at the Lore Library now, and what's come since it was last looked in: it lights up for that (Steve 2026-12-27). */
   const readable = () => REGIONS.flatMap(lorePlaces).filter(canRead);
   const freshLore = () => { const seen = new Set(profile.loreSeen); return readable().filter(k => !seen.has(k)); };
@@ -2198,7 +2191,7 @@ async function start() {
       return `<p class="leftby">${[...by].sort(([a], [b]) => +(b === here) - +(a === here)).map(([k, who]) => `${who.map(esc).join(', ')} (${esc(BIOME_LABEL[k as WildKind])})`).join('<br>')}</p>`;
     };
     if (stepsOpen(state.level, SIDE) !== (profile.stoneOpen ?? 0)) { profile.stoneOpen = stepsOpen(state.level, SIDE); saveProfile(profile); }
-    const r = state.rift, open = (st: Step) => riftsAny() || stepOpen(state.level, st.id, SIDE);
+    const r = state.rift, open = (st: Step) => stepOpen(state.level, st.id, SIDE);
     const furthest = ROAD.reduce((at, st, i) => st.hard <= 1 && stepOpen(state.level, st.id, SIDE) ? i : at, 0); // (nowhere that wants a set first)
     let face: 'dungeon' | 'pieces' | 'arms' | 'lore' | 'all' = 'all', at = ROAD.findIndex(st => st.id === (r && !r.home ? r.id : profile.stoneLast)); // (Steve: "default selected on the previous one ran")
     if (at < 0) at = furthest;
@@ -2582,24 +2575,26 @@ async function start() {
   /** Settings: a page for each kind (as WoW's options), each a list of buttons that go round their choices. */
   const settingsScreen = (from: 'home' | 'pause' = 'home') => {
     statsBtn.classList.add('hidden');
-    const PAGES: [string, string][] = [['game', 'Gameplay'], ['camera', 'Camera'], ['ui', 'Interface'], ['sound', 'Sound']];
-    show(`${topBar('Settings')}<div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="sgfx" class="alt">Graphics</button><button id="sgit" class="alt">Cloud save</button><button id="slog" class="alt">Change log</button><button id="scredits" class="alt">Credits</button><button id="supdate" class="alt">Load latest version</button><button id="back">Back</button><div class="build">Questfall · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
-    for (const el of overlay.querySelectorAll<HTMLElement>('[data-page]')) el.addEventListener('click', () => settingsPage(el.dataset.page as SettingsPage, from));
+    const PAGES: [SettingsPage, string][] = [['game', 'Gameplay'], ['graphics', 'Graphics'], ['sound', 'Sound'], ['system', 'System']]; // (four: Steve 2026-12-30, "there's a lot at the top level")
+    show(`${topBar('Settings')}<div class="scroll">${PAGES.map(([k, n]) => `<button class="alt" data-page="${k}">${n}</button>`).join('')}<button id="back">Back</button><div class="build">Questfall · ${new Date(__BUILT_AT__).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></div>`);
+    for (const el of overlay.querySelectorAll<HTMLElement>('[data-page]')) el.addEventListener('click', () => { const k = el.dataset.page as SettingsPage; if (k === 'graphics') graphicsScreen(from); else if (k === 'system') systemScreen(from); else settingsPage(k, from); });
+    wireBack(() => (from === 'pause' ? pauseMenu() : title()));
+  };
+  type SettingsPage = 'game' | 'graphics' | 'sound' | 'system';
+  /** System: your save, and the game itself. */
+  const systemScreen = (from: 'home' | 'pause') => {
+    show(`${topBar('System')}<div class="scroll"><button id="sgit" class="alt">Cloud save</button><button id="slog" class="alt">Change log</button><button id="supdate" class="alt">Load latest version</button><button id="scredits" class="alt">Credits</button><button id="back">Back</button></div>`);
     $('sgit').addEventListener('click', () => githubScreen(from));
-    $('sgfx').addEventListener('click', () => graphicsScreen(from));
     $('slog').addEventListener('click', () => changeLogScreen(from));
     $('scredits').addEventListener('click', () => creditsScreen(from));
     $('supdate').addEventListener('click', () => void loadLatest());
-    wireBack(() => (from === 'pause' ? pauseMenu() : title()));
+    wireBack(() => settingsScreen(from));
   };
-  type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
-  const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
+  const settingsPage = (page: 'game' | 'sound', from: 'home' | 'pause', again = false) => {
     const again_ = () => settingsPage(page, from, true);
-    const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
-    const body: Record<SettingsPage, string> = {
-      game: `<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="shints" class="alt"${tipsOn() && !done.size ? ' disabled' : ''}>${tipsOn() && !done.size ? 'Hints reset' : 'Reset hints'}</button><button id="slefty" class="alt">Left hand mode: ${lefty() ? 'On' : 'Off'}</button><button id="sgcd" class="alt">Global cooldown: ${gcdOn() ? 'On' : 'Off'}</button>${gcdOn() ? `<button id="sgcdlook" class="alt">Cooldown display: ${GCD_LOOKS[gcdLook()]}</button>` : ''}<button id="srifts" class="alt">Dungeons: ${riftsAny() ? 'All open' : 'As you reach them'}</button>`,
-      camera: `${BEHIND_VIEW ? `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button>` : ''}<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
-      ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
+    const TITLE = { game: 'Gameplay', sound: 'Sound' };
+    const body = {
+      game: `${BEHIND_VIEW ? `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button>` : ''}<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Left hand mode: ${lefty() ? 'On' : 'Off'}</button><button id="sdiablo" class="alt">Diablo mode: ${diabloOn() ? 'On' : 'Off'}</button><button id="sgcd" class="alt"${diabloOn() ? ' disabled' : ''}>Global cooldown: ${gcdOn() ? 'On' : 'Off'}</button>${gcdOn() ? `<button id="sgcdlook" class="alt">Cooldown display: ${GCD_LOOKS[gcdLook()]}</button>` : ''}`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
     };
     show(`${topBar(TITLE[page])}<div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
@@ -2608,21 +2603,20 @@ async function start() {
     on('zin', () => zoomBy(ZOOM.step)); on('zout', () => zoomBy(-ZOOM.step));
     on('smusic', () => setMusicSetting((musicSetting() + 1) % MUSIC_LEVELS.length));
     on('ssound', toggleMute);
-    on('sfps', () => { localStorage.setItem(FPS_KEY, fpsOn() ? '0' : '1'); fpsEl.hidden = !fpsOn(); });
     on('splates', () => localStorage.setItem(PLATES_KEY, platesAll() ? 'target' : 'all'));
-    on('sguide', () => localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'));
     on('sqarrow', () => localStorage.setItem(QARROW_KEY, qArrowOn() ? '0' : '1'));
+    on('sdiablo', () => localStorage.setItem(DIABLO_KEY, diabloOn() ? '0' : '1'));
     on('sgcd', () => localStorage.setItem(GCD_KEY, gcdOn() ? '0' : '1'));
     on('sgcdlook', () => { const all = Object.keys(GCD_LOOKS) as GcdLook[]; localStorage.setItem(GCD_LOOK_KEY, all[(all.indexOf(gcdLook()) + 1) % all.length]); });
-    on('srifts', () => localStorage.setItem(RIFTS_KEY, riftsAny() ? '0' : '1'));
-    on('stips', () => localStorage.setItem(TIPS_KEY, tipsOn() ? '0' : '1'));
-    on('shints', () => { done.clear(); keepHints(done); movedFor = 0; profile.hints = profile.hints?.filter(h => h !== 'cool' && h !== 'short' && h !== 'run'); saveProfile(profile); localStorage.setItem(TIPS_KEY, '1'); }); // (each shown again as it's next needed, helper tips back on for them)
+    on('stips', () => { // (switched on again, each shown afresh as it's next needed)
+      const on = !tipsOn(); localStorage.setItem(TIPS_KEY, on ? '1' : '0'); if (!on) return;
+      done.clear(); keepHints(done); movedFor = 0; profile.hints = profile.hints?.filter(h => h !== 'cool' && h !== 'short' && h !== 'run'); saveProfile(profile);
+    });
     on('slefty', () => { localStorage.setItem(LEFTY_KEY, lefty() ? '0' : '1'); placeButtons(); });
     on('spad', () => { // (Drag → Joystick → Arrows; a tablet has no Drag)
       const m = moveMode(), next: MoveMode = m === 'drag' ? 'pad' : m === 'pad' ? 'arrows' : isTablet(innerWidth, innerHeight) ? 'pad' : 'drag';
       localStorage.setItem(PAD_KEY, next === 'arrows' ? 'arrows' : next === 'pad' ? '1' : '0'); fitPad();
     });
-    on('smap', () => localStorage.setItem(MAP_KEY, mapNorth() ? '0' : '1'));
     if (BEHIND_VIEW) on('scam', () => { localStorage.setItem(CAMERA_KEY, cameraMode() === 'behind' ? 'top' : 'behind'); setView(); });
     wireBack(() => settingsScreen(from));
   };
@@ -2630,10 +2624,10 @@ async function start() {
    *  next launch); Reset puts them all back. */
   const graphicsScreen = (from: 'home' | 'pause', again = false) => {
     statsBtn.classList.add('hidden');
-    const NAMES: Record<keyof Gfx, string> = { shadows: 'Shadows', shadowDist: 'Shadow distance', res: 'Resolution', fps: 'Frame rate cap', cover: 'Ground cover', particles: 'Particles', outline: 'Mob outlines', aa: 'Anti-aliasing' };
+    const NAMES: Record<keyof Gfx, string> = { shadows: 'Shadows', res: 'Resolution', fps: 'Frame rate cap', cover: 'Ground cover', particles: 'Particles', aa: 'Anti-aliasing' };
     const keys = Object.keys(NAMES) as (keyof Gfx)[];
     const now = (k: keyof Gfx) => (GFX_CHOICES[k] as readonly (readonly [unknown, string])[]).find(c => c[0] === GFX[k])?.[1] ?? '';
-    show(`${topBar('Graphics')}<div class="scroll">${keys.map(k => `<button id="g_${k}" class="alt"><span>${NAMES[k]}: ${now(k)}</span></button>`).join('')}
+    show(`${topBar('Graphics')}<div class="scroll">${keys.map(k => `<button id="g_${k}" class="alt"><span>${NAMES[k]}: ${now(k)}</span></button>`).join('')}<button id="sfps" class="alt">Frame rate counter: ${fpsOn() ? 'Shown' : 'Hidden'}</button>
       <small class="hint">Lower settings run cooler and last longer on a phone. Anti-aliasing changes the next time the game starts.</small>
       <button id="greset" class="alt">Reset to defaults</button><button id="back">Back</button></div>`, false, again);
     for (const k of keys) $(`g_${k}`).addEventListener('click', () => {
@@ -2641,13 +2635,14 @@ async function start() {
       (GFX as unknown as Record<string, unknown>)[k] = cs[(i + 1) % cs.length][0];
       saveGfx(); view.applyGfx(); graphicsScreen(from, true);
     });
+    $('sfps').addEventListener('click', () => { localStorage.setItem(FPS_KEY, fpsOn() ? '0' : '1'); fpsEl.hidden = !fpsOn(); graphicsScreen(from, true); });
     $('greset').addEventListener('click', () => { Object.assign(GFX, GFX_DEFAULT); saveGfx(); view.applyGfx(); graphicsScreen(from, true); });
     wireBack(() => settingsScreen(from));
   };
   /** Credits: everyone whose work is in the game. */
   const changeLogScreen = (from: 'home' | 'pause') => {
     show(`${topBar('Change log')}<div class="scroll"><div class="changelog">${CHANGE_LOG.map(d => `<h2>${dayName(d.day)}</h2><ul>${d.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`).join('')}</div><button id="back">Back</button></div>`);
-    wireBack(() => settingsScreen(from));
+    wireBack(() => systemScreen(from));
   };
   const creditsScreen = (from: 'home' | 'pause') => {
     const who = (title: string, lines: string[]) => `<div class="credit"><h2>${title}</h2>${lines.map(l => `<p>${l}</p>`).join('')}</div>`;
@@ -2658,7 +2653,7 @@ async function start() {
       ${who('Icons', [`game-icons.net by ${[...new Set([...ICON_AUTHORS, ...CREST_AUTHORS])].sort().map(a => a.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ')).join(', ')}, adapted (CC BY 3.0)`])}
       ${who('Fonts', ['Marcellus by Astigmatic, Metamorphous by Sorkin Type, Cinzel by Natanael Gama, Spectral by Production Type, Alegreya Sans by Huerta Tipográfica (SIL Open Font License)'])}
       <button id="back">Back</button></div>`);
-    wireBack(() => settingsScreen(from));
+    wireBack(() => systemScreen(from));
   };
   /** Saving to GitHub: link a token (this device only), save now, or load GitHub's copy. */
   const githubScreen = (from: 'home' | 'pause', note = '') => {
@@ -2669,7 +2664,7 @@ async function start() {
       ? `<div class="statlist"><span>Last saved</span><b>${when || '—'}</b></div><button id="gsave">Save now</button><button id="gload" class="alt">Load from GitHub</button><button id="gunlink" class="alt">Unlink</button>`
       : `<input id="gtoken" type="password" placeholder="GitHub token" autocomplete="off"><button id="glink">Link</button>`}
       ${note ? `<small class="hint">${note}</small>` : ''}<button id="back">Back</button></div>`);
-    wireBack(() => settingsScreen(from));
+    wireBack(() => systemScreen(from));
     const said: Record<SyncResult, string> = { saved: 'Saved', 'no-token': 'No token', 'bad-token': 'Token refused', failed: 'Couldn\'t reach GitHub' };
     if (!linked) {
       $('glink').addEventListener('click', async () => {
@@ -2929,7 +2924,7 @@ async function start() {
     }
   };
   // Nameplates over enemies' heads, as Classic WoW's (Steve 2026-12-18: "the health plate of the enemies you're
-  // targeting, just like WoW"; then, from a WoW clip, every enemy nearby, unless Settings → Interface → Nameplates says
+  // targeting, just like WoW"; then, from a WoW clip, every enemy nearby, unless Settings → Gameplay → Nameplates says
   // target only): its name, a red health bar (yellow for those that leave you be) and its level in a box on the right,
   // where its own little bar was; the quest's sword on a medal on the left for one the quest wants; a
   // caster's spell winding up in a cast bar under it; and its debuffs under that (Steve 2026-12-19). Your target's is lit (gold name, full strength), the others' bars dimmed.
@@ -3102,7 +3097,7 @@ async function start() {
   let skipFlight = false;
   let goal: ReturnType<typeof objective> = null, goalAt = 0, goalQuest = '';
   let arrowWay: ReturnType<typeof questWay> = null, arrowAt = 0, arrowKey = '';
-  // The frame-rate counter (Settings → Frame rate): frames a second over each half second, and the resolution the
+  // The frame-rate counter (Settings → Graphics → Frame rate): frames a second over each half second, and the resolution the
   // adaptive scaling has settled on (a slow phone drops resolution before it drops frames).
   let fpsN = 0, fpsT = performance.now();
   let budget = 0, lastNow = performance.now();
@@ -3137,7 +3132,7 @@ async function start() {
           if (pendingAbandon !== null) { inp.abandon = pendingAbandon; pendingAbandon = null; }
           if (pendingTalk !== null) { inp.talk = pendingTalk; inp.pick = pendingPick; pendingTalk = null; pendingPick = 0; }
           if (pendingHearth) { inp.hearth = true; pendingHearth = false; }
-          if (pendingRift) { inp.rift = pendingRift; inp.riftAny = riftsAny(); pendingRift = null; }
+          if (pendingRift) { inp.rift = pendingRift; pendingRift = null; }
           if (pendingTrade) { inp.trade = pendingTrade; pendingTrade = null; }
           if (pendingBoard) { inp.board = pendingBoard; inp.boardQuest = pendingBoardQuest; pendingBoard = pendingBoardQuest = null; }
           if (pendingVisit) { inp.visit = pendingVisit; pendingVisit = null; }
@@ -3149,6 +3144,7 @@ async function start() {
           if (pendingLoot) { inp.loot = true; pendingLoot = false; }
           state.wake = cameraMode() === 'behind' ? BEHIND.wake : undefined;
           if (gcdOn()) inp.paced = true;
+          if (diabloOn()) inp.diablo = true;
           const r = step(state, inp);
           state = r.state;
           const by = state.player.pos, was = prev.player.pos;
@@ -3439,7 +3435,7 @@ async function start() {
       bPrev.style.left = `${Math.round(innerWidth / 2 - TARGET_BTNS.apart)}px`; bNext.style.left = `${Math.round(innerWidth / 2 + TARGET_BTNS.apart)}px`;
     }
     view.marker(p.auto ? p.target : null, false); view.aim(tgt?.id ?? null); // (your target, marked and outlined)
-    minimap.setWorld(state.worldSeed, zone(state.worldSeed)); if (now - mapAt >= MAP_EVERY) { mapAt = now; minimap.draw(p.pos, p.facing, mapNorth() ? Math.PI : view.camYaw, mapGoals(), mapMarks()); } // (its soft shadows are slow to paint, and he crosses about a pixel of it in that time)
+    minimap.setWorld(state.worldSeed, zone(state.worldSeed)); if (now - mapAt >= MAP_EVERY) { mapAt = now; minimap.draw(p.pos, p.facing, Math.PI, mapGoals(), mapMarks()); } // (its soft shadows are slow to paint, and he crosses about a pixel of it in that time)
     // (The place he's in under the map, as WoW's subzone.)
     { const z = zone(state.worldSeed), k = placeAt(z, p.pos);
       const name = z.kind === 'town' ? z.name : k >= 0 ? placesOf(z)[k].name : BIOME_LABEL[z.kind];
@@ -3447,7 +3443,7 @@ async function start() {
     // The way to the quest's mobs, worked out four times a second (routing over the paths is too much for every frame).
     const gk = `${state.worldSeed}:${state.givers.map(g => `${g.quest}:${g.status}`).join(',')}:${state.boss}:${state.phase}`;
     if (now - goalAt > 250 || goalQuest !== gk) { goal = objective(state); goalAt = now; goalQuest = gk; }
-    view.pointTo(guideOn() || state.phase === 'ghost' || (state.level < GUIDE_UNTIL && !questsOn(state)) ? goal : null, state.phase === 'dead'); // (the waypoint arrow, if switched on in Settings; a ghost's always, to its corpse; a new character's below level 3 with no quest, to a giver)
+    view.pointTo(state.phase === 'ghost' || (state.level < GUIDE_UNTIL && !questsOn(state)) ? goal : null, state.phase === 'dead'); // (the waypoint arrow: a ghost's, to its corpse; a new character's below level 3 with no quest, to a giver)
     // The golden arrow head round him, to the nearest quest objective, worked out as often (and at once when the quests change).
     const tk = `${state.rift?.zone}:${!!state.rift?.home}:${gk}`;
     if (now - arrowAt > 250 || arrowKey !== tk) { arrowWay = questWay(state); arrowAt = now; arrowKey = tk; }
