@@ -6,7 +6,7 @@ import { capitalDoor } from './capitals';
 import { CITY_NAMES, hallsIn, type City, type Faction } from './sides';
 import { grid } from './posts';
 import { orgDoor } from './orgrimar';
-import { YARD, isTall, pactDoor, pactRoom, pactSolids } from './pactTowns';
+import { YARD, isTall, modelOf, pactDoor, pactRoom, pactSolids } from './pactTowns';
 import type { Job } from './townLife';
 import type { Vec } from './types';
 import { rand } from './rng';
@@ -204,10 +204,11 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   };
   if (walled) (['n', 's', 'w', 'e'] as Side[]).filter(s => !front.includes(s)).forEach(wallRun);
   // (On the water its walls have no corner: they run on out into it and end in a tower, the harbour between them.)
-  const arm = walled && front.length && !kit && !settle?.stakes ? HARBOUR_ARM * seg : 0, jetty = (x: number, z: number, o: Vec, ns: boolean) => {
+  const arm = walled && front.length && !settle?.stakes ? HARBOUR_ARM * seg : 0, jetty = (x: number, z: number, o: Vec, ns: boolean) => {
     for (let k = 0; k < HARBOUR_ARM; k++) {
       const at = { x: x + o.x * (k + 0.5) * seg, z: z + o.z * (k + 0.5) * seg };
-      pieces.push({ kind: `t_wall${own}`, ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, sy: 0.4 });
+      if (kit) for (const f of [-seg / 4, seg / 4]) pieces.push({ kind: `t_wall_pt${f > 0 ? kit.between ?? kit.wall : kit.wall}`, x: at.x + Math.abs(o.x) * f, z: at.z + Math.abs(o.z) * f, rot: ns ? 0 : Math.PI / 2, scale: 1, r: 0, sy: 0.65 });
+      else pieces.push({ kind: `t_wall${own}`, ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, sy: 0.4 });
       for (let f = -seg / 2; f <= seg / 2; f += 1.6) pieces.push({ kind: '_wall', x: at.x + o.x * f, z: at.z + o.z * f, rot: 0, scale: 1, r: 1 });
     }
   }, corner = (x: number, z: number): Vec | null => { const [h, v]: Side[] = [x < mid.x ? 'w' : 'e', z < mid.z ? 'n' : 's']; if (front.includes(h) && front.includes(v)) return null; const o = SIDE_OUT[front.includes(h) ? h : v], a = front.includes(h) || front.includes(v) ? arm : 0; return { x: x + o.x * a, z: z + o.z * a }; };
@@ -221,7 +222,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     const end = corner(cx, cz);
     if (!walled || !end) { r(); continue; } // (an open settlement: no towers; nor where the harbour is)
     const { x, z } = end, w = cz === z0 && watch === cx && z === cz && x === cx;
-    if (kit) { if (w && kit.watch) pieces.push({ kind: `t_watch_pt${kit.watch[0]}`, x, z, rot: 0, scale: 1, r: 1.8 }); continue; }
+    if (kit?.corner) { pieces.push({ kind: `t_watch_pt${kit.corner}`, x, z, rot: 0, scale: 0.8, r: 1.4, sy: cz === z1 ? 0.5 : 0.85 }); continue; }
+    if (kit) { if (cz === z0 && watch === cx && kit.watch) pieces.push({ kind: `t_watch_pt${kit.watch[0]}`, x, z, rot: 0, scale: 1, r: 1.8 }); continue; }
     if (settle?.stakes && !w) { r(); continue; } // (a palisade: its one watchtower, no stone ones)
     pieces.push(w ? { kind: `t_watch_${paint}`, x, z, rot: square(x, z), scale: S, r: 2.2 } : { kind: `t_tower_${paint}`, x, z, rot: r() * 6.28, scale: S, r: 2, ...(cz === z1 ? { sy: 0.45 } : {}) });
   }
@@ -352,7 +354,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     if (!stand(halls)) { pieces.length = up[0]; placed.length = up[1]; stand([...halls].reverse()); } // (no room left for the second: that one first)
     // (The widest first, while there's room.)
     for (const id of [kit.stall, ...kit.homes].sort((a, b) => pactRoom(b) - pactRoom(a))) raise(`t_${id === kit.stall ? 'market' : 'home'}_pt${id}`, id);
-    for (const id of walled ? kit.watch?.slice(1) ?? [] : kit.watch ?? []) raise(`t_watch_pt${id}`, id);
+    for (const id of walled && !kit.corner ? kit.watch?.slice(1) ?? [] : kit.watch ?? []) raise(`t_watch_pt${id}`, id);
     for (const [kind, rr] of kit.about ?? []) { const p = site(rr, undefined, 300, () => true); if (p) { placed.push({ ...p, rr }); pieces.push({ kind, ...p, rot: 0, scale: 1, r: rr }); } }
   } else if (village) {
     // (The market, the only place to sell (Steve 2026-12-18), the inn's house and the great building on their own sides, then the other homes. No tavern: the city's is the only one, Steve 2026-12-20.)
@@ -513,7 +515,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
         if (gap > bare) { best = p; bare = gap; }
       }
       if (!best) continue;
-      pieces.push({ kind: `lm_pt_${id}`, ...best, rot: (gr() - 0.5) * 1.2, scale: 1, r: rad }); // (facing you, more or less)
+      pieces.push({ kind: modelOf(id), ...best, rot: (gr() - 0.5) * 1.2, scale: 1, r: rad }); // (facing you, more or less)
       placed.push({ ...best, rr: rad });
     }
     for (let n = 0, k = 0, missed = 0; n < SETTLE_BITS && k < 500; k++) {

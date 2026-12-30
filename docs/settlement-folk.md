@@ -18,7 +18,7 @@ from humans by name. The counts are therefore close, not exact.
 | wetlands | Menethil Harbor | 23 dwarf, 12 human, 1 gnome |
 | arathi | Refuge Pointe | 33 human, 5 dwarf |
 | hillsbrad | Southshore | 43 human, 1 dwarf |
-| plague, alterac | Chillwind Camp (Alterac has no town of its own) | 10 human, 2 gnome, 1 dwarf |
+| plague, alterac | Chillwind Camp; Alterac's Chillwind Point | 10 human, 2 gnome, 1 dwarf |
 | hinterlands | Aerie Peak | 9 dwarf |
 | silverpine | The Sepulcher | 21 undead, 1 tauren |
 | tirisfal | Brill | 38 undead |

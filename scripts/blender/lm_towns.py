@@ -149,7 +149,7 @@ def slabinn(name, st, top, seed, snow=False, cloth=None):
     return k
 COPPER = P('#8a5a34', '#a87448', 0.72, 0.25)
 
-def foothold(name='lm_pt_foothold', st=WHITE, tiles=BLUE_R, wood=TIMBER, seed=814, door=P('#a04a28', '#b85e38', 0.85, 0.2)):
+def foothold(name='lm_pt_foothold', st=WHITE, tiles=BLUE_R, wood=TIMBER, seed=814, door=P('#a04a28', '#b85e38', 0.85, 0.2), trees=True):
     """Theramore's Foothold Citadel: two square towers of smooth pale stone, drawn in as they rise, the right one the taller, timber up every
     corner and round their waists, under low blue roofs on brackets; between them a pedimented hall with a deep arch over a red door."""
     k = Town(name, seed, st); y = 1.2; F = y - 1.5
@@ -173,7 +173,7 @@ def foothold(name='lm_pt_foothold', st=WHITE, tiles=BLUE_R, wood=TIMBER, seed=81
     k.box((2.4, 1.6, 0.16), (0, F - 0.9, 0), paint=st.tones[0]); k.box((1.9, 0.5, 0.08), (0, F - 1.9, 0), paint=st.foot)
     for s in (-1, 1):   # the low wall before it, its posts, the city's shields and the cypresses
         k.box((2.7, 0.3, 0.5), (s * 2.6, F - 1.25, 0), paint=st.tones[1]); k.box((2.8, 0.38, 0.12), (s * 2.6, F - 1.25, 0.5), paint=st.trim); [k.box((0.36, 0.42, 0.78), (s * x, F - 1.25, 0), paint=st.tones[2]) for x in (1.3, 4.0)]
-        [k.cypress(s * x, F - 0.7, h) for x, h in ((1.75, 1.7), (4.35, 1.5))]
+        if trees: [k.cypress(s * x, F - 0.7, h) for x, h in ((1.75, 1.7), (4.35, 1.5))]
     return k
 
 def citadel(name, st, tiles, seed, flat=False, door=P('#a04a38', '#b85e48', 0.85, 0.2)):

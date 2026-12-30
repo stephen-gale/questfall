@@ -17,10 +17,10 @@ have the mobs be the relevant race(s)". Counted from WoW's own maps and spawns: 
 | Wetlands | Menethil Harbor (dwarf, human) |  |
 | Arathi Highlands | Refuge Pointe (human, dwarf) | Dabyrie's Farmstead (human) |
 | Hillsbrad Foothills | Southshore (human) | Hillsbrad Fields (human); Dun Garok (dwarf) |
-| Alterac Mountains | Chillwind Camp (human, gnome, dwarf) | Dalaran (human, gnome) |
+| Alterac Mountains | Chillwind Point (human, gnome, dwarf) | Dalaran (human, gnome) |
 | The Hinterlands | Aerie Peak (dwarf) | Quel'Danil Lodge (highelf) |
 | Silverpine Forest |  | Ambermill (human) |
-| Western Plaguelands | Chillwind Point (human, gnome, dwarf) |  |
+| Western Plaguelands | Chillwind Camp (human, gnome, dwarf) |  |
 | Badlands |  | Hammertoe's Digsite (dwarf) |
 | Burning Steppes | Morgan's Vigil (human, dwarf, gnome, nightelf) |  |
 | Swamp of Sorrows |  | The Harborage (draenei) |

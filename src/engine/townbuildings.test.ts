@@ -21,7 +21,7 @@ it('every settlement either side has is on the list of what WoW builds there', (
 });
 it('and each building listed stands there, or has its reason', () => {
   for (const t of towns) if (t.owed === undefined) {
-    const got = t.zone === 'mark' ? [] : zone(zoneSeed(seedFor(7, t.side as Faction), t.zone as ZoneId)).town!.pieces.map(p => pactModel(p.kind)?.replace('lm_pt_', ''));
+    const got = t.zone === 'mark' ? [] : zone(zoneSeed(seedFor(7, t.side as Faction), t.zone as ZoneId)).town!.pieces.map(p => (pactModel(p.kind) ?? p.kind).replace('lm_pt_', ''));
     expect(t.rows.length, t.name).toBeGreaterThan(0);
     for (const r of t.rows) {
       const [, ours, why] = /^.+? (?:= (\w+)(?: \(.+\))?|- (.+))$/.exec(r) ?? [];
@@ -34,4 +34,4 @@ it('and those not gone through yet only get fewer', () => {
   expect(towns.filter(t => t.owed === '').length).toBeLessThanOrEqual(OWED);
   expect(towns.filter(t => t.owed === 'pictures').length).toBeLessThanOrEqual(PICTURED);
 });
-const OWED = 54, PICTURED = 51;
+const OWED = 24, PICTURED = 51;

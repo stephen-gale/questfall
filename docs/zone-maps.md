@@ -33,11 +33,11 @@ A zone's **look** is whose ground, scenery, light and boss it has; zones sharing
 | [Wetlands](zone-maps/wetlands.jpg) | `wetlands` | Wetlands | 20–27 | Menethil Harbor | swamp |
 | [Arathi Highlands](zone-maps/arathi.jpg) | `arathi` | Arathi Highlands | 30–37 | Refuge Pointe | hinterlands |
 | [Hillsbrad Foothills](zone-maps/hillsbrad.jpg) | `hillsbrad` | Hillsbrad Foothills | 20–32 | Southshore | hinterlands |
-| [Alterac Mountains](zone-maps/alterac.jpg) | `alterac` | Alterac Mountains | 30–37 | Chillwind Camp | snow |
+| [Alterac Mountains](zone-maps/alterac.jpg) | `alterac` | Alterac Mountains | 30–37 | Chillwind Point | snow |
 | [The Hinterlands](zone-maps/hinterlands.jpg) | `hinterlands` | The Hinterlands | 40–47 | Aerie Peak | hinterlands |
 | [Silverpine Forest](zone-maps/silverpine.jpg) | `silverpine` | Silverpine Forest | 10–17 | The Sepulcher | haunted |
 | [Tirisfal Glades](zone-maps/tirisfal.jpg) | `tirisfal` | Tirisfal Glades | 1–9 | Brill | haunted |
-| [Western Plaguelands](zone-maps/wpl.jpg) | `plague` | Western Plaguelands | 51–55 | Chillwind Point | plague |
+| [Western Plaguelands](zone-maps/wpl.jpg) | `plague` | Western Plaguelands | 51–55 | Chillwind Camp | plague |
 | [Eastern Plaguelands](zone-maps/epl.jpg) | `epl` | Eastern Plaguelands | 53–58 | Light's Hope Chapel | plague |
 | [Badlands](zone-maps/badlands.jpg) | `badlands` | Badlands | 35–42 | Kargath | canyons |
 | [Searing Gorge](zone-maps/searinggorge.jpg) | `searinggorge` | Searing Gorge | 45–47 | Thorium Point | peaks |

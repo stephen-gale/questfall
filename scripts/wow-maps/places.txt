@@ -210,7 +210,7 @@ Tarren Mill
 
 # alterac
 Lordamere Internment Camp
-Chillwind Point = Chillwind Camp
+Chillwind Point
 Corrahn's Dagger
 Crushridge Hold
 Dalaran
@@ -276,7 +276,7 @@ Zeppelin Landing = The Zeppelin Tower
 # plague
 Ruins of Andorhal
 Bulwark
-Chillwind Camp = Chillwind Point
+Chillwind Camp
 Dalson's Tears
 Darrowmere Lake
 Caer Darrow = Darrowmere Lake
