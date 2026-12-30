@@ -13,12 +13,12 @@ import { GAME_ICONS } from './gameIcons';
 import { markTexture } from './folk';
 import { pinOf, soft } from './mapPins';
 
-/** Something else worth going to: loot lying about (its rarity's colour), a quest giver, the bounty board with a quest to hand in, a flight master, a rare elite or one of a dungeon's bosses before its last. */
+/** Something else worth going to: loot lying about (its rarity's colour), a quest giver, the bounty board with a quest to hand in, a flight master, a rare elite, a named villain or one of a dungeon's bosses before its last (both 'boss', told by colour). */
 export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'board' | 'flight' | 'rare' | 'boss' | 'gather'; colour: string; glyph?: string; name?: string } // (name: what a tap on the zone's map says)
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
 export type Goal = Vec & { glyph?: string; name?: string }; // (name: a dungeon's last boss's)
-/** The medals of a dungeon's bosses: those before its last, and the last. */
-export const SUB_BOSS = '#d08a3c', LAST_BOSS = '#d8482e';
+/** The medals of a zone's named villains, and of a dungeon's bosses: those before its last, and the last. */
+export const VILLAIN = '#c3ccd8', SUB_BOSS = '#d08a3c', LAST_BOSS = '#d8482e';
 
 const PX = 2; // map pixels a metre
 const CLOCK = 0.83; // how far down the window the clock starts (#clock in style.css), from its middle (0) to its edge (1)
@@ -161,7 +161,7 @@ export class MiniMap {
       const dx = m.x - p.x, dz = m.z - p.z, x = (dx * c - dz * sn) * PX * k, y = (dx * sn + dz * c) * PX * k;
       if (Math.hypot(x, y) < rim) mark(g, r + x, r + y, 10 * S / 100, m);
     };
-    // The nearest rare elite and the nearest of a dungeon's bosses, if none is in the window (under the quest's mark, if they're the same way).
+    // The nearest rare elite and the nearest of a dungeon's bosses or a zone's villains, if none is in the window (under the quest's mark, if they're the same way).
     const afar = (m: Mark) => Math.hypot(m.x - p.x, m.z - p.z), edged: Mark[] = [];
     for (const kind of ['rare', 'boss']) {
       const m = marks.filter(m => m.kind === kind).sort((a, b) => afar(a) - afar(b))[0], way = m && beyond(m);
@@ -217,7 +217,7 @@ export function arrow(g: CanvasRenderingContext2D, x: number, y: number, u: numb
 
 /** The quest's mark: the gold sword the quest's mobs have by their health bars, `size` across, centred on x, y. */
 const SWORD = new Path2D(GAME_ICONS.strike);
-function questMark(g: CanvasRenderingContext2D, x: number, y: number, size: number) {
+export function questMark(g: CanvasRenderingContext2D, x: number, y: number, size: number) {
   g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 512, size / 512);
   soft(g, size * 0.3); g.fillStyle = '#ffd24a'; g.fill(SWORD); g.fill(SWORD);
   g.restore();

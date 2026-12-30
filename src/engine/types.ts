@@ -222,6 +222,7 @@ export interface State {
   /** Each wild zone's treasure chest (chests.ts, CHEST): at which of its spots one stands (-1: none just now), the spot
    *  the last one stood at, and seconds till the next might appear (counting wherever you are). */
   rares?: Partial<Record<ZoneKind, RareRoll>>; // each zone's rare elite, as last settled; one that's `up` is till he's slain (updateRare)
+  met?: string[]; // the named villains on the maps, by name: those you've been near, or all of a zone's with its boss and places done (spotVillains)
   chests?: Partial<Record<ZoneKind, { at: number; last: number; t: number }>>;
   /** Professions (professions.ts; off until PROFESSIONS.on): what the character has made, each zone's veins, herbs and
    *  pools picked (which spot, seconds till it's back), and blows landed towards the next rally, or left of it (below 0). */
