@@ -5,6 +5,7 @@ import { CHAMPIONS } from '../engine/encounters';
 import type { EnemyType } from '../engine/tuning';
 import type { ClassId, GearSlot } from '../engine/loot';
 import type { Person } from './costume';
+import { LORD_PEOPLE } from './lordPeople';
 import type { RaceId } from './races';
 
 const ARMOUR: readonly GearSlot[] = ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet'];
@@ -46,4 +47,4 @@ export const FOE_PEOPLE: Readonly<Record<string, Person>> = {
 };
 FOE_PEOPLE['Caiphus the Stern'].cut = 'bald'; // (as WoW's)
 /** The bosses drawn as people, dressed piece by piece on the players' own figure, by kind. */
-export const BOSS_PEOPLE: Partial<Record<EnemyType, Person>> = { overlord: CREW['High Overlord Saurfang'], wushoolay: CREW.Wushoolay };
+export const BOSS_PEOPLE: Partial<Record<EnemyType, Person>> = { ...LORD_PEOPLE, overlord: CREW['High Overlord Saurfang'], wushoolay: CREW.Wushoolay };

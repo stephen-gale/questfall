@@ -1,0 +1,3 @@
+# The clothes of the bosses who are of a playable people and drawn on the players' figure (src/engine/guardians.ts), by their id: as people.txt's lines,
+# each piece drawn after WoW's own model of him seen from all sides (scripts/suits/suits_lord_*.py). `python3 scripts/villains/people.py lords` makes src/ui/lordPeople.ts.
+

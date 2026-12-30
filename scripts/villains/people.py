@@ -78,16 +78,19 @@ def people(file=HERE / 'people.txt'):
     return out
 
 
-def write():
+def write(file=HERE / 'people.txt', to='villainPeople', of='VILLAIN_PEOPLE'):
     rows = [f"  {json.dumps(n, ensure_ascii=False)}: {{ cls: '{p['cls']}', race: '{p['race']}', sex: '{p['sex']}'"
             + ''.join(f', {k}: 0x{p[k]:06x}' for k in ('hair', 'skin', 'beardhair') if k in p) + ''.join(f", {k}: '{p[k]}'" for k in ('cut', 'beard') if k in p) + (f", face: '{p['face'].replace('_', ' ')}'" if 'face' in p else '') + ''.join(f", {k}: '{p[k]}'" for k in ('skirt', 'hat') if k in p)
             + f", worn: {{ {', '.join(f'{s}: {w!r}' for s, w in p['worn'].items())} }}"
-            + (f", plain: {{ {', '.join(f'{s}: ' + (repr(c) if c == 'bare' else f"{{ crop: 0x{c['crop']:06x} }}" if isinstance(c, dict) else f'0x{c:06x}') for s, c in p['plain'].items())} }}" if p['plain'] else '') + ' },\n' for n, p in people().items()]
-    (ROOT / 'src/ui/villainPeople.ts').write_text(
-        "// Made by scripts/villains/people.py from scripts/villains/people.txt: change that and make it again.\nimport type { Person } from './costume';\n\n"
-        + 'export const VILLAIN_PEOPLE: Readonly<Record<string, Person>> = {\n' + ''.join(rows) + '};\n')
+            + (f", plain: {{ {', '.join(f'{s}: ' + (repr(c) if c == 'bare' else f"{{ crop: 0x{c['crop']:06x} }}" if isinstance(c, dict) else f'0x{c:06x}') for s, c in p['plain'].items())} }}" if p['plain'] else '') + ' },\n' for n, p in people(file).items()]
+    (ROOT / f'src/ui/{to}.ts').write_text(
+        f"// Made by scripts/villains/people.py from scripts/villains/{Path(file).name}: change that and make it again.\nimport type {{ Person }} from './costume';\n\n"
+        + f'export const {of}: Readonly<Record<string, Person>> = {{\n' + ''.join(rows) + '};\n')
     print(len(rows), 'people')
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['lords']:  # (the bosses')
+        write(HERE / 'lords.txt', 'lordPeople', 'LORD_PEOPLE')
+        sys.exit()
     print(json.dumps(people(*sys.argv[2:3]), ensure_ascii=False)) if sys.argv[1:2] == ['json'] else write()

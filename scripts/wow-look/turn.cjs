@@ -11,10 +11,11 @@
 //                    id its race and sex (1 a Human man, 2 woman, 3 Orc man ... : (race - 1) * 2 + 1, + 1 for a woman)
 //   part: 'whole' (the default), 'up' (head to belt), 'low' (belt to boots), or a list of them: a picture each.
 // Made as <out dir>/<name>-<part>.jpg, 2000 by 1000. What's fetched is kept in /tmp/wow-look (CACHE), so a second look is quick.
+// An NPC is shown as he was up to Wrath: today's WoW has remade many (Hogger, gnolls, dragons) in a later look we don't follow (NEW=1 shows that one).
 // WoW's pictures never go into this repo. Three of these at once is as many as four cores bear.
 const fs = require('fs'), http = require('http'), path = require('path'), { execFile, execFileSync } = require('child_process');
 const { chromium } = require('module').createRequire(fs.existsSync('/opt/node22/lib/node_modules/') ? '/opt/node22/lib/node_modules/' : __filename)('playwright');
-const [, , out, jobs, port = '5431'] = process.argv, CACHE = process.env.CACHE ?? '/tmp/wow-look';
+const [, , out, jobs, port = '5431'] = process.argv, OLD = !process.env.NEW, CACHE = process.env.CACHE ?? (OLD ? '/tmp/wow-look-old' : '/tmp/wow-look');
 fs.mkdirSync(CACHE, { recursive: true }); fs.mkdirSync(out, { recursive: true });
 const jq = path.join(CACHE, 'jquery.js');
 if (!fs.existsSync(jq)) { execFileSync('npm', ['pack', '--silent', 'jquery@3.7.1'], { cwd: CACHE }); execFileSync('tar', ['xzf', 'jquery-3.7.1.tgz', '--strip-components=2', 'package/dist/jquery.min.js'], { cwd: CACHE }); fs.renameSync(path.join(CACHE, 'jquery.min.js'), jq); }
@@ -31,7 +32,7 @@ http.createServer((q, r) => {
   if (fs.existsSync(file)) return send();
   // (an old model may be in one of the viewer's other branches only)
   (waiting[u] ??= (async () => {
-    for (const branch of [u.split('/')[2], 'live', 'wrath', 'classic', 'tbc', 'cata']) {
+    for (const branch of [...(OLD && /meta\/npc/.test(u) ? ['wrath', 'classic'] : []), u.split('/')[2], 'live', 'wrath', 'classic', 'tbc', 'cata']) {
       const from = u.replace(/^\/modelviewer\/[^/]+/, '/modelviewer/' + branch), part = `${file}.${port}`;
       if (await new Promise(ok => execFile('curl', ['-sf', '--retry', '2', '-o', part, 'https://wow.zamimg.com' + from], e => ok(!e)))) { fs.renameSync(part, file); break; }
     }
