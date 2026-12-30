@@ -9,8 +9,8 @@ Lieutenant Commander Thalvos | knight dwarf he hair=8c8c88 skin=c08860 cut=baldi
 Captain Fairmount | knight human she hair=a8a8b0 | all plate444; main merc_sword
 Baelok | knight human he hair=2c2c34 | all plate445; two ebon_greatsword
 Rokir | knight human he hair=2c2c34 | all plate445; head plate446; two ebon_greatsword
-Sapph | knight bloodelf she hair=90c8dc skin=c4c8d8 | all plate445; head plate450; chest plate446; two ebon_greatsword
-Orbaz Bloodbane | knight human he hair=17120f | all plate447; two ebon_greatsword
-Myzrael | mage human she hair=7c4028 skin=8a5234 | all cloth442; head cloth442; shoulders bare; hands bare
-Kaw the Mammoth Destroyer | knight tauren he | all plate448; -head; hands bare; feet bare; two headsmans_cleaver axe
+Sapph | knight bloodelf she hair=90c8dc skin=c4c8d8 cut=long | all plate445; head plate450; chest plate446; two ebon_greatsword
+Orbaz Bloodbane | knight human he hair=17120f skin=a08060 | all plate447; two ebon_greatsword
+Myzrael | knight human she hair=4c2c1c skin=84502f | all plate451; shoulders bare; hands bare
+Kaw the Mammoth Destroyer | knight tauren he hair=121214 skin=2e2e34 | all plate448; -head; hands bare; feet bare; two headsmans_cleaver axe
 Sergeant Bonesnap | knight orc he hair=6c2c14 skin=8c8c20 | all plate449; hands bare; wrists bare; two arced_war_axe axe
