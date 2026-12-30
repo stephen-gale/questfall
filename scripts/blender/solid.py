@@ -12,7 +12,9 @@ def triangles(path):
     b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + n]); bin_ = b[28 + n:]
     def read(i):
         a = g['accessors'][i]; v = g['bufferViews'][a['bufferView']]; t = {5126: 'f4', 5125: 'u4', 5123: 'u2'}[a['componentType']]; w = {'SCALAR': 1, 'VEC3': 3}[a['type']]
-        return np.frombuffer(bin_, t, a['count'] * w, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, w)
+        at, size = v.get('byteOffset', 0) + a.get('byteOffset', 0), np.dtype(t).itemsize; step = v.get('byteStride', w * size) # (a file the game's scripts have written has its corners' numbers side by side)
+        if step == w * size: return np.frombuffer(bin_, t, a['count'] * w, at).reshape(-1, w)
+        return np.stack([np.frombuffer(bin_[at + i * step:at + i * step + w * size], t) for i in range(a['count'])])
     for node in g['nodes']:
         if 'mesh' not in node: continue
         s, t = np.array(node.get('scale', [1, 1, 1])), np.array(node.get('translation', [0, 0, 0]))

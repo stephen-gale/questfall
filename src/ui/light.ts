@@ -183,6 +183,12 @@ const KINDS: Record<string, { r: number; colour: number; kind: Lamp['kind'] }> =
   
   
 };
+/** The villages' houses' (lm_houses.py). */
+const lit = (names: string, l: ReturnType<typeof lamp>) => { for (const n of names.split(' ')) KINDS[`lm_vh_${n}`] = l; };
+lit('oracle1', lamp(5, 0x60e8f0)); lit('vrhall vrlong', lamp(8, 0xff9038, 'window')); lit('vrhouse vrhut vrtower', lamp(5.5, 0xff9038, 'window')); lit('vrhalls vrlongs', lamp(8, 0x60b8ff, 'window')); lit('vrhouses vrhuts vrtowers', lamp(5.5, 0x60b8ff, 'window'));
+lit('icetower icetower2', lamp(6, 0xff7030)); lit('icehall', lamp(8, 0x60b8ff)); lit('drhut drpod brtower', lamp(5, 0xff9038)); lit('redchapel redabbey redsmith redmill dmill trapcabin traplodge traptower logger', lamp(6, WARM, 'window'));
+lit('ogretower draktower orcbarrack irongreat', lamp(7, 0xff9038)); lit('drakhouse drakhouse3 drakslab ironblock ironround', lamp(5, 0xff9038, 'window')); lit('kilhall kiltower kilmage kilfort', lamp(6, WARM, 'window')); lit('veilhouse veilshack veilhut', lamp(5, 0xb080ff));
+lit('slaughter skulltower cryptspire ziggurat', lamp(7, 0x80ff30));
 /** The Horde's own buildings' (pactTowns.ts), by model: their fires and lit windows. */
 const PACT_LAMPS: typeof KINDS = {
   spit: lamp(5, 0xff9038),

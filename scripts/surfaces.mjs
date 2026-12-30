@@ -38,7 +38,7 @@ async function piecesOf(file) {
     }
   }
   // A sheet joined to what falls into it or holds it up is still a sheet: what's level is looked at by itself first.
-  const top = joined(glow.filter(t => t.n[1] > 0.9)).filter(p => isPool(kind, p) && (rules.WET.test(kind) || rules.HELD.test(kind))), taken = new Set(top.flatMap(p => p.ts));
+  const top = joined(glow.filter(t => t.n[1] > 0.9)).filter(p => isPool(kind, p) && (rules.WET.test(kind) || rules.HELD.test(kind) || rules.TROUGH.test(kind))), taken = new Set(top.flatMap(p => p.ts));
   return { glow: [...top, ...joined(glow.filter(t => !taken.has(t)))], level: joined(level) };
 }
 function joined(tris) {
@@ -57,7 +57,7 @@ function joined(tris) {
     return { ts, lo, hi, area, col: col.map(x => x / area), n: big.n.map(x => x / l), side: big.a, size: hi.map((x, k) => x - lo[k]), mid: hi.map((x, k) => (x + lo[k]) / 2) };
   });
 }
-const isPool = (kind, p) => { const across = Math.min(p.size[0], p.size[2]); return p.n[1] > 0.9 && p.size[1] < 0.3 * across && across > 0.45 && p.side / Math.max(0.01, p.size[0] * p.size[2]) > 0.3 && !rules.DRY.test(kind); };
+const isPool = (kind, p) => { const across = Math.min(p.size[0], p.size[2]); return p.n[1] > 0.9 && p.size[1] < 0.3 * across && across > (rules.TROUGH.test(kind) ? 0.25 : 0.45) && p.side / Math.max(0.01, p.size[0] * p.size[2]) > 0.3 && !rules.DRY.test(kind); };
 /** Hue (0 to 1), how strong and how bright, as painted. */
 function hsv(col) { const [r, g, b] = col.map(x => Math.max(0, Math.min(1, x)) ** (1 / 2.2)), m = Math.max(r, g, b), d = m - Math.min(r, g, b); return [d ? ((m === r ? (g - b) / d + 6 : m === g ? (b - r) / d + 2 : (r - g) / d + 4) % 6) / 6 : 0, m ? d / m : 0, m]; }
 /** 0 water, 1 slime, 2 lava. */

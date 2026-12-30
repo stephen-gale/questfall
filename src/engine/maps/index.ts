@@ -177,7 +177,7 @@ function restOf(traced: Uint8Array, cost: Float64Array, onRoad: Uint8Array, W: n
 export const mapRows = (m: ZoneMap): string[] => m.rows.split('|').map(r => r.replace(/(\d+)(\D)/g, (_, n, c) => c.repeat(Number(n))));
 
 /** Lay a zone out from its map. `markR`: each landmark's footing (m); `lairR`: the lair's (cells); `id`: whose bridges it has. */
-export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => number, lairR = 4, id?: ZoneId): MapLayout {
+export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind, zone?: string, nth?: number) => number, lairR = 4, id?: ZoneId): MapLayout {
   const W = map.w, H = map.h, n = W * H, ox = -W / 2, oz = -H / 2, wooded = map.rows.includes('w');
   const ground = new Uint8Array(n), wet = new Uint8Array(n), soft = new Uint8Array(n), traced = new Uint8Array(n), rim = (x: number, y: number) => x < 1 || y < 1 || x >= W - 1 || y >= H - 1;
   mapRows(map).forEach((row, y) => { for (let x = 0; x < W; x++) { const c = row[x], i = y * W + x; ground[i] = LETTER[c]; if (c === '~') wet[i] = 1; if (c === ',') soft[i] = 1; if (c === '=' || c === '%') traced[i] = 1; if (rim(x, y) && (ground[i] === OPEN || ground[i] === WOODS)) { ground[i] = ROCK; wet[i] = 0; } } }); // (its edge closed all round)
@@ -205,7 +205,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind) => numbe
   const bosses = (map.bosses ?? []).map(([boss, x, y]) => ({ boss, ...vec([x, y]) }));
   clear(lair, lairR);
   for (const b of bosses) clear(b, BOSS_ROOM);
-  for (const m of marks) clear(m, m.kind ? markR(m.kind) / C + 1 : 1.5);
+  const nth: Record<string, number> = {}; for (const m of marks) clear(m, m.kind ? markR(m.kind, id, nth[m.kind] = (nth[m.kind] ?? -1) + 1) / C + 1 : 1.5);
   const camps = map.pockets.flatMap(([mob, tier, lone, homes], area) => homes.map(([x, y]) => ({ ...vec([x + 0.5, y + 0.5]), area, mob, tier, lone: !!lone })));
   for (const c of camps) clear(c, 1);
   // The bridges: water under them from bank to bank, deep each side so nobody wades there, and dry ground at both ends.

@@ -1,0 +1,683 @@
+# The villages with every house WoW has in them (Steve 2026-12-30: "How were these missed, and what else could be missing still?").
+#
+#   = <id> <zone> <landmark's kind> <which of that kind there, from 0> <place's name>
+#   + <model>             the set piece in the middle
+#   <model> <e> <s>       a house, and roughly which way it lies from the middle in WoW: hundredths of the way out, east and south
+#   . <model>             a small thing, put wherever there's room
+#
+# Each line is one building of WoW's. `node scripts/wow-maps/villages.mjs` lays them out on our ground into src/engine/villages.ts.
+
+= sparktouched sholazar gorlochut 2 Sparktouched Haven
+lm_vh_oracle3 -46 -13
+lm_vh_oracle1 -38 47
+lm_vh_oracle2 -49 45
+lm_vh_oracle1 -16 67
+lm_vh_oracle2 -17 -67
+lm_vh_oracle1 56 -46
+lm_vh_oracle2 70 32
+lm_vh_oracle3 -11 -76
+lm_vh_oracle2 48 -62
+lm_vh_oracle3 -59 52
+lm_vh_oracle2 -53 -60
+lm_vh_oracle3 50 65
+lm_vh_oracle2 21 -80
+lm_vh_oracle2 -66 53
+lm_vh_oracle1 -78 38
+lm_vh_oracle1 -61 -63
+lm_vh_oracle2 -16 92
+lm_vh_oracle2 40 85
+lm_vh_oracle2 73 -61
+lm_vh_oracle1 60 75
+lm_vh_oracle2 41 -88
+lm_vh_oracle3 71 -69
+lm_vh_oracle1 47 -88
+
+= mistwhisper sholazar gorlochut 1 Mistwhisper Refuge
+lm_vh_oracle3 18 17
+lm_vh_oracle2 37 36
+lm_vh_oracle2 17 -50
+lm_vh_oracle1 66 -44
+lm_vh_oracle3 21 -78
+lm_vh_oracle2 63 -53
+lm_vh_oracle1 78 44
+lm_vh_oracle2 76 52
+lm_vh_oracle1 70 -63
+lm_vh_oracle1 -73 68
+
+= baari shadowmoon draeneiruin 3 Ruins of Baa'ri
++ lm_draenei_broken
+lm_vh_drhut 43 31
+lm_vh_drhut 49 -41
+lm_vh_drpod 9 67
+lm_vh_drpod -2 -70
+lm_vh_drruin 57 41
+lm_vh_drruin -42 59
+lm_vh_drpod -48 -55
+lm_vh_drpod -28 -72
+lm_vh_drpod -42 72
+lm_vh_drruin -83 16
+lm_vh_drhut -75 47
+lm_vh_drpod -55 -70
+lm_vh_drpod 67 -61
+lm_vh_drpod 95 -11
+lm_vh_drpod -68 67
+lm_vh_drpod -94 -16
+lm_vh_drpod -87 -43
+lm_vh_drpod 88 -48
+
+= ymirheim icecrown vrykulred 0 Ymirheim
+lm_vh_vrtowers 52 -15
+lm_vh_vrhuts 10 -58
+lm_vh_vrtowers 1 -65
+lm_vh_vrtowers 37 58
+lm_vh_vrhalls 68 12
+lm_vh_vrtowers 64 32
+lm_vh_vrtowers -34 -71
+lm_vh_vrtowers -19 -79
+lm_vh_vrhouses 66 49
+lm_vh_vrtowers -67 -47
+lm_vh_vrhalls 81 -15
+lm_vh_vrhalls 23 79
+lm_vh_vrhuts -28 -81
+lm_vh_vrtowers 16 -87
+lm_vh_vrtowers 89 4
+lm_vh_vrlongs -88 -24
+lm_vh_vrhalls -49 -77
+lm_vh_vrtowers 46 83
+lm_vh_vrhuts 60 80
+. lm_pt_nhfires
+. lm_pt_nhfires
+
+= jotunheim icecrown vrykulred 1 Jotunheim
+lm_vh_icehall -27 -23
+lm_vh_icetower 24 27
+lm_vh_icetower 48 4
+lm_vh_icetower2 19 61
+lm_vh_icetower 39 59
+lm_vh_icetower 2 -77
+lm_vh_icetower -63 46
+lm_vh_icetower -78 -9
+lm_vh_icetower 49 -63
+lm_vh_icetower 30 -81
+lm_vh_icetower -80 34
+lm_vh_icetower -87 10
+lm_vh_icetower2 87 -13
+lm_vh_icetower 76 50
+lm_vh_icetower 68 73
+. lm_pt_nhfires
+. lm_pt_nhfires
+
+= valkyrion stormpeaks vrykulblue 1 Valkyrion
+lm_vh_vrhouses 21 33
+lm_vh_vrlongs -54 17
+lm_vh_vrhalls 54 -61
+lm_vh_vrtowers 54 61
+lm_vh_vrhouses -99 -10
+lm_vh_vrtowers 98 18
+. lm_pt_nhfires
+. lm_pt_nhfires
+
+= skorn howlingfjord vrykulred 0 Skorn
+lm_vh_vrhouse 35 15
+lm_vh_vrhouse -56 9
+lm_vh_vrhall 38 -47
+lm_vh_vrtower 63 6
+lm_vh_vrtower -50 -60
+lm_vh_vrhouse 66 49
+lm_vh_vrlong 1 89
+lm_vh_vrhouse -45 -79
+lm_vh_vrtower -60 72
+lm_vh_vrhouse 37 -86
+lm_vh_vrtower 56 83
+. lm_pt_nhfire
+. lm_pt_nhfire
+
+= nifflevar howlingfjord vrykulred 2 Nifflevar
+lm_vh_vrhouse 35 34
+lm_vh_vrhut -56 24
+lm_vh_vrhouse -4 -64
+lm_vh_vrtower 35 -75
+lm_vh_vrtower 81 -19
+lm_vh_vrhall -59 73
+lm_vh_vrhall -72 -70
+. lm_pt_nhfire
+
+= halgrind howlingfjord vrykulred 1 Halgrind
+lm_vh_vrhouse -50 33
+lm_vh_vrhouse 46 55
+lm_vh_vrhouse 72 -20
+lm_vh_vrhouse -63 -67
+lm_vh_vrhouse 10 93
+lm_vh_vrhall 44 -90
+. lm_pt_nhfire
+. lm_pt_nhfire
+
+= voldrunes grizzly vrykulred 0 Voldrune
+lm_vh_vrhut 51 -32
+lm_vh_vrhall -3 -72
+lm_vh_vrhut 74 27
+lm_vh_vrtower -59 -53
+lm_vh_vrtower -86 31
+lm_vh_vrtower 81 58
+. lm_pt_nhfire
+
+= pyrewood silverpine burntvillage 0 Pyrewood Village
+lm_pt_hufarmd 0 -46
+lm_pt_husmithd 35 -54
+lm_pt_hutwod -54 37
+lm_pt_hufarmd2 -2 -69
+lm_pt_hufarmd 11 68
+lm_pt_hufarmd2 -67 -33
+lm_pt_hufarmd -16 73
+lm_pt_hufarmd2 -43 62
+lm_pt_hutwod -42 -64
+lm_pt_hufarmd -85 22
+lm_pt_hutwod 89 13
+lm_pt_hufarmd2 65 -64
+lm_pt_hustabled -84 -37
+lm_pt_huinnd -100 -2
+lm_pt_hufarmd 100 4
+. lm_pt_hufount
+. lm_pt_hulampd
+. lm_pt_hulampd
+. lm_pt_hulampd
+. lm_pt_hufenced
+. lm_pt_hustores
+
+= ambermill silverpine magetown 0 Ambermill
+lm_pt_hufarmd 56 -1
+lm_pt_darkhall 31 47
+lm_pt_hutwod 58 52
+lm_vh_silod 79 -16
+lm_pt_huburntd -81 -15
+lm_pt_hutwod 56 -65
+lm_pt_hustabled -48 75
+lm_vh_silod -89 -12
+lm_vh_silod 89 -12
+lm_pt_hufarmd2 37 88
+lm_vh_barnd 52 -85
+. lm_pt_huwell
+. lm_pt_hulampd
+. lm_pt_hulampd
+. lm_pt_hufenced
+. lm_pt_hufenced
+. lm_pt_huhay
+
+= kurzen jungle banditcamp 0 Kurzen's Compound
+lm_pt_hutwod -92 -12
+lm_pt_hustabled 90 -25
+lm_pt_gzcage 91 28
+lm_pt_hufarmd 41 89
+lm_vh_dmill -11 99
+lm_pt_hufarmd2 13 -99
+. lm_pt_nhfire
+. lm_pt_hustores
+. lm_pt_logpile
+
+= stromgarde arathi highkeep 0 Stromgarde Keep
++ lm_stromgarde
+lm_pt_huburntw -16 -40
+lm_pt_huburntw 22 -49
+lm_pt_huburntw 65 -19
+lm_vh_greenhouse 53 -47
+lm_pt_huburntw -61 55
+lm_pt_brillchapel 70 -43
+lm_pt_huburntw 79 42
+lm_pt_hustabled 88 -13
+lm_vh_magetowerd -82 58
+. lm_pt_hugraves
+
+= zebnowa ghostlands amanivillage 0 Zeb'Nowa
++ lm_zebnowa
+lm_vh_amani -19 29
+lm_vh_amani -9 51
+lm_vh_amani -50 18
+lm_vh_amani -53 27
+lm_vh_amani 3 -62
+lm_vh_amani2 -20 64
+lm_vh_amani 31 -68
+lm_vh_amani -30 70
+lm_vh_amani -25 75
+lm_vh_amani 29 -75
+lm_vh_amani 38 -88
+lm_vh_amani2 -2 96
+lm_vh_amani 37 -93
+. lm_pt_spit
+
+= zebtela ghostlands amanivillage 1 Zeb'Tela
++ lm_zebsora
+lm_vh_amani 61 -10
+lm_vh_amani2 78 -24
+lm_vh_amani 33 -75
+lm_vh_amani -34 76
+lm_vh_amani 18 -83
+lm_vh_amani2 -68 74
+. lm_pt_spit
+
+= torwatha eversong amanivillage 1 Tor'Watha
++ lm_torwatha
+lm_vh_amani -30 -30
+lm_vh_amani 49 10
+lm_vh_amani 10 77
+lm_vh_amani 13 -83
+lm_vh_amani 8 89
+lm_vh_amani 2 -97
+lm_vh_amani -31 95
+. lm_pt_spit
+
+= bladespire bladesedge ogrehall 0 Bladespire Hold
+lm_vh_ogrehut 42 0
+lm_vh_ogretower 54 22
+lm_vh_ogrehut2 -61 -26
+lm_vh_ogrehut -23 63
+lm_vh_ogrehut -63 29
+lm_vh_ogrehuge 26 68
+lm_vh_ogrehut2 -50 54
+lm_vh_ogrehut 48 -57
+lm_vh_ogrehuge -39 -70
+lm_vh_ogretower 53 -73
+lm_vh_ogretower -17 -91
+lm_vh_ogrehut 1 -93
+lm_vh_ogrehut2 38 -89
+lm_vh_ogretower 45 89
+. lm_pt_nhfire
+. lm_pt_bones
+. lm_pt_spears
+. lm_pt_bones
+
+= umbrafen zangarmarsh brokenhuts 0 Umbrafen Village
+lm_pt_drhut -34 -12
+lm_pt_drhood -34 19
+lm_pt_drhood -61 -5
+lm_pt_drhood 40 -55
+lm_pt_drhut -10 70
+lm_pt_drhood 10 70
+lm_pt_drhut -10 -80
+lm_pt_drhood -29 -79
+lm_pt_drhut 31 -78
+lm_pt_drhood -15 84
+lm_pt_drhood 48 -75
+lm_pt_drhood -12 -97
+lm_vh_brtower 28 96
+. lm_pt_nhfire
+. lm_pt_fishrack
+
+= feralfen zangarmarsh brokenhuts 1 Feralfen Village
+lm_pt_drhut 12 -34
+lm_pt_drhood -19 -34
+lm_pt_drhood 5 -61
+lm_pt_drhood 55 40
+lm_pt_drhut -70 -10
+lm_pt_drhood -70 10
+lm_pt_drhut 80 -10
+lm_pt_drhood 79 -29
+lm_pt_drhut 78 31
+lm_pt_drhood -84 -15
+lm_pt_drhood 75 48
+lm_pt_drhood 97 -12
+lm_vh_brtower -96 28
+. lm_pt_nhfire
+
+= daggerfen zangarmarsh brokenhuts 2 Daggerfen Village
+lm_pt_drhood 12 26
+lm_pt_drhut 50 28
+lm_pt_drhood -42 -50
+lm_pt_drhood 42 55
+lm_pt_drhood 62 -40
+lm_vh_brtower -28 80
+lm_pt_drhut -78 -37
+lm_pt_drhut 50 -76
+lm_pt_drhood -73 -60
+lm_pt_drhood 70 -71
+. lm_pt_nhfire
+. lm_pt_fishrack
+
+= venturebay grizzly ventureco 0 Venture Bay
++ lm_pl_ventureco
+lm_vh_redmill -8 50
+lm_pt_hustabler -50 15
+lm_pt_hustabler 32 -49
+lm_vh_redgaolhq -51 37
+lm_vh_logger 27 -60
+lm_vh_submarine -47 59
+lm_vh_redmill 3 -76
+lm_vh_redgaol -28 -74
+lm_vh_logger 88 -19
+lm_vh_redmill -83 -56
+. lm_pt_logpile
+. lm_pt_logpile
+. lm_pt_hulampr
+
+= newhearthglen dragonblight crusade 0 New Hearthglen
+lm_vh_redbarracks 13 -55
+lm_pl_crimson 22 59
+lm_pt_gibbet 47 -51
+lm_vh_redsmith 15 -80
+lm_vh_redmill -81 18
+lm_vh_redchapel -44 76
+lm_vh_redabbey 94 -1
+lm_pt_hutwor -67 70
+lm_pt_hustabler -89 45
+. lm_pt_hulampr
+. lm_pt_hulampr
+. lm_pt_hustores
+
+= hearthglen plague crusade 0 Hearthglen
++ lm_hearthglen
+lm_pt_hutwor 16 -45
+lm_vh_redmill 70 9
+lm_pt_hustabler -49 54
+lm_vh_redbarracks -90 -19
+lm_vh_redsmith -16 -91
+lm_vh_magetowerr 86 -52
+. lm_pt_hulampr
+. lm_pt_hustores
+
+= tyrshand epl crusade 0 Tyr's Hand
+lm_vh_redbarracks -29 35
+lm_vh_redabbey 39 -45
+lm_vh_redchapel 30 53
+lm_vh_redsmith 13 77
+lm_pl_crimson 81 38
+lm_pt_huwatch -76 -65
+. lm_pt_hulampr
+. lm_pt_hulampr
+
+= hillsbradfields hillsbrad farmstead 0 Hillsbrad Fields
+lm_vh_barn 45 -48
+lm_pt_southhall -66 37
+lm_vh_silo 65 -42
+lm_pt_hufarm 79 -10
+lm_vh_greenhouse -1 -81
+lm_pt_hutwo -22 -87
+lm_vh_greenhouse 50 78
+lm_pt_husmith -38 85
+lm_pt_hufarm 70 66
+lm_vh_greenhouse -69 -73
+. lm_pt_huwell
+. lm_pt_hufencew
+. lm_pt_hufencew
+. lm_pt_huhay
+. lm_pt_huhay
+
+= eastvale plains mill 0 Eastvale Logging Camp
++ lm_sawmill
+lm_pt_hufarm 51 11
+lm_pt_hustable 79 -26
+lm_pt_hufarm -75 50
+lm_pt_hufarm -91 16
+lm_pt_hutwo 87 50
+. lm_pt_logpile
+. lm_pt_logpile
+. lm_pt_huwell
+
+= moonbrook westfall burntvillage 0 Moonbrook
+lm_pt_huinnw -6 -65
+lm_pt_hufarmw 48 -47
+lm_pt_husmithv 54 52
+lm_pt_hufarmw2 -78 -24
+lm_pt_hutwow -78 28
+lm_pt_hufarmw 90 34
+lm_pt_hustablew -87 49
+. lm_pt_hufountw
+. lm_pt_hulampw
+. lm_pt_hufencew
+
+= durnholde hillsbrad ruinkeep 0 Durnholde Keep
++ lm_stromgarde
+lm_vh_gaol -1 70
+lm_vh_gaol2 55 44
+lm_vh_gaoltower -33 65
+lm_vh_gaol 31 68
+lm_vh_gaoltower -70 31
+lm_vh_gaol2 -85 -1
+lm_vh_gaol -86 -29
+lm_vh_gaoltower 88 -21
+lm_vh_gaoltower -83 -56
+. lm_pt_hustores
+
+= lostrigger desert piratelanding 0 Lost Rigger Cove
++ lm_pirate_ship
+lm_vh_gaol -11 50
+lm_vh_gaolhq -52 -30
+lm_vh_gaoltower 2 -70
+lm_vh_gaol2 46 61
+lm_vh_gaoltower -20 80
+lm_vh_gaoltower -85 -26
+lm_vh_gaoltower 48 -76
+lm_vh_gaoltower 78 63
+. lm_pt_hustores
+. lm_pt_hucasks
+
+= fray barrens frayisland 0 Fray Island
++ lm_pl_fray
+lm_vh_gaolpit 11 -14
+lm_vh_gaol 0 82
+lm_vh_gaoltower -77 61
+lm_vh_gaolhq 69 -73
+
+= darkcloud thousandneedles greattotem 0 Darkcloud Pinnacle
+lm_pt_roundtent -27 53
+lm_pt_tepee -42 48
+lm_pt_tepee -20 61
+lm_pt_tepee -58 47
+lm_pt_taltent -63 51
+lm_pt_roundtent -50 65
+lm_pt_tlodge -34 75
+lm_pt_roundtent 31 -88
+lm_pt_tlodge 54 84
+. lm_pt_totem
+. lm_pt_spit
+. lm_pt_drums
+. lm_pt_tanrack
+
+= icemist dragonblight taunkacamp 0 Icemist Village
+lm_vh_taulongx -64 -41
+lm_vh_tausmoke2 22 81
+lm_vh_taulong 76 -38
+lm_vh_tautower -48 -70
+lm_vh_tausmoke -86 22
+lm_vh_tautower 49 -77
+lm_vh_tausmoke2 -82 49
+lm_vh_tautower 100 -3
+lm_vh_tautower -100 5
+. lm_pt_nhfires
+. lm_pt_tanrack
+
+= laughingskull nagrand ogrecamp 0 Laughing Skull Ruins
+lm_pt_clayhut 12 42
+lm_vh_claywreck -33 -29
+lm_vh_claywreck -38 39
+lm_pt_ogremound 48 28
+lm_pt_ogremound 21 -64
+lm_pt_clayhut -69 21
+lm_vh_clayfarm -92 9
+lm_vh_clayfarmx 92 14
+lm_pt_clayhut 87 49
+. lm_pt_spit
+. lm_pt_bones
+
+= burningblade nagrand ogrecamp 1 Burning Blade Ruins
+lm_vh_clayfarmx -60 20
+lm_pt_clayhut -20 68
+lm_vh_claywreck -55 73
+lm_vh_claywreck 14 90
+lm_pt_clayhut -19 90
+lm_pt_ogremound 52 -86
+. lm_pt_spit
+. lm_pt_bones
+
+= thunderlord bladesedge maghar 0 Thunderlord Stronghold
+lm_pt_clayhut -58 49
+lm_pt_clayhall 72 -33
+lm_pt_claywatch -67 -58
+lm_pt_claywatch 10 95
+lm_vh_claymill 56 81
+lm_vh_clayfarm 37 -93
+. lm_pt_spit
+. lm_pt_spears
+
+= sunspring nagrand maghar 1 Sunspring Post
+lm_pt_clayhut 65 22
+lm_vh_clayfarmx -36 -85
+lm_pt_clayhall -93 15
+lm_vh_claywreck -49 83
+lm_vh_claymillx 89 -46
+lm_vh_claywreck 62 79
+. lm_pt_bones
+
+= zethgor hellfire felorchold 0 Zeth'Gor
++ lm_zethgor
+lm_vh_orcwatch 11 -29
+lm_vh_orcpig 79 -33
+lm_vh_orcturret -18 85
+lm_vh_orcturret 22 -89
+lm_vh_orcturret 78 -50
+lm_pt_huballista -34 87
+lm_vh_orcturret 97 -10
+lm_vh_orcwatch2 -96 29
+. lm_pt_stakes
+
+= grangolvar terokkar spikepost 0 Grangol'var Village
++ lm_bone_village
+lm_vh_orcpig 5 45
+lm_vh_orcwatch -49 20
+lm_vh_orcturret -34 -58
+lm_vh_orcwatch2 53 47
+lm_vh_orcbarrack 69 -53
+lm_vh_orcpig 81 49
+lm_vh_orcwatch2 97 1
+lm_vh_orcwatch -96 -29
+
+= bonechewer terokkar felorchold 0 Bonechewer Ruins
+lm_vh_orcwatch -39 -50
+lm_vh_orcpig -79 -14
+lm_vh_orcbarrack 93 -2
+lm_vh_orcwatch -93 -7
+lm_vh_orcwatch 64 -69
+lm_vh_orcwatch2 -75 67
+. lm_pt_spit
+. lm_pt_bones
+. lm_pt_stakes
+
+= silverbrook grizzly loglodge 0 Silverbrook
+lm_vh_traplodge 8 -64
+lm_vh_trapcabin 60 -36
+lm_vh_traptower 50 68
+lm_vh_traplodge 5 85
+lm_vh_traptower -24 -84
+lm_vh_traptower -89 5
+lm_vh_traptower 88 -21
+lm_vh_trapcabin -82 57
+. lm_pt_nhfire
+. lm_pt_logpile
+. lm_pt_tanrack
+
+= solstice grizzly loglodge 1 Solstice Village
+lm_vh_trapcabin -38 -20
+lm_vh_traplodge 57 -18
+lm_vh_traptower -23 -78
+lm_vh_traplodge -40 76
+lm_vh_traptower -77 53
+lm_vh_trapcabin -97 2
+lm_vh_traptower 95 32
+. lm_pt_nhfire
+. lm_pt_logpile
+. lm_pt_tanrack
+
+= farshire borean farmstead 0 Farshire
+lm_pt_nhstable -72 40
+lm_pt_nhstable -79 -23
+lm_pt_nhruin -26 -80
+lm_pt_nhstable -33 79
+lm_pt_nhruin -91 21
+lm_pt_nhstable -66 69
+lm_pt_nhkeep 87 -50
+. lm_pt_huhay
+. lm_pt_nhfence
+. lm_pt_nhfence
+
+= zolmaz zuldrak orchold 0 Zol'Maz Stronghold
++ lm_troll_terrace
+lm_vh_drakhouse3 8 -78
+lm_vh_draktower -28 76
+lm_vh_draktower 37 75
+lm_vh_drakslab 95 10
+lm_vh_drakslab 81 -57
+lm_vh_drakhouse -92 39
+
+= zulmashar epl ziggurat 0 Zul'Mashar
++ lm_troll_faces
+lm_pt_trolhut 27 -51
+lm_pt_trolhut 67 -5
+lm_vh_trollburnt -36 71
+lm_pt_trolhut -60 54
+lm_pt_trolhut 49 -68
+lm_pt_trolhut 87 -6
+lm_pt_trolstall -80 60
+. lm_pt_spit
+
+= kilsorrow nagrand manakeep 0 Kil'sorrow Fortress
+lm_vh_kilhall -26 -10
+lm_vh_kilfort 49 30
+lm_vh_kilmage -18 -75
+lm_vh_kilmage -51 69
+lm_vh_kiltower 88 -7
+lm_vh_kiltower -92 -5
+lm_vh_kiltower 87 -50
+. lm_pt_spit
+
+= veilrhaze terokkar arakkoavillage 3 Veil Rhaze
+lm_vh_veilhutx -51 -9
+lm_vh_veilshackx 9 -55
+lm_vh_veilhutx -63 64
+lm_vh_veilshackx -55 78
+lm_vh_veilhutx 60 -77
+lm_vh_veilshackx -56 81
+lm_vh_veilhutx 59 -81
+
+= grishnath bladesedge arakkoavillage 0 Grishnath
+lm_vh_veilhut 63 28
+lm_vh_veilhut 36 73
+lm_vh_veilhut 22 80
+lm_vh_veilhouse 21 -94
+lm_vh_veilhut -62 -74
+lm_vh_veilshack -38 92
+lm_vh_veilshack 60 80
+
+= veillashh bladesedge arakkoavillage 1 Veil Lashh
+lm_vh_veilhut 28 -48
+lm_vh_veilshack -68 -25
+lm_vh_veilhouse -52 52
+lm_vh_veilhut 48 57
+lm_vh_veilhut -42 -65
+lm_vh_veilshack 14 89
+lm_vh_veilhut 55 -84
+
+= plaguewood epl necropolis 0 Plaguewood
++ lm_fungal_vale
+lm_pt_huburntd 70 5
+lm_vh_slaughter -1 -84
+lm_vh_slaughter -81 25
+lm_pt_huburntd 56 78
+lm_pt_huburntd -96 3
+lm_pt_huburntd 94 34
+. lm_pt_headstones
+
+= deatholme ghostlands deatholme 0 Deatholme
++ lm_deatholme
+lm_vh_skulltower 19 -6
+lm_vh_slaughter 7 66
+lm_vh_cryptspire 68 -29
+lm_vh_slaughter -77 -53
+lm_vh_slaughter 96 3
+lm_vh_slaughter -93 37
+
+= dunargol grizzly forge 0 Dun Argol
+lm_vh_ironblock -60 -1
+lm_vh_ironblock 45 54
+lm_vh_ironround -52 -78
+lm_vh_irongreat -58 77
+lm_vh_ironround 94 24
+lm_vh_ironblock -93 -37
+. lm_pt_dwfires

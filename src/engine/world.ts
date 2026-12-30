@@ -532,6 +532,13 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   if (look === 'cove' && !map.dungeon) coveDressing(r, cave, camps, lair, siteCells);
   if (look === 'plains' && L.anchors.some(a => a.kind === 'farmstead')) cave.farm = farmCountry(seed, cave, camps, L.anchors);
   const marks = placeMarksAt(seed, L.anchors, siteCells, siteClear, !!map.dungeon && dressOf(kind)?.build !== 'rock', kind); // (on a built floor, square to it: Steve, 2026-12-24)
+  // (A village's lanes: nothing grows there, but its people walk them.)
+  const lanes = new Set<string>();
+  for (const m of marks) if (m.look?.startsWith('vg_')) for (let cx = Math.floor((m.x - m.r) / CELL); cx <= (m.x + m.r) / CELL; cx++) for (let cz = Math.floor((m.z - m.r) / CELL); cz <= (m.z + m.r) / CELL; cz++) {
+    const x = (cx + 0.5) * CELL, z = (cz + 0.5) * CELL; if (Math.hypot(x - m.x, z - m.z) > m.r - 1) continue;
+    let ok = true; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of siteCells.get(`${cx + i},${cz + j}`) ?? []) if (p.r && Math.hypot(p.x - x, p.z - z) < p.r + 1.3) ok = false;
+    if (ok) lanes.add(`${cx},${cz}`);
+  }
   // (The Hinterlands' great crag, round the gryphons' aerie.)
   const aerie = marks.find(m => m.kind === 'aerie');
   if (aerie) cave.peak = { x: aerie.x, z: aerie.z, r: 46 };
@@ -565,7 +572,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   }
   const posts = (map.posts ?? []).map(p => L.places.find(q => q.name === p.at)!);
   /** Whether a mob may stand there: open ground off the roads, clear of the landmarks' footings, the towns and the lairs. */
-  const free = (p: Vec, k = key(p)) => cave.open.has(k) && !cave.lava.has(k) && !cave.built.has(k) && !nearRoad(cave.road, p) && !siteClear.has(k) && !nearYard(yard, p) && !(L.rival && nearYard(L.rival.yard, p))
+  const free = (p: Vec, k = key(p)) => cave.open.has(k) && !cave.lava.has(k) && !cave.built.has(k) && !nearRoad(cave.road, p) && (!siteClear.has(k) || lanes.has(k)) && !nearYard(yard, p) && !(L.rival && nearYard(L.rival.yard, p))
     && [lair, ...L.bosses].every(b => Math.hypot(b.x - p.x, b.z - p.z) > SPREAD.lair)
     && !(map.dungeon && Math.abs(p.x - yard.x) < SETTLEMENT.wide / 2 + 6 && Math.abs(p.z - yard.z) < SETTLEMENT.deep / 2 + 6) // (its corners reach past the round)
     && !(map.dungeon && L.bridges.some(b => { const { t, s } = alongOf(b, p.x, p.z); return Math.abs(t) < b.long / 2 + 4 && Math.abs(s) < b.wide + 4; })); // (in a zone its road keeps its bridges clear)
