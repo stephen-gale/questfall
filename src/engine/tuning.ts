@@ -1411,6 +1411,14 @@ export const TOUGH = { at: [[1, 3], [5, 4.6], [10, 4.1], [20, 4], [30, 4.95], [4
  *  stronger than in outdoor zones"): never less than `hp` × its health or `blow` × its blows and shots. The harder places' own numbers (TOUGH.deep, RIFT) take over once
  *  they're more, a blow or shot there `least` × as hard as those say: their packs were of four before, each softer. */
 export const DEEP = { hp: 1.1, blow: 1.1, least: 1.15 };
+/** Diablo mode (Steve 2026-12-30: "4x more mobs. Reduce health and damage of mobs to balance difficulty. Allow players to dodge spells and attacks", by
+ *  moving "out the way of attacks"), off till it's switched on in Settings: each pack `many` times as big, each of them with `hp` of its health, landing `blow`
+ *  of its blows and worth a `many`th of the XP, coin, junk and healing. A slay quest asks for `slay` × as many, a collect quest's things come `slay` × as seldom.
+ *  Bosses, rare elites and villains are as they were, but every blow, shot and charge is aimed where you stood: it misses if you're `leeway` m past
+ *  its reach or more than `arc` round from where it faced; a charge runs on `past` m beyond you. Your auto attack and Primary catch the `most` nearest
+ *  within `splash.radius` m of their target for `share` of the damage. Now and then (`elite.chance`) a pack outdoors has a leader too, `elite.hp` × as hardy
+ *  as a dungeon's for its mode, leaving a green or better `elite.loot` of the time. */
+export const DIABLO = { many: 4, hp: 0.25, blow: 0.4, slay: 3, leeway: 0.35, arc: 1.2, past: 4, splash: { radius: 2.5, most: 3, share: 0.5 }, elite: { chance: 0.12, hp: 2.5, loot: 0.35 } };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
   const k = at.findIndex(([l]) => l >= n);

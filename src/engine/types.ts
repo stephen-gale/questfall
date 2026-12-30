@@ -177,6 +177,7 @@ export interface State {
   kit: Kit; style: Style;
   shot?: ShotWith; // what a Hunter shoots with, by race (none given: a bow)
   paced?: true; // the global cooldown is on (Input.paced), and the enemies' health eased for it
+  diablo?: true; // Diablo mode is on (Input.diablo; DIABLO)
   cls: ClassId; // the class: the Knight, the Archer (Auto Shot from range) or the Mage (Shoot from range, the Archer's twin)
   trained?: AbilityId[]; // the abilities trained at the class's trainer (MONEY.train; none given: every one its level allows, as before training cost gold)
   ranks?: Partial<Record<AbilityId, number>>; // each trained ability's rank bought (RANK; none listed: rank 1; none given: every rank, as before ranks)
@@ -250,6 +251,7 @@ export interface Input {
   rift?: 'in' | { id: string; reset?: true } | null; // into a dungeon by the Meeting Stone: on with yours, or the one picked (Step.id), as you left it or `reset`
   trade?: { set: SetTier; kind: ItemKind } | null; // RIFT_LOOT.price tokens of a set for the piece picked, at the Meeting Stone
   paced?: boolean; // (Settings: the global cooldown on, GCD)
+  diablo?: boolean; // (Settings: Diablo mode on, DIABLO)
   riftAny?: boolean; // (Settings: every dungeon open, for trying them)
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
   city?: City | null; // (with `fly: 'town'`: which of your side's capitals; the one you last left if it doesn't say)
