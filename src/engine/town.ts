@@ -125,6 +125,7 @@ export const SETTLEMENT = { wide: 48, deep: 32 };
 const ROOMY = { wide: 64, deep: 40 }, BIGGER: Record<string, typeof SETTLEMENT> = {
   Darkshire: ROOMY, Lakeshire: { wide: 56, deep: 32 }, 'Menethil Harbor': ROOMY, Theramore: ROOMY, 'Wintergarde Keep': ROOMY, // (Lakeshire's end at its bridge)
   "Nijel's Point": ROOMY, Nighthaven: ROOMY, 'Northwatch Hold': ROOMY, Gadgetzan: ROOMY, Everlook: ROOMY, 'Area 52': ROOMY,
+  'Bloodhoof Village': ROOMY, Thrallmar: ROOMY, 'Shadowprey Village': ROOMY, "Zabra'jin": ROOMY, Garadar: ROOMY, 'Shadowmoon Village': ROOMY,
 };
 export const sizeOf = (name?: string) => BIGGER[name ?? ''] ?? SETTLEMENT;
 /** Which zones' settlements stand inside walls (Steve, 2026-12-17: "Not every settlement needs walls and gates though.
