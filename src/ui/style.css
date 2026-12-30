@@ -636,13 +636,16 @@ body.menu #tcycle { display: none; }
 }
 @keyframes popin { from { transform: scale(.4); opacity: 0; } }
 /* A cooldown, as WoW's: the button goes dark and clears clockwise from the top behind a bright hand, then its rim glints as it
-   comes ready. A move's own cooldown also dims its icon; the global one leaves it in colour. */
+   comes ready. The global one is calm (Steve 2026-12-30: the hand on every button at once made him dizzy): whichever of its looks is picked, GCD_LOOKS in main.ts. */
 .ab .cd, .strike .cd { position: absolute; inset: 0; z-index: 1; border-radius: var(--r); pointer-events: none; }
-:is(.cooling, .pausing) > .cd { --at: calc((1 - var(--cd, 0)) * 360deg); --dark: #000000b0;
+.cooling > .cd { --at: calc((1 - var(--cd, 0)) * 360deg); --dark: #000b;
   background: conic-gradient(transparent calc(var(--at) - 34deg), #ffe9b066 calc(var(--at) - 5deg), #fff6dc calc(var(--at) - 4deg), #fff6dc var(--at), var(--dark) calc(var(--at) + 1deg)); }
-.cooling > .cd { --dark: #000b; }
+.pausing > .cd { --at: calc((1 - var(--cd, 0)) * 360deg); background: conic-gradient(transparent var(--at), #00000060 calc(var(--at) + 8deg)); }
+.pausing.fades > .cd { background: #000; opacity: calc(var(--cd, 0) * .6); }
+#gcdring { position: absolute; inset: -8px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .15s;
+  background: conic-gradient(#f4e6c0 calc(var(--left, 0) * 360deg), #0006 0); mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); }
+#gcdring.on { opacity: .75; }
 .cd::after { content: ''; position: absolute; inset: 0; border-radius: var(--r); opacity: 0; box-shadow: inset 0 0 0 2px #fff0c8, inset 0 0 12px 3px #ffe09acc; }
-.glint > .cd::after { animation: glint .3s ease-out; }
 .glint.full > .cd::after { animation: glint .55s ease-out; background: radial-gradient(#fff3d088, transparent 75%); }
 /* Seconds left of a move's own cooldown, as OmniCC's. */
 .cd[data-s]:not([data-s=""])::before { content: attr(data-s); position: absolute; inset: 0; display: grid; place-items: center; font: 700 26px/1 var(--body); color: #ffe27a;
