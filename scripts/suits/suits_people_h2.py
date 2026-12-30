@@ -24,14 +24,14 @@ def mix(a, b, t):
     k, a_ = a.split(':'); b_ = b.split(':')[1]; return k + ':' + ''.join('%02x' % round(int(a_[i:i+2], 16) * (1 - t) + int(b_[i:i+2], 16) * t) for i in (0, 2, 4))
 def fade(w, y0, y1, a, b):
     """Skin running from one colour into a darker, softly."""
-    lum = lambda m: sum(int(m.split(':')[1][i:i+2], 16) * k for i, k in ((0, .3), (2, .55), (4, .15))); c, A = mix(a, b, .45), W[w] + 20; X(w, y0, y1, c, t=1, b=1); k = min(1, lum(b) / lum(c)) ** .34
+    lum = lambda m: sum(int(m.split(':')[1][i:i+2], 16) * k for i, k in ((0, .3), (2, .55), (4, .15))); c, A = mix(a, b, .45), W[w] + 20; X(w, y0, y1, c, t=1, b=1); k = min(1, lum(b) / lum(c)) ** .2
     if k < .97: [Z(f'{-A},{y0+(y1-y0)*t:.0f} {A},{y0+(y1-y0)*t:.0f} {A},{y1+30} {-A},{y1+30}', k, 9) for t in (.25, .5, .75)]; Z(f'{-A},{y0-30} {A},{y0-30} {A},{y0+(y1-y0)*.22:.0f} {-A},{y0+(y1-y0)*.22:.0f}', 1 / k, 9)
 def limbs(SK, DK=None, arm=True, fore=True, hand=True, leg=True, foot=True, nail='bone:54483c', fur=0, f0=56, fo=.018):
     """Bare arms and legs, muscled, running into darker hands and feet (DK) as a troll's do. In the wrists' and the waist's slots, first of what's there: the rest is laid over."""
     DK = DK or D(SK, .72); MD = mix(SK, DK, .45); g = np.random.default_rng(4)
     hair = lambda w, x0, x1, y0, y1, n: hairy([f'{x:.0f},{y:.0f} {x:.0f},{y+6:.0f}' for x, y in zip(g.uniform(x0, x1, n), g.uniform(y0, y1, n))], SK, 1.28, .8) if fur else None
     if arm:
-        with piece('wrists', 'arm', off=.008, rise=.3): X('arm', -5, 60, SK, t=1, b=1); Z('~20,6 54,6 50,26 24,26', 1.15, 7); [S(q, 6, .3, .3) for q in ('~14,10 18,28 34,34', '~60,10 56,28 40,34', '~2,34 12,48 6,58', '~66,36 60,50 66,58', '~-40,8 -34,30 -44,54')]; hair('arm', -70, 72, 8, 50, 60 * fur)
+        with piece('wrists', 'arm', off=.016, rise=.2): X('arm', -5, 60, SK, t=1, b=1); Z('~20,6 54,6 50,26 24,26', 1.15, 7); [S(q, 6, .3, .3) for q in ('~14,10 18,28 34,34', '~60,10 56,28 40,34', '~2,34 12,48 6,58', '~66,36 60,50 66,58')]; hair('arm', -70, 72, 8, 50, 60 * fur)
     if fore:
         with piece('wrists', 'fore', off=.006, rise=.3): fade('fore', 46, 116, SK, MD); [S(q, 5, .28, .26) for q in ('~10,58 18,80 8,106', '~62,56 56,82 62,106', '~-30,56 -40,80 -30,104')]; Z('~24,56 50,56 46,84 28,84', 1.12, 7); hair('fore', -70, 72, 50, 108, 60 * fur)
     if hand:
@@ -39,7 +39,7 @@ def limbs(SK, DK=None, arm=True, fore=True, hand=True, leg=True, foot=True, nail
     if leg:
         with piece('waist', 'leg', off=.008, rise=.3, flare=[(0, .012), (24, 0), (88, 0)]): X('leg', -4, 62, SK, t=1, b=1); Z('~-20,2 14,2 10,40 -14,40', 1.14, 8); [S(q, 6, .3, .3) for q in ('~22,2 26,30 14,48', '~-26,4 -22,30 -14,48', '~-58,6 -52,34 -58,56', '~48,8 44,34 52,54', '~-12,50 0,54 12,50', '~-14,60 0,62 14,60')]; hair('leg', -64, 64, 0, 56, 60 * fur)
     if foot:
-        with piece('waist', 'boot', off=fo, rise=.3): fade('boot', f0, 157, MD, DK); [S(q, 5, .3, .3) for q in ('~-14,62 -10,80 -16,96', '~16,62 12,80 18,96', '~-14,106 -12,124', '~14,106 12,124')]; S('~0,126 0,156', 5, .7, .4); [(P(f'~{x-5},147! {x},144.6 {x+5},147! {x+4},151 {x-4},151', nail, t=2, b=1.6, dome=True)) for x in (-16, 16)]
+        with piece('waist', 'boot', off=fo, rise=.3): fade('boot', f0, 157, MD, DK); [S(q, 5, .3, .3) for q in ('~-14,62 -10,80 -16,96', '~16,62 12,80 18,96', '~-14,106 -12,124', '~14,106 12,124')]; S('~0,126 0,156', 5, .7, .4)
 class greave(piece):
     """A greave over a bare foot: painted 50 to 100 as if the shin were a tube, its foot then drawn up behind and beside the heel to lie level at the ankle."""
     def __init__(s, slot='waist', to=96, back=.52, y0=52, **k): super().__init__(slot, 'boot', **k); s.y0, s.back = y0, back
@@ -101,7 +101,7 @@ with suit('leather480', 'rogue'):   # Spearcrafter Otembe: a cord with green sto
     limbs(SK, 'flesh:5c9058')
     with piece('wrists', 'fore', off=.018, flare=[(50, .010), (80, .008), (110, .004)]):
         X('fore', 62, 98, PU, t=3, b=3); zig(97, 5, PU, 20, -75, 75, 5, 3, t=3); [(S(f'~-73,{y} -30,{y+2} 0,{y-1} 37,{y+2} 73,{y}', 6, .55, .45), I(f'~-73,{y-3} -30,{y-1} 0,{y-4} 37,{y-1} 73,{y-3}', 1.2, D(PU, 1.5))) for y in (70, 79, 88)]
-    with greave(off=.018, flare=[(50, .014), (80, .008), (104, .002)]):
+    with greave(off=.030, flare=[(50, .014), (80, .008), (104, .002)]):
         X('boot', 59, 101, CR, t=3, b=3); zig(100, 5, D(CR, .8), 18, -67, 67, 5, 5, t=3); [P(f'-68,{y}! 0,{y+3}! 68,{y}! 68,{y+6}! 0,{y+9}! -68,{y+6}!', 'leather:641040', t=3.6, b=2) for y in (59, 73, 88)]; [(S(f'~-66,{y} 0,{y+3} 66,{y}', 5, .5, .5)) for y in (68, 83, 96)]
 
 with suit('leather481', 'rogue'):   # Tazan: a ragged waistcoat of dark suede edged in white wool, teal breeches with purple laced panels, wrapped forearms
@@ -121,8 +121,8 @@ with suit('leather481', 'rogue'):   # Tazan: a ragged waistcoat of dark suede ed
         pl('~-66,-4! -52,2! -48,30 -56,56! -66,50!', PU, D(PU, .5), 4, 4, 1.8); pl('~66,-4! 58,6! 58,40 66,50!', PU, D(PU, .5), 4, 4, 1.8)
         for x, y, a in ((-14, 8, 7), (-12, 17, 7), (-14, 26, 7), (-18, 36, 7), (-20, 46, 6), (-20, 55, 6), (39, 8, 4), (40, 20, 4), (39, 32, 4), (38, 44, 4), (38, 56, 4), (37, 68, 4), (-58, 16, 4), (-57, 28, 4), (-58, 40, 4)): cord(f'{x-a},{y+3} {x+a},{y-3}', 'leather:a86038', 3)
         [S(q, 6, .5, .5) for q in ('~-20,66 0,70 24,64', '~10,24 18,44 14,58', '~-52,60 -40,70 -44,82', '~56,64 60,76')]
-    with greave(off=.020, y0=70):
-        X('boot', 82, 104, SU, t=3, b=2); [S(f'{x},86 {x+2},103', 4, .5, .4) for x in range(-60, 64, 12)]; furband('boot', 78, 83, WO, 7, 13, 7, t=5); [P(f'~{x-6},84! {x+6},84! {x},98!', WO, t=5.6, b=2, pat=('fur', 6)) for x in (0, 33, -33, 66, -66)]
+    with greave(off=.034, flare=[(48, .034), (62, .026), (90, .006), (104, .002)]):
+        X('boot', 60, 97, SU, t=3, b=2); [S(f'{x},64 {x+2},96', 4, .5, .4) for x in range(-60, 64, 12)]; furband('boot', 54, 60, WO, 7, 13, 7, t=5); [P(f'~{x-6},61! {x+6},61! {x},76!', WO, t=5.6, b=2, pat=('fur', 6)) for x in (0, 33, -33, 66, -66)]
     with piece('wrists', 'hand', off=.016):
         X('hand', 60, 126, D(TE, .85), t=2.4, b=2); zig(125, 4, D(TE, .8), 12, -75, 75, 5, 2, t=2.4); [X('hand', y, y + 5, D(DK, 1.1), t=3.4, b=2) for y in (65, 78, 91)]; [I(f'-73,{y} 73,{y}', 2.4, D(PU, 1.15)) for y in (61.5, 76, 89)]; [S(f'~-73,{y} 0,{y+2} 73,{y}', 5, .5, .5) for y in (73, 86, 101, 108)]
         pl('~28,60! 46,60! 47,96 56,112 58,133! 18,133! 20,112 29,96', PU, D(PU, .5), 4.4, 3, 1.6); [cord(f'32,{y} 42,{y}', 'bronze:b08038', 2.4) for y in (65, 69, 75, 79, 86, 90, 99, 108, 117)]
@@ -153,7 +153,7 @@ with suit('leather482', 'rogue'):   # Grik'nir the Cold: brown straps, a collar 
         P('-50,0! 50,0! 47,60! 41,36! 34,72! 26,54! 17,78! 8,60! 0,70! -9,58! -18,79! -26,52! -35,70! -41,38! -47,58!', FU, t=4, b=4); [S2(f'~{x},4 {x*.95:.0f},30 {x*.9:.0f},56', 5, .5, .5) for x in (8, 22, 36)]
     limbs(SK, 'flesh:1c4070'); armbeads(); giltcuffs(VI, GD)
     with piece('waist', 'leg', off=.016): P('~-68,30! -34,22 0,8 34,8 68,30! 68,43! 34,24 2,24 -34,38 -68,43!', 'leather:3c240e', t=5, b=4); S('~-66,37 -34,30 0,16 34,16 66,37', 5, .5, .5); [(star(x, y, 4, D(GD, 1.3), 9), O(x, y, 2, D(GD, 1.6), t=11)) for x, y in ((20, 13), (44, 21), (-46, 34))]; I('~22,10 24,22', 1.6, LC)
-    with greave(off=.024, flare=[(48, .034), (62, .026), (90, .006), (104, .002)]):
+    with greave(off=.034, flare=[(48, .034), (62, .026), (90, .006), (104, .002)]):
         leaves_('boot', 58, 13, True, 9, 8, cs=('leather:b8b48c', 'leather:7c9c74', 'leather:c8b888', 'leather:4c7050', 'leather:8c7448')); X('boot', 56, 100, VI, t=3, b=2); P('~-68,54! -34,52 0,60! 34,52 68,54! 68,63! 34,61 0,70! -34,61 -68,63!', GD, t=8, b=4); I('~-66,56 -34,54 0,62 34,54 66,56', 1.3, D(GD, 1.6)); I('~-66,60 -34,58 0,67 34,58 66,60', 1.2, D(GD, .4)); rolled('boot', 94, 7, GD, 2); leaves_('boot', 100, 7, False, 4, 7)
         [(P(f'~{x},{y-l}! {x+w},{y-2} {x+w*.5},{y+l*.5} {x-w*.2},{y+l}! {x-w},{y}', 'bone:c09c58', t=7, b=3, dome=True), I(f'~{x},{y-l*.7} {x+w*.2},{y} {x},{y+l*.7}', 1.2, 'bone:f4dc9c')) for x, y, l, w in ((-17, 76, 12, 5), (0, 80, 7, 3.4), (17, 76, 12, 5), (-44, 76, 11, 5), (44, 76, 11, 5), (-60, 80, 7, 3), (60, 80, 7, 3), (30, 82, 6, 3), (-30, 82, 6, 3))]
 
@@ -240,12 +240,12 @@ def beadvest(CL, IN, SK):
 def TL_(q, w, m): I(q, w + 2, D(m, .3)); I(q, w, m); I(q, w * .35, D(m, 1.6))
 with suit('cloth480', 'mage'):   # Mogh the Undying: the board mask, two carved boards and feathers on the shoulders, the bead vest over violet, a long dark violet skirt
     SK, PU, VI, DK, LC, WD = 'flesh:6c9ca0', 'cloth:44264c', 'cloth:3c2488', 'cloth:140e1c', 'cloth:b8b0b8', 'wood:b0783c'
-    beadvest('cloth:38205c', 'cloth:4c3080', SK); limbs(SK, 'flesh:5c7c8c', leg=False, f0=108, fo=.012); armbeads(); giltcuffs(); maskhat()
+    beadvest('cloth:38205c', 'cloth:4c3080', SK); limbs(SK, 'flesh:5c7c8c', leg=False, foot=False); armbeads(); giltcuffs(); maskhat()
     bd = lambda o, u, l=0: ' '.join(f'{o-.50*z-abs(z)*l:.3f},{u:.3f},{z*.86+.05:.3f}' for z in (.27, .1, -.04, -.22))
     with form(bd(.26, 1.50), bd(.38, 1.43, .1), bd(.49, 1.26, .16), bd(.53, 1.02, .2), thick=.035, step=(9, 9), rise=.6, **PADS):
         WM = 'leather:8c6438'; P('-50,2! -30,-2! 10,0! 50,3! 49,66! 38,62! 34,72! 22,68! 16,80! 2,74! -8,82! -18,72! -30,76! -36,64! -50,68!', WM, t=6, b=5); [(I(f'~{x},0 {x+2},40 {x-1},{70-abs(x)*.1:.0f}', 1.3, D(WM, .5)), I(f'~{x+1.8},1 {x+3.8},40 {x+.8},{68-abs(x)*.1:.0f}', 1, D(WM, 1.4))) for x in range(-44, 48, 9)]; scr(-46, 4, 46, 66, WM, 34, 8, 9, 1.5)
         for x, q in ((-25, 1), (21, -1)): P(f'~{x-12*q},{28}! {x-2*q},{37} {x+12*q},{37}! {x+8*q},{47} {x-2*q},{49}! {x-9*q},{40}', D(WM, .25), t=7, b=2); I(f'~{x-12*q},27.4 {x-2*q},36 {x+12*q},36', 1.8, D(WM, 1.5))
-    for a, b, c in (('0.40,1.36,-0.16', '0.62,1.42,-0.34', '0.82,1.42,-0.50'), ('0.46,1.18,-0.18', '0.64,1.04,-0.32', '0.80,0.86,-0.42')):
+    for a, b, c in (('0.46,1.30,-0.14', '0.68,1.18,-0.24', '0.86,0.96,-0.32'), ('0.46,1.16,-0.14', '0.60,0.94,-0.24', '0.68,0.70,-0.30')):
         A, B_, C = (np.array([float(v) for v in q.split(',')]) for q in (a, b, c)); up = np.array([.04, .24, .06]); rw = lambda p, k: ' '.join('%.3f,%.3f,%.3f' % tuple(p + up * k * t) for t in (1, 0, -1))
         with form(rw(A, .35), rw(B_, .9), rw(C, 1.2), thick=.012, step=(9, 9), **PADS):
             for x0, x1, x2, y in ((-6, -22, -34, 66), (6, 22, 34, 68), (0, 0, 0, 82)): fe = 'cloth:3c5068'; P(f'~{x0-5},0! {x0+5},0! {x1+15},36 {x2+7},{y-10} {x2},{y}! {x2-9},{y-12} {x1-15},34', fe, t=5 + (x0 == 0) * 2, b=4); P(f'~{x2-7.5:.0f},{y-20}! {x2},{y-15} {x2+7.5:.0f},{y-20}! {x2+5},{y-9} {x2},{y}! {x2-6},{y-10}', 'cloth:d8d4c8', t=6 + (x0 == 0) * 2, b=3); I(f'~{x0},2 {x1},36 {x2},{y-4}', 1.6, 'bone:a8b0b8'); [I(f'{x1+k*2:.0f},{34+j} {x1+k*9:.0f},{27+j}', .8, D(fe, 1.7)) for k in (1, -1) for j in (0, 8, 15)]
@@ -260,7 +260,7 @@ with suit('cloth480', 'mage'):   # Mogh the Undying: the board mask, two carved 
 
 with suit('cloth481', 'mage'):   # Nezzliok the Dire: the same mask and vest over scarlet, a rose red overskirt parted on a horned frame and a skirt of fur, red gloves
     SK, RD, RO, FU, KH, LC, CR = 'flesh:6c9ca0', 'cloth:9c1014', 'cloth:8c2440', 'leather:5c4838', 'bone:a89c5c', 'bone:d8d0c8', 'cloth:d0bc90'
-    beadvest(RD, 'cloth:7c1014', SK); limbs(SK, 'flesh:5c7c8c', leg=False, f0=108, fo=.012); armbeads(); maskhat()
+    beadvest(RD, 'cloth:7c1014', SK); limbs(SK, 'flesh:5c7c8c', leg=False, foot=False); armbeads(); maskhat()
     with belt(off=.042, flare=[(114, 0), (128, .004), (142, .04)]): X('belt', 128, 143, 'cloth:7c1c34', t=3, b=2); X('belt', 114, 131, 'leather:241c20', t=5, b=4); I('-200,115.8 200,115.8', 2.6, 'cloth:a01c24'); I('-200,129.4 200,129.4', 2.6, 'cloth:a01c24'); [I(f'-200,{y} 200,{y}', 1.2, 'leather:54484c') for y in (119, 126)]; [TL_(q, 2.2, 'gold:9c4428') for q in ('~-16,122 -8,117 0,122 8,127 16,122', '~-16,122 -8,127 0,122 8,117 16,122')]
     with robe(wide=.10):
         X('skirt', -4, 134, FU, t=2, pat=('fur', 12)); g = np.random.default_rng(12); [I(f'~{x:.0f},{y:.0f} {x+g.uniform(-2,2):.0f},{y+14:.0f} {x+g.uniform(-3,3):.0f},{y+26:.0f}', g.uniform(1, 2.6), 'leather:' + ('0c0806', '8c7050', 'b89c70', '140e0a', '402c1c')[i % 5]) for i, (x, y) in enumerate(zip(g.uniform(-120, 120, 150), g.uniform(54, 108, 150)))]
@@ -337,7 +337,7 @@ with suit('plate480', 'knight'):   # Drak'aguul and the Prophet of Rhunok: studd
         for s in (1, -1): fringed(*sorted((s * 201, s * 152)), 122, 184, 9)
         [I(q, 1.6, 'cloth:e0d4cc') for q in ('-14,128 -14,142 -6,142 -6,134 -10,134', '14,128 14,142 6,142 6,134 10,134', '0,128 0,156')]
     with form(' '.join(f'{x},.52,{-.29+abs(x)*.25:.3f}' for x in (.23, .11, 0, -.11, -.23)), ' '.join(f'{x},.42,{-.32+abs(x)*.25:.3f}' for x in (.23, .11, 0, -.11, -.23)), ' '.join(f'{x},.33,{-.33+abs(x)*.25:.3f}' for x in (.22, .1, 0, -.1, -.22)), slot='waist', on='hips', both=False, thick=.014): fringed(-50, 50, 0, 84, 15); [I(q, 1.8, 'cloth:e0d4cc') for q in ('-24,8 -24,40 -8,40 -8,20 -16,20 -16,30', '24,8 24,40 8,40 8,20 16,20 16,30')]
-    with greave(off=.024, to=96, flare=[(48, .044), (66, .022), (96, .006)]): studded('boot', 52, 97, 3, 17, 6); [O(x, 92, 4, 'gold:c8a058', t=9) for x in (0,)]
+    with greave(off=.034, to=96, flare=[(48, .044), (66, .022), (96, .006)]): studded('boot', 52, 97, 3, 17, 6); [O(x, 92, 4, 'gold:c8a058', t=9) for x in (0,)]
     with piece('waist', 'boot', off=.012): P('~-68,84! -34,96! 0,103! 34,96! 68,84! 68,118! 50,130! 40,120! 24,132! 14,116! 0,126! -14,116! -24,132! -40,120! -50,130! -68,118!', OR, t=1.6, b=0); P('~-20,102! 20,102! 12,118! 0,122! -12,118!', 'flesh:d8a018', t=2, b=0)
     drakkari_pads('leather:845828', 'bone:c8bc9c', 'cloth:a03424', 'bone:c8b88c')
 
@@ -368,7 +368,7 @@ with suit('plate481', 'knight'):   # Warlord Zol'Maz: the same shoulders framed 
         X('leg', -4, 90, LE, t=2, b=1); P('~28,-4! 68,-4! 68,62! 48,68! 34,40', RD, t=5, b=5); P('~-68,-4! -44,-4! -46,40 -58,62! -68,60!', RD, t=5, b=5); [(I(f'~{x},{y} {x+12},{y+4}', 6, 'black:1c1210'), I(f'~{x},{y} {x+12},{y+4}', 4.4, BN)) for x in (40, 54, -66, -56) for y in range(4, 56, 8)]; [P(f'~{x-3},{y}! {x+3},{y}! {x},{y+16}!', VI, t=7, b=1) for x, y in ((48, 14), (60, 34))]
         skull(-2, 30, 1.55, BN, t=9); [S(q, 5, .5, .5) for q in ('~-16,8 -10,22', '~12,8 8,22')]
     limbs(SK, DK, arm=False, fore=False, hand=False, leg=False)
-    with greave(off=.026, y0=50, to=98, back=.55, flare=[(46, .040), (62, .030), (84, .008), (100, .018)]):
+    with greave(off=.034, y0=50, to=98, back=.55, flare=[(46, .040), (62, .030), (84, .008), (100, .018)]):
         X('boot', 48, 99, D(BN, .85), t=5, b=4); P('-68,46! -34,50! 0,42! 34,50! 68,46! 68,57! 34,61! 0,54! -34,61! -68,57!', BN, t=10, b=6); [P(f'~{x-4},{y}! {x+4},{y}! {x+1},{y+h*.6:.0f} {x},{y+h}! {x-2},{y+h*.5:.0f}', c, t=8, b=1) for x, y, h, c in ((-8, 58, 16, RD), (10, 57, 20, RD), (0, 70, 16, VI), (-30, 62, 18, RD), (30, 62, 18, VI), (48, 60, 18, RD), (-50, 60, 16, VI))]; [S(q, 7, .6, .6) for q in ('~-24,60 -18,78 -24,96', '~24,60 18,78 24,96', '~-50,62 -44,80 -50,96', '~50,62 44,80 50,96')]; scr(-64, 58, 64, 94, BN, 40, 6, 9, 1.4); P('-68,92! 0,90! 68,92! 68,100! 0,99! -68,100!', D(BN, .9), t=9, b=4)
     drakkari_pads('leather:7c2410', 'bone:a8a098', 'cloth:3c2080', 'bone:c8bc9c')
 
@@ -415,7 +415,7 @@ with suit('leather484', 'rogue'):   # Vladek: tattoos over breast, back and arms
     [horn(lean([f'{o},{u},{z} {o+.05},{u+.13},{z*1.15:.3f}'])[0], [.034, .001], ST, sides=6, **PL) for o, u, z in ((.44, 1.45, .12), (.46, 1.46, -.10), (.58, 1.31, 0), (.54, 1.33, .15), (.54, 1.33, -.15))]
     # the wolf's head
     with helm(off=.030, flare=[(0, .02), (100, .012), (200, .02), (250, .05)]):
-        X('head', -4, 96, WF, t=3, b=3, pat=('fur', 9)); P2('~62,90! 296,90! 296,214! 200,222! 124,214! 112,170 96,150! 74,120', WF, t=3, b=3, pat=('fur', 9)); g = np.random.default_rng(21); [P2(f'~{x-7},{y}! {x+7},{y}! {x+2},{y+h*.6:.0f} {x-1},{y+h}! {x-4},{y+h*.5:.0f}', D(WF, g.uniform(.7, 1.6)), t=4 + i % 2, b=2) for i, (x, y, h) in enumerate([(x, 206 + (i % 2) * 6, 34 + (i * 7) % 16) for i, x in enumerate(range(112, 296, 11))] + [(78, 116, 26), (88, 134, 28), (100, 156, 32), (110, 180, 34)])]
+        X('head', -4, 96, WF, t=3, b=3, pat=('fur', 9)); P2('~62,90! 296,90! 296,184! 200,190! 124,188! 112,170 96,150! 74,120', WF, t=3, b=3, pat=('fur', 9)); g = np.random.default_rng(21); [P2(f'~{x-7},{y}! {x+7},{y}! {x+2},{y+h*.6:.0f} {x-1},{y+h}! {x-4},{y+h*.5:.0f}', D(WF, g.uniform(.7, 1.6)), t=4 + i % 2, b=2) for i, (x, y, h) in enumerate([(x, 176 + (i % 2) * 6, 26 + (i * 7) % 14) for i, x in enumerate(range(112, 296, 11))] + [(78, 116, 26), (88, 134, 28), (100, 156, 32), (110, 180, 34)])]
         hairy([f'{x:.0f},{y:.0f} {x*1.02:.0f},{y+14:.0f}' for x, y in zip(g.uniform(-280, 280, 170), g.uniform(4, 200, 170)) if abs(x) > 116 or y < 76], WF, 1.7, 1.3)
     rw = lambda u, z, w, dr: ' '.join(f'{x*w:.3f},{u-dr*abs(x)**1.8:.3f},{z-abs(x)*.05:.3f}' for x in (-1, -.66, -.33, 0, .33, .66, 1))
     with form(rw(2.05, .26, .30, .16), rw(1.97, .44, .30, .22), rw(1.86, .58, .22, .20), rw(1.82, .72, .15, .15), rw(1.75, .78, .11, .09), both=False, thick=.05, step=(8, 8), rise=.9, **HEA):
@@ -463,7 +463,7 @@ with suit('plate483', 'knight'):   # Captain Zorna: the Horde's tabard in blood 
     # shoulders: a low cap of dark hide and iron, a red panel and stud, a plate stood up by the neck
     with form(*(' '.join(f'{o-abs(z)*.10:.3f},{u-abs(z)*.24:.3f},{z}' for z in (.29, .15, 0, -.15, -.29)) for o, u in ((.17, 1.40), (.32, 1.42), (.48, 1.32), (.60, 1.14))), thick=.04, step=(9, 9), rise=.8, **PADS):
         P('~-50,-2! 50,-2! 53,54 40,74! 20,70 0,82! -20,70 -40,74! -53,54', IR, t=6, b=6); P('~-40,8! 40,8! 40,44 22,58! 0,62 -22,58! -40,44', D(MR, 1.1), t=8, b=5); [ln(q, 5, 'steel:4c4648') for q in ('~-48,4 -48,50 -38,68', '~48,4 48,50 38,68', '~-38,68 -20,64 0,75 20,64 38,68')]; [I(q, 1.4, 'steel:8c8488') for q in ('~-49,4 -49,50 -39,67', '~49,4 49,50 39,67')]; [scroll_(q) for q in ()] if False else None; [TL_(q, 3, 'steel:6c6468') for q in ('~-30,14 -18,30 -28,44', '~30,14 18,30 28,44')]; O(0, 48, 6, 'gem:a02020', set='steel:5c5458', t=11); [O(x, 14, 3, 'steel:9c9498', set='black:140e10', t=10) for x in (-14, 14)]; scr(-38, 8, 38, 56, MR, 26, 5)
-    with form('0.27,1.60,0.20 0.24,1.66,0.06 0.24,1.65,-0.08 0.26,1.58,-0.20', '0.23,1.50,0.23 0.20,1.52,0.07 0.20,1.52,-0.09 0.22,1.49,-0.23', '0.18,1.38,0.24 0.15,1.38,0.08 0.15,1.38,-0.09 0.17,1.38,-0.24', thick=.03, step=(12, 12), **PADS): P('~-50,8! -20,-2 20,-2 50,8! 50,82! -50,82!', IR, t=6, b=5); I('~-48,10 -20,1 20,1 48,10', 4, 'steel:544c50'); I('~-48,9 -20,0 20,0 48,9', 1.2, 'steel:98908c'); P('~-34,20! 34,20! 34,70! -34,70!', D(MR, .9), t=8, b=4)
+    with form('0.22,1.50,0.17 0.20,1.54,0.06 0.20,1.53,-0.08 0.22,1.48,-0.17', '0.20,1.44,0.20 0.18,1.46,0.07 0.18,1.46,-0.09 0.19,1.43,-0.20', '0.18,1.38,0.24 0.15,1.38,0.08 0.15,1.38,-0.09 0.17,1.38,-0.24', thick=.03, step=(12, 12), **PADS): P('~-50,8! -20,-2 20,-2 50,8! 50,82! -50,82!', IR, t=6, b=5); I('~-48,10 -20,1 20,1 48,10', 4, 'steel:544c50'); I('~-48,9 -20,0 20,0 48,9', 1.2, 'steel:98908c'); P('~-34,20! 34,20! 34,70! -34,70!', D(MR, .9), t=8, b=4)
     # the hat: two high sides turned up, narrow from before and broad from the side
     HR = 'cloth:c01814'
     with helm(off=.030): X('head', -4, 92, D(HR, .7), t=3, b=3); P2('~150,80! 296,80! 296,128! 200,134 156,120!', D(HR, .7), t=3, b=3); X('head', 84, 95, CR, t=5, b=3)
@@ -472,4 +472,7 @@ with suit('plate483', 'knight'):   # Captain Zorna: the Horde's tabard in blood 
         P('~-50,58! -42,52 -32,36 -20,12 -8,-2 0,-4 8,-2 20,12 32,36 42,52 50,58! 50,82! -50,82!', HR, t=5, b=4); P('~-51,56! -42,50 -32,34 -20,10 -8,-4 0,-5 8,-4 20,10 32,34 42,50 51,56! 50,67! 40,62 28,46 17,24 7,10 0,8 -7,10 -17,24 -28,46 -40,62 -50,67!', CR, t=8, b=4)
         E_ = np.array([(-48, 58), (-41, 53), (-34, 42), (-28, 30), (-21, 17), (-14, 7), (-7, 0), (0, -2)]); [(I(f'{s*x},{y} {s*x*.88:.1f},{y+9}', 1.6, 'cloth:8c8468')) for s in (1, -1) for a, b in zip(E_[:-1], E_[1:]) for x, y in ((a * (1 - t) + b * t) for t in (0, .33, .66))]
         P('~-50,74! 0,72 50,74! 50,82! -50,82!', D(HR, .55), t=7, b=3); S('~-40,68 0,64 40,68', 7, .5, .4); [S(q, 6, .4, .5) for q in ('~-24,40 -20,58', '~24,40 20,58')]
-        WB = 'bone:f0ece4'; [(TL_(q, 4, WB)) for q in ('~-13,30 13,56', '~13,30 -13,56')]; [O(x, y, 2.6, WB, t=9) for x, y in ((-15, 29), (-12, 26.4), (15, 29), (12, 26.4), (-15, 57), (-12, 59.6), (15, 57), (12, 59.6))]; skull(0, 41, .78, WB, t=11)
+        WB = 'bone:f0ece4'; [(TL_(q, 4, WB)) for q in ('~-13,24 13,50', '~13,24 -13,50')]; [O(x, y, 2.6, WB, t=9) for x, y in ((-15, 23), (-12, 20.4), (15, 23), (12, 20.4), (-15, 51), (-12, 53.6), (15, 51), (12, 53.6))]; skull(0, 35, .78, WB, t=11)
+    for z in (.42, -.42):
+        o = 1 if z > 0 else -1
+        with form(*(' '.join(f'{x*w*o:.3f},{u:.3f},{z*k:.3f}' for x in (-1, -.5, 0, .5, 1)) for u, w, k in ((2.36, .19, .9), (2.20, .25, 1.0), (2.04, .32, 1.1), (1.90, .33, 1.12))), both=False, thick=.03, step=(14, 14), **HEA): P('-50,0! -38,0! 0,38! 38,0! 50,0! 50,80! -50,80!', HR, t=4, b=3); S('~0,44 0,78', 8, .5, .4); P('-50,72! 50,72! 50,80! -50,80!', CR, t=6, b=2)
