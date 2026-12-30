@@ -95,6 +95,10 @@ def twostorey():
     for sx in (-1, 1):
         for sy in (-1, 1): k.tube([(sx * 2.2, sy * 2.2, 0.75), (sx * 1.66, sy * 1.66, 4.2)], [0.2, 0.17], BEAM, n=5)
     k.roundme(lambda i: (k.beam((-1.95, -1.98, 2.35), (1.95, -1.98, 2.35), 0.14), k.slit(-0.75, -1.8, 2.95, 0.55, 0.55), k.slit(0.75, -1.8, 2.95, 0.55, 0.55), [k.tube([(s * 1.75, -1.75, 3.6), (s * 2.25, -2.25, 3.55), (s * 2.35, -2.35, 4.0)], [0.17, 0.13, 0.01], TUSK, n=6) for s in (1,)]), 4)
+    for i in (1, 2, 3):  # (posts, a cross-beam and a hung hide with a shield on the walls with no door)
+        m = k.mark(); [k.tube([(x, -2.2, 0.85), (x * 0.87, -1.92, 2.3)], 0.1, BEAM, n=5) for x in (-1.15, 1.15)]; k.tube([(-1.95, -2.12, 1.05), (1.95, -2.12, 1.05)], 0.09, BEAM, n=5)
+        h = k.mark(); k.prism([(-0.55, 0.95), (-0.2, 0.8), (0.05, 0.98), (0.35, 0.78), (0.6, 1.0), (0.6, 2.2), (-0.55, 2.2)], -0.04, 0.04, RED_B); k.tube([(-0.75, -0.06, 2.22), (0.8, -0.06, 2.22)], 0.07, BEAM, n=5); k.cyl(0.36, 0.36, 0.08, (0, -0.06, 1.6), rot=(90, 0, 0), n=10, paint=BEAM_L); k.cyl(0.12, 0.05, 0.12, (0, -0.13, 1.6), rot=(90, 0, 0), n=8, paint=TUSK); k.group(h, rot=(-8, 0, 0), loc=(0, -2.4, 0))
+        k.group(m, rot=(0, 0, 90 * i))
     horned(k, 5.0, 4.15, 1.45, 2.0); k.slabdoor(-2.45, 1.3, 1.75, deep=0.8); m = k.mark(); k.awn(1.7, 1.2, 2.2, RED_B, 0.35, 0.15); k.group(m, loc=(0, -3.25, 0)); k.flagpole(2.35, -3.1, 3.0, w=0.8); k.goods([(-2.4, -2.9), (-3.0, -2.4), (2.9, -1.5)]); return k
 def orchut():
     """Splintertree Post's hut (Orchut): one low floor on a broad stone foot, all roof above it, horns at the corners."""
