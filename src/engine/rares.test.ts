@@ -150,10 +150,12 @@ describe('the rare elites', () => {
     }
   });
 
-  it('there at once if the boss was the last thing, without leaving', () => {
+  it('not begun by the boss falling while you\u2019re there, but the next time you come in (Steve 2026-12-30)', () => {
     const s = found([...Array(40).keys()].map(k => at(k)).find(s => !upIn(s).length)!, 'darkshore'), done = rest('darkshore');
     expect(upIn(wait(s, RARE.next + 0.1, { ...done, slain: {} }))).toEqual([]);
-    expect(upIn(wait(s, RARE.next + 0.1, done))).toHaveLength(1);
+    const end = wait(s, RARE.next + 0.1, done); expect(upIn(end)).toEqual([]);
+    expect(upIn(carryOver(fresh(4, s.worldSeed, { level: 30, xp: 0 }), JSON.parse(JSON.stringify(end))))).toEqual([]);
+    expect(upIn(go(go(end, 'town', done), 'darkshore', done))).toHaveLength(1);
   });
 
   it('off the maps till you\u2019ve been near him, then on them till he\u2019s slain (Steve 2026-12-30)', () => {
@@ -161,6 +163,9 @@ describe('the rare elites', () => {
     s.phase = 'fight'; const r = rareAt(s)!, from = { ...s.player.pos }; s = wait(s, 1, {}); expect(rareSeen(s)).toBeNull();
     s.player.pos = [...Array(16).keys()].map(k => ({ x: r.x + Math.cos(k * Math.PI / 8) * (RARE.near - 5), z: r.z + Math.sin(k * Math.PI / 8) * (RARE.near - 5) })).find(p => standable(zone(s.worldSeed), p))!; const seen = step(s, idle); s = seen.state;
     expect(seen.events.filter(e => e.type === 'rare')).toEqual([{ type: 'rare', name: r.name }]); expect(rareSeen(s)?.name).toBe(r.name);
+    const said = (s: State) => step(s, idle).events.filter(e => e.type === 'nearby');
+    expect(seen.events.filter(e => e.type === 'nearby')).toEqual([{ type: 'nearby', who: 'rare', name: r.name }]); expect(said(s)).toEqual([]);
+    const starred = structuredClone(s); delete starred.rares!.darkshore!.up!.near; expect(said(starred)).toHaveLength(1); // (starred from afar on the hunt: said as you reach him)
     s.player.pos = from; s = wait(s, 1, {}); expect(rareSeen(s)?.name).toBe(r.name);
     expect(rareSeen(go(go(s, 'town'), 'darkshore'))?.name).toBe(r.name);
     expect(rareSeen(carryOver(fresh(3, s.worldSeed, { level: 30, xp: 0 }), JSON.parse(JSON.stringify(s))))?.name).toBe(r.name);

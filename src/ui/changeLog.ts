@@ -5,10 +5,10 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-30', lines: [
-    'Dungeons and raids open at their level; the Meeting Stone suggests the gear for each',
+    'Dungeons and raids open at their level, no longer locked behind the one before',
     'Bosses fight harder, in dungeons, raids and quests; dungeon mobs are a little easier',
     'Settings in four pages; Global cooldown is under Gameplay to try, shown four ways',
-    'Rares hidden till you\'re near, then a hunt with all else done; villains marked on maps too',
+    'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
     'Achievements and new standings always show their words, never covered by other messages',
     'Dungeons and raids stay cleared, bosses too, until you press Reset instance',
     'Ambush no longer takes most of an enemy\'s health in one press',
@@ -32,7 +32,6 @@ export const CHANGE_LOG: LogDay[] = [
     'Every boss of WoW\'s raids and dungeons, 250 of them new, many since reshaped',
     '195 more of WoW\'s mounts, each race\'s sold in its own city; others need Exalted, as in WoW',
     'Villains count towards zones; Ragefire and The Stockade are one side\'s; new bar filling',
-    'FlipPad mode: play with real buttons, menus and all; comes on by itself when plugged in',
   ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',

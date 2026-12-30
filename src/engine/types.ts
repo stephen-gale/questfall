@@ -144,7 +144,7 @@ export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after q
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number>; swarm?: true; walk?: number } // swarm: a new character's first pack, big and easy (OPENING); rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** What was settled for a zone's rare elite, at which tick: the one standing and his camp, if there's one. */
-export interface RareRoll { tick: number; up?: { camp: number; name: string; seen?: true /* on the maps (spotRare) */ } }
+export interface RareRoll { tick: number; up?: { camp: number; name: string; seen?: true /* on the maps (spotRare) */; near?: true /* and you've come near him */ } }
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
 export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ reps?: Partial<Record<RepId, number>>; /* points with each faction (reputation.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: string[]; /* the steps of the road you've beaten (Step.id) */ arms?: string[]; /* the bosses' own weapons and shields you've had (BossArm.look) */ tokens?: Record<string, number>; /* bosses' tokens not yet traded, by set (SetTier) */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldshire, Elwynn Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
@@ -222,7 +222,9 @@ export interface State {
   /** Each wild zone's treasure chest (chests.ts, CHEST): at which of its spots one stands (-1: none just now), the spot
    *  the last one stood at, and seconds till the next might appear (counting wherever you are). */
   rares?: Partial<Record<ZoneKind, RareRoll>>; // each zone's rare elite, as last settled; one that's `up` is till he's slain (updateRare)
-  met?: string[]; // the named villains on the maps, by name: those you've been near, or all of a zone's with its boss and places done (spotVillains)
+  hunt?: 'villains' | 'rares'; // what was all that was left to do here as you came in: every one of them on the maps this visit (huntOf)
+  told?: string[]; // the named villains you've come near, by name: each is said once (spotVillains)
+  met?: string[]; // the named villains on the maps, by name: those you've been near, or all of a zone's on the hunt (spotVillains)
   chests?: Partial<Record<ZoneKind, { at: number; last: number; t: number }>>;
   /** Professions (professions.ts; off until PROFESSIONS.on): what the character has made, each zone's veins, herbs and
    *  pools picked (which spot, seconds till it's back), and blows landed towards the next rally, or left of it (below 0). */
@@ -328,6 +330,8 @@ export type GameEvent =
   | { type: 'honour'; kills: number; who: Rival; rank?: string } // an Honourable Kill (all told), and the rank it brought
   | { type: 'fight'; what: 'on' | 'wave' | 'volley' | 'heal' | 'ice' | 'thaw' | 'rocket' | 'won'; boss: FightId; pos: Vec; to?: Vec } // (a raid's fight of its own kind, encounters.ts: begun, more of them, your cannons' answer, her health back, your guns frozen and free, off by rocket pack, and won)
   | { type: 'gloat'; who: Rival } // you fell to a rival
+  | { type: 'nearby'; who: 'rare' | 'villain'; name: string } // a rare elite or a named villain you've just come near, for the first time (Steve 2026-12-30: "so it's not reliant on sound")
+  | { type: 'marked'; villains: number } // the zone's villains still to slay put on the maps, as you come in on their hunt
   | { type: 'rare'; name: string } // a rare elite come onto the maps: you're near him, or he's the next of the hunt (spotRare)
   | { type: 'discover'; name: string; xp: number; pos: Vec } // a place found (once for good): its name and XP
   | { type: 'explored'; zone: ZoneKind } // every place in the zone found

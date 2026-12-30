@@ -233,6 +233,8 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   });
   keep(() => { if (old.kept && typeof old.kept === 'object') s.kept = Object.fromEntries(Object.entries(old.kept).filter(([id, v]) => typeof v === 'string' && stepOf(id))); });
   keep(() => { if (Array.isArray(old.found)) s.found = [...old.found]; });
+  keep(() => { if (hereKind(s) === zoneKind(old.worldSeed!) && (old.hunt === 'villains' || old.hunt === 'rares')) s.hunt = old.hunt; });
+  keep(() => { if (Array.isArray(old.told)) s.told = old.told.filter(n => typeof n === 'string'); });
   keep(() => { if (Array.isArray(old.met)) s.met = old.met.filter(n => typeof n === 'string'); });
   keep(() => { if (PROFESSIONS.on && old.picked && typeof old.picked === 'object') s.picked = Object.fromEntries(Object.entries(old.picked).filter(([k]) => isZone(k))); });
   keep(() => { if (old.chests && typeof old.chests === 'object') s.chests = Object.fromEntries(Object.entries(old.chests).filter(([k]) => isZone(k))); });
@@ -1529,7 +1531,7 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], city?: City) {
   delete s.trail;
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
   const z = zone(s.worldSeed), p = s.player;
-  s.camps = freshCamps(z); stillSlain(s, z); updateRare(s, z);
+  s.hunt = huntOf(s, z); s.camps = freshCamps(z); stillSlain(s, z); updateRare(s, z);
   s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.grounds = undefined; s.place = null;
   if (s.bounty && s.lying?.at === to) { s.loot = s.lying.loot; delete s.lying; } // (back for what you left)
   p.pos = { ...z.flight.land }; p.facing = landFacing(z);
@@ -3674,13 +3676,13 @@ const freeFor = (s: State, { rare, camps }: { rare: ZoneRare; camps: CampDef[] }
 }); };
 /** A zone's rare elite (Steve 2026-12-24: "Have max 1 per zone at once"; "only generate ones that haven't been got before"):
  *  whether there's one, and who, settled as you come. One who's up stays till he's slain, however long that is and wherever you go
- *  (Steve 2026-12-28); with none, it's settled again after RARE.hold, at once if you're there. With nothing else left to do
- *  there (`raresOwed`) there's always one, the next out RARE.next s after the last is slain (Steve 2026-12-30); in a dungeon or raid, one till it's reset. */
+ *  (Steve 2026-12-28); with none, it's settled again after RARE.hold, at once if you're there. If nothing else was left to do
+ *  there as you came in (`raresOwed`) there's always one, the next out RARE.next s after the last is slain (Steve 2026-12-30); in a dungeon or raid, one till it's reset. */
 function updateRare(s: State, z: Zone) {
   const all = raresOf(z), last = s.rares?.[z.kind];
   if (!all.length || s.rift?.on && s.rift.rare || s.camps.some(c => c.rare) || rareStill(s, z)) return;
   if (rareHeld(s, RARE.next, last)) return;
-  const owed = raresOwed(s, z, all);
+  const owed = raresOwed(s, all);
   if (!owed && rareHeld(s, RARE.hold, last)) return;
   const now: RareRoll = { tick: s.tick }, { up, who, where } = rareDice(s.worldSeed ^ s.seed, s.tick);
   (s.rares ??= {})[z.kind] = now;
@@ -3695,7 +3697,10 @@ function updateRare(s: State, z: Zone) {
 }
 /** Whether rare elites are all that's left to do in a zone or dungeon (Steve 2026-12-28: "have 1 remaining one spawn with 100% chance each
  *  visit"): some never slain, and the rest done. */
-const raresOwed = (s: State, z: Zone, all: { rare: ZoneRare }[]) => !all.every(r => raresGot[r.rare.name]) && restDone(s, z);
+const raresOwed = (s: State, all: { rare: ZoneRare }[]) => s.hunt === 'rares' && !all.every(r => raresGot[r.rare.name]);
+/** What there is to hunt in a zone or dungeon as you come in: its villains, all else done, then its rares. Never begun by what's done while you're
+ *  there (Steve 2026-12-30: "so after a quest or final boss is defeated it feels like the end of the zone"). */
+const huntOf = (s: State, z: Zone): State['hunt'] => restDone(s, z) ? 'rares' : bossDone(s, z) ? 'villains' : undefined;
 /** Whether everything in a zone or dungeon but its rares is done: its bosses slain, its places found and its named villains slain (they count
  *  from 2026-12-30). Companions, mounts and sets are for farming, so never counted. */
 function restDone(s: State, z: Zone) {
@@ -3709,13 +3714,16 @@ function bossDone(s: State, z: Zone) {
 }
 /** Whether a zone's rare elite was settled less than `secs` ago. */
 const rareHeld = (s: State, secs: number, r?: RareRoll) => !!r && s.tick >= r.tick && s.tick - r.tick < secs / TICK;
-/** The zone's named villains put on the maps the same way (Steve 2026-12-30: "Same way as rares"): each once you've been near him, or, with its
- *  boss and places done, all of those left. */
-function spotVillains(s: State, z: Zone) {
+/** The zone's named villains put on the maps the same way (Steve 2026-12-30: "Same way as rares"): each once you've been near him, or, on their hunt
+ *  (`huntOf`), all of those left. */
+function spotVillains(s: State, ev: GameEvent[]) {
   if (s.tick % 15) return;
-  const p = s.player.pos, un = villainSpots(s).filter(v => !s.met?.includes(v.name) && !villainsGot[v.name]);
+  const p = s.player.pos, left = villainSpots(s).filter(v => !villainsGot[v.name]), un = left.filter(v => !s.met?.includes(v.name));
+  const by = (v: { x: number; z: number }) => Math.hypot(v.x - p.x, v.z - p.z) <= RARE.near;
+  for (const v of left) if (by(v) && !s.told?.includes(v.name)) { s.told = [...s.told ?? [], v.name]; ev.push({ type: 'nearby', who: 'villain', name: v.name }); }
   if (!un.length) return;
-  const all = bossDone(s, z), now = un.filter(v => all || Math.hypot(v.x - p.x, v.z - p.z) <= RARE.near).map(v => v.name);
+  const now = un.filter(v => s.hunt || by(v)).map(v => v.name);
+  if (s.hunt && now.length) ev.push({ type: 'marked', villains: now.length });
   if (now.length) s.met = [...s.met ?? [], ...now];
 }
 /** Where each named villain of the zone you're in stands. */
@@ -3725,8 +3733,11 @@ export const villainsSeen = (s: State, got: Record<string, number> = {}) => s.me
 /** The zone's rare elite put on the maps (Steve 2026-12-30: "Hidden first, then a hunt"): once you've been near him, or, with all else there
  *  done, as soon as he's out. He stays on them till he's slain. */
 function spotRare(s: State, z: Zone, ev: GameEvent[]) {
-  const up = s.rares?.[z.kind]?.up, at = up && !up.seen && rareAt(s);
-  if (!at || Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z) > RARE.near && !(s.tick % 30 === 0 && restDone(s, z))) return;
+  const up = s.rares?.[z.kind]?.up, at = up && !(up.seen && up.near) && rareAt(s);
+  if (!at) return;
+  const near = Math.hypot(at.x - s.player.pos.x, at.z - s.player.pos.z) <= RARE.near;
+  if (near) { up.near = true; ev.push({ type: 'nearby', who: 'rare', name: up.name }); }
+  if (up.seen || !near && !(s.tick % 30 === 0 && s.hunt === 'rares')) return;
   up.seen = true; ev.push({ type: 'rare', name: up.name });
 }
 /** The zone's rare elite you left standing put back (Steve 2026-12-28: "Ensure if a rare elite spawns it remains there until the player
@@ -3881,7 +3892,7 @@ function march(c: CampState, p: Patrol, mine: Enemy[], there = false) {
 }
 function updateCamps(s: State, ev: GameEvent[]) {
   const z = zone(s.worldSeed), p = s.player, defs = campsOf(z), living = new Map<number, Enemy[]>();
-  updateRare(s, z); spotRare(s, z, ev); spotVillains(s, z);
+  updateRare(s, z); spotRare(s, z, ev); spotVillains(s, ev);
   for (const e of s.enemies) if (e.camp && alive(e)) living.set(e.camp, [...(living.get(e.camp) ?? []), e]);
   for (const c of s.camps) {
     const def = defs.get(c.id);
