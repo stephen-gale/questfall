@@ -28,6 +28,12 @@ it('and each building listed stands there, or has its reason', () => {
       expect(!!(ours ?? why), `${t.name}: "${r}" has neither`).toBe(true);
       if (ours) expect(t.zone === 'mark' ? lookOf(t.side.split('@')[0] as MarkKind, (t.side.split('@')[1] as ZoneId) ?? ZONES.find(k => !isRift(k) && mapFor(k, 'alliance').marks.some(m => m[0] === t.side))!) === ours : got.includes(ours), `${t.name}: ${ours}`).toBe(true);
     }
+    // (And as many of each as WoW has, Steve 2026-12-30: "Fix where short"; but for walls, their towers and gates, which go by how long ours are.)
+    const need = new Map<string, number>(); if (t.zone !== 'mark') for (const r of t.rows) {
+      const [, wow, n, ours, note] = /^(\S+)(?: x(\d+))? = (\w+)(?: \((.+)\))?$/.exec(r) ?? []; if (!ours || /wall|gate|post|tower(?!s)/i.test(wow)) continue;
+      const ids = [...new Set([ours, ...(note?.match(/\w+/g) ?? []).filter(w => got.includes(w))])].sort().join(); need.set(ids, (need.get(ids) ?? 0) + +(n ?? 1));
+    }
+    for (const [ids, n] of need) expect(got.filter(g => ids.split(',').includes(g)).length, `${t.name}: ${ids}, WoW has ${n}`).toBeGreaterThanOrEqual(n);
   }
 }, 60000);
 it('and those not gone through yet only get fewer', () => {

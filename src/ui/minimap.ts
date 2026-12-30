@@ -53,7 +53,7 @@ const SPAN_SMALL = 50;
 
 /** A town from above, in metres on `g`: its ground, streets and lanes, the roofs of whatever's too big to walk through, and its walls, open at the gates (2026-12-26: it was one blank box). */
 function paintTown(g: CanvasRenderingContext2D, t: Town) {
-  const w = t.wide / 2, d = t.deep / 2, walled = t.pieces.some(p => p.kind.startsWith('t_wall')), city = t.wide > 60;
+  const w = t.wide / 2, d = t.deep / 2, walled = t.pieces.some(p => p.kind.startsWith('t_wall')), city = t.wide > 70;
   g.save(); g.lineCap = g.lineJoin = 'round';
   g.fillStyle = TOWN; g.globalAlpha = walled ? 1 : 0.75; g.beginPath(); g.roundRect(t.x - w, t.z - d, t.wide, t.deep, walled ? 0 : 8); g.fill(); g.globalAlpha = 1; g.save(); g.clip();
   g.strokeStyle = STREET;

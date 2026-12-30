@@ -204,11 +204,6 @@ def ironhold():
     m = k.mark(); k.box((3.4, 3.0, 0.9), (0, 0, 0), paint=BLACKC); k.box((3.45, 2.2, 0.5), (0, 0, 0.2), paint=EMBER); k.box((2.4, 3.05, 0.5), (0, 0, 0.2), paint=EMBER); k.roundme(lambda i: [k.box((0.16, 0.24, 0.9), (x, -1.65 if i % 2 == 0 else -1.75, 0), paint=HTRIM) for x in (-1.2, -0.6, 0, 0.6, 1.2)], 4); k.group(m, loc=(0, 0.5, H + 0.4)); m = k.mark(); k.spikecap(3.7, H + 1.3, 2.6); k.group(m, loc=(0, 0.5, 0))
     for s in (-1, 1): k.slit(s * 2.6, -D / 2 - 0.42, 1.7, 0.9, 0.6); k.prism([(s * 2.6 - 0.8, H), (s * 2.6 + 0.8, H), (s * 2.6 + 0.5, H - 0.55), (s * 2.6, H - 0.8), (s * 2.6 - 0.5, H - 0.55)], -D / 2 - 0.5, -D / 2 - 0.42, RED_B); k.torch(s * 2.2, F - 0.5, 1.6)
     return k
-def ironhut():
-    """Conquest Hold's small round house: a red scaled cap low over embers, steel fangs all round its rim."""
-    k = Iron('lm_pt_ironhut', 722); r = 2.3; k.drum(r, r * 0.92, 0, 1.5, 2, n=12, paints=HOLD.tones); k.cyl(r * 0.8, r * 0.8, 0.5, (0, 0, 1.45), n=8, paint=EMBER); [k.box((0.2, 0.2, 0.6), (x, y, 1.4), paint=HTRIM) for x, y in ring(10, r * 0.86)]; k.loft(8, [(r * 1.24, 1.95), (r * 1.3, 2.2)], HTRIM); k.tiled(8, r * 1.2, 2.15, r * 0.5, 3.0, 3, paints=IRON_T, ridge=False); k.tiled(8, r * 0.52, 2.95, 0.15, 3.4, 2, paints=IRON_T, ridge=False)
-    for x, y in ring(8, r * 1.24): k.blade_(x, y, 2.05, 1.35, 0.4, 0.17)
-    k.box((1.7, 0.6, 1.95), (0, -r * 0.95, 0), paint=HTRIM); k.prism([(-0.5, 0), (0.5, 0), (0.5, 1.2), (0, 1.75), (-0.5, 1.2)], -r * 0.95 - 0.34, -r * 0.5, VOID); [k.blade_(s * 1.0, -r - 0.1, 0.3, 1.6, 0.25, 0.14, a=0 if s > 0 else math.pi) for s in (-1, 1)]; return k
 def ironwall():
     """Four metres of the holds' wall: black stone between iron piers, studs along it, steel spikes on its coping."""
     k = Iron('lm_pt_ironwall', 723); k.wall((-2, 0), (2, 0), 0, 1.9, 3, 5, 0.6, True, HOLD.tones); k.box((4.0, 0.95, 0.28), (0, 0, 1.9), paint=HTRIM); k.box((0.7, 1.1, 2.3), (-2, 0, 0), paint=HTRIM, taper=0.9); k.box((0.7, 1.1, 2.3), (2, 0, 0), paint=HTRIM, taper=0.9); [k.cyl(0.13, 0.0, 1.1, (x, 0, 2.15), n=5, paint=HSTEEL) for x in (-0.8, 0.8)]
@@ -263,13 +258,6 @@ def claywatch():
     for z, w in ((2.1, 1.75), (3.1, 2.2)): k.roundme(lambda i: (k.box((w * 1.35, 0.5, 0.17), (0.2, -w * 0.86, z), rot=(0, 3, 0), paint=GREYPLANK), k.beam((0, -w * 0.8, z), (0, -0.5, z - 0.8), 0.09)), 5, off=k.r.uniform(0, 40))
     k.cyl(2.0, 2.0, 0.16, (0, 0, 3.1), n=10, paint=GREYPLANK); m = k.mark(); k.lathe([(1.45, 0), (1.5, 0.5), (1.36, 1.1), (0.95, 1.55), (0.62, 1.7)], (0, 0, 0), 16, TAN); k.lathe([(0.64, 1.65), (0.74, 1.76), (0.66, 1.95), (0.4, 2.0)], (0, 0, 0), 12, TAND); k.ring(1.5, 0.35, 0.12, n=16, paint=TAND); k.prism([(-0.36, 0.05), (0.36, 0.05), (0.36, 0.85), (0, 1.1), (-0.36, 0.85)], -1.55, -1.0, VOID); k.redawn(0.85, 2.15, 1.5, 1.55, 4, 0.3, 45); k.group(m, loc=(0, 0, 3.25))
     k.tube([(0.5, -2.9, 0), (0.5, -1.8, 3.2)], 0.06, BEAM_L, n=4); k.tube([(1.0, -2.9, 0), (1.0, -1.8, 3.2)], 0.06, BEAM_L, n=4); [k.box((0.6, 0.07, 0.07), (0.75, -2.9 + 1.1 * t / 8, 3.2 * t / 8), paint=BEAM_L) for t in range(1, 8)]; return k
-def claypavilion():
-    """Shadowmoon Village's: an open round of red hides on lashed posts, bone plates leaning about it."""
-    k = Clay('lm_pt_pavilion', 733); r = 3.0; k.cyl(r * 1.04, r, 0.25, (0, 0, 0), n=16, paint=GREYPLANK); k.box((2.0, 0.8, 0.8), (0, 0.6, 0.25), paint=BEAM_L); k.box((1.0, 0.42, 0.28), (0.9, -0.9, 0.75), paint=IRON, taper=1.1); k.cyl(0.4, 0.36, 0.5, (0.9, -0.9, 0.25), n=8, paint=BEAM); k.goods([(-1.5, 0.8), (-1.6, -0.1)])
-    for i in range(8):
-        a = (i + 0.5) / 8 * math.tau; c, s = math.cos(a), math.sin(a); k.tube([(c * r * 0.95, s * r * 0.95, 0.1), (c * r * 0.9, s * r * 0.9, 2.5)], [0.26, 0.2], BONEP, n=7); [k.cyl(0.29, 0.29, 0.1, (c * r * 0.94, s * r * 0.94, z), n=7, paint=LASH) for z in (0.8, 1.5, 2.1)]; k.tube([(c * r * 1.3, s * r * 1.3, 2.2), (c * r * 0.5, s * r * 0.5, 3.8)], 0.1, BEAM_L, n=5); k.tube([(c * r * 1.2, s * r * 1.2, 2.3), (c * r * 1.5, s * r * 1.5, 2.6), (c * r * 1.55, s * r * 1.55, 3.3)], [0.17, 0.13, 0.01], TUSK, n=6)
-    k.lathe([(r * 1.3, 2.1), (r * 1.0, 2.6), (r * 0.62, 3.4), (r * 0.36, 4.1)], (0, 0, 0), 16, RED_B, wob=lambda i, a, z: (a * (1.04 if i % 2 else 0.97), z - (0.2 if i % 2 and z < 2.2 else 0))); k.lathe([(r * 0.5, 4.0), (r * 0.34, 4.4), (r * 0.1, 4.8)], (0, 0, 0), 12, SWIRL); return k
-
 # ---- Brackenwall's ogres, Hammerfall, Flame Crest, Frostwolf ----
 def ogremound():
     """The ogres' den: a round mouth between carved boulders heaped with earth, a great horned skull over it."""
@@ -322,8 +310,8 @@ def frostkeep():
     k.tube([(0.05, -3.2, 5.5), (-0.1, -1.0, 5.58), (0.08, 1.4, 5.55), (0, 3.4, 5.5)], [0.3, 0.42, 0.38, 0.3], SNOW, n=7); [k.box((1.5, 1.1, 0.16), (s * 1.15, y, 4.25), rot=(0, s * 42, 8 * s), paint=SNOW, jitter=0.12) for s, y in ((-1, 0.2), (1, 2.6), (-1, 2.9), (1, -2.0))]; F = -D / 2 - 0.02; k.prism([(-1.05, 0), (1.05, 0), (1.05, 1.7), (0, 2.8), (-1.05, 1.7)], F - 0.5, F + 0.2, SLAB); k.prism([(-0.75, 0), (0.75, 0), (0.75, 1.5), (0, 2.4), (-0.75, 1.5)], F - 0.56, F + 0.2, VOID); k.skull(0, F - 0.5, 3.1, 0.5); WB = P('#46586c', '#5a6e84', 0.8, 0.2); [k.prism([(s * 1.75 - 0.4, 3.0), (s * 1.75 + 0.4, 3.0), (s * 1.75 + 0.36, 1.1), (s * 1.75, 0.8), (s * 1.75 - 0.36, 1.1)], F - 0.3, F - 0.22, WB) for s in (-1, 1)]; [k.torch(s * 1.9, F - 1.3, 1.6) for s in (-1, 1)]; return k
 
 ALL = { 'inn': inn, 'warhall': warhall, 'burrow': burrow, 'tuskhall': lambda: tuskhall('lm_pt_tuskhall', 703, BRIGHT_T, BLUEBOULD, ('#8a3220', '#762a1c', '#5a3a2a'), RED_B), 'boghall': lambda: tuskhall('lm_pt_boghall', 704, DARK_T, Paint('#5a6458', top='#7c8874', dark=0.6, blotch=0.35), ('#605244', '#50443a', '#3e342a'), RED_B),
-    'watch': watch, 'stakes': stakes, 'gate': gate, 'stall': stall, 'zeptower': zeptower, 'bivouac': bivouac, 'warcart': warcart, 'banner': banner, 'irontower': irontower, 'ironhold': ironhold, 'ironhut': ironhut, 'ironwall': ironwall, 'irongate': irongate, 'ironstall': ironstall,
-    'clayhall': clayhall, 'clayhut': clayhut, 'claywatch': claywatch, 'pavilion': claypavilion, 'ogremound': ogremound, 'ogrewatch': ogrewatch, 'barrack': barrack, 'campinn': campinn, 'campwatch': campwatch, 'cragden': cragden, 'frosthut': frosthut, 'frostkeep': frostkeep }
+    'watch': watch, 'stakes': stakes, 'gate': gate, 'stall': stall, 'zeptower': zeptower, 'bivouac': bivouac, 'warcart': warcart, 'banner': banner, 'irontower': irontower, 'ironhold': ironhold, 'ironwall': ironwall, 'irongate': irongate, 'ironstall': ironstall,
+    'clayhall': clayhall, 'clayhut': clayhut, 'claywatch': claywatch, 'ogremound': ogremound, 'ogrewatch': ogrewatch, 'barrack': barrack, 'campinn': campinn, 'campwatch': campwatch, 'cragden': cragden, 'frosthut': frosthut, 'frostkeep': frostkeep }
 if __name__ == '__main__':
     for n, f in ALL.items():
         if not WANT or n in WANT: f().export(OUT)

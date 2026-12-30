@@ -59,7 +59,7 @@
   "hallsoflightning": ["The Terrestrial Watchtower"],
   "hallsofreflection": ["Frostmourne's Hall", 0, -3],
   "hallsofstone": ["The Tribunal of Ages", 0, -3],
-  "haunted": ["town darkhall", 30, 2],
+  "haunted": ["town darkhall", 50, 2],
   "hellfire": ["Hellfire Citadel", 25, -6],
   "hillsbrad": ["dock 0 b", 112, 0, -5, -1, {"lens": 36, "high": 6, "back": 10}],
   "hinterlands": ["Aerie Peak", -25, -6, 3],

@@ -10,9 +10,9 @@ export const CHANGE_LOG: LogDay[] = [
     'All 121 tier sets reworked after WoW\'s from every side: shoulders, helms and glows most',
     'Diablo mode to try in Settings: 4x the mobs, 4x quest counts, attacks you step out of',
     'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
-    'Every people\'s towns of their own buildings, gnomes too; 24 more places, like Alcaz Island',
+    'Every people\'s towns of their own, fuller buildings; 24 more places, like Alcaz',
     'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
-    'Every ability has its own use: about 30 changed; a global cooldown to try',
+    'About 30 abilities changed so each has its use; a global cooldown to try; Drop for items',
   ] },
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',

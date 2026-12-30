@@ -107,13 +107,6 @@ def _mask(self, x, y, z, s=0.5, turn=0):
     for q in (-1, 1): self.ball(0.18 * s, (q * 0.28 * s, -0.09, 0.62 * s), scale=(1.1, 0.4, 0.8), paint=WHITEP, sub=1); self.ball(0.09 * s, (q * 0.28 * s, -0.15, 0.62 * s), scale=(1, 0.5, 1), paint=VOID, sub=1); self.tube([(q * 0.26 * s, -0.08, 0), (q * 0.5 * s, -0.2, 0.05 * s), (q * 0.52 * s, -0.2, 0.36 * s)], [0.08 * s, 0.07 * s, 0.01], TUSK, n=5)
     self.box((0.9 * s, 0.06, 0.12 * s), (0, -0.1, 0.92 * s), paint=REDP); self.group(m, rot=(0, 0, turn)); self.group(m, loc=(x, y, z))
 Trol.mask = _mask
-def trolwatch():
-    """Their lookout: a round deck high on four bound legs bowed outward, a drum on it, a pointed thatch over all."""
-    k = Trol('lm_pt_trolwatch', 771); H = 3.3
-    for sx in (-1, 1):
-        for sy in (-1, 1): k.bound([(sx * 1.25, sy * 1.25, 0), (sx * 0.95, sy * 0.95, 1.4), (sx * 1.05, sy * 1.05, 2.6), (sx * 1.7, sy * 1.7, 3.9)], 0.17)
-    k.cyl(1.75, 1.8, 0.16, (0, 0, H), n=10, paint=GREYB); [k.tube([(x, y, H), (x, y, H + 1.9)], 0.09, BOUND, n=5) for x, y in ring(6, 1.35)]; [k.tube([(*a, H + 0.75), (*b, H + 0.75)], 0.07, BOUND, n=4) for a, b in zip(ring(6, 1.35), ring(6, 1.35)[1:] + ring(6, 1.35)[:1])]; k.cyl(0.42, 0.42, 0.5, (0, -0.35, H + 0.75), rot=(90, 0, 0), n=10, paint=REDP); k.cyl(0.44, 0.44, 0.06, (0, -0.86, H + 0.75), rot=(90, 0, 0), n=10, paint=WHITEHIDE)
-    k.thatch(10, 2.3, H + 1.6, 1.25, H + 2.3, 2); k.thatch(10, 1.35, H + 2.2, 0.08, H + 3.7, 4); k.tube([(0.9, -1.8, 0), (0.55, -1.3, H + 0.1)], 0.06, BOUND, n=4); k.tube([(1.35, -1.8, 0), (1.0, -1.3, H + 0.1)], 0.06, BOUND, n=4); [k.box((0.55, 0.07, 0.07), (1.12 - 0.35 * t / 8, -1.8 + 0.5 * t / 8, H * t / 8), paint=BOUND) for t in range(1, 8)]; return k
 def trolhut():
     """An open hut on a low deck: a shaggy pointed thatch on six posts, hammock, pots and fish inside."""
     k = Trol('lm_pt_trolhut', 772); k.cyl(2.5, 2.5, 0.3, (0, 0, 0), n=12, paint=GREYB); [k.bound([(x, y, 0), (x, y, 2.1)], 0.14, 0.6) for x, y in ring(6, 2.1)]; k.thatch(12, 3.1, 1.75, 1.9, 2.55, 3); k.thatch(12, 2.0, 2.45, 0.08, 4.3, 4); k.box((1.4, 0.6, 0.6), (0, 0.8, 0.3), paint=BARE); k.pots([(-1.1, 0.3, 0.3), (1.2, 0.4, 0.34)]); k.box((1.5, 0.5, 0.16), (0, -2.75, 0), paint=GREYB); [k.tusk(s * 1.1, -2.6, 1.7, (s * 0.4, -0.2), 0.16, 1) for s in (-1, 1)]; k.mask(0, -2.75, 2.2, 0.45); return k
@@ -210,10 +203,6 @@ def gothinn():
     F = -D / 2 - 0.06; [k.gwin(s * 2.28, F, 0.7, 0.44, 1.7) for s in (-1, 1)]
     for s in (-1, 1): m = k.mark(); k.gwin(0, 0, 0, 0.36, 0.6); k.box((0.9, 0.8, 0.8), (0, 0.45, -0.1), paint=GWOOD); k.pitched(0.42, 0.7, 0.5, -0.2, 0.9, GOTH_R, rows=2, over=0.15); k.group(m, loc=(s * 1.9, -D / 2 - 0.05, h + 0.5))
     m = k.mark(); k.box((1.7, 1.3, 2.3), (0, 0, 0), paint=GWOOD); k.prism([(-0.6, 0), (0.6, 0), (0.6, 1.4), (0, 2.1), (-0.6, 1.4)], -0.74, -0.4, GOTHST.trim); k.prism([(-0.42, 0), (0.42, 0), (0.42, 1.3), (0, 1.85), (-0.42, 1.3)], -0.8, -0.4, VOID); k.hip(1.7, 1.3, 2.3, 1.1, GOTH_R, rows=3, over=0.3, curve=0.25); k.group(m, loc=(0, F - 0.55, 0)); k.dskull(0, F - 0.25, h - 0.35, 0.34); return k
-def gothround():
-    """New Agamand's round-ended house: a drum of slate stone under a heavy curved roof with a turret cap, a violet window over the door."""
-    k = Dead('lm_pt_gothround', 791); k.st = GOTHST; r = 2.5; k.drum(r, r * 0.97, 0, 2.3, 4, n=14); k.cyl(r * 0.95, r * 0.93, 2.3, (0, 0, 0), n=14, paint=GOTHST.joint); [k.box((0.34, 0.34, 2.5), (x, y, 0), rot=(0, 0, 45), paint=GWOOD) for x, y in ring(8, r * 1.06)]; k.hip(r * 2.1, r * 2.1, 2.3, 2.0, GOTH_R, rows=5, tip=0.2, over=0.5, curve=-0.2, n=10); k.cyl(0.62, 0.62, 0.6, (0, 0, 4.1), n=8, paint=RUSTSLAB); k.hip(1.7, 1.7, 4.65, 1.0, GOTH_R, rows=2, over=0.2, curve=0.2, n=8); k.finial(0, 0, 5.6, 0.9)
-    m = k.mark(); k.box((1.9, 1.3, 2.4), (0, 0, 0), paint=GWOOD); k.pitched(0.95, 2.4, 1.3, -0.95, 1.4, GOTH_R, rows=4, ends=GOTHST.joint, over=0.35, lift=0.25); k.prism([(-0.56, 0), (0.56, 0), (0.56, 1.4), (0, 2.1), (-0.56, 1.4)], -0.72, -0.3, GOTHST.trim); k.prism([(-0.4, 0), (0.4, 0), (0.4, 1.3), (0, 1.85), (-0.4, 1.3)], -0.78, -0.3, VIOW); k.prism([(-0.4, 0), (0.4, 0), (0.4, 0.95), (-0.4, 0.95)], -0.82, -0.3, VOID); k.gwin(0, -0.68, 2.45, 0.3, 0.55); k.group(m, loc=(0, -r - 0.05, 0)); [k.lamp(s * 1.15, -r - 0.9, 1.5, LANT, 1.2) for s in (-1, 1)]; [k.beam((s * 1.15, -r - 0.9, 2.3), (s * 0.8, -r - 0.6, 2.3), 0.06, GWOOD) for s in (-1, 1)]; return k
 def gothpost():
     """Their watchpost: a square plinth of slate and black timber, an open belfry of turned posts on it under a swept pointed cap."""
     k = Dead('lm_pt_gothpost', 792); k.st = GOTHST; k.batter(2.5, 2.1, 0, 3.0, 4, 3, GOTHST); [k.box((0.36, 0.36, 3.3), (sx * 1.12, sy * 1.12, 0), rot=(-sy * 3, sx * 3, 0), paint=GWOOD) for sx in (-1, 1) for sy in (-1, 1)]; k.box((2.9, 2.9, 0.26), (0, 0, 3.0), paint=GWOOD); k.roundme(lambda i: [k.tube([(x, -1.3, 3.2), (x, -1.3, 3.75)], 0.05, IRON, n=4) for x in (-1.2, -0.7, -0.2, 0.3, 0.8)], 4)
@@ -237,9 +226,9 @@ def gothstall():
     k = stall('lm_pt_gothstall', 797, PURP, GWOOD, IRON); return k
 
 ALL = { 'tepee': tepee, 'roundtent': roundtent, 'tlodge': tlodge, 'belltent': belltent, 'totem': poletall, 'eagle': wingtotem, 'hidefence': hidefence, 'tgate': tgate, 'tstall': tstall, 'drums': drums,
-    'trolhall': trolhall, 'trolwatch': trolwatch, 'trolhut': trolhut, 'patchtent': patchtent, 'tuskfence': tuskfence, 'trolgate': trolgate, 'maskpost': maskpost, 'cauldron': cauldron, 'trolstall': trolstall,
+    'trolhall': trolhall, 'trolhut': trolhut, 'patchtent': patchtent, 'tuskfence': tuskfence, 'trolgate': trolgate, 'maskpost': maskpost, 'cauldron': cauldron, 'trolstall': trolstall,
     'brillhall': brillhall, 'brillhouse': brillhouse, 'brillchapel': brillchapel, 'crypt': crypt, 'cartstall': cartstall, 'gibbet': gibbet, 'ridgetent': ridgetent, 'spikebar': spikebar, 'dbanner': dbanner, 'bargate': bargate,
-    'gothinn': gothinn, 'gothround': gothround, 'gothpost': gothpost, 'gothtower': gothtower, 'gothwall': gothwall, 'gothgate': gothgate, 'vatwagon': vatwagon, 'gothstall': gothstall }
+    'gothinn': gothinn, 'gothpost': gothpost, 'gothtower': gothtower, 'gothwall': gothwall, 'gothgate': gothgate, 'vatwagon': vatwagon, 'gothstall': gothstall }
 if __name__ == '__main__':
     for n, f in ALL.items():
         if not WANT or n in WANT: f().export(OUT)

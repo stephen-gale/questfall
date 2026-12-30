@@ -715,7 +715,7 @@ let raresGot: Record<string, number> = {};
 let villainsGot: Record<string, number> = {};
 /** What the character has slain, by kind (Input.slain); not known till the first step. */
 let slain: Record<string, number> | undefined;
-const stacksUp = (item: Item) => item.kind === 'junk' && stacks.includes(item.name);
+const stacksUp = (item: Item) => (item.count ?? 1) === 1 && item.kind === 'junk' && stacks.includes(item.name);
 const leftBehind = (item: Item) => noJunk && item.kind === 'junk';
 /** Make room in the bag for an item, if there is any (a grey with a stack to go on needs none). */
 function stow(item: Item) {
@@ -1067,18 +1067,28 @@ function rollDrop(s: State, blueChance = 0, starter = false, b?: number, hands?:
 }
 
 /** An item yours: found this run, filling in what you have, and into the bag (the UI's pickup). */
-function take(s: State, item: Item, ev: GameEvent[], id = item.id) {
+function take(s: State, item: Item, ev: GameEvent[], id = item.id, again = false) {
   s.found.push(item);
   if (usable(s.cls ?? 'knight', item)) s.have[item.kind] = Math.max(s.have[item.kind] ?? -1, heldBracket(item));
   const tier = setTier(item); if (tier !== undefined) (s.looks ??= []).push(pieceKey(item.kind, tier));
   const arm = armOf(item), arms = s.recent.arms ??= []; if (arm && !arms.includes(armKey(arm))) arms.push(armKey(arm));
-  ev.push({ type: 'pickup', id, item });
+  ev.push({ type: 'pickup', id, item, ...(again ? { again } : {}) });
+}
+
+/** An item out of your bag put on the ground by your feet (Steve 2026-12-30: Drop, in place of Discard). It's there till you
+ *  leave the zone, and only walking back over it, once you've been LOOT.away from it, picks it up. */
+export function layDown(s: State, item: Item) {
+  const p = s.player, n = s.loot.filter(l => l.dropped && len(sub(l.pos, p.pos)) < LOOT.away).length, a = p.facing + n * 2.4; // (several: spread round you)
+  const pos = { x: p.pos.x + Math.sin(a) * 1.3, z: p.pos.z + Math.cos(a) * 1.3 };
+  collide(s.worldSeed, pos, 0.3);
+  s.loot.push({ id: s.nextId++, pos, item, dropped: 'by' });
 }
 
 /** Walk over an item to pick it up. A quest's reward comes to you by itself a moment after it lands, so it's never
  *  left behind. */
 function updateLoot(s: State, ev: GameEvent[], all = false, bagFull = false) {
   s.loot = s.loot.filter(l => {
+    if (l.dropped === 'by') { if (len(sub(l.pos, s.player.pos)) > LOOT.away) l.dropped = 'away'; return true; }
     if (l.reward !== undefined) l.reward -= TICK;
     const by = len(sub(l.pos, s.player.pos)) <= LOOT.reach;
     // Been by it while it lay: it's yours once its moment's up, wherever you've gone, so you never wait for it (Steve 2026-12-23).
@@ -1086,8 +1096,8 @@ function updateLoot(s: State, ev: GameEvent[], all = false, bagFull = false) {
     if (leftBehind(l.item)) { delete l.near; return true; }
     if (!all && !by && !l.near && !(l.reward !== undefined && l.reward <= 0)) { l.full = false; return true; }
     // The bag full: it stays where it lies (told once, as you reach it).
-    if (!all && bagFull && !stacksUp(l.item)) { if (!l.full) ev.push({ type: 'bagFull' }); l.full = true; delete l.near; return true; }
-    take(s, l.item, ev, l.id);
+    if (!all && !(bagFull ? stacksUp(l.item) : stow(l.item))) { if (!l.full) ev.push({ type: 'bagFull' }); l.full = true; delete l.near; return true; }
+    take(s, l.item, ev, l.id, !!l.dropped);
     return false;
   });
 }
@@ -1315,7 +1325,7 @@ function endRift(s: State, body: Enemy, ev: GameEvent[]) {
 }
 /** Home through the portal, the rift done: what's on the ground comes with you as far as your bag has room. */
 function leaveRift(s: State, ev: GameEvent[]) {
-  s.loot = s.loot.filter(l => { if (leftBehind(l.item) || !stow(l.item)) return true; take(s, l.item, ev, l.id); return false; });
+  s.loot = s.loot.filter(l => { if (l.dropped || leftBehind(l.item) || !stow(l.item)) return true; take(s, l.item, ev, l.id); return false; });
   ev.push({ type: 'riftHome' });
   travel(s, 'town', ev);
   const by = stoneAt(s), at = by && { x: by.x, z: by.z + 3.8 };
@@ -1538,6 +1548,7 @@ function updateHearth(s: State, hp0: number, ev: GameEvent[]) {
  *  lying about comes with you), and you land by its flight master. Every zone is one fixed map (maps/). */
 function travel(s: State, to: ZoneKind, ev: GameEvent[], city?: City) {
   s.player.dazeT = 0;
+  s.loot = s.loot.filter(l => !l.dropped); // (what you dropped yourself is gone for good)
   // Questfall (Steve 2026-12-20): what's on the ground waits there while you go to town (to sell and come back); off to
   // another wild zone, it comes with you as far as your bag has room.
   const here = hereKind(s);

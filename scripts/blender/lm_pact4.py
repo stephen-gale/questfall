@@ -7,7 +7,7 @@ import sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
 from lm_pact2 import *
 from lm_pact import Clay, TAN, TAND, SWIRL, Iron, HOLD, HTRIM, HSTEEL, IRON_T, IRON
-BOGROCK = Paint('#5a6458', top='#7c8874', dark=0.6, blotch=0.35); BOGSTONE = Stone('#6e7a68', '#5e6a5a', '#7c8874', '#8a9682', '#525c4e', '#3c443a'); BOGDAUB = P('#8a8a64', '#a2a27a', 0.75, 0.3, var='#767652')
+DECKB = P('#8a8478', '#a09a8c', 0.72, 0.35, var='#767066'); BOGROCK = Paint('#5a6458', top='#7c8874', dark=0.6, blotch=0.35); BOGSTONE = Stone('#6e7a68', '#5e6a5a', '#7c8874', '#8a9682', '#525c4e', '#3c443a'); BOGDAUB = P('#8a8a64', '#a2a27a', 0.75, 0.3, var='#767652')
 SMOKED = P('#3a3230', '#50443e', 0.7, 0.3); COAL = Paint('#ff8a30', dark=1.0, glow=('#ff5010', 0.8)); BRONZE = P('#8a6a34', '#b08c4a', 0.6, 0.25); GLASSV = Paint('#7a5ac8', top='#b8a0f0', dark=0.75, glow=('#6040c0', 0.2)); MUD = P('#4e3a2a', '#60483a', 0.85, 0.4); PIGP = P('#c08a7a', '#d8a494', 0.75, 0.2)
 
 # ---- the orcs ----
@@ -197,26 +197,26 @@ def trolmall():
     it, and a little thatched stall on the landing half way."""
     k = Trol('lm_pt_trolmall', 820); H = 3.6; X, Y = 1.2, 0.9
     for a in (0.75, 2.35, 3.95, 5.5): c, s = math.cos(a), math.sin(a); k.bound([(X + c * 1.75, Y + s * 1.75, 0), (X + c * 1.4, Y + s * 1.4, 1.6), (X + c * 1.55, Y + s * 1.55, 3.0), (X + c * 2.4, Y + s * 2.4, 4.4)], 0.18)
-    k.cyl(1.95, 2.0, 0.18, (X, Y, H), n=12, paint=GREYB); [k.tube([(X + x, Y + y, H), (X + x, Y + y, H + 1.75)], 0.09, BOUND, n=5) for x, y in ring(6, 1.6)]; q = ring(12, 1.85); [k.tube([(X + a[0], Y + a[1], H + 0.7), (X + b[0], Y + b[1], H + 0.7)], 0.06, BOUND, n=4) for i, (a, b) in enumerate(zip(q, q[1:] + q[:1])) if i not in (8, 9)]; [k.box((0.36, 0.08, 0.6), (X + math.cos(t) * 1.92, Y + math.sin(t) * 1.92, H + 0.1), rot=(0, 0, math.degrees(t) + 90), paint=GREYB if i % 2 else BARE) for i, t in enumerate(j / 24 * math.tau for j in range(24)) if not 3.9 < t < 5.2]
+    k.cyl(1.95, 2.0, 0.18, (X, Y, H), n=12, paint=DECKB); [k.tube([(X + x, Y + y, H), (X + x, Y + y, H + 1.75)], 0.09, BOUND, n=5) for x, y in ring(6, 1.6)]; q = ring(12, 1.85); [k.tube([(X + a[0], Y + a[1], H + 0.7), (X + b[0], Y + b[1], H + 0.7)], 0.06, BOUND, n=4) for i, (a, b) in enumerate(zip(q, q[1:] + q[:1])) if i not in (8, 9)]; [k.box((0.36, 0.08, 0.6), (X + math.cos(t) * 1.92, Y + math.sin(t) * 1.92, H + 0.1), rot=(0, 0, math.degrees(t) + 90), paint=DECKB if i % 2 else BARE) for i, t in enumerate(j / 24 * math.tau for j in range(24)) if not 3.9 < t < 5.2]
     k.thatch(12, 2.65, H + 1.5, 1.45, H + 2.2, 3, at=(X, Y)); k.thatch(12, 1.55, H + 2.1, 0.08, H + 3.9, 5, at=(X, Y)); [k.tube([(X + c * 2.3, Y + s * 2.3, H + 1.75), (X + c * 2.85, Y + s * 2.85, H + 1.95)], [0.08, 0.05], BOUND, n=5) for c, s in ((math.cos(t), math.sin(t)) for t in (0.3, 1.6, 2.9, 4.2, 5.5))]; k.cyl(0.42, 0.42, 0.5, (X, Y + 0.2, H + 0.75), rot=(90, 0, 0), n=10, paint=REDP); k.cyl(0.44, 0.44, 0.06, (X, Y - 0.32, H + 0.75), rot=(90, 0, 0), n=10, paint=WHITEHIDE)
     # (the way up: from the front left, round behind, and in at the deck's front)
     way = [Vector(p) for p in spline([(-0.4, -3.7, 0.08), (-1.6, -2.9, 0.7), (-2.7, -1.6, 1.3), (-2.9, 0.1, 1.9), (-2.2, 1.7, 2.5), (-0.9, 2.5, 3.15), (0.1, 2.3, 3.62)], 4)]
     for a, b in zip(way, way[1:]):
-        d = b - a; L = d.length; k.box((1.05, L * 0.94, 0.12), tuple((a + b) / 2), rot=(math.degrees(math.asin(d.z / L)), 0, math.degrees(math.atan2(d.y, d.x)) - 90), paint=GREYB if k.r.random() < 0.6 else BARE, jitter=0.02)
+        d = b - a; L = d.length; k.box((1.05, L * 0.94, 0.12), tuple((a + b) / 2), rot=(math.degrees(math.asin(d.z / L)), 0, math.degrees(math.atan2(d.y, d.x)) - 90), paint=DECKB if k.r.random() < 0.6 else BARE, jitter=0.02)
     for i in range(2, len(way), 4):
         p = way[i]; d = (way[min(i + 1, len(way) - 1)] - way[i - 1]).normalized(); s = Vector((-d.y, d.x, 0)); [k.bound([(p.x + q * s.x * 0.62, p.y + q * s.y * 0.62, 0), (p.x + q * s.x * 0.6, p.y + q * s.y * 0.6, p.z + 0.75)], 0.09, 0.7) for q in (-1, 1)]
     for q in (-1, 1): pts = []; [pts.append((p.x + q * (-(e.y)) * 0.6, p.y + q * e.x * 0.6, p.z + 0.7)) for p, e in ((way[i], (way[min(i + 1, len(way) - 1)] - way[max(i - 1, 0)]).normalized()) for i in range(1, len(way), 2))]; k.tube(pts, 0.05, ROPEP, n=4)
-    m = k.mark(); k.cyl(1.0, 1.0, 0.16, (0, 0, 0.2), n=10, paint=GREYB); [k.bound([(x, y, 0), (x, y, 1.5)], 0.08, 0.5) for x, y in ring(5, 0.8)]; k.thatch(10, 1.35, 1.35, 0.06, 2.6, 4); k.box((1.0, 0.4, 0.55), (0, -0.7, 0.3), paint=BARE); k.pots([(0.25, -0.7, 0.18)]); k.group(m, loc=(1.3, -2.3, 0)); [k.tusk(-0.4 + s * 0.85, -3.8, 1.6, (s * 0.3, -0.2), 0.15, 1) for s in (-1, 1)]; return k
+    m = k.mark(); k.cyl(1.0, 1.0, 0.16, (0, 0, 0.2), n=10, paint=DECKB); [k.bound([(x, y, 0), (x, y, 1.5)], 0.08, 0.5) for x, y in ring(5, 0.8)]; k.thatch(10, 1.35, 1.35, 0.06, 2.6, 4); k.box((1.0, 0.4, 0.55), (0, -0.7, 0.3), paint=BARE); k.pots([(0.25, -0.7, 0.18)]); k.group(m, loc=(1.3, -2.3, 0)); [k.tusk(-0.4 + s * 0.85, -3.8, 1.6, (s * 0.3, -0.2), 0.15, 1) for s in (-1, 1)]; return k
 def zanghold():
     """Zabra'jin's perch (Zangar_Hordebase): a giant mushroom with a railed deck lashed round its stem, tusks and a bound ring of poles, rope ways off it."""
     k = Trol('lm_pt_zanghold', 821); STEM = P('#9a8cb0', '#b8acc8', 0.75, 0.3, var='#7e7096'); CAP = P('#4a3a7a', '#6a58a4', 0.7, 0.35, var='#3a2c64'); GILL = P('#b8623c', '#d88858', 0.8, 0.3, var='#984c30'); SPOT = Paint('#ff9c58', dark=1.0, glow=('#e86a28', 0.4)); Z = 3.0
     k.lathe([(1.6, 0), (1.05, 0.7), (0.82, 2.2), (0.8, 4.6), (1.0, 5.6), (1.5, 6.2)], (0, 0, 0), 14, STEM); k.ring(0.95, 4.9, 0.14, n=14, paint=STEM)
     k.lathe([(1.2, 6.25), (2.6, 6.0), (3.75, 5.75)], (0, 0, 0), 20, GILL, wob=lambda i, r, z: (r, z + (0.1 if i % 2 else -0.06))); k.lathe([(3.75, 5.72), (3.95, 5.95), (3.5, 6.6), (2.3, 7.25), (0.9, 7.55), (0.05, 7.6)], (0, 0, 0), 20, CAP); [k.ball(q, (math.cos(a) * r, math.sin(a) * r, z), scale=(1, 1, 0.35), rot=(0, 28, math.degrees(a)), paint=SPOT, sub=2) for a, r, z, q in ((0.4, 2.7, 7.0, 0.42), (1.7, 3.1, 6.78, 0.34), (2.8, 2.5, 7.1, 0.48), (4.0, 3.0, 6.84, 0.4), (5.2, 2.6, 7.06, 0.45), (4.7, 1.3, 7.45, 0.3))]
-    k.cyl(2.1, 2.15, 0.18, (0, 0, Z), n=12, paint=GREYB); q = ring(12, 2.05)
+    k.cyl(2.1, 2.15, 0.18, (0, 0, Z), n=12, paint=DECKB); q = ring(12, 2.05)
     for i, (x, y) in enumerate(q): k.tube([(x * 0.42, y * 0.42, Z - 1.5), (x * 0.96, y * 0.96, Z)], 0.11, BOUND, n=5) if i % 2 else None; k.tube([(x, y, Z), (x * 1.04, y * 1.04, Z + 0.95)], 0.08, BOUND, n=5)
     [k.tube([(*a, Z + z), (*b, Z + z)], 0.055, ROPEP, n=4) for z in (0.5, 0.9) for i, (a, b) in enumerate(zip(q, q[1:] + q[:1])) if i not in (8, 9)]
     for s in (-1, 1): k.bound([(s * 1.9, -1.0, Z), (s * 2.5, -1.1, Z + 1.0), (s * 1.9, -1.0, Z + 2.0), (s * 0.4, -0.95, Z + 2.5)], 0.12, 0.6); k.tusk(s * 1.6, -2.4, 1.9, (s * 0.35, -0.2), 0.2, 2)
-    m = k.mark(); k.box((1.3, 0.9, 1.35), (0, 0, 0), paint=GREYB); k.thatch(8, 1.25, 1.2, 0.06, 2.3, 4); k.box((0.6, 0.1, 0.95), (0, -0.46, 0.1), paint=VOID); k.group(m, rot=(0, 0, -50)); k.group(m, loc=(-2.6, -1.4, 0))
+    m = k.mark(); k.box((1.3, 0.9, 1.35), (0, 0, 0), paint=DECKB); k.thatch(8, 1.25, 1.2, 0.06, 2.3, 4); k.box((0.6, 0.1, 0.95), (0, -0.46, 0.1), paint=VOID); k.group(m, rot=(0, 0, -50)); k.group(m, loc=(-2.6, -1.4, 0))
     [k.box((0.62, 0.08, 0.08), (0.75, -2.75 + 0.6 * t / 9, Z * t / 9), paint=BOUND) for t in range(1, 10)]; [k.tube([(x, -2.8, 0), (x, -2.12, Z + 0.2)], 0.07, BOUND, n=5) for x in (0.42, 1.08)]
     [(k.lathe([(0.2, 0), (0.13, h * 0.8)], (x, y, 0), 8, STEM), k.lathe([(0.55, h * 0.75), (0.5, h * 0.95), (0.05, h * 1.15)], (x, y, 0), 10, CAP)) for x, y, h in ((2.3, 0.7, 1.0), (2.8, -0.2, 0.65), (-1.9, 1.7, 0.85))]; k.pots([(1.9, -1.9, 0.26)]); return k
 

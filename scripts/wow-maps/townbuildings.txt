@@ -15,8 +15,8 @@ Redridgedocks02 - a landing of the Alliance's; ours is the Horde scouts' camp by
 Farm - the same
 
 == haunted alliance Darkshire
-Duskwood_Human_Farm x5 = hufarmd (and hufarmd2; WoW has five, ours two)
-Duskwood_Humantwostory x2 = hutwod (WoW has two, ours one)
+Duskwood_Human_Farm x5 = hufarmd (and hufarmd2)
+Duskwood_Humantwostory x2 = hutwod
 Duskwood_Inn = huinnd
 Duskwood_Blacksmith = husmithd
 Duskwood_Townhall_Nowall = darkhall
@@ -34,7 +34,7 @@ Prisonlonghouse = huprison
 (nothing under this name: tents, or a place of WoW's with no buildings) - WoW's Horde has no town there: ours is a scouts' camp, a plank longhouse, awnings and burrows (docs/horde-towns.md)
 
 == redridge alliance Lakeshire
-Redridge_Human_Farm x3 = hufarmr (and hufarmr2; WoW has three, ours two)
+Redridge_Human_Farm x3 = hufarmr (and hufarmr2)
 Redridge_Humantwostory = hutwor
 Redridge_Inn = huinnr
 Redridge_Stable = hustabler
@@ -61,7 +61,7 @@ Md_Mushroomden - a den in the hill; ours is the Horde scouts' camp
 
 == wetlands alliance Menethil Harbor
 Menethildocks - ours is the zone's dock (docs/docks.md)
-Farm x3 = hufarm (WoW has three, ours one)
+Farm x3 = hufarm
 Stable = hustable
 Humantwostory = hutwo
 Wallpiece03 x2 = huwallm
@@ -120,7 +120,7 @@ Trollshoppingmall01 = trolmall
 
 == silverpine alliance Ambermill
 Md_Mountaincave_Medium - a cave in the hill, not the village's
-Duskwood_Humantwostory x2 = hutwod (WoW has two, ours one)
+Duskwood_Humantwostory x2 = hutwod
 Duskwood_Barn = hustabled
 Duskwoodabandoned_Humantwostory - boarded up, the same house as hutwod; no Alliance player can go there
 Duskwood_Human_Farm x2 = hufarmd (and hufarmd2)
@@ -269,7 +269,7 @@ Darkshorebridge03 - the road's bridge (docs/bridges.md)
 
 == barrens alliance Northwatch Hold
 Wallpiece03 x12 = huwallm
-Guardtower x2 = senttower (WoW has two, ours one)
+Guardtower x2 = senttower
 Lowwallpost01 x15 = huwallm
 Gate03 = hugatem
 Westfall_Blacksmith = husmith
@@ -339,7 +339,7 @@ Nightelfinn = neinn
 == desolace horde Shadowprey Village
 Trollshop01 x4 = trolhut
 Ratchet_Dock - ours is the zone's dock (docs/docks.md)
-Trollshoppingmall01 x2 = trolmall (WoW has two, ours one)
+Trollshoppingmall01 x2 = trolmall
 Troll_Hotel01 = trolhall
 
 == forest alliance Feathermoon Stronghold
@@ -371,7 +371,7 @@ Goldshireinn = huinn
 Lumbermill = humill
 Guardtower x2 = huwatch (the wall's own towers)
 Transportship_A x2 - ours is the ship at the dock (docs/docks.md)
-Stable - no room left inside the walls
+Stable = hustable
 Goldshireblacksmith = husmith
 Humantwostory = hutwo
 Wallpiece04 = huwall
@@ -466,7 +466,7 @@ Hf_Vengeancelandingwalls03 = gothwall
 
 == dragonblight alliance Wintergarde Keep
 Nd_Human_Wall x12 = nhwalls
-Nd_Human_Wall_End_Damaged x3 - broken ends of the same wall
+Nd_Human_Wall_End_Damaged x3 = nhwalles
 Highelf_Smallhouse01 = huelf
 Nd_Human_Wall_End x11 = nhwallbs
 Nd_Human_House01 = nhouse1s
@@ -474,17 +474,17 @@ Nd_Human_Boreanalliancetown_Barracks = nhkeeps
 Nd_Human_Citygate01 x2 = nhgates
 Nd_Human_Tower_Open x2 = nhtowers
 Nd_Human_Tower x3 = nhtowers
-Nd_Human_Wall_Damaged x5 - broken lengths of the same wall
+Nd_Human_Wall_Damaged x5 = nhwallds
 Nd_Human_Wall_01 = nhwalls
 Nd_Human_Wall_Small x5 = nhwalls
 Nd_Human_Wall_Small_End x7 = nhwallbs
 Nd_Human_House03 = nhouse3s
-Md_Crypt - not built: the crypt in the graveyard outside the walls
+Md_Crypt = nhcrypts
 Nd_Human_House02 = nhouse2s
 Nd_Human_Destruction03 x2 = nhruins
 Nd_Human_Stables x2 = nhstables
 Nd_Human_Inn = nhinns
-Nd_Human_Townhall - not built here: the hall Amberpine Lodge has, and ours has the keep in its place
+Nd_Human_Townhall = nhalls
 
 == dragonblight horde Agmar's Hammer
 Nd_Winterorc_Tower x2 = irontower
@@ -547,7 +547,7 @@ Westfall_Barracks = hubarhh
 Westfall_Blacksmith = husmithv
 
 == hellfire horde Thrallmar
-Orctower x2 = watch (WoW has two, ours one)
+Orctower x2 = watch
 Orcmagetower_Expansion = magetower
 Orckennel = kennel
 Orcblacksmith = orcsmith
@@ -562,27 +562,27 @@ Zangar_Road_20_Cenarion - the walkway across the marsh
 Zangar_Road_21 - the walkway across the marsh
 
 == zangarmarsh horde Zabra'jin
-Zangar_Hordebase_04 = zanghold (the giant mushrooms its decks and rope ways hang on; WoW has eight, ours one)
-Zangar_Hordebase_05 = zanghold
+Zangar_Hordebase_04 = zanghold (a giant mushroom its decks hang on)
+Zangar_Hordebase_05 - more of the same decks and the rope ways between, which nobody can climb to here
 Zangar_Road_07_Hordebase - the road through it
 Zangar_Hordebase_01 = zanghold
-Zangar_Hordebase_02 = zanghold
-Zangar_Hordebase_03 = zanghold
-Zangar_Hordebase_07 = zanghold
+Zangar_Hordebase_02 - more of the same decks and the rope ways between, which nobody can climb to here
+Zangar_Hordebase_03 - more of the same decks and the rope ways between, which nobody can climb to here
+Zangar_Hordebase_07 - more of the same decks and the rope ways between, which nobody can climb to here
 Zangar_Trollshop01 x3 = trolhut
 Zangar_Troll_Hotel01 = trolhall
-Zangar_Hordebase_06 = zanghold
-Zangar_Hordebase_08 = zanghold
+Zangar_Hordebase_06 - more of the same decks and the rope ways between, which nobody can climb to here
+Zangar_Hordebase_08 - more of the same decks and the rope ways between, which nobody can climb to here
 
 == terokkar alliance Allerian Stronghold
 Westfall_Guardtower = huwatcha
 Townhall_Nowall = huallhall
 Wallpiece01 = huwalla
-Wallpieceruin01 - broken lengths of the same wall
-Wallpieceruin02 x4 - broken lengths of the same wall
+Wallpieceruin01 = huwalla
+Wallpieceruin02 x4 = huwalla
 Wallpiecestairs01 x2 = huwalla
 Wallpost01 x2 = huwatcha
-Wallpostruined01 x4 - broken posts of the same wall
+Wallpostruined01 x4 = huwatchda
 Wallposttunnel01 x2 = hugatea
 Goldshireblacksmith = husmith
 Keepbridge01 x2 - over the dip before the gate: ours is on flat ground
@@ -609,10 +609,10 @@ Nagrand_Rockfloating_02 x4 - the rock the town stands on in WoW: ours is on the 
 Ancorctownhall = clayhall
 Ancorclumbermill = claymill
 Ao_Bridgearch01 x2 - the bridges' arches (docs/bridges.md)
-Ancorcwatchtower x4 = claywatch (WoW has four, ours two)
-Ancorchutbig x3 = clayhut (WoW has three, ours two)
-Ancorchutsmall x5 = claysmall (WoW has five, ours two)
-Ancorcfarm x2 = clayfarm (WoW has two, ours one)
+Ancorcwatchtower x4 = claywatch
+Ancorchutbig x3 = clayhut
+Ancorchutsmall x5 = claysmall
+Ancorcfarm x2 = clayfarm
 Ao_Footbridge01 x2 - footbridges (docs/bridges.md)
 Nagrand_Rockfloating_01 - a floating rock over it, not a building
 
