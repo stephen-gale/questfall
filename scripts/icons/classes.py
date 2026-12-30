@@ -27,7 +27,7 @@ def knight():
         chin = np.maximum(ball(p, (0, -.2, .02), (.56, .56, .62)), y + .3); neck = np.maximum(np.abs(np.hypot(x, z) - (.62 - .55 * (y + .72))) - .07, np.abs(y + .72 + .12 * (1 - s)) - .17)
         bolts = np.minimum(ball(p, (-.7, .06, .24), .1), ball(p, (.7, .06, .24), .1))
         return [(dome * .8, m), (visor * .7, m), (back, INK), (np.minimum(np.minimum(brow, foot), comb) * .7, hi), (chin * .8, lo), (neck * .6, m), (bolts, hi)]
-    return Cut(parts, zoom=.93, at=(.0, -.01), tilt=(6, 14), rim='#ffe0b0', wear=1.25)
+    return Cut(parts, zoom=.87, at=(.0, -.01), tilt=(6, 14), rim='#ffe0b0', wear=1.25)
 
 
 def archer():
