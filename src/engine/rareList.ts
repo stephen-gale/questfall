@@ -778,7 +778,7 @@ export const ZONE_RARES: Record<string, ZoneRare[]> = {
     { of: 'ironguard', as: 'firebinder', name: 'Dark Iron Ambassador', plain: true, model: 'darkironambassador' },
   ],
   shadowfang: [
-    { of: 'banshee', as: 'crusader', name: 'Deathsworn Captain', ghost: true, plain: true, model: 'deathsworn' },
+    { of: 'spectralfootman', as: 'crusader', name: 'Deathsworn Captain', ghost: true, plain: true, model: 'deathsworn' },
   ],
   wailingcaverns: [
     { of: 'windserpent', as: 'faerie', name: 'Deviate Faerie Dragon' },

@@ -391,6 +391,7 @@ Cursed Atal'ai
 Cursed Darkhound
 Cursed Mage
 Cursed Marine
+Cursed Sailor
 Cursed Sycamore
 Daggerspine Raider
 Daggerspine Shorehunter
@@ -775,9 +776,11 @@ Geist Ambusher
 Gelkis Stamper
 Gelkis Windchaser
 Ghostclaw Lynx
+Ghostly Citizen
 Ghostly Denizen
 Ghostly Marauder
 Ghostly Priest
+Ghostly Raider
 Ghostpaw Runner
 Ghoul
 Ghoul Tormentor
@@ -1646,7 +1649,9 @@ Sparkleshell Snapper
 Sparktouched Warrior
 Spectral Charger
 Spectral Citizen
+Spectral Corpse
 Spectral Footman
+Spectral Marauder
 Spectral Patron
 Spectral Performer
 Spectral Researcher
@@ -1804,6 +1809,7 @@ Titanium Thunderer
 Tomb Fiend
 Tomb Reaver
 Tormented Drakkari
+Tormented Officer
 Torn Fin Coastrunner
 Torn Fin Oracle
 Tortured Druid
@@ -1932,6 +1938,7 @@ Volatile Ooze
 Wailer
 Wailing Ancestor
 Wailing Death
+Wailing Guardsman
 Wailing Spectre
 Wandering Shadow
 Wanton Hostess

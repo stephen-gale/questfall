@@ -3,6 +3,7 @@
 # `<our kind> <the models it's drawn with there> = <WoW's name> <WoW's display number>: <what its picture shows, part by part>`: ours was found to show each. The
 # picture: the wiki's page for it, and wow.zamimg.com/modelviewer/live/webthumbs/npc/<number % 256>/<number>.webp. Open it large, on its own, never as a thumbnail;
 # write its parts down first, then look for each on ours, in the game. Give a kind another model and it must be looked at again.
+# A camp of several of WoW's kinds at once has a line for each, by its own name (`COAT_NAMES`, src/ui/localNames.ts).
 # `~` are those checked only as a kind, in whatever place it was first built for, and not yet against that place's own. None may be owed in a place added after 2026-12-28.
 
 @plains
@@ -26,6 +27,7 @@ frenzy frenzy = Loch Frenzy 1004: toothy jaw jutting under, teal head and back, 
 
 @wetlands
 spectralfootman cursedmarine_ghost = Cursed Marine 11372: see-through, a tall pointed steel helm with a T slit rimmed in green, green plume in a gold socket, square steel shoulders with a green inner plate and gold rivets, green tabard edged in gold with a gold anchor, belt of steel roundels, steel gauntlets with green bands, black mail gloves, steel legs banded green at the knee, rapier with a brass cup
+spectralfootman cursedsailor = Cursed Sailor 3505: drowned grey-green skin, red bandana knotted behind, dark green hair, long white beard, green waistcoat torn open, bare ribs, red sash, brass armbands, yellow breeches in rags, bare shins and feet, dagger
 ~ orc ironguard murloc gnoll raptor spider scalebane wyrmkin crocolisk orccaster tideseer gnollmystic gnollbrute dragonspawn firebinder
 
 @arathi
@@ -56,7 +58,10 @@ banshee shade = Hungering Wraith 4629: a grey-black body of shadow, two horned s
 ~ crusader ghoul minion zombie bogbeast spiderlurker ooze wolf spider abomination grub brute inquisitor skelmage
 
 @epl
-~ crusader zombie mosscannibal cryptfiend necromancer mossflayer minion waterelemental bat ooze ghoul banshee gargoyle brute inquisitor nightwing
+skelmage skelmage_cursed = Cursed Mage 11397: pale blue bones, skull in teal fire, steel shoulders with standing blades, steel breastplate and gauntlets, crimson cloths hanging before and behind
+spectralfootman corpseman_ghost,corpsewoman_ghost = Spectral Corpse 11475: see-through, breastplate of great pointed steel scales, lapped steel shoulders, black armbands, brown belt with a square steel buckle, flared brown bracers, scaled leggings with hide inside the leg, steel greaves with chevrons, brown shoes, the man blond with a moustache and mail sleeves, the woman (11477) with long black hair
+spectralfootman marauderman_ghost,marauderwoman_ghost = Spectral Marauder 12329: see-through, one of the Undead, lapped red shoulders, orange yoke laced over a plum breastplate, red belt hung with bones, great red bracers and boots bound at the end, red trousers torn at the knee, bare clawed feet, the man bald with two dark bars crossed over his face, the woman (12330) green with short black hair
+~ crusader zombie mosscannibal cryptfiend necromancer mossflayer minion waterelemental bat ooze ghoul gargoyle brute inquisitor nightwing
 
 @badlands
 ~ ironguard trogg ogre blackwhelp canyonwolf lioness wargolem firebinder troggcaster dragonspawn blackdrake lion ogremage roc
@@ -79,7 +84,8 @@ helboar helboar_blasted = Helboar 11410: raw red hide, black mane down the back,
 
 @deadwind
 banshee apparition_violet = Wailing Spectre 11649: a wraith of light with no face, peaked hood, bands of glowing violet, long clawed hands, no legs but a tail of light, wisps trailing off it
-~ phantomguest spectralpatron ogremage ogre vulture pactwarlock zombie
+phantomguest residentauburn_ghost,residentspiky_ghost,residentdark_ghost,residentlong_ghost = Unliving Resident 12430: see-through, short green waistcoat, pale green sleeves, sash woven with a gold diamond, brown trousers ending in great flared cuffs, dark boots, pitchfork, men and women with auburn or black hair or spikes (12431, 13949, 13950)
+~ spectralpatron ogremage ogre vulture pactwarlock zombie
 
 @jungle
 frenzy frenzy = Sharptooth Frenzy 705: toothy jaw jutting under, teal head and back, orange flanks, lure on a long stalk, tall back fin, spined orange fan tail, spined side fins
@@ -112,7 +118,9 @@ lynx cragstalker = Crag Stalker 1043: tawny coat with dark spots, black tufted e
 ~ centaur tauren harpy silithid basilisk quilboar turtle windserpent hyena scorpid rockelemental lioness vulture kobold centaurcaster centaurbrute harpycaster silithidreaver earthcaller waterelemental airelemental roc rockcaller
 
 @desolace
-~ satyr centaur pactwarlock zombie banshee naga kodo vulture makrura succubus scorpid basilisk felhound thunderlizard satyrcaster satyrrogue centaurcaster pactenforcer nagacaster airelemental felguard infernal necromancer rockelemental crab hyena roc
+centaurghost centaurmarauder_ghost = Ghostly Marauder 11639: see-through, mohawk in a violet band, long black moustaches, pointed ears, white spirals and russet hair on the shoulders, breastplate of rose and violet scales, violet armbands and bracers, belt of teeth, black horse's body, violet knee bands set with gold, lapped rose and violet greaves, grey shaggy fetlocks, a hatchet in each hand
+centaurghost centaurraider_ghost = Ghostly Raider 11638: see-through, mohawk in a violet band, long black moustaches, pointed ears, white spirals on a bare breast, russet hair on the shoulders, russet bracers with gold studs, black horse's body, violet knee bands set with gold, grey shaggy fetlocks, black bow
+~ satyr centaur pactwarlock zombie naga kodo vulture makrura succubus scorpid basilisk felhound thunderlizard satyrcaster satyrrogue centaurcaster pactenforcer nagacaster airelemental felguard infernal necromancer rockelemental crab hyena roc
 
 @forest
 ~ gnoll ogre harpy tauren silithid yeti giant wyrmkin dragonspawn waterelemental gorilla hyena wolf scalebane bear gnollmystic gnollbrute harpycaster taurencaster silithidwasp faerie ogremage silithidreaver silverback treant windserpent
@@ -128,7 +136,9 @@ durnholde deserter = Theramore Deserter 3016: long grey-black hair and beard, wh
 ~ silithid gorilla lasher golemling pterrordax trex thunderlizard ooze rockelemental silithidreaver silithidwasp silverback
 
 @silithus
-~ silithid duskdoomsayer banshee airelemental rockelemental scorpid tarantula borer zombie spider drake silithidreaver silithidwasp
+spectralfootman torturedsentinel_ghost = Tortured Sentinel 12270: see-through, horned circlet, white hair, long ears, violet skin, bronze breastplate over violet, spreading bronze shoulders, bare middle, flared black gauntlets, slashed violet leggings, two falchions
+spectralfootman torturedruid_ghost = Tortured Druid 12269: see-through, grey-blue skin, brown-red hair, green circlet with a jewel, green beard and whiskers, cape of tawny feathers cropped at the ribs, green jewel at the throat, bare middle, green bracers, great turquoise boss at the belt, long cream skirt with a horseshoe of silver quills, green shoes
+~ silithid duskdoomsayer airelemental rockelemental scorpid tarantula borer spider drake silithidreaver silithidwasp
 
 @cove
 bloodelfcaster surveyor = Blood Elf Surveyor 7922: bare shoulders and middle, short red top with gold clasps, long red skirt with a pale hem, gold bracelets, blonde hair, long ears, circlet
@@ -155,7 +165,10 @@ banshee apparition_violet = Suffering Highborne 10701: a wraith of light with no
 ~ woodbandit goblin shredder banditmage buccaneer goblincaster
 
 @shadowfang
-~ worgen zombie worg banshee bat worgencaster voidwalker
+spectralfootman servitor_ghost,servitress_ghost = Haunted Servitor 3229: see-through, dark waistcoat with silver hooks, pale blue shirt with turned cuffs, fingerless gloves, broad belt with a great square buckle, olive trousers banded at the thigh, boots with green cuffs, the woman (3230) laced with a long green and grey skirt, cleaver
+spectralfootman guardsman_ghost = Wailing Guardsman 3226: see-through, grey hair and moustache, full steel plate joined in navy, black mail collar, belt of steel roundels, brass-banded bracers, knees drawn to a point, one-bladed glaive
+spectralfootman tormentedofficer_ghost = Tormented Officer 3225: see-through, shut steel helm with a slit like a T, full steel plate joined in navy, flared steel gauntlets, belt of steel roundels, falchion, small battered shield
+~ worgen zombie worg bat worgencaster voidwalker
 
 @blackfathom
 threshadon threshadon_deep = Deep Pool Threshfin 2836: teal back, grey-green belly, teal horn, long neck, two back fins, clawed feet
@@ -223,7 +236,9 @@ banshee apparition = Spectral Researcher 3942: a wraith of light with no face, p
 ~ zombie minion ghoul skelmage abomination whelp
 
 @stratholmeliving
-~ zombie ghoul skelmage crusader inquisitor abomination banshee brute minion
+phantomguest spectralcoat_ghost,spectralgent_ghost,spectralblouse_ghost,spectralblond_ghost = Spectral Citizen 10483: see-through, caped olive coat faced in orange with a white neckcloth, navy waistcoat open on a bare breast with a gold chain and full white sleeves (10484), white bodice with bell sleeves and red hair (10485), laced grey blouse with a black corset and blonde hair (10486), cuffed boots
+phantomguest ghostlycharcoal_ghost,ghostlyorange_ghost,ghostlyblack_ghost,ghostlyindigo_ghost = Ghostly Citizen 10478: see-through, charcoal waistcoat laced in gold over navy sleeves, orange-brown waistcoat with green-cuffed tan boots (10479), white blouse over a long charcoal skirt (10480), violet waistcoat with a red bow and pleated indigo skirt (10481)
+~ zombie ghoul skelmage crusader inquisitor abomination brute minion
 
 @stratholmedead
 ~ ghoul minion cryptfiend banshee abomination zombie skelmage gargoyle deathknight abomspewer brute necromancer

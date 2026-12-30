@@ -105,7 +105,7 @@ export const FAMILIES: { id: string; plural: string; types: EnemyType[] }[] = [
   { id: 'azjol', plural: 'crushers and faceless things', types: ['crusher', 'faceless'] },
   { id: 'ymirhar', plural: 'Ymirjar', types: ['ymirjar', 'ymirjarseer'] },
   { id: 'argents', plural: 'Argent champions', types: ['argent', 'argentpriest'] },
-  { id: 'soulguard', plural: 'soulguards and flesh giants', types: ['spectralfootman', 'phantommage', 'ghostlypriest', 'soulreaper', 'fleshgiant'] },
+  { id: 'soulguard', plural: 'soulguards and flesh giants', types: ['spectralfootman', 'centaurghost', 'phantommage', 'ghostlypriest', 'soulreaper', 'fleshgiant'] },
   { id: 'moltenguard', plural: 'Flamewakers', types: ['flamewaker', 'flamepriest'] },
   { id: 'gurubashi', plural: 'Gurubashi', types: ['gurubashi', 'gurubashaxe', 'hakkaripriest', 'gurubashberserker', 'witheredmistress'] },
   { id: 'qiraji', plural: 'Qiraji', types: ['qirajiwarrior', 'swarmguard', 'mindslayer', 'obsidian', 'eyetentacle', 'clawtentacle'] },

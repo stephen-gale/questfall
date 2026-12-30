@@ -10,7 +10,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Diablo mode in Settings, Gameplay: four times the mobs, and attacks you step out of',
     'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
     'Menethil Harbor, Southshore and fourteen more towns stand on the water, docks inside',
-    'The Wetlands\' Cursed Marines are ghostly soldiers with a quest; banshees coloured as WoW\'s',
+    'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
     'Every ability has its own use: about 30 changed over all ten classes; Ambush eased',
     'Settings in four pages, a global cooldown to try there; better gear marked rightly in bags',
   ] },

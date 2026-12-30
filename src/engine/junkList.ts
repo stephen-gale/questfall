@@ -1523,7 +1523,7 @@ export const JUNK_BY = "abomination:0 abomspewer:1 acidmaw:2 aeonus:3 agathelos:
   "azuregos:40 baelgar:41 balnazzar:42 baltharus:7 bandit:20 banditmage:43 banehollow:42 bangalash:44 banshee:45 barthilas:1 basilisk:46 bat:47 bazzalan:48 bear:49 bearcub:50 beholder:51 besseleth:52 bigbadwolf:53 bjarngrim:1 " +
   "blackdrake:54 blackdrakonid:7 blackflamecaller:7 blackhande:55 blackheart:7 blackknight:56 blackstalker:57 blackwhelp:58 blaumeuxx:1 blindeyes:7 bloodelf:36 bloodelfcaster:36 bloodknight:59 boar:60 bogbeast:61 boglash:62 " +
   "boglurker:63 bogstrok:64 bomberbot:65 bonewhelp:12 bonyconstruct:1 borer:66 bowhighelf:67 bowhuman:68 brewerdeathless:68 broggok:69 broken:7 brokenseer:7 bronjahm:70 brumeran:71 brundir:72 brutallus:9 brute:73 buccaneer:20 " +
-  "buruu:74 caliph:20 canyonwolf:75 capacitus:7 capernian:7 cavalier:1 celebras:76 centaur:77 centaurbrute:78 centaurcaster:78 centrifuge:79 champpaladin:10 champpriest:10 champrogue:56 champwarlock:10 champwarrior:10 charlgah:5 " +
+  "buruu:74 caliph:20 canyonwolf:75 capacitus:7 capernian:7 cavalier:1 celebras:76 centaur:77 centaurghost:45 centaurbrute:78 centaurcaster:78 centrifuge:79 champpaladin:10 champpriest:10 champrogue:56 champwarlock:10 champwarrior:10 charlgah:5 " +
   "chimaera:80 chorush:81 chromaggos:82 clawtentacle:83 clefthoof:84 cobrahn:85 colosos:10 colossus:86 compactbot:1 constellation:87 convertedhero:88 cookie:89 corehound:82 corruptor:1 crab:90 crocolisk:91 crusader:92 crusher:23 " +
   "crushtentacle:93 cryptfiend:1 crystalbark:94 cthunn:69 cultadherent:7 cultzealot:7 curattor:28 cyanigosa:1 dalliah:7 dalronn:95 darkhan:96 darkmage:59 deadfurbolg:13 deathclasp:97 deathknight:98 deathstalker:99 deathwatcher:69 " +
   "deathwhisper:30 deepfury:17 deja:7 delrissa:7 demonhunter:7 devourer:1 dextren:17 dimensius:100 diretroll:1 doane:101 doomfire:102 doomguard:7 doomrel:20 doomwalker:103 dragonhawk:104 dragonspawn:105 dragonturtle:106 drake:107 " +
@@ -1615,7 +1615,7 @@ export const JUNK_AT: Record<string, string> = {
   "tideseer:877 wargolem:925",
   deadwind: "banshee:917 ogre:81 ogremage:81 pactwarlock:81 phantomguest:918 spectralpatron:918 vulture:488 zombie:919",
   desert: "bandit:101 basilisk:587 fencreeper:583 giant:29 hyena:584 ogre:81 ogremage:81 roc:940 rockelemental:589 sandtroll:191 sandtrollhexer:451 scorpid:588 silithid:307 silithidreaver:558 silithidwasp:941 turtle:585 vulture:586",
-  desolace: "banshee:81 basilisk:550 borer:939 centaur:78 centaurbrute:5 crab:8 felguard:16 felhound:563 hyena:565 infernal:566 kodo:560 makrura:255 naga:255 necromancer:78 pactenforcer:568 pactwarlock:559 roc:569 rockelemental:567 satyr:78 " +
+  desolace: "centaurghost:81 basilisk:550 borer:939 centaur:78 centaurbrute:5 crab:8 felguard:16 felhound:563 hyena:565 infernal:566 kodo:560 makrura:255 naga:255 necromancer:78 pactenforcer:568 pactwarlock:559 roc:569 rockelemental:567 satyr:78 " +
   "satyrcaster:78 satyrrogue:78 scorpid:562 succubus:16 thunderlizard:564 vulture:561 zombie:78",
   diremauleast: "imp:478 lasher:641 ogre:81 satyr:13 satyrcaster:13 satyrrogue:13",
   diremaulnorth: "hyena:645 ogre:81 ogremage:81 scarab:330",
@@ -1694,14 +1694,14 @@ export const JUNK_AT: Record<string, string> = {
   searinggorge: "gnoll:20 ironguard:20 orc:81 spider:188 tarantula:477 wargolem:274 waterelemental:911 woodbandit:81",
   serpentshrine: "boglurker:826 broken:321 brokenseer:321 fungalgiant:14 marshstrider:57 murloc:956 naga:64 nagacaster:64 tideseer:962",
   sethekk: "eagle:653 windserpent:821",
-  shadowfang: "banshee:214 bat:619 voidwalker:620 worg:132 zombie:618",
+  shadowfang: "spectralfootman:214 bat:619 voidwalker:620 worg:132 zombie:618",
   shadowlab: "felguard:7 imp:1005 minion:952 pactenforcer:7",
   shadowmoon: "airelemental:198 borer:810 broken:805 brokenseer:805 chimaera:677 demonhunter:317 dreadlord:7 elekk:811 felguard:7 felorc:7 felorccaster:7 frostsaber:812 golemling:198 helboar:807 imp:7 infernal:354 naga:7 nagacaster:7 " +
   "netherdrake:809 ooze:799 orc:55 orccaster:7 owl:677 ravager:813 rockelemental:814 rockflayer:806 sailback:808 satyr:1002 scorpid:782 serpent:660 terrorfiend:802 waterelemental:198",
   shatteredhalls: "felorc:7 felorccaster:7 jadeooze:815 warhound:231",
   sholazar: "brute:722 crocolisk:325 drake:718 eagle:717 frostsaber:720 ghoul:365 giraffe:721 goblin:12 gorilla:719 harpy:970 hydra:325 mammoth:715 necromancer:699 ravager:723 rhino:716 rockelemental:320 runeconstruct:724 sapphirewasp:714 " +
   "serpent:969 silverback:727 stag:721 stormrevenant:320 threshadon:725 treant:726 waterelemental:135 wolvar:169 zombie:397",
-  silithus: "banshee:20 borer:172 rockelemental:155 scorpid:596 silithid:595 silithidreaver:597 silithidwasp:598 spider:24 tarantula:24 zombie:20",
+  silithus: "spectralfootman:20 borer:172 rockelemental:155 scorpid:596 silithid:595 silithidreaver:597 silithidwasp:598 spider:24 tarantula:24",
   silverpine: "bear:454 brute:357 fencreeper:358 ghoul:357 gnoll:895 gnollbrute:357 gnollmystic:357 minion:357 spiderlurker:358 tideseer:898 turtle:897 waterelemental:125 worg:453 worgen:896 worgencaster:896 zombie:357",
   slavepens: "naga:64 nagacaster:64",
   snow: "bear:610 chimaera:576 felhound:611 frostsaber:231 furbolg:13 furbolgshaman:13 giant:224 owl:612 owlbeast:608 succubus:7 whelp:609 yeti:478",
