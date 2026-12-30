@@ -11,7 +11,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Diablo mode to try in Settings: 4x the mobs, 4x quest counts, attacks you step out of',
     'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
     'Goblin towns built as WoW\'s, from Booty Bay to Area 52; waterside towns stand on the water',
-    'The Wetlands\' Cursed Marines are ghostly soldiers with a quest; banshees coloured as WoW\'s',
+    'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
     'Every ability has its own use: about 30 changed; a global cooldown to try',
   ] },
   { day: '2026-12-29', lines: [

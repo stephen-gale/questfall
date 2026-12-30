@@ -68,7 +68,7 @@ import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
-import { LOCAL_NAMES } from './ui/localNames';
+import { COAT_NAMES, LOCAL_NAMES } from './ui/localNames';
 import { FRESH_OVER, IDENTITY, lastFew, SYNERGY, ownBleed, SKILLS, skillOf, type GroundDef, type Skill } from './engine/skills';
 import { setsWorn } from './ui/gearLook';
 import { biteOf, drawBite } from './ui/bite';
@@ -2845,7 +2845,7 @@ async function start() {
   const isElite = (e: State['enemies'][number]) => !!e.rare || !!e.named || !!e.foe || e.id === state.boss || isBoss(e.type) || isRift(hereKind(state)) && (e.camp === 0 || !!e.lead);
   /** One of the other side's garrison, called after the place he holds. */
   const garrisoned = (e: State['enemies'][number]) => { if (!isGarrison(e.type)) return; const c = campsOf(zone(state.worldSeed)).get(e.camp); return c?.held && guardName(e.type, c.held); };
-  const foeName = (e: State['enemies'][number]) => e.rival ? rivalName(e.rival) : e.foe ?? e.rare ?? e.named ?? e.as ?? LOCAL_NAMES[hereKind(state)]?.[e.type] ?? garrisoned(e) ?? ENEMY_NAMES[e.type];
+  const foeName = (e: State['enemies'][number]) => e.rival ? rivalName(e.rival) : e.foe ?? e.rare ?? e.named ?? e.as ?? COAT_NAMES[enemyModel(shapeOf(e), coatOf(e))[0]] ?? LOCAL_NAMES[hereKind(state)]?.[e.type] ?? garrisoned(e) ?? ENEMY_NAMES[e.type];
   const drawTarget = (e: State['enemies'][number] | undefined) => {
     targetEl.hidden = !e || state.phase !== 'fight';
     if (targetEl.hidden) tgtDebuffs.clear();

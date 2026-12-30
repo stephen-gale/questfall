@@ -35,7 +35,7 @@ export const BEARDS: Record<string, Beard | [Beard, number]> = {
   kolurg: 'point', folk_kraggosh_orc: 'jaw', folk_thrall_orc: 'jaw',
   servantdrakuru: ['point', 0xc89a3c], wushoolay: 'chin', dustwraith: 'point', sezzziz: 'chin', jammalan: 'chin',
   darkironambassador: 'belt', folk_greywhisker_dwarf: 'dwarf', folk_magellas_dwarf: 'dwarf', folk_mekkatorque_gnome: 'full', folk_jepetto_gnome: 'full', folk_overspark_gnome: 'full',
-  mastrogonde: 'goatee', wyrmculthewer: 'droop', apothecary: 'goatee', unyieldingfootman: 'goatee',
+  cursedsailor: ['long', 0xd2d8d2], mastrogonde: 'goatee', wyrmculthewer: 'droop', apothecary: 'goatee', unyieldingfootman: 'goatee',
   scarletinfantry: 'long', scarletmarksman: 'full', scarletminer: 'full', scarletpeasant: 'goatee', valroth: 'full', moroess: 'shaven', fairbanks: 'shaven', nathanos: 'shaven', plaguebrewer: 'shaven', gravewarden: 'shaven', deathstalker: 'shaven', veras: 'goatee',
   zalaphil: 'full', lorthander: ['chin', 0xc8702c],
   folk_benedictus_human: ['full', 0xd4d0c8], folk_staghelm_nightelf: 'long', 

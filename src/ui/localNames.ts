@@ -1,5 +1,6 @@
 import type { EnemyType } from '../engine/tuning';
 import type { ZoneKind } from '../engine/world';
+import type { ModelKey } from './models';
 
 /** What each zone calls its mobs: WoW's own creatures there (Steve 2026-12-25: "Use the exact names for everything you can"), the commonest
  *  of the kind in that zone; a kind it leaves out goes by its name everywhere (ENEMY_NAMES). */
@@ -74,7 +75,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
   epl: {
     crusader: 'Scarlet Praetorian', zombie: 'Mossflayer Zombie', mosscannibal: 'Mossflayer Shadowhunter', cryptfiend: 'Crypt Slayer', necromancer: 'Death Singer',
     mossflayer: 'Dread Weaver', minion: 'Scourge Champion', waterelemental: 'Blighted Surge', bat: 'Noxious Plaguebat', ooze: 'Living Decay', ghoul: 'Cannibal Ghoul',
-    banshee: 'Cursed Mage', gargoyle: 'Putrid Gargoyle', brute: 'Scourge Warder', inquisitor: 'Scarlet Cleric', nightwing: 'Monstrous Plaguebat',
+    skelmage: 'Cursed Mage', spectralfootman: 'Spectral Corpse', gargoyle: 'Putrid Gargoyle', brute: 'Scourge Warder', inquisitor: 'Scarlet Cleric', nightwing: 'Monstrous Plaguebat',
   },
   badlands: {
     ironguard: 'Shadowforge Warrior', trogg: 'Stonevault Bonesnapper', ogre: 'Dustbelcher Ogre', blackwhelp: 'Scalding Whelp', canyonwolf: 'Crag Coyote',
@@ -163,7 +164,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     waterelemental: 'Boiling Elemental', lynx: 'Crag Stalker', airelemental: 'Swirling Vortex', roc: 'Salt Flats Scavenger', rockcaller: 'Gravelsnout Surveyor',
   },
   desolace: {
-    satyr: 'Hatefury Betrayer', centaur: 'Gelkis Stamper', pactwarlock: 'Burning Blade Felsworn', zombie: 'Undead Ravager', banshee: 'Ghostly Marauder',
+    satyr: 'Hatefury Betrayer', centaur: 'Gelkis Stamper', pactwarlock: 'Burning Blade Felsworn', zombie: 'Undead Ravager', centaurghost: 'Ghostly Marauder',
     naga: 'Slitherblade Myrmidon', kodo: 'Aged Kodo', vulture: 'Dread Swoop', makrura: 'Drysnap Pincer', succubus: 'Nether Maiden', scorpid: 'Scorpashi Snapper',
     basilisk: 'Gritjaw Basilisk', felhound: 'Ley Hunter', thunderlizard: 'Raging Thunder Lizard', satyrcaster: 'Hatefury Hellcaller',
     satyrrogue: 'Hatefury Shadowstalker', centaurcaster: 'Gelkis Windchaser', pactenforcer: 'Burning Blade Reaver', nagacaster: 'Slitherblade Sea Witch',
@@ -195,8 +196,8 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     silithidwasp: 'Gorishi Wasp', silverback: "Un'Goro Thunderer",
   },
   silithus: {
-    silithid: 'Hive\'Ashi Worker', duskdoomsayer: 'Twilight Geolord', banshee: 'Tortured Sentinel', airelemental: 'Dust Stormer', rockelemental: 'Desert Rumbler',
-    scorpid: 'Stonelash Flayer', tarantula: 'Sand Skitterer', borer: 'Dredge Striker', zombie: 'Tortured Druid', spider: 'Rock Stalker', drake: 'Brood of Nozdormu',
+    silithid: 'Hive\'Ashi Worker', duskdoomsayer: 'Twilight Geolord', spectralfootman: 'Tortured Sentinel', airelemental: 'Dust Stormer', rockelemental: 'Desert Rumbler',
+    scorpid: 'Stonelash Flayer', tarantula: 'Sand Skitterer', borer: 'Dredge Striker', spider: 'Rock Stalker', drake: 'Brood of Nozdormu',
     silithidreaver: 'Hive\'Zora Reaver', silithidwasp: 'Hive\'Zora Wasp',
   },
   cove: {
@@ -232,7 +233,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     goblincaster: 'Goblin Engineer',
   },
   shadowfang: {
-    worgen: 'Shadowfang Ragetooth', zombie: 'Lupine Horror', worg: 'Slavering Worg', banshee: 'Haunted Servitor', bat: 'Vile Bat', worgencaster: 'Shadowfang Moonwalker',
+    worgen: 'Shadowfang Ragetooth', zombie: 'Lupine Horror', worg: 'Slavering Worg', spectralfootman: 'Haunted Servitor', bat: 'Vile Bat', worgencaster: 'Shadowfang Moonwalker',
     voidwalker: 'Arugal\'s Voidwalker',
   },
   blackfathom: {
@@ -321,7 +322,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
   stratholmeliving: {
     zombie: 'Ravaged Cadaver', ghoul: 'Plague Ghoul', skelmage: 'Skeletal Berserker', crusader: 'Crimson Guardsman', inquisitor: 'Crimson Priest',
     abomination: 'Bile Spewer',
-    banshee: 'Spectral Citizen', brute: 'Skeletal Berserker', minion: 'Skeletal Guardian',
+    phantomguest: 'Spectral Citizen', brute: 'Skeletal Berserker', minion: 'Skeletal Guardian',
   },
   stratholmedead: {
     ghoul: 'Plague Ghoul', minion: 'Skeletal Guardian', cryptfiend: 'Crypt Crawler', banshee: 'Shrieking Banshee', abomination: 'Bile Spewer', zombie: 'Mangled Cadaver',
@@ -697,4 +698,10 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     ooze: 'Glob of Viscidus', scorpid: 'Qiraji Scorpion', silithidwasp: 'Vekniss Stinger',
     scarab: 'Qiraji Scarab',
   },
+};
+
+/** Where several of WoW's kinds share one camp, each is called by its own name: by the model it's drawn with (`ZONE_COATS`, view.ts). */
+export const COAT_NAMES: Partial<Record<ModelKey, string>> = {
+  cursedsailor: 'Cursed Sailor', guardsman_ghost: 'Wailing Guardsman', tormentedofficer_ghost: 'Tormented Officer', torturedruid_ghost: 'Tortured Druid', centaurraider_ghost: 'Ghostly Raider',
+  marauderman_ghost: 'Spectral Marauder', marauderwoman_ghost: 'Spectral Marauder', ghostlycharcoal_ghost: 'Ghostly Citizen', ghostlyorange_ghost: 'Ghostly Citizen', ghostlyblack_ghost: 'Ghostly Citizen', ghostlyindigo_ghost: 'Ghostly Citizen',
 };

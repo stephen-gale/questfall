@@ -243,7 +243,8 @@ zombie: Rotting Cadaver
 
 @epl
 abomination: Stitched Horror
-banshee: Cursed Mage
+skelmage: Cursed Mage
+spectralfootman: Spectral Corpse
 bat: Noxious Plaguebat
 brute: Scourge Warder
 crusader: Scarlet Praetorian
@@ -576,7 +577,7 @@ wyvern: Highperch Wyvern
 
 @desolace
 airelemental: Whirlwind Shredder
-banshee: Ghostly Marauder
+centaurghost: Ghostly Marauder
 basilisk: Gritjaw Basilisk
 borer: Rock Borer
 centaur: Gelkis Stamper
@@ -696,7 +697,7 @@ velociraptor: Ravasaur
 
 @silithus
 airelemental: Dust Stormer
-banshee: Tortured Sentinel
+spectralfootman: Tortured Sentinel
 borer: Dredge Striker
 drake: Brood of Nozdormu
 duskdoomsayer: Twilight Geolord
@@ -708,7 +709,6 @@ silithidreaver: Hive'Zora Reaver
 silithidwasp: Hive'Zora Wasp
 spider: Rock Stalker
 tarantula: Sand Skitterer
-zombie: Tortured Druid
 
 @cove
 banshee: Highborne Apparition

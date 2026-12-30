@@ -293,7 +293,7 @@
 
 @desolace
 + airelemental 5 97,107 Whirlwind Shredder | 1 96,106 93,102 97,110
-= banshee 12 28,87 Ghostly Raider, Ghostly Marauder
+= centaurghost 12 28,87 Ghostly Raider, Ghostly Marauder
 = centaur 35 50,130 Gelkis Stamper, Gelkis Mauler
 = centaur 31 44,114 Gelkis Outrunner, Gelkis Stamper
 = centaur 28 120,64 Kolkar Windchaser, Kolkar Mauler
@@ -462,12 +462,12 @@
 - abomination 3 108,89 Stitched Horror
 - abomination 3 115,85 Stitched Horror
 + abomination 3 163,45 Abomination | 3 163,44 164,46
-+ banshee 7 30,35 Cursed Mage | 1 30,34 30,37
-+ banshee 6 101,82 Spectral Marauder, Spectral Corpse | 2 100,82
-+ banshee 5 77,23 Cursed Mage | 1 77,24 82,22 72,22
-= banshee 4 65,29 Cursed Mage
-= banshee 3 67,40 Cursed Mage
-- banshee 3 50,33 Cursed Mage
++ skelmage 7 30,35 Cursed Mage | 1 30,34 30,37
++ spectralfootman 6 101,82 Spectral Marauder, Spectral Corpse | 2 106,83
++ skelmage 5 77,23 Cursed Mage | 1 77,24 82,22 72,22
+= skelmage 4 65,29 Cursed Mage
+= skelmage 3 67,40 Cursed Mage
+- skelmage 3 50,33 Cursed Mage
 = crusader 61 155,107 Scarlet Warder, Scarlet Cleric
 = crusader 35 164,108 Scarlet Praetorian, Scarlet Curate
 = crusader 24 147,103 Scarlet Warder, Scarlet Cleric
@@ -839,8 +839,8 @@
 = woodbandit 4 107,28 Shadowsilk Poacher
 
 @silithus
-= banshee 19 106,70 Tortured Sentinel
-= banshee 4 112,63 Tortured Sentinel
+= spectralfootman 19 106,70 Tortured Sentinel
+= spectralfootman 4 112,63 Tortured Sentinel
 = duskzealot 39 59,58 Twilight Avenger, Twilight Stonecaller
 = duskzealot 36 32,43 Twilight Avenger, Twilight Stonecaller
 = duskzealot 34 17,113 Twilight Avenger, Twilight Stonecaller
@@ -849,9 +849,9 @@
 + duskzealot 5 96,20 Twilight Marauder, Twilight Marauder Morna | 3 96,20
 = duskzealot 4 29,51 Twilight Avenger, Twilight Prophet
 = duskzealot 3 15,107 Twilight Avenger
-= zombie 14 106,68 Tortured Druid
-= zombie 4 111,62 Tortured Druid
-+ zombie 3 104,76 Tortured Druid | 0 103,76 107,76
+= spectralfootman 14 106,68 Tortured Druid
+= spectralfootman 4 111,62 Tortured Druid
++ spectralfootman 3 104,76 Tortured Druid | 0 103,76 107,76
 
 @silverpine
 + frenzy 3 115,75 Lake Frenzy | 2 115,75 120,74

@@ -108,7 +108,7 @@ const KIND: Record<string, [VoiceFamily, number]> = Object.fromEntries([
   ...F('dragon', 'talonguard', 0.75),
   ...F('dragon', 'talonwing', 0.8),
   ...F('rock', 'shardling', 0.95),
-  ...F('ghost', 'spectralfootman', 0.9),
+  ...F('ghost', 'spectralfootman centaurghost', 0.9),
   ...F('ghost', 'phantommage', 1.15),
   ...F('ghost', 'ghostlypriest', 1.05),
   ...F('raptor', 'ruinsdweller', 1.1),

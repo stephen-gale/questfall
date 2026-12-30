@@ -30,9 +30,9 @@
 - shredder 1 Sneed's Shredder
 
 @shadowfang
-: banshee bat voidwalker worg worgen worgencaster zombie
+: bat spectralfootman voidwalker worg worgen worgencaster zombie
 = worgen 40 Shadowfang Darksoul, Son of Arugal, Shadowfang Ragetooth
-= banshee 35 Haunted Servitor, Wailing Guardsman, Tormented Officer
+= spectralfootman 35 Haunted Servitor, Wailing Guardsman, Tormented Officer
 = worg 18 Slavering Worg, Bleak Worg, Wolfguard Worg
 = worgencaster 14 Shadowfang Moonwalker
 + zombie 8 Lupine Horror, Deathsworn Captain | 1 129,79 127,76
@@ -253,13 +253,13 @@
 - felguard 1 Blood Steward of Kirtonos
 
 @stratholmeliving
-: abomination banshee brute crusader ghoul inquisitor minion skelmage zombie
+: abomination brute crusader ghoul inquisitor minion phantomguest skelmage zombie
 = zombie 59 Mangled Cadaver, Ravaged Cadaver
 = crusader 52 Crimson Guardsman, Crimson Gallant, Crimson Defender
 = minion 48 Skeletal Guardian
 = brute 44 Skeletal Berserker
 = inquisitor 39 Crimson Conjuror, Crimson Sorcerer, Crimson Battle Mage
-+ banshee 18 Spectral Citizen, Ghostly Citizen | 1 136,35 134,38 | 1 80,27 84,27
++ phantomguest 18 Spectral Citizen, Ghostly Citizen | 1 136,35 134,38 | 1 80,27 84,27
 + ghoul 18 Plague Ghoul | 0 132,41 129,43 | 1 81,27 85,27
 + abomination 3 Patchwork Horror | 1 128,31 125,29
 - barthilas 1 Magistrate Barthilas

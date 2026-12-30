@@ -1,6 +1,7 @@
 # Mobs the spawns' families can't tell apart, set by hand: (map, the kind the pocket came out as, which of them (None: all), what lives there in WoW).
 SWAP=[('hinterlands','ooze',None,'jadeooze'),('hinterlands','wolf',0,'gryphon'), # Jade Oozes, Razorbeak Gryphons
 ('wetlands','ooze',0,'tarooze'), # Black Oozes
+('desolace','banshee',None,'centaurghost'),('epl','banshee',None,'skelmage'),('silithus','banshee',None,'spectralfootman'),('silithus','zombie',None,'spectralfootman'), # Ghostly Raiders; Cursed Mages; Tortured Sentinels and Druids (Steve 2026-12-30)
 ('wetlands','banshee',None,'spectralfootman'), # Cursed Marines (WoW's are Human soldiers, see-through: Steve 2026-12-30)
 ('felwood','treant',0,'bogbeast'), # Warpwood Moss Flayers
 ('blastedlands','pactwarlock',1,'succubus'), # the Shadowsworn's demons

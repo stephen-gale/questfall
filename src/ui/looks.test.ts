@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 import SHEET from '../../docs/reviews.csv?raw';
 import LOOKS from '../../scripts/wow-maps/looks.txt?raw';
 import VIEW from './view.ts?raw';
-import { LOCAL_NAMES } from './localNames';
+import { COAT_NAMES, LOCAL_NAMES } from './localNames';
 
 /** The day the list was begun: a place live by then may still owe a look (`~`), one added since may not. */
 const BEGUN = '2026-12-28', PARTS = 4;
@@ -37,8 +37,9 @@ it('no mob is given a place without being set beside its own picture, part by pa
 it('what was looked at is what is drawn', () => {
   const wrong: string[] = [];
   for (const [place, { seen }] of Object.entries(places)) for (const s of seen) {
-    const now = drawn(s.type, place), name = (LOCAL_NAMES as Record<string, Record<string, string>>)[place]?.[s.type];
-    if (now.join() !== s.models.join()) wrong.push(`${place} ${s.type}: ${now} is drawn, ${s.models} was looked at`);
+    // (a camp of several of WoW's kinds has a line each: between them, every model drawn there)
+    const now = drawn(s.type, place), all = seen.filter(o => o.type === s.type).flatMap(o => o.models), name = COAT_NAMES[s.models[0] as keyof typeof COAT_NAMES] ?? (LOCAL_NAMES as Record<string, Record<string, string>>)[place]?.[s.type];
+    if ([...now].sort().join() !== [...all].sort().join()) wrong.push(`${place} ${s.type}: ${now} is drawn, ${all} was looked at`);
     if (name !== s.name) wrong.push(`${place} ${s.type}: called ${name}, looked at as ${s.name}`);
     if (s.parts.length < PARTS) wrong.push(`${place} ${s.type}: only ${s.parts.length} parts named`);
   }
