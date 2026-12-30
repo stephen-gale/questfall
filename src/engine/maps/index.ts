@@ -176,6 +176,10 @@ function restOf(traced: Uint8Array, cost: Float64Array, onRoad: Uint8Array, W: n
 /** A map's rows as letters, one string a row. */
 export const mapRows = (m: ZoneMap): string[] => m.rows.split('|').map(r => r.replace(/(\d+)(\D)/g, (_, n, c) => c.repeat(Number(n))));
 
+/** Landmarks WoW builds into a mountain's foot, by zone and place: how far behind its middle (m) the ground is cleared, no further than its own back, so the rock comes right up to it (Steve 2026-12-30, of
+ *  Gnomeregan in open snow; the mountain itself, where our map had none: scripts/wow-maps/cliffs.txt). */
+const SEATED: Record<string, number> = { "dunmorogh/Gnomeregan": 8 };
+
 /** Lay a zone out from its map. `markR`: each landmark's footing (m); `lairR`: the lair's (cells); `id`: whose bridges it has. */
 export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind, zone?: string, nth?: number) => number, lairR = 4, id?: ZoneId): MapLayout {
   const W = map.w, H = map.h, n = W * H, ox = -W / 2, oz = -H / 2, wooded = map.rows.includes('w');
@@ -186,7 +190,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind, zone?: s
   const vec = ([x, y]: readonly [number, number]): Vec => ({ x: (ox + x) * C, z: (oz + y) * C });
   const dig = (x: number, y: number, dry: boolean) => { if (rim(x, y)) return; const i = y * W + x; if (ground[i] !== OPEN) { ground[i] = OPEN; wet[i] = 0; } if (dry) wet[i] = 0; };
   /** Open ground round a point (m), `r` cells across from its middle; dry it too if asked. */
-  const clear = (p: Vec, r: number, dry = false) => { const cx = p.x / C - ox, cy = p.z / C - oz; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= r) dig(x, y, dry); };
+  const clear = (p: Vec, r: number, dry = false, back = Infinity) => { const cx = p.x / C - ox, cy = p.z / C - oz; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= r && cy - y - 0.5 <= back / C) dig(x, y, dry); };
 
   const fronts = [map.sett, map.rival?.name].flatMap(t => (t && !map.dungeon && WATERFRONT[t]) || []);
   // Its bridges' channels, dug to join the water under them up; and the bays some towns stand on.
@@ -205,7 +209,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind, zone?: s
   const bosses = (map.bosses ?? []).map(([boss, x, y]) => ({ boss, ...vec([x, y]) }));
   clear(lair, lairR);
   for (const b of bosses) clear(b, BOSS_ROOM);
-  const nth: Record<string, number> = {}; for (const m of marks) clear(m, m.kind ? markR(m.kind, id, nth[m.kind] = (nth[m.kind] ?? -1) + 1) / C + 1 : 1.5);
+  const nth: Record<string, number> = {}; for (const m of marks) clear(m, m.kind ? markR(m.kind, id, nth[m.kind] = (nth[m.kind] ?? -1) + 1) / C + 1 : 1.5, false, SEATED[`${id}/${m.name}`]);
   const camps = map.pockets.flatMap(([mob, tier, lone, homes], area) => homes.map(([x, y]) => ({ ...vec([x + 0.5, y + 0.5]), area, mob, tier, lone: !!lone })));
   for (const c of camps) clear(c, 1);
   // The bridges: water under them from bank to bank, deep each side so nobody wades there, and dry ground at both ends.

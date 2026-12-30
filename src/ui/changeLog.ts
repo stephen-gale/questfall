@@ -10,9 +10,9 @@ export const CHANGE_LOG: LogDay[] = [
     'All 121 tier sets reworked after WoW\'s from every side: shoulders, helms and glows most',
     'Diablo mode to try in Settings: 4x the mobs, 4x quest counts, attacks you step out of',
     'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
-    'Towns of each people\'s own buildings; 52 villages with every house; 24 more places',
+    'Each people\'s own towns, on WoW\'s spots; 52 villages with every house; 24 more places',
     'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
-    'Abilities changed so each has its use; WoW\'s global cooldown; Death Knights from level 1',
+    'Death Knights from level 1; 30 abilities changed; WoW\'s global cooldown; Drop for items',
   ] },
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',
