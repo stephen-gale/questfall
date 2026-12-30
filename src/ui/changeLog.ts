@@ -6,6 +6,7 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-30', lines: [
     'Global cooldown: switch it on in Settings, Gameplay to try it',
+    'Rare elites hidden till you\'re near; with all else in a zone done, one follows another',
     'Achievements and new standings always show their words, never covered by other messages',
     'Dungeons and raids stay cleared, bosses too, until you press Reset instance',
     'Ambush no longer takes most of an enemy\'s health in one press',
