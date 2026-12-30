@@ -34,6 +34,9 @@ spectralfootman cursedsailor = Cursed Sailor 3505: drowned grey-green skin, red 
 ~ footpad kobold rockelemental waterelemental ironguard raptor spiderlurker naga vulture nagacaster buccaneer firebinder roc rockcaller shadowmage
 
 @hillsbrad
+spectralfootman cursedpaladin_ghost,cursedjusticar_ghost,condemnedmonk_ghost = Cursed Paladin 5816: see-through, close mail coif, square steel shoulders strapped with hide, great pointed scales to the elbow, broad brown belt with a horned buckle, brown bracers under scalloped steel, brown gloves, fine mail legs, flared steel greaves, brown boots, spiked mace and dented round shield; the Cursed Justicar (5820) black spiked hair and goatee, slate tabard to the knee over the same mail, two-handed sword; the Condemned Monk (5822) teal hood, bare arms, pale shoulder caps, sleeveless teal habit edged in gold over amber, sash, gold studs, dark sandals, wooden staff
+ghostlypriest condemnedcleric_ghost,condemnedacolyte_ghost = Condemned Cleric 5824: see-through, tall red mitre widening to its crown, gold bands and sign, ginger goatee, embroidered dark green collar, armbands and cuffs on a slate shirt clasped in green, figured dark belt, pleated green gown hemmed in violet, grey shoes, ornate hammer; the Condemned Acolyte (5828) long blond hair under a pale headband, three lapped blue shoulder plates rimmed in gold, blue tunic with gold bars over grey plates, blue bracers, dark gloves, blue tails over a white skirt with a gold hem
+phantommage writhingmage_ghost = Writhing Mage 5814: see-through, auburn hair, pale band with a blue stone, stiff collar and peaked shoulders, grey robe open on a paler gown, figured girdle with a pointed clasp, chased hem and cuffs, ornate staff
 ~ footpad yeti murloc naga gnoll lioness spiderlurker tideseer gnollmystic shadowmage
 
 @alterac
@@ -126,6 +129,9 @@ centaurghost centaurraider_ghost = Ghostly Raider 11638: see-through, mohawk in 
 ~ gnoll ogre harpy tauren silithid yeti giant wyrmkin dragonspawn waterelemental gorilla hyena wolf scalebane bear gnollmystic gnollbrute harpycaster taurencaster silithidwasp faerie ogremage silithidreaver silverback treant windserpent
 
 @dustwallow
+naga naga_strashaz = Strashaz Warrior 9135: green male naga, yellow belly, fins and crest, bronze trident
+nagacaster nagacaster = Strashaz Siren 6750: sea-green siren, golden fins and crest, snakes of hair, bare arms with bangles
+hydra wavethrasher = Strashaz Hydra 2423: orange three-headed hydra, dark spines down each neck, pale belly, broad clawed feet
 durnholde deserter = Theramore Deserter 3016: long grey-black hair and beard, white tabard with a gold anchor, brown leather shoulders, wrapped forearms, ragged breeches and boots, gold-headed mace
 ~ murloc spiderlurker makrura blackwhelp raptor ooze crocolisk wyrmkin scalebane dragonspawn turtle threshadon tideseer makrurabrute fencreeper spider windserpent
 

@@ -47,6 +47,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
   hillsbrad: {
     footpad: 'Syndicate Watchman', yeti: 'Cave Yeti', murloc: 'Torn Fin Coastrunner', naga: 'Daggerspine Shorestalker', gnoll: 'Mudsnout Gnoll', lioness: 'Mountain Lion',
     spiderlurker: 'Giant Moss Creeper', tideseer: 'Torn Fin Oracle', gnollmystic: 'Mudsnout Shaman', shadowmage: 'Syndicate Shadow Mage',
+    spectralfootman: 'Cursed Paladin', ghostlypriest: 'Condemned Cleric', phantommage: 'Writhing Mage',
   },
   alterac: {
     ogre: 'Crushridge Ogre', murloc: 'Vile Fin Lakestalker', lioness: 'Mountain Lion', spiderlurker: 'Giant Moss Creeper', pactwarlock: 'Argus Shadow Mage',
@@ -182,7 +183,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     murloc: 'Mirefin Muckdweller', spiderlurker: 'Darkfang Spider', makrura: 'Muckshell Scrabbler', blackwhelp: 'Searing Hatchling', raptor: 'Bloodfen Raptor',
     ooze: 'Swamp Ooze', crocolisk: 'Drywallow Snapper', wyrmkin: 'Firemane Flamecaller', scalebane: 'Firemane Scalebane', dragonspawn: 'Firemane Scout',
     turtle: 'Mudrock Spikeshell', threshadon: 'Young Murk Thresher', tideseer: 'Mirefin Oracle', makrurabrute: 'Muckshell Razorclaw', durnholde: 'Theramore Deserter',
-    fencreeper: 'Withervine Rager', spider: 'Darkmist Spider', windserpent: 'Noxious Flayer',
+    fencreeper: 'Withervine Rager', spider: 'Darkmist Spider', windserpent: 'Noxious Flayer', naga: 'Strashaz Warrior', nagacaster: 'Strashaz Siren', hydra: 'Strashaz Hydra',
   },
   desert: {
     silithid: 'Hazzali Wasp', buccaneer: 'Southsea Freebooter', ogre: 'Dunemaul Enforcer', sandtroll: 'Sandfury Hideskinner', fencreeper: 'Thistleshrub Dew Collector',

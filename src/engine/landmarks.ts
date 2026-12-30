@@ -37,6 +37,7 @@ type OwnMark = 'dragon' | 'forge' | 'emberaltar' | 'wreck' | 'nagashrine' | 'loo
   | 'arkkoran' | 'atalhakkar' | 'blackfathom' | 'internment' | 'farstriderlodge' | 'dragonmawgate' | 'southwind' | 'irontree' | 'kodorock' | 'lariss' | 'scarabdais' | 'timbermaw' | 'ventureco' | 'stratgate' | 'ravencrest' | 'maultower' | 'bearpost' | 'vordheart' | 'speartower' | 'ivald' | 'scarlettower' | 'crimsoncathedral' | 'kulgalar' | 'titanbridge' | 'zimidol' | 'nozronn' | 'fleshwerks' // (what the second look found: 2026-12-27)
   | 'forlorn' | 'arathor' | 'swampmanor' | 'fordragon' | 'westguardinn' | 'transitus' | 'reliquary' | 'mamcrater' | 'waygate' | 'halfshell' | 'balargarde' | 'battlescar' | 'voldrune' | 'slagwatch' | 'netherwingmine' | 'shaftzeon' | 'ancestorhall' | 'fangpit' // (what the third look found: 2026-12-27)
   | 'fjordlift' | 'ancientlift' | 'draenethyst' | 'farshiremine' | 'honormine' | 'thrallmine' | 'frozenmine' | 'forlornmine' | 'underlight' // (the lifts and mines passed over as repeats: 2026-12-28, lm_wayside.py)
+  | 'alcaz' | 'ravenholdt' | 'blackhoof' | 'hatchethills' | 'barrierhills' | 'mosswalker' | 'palea' | 'bloodmaulcamp' | 'bouldermok' | 'veilvekh' | 'veillithic' | 'veilreskk' | 'wyrmskull' | 'mightstone' | 'skethcamp' | 'skethwreck' | 'westwind' | 'ivar' | 'valgan' | 'bohamu' | 'magharground' | 'drakagal' | 'jinthakalar' | 'purgation'
   | 'mill' | 'tower' | 'stones'; // (Feralas')
 /** What stands at a place: one of the landmarks below, or a dungeon's own set piece (dungeons.ts), known by its model. */
 export type MarkKind = OwnMark | `dg_${string}`;
@@ -81,6 +82,8 @@ export const MARK_NAMES: Record<OwnMark, string> = {
   forlorn: 'Forlorn Rowe', arathor: 'The Tower of Arathor', swampmanor: 'Swamplight Manor', fordragon: 'Fordragon Hold', westguardinn: 'The Westguard Inn', transitus: 'The Transitus Shield', reliquary: 'The Reliquary', mamcrater: "Mam'toth Crater", waygate: 'The Waygate', halfshell: 'The Half Shell', balargarde: 'Balargarde Fortress', battlescar: 'Battlescar Spire', voldrune: 'The Voldrune Dwelling', slagwatch: 'The Fel Tower', netherwingmine: 'The Netherwing Mines', shaftzeon: 'Access Shaft Zeon', ancestorhall: 'The Halls of the Ancestors', fangpit: 'The Pit of the Fang',
   arkkoran: 'The Temple of Arkkoran', atalhakkar: "The Temple of Atal'Hakkar", blackfathom: 'The Blackfathom Deeps', internment: 'The Internment Camp', farstriderlodge: 'The Farstrider Lodge', dragonmawgate: 'The Dragonmaw Gates', southwind: 'The Fallen Village', irontree: 'The Ironwood Ancients', kodorock: 'Kodo Rock', lariss: 'The Elven Pavilion', scarabdais: 'The Scarab Dais', timbermaw: 'Timbermaw Hold', ventureco: 'The Operations Center', stratgate: 'Stratholme', ravencrest: 'The Ravencrest Monument', maultower: 'The Ogre Tower', bearpost: 'The Trading Post', vordheart: 'The Fallen Limb', speartower: 'The Spear Tower', ivald: 'The Titan Ruin', scarlettower: 'The Scarlet Tower', crimsoncathedral: 'The Crimson Cathedral', kulgalar: 'The Skull Keep', titanbridge: "The Titans' Bridge", zimidol: "The Loa's Idol", nozronn: "The Giant's Skull", fleshwerks: 'The Fleshwerks',
   garrison: 'The Old Garrison', stormgate: 'The Gate of Stormwind', vineyard: 'The Vineyards', ruintower: 'The Ruined Watchtower', anvilmar: 'Anvilmar', steelgrill: "Steelgrill's Depot", dunalgaz: 'Dun Algaz', algazstation: 'Algaz Station', grimbatol: 'Grim Batol', faolsrest: "Faol's Rest", basilica: 'The Scarlet Basilica', janeiro: "Janeiro's Point", silverwing: 'The Silverwing Outpost', thalassian: 'The Thalassian Camp', arcanepinnacle: 'The Arcane Pinnacle', baeldunkeep: "Bael'dun Keep", ratchet: 'Ratchet', steamwheedle: 'Steamwheedle Port', frayisland: 'Fray Island', greatgate: 'The Great Gate', mudsprocket: 'Mudsprocket', swarmpillar: 'The Swarming Pillar', valorsrest: "Valor's Rest", pathofglory: 'The Path of Glory', atamal: "Ata'mal Terrace", oronok: "Oronok's Farm", surgeneedle: 'The Surge Needle', templeoflife: 'The Temple of Life', cathedral: 'The Cathedral of Darkness',
+  // The settlements our lists had passed over as land (Steve 2026-12-30).
+  alcaz: 'Alcaz Island', ravenholdt: 'Ravenholdt Manor', blackhoof: 'Blackhoof Village', hatchethills: 'Hatchet Hills', barrierhills: 'The Barrier Hills', mosswalker: 'Mosswalker Village', palea: "Pal'ea", bloodmaulcamp: 'Bloodmaul Camp', bouldermok: "Boulder'mok", veilvekh: 'Veil Vekh', veillithic: 'Veil Lithic', veilreskk: 'Veil Reskk', wyrmskull: 'Wyrmskull Village', mightstone: 'Mightstone Quarry', skethcamp: "Sketh'lon Base Camp", skethwreck: "Sketh'lon Wreckage", westwind: 'Westwind Refugee Camp', ivar: 'Ivar Patch', valgan: "Valgan's Field", bohamu: "Boha'mu Ruins", magharground: "Mag'har Grounds", drakagal: "Drak'Agal", jinthakalar: "Jintha'kalar", purgation: 'Purgation Isle',
   // The blood elves' and the draenei's zones'.
   acherus: "Acherus: The Ebon Hold", havenmine: "Havenshire Mine", havenmill: "Havenshire Lumber Mill", havenstables: "Havenshire Stables", havenfarms: "Havenshire Farms", lighttower: "Light's Point Tower", lightspoint: "Light's Point", remembrancecrypt: "Crypt of Remembrance", avalongate: "New Avalon", avalonforge: "New Avalon Forge", avalonhall: "New Avalon Town Hall", scarlettavern: "Scarlet Raven Tavern", scarlethold: "Scarlet Hold", avalonorchard: "New Avalon Orchard", crimsonchapel: "Chapel of the Crimson Flame", scarletoverlook: "Scarlet Overlook", kingsharbor: "King's Harbor",
   sunspire: "The Sunspire", dathremar: "Shrine of Dath'Remar", falthrien: "Falthrien Academy", silvermoonruin: "Ruins of Silvermoon", bloodsanctum: "Arcane Sanctum",
@@ -513,6 +516,31 @@ const MARK: Record<OwnMark, { r: number; back: number; mobs: EnemyType[]; wet?: 
   shaftzeon: { r: 9.5, back: 6.5, mobs: [] },
   ancestorhall: { r: 10, back: 7, mobs: [] },
   fangpit: { r: 10.5, back: 7.5, mobs: [] },
+  // The settlements passed over (lm_skipped.py): whole small places, so they need their ground.
+  alcaz: { r: 15, back: 10.5, mobs: [] },
+  ravenholdt: { r: 13.5, back: 9.4, mobs: [] },
+  blackhoof: { r: 15, back: 10.5, mobs: [] },
+  hatchethills: { r: 15, back: 10.5, mobs: [] },
+  barrierhills: { r: 15, back: 10.5, mobs: [] },
+  mosswalker: { r: 15, back: 10.5, mobs: [] },
+  palea: { r: 15, back: 10.5, mobs: [] },
+  bloodmaulcamp: { r: 15, back: 10.5, mobs: [] },
+  bouldermok: { r: 13.5, back: 9.4, mobs: [] },
+  veilvekh: { r: 15, back: 10.5, mobs: [] },
+  veillithic: { r: 15, back: 10.5, mobs: [] },
+  veilreskk: { r: 13, back: 9.1, mobs: [] },
+  wyrmskull: { r: 15, back: 10.5, mobs: [] },
+  mightstone: { r: 15, back: 10.5, mobs: [] },
+  skethcamp: { r: 13.5, back: 9.4, mobs: [] },
+  skethwreck: { r: 14, back: 9.8, mobs: [] },
+  westwind: { r: 12.5, back: 8.8, mobs: [] },
+  ivar: { r: 12, back: 8.4, mobs: [] },
+  valgan: { r: 11.5, back: 8, mobs: [] },
+  bohamu: { r: 14, back: 9.8, mobs: [] },
+  magharground: { r: 13, back: 9.1, mobs: [] },
+  drakagal: { r: 13, back: 9.1, mobs: [] },
+  jinthakalar: { r: 14.5, back: 10.1, mobs: [] },
+  purgation: { r: 12.5, back: 8.8, mobs: [] },
 };
 
 /** Whether it's a dungeon's own set piece, and how far (radians) it may turn from facing south: thrones, altars and
@@ -671,6 +699,8 @@ const DRESSED: Partial<Record<MarkKind, Record<string, string | string[]>>> = {
   fjordlift: { all: 'lm_pl_fjordlift' }, ancientlift: { all: 'lm_pl_ancientlift' }, draenethyst: { all: 'lm_pl_draenethyst' }, farshiremine: { all: 'lm_pl_farshiremine' }, honormine: { all: 'lm_pl_honormine' }, thrallmine: { all: 'lm_pl_thrallmine' }, frozenmine: { all: 'lm_pl_frozenmine' }, forlornmine: { all: 'lm_pl_forlornmine' }, underlight: { all: 'lm_pl_underlight' },
   // What the third look found, parts of bigger places (lm_named5.py).
   forlorn: { all: 'lm_pl_forlorn' }, arathor: { all: 'lm_pl_arathor' }, swampmanor: { all: 'lm_pl_swampmanor' }, fordragon: { all: 'lm_pl_fordragon' }, westguardinn: { all: 'lm_pl_westguardinn' }, transitus: { all: 'lm_pl_transitus' }, reliquary: { all: 'lm_pl_reliquary' }, mamcrater: { all: 'lm_pl_mamcrater' }, waygate: { all: 'lm_pl_waygate' }, halfshell: { all: 'lm_pl_halfshell' }, balargarde: { all: 'lm_pl_balargarde' }, battlescar: { all: 'lm_pl_battlescar' }, voldrune: { all: 'lm_pl_voldrune' }, slagwatch: { all: 'lm_pl_slagwatch' }, netherwingmine: { all: 'lm_pl_netherwingmine' }, shaftzeon: { all: 'lm_pl_shaftzeon' }, ancestorhall: { all: 'lm_pl_ancestors' }, fangpit: { all: 'lm_pl_fangpit' },
+  // The settlements passed over (lm_skipped.py).
+  alcaz: { all: 'lm_pl_alcaz' }, ravenholdt: { all: 'lm_pl_ravenholdt' }, blackhoof: { all: 'lm_pl_blackhoof' }, hatchethills: { all: 'lm_pl_hatchethills' }, barrierhills: { all: 'lm_pl_barrierhills' }, mosswalker: { all: 'lm_pl_mosswalker' }, palea: { all: 'lm_pl_palea' }, bloodmaulcamp: { all: 'lm_pl_bloodmaulcamp' }, bouldermok: { all: 'lm_pl_bouldermok' }, veilvekh: { all: 'lm_pl_veilvekh' }, veillithic: { all: 'lm_pl_veillithic' }, veilreskk: { all: 'lm_pl_veilreskk' }, wyrmskull: { all: 'lm_pl_wyrmskull' }, mightstone: { all: 'lm_pl_mightstone' }, skethcamp: { all: 'lm_pl_skethcamp' }, skethwreck: { all: 'lm_pl_skethwreck' }, westwind: { all: 'lm_pl_westwind' }, ivar: { all: 'lm_pl_ivar' }, valgan: { all: 'lm_pl_valgan' }, bohamu: { all: 'lm_pl_bohamu' }, magharground: { all: 'lm_pl_magharground' }, drakagal: { all: 'lm_pl_drakagal' }, jinthakalar: { all: 'lm_pl_jinthakalar' }, purgation: { all: 'lm_pl_purgation' },
 };
 /** What the look at every older one found (Steve 2026-12-27; lm_older.py): places whose shared model wasn't what WoW has there. */
 const OLDER: [MarkKind, Record<string, string | string[]>][] = [
@@ -767,6 +797,7 @@ BUILT.lm_stromgarde = BUILT.lm_fenris_keep; BUILT.lm_dig_site = [[[0, -3, 2.0], 
 /** What grows round the ones whose solid parts are measured from their models (`SOLID`): by name, or leafy. */
 const MARSH: [string, number][] = [['mw_mush', 3], ['mw_bush', 1.2]], CRAG: [string, number][] = [['f_rock_3_b', 1], ['f_rock_2_a', 0.9]];
 const JUNGLE: [string, number][] = [['sw_palm_3', 2.4], ['sw_bush_4', 1.6]], DRY: [string, number][] = [['sv_rock_e', 2.4], ['sv_grass_b', 2.4]], SNOWY: [string, number][] = [['rb_stone_l', 0.9]];
+const GOLDEN: [string, number][] = [['lm_fd_evergrass', 1.1], ['lm_frock_ever', 0.35]], EERIE: [string, number][] = [['lm_fd_ghostfern', 1.1], ['lm_frock_ghost', 0.35]], BURNT_EARTH: [string, number][] = [['hw_skull', HW], ['hw_bone_a', HW]];
 const ROUND: Record<string, [string, number][]> = {
   lm_altar_sand: [['ds_cactus_4', 2], ['ds_grass_3', 2.4]], lm_zulgurub_gate: JUNGLE, lm_gromgol: JUNGLE, lm_frostmane: SNOWY, lm_dun_snow: SNOWY, lm_coldridge_gate: SNOWY, lm_gnome_tower: SNOWY, lm_dwarf_lodge: SNOWY,
   lm_taurajo: DRY, lm_centaur_yurts: DRY, lm_tusk_hut: DRY, lm_tusk_camp: DRY, lm_orc_camp: DRY, lm_orc_stronghold: DRY, lm_angor_fortress: DRY, lm_blackrock_keep: [['lm_obsidian_a', 0.8], ['lm_basalt', 0.7]],
@@ -779,8 +810,8 @@ const ROUND: Record<string, [string, number][]> = {
   lm_pl_arkkoran: ELVEN, lm_pl_hakkar: MARSH, lm_pl_blackfathom: ELVEN, lm_pl_internment: SNOWY, lm_pl_farstrider: CRAG, lm_pl_dragonmaw: CRAG, lm_pl_southwind: DRY, lm_pl_irontree: MARSH, lm_pl_kodorock: CRAG, lm_pl_lariss: ELVEN, lm_pl_scarabdais: DRY, lm_pl_timbermaw: CRAG, lm_pl_ventureco: JUNGLE, lm_pl_stratholme: BARE, lm_pl_ravencrest: ELVEN, lm_pl_maultower: CRAG, lm_pl_bearpost: CRAG, lm_pl_vordheart: CRAG, lm_pl_speartower: CRAG, lm_pl_ivald: CRAG, lm_pl_scarlettower: SNOWY, lm_pl_crimson: SNOWY, lm_pl_kulgalar: SNOWY, lm_pl_titanbridge: SNOWY, lm_pl_idolhead: SNOWY, lm_pl_nozronn: JUNGLE, lm_pl_fleshwerks: SNOWY, lm_pt_gothinn: CRAG, lm_pt_gothtower: SNOWY,
   lm_pl_fjordlift: CRAG, lm_pl_ancientlift: CRAG, lm_pl_draenethyst: CRAG, lm_pl_farshiremine: CRAG, lm_pl_honormine: CRAG, lm_pl_thrallmine: CRAG, lm_pl_frozenmine: SNOWY, lm_pl_forlornmine: SNOWY, lm_pl_underlight: BARE,
   lm_pl_forlorn: BARE, lm_pl_arathor: CRAG, lm_pl_swampmanor: MARSH, lm_pl_fordragon: SNOWY, lm_pl_westguardinn: CRAG, lm_pl_transitus: SNOWY, lm_pl_reliquary: SNOWY, lm_pl_mamcrater: SNOWY, lm_pl_waygate: JUNGLE, lm_pl_halfshell: SNOWY, lm_pl_balargarde: SNOWY, lm_pl_battlescar: SNOWY, lm_pl_voldrune: CRAG, lm_pl_slagwatch: BARE, lm_pl_netherwingmine: BARE, lm_pl_shaftzeon: BARE, lm_pl_ancestors: SNOWY, lm_pl_fangpit: SNOWY,
+  lm_pl_alcaz: MARSH, lm_pl_ravenholdt: CRAG, lm_pl_blackhoof: MARSH, lm_pl_hatchethills: EERIE, lm_pl_barrierhills: LEAFY, lm_pl_mosswalker: JUNGLE, lm_pl_palea: SNOWY, lm_pl_bloodmaulcamp: CRAG, lm_pl_bouldermok: CRAG, lm_pl_veilvekh: CRAG, lm_pl_veillithic: LEAFY, lm_pl_veilreskk: LEAFY, lm_pl_wyrmskull: CRAG, lm_pl_mightstone: SNOWY, lm_pl_skethcamp: CRAG, lm_pl_skethwreck: CRAG, lm_pl_westwind: SNOWY, lm_pl_ivar: BARE, lm_pl_valgan: BARE, lm_pl_bohamu: MARSH, lm_pl_magharground: DRY, lm_pl_drakagal: SNOWY, lm_pl_jinthakalar: SNOWY, lm_pl_purgation: LEAFY,
 };
-const GOLDEN: [string, number][] = [['lm_fd_evergrass', 1.1], ['lm_frock_ever', 0.35]], EERIE: [string, number][] = [['lm_fd_ghostfern', 1.1], ['lm_frock_ghost', 0.35]], BURNT_EARTH: [string, number][] = [['hw_skull', HW], ['hw_bone_a', HW]];
 const SCARLET: [string, number][] = [['lm_fd_havengrass', 1.1], ['lm_frock_havenlow', 0.35]];
 const MISTY: [string, number][] = [['lm_fd_azuregrass', 1.1], ['lm_fd_azurecrystal', 0.8]], BLOODY: [string, number][] = [['lm_fd_bloodgrass', 1.1], ['lm_fd_bloodcrystal', 0.8]];
 for (const [bits, looks] of [

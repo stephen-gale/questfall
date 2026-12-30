@@ -44,3 +44,23 @@ home bloodelf 80,69 > 77,68
 @stormpeaks
 # (WoW's two spots for its bears, who leave the White Polar Bear)
 band bear 1 84,116 103,104
+@dustwallow
+# (Alcaz stands further out on WoW's map than ours reaches: brought in to where our sea is)
+isle 125.5,28.5 8.2,7.8
+bar 101,33 113,29.5 125,28.5
+mark Alcaz Island 125.5,27.5
+band naga 3 120,33 131,32 126,34
+band hydra 3 130,22 119,24
+@hillsbrad
+isle 25,102 7.6,7.2
+bar 41,87 34,95 25,102
+mark Purgation Isle 25,102
+band spectralfootman 3 30,97 20,98 31,102 19,104
+band ghostlypriest 3 22,107 25,96
+band phantommage 3 28,107 17,101
+@zangarmarsh
+cut 4.8 76.2,98.2
+mark Boha'mu Ruins 76.2,98.2
+@dragonblight
+cut 4.4 7.6,55.5
+mark Westwind Refugee Camp 7.6,55.5

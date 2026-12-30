@@ -12,8 +12,8 @@
 export const BEHIND = { glass: 0.3, house: 0.38, crown: 0.2, leaves: 0.35, near: 26, ease: 9, head: 2.2, small: [3.8, 4.5], reach: 9, fight: 13, chest: 18 };
 
 /** One piece of scenery turning to glass, shared by every part of it: `a` how much of it is left, `to` where that's going; `tall` and
- *  `wide`: the piece's own size (m). */
-export interface Glass { a: number; to: number; tall: number; wide: number }
+ *  `wide`: the piece's own size (m); `bits`: a village's houses, each turning by itself (apart.ts). */
+export interface Glass { a: number; to: number; tall: number; wide: number; bits?: Glass[] }
 
 /** A place that's to be seen. */
 export interface Seen { x: number; y: number; z: number }

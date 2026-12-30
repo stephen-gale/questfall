@@ -248,6 +248,8 @@ COATS = {
     'winterchill': ('amnennar', [(dict(hue=(225, 285), sat=(.25, 1)), ['3c2c78', '7c68bc', 'c4b8ec'], 1.15)]),
     'anetheron': ('dreadlord', [(dict(hue=(268, 330), sat=(.4, 1)), ['4c1c04', 'c06810', 'f0a83c'], 1.2), (dict(hue=(240, 285), sat=(0, .4)), ['3c1c10', '94583c', 'd09c78'], 1), (dict(hue=(150, 210)), ['140c14', '3c2c40', '8c7c94'], 1.1)]),
     'naga_shatterer': ('naga', [(dict(hue=(150, 215), sat=(.2, 1)), ['08143c', '1c4484', '5c94d4'], 1), (dict(hue=(20, 55), sat=(.4, 1)), ['082c6c', '1c78d0', '7cc8f8'], 1)]),
+    # (Alcaz Island's Strashaz, 9135: leaf green, their bellies and fins yellow; 6750's sirens are the plain coat)
+    'naga_strashaz': ('naga', [(dict(hue=(150, 215), sat=(.2, 1)), ['0a2c10', '1c7c34', '58c04c'], 1.05), (dict(hue=(0, 55), sat=(.4, 1), val=(.5, 1)), ['4c5010', 'b8a82c', 'f0e470'], 1)]),
     'naga_serpentguard': ('naga', [(dict(hue=(150, 215), sat=(.2, 1)), ['0c2814', '2c6c34', '7cb464'], 1), (dict(hue=(20, 55), sat=(.4, 1)), ['5c1c08', 'c8601c', 'f8b458'], 1)]),
     'naga_honor': ('naga', [(dict(hue=(150, 215), sat=(.2, 1)), ['0c2c50', '2878ac', '84c8e4'], 1), (dict(hue=(20, 55), sat=(.4, 1)), ['5c5c04', 'c8c81c', 'f4f470'], 1)]),
     'nagacaster_priestess': ('nagacaster', [(dict(hue=(5, 54), sat=(.55, 1), val=(.4, 1)), ['0c4c2c', '1cac64', '7cf4b0'], 1), (dict(hue=(145, 207), sat=(.25, 1)), ['280c54', '5c2ca0', 'a474e0'], 1)]),

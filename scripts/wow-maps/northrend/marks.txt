@@ -24,6 +24,8 @@ D.E.H.T.A. Encampments|huntcamp|57,44
 Naxxanar|necropolis|87,22
 Winterfin Village|murlochuts|43,14
 Transitus Shield|transitus|33,34
+Pal'ea|palea|30.2,63.2
+Mightstone Quarry|mightstone|41.9,56.1
 @howlingfjord|Howling Fjord|Valgarde|hinterlands
 Utgarde Keep|utgarde|57,45
 Westguard Keep|seafort|30,43
@@ -56,6 +58,7 @@ Midwall Lift|fjordlift|75.1,53.3
 Excavation Lift|fjordlift|69.8,77
 Westwind Lift|fjordlift|43.5,65
 Stonewall Lift|fjordlift|78.6,68
+Wyrmskull Village|wyrmskull|58.4,53.2
 @dragonblight|Dragonblight|Wintergarde Keep|snow
 Wyrmrest Temple|wyrmrest|60,54
 Galakrond's Rest|dragon|56,35
@@ -87,6 +90,8 @@ Fordragon Hold|fordragon|39.6,25.8
 The Half Shell|halfshell|48,75
 Wintergarde Mine|minehead|80.4,45.5
 Wintergarde Mausoleum|mausoleum|85.6,49.8
+Westwind Refugee Camp|westwind|13.3,46.6
+Jintha'kalar|jinthakalar|87.9,22.7
 @grizzly|Grizzly Hills|Amberpine Lodge|forest
 Drak'Tharon Keep|ziggurat|18,27
 Conquest Hold|warcamp|21,65
@@ -136,6 +141,7 @@ Zim'Abwa|zimidol|37,73
 Reliquary of Pain|reliquary|28,48
 Reliquary of Agony|reliquary|21,77
 Mam'toth Crater|mamcrater|75,42
+Drak'Agal|drakagal|46.8,63.4
 @sholazar|Sholazar Basin|Nesingwary Base Camp|jungle
 River's Heart|waterfall|46,66
 The Glimmering Pillar|pillarglimmer|50,36
@@ -162,6 +168,7 @@ Dorian's Outpost|huntcamp|42,28
 Hardknuckle Clearing|beastbones|65,74
 The Bones of Nozronn|nozronn|58,48
 Waygate|waygate|40,83
+Mosswalker Village|mosswalker|75.9,50.8
 @stormpeaks|The Storm Peaks|K-3|snow
 Ulduar|ulduar|44,16
 Temple of Storms|titantemple|34,58
