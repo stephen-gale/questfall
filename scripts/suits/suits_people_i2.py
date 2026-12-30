@@ -54,7 +54,7 @@ def cape(rows, lean=0, R='cloth:a81a12', G_='gold:c8984c', DK='leather:3a2016', 
             [(P(sh_(f'~0,{y-5} 5,{y} 0,{y+5} -5,{y}'), 'glow:d03808', t=8, b=2), P(sh_(f'~0,{y-2.6} 2.4,{y} 0,{y+2} -2.4,{y}'), hot, t=9, b=1)) for y in (10, 28)]
 
 
-def horde(n, HD, IN, ST, LE, TR, EM, GR, FU, UN, PA, CL, NK, RIM=None, hot='ff3818', smoke='e01438', male=False, HO=None, coat=None, cz=0.0, lean=8, sq_=(0.6, 0.85, 0.94), nail=None, HK='leather:3c3434', ln=1.09):
+def horde(n, HD, IN, ST, LE, TR, EM, GR, FU, UN, PA, CL, NK, RIM=None, hot='ff3818', smoke='a01010', male=False, HO=None, coat=None, cz=0.0, lean=8, sq_=(0.6, 0.85, 0.94), nail=None, HK='leather:3c3434', ln=1.09):
     """The Horde's cloth of Tier 9. HD the hood and silk, IN its dark side, ST the plates' steel, LE the leather, TR the line between silk and leather, EM and GR the Horde's sign and its enamel, FU the fur, UN the skirts' ground,
     PA the patch sewn on them, CL a claw, NK the throat, RIM the shoulders' rims, HO the horns by the face, coat the outer skirts; male: his breast has the sign alight on it and closes to the belt."""
     SQ[:] = sq_; RIM = RIM or ST; HO = HO or ST; coat = coat or HD; e_ = lambda q, w=3.4, m=ST: vine(q, w, m, 1.6, 0.26); e2 = lambda q, w=3.4, m=ST: vine2(q, w, m, hi=1.6, dk=0.26); DS = D(ST, 0.55)
@@ -102,7 +102,7 @@ def horde(n, HD, IN, ST, LE, TR, EM, GR, FU, UN, PA, CL, NK, RIM=None, hot='ff38
             with rf(*air(0.315, 0.565, 1.27, 0.98, 0.425 * z, 0.435 * z, n=4, m=3), thick=0.06, step=(13, 13)):   # (and the sign)
                 P('-20,0! 20,0! 48,24! 48,56! 20,80! -20,80! -48,56! -48,24!', D(ST, 1.1), t=6, b=9); P('-16,10! 16,10! 37,28! 37,52! 16,70! -16,70! -37,52! -37,28!', D(GR, 0.4), t=8, b=3); P('~0,13 26,22 33,40 26,58 0,67 -26,58 -33,40 -26,22', GR, t=9, b=6); crest(0, 40, 2.1, EM, D(GR, 0.35), t=11); O(0, 37, 3, 'glow:' + hot, t=16, n=8); scr(-44, 4, 44, 76, ST, 12, 4)
             halo(tilt([f'0.44,1.125,{0.47*z}'], 14, 6)[0].strip(), 0.10, hot, alpha=0.22)
-        [halo(sat(q), r, smoke, alpha=a) for q, r, a in (('0.80,1.70,0.10', 0.32, 0.5), ('0.92,1.80,-0.08', 0.28, 0.35), ('0.68,1.58,-0.10', 0.26, 0.4))]; [flame(sat(q), h, w, smoke, alpha=a, lean=l) for q, h, w, a, l in (('0.72,1.50,0.12', 0.60, 0.26, 0.6, '0.05,0,-0.06'), ('0.86,1.55,-0.06', 0.70, 0.30, 0.55, '0.10,0,-0.12'), ('0.66,1.45,-0.16', 0.48, 0.24, 0.5, '-0.05,0,-0.10'), ('0.98,1.62,0.04', 0.55, 0.22, 0.45, '0.14,0,-0.04'))]
+        [halo(sat(q), r, smoke, alpha=a) for q, r, a in (('0.80,1.58,0.10', 0.24, 0.42), ('0.86,1.60,-0.10', 0.20, 0.3))]; [flame(sat(q), h, w, smoke, alpha=a, lean=l) for q, h, w, a, l in (('0.74,1.50,0.10', 0.36, 0.24, 0.42, '0.05,0,-0.06'), ('0.86,1.52,-0.06', 0.40, 0.26, 0.36, '0.08,0,-0.12'), ('0.68,1.44,-0.16', 0.30, 0.22, 0.34, '-0.05,0,-0.10'))]
         with chest(rise=0.42):
             X('torso', -4, 126, LE, t=2, b=2)
             if male:   # silk over the breast, a carved plate down its middle with the sign alight in it, bands of hide and steel under it
