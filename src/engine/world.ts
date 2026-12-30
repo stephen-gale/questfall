@@ -19,7 +19,7 @@ import { layCapital, outOfCapital } from './capitals';
 import { layOrgrimar, outOf } from './orgrimar';
 import { CITY_LABEL, cityOf, cityless, otherSide, sideOf, type Capital, type Faction } from './sides';
 import { enliven } from './townLife';
-import { SETTLEMENT, sizeOf, inTown, layTown, walledOf, type Side, type Town } from './town';
+import { sizeOf, inTown, layTown, walledOf, type Side, type Town } from './town';
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
 import { villainsIn } from './villains';
@@ -574,8 +574,8 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   /** Whether a mob may stand there: open ground off the roads, clear of the landmarks' footings, the towns and the lairs. */
   const free = (p: Vec, k = key(p)) => cave.open.has(k) && !cave.lava.has(k) && !cave.built.has(k) && !nearRoad(cave.road, p) && (!siteClear.has(k) || lanes.has(k)) && !nearYard(yard, p, map.sett) && !(L.rival && nearYard(L.rival.yard, p, map.rival?.name))
     && [lair, ...L.bosses].every(b => Math.hypot(b.x - p.x, b.z - p.z) > SPREAD.lair)
-    && !(map.dungeon && Math.abs(p.x - yard.x) < SETTLEMENT.wide / 2 + 6 && Math.abs(p.z - yard.z) < SETTLEMENT.deep / 2 + 6) // (its corners reach past the round)
-    && !(map.dungeon && L.bridges.some(b => { const { t, s } = alongOf(b, p.x, p.z); return Math.abs(t) < b.long / 2 + 4 && Math.abs(s) < b.wide + 4; })); // (in a zone its road keeps its bridges clear)
+    && ![[yard, map.sett] as const, ...(L.rival ? [[L.rival.yard, map.rival?.name] as const] : [])].some(([y, n]) => Math.abs(p.x - y.x) < sizeOf(n).wide / 2 + 6.5 && Math.abs(p.z - y.z) < sizeOf(n).deep / 2 + 6.5) // (its corners reach past the round)
+    && !L.bridges.some(b => { const { t, s } = alongOf(b, p.x, p.z); return Math.abs(t) < b.long / 2 + 4 && Math.abs(s) < b.wide + 4; });
   // WoW's way (Steve, 2026-12-16): no packs; each pocket's spots become its kind's lone wanderers spread over it.
   const spread = spreadCamps(seed, camps, (p, home) => {
     const k = key(p), h = key(home);
