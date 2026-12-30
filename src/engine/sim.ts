@@ -219,9 +219,11 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { if (Array.isArray(old.hereQuests)) s.hereQuests = old.hereQuests.filter(isQuest); });
   keep(() => { if (old.crumb === null || isZone(old.crumb)) s.crumb = old.crumb; });
   keep(() => { s.quests = num(old.quests, s.quests); s.kills = num(old.kills, s.kills); s.xpRun = num(old.xpRun, s.xpRun); if (old.killsBy && typeof old.killsBy === 'object') s.killsBy = { ...old.killsBy }; });
-  keep(() => { if (typeof old.risen === 'number' && old.risen >= 0 && old.risen < WAKING.quests.length) s.risen = Math.floor(old.risen); });
-  // (Mid-way through the start they had before the Enclave, in Deadwind Pass: woken again, at Acherus.)
-  keep(() => { if (s.risen !== undefined && s.givers[0]?.quest !== WAKING.quests[s.risen]) wake(s); });
+  // (Woken at 55, till 2026-12-30, and still on those first quests: past them, on to the board.)
+  const past = typeof old.risen === 'number' && s.level > ZONE_TOP[WAKING.zone]!;
+  keep(() => { if (past) { s.givers = s.givers.filter(g => !g.risen); s.sets = 1; stockHere(s); } });
+  keep(() => { if (!past && typeof old.risen === 'number' && old.risen >= 0 && old.risen < WAKING.quests.length) s.risen = Math.floor(old.risen); });
+  keep(() => { if (s.risen !== undefined && s.givers[0]?.quest !== WAKING.quests[s.risen]) risenQuest(s); });
   keep(() => { if (old.sets) s.sets = num(old.sets, 0); if (old.trainerAt) s.trainerAt = num(old.trainerAt, s.level); if (old.opened) s.opened = true; if (old.took && (ZONES as string[]).includes(old.took)) s.took = old.took; });
   keep(() => {
     const r = old.rift, got = r && soundRift(s, r); if (!got) return;
@@ -286,26 +288,34 @@ function intro(s: State) {
 
 /** The Death Knight's start (risen.ts): at the gates of Acherus, the first of their quests in hand. */
 function wake(s: State) {
+  s.risen = 0; s.givers = [];
   travel(s, WAKING.zone, []);
   const m = zone(s.worldSeed).marks?.find(o => o.kind === WAKING.mark);
   if (m) {
     const p = { x: m.x + Math.sin(m.rot) * WAKING.door, z: m.z + Math.cos(m.rot) * WAKING.door };
     collide(s.worldSeed, p, PLAYER.radius); s.player.pos = p; s.player.facing = m.rot;
   }
-  s.risen = 0; risenQuest(s); layOut(s);
+  risenQuest(s); layOut(s);
+  if (opening(s)) swarm(s);
 }
+/** The visit to the trainer, as the Death Knight's first quests ask it. */
+const risenVisit = (step: number): Giver => ({ quest: 'trainer', have: 1, status: 'done', at: 0, where: 'town', step, risen: true });
 /** The quest of the Death Knight's first that `risen` says, taken; past the last, the visit to the trainer. */
 function risenQuest(s: State) {
+  if (WAKING.quests[s.risen!] === 'trainer') { if (s.trainerAt === undefined || newMove(s)) { s.givers = [risenVisit(s.risen! + 1)]; return; } s.risen!++; } // (been already, and nothing new to learn: on to the next)
   const quest = WAKING.quests[s.risen!];
-  if (!quest) { delete s.risen; s.sets = Math.max(1, s.sets ?? 0); s.givers = [{ quest: 'trainer', have: 1, status: 'done', at: 0, where: 'town', step: 1, risen: true }]; return; }
+  if (!quest) { delete s.risen; s.sets = Math.max(1, s.sets ?? 0); s.givers = [risenVisit(1)]; return; }
   s.givers = [{ quest, have: 0, status: 'taken', at: 0, where: WAKING.zone, step: s.risen! + 1, risen: true }];
   takeQuest(s, s.givers[0]);
 }
 /** One of them done: its pay there and then, something for them at their feet, and the next. */
 function riseOn(s: State, ev: GameEvent[], bagFull = false) {
-  if (s.givers[0]?.status !== 'done') return;
+  if (s.givers[0]?.status !== 'done' || s.givers[0].quest === 'trainer') return; // (the visit's done there: visited)
   handIn(s, ev, 0, 0, bagFull);
   dropItem(s, { ...s.player.pos }, ev, BOUNTY.blue, false, false, undefined, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true });
+  risenNext(s, ev);
+}
+function risenNext(s: State, ev: GameEvent[]) {
   s.risen!++; const step = s.risen!;
   risenQuest(s); layOut(s);
   ev.push({ type: 'risen', step });
@@ -482,9 +492,10 @@ function arrive(s: State) {
 }
 /** Whether this is a new character still on their first quest (OPENING). */
 const opening = (s: State) => !!s.bounty && s.level === 1 && !s.sets && !s.opened;
-/** The nearest camp of the quest's here is the opening's easy one: the one the quest arrow leads to. */
+/** The nearest camp of the quest's here is the opening's easy one: the one the quest arrow leads to. (A Death Knight's first is to gather: the nearest of any.) */
 function swarm(s: State) {
-  const z = zone(s.worldSeed), from = s.givers.filter(g => (g.status === 'taken' || g.status === 'offer') && g.where === hereKind(s)).flatMap(g => { const q = questDef(s, g.quest); return killQuest(q) ? q.from : []; });
+  for (const c of s.camps) delete c.swarm;
+  const z = zone(s.worldSeed), from = s.risen !== undefined ? z.camps.flatMap(d => d.enemies) : s.givers.filter(g => (g.status === 'taken' || g.status === 'offer') && g.where === hereKind(s)).flatMap(g => { const q = questDef(s, g.quest); return killQuest(q) ? q.from : []; });
   const all = z.camps.filter(d => !d.boss && !d.who && d.enemies.length === 1 && from.includes(d.enemies[0]) && grows(d.enemies[0]));
   const close = all.filter(d => !ENEMIES[d.enemies[0]].ranged), near = close.length ? close : all; // (those who come to you, if there are any: not a ring of casters)
   if (!near.length) return;
@@ -593,9 +604,10 @@ function settle(s: State, ev: GameEvent[]) {
 /** Last Stand's errands in the city (`trainer`: learn what's new; `market`: sell, the bag full), done on opening the building. */
 export const isErrand = (q: QuestId) => q === 'trainer' || q === 'market';
 /** You opened your trainer's building or the market: the errand there done. */
-function visited(s: State, where: 'trainer' | 'market') {
+function visited(s: State, where: 'trainer' | 'market', ev: GameEvent[]) {
   if (where === 'trainer') s.trainerAt = s.level;
   s.givers = s.givers.filter(g => g.quest !== where);
+  if (where === 'trainer' && s.risen !== undefined && WAKING.quests[s.risen] === 'trainer') risenNext(s, ev);
 }
 
 /** A quest for one of a zone's givers: one it holds the mobs for that the givers haven't given since the quests came
@@ -1738,7 +1750,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
       else { for (const g of offers) { takeQuest(s, g); remember(s.recent.quests, g.quest, FRESH.quests); } s.took = k; ev.push({ type: 'bountiesTaken', zone: k }); }
     }
   }
-  if (input.visit && s.bounty && hereKind(s) === 'town') visited(s, input.visit);
+  if (input.visit && s.bounty && hereKind(s) === 'town') visited(s, input.visit, ev);
   if (s.phase === 'fight') scout(s, ev);
   if (s.risen !== undefined && s.phase === 'fight') riseOn(s, ev, input.bagFull);
   if (input.loot && s.phase === 'fight') loot(s, ev, input.bagRoom ?? (input.bagFull ? 0 : Infinity));

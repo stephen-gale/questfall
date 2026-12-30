@@ -103,8 +103,8 @@ describe('achievements', () => {
   });
   it('ask the Death Knight only for the four tiers he has', () => {
     const his = achievementsOf('dreadknight'), sets = his.filter(a => /^set\d/.test(a.id));
-    // (Nine fewer sets, the five levels he wakes past, and the other nine classes'.)
-    expect(sets.map(a => a.name)).toEqual(['Tier 7', 'Tier 8', 'Tier 9', 'Tier 10']); expect(his.filter(a => !/enclave|valroth/.test(a.id)).length).toBe(ACHIEVEMENTS.length - 9 - 6 - 9); // (sets, what they wake past, the other classes' levels)
+    // (Nine fewer sets, and the other nine classes' levels.)
+    expect(sets.map(a => a.name)).toEqual(['Tier 7', 'Tier 8', 'Tier 9', 'Tier 10']); expect(his.filter(a => !/enclave|valroth/.test(a.id)).length).toBe(ACHIEVEMENTS.length - 9 - 9);
     expect(his.find(a => a.id === 'sets-all')!.goal).toBe(4); expect(tally({}, undefined, 'dreadknight').total).toBe(his.length); expect(pointsIn('dreadknight')).toBeLessThan(pointsIn('knight'));
     for (const a of his) expect(`${a.name} ${a.line} ${a.parts?.({ stats: emptyStats(), level: 60, worn: {}, cls: 'dreadknight' }).map(x => x.name).join() ?? ''}`, a.id).not.toMatch(/Tier [0-6]\b/);
     const p: Progress = { stats: emptyStats(), level: 60, worn: {}, cls: 'dreadknight', looks: [9, 10, 11, 12].flatMap(t => ARMOUR_SLOTS.map(sl => `${sl}:t${t}`)) };

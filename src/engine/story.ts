@@ -855,10 +855,13 @@ const WAIT: Record<QuestDef['kind'], string> = {
 /** What the Death Knight's own say, where another giver would speak otherwise (risen.ts). */
 export const RISEN_STORY: Partial<Record<QuestId, [string, string]>> = {
   guardian_valroth: ['One of my own lies in New Avalon\'s prison, and High Inquisitor Valroth is asking him about us. He has got as far as the hot irons. Go in, my knight. Leave nobody who heard the answers.', 'And now they fear you. Good.'],
+  havenarrows: ['Rise. Whoever you were is over, and what is left belongs to me. You have a pitted sword and no idea how to use it. That will change. Our gargoyles have rained saronite on Havenshire all night, and it has only been used the once. Gather it, my knight.', 'Cold, and hardly blunted. You will do.'],
   trainer: ['He sent ten thousand of us against Light\'s Hope, to die there and be done with. We were never meant to come back. So we are nobody\'s now but our own, {name}. Take your Hearthstone to {city} and tell them so. There is a hall there with a light burning.', ''],
 };
-/** Who speaks to them: a voice in the helm, and at the last Mograine. */
-export const riserOf = (id: QuestId) => ({ name: id === 'trainer' ? 'Highlord Darion Mograine' : 'The Lich King' });
+/** The first time they're sent to the trainer, before they've learnt anything (a later `step`: risenVisit in sim.ts). */
+const RISEN_FIRST_VISIT: [string, string] = ['I watched you from the ramparts, {name}. You swing that sword like a man chopping kindling. I\'ve trained better, and buried most of them. We keep a hall in {city}, and the instructor there owes me. Take your Hearthstone, learn something, then fly back. The Scarlet ships won\'t wait.', ''];
+/** Who speaks to them: a voice in the helm, Razuvious at the first visit to the trainer, and at the last Mograine. */
+export const riserOf = (id: QuestId, step = 1) => ({ name: id !== 'trainer' ? 'The Lich King' : step > 1 ? 'Instructor Razuvious' : 'Highlord Darion Mograine' });
 
 export interface StoryContext { held?: string; city?: string; name: string; cls: string; zone: string; settlement: string; to?: string; mark?: string }
 const fill = (t: string, c: StoryContext) => t.replace(/\{(\w+)\}/g, (all, k: string) => (k === 'class' ? c.cls : c[k as keyof StoryContext]) ?? all); // ({class}: the class's name)
@@ -867,7 +870,7 @@ const fill = (t: string, c: StoryContext) => t.replace(/\{(\w+)\}/g, (all, k: st
  *  while it isn't done (`wait`), and on its handing in (`done`). */
 export function questStory(q: QuestDef, c: StoryContext, step = 1, risen = false): { tell: string; wait: string; done: string } {
   const said = { ...c, held: q.held?.replace(/^The /, 'the ') ?? 'their town' };
-  const [tell, done] = (risen ? RISEN_STORY[q.id] : undefined) ?? STORY[q.id] ?? [`${q.name}: see what you can do, {name}.`, 'Well done, {name}.'];
+  const [tell, done] = (risen ? q.id === 'trainer' && step > 1 ? RISEN_FIRST_VISIT : RISEN_STORY[q.id] : undefined) ?? STORY[q.id] ?? [`${q.name}: see what you can do, {name}.`, 'Well done, {name}.'];
   const onward = step > 1 && !risen && q.kind !== 'deliver' ? `${ONWARD[(step + q.id.length) % ONWARD.length]} ` : '';
   return { tell: fill(onward + tell, said), wait: fill(WAIT[q.kind], said), done: fill(done, said) };
 }

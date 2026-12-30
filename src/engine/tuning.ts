@@ -135,12 +135,12 @@ export const LEVEL_CURVE = 2;
  *  by level (Classic)", warcraft.wiki.gg), stopping three short of WoW's top, as a zone stays white two levels past its last; those
  *  WoW runs to 60 stop at 58, still white at 60 (the rest stay low there: Steve 2026-12-26). */
 const RANGE = {
-  plains: [1, 9], dunmorogh: [1, 9], teldrassil: [1, 9], tirisfal: [1, 9], durotar: [1, 9], mulgore: [1, 9], eversong: [1, 9], azuremyst: [1, 9],
+  plains: [1, 9], dunmorogh: [1, 9], teldrassil: [1, 9], tirisfal: [1, 9], durotar: [1, 9], mulgore: [1, 9], eversong: [1, 9], azuremyst: [1, 9], enclave: [1, 9],
   westfall: [10, 17], darkshore: [10, 17], lochmodan: [10, 17], silverpine: [10, 17], ghostlands: [10, 17], bloodmyst: [10, 17], barrens: [10, 22],
   redridge: [15, 22], canyons: [15, 24], moonwood: [18, 27], haunted: [18, 27], wetlands: [20, 27], hillsbrad: [20, 32], thousandneedles: [25, 32],
   alterac: [30, 37], arathi: [30, 37], desolace: [30, 37], jungle: [30, 42], dustwallow: [35, 42], badlands: [35, 42], swamp: [35, 42],
   hinterlands: [40, 47], forest: [40, 47], desert: [40, 47], searinggorge: [45, 47], blastedlands: [45, 52], cove: [45, 52], crater: [48, 52], felwood: [48, 52],
-  peaks: [50, 55], plague: [51, 55], epl: [53, 58], snow: [55, 58], deadwind: [55, 58], silithus: [55, 58], moonglade: [55, 58], enclave: [55, 58],
+  peaks: [50, 55], plague: [51, 55], epl: [53, 58], snow: [55, 58], deadwind: [55, 58], silithus: [55, 58], moonglade: [55, 58],
 } satisfies Partial<Record<ZoneId, [number, number]>>;
 const lowest = Object.fromEntries(Object.entries(RANGE).map(([k, [from]]) => [k, from])) as Record<keyof typeof RANGE, number>;
 /** The highest level a zone rises to (`RANGE`); one that isn't here keeps its `ZONE_LEVEL`. */
