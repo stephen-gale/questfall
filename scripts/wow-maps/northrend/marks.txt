@@ -250,7 +250,7 @@ Shadowsight Tower|wgtower|23.9,58.8
 Winter's Edge Tower|wgtower|50.3,65.2
 Flamewatch Tower|wgtower|78.8,62.2
 The Forest of Shadows|shrooms|17.2,50.4
-Warsong Camp|warsonghold|22,45
+Warsong Camp|warsonghold|21.6,34.9
 The Steppe of Life|moonwell|9.4,62.2
 Glacial Falls|frozenlake|77.7,43.7
 Central Bridge|titanbridge|49.8,55.9

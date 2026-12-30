@@ -1,0 +1,3 @@
+# Mountains WoW has where our maps, traced off its painted ones, had open ground: put into the zones by cliffs.py (Steve 2026-12-30, of Gnomeregan: "Shouldn't Gnomeragon be at the edge of the map?").
+# <zone>|<what stands in or against it>|<its outline, in cells of our map>
+dunmorogh|Gnomeregan's door and Frostmane Hold|0,0 36,0 34,8 31,12 27,15 24,17 22,20 21,23 15,23 14.5,29 15.5,33 17,37 17.5,43 17,49 18,56 18,63 0,63

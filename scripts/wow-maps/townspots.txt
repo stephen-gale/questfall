@@ -1,0 +1,88 @@
+# Where WoW has each side's town in each zone, on our maps: made by townspots.py, never by hand. `~`: the middle of its ground, where it builds nothing.
+plains 60,70 Goldshire
+westfall 72,84 Sentinel Hill
+haunted 134,62 Darkshire
+redridge 48,60 Lakeshire
+dunmorogh 67,48 Kharanos
+lochmodan 45,60 Thelsamar
+wetlands 20,85 Menethil Harbor
+arathi 86,55 Refuge Pointe
+arathi 140,41 Hammerfall
+hillsbrad 90,73 Southshore
+hillsbrad 110,28 Tarren Mill
+alterac 148,81 Chillwind Point
+silverpine 43,77 The Sepulcher
+tirisfal 92,62 Brill
+plague 70,142 Chillwind Camp
+plague 36,96~ The Bulwark
+epl 150,70 Light's Hope Chapel
+hinterlands 19,62 Aerie Peak
+hinterlands 151,116 Revantusk Village
+badlands 14,63 Kargath
+searinggorge 62,30 Thorium Point
+peaks 149,86 Morgan's Vigil
+peaks 111,17~ Flame Crest
+swamp 78,69 Stonard
+swamp 44,39 The Harborage
+blastedlands 133,39 Nethergarde Keep
+jungle 53,139 Booty Bay
+jungle 64,54 Grom'gol Base Camp
+deadwind 40,24~ Deadman's Crossing
+teldrassil 119,92 Dolanaar
+darkshore 33,76 Auberdine
+moonglade 68,36 Nighthaven
+snow 132,67 Everlook
+felwood 80,139 Emerald Sanctuary
+felwood 28,91 Bloodvenom Post
+moonwood 58,66 Astranaar
+moonwood 123,84 Splintertree Post
+cove 13,116~ Talrendis Point
+cove 33,72~ Valormok
+durotar 59,71 Razor Hill
+canyons 64,104 Sun Rock Retreat
+canyons 36,9 Stonetalon Peak
+desolace 109,11 Nijel's Point
+desolace 19,97 Shadowprey Village
+barrens 73,53 The Crossroads
+mulgore 64,106 Bloodhoof Village
+dustwallow 119,93~ Theramore
+dustwallow 32,56 Brackenwall Village
+forest 112,90 Camp Mojache
+forest -6,96 Feathermoon Stronghold
+thousandneedles 84,75 Freewind Post
+thousandneedles 10,23 Thalanaar
+desert 86,26 Gadgetzan
+crater 83,12~ Marshal's Refuge
+silithus 80,48 Cenarion Hold
+hellfire 94,85 Honor Hold
+hellfire 94,48 Thrallmar
+zangarmarsh 148,96 Cenarion Refuge
+zangarmarsh 52,74 Zabra'jin
+terokkar 100,85 Allerian Stronghold
+terokkar 81,73 Stonebreaker Hold
+nagrand 99,99 Telaar
+nagrand 105,39 Garadar
+bladesedge 33,90 Sylvanaar
+bladesedge 70,79 Thunderlord Stronghold
+netherstorm 40,102 Area 52
+shadowmoon 50,79 Wildhammer Stronghold
+shadowmoon 31,35 Shadowmoon Village
+borean 88,106 Valiance Keep
+borean 62,81 Warsong Hold
+howlingfjord 92,93 Valgarde
+howlingfjord 138,43 Vengeance Landing
+dragonblight 140,62 Wintergarde Keep
+dragonblight 53,55 Agmar's Hammer
+grizzly 59,89 Amberpine Lodge
+grizzly 39,95 Conquest Hold
+zuldrak 67,98 The Argent Stand
+sholazar 24,71~ Nesingwary Base Camp
+stormpeaks 61,148 K-3
+icecrown 158,89 The Argent Vanguard
+crystalsong 55,30~ Dalaran
+wintergrasp 130,31~ Valiance Landing Camp
+wintergrasp 19,36~ Horde Landing
+eversong 79,69~ Falconwing Square
+ghostlands 89,46 Tranquillien
+azuremyst 88,85 Azure Watch
+bloodmyst 98,91 Blood Watch
