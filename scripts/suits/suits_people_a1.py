@@ -9,12 +9,14 @@ def arms(sk=SK, y1=112):
     """Bare arms: the shoulder's round, the upper arm and the forearm."""
     with gown(off=0.013, form=0.3):
         X('gown', -4, y1, sk, t=0.5, b=0.5); Z('~14,2 37,-4 60,2 58,24 37,30 16,24', 1.07, 9); [S(q, 12, d, 0.08) for q, d in (('~8,24 22,36 37,40 54,34 68,22', 0.13), ('~-26,20 -16,34 -18,50', 0.09), ('~-40,64 -10,60 20,64', 0.09), ('~24,66 30,82 26,100', 0.08))]
-def ak(d): return [(-66, 88 + d * 0.45), (-50, 89 + d * 0.55), (-33, 94 + d * 1.05), (-16, 86 + d * 0.9), (0, 81 + d * 0.9), (16, 86 + d * 0.9), (33, 94 + d * 1.05), (50, 89 + d * 0.55), (66, 88 + d * 0.45)]   # (level round the ankle: the painting's own rows tip with the foot)
+def ak(d):
+    """A ring round the ankle, over the instep and down to the heel (the painting's rows tip with the foot, and in front they double back up the shin till y 131)."""
+    g = [(16, 117 + d * 0.6), (24, 104 + d * 0.85), (33, 95 + d * 1.05), (50, 89 + d * 0.55), (66, 88 + d * 0.45)]; return [(-x, y) for x, y in g[::-1]] + [(-8, 129 + d * 0.35), (0, 134 + d * 0.3), (8, 129 + d * 0.35)] + g
 def aband(d0, d1, m, **k):
     """A band round the ankle, over the instep and down to the heel."""
     q = ak(d0) + ak(d1)[::-1]; P('~' + ' '.join(f'{x},{y:.1f}' + '!' * (abs(x) > 60) for x, y in q), m, **{'t': 4, 'b': 2, **k})
 def aline(d, w, m): I('~' + ' '.join(f'{x},{y:.1f}' for x, y in ak(d)), w, m)
-def shoe_(m): P('~' + ' '.join(f'{x},{y:.1f}' + '!' * (abs(x) > 60) for x, y in ak(0)) + ' 70,157! -70,157!', m, t=3, b=2); [S(q, 6, 0.3, 0.3) for q in ('~-34,132 0,134 34,132', '~-26,139 0,141 26,139', '~-60,104 -46,100 -34,104', '~60,104 46,100 34,104')]; Z('~-18,132 18,132 20,146 -20,146', 1.3, 5); Z('~-72,128 -40,122 -40,150 -72,150', 0.7, 6); Z('~72,128 40,122 40,150 72,150', 0.7, 6)
+def shoe_(m): P('~' + ' '.join(f'{x},{y:.1f}' + '!' * (abs(x) > 60) for x, y in ak(0)) + ' 70,157! -70,157!', m, t=3, b=2); [S(q, 6, 0.3, 0.3) for q in ('~-34,137 0,140 34,137', '~-60,104 -46,100 -34,104', '~60,104 46,100 34,104')]; Z('~-18,137 18,137 20,147 -20,147', 1.3, 5); Z('~-72,128 -40,122 -40,150 -72,150', 0.7, 6); Z('~72,128 40,122 40,150 72,150', 0.7, 6)
 def L3(q, w, m, h=1.6): ln(q, w, m); I2(q, w * 0.35, D(m, h))
 def wr(w, y0, y1, n, seed, x0=None, x1=None, d=0.3, l=0.32, s=8):
     """The creases of cloth pulled round a limb: soft waves across it."""
@@ -32,7 +34,7 @@ def lb(m, seed, y1=88, seam=True, y0=-4):
 def bb(m, shoe, top, fl, foot=101, band=None):
     """Boots: a shaft flared at its top, the shoe under it, a band where they meet."""
     with boots(flare=fl) as p:
-        X('boot', top, 120, m, t=2.5); shoe_(shoe); aband(-3, 4, band) if band else aline(0.5, 2.4, D(shoe, 0.4))
+        X('boot', top, 138, m, t=2.5); shoe_(shoe); aband(-3, 4, band) if band else aline(0.5, 2.4, D(shoe, 0.4))
         yield p
 def cross(x, y, w, h, m, r=2.2): I(f'{x-w},{y-h} {x+w},{y+h}', r + 1.4, D(m, 0.3)); I(f'{x+w},{y-h} {x-w},{y+h}', r + 1.4, D(m, 0.3)); I(f'{x-w},{y-h} {x+w},{y+h}', r, m); I(f'{x+w},{y-h} {x-w},{y+h}', r, m)
 def zag(x, y0, y1, w, m, n, r=2.2):
@@ -53,7 +55,7 @@ def eyelets(m, bar, st='steel:b0b0b4'):
 def bandit(m):
     """A kerchief over the nose, hanging to a point on the breast, knotted behind."""
     with helm(off=0.006, tight=True, bulge=lambda x, y: NOSE(x, y) + 0.02 * np.clip((y - 205) / 50, 0, 1) * (abs(x) < 120), thick=0.012):
-        P2('~0,157! 34,160 66,158 92,154! 130,150 304,152! 304,176! 180,178 108,184 74,204 50,232 25,256 0,268!', m, t=3, b=2); I2('~0,160 34,163 66,161 92,157', 3, D(m, 1.35)); [S(q, 10, 0.32, 0.4) for q in ('~-50,186 -10,192 30,186 74,172', '~-66,204 -20,210 24,202', '~-6,226 24,222 60,206', '~-40,232 -10,242 20,240', '~-80,176 -56,180 -30,176')]; I2('~0,265 25,253 50,229 74,201 108,181', 2.4, D(m, 0.6)); Z('~-28,168 28,168 22,194 -22,194', 1.2, 8)
+        P2('~0,157! 34,160 66,158 92,154! 110,152! 112,178! 100,186 74,204 50,232 25,256 0,268!', m, t=3, b=2); I2('~0,160 34,163 66,161 92,157', 3, D(m, 1.35)); [S(q, 10, 0.32, 0.4) for q in ('~-50,186 -10,192 30,186 74,172', '~-66,204 -20,210 24,202', '~-6,226 24,222 60,206', '~-40,232 -10,242 20,240', '~-80,176 -56,180 -30,176')]; I2('~0,265 25,253 50,229 74,201 100,183', 2.4, D(m, 0.6)); Z('~-28,168 28,168 22,194 -22,194', 1.2, 8)
 
 RD, GY, OL, OR = 'cloth:8a2e2e', 'leather:606c70', 'leather:5e5b48', 'leather:b0622a'
 with suit('leather300', 'rogue'):   # Garrick Padfoot: a red bandit: a laced vest bound in grey, laced breeches, wrapped knees, a kerchief
@@ -124,12 +126,11 @@ with suit('leather302', 'rogue'):   # Valdred Moray: a black waistcoat bound in 
 
 TB, PL = 'cloth:2486a8', 'cloth:4a3c46'
 @contextmanager
-def dark_boots(toes=False, top=60, fl=[(58, 0.042), (74, 0.03), (92, 0.003), (150, 0)]):
+def dark_boots(top=60, fl=[(58, 0.042), (74, 0.03), (92, 0.003), (150, 0)]):
     """Grey-green boots with a dark cuff, bound in two bands at the ankle."""
     with bb('leather:4a5c62', 'leather:3a3c44', top, fl, 106, 'leather:40565a') as p:
         P(f'-70,{top-1} 70,{top-1} 70,{top+9} -70,{top+9}', 'leather:2c2a2c', t=6, b=3); I(f'-66,{top+1} 66,{top+1}', 1.6, 'leather:68686c'); S(f'-66,{top+11} 66,{top+11}', 6, 0.4, 0.4)
         aband(-17, -9, 'leather:3c3c44'); aline(-16.5, 2, 'leather:9c9ca4'); aband(-9, -3, 'leather:30303a'); aline(-8.6, 1.8, 'leather:80808a')
-        if toes: [P(f'~{x-6},142! {x+6},142! {x+5},149 {x},155! {x-5},149', 'bone:a88c5c', t=8, b=3) for x in (-36, -18, 0, 18, 36)]
         yield p
 with suit('leather303', 'rogue'):   # Fardel Dabyrie: a plum waistcoat with clasps and a pocket over a blue shirt, beads, a gilt buckle
     with chest():
@@ -171,7 +172,7 @@ with suit('leather304', 'rogue'):   # Dalin Forgewright: braces and a double-buc
     with bracers(off=0.016):
         X('fore', 76, 108, 'cloth:3c6c1e', t=3.5, b=3); X('fore', 85, 91, 'leather:6e5420', t=5, b=2); X('fore', 98, 107, 'leather:4e3c14', t=5, b=2.5); I('-73,76 73,76', 1.6, 'cloth:78a044'); [S(q, 5, 0.4, 0.5) for q in ('~4,81 30,79 64,83', '~-60,94 -30,96 0,94')]; [l1(q, 1.6, 'leather:b89848') for q in ('~24,80 32,77 37,81 42,77 50,80',)]
     with gloves():
-        X('hand', 114, 141, 'cloth:20401e', t=2.5); P('~2,113! 72,113! 70,126 58,136 37,139 16,136 4,126', 'leather:4c3414', t=4.5, b=3); S('~14,122 37,118 60,122', 6, 0.3, 0.4); I('-73,115 73,115', 2, 'cloth:4c7440'); I('-73,139.6 73,139.6', 1.8, 'cloth:0e1c0c')
+        X('hand', 104, 141, 'cloth:20401e', t=2.5); P('~2,113! 72,113! 70,126 58,136 37,139 16,136 4,126', 'leather:4c3414', t=4.5, b=3); S('~14,122 37,118 60,122', 6, 0.3, 0.4); I('-73,115 73,115', 2, 'cloth:4c7440'); I('-73,139.6 73,139.6', 1.8, 'cloth:0e1c0c')
     with hips(): hb(GB, 5); [zag(s * 86, 124, 178, 6, ST, 9, 2) for s in (1, -1)]
     with legs(): lb(GB, 6); zag(22, -4, 50, 5, ST, 9, 2); zag(28, 58, 88, 4, ST, 5, 2); zag(42, 58, 88, 4, ST, 5, 2); F('20,40 50,40 50,88 24,88', GD_, alpha=1) if 0 else Z('~18,36 52,36 52,90 20,90', 0.72, 6); P('~-25,42! 0,38 14,42! 16,54 8,62 -8,63 -22,58', D(GB, 0.88), t=4, b=3); S('~-22,58 -6,64 12,58', 6, 0.5, 0.4)
     with bb('leather:584218', 'cloth:2e5a38', 60, [(58, 0.042), (74, 0.032), (92, 0.003), (150, 0)], 100):
@@ -195,7 +196,8 @@ with suit('leather305', 'rogue'):   # Stalvan Mistmantle: a dead tutor's blue do
     with hips(): hb(BW, 31)
     with legs():
         X('leg', -4, 52, BW, t=2); wr('leg', 20, 50, 7, 32); [S(q, 8, 0.4, 0.3) for q in ('~-10,24 -4,38 -12,52', '~30,20 36,36 30,52')]; zig(51, 12, BW, 8, -66, 66, 8, 5, t=2.5, b=1.5); I('33,-4 33,52', 1.8, D(BW, 0.4))
-    with dark_boots(True, 64, [(62, 0.03), (78, 0.02), (94, 0.0), (150, 0)]): pass
+    with dark_boots(64, [(62, 0.03), (78, 0.02), (94, 0.0), (150, 0)]): pass
+    [horn(f'{0.171+x},{0.062-abs(x)*0.12:.3f},{0.262-abs(x)*0.45:.3f} {0.171+x*1.1:.3f},{0.052-abs(x)*0.1:.3f},{0.318-abs(x)*0.5:.3f} {0.171+x*1.15:.3f},0.022,{0.35-abs(x)*0.5:.3f}', [0.019, 0.016, 0.003], 'bone:a88c5c', slot='feet', on='toes.l', flat=0.6) for x in (-0.082, -0.042, 0.0, 0.042, 0.082)]
 
 GR, NS = 'cloth:23843a', 'linen:b8a8d8'
 def fold_down(m, seed): wr('gown', 2, 84, 9, seed, d=0.25, l=0.3)
@@ -240,13 +242,13 @@ with suit('leather307', 'rogue'):   # Marcel Dabyrie: a flame-red bolero with si
 LP, DP, PV, GDL = 'leather:3a2230', 'leather:24141e', 'steel:9a98b4', 'gold:7c6830'
 with suit('cloth300', 'mage'):   # Kenata Dabyrie: a plum bodice studded with steel over a white shift, a long striped skirt
     def st(x, y, r, ry=None): O(x, y, r, PV, ry=ry or r, set=D(LP, 0.6)); I(f'{x-r*0.4:.1f},{y-r*0.5:.1f} {x+r*0.1:.1f},{y-r*0.6:.1f}', r * 0.3, 'steel:f0f0ff')
-    with chest():
+    with chest(bulge=lambda x, y: 0.03 * np.exp(-((y - 24) / 18) ** 2) * np.clip((abs(x) - 90) / 40, 0, 1)):
         X('torso', -4, 126, 'linen:e0d8c8', t=2); P('~-60,-4! 60,-4! 40,12 20,22 0,26! -20,22 -40,12', SK, t=3, b=1); S('0,4 0,24', 5, 0.35, 0.1); zig(24, -5, 'cloth:ece4d8', 14, -54, 54, 4, t=3.5) if 0 else I2('~0,27 20,23 40,13 58,-2', 3, 'cloth:f0e8dc')
         P2('~0,44! 10,28 26,22 42,28! 52,44 48,60 60,64! 0,66!', LP, t=6, b=5); I2('~0,43 10,27 26,21 42,27 53,44 50,60', 2, D(LP, 0.4)); st(28, 42, 5, 9); st(-28, 42, 5, 9); [st(s * 11, 50, 2.6, 4) for s in (1, -1)]; Z2('~18,30 34,30 36,40 16,42', 1.4, 5)
         P2('~56,-4! 74,-4! 72,20 66,40 62,64! 52,62! 54,40 58,20', 'cloth:6c5c8c', t=5, b=3); I2('~61,0 63,30 57,60', 1.6, 'cloth:9c90bc')
         X('torso', 63, 104, LP, t=5, b=4); [I(f'~-200,{y} 0,{y+2} 200,{y}', 2.2, D(LP, 0.4)) for y in (66, 88)]; I('~-200,64 0,66 200,64', 1.4, D(LP, 1.7)); st(0, 78, 6, 7); [(st(s * x, y, r, r * 1.3)) for s in (1, -1) for x, y, r in ((20, 73, 2.6), (22, 84, 3.4), (40, 78, 4), (58, 73, 2.6), (60, 85, 3), (78, 79, 4), (12, 96, 3.4), (36, 96, 3), (62, 97, 3))]
         P('~-84,104! -30,103 0,103! 30,103 84,104! 60,108 24,110 0,118! -24,110 -60,108', LP, t=5, b=3)
-        F('100,-4 200,-4 200,86 100,86', 'linen:ece4d8'); F('-200,-4 -100,-4 -100,86 -200,86', 'linen:ece4d8'); P2('~200,86! 160,88 112,84! 112,106! 200,106!', LP, t=6, b=4); P2('~120,-5! 200,-5! 200,7! 172,6 140,12 124,6!', 'cloth:6c5c8c', t=6, b=3); P2('~150,8! 168,6! 166,40 158,90! 144,90! 150,40', LP, t=6, b=3); S2('~196,30 180,40 172,60', 7, 0.2, 0.15); [l1(f'{s*160},84 {s*144},84 {s*144},100', 2.4, PV) for s in (1, -1)]; stitch('114,102 198,102', 'leather:a0602c'); stitch('-114,102 -198,102', 'leather:a0602c'); X('torso', 108, 126, 'linen:e0d8c8', t=2.5, b=2) if 0 else None
+        F('100,-4 200,-4 200,86 100,86', 'linen:ece4d8'); F('-200,-4 -100,-4 -100,86 -200,86', 'linen:ece4d8'); P2('~200,86! 160,88 112,84! 112,106! 200,106!', LP, t=6, b=4); P2('~112,-5! 200,-5! 200,28! 176,25 148,27 122,16!', 'cloth:6c5c8c', t=6, b=3); P2('~150,25! 168,23! 166,46 158,90! 144,90! 150,46', LP, t=6, b=3); S2('~196,30 180,40 172,60', 7, 0.2, 0.15); [l1(f'{s*160},84 {s*144},84 {s*144},100', 2.4, PV) for s in (1, -1)]; stitch('114,102 198,102', 'leather:a0602c'); stitch('-114,102 -198,102', 'leather:a0602c'); X('torso', 108, 126, 'linen:e0d8c8', t=2.5, b=2) if 0 else None
     arms(y1=108)
     with sleeves(off=0.022):
         X('arm', -4, 26, 'linen:e0d8c8', t=2.5); P('~-73,-4! 73,-4! 72,8! 37,16 2,8! -73,8!', 'cloth:6c5c8c', t=5, b=4); P('~4,-4! 70,-4! 68,12! 56,20 37,23 18,20 6,12!', LP, t=7, b=5); I('~6,12 18,20 37,23 56,20 68,12', 2, D(LP, 1.7)); st(37, 11, 3.6, 6); [st(37 + s * 18, 9, 3, 4.6) for s in (1, -1)]
@@ -316,7 +318,7 @@ with suit('leather308', 'rogue'):   # Farmer Ray: dungarees, a straw hat, studde
         X('leg', -4, 36, TW, t=1.5); wr('leg', 14, 28, 4, 72); zag(34, -4, 30, 4.5, 'leather:5c3410', 6); X('leg', 34, 48, 'cloth:565650', t=2); wr('leg', 36, 46, 3, 73); [P(f'{x-3},34 {x+3},34 {x+3},48 {x-3},48', RB, t=3.5, b=1.5) for x in (20, 48, -36)]; rim('leg', 28, 36, RB, 4); rim('leg', 45, 51, RB, 5)
         GDN = 'leather:7c5a18'; X('leg', 50, 76, GDN, t=3, b=2.5); F('-66,60 66,60 66,76 -66,76', 'leather:94641c'); X('leg', 58, 61, 'leather:3c2408', t=4, b=1.5); [S(f'~{x},52 {x+1},62 {x},75', 7, 0.35, 0.35) for x in (-54, -34, 26, 48)]; I('66,51 66,74', 2, 'leather:3c2408'); zag(36, 50, 60, 4, 'leather:4c2408', 3)
         [(I(q, 4, 'leather:3c2408'), I(q, 2.4, 'gold:dcb04c')) for q in ('~-17,60 -9,54 0,60 9,67 17,61', '~17,60 9,54 0,60 -9,67 -17,61', '~-15,72 -7,66 0,71 7,66 15,72')]; I('-66,70 66,70', 1.6, 'leather:4c2c0c'); I('-66,72 66,72', 1.8, 'gold:d8a848'); zig(75, 3, 'leather:c07c34', 30, -66, 66, 2.5, 3, t=4, b=1)
-    with bb('leather:7a3a14', 'leather:46321e', 60, [(66, 0.0), (150, 0)], 102, 'leather:5c4430'): X('boot', 60, 80, 'leather:9c5c24', t=3.5, b=2); zig(79, 4, 'leather:b07434', 26, -66, 66, 4, 4, t=4, b=1); [I(f'{x},84 {x},104', 2, 'leather:341408') for x in (62, -62, 30, -34)]; zag(0, 62, 85, 6, 'gold:c89c4c', 6, 2.4)
+    with bb('leather:7a3a14', 'leather:46321e', 60, [(66, 0.0), (150, 0)], 102, 'leather:5c4430'): X('boot', 60, 76, 'leather:9c5c24', t=3.5, b=2); zig(79, 4, 'leather:b07434', 26, -66, 66, 4, 4, t=4, b=1); [I(f'{x},84 {x},104', 2, 'leather:341408') for x in (62, -62, 30, -34)]; zag(0, 62, 85, 6, 'gold:c89c4c', 6, 2.4)
 
 with suit('leather309', 'rogue'):   # Farmer Getz: the same dungarees, a buckled leather hat, wrapped gauntlets, brown breeches torn at the knee over olive bells
     wide_hat(*HATB, bk='steel:c0b8a8')
