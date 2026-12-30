@@ -123,28 +123,31 @@ export const HELMS: Record<string, string> = {
   cloth109: 'hen', cloth110: 'hen', cloth111: 'hen', cloth150: '', cloth151: 'hen', cloth152: 'e', cloth153: '', cloth154: '', cloth155: 'hen',
   cloth156: '', cloth157: 'e', cloth158: 'e', cloth159: 'he', cloth160: 'e', cloth161: 'e', cloth162: 'hen', cloth163: 'hen',
   // (the classes' own sets')
-  plate200: 'e', plate201: 'e', plate220: 'he', plate221: 'he', leather200: 'hen', leather201: 'hen', leather220: 'h', leather221: 'h', leather240: 'h', leather241: 'h',
-  cloth200: '', cloth201: '', cloth220: '', cloth221: '', cloth240: 'hen', cloth241: 'hen', cloth260: 'h', cloth261: 'h',
-  plate206: 'hen', leather206: 'e', leather247: 'hen', cloth206: '', cloth207: 'he',
-  plate208: 'hen', plate211: 'hen', plate212: 'he', plate229: 'hen', plate231: 'hen', plate251: 'hen',
-  leather209: 'n', leather229: 'hen', leather232: 'hen', leather248: 'he', leather250: 'hen', leather252: 'he',
-  cloth208: '', cloth211: 'hen', cloth212: 'hen', cloth230: 'n', cloth231: 'hen', cloth248: 'hen', cloth249: 'hen', cloth251: 'hen', cloth270: 'hen', cloth272: 'hen',
-  leather204: 'hen', leather224: 'hen', leather223: 'he', leather242: 'he', leather243: 'he', leather244: 'he', cloth202: 'he', cloth203: 'he',
+  plate200: 'he', plate201: 'he', plate202: 'n', plate203: 'hen', plate204: 'he', plate205: 'hen', plate206: 'hen', plate207: 'hen', plate208: 'hen', plate209: 'hen', plate210: 'he', plate211: 'he', plate212: 'he',
+  plate220: 'he', plate221: 'he', plate222: 'he', plate223: 'hen', plate224: 'he', plate225: 'hen', plate226: 'he', plate227: 'hen', plate228: '', plate229: 'hen', plate230: 'hen', plate231: 'he', plate232: 'he',
+  plate249: 'he', plate250: 'hen', plate251: 'he', plate252: 'hen',
+  leather200: 'hen', leather201: 'hen', leather202: 'hen', leather203: 'hen', leather204: 'he', leather205: 'en', leather206: 'e', leather207: 'hen', leather208: '', leather209: 'n', leather210: 'hen', leather211: 'he', leather212: 'hen',
+  leather220: 'he', leather221: 'he', leather222: '', leather223: 'hen', leather224: 'he', leather225: 'he', leather226: '', leather227: '', leather228: 'he', leather229: 'he', leather230: '', leather231: 'he', leather232: 'hen',
+  leather240: 'he', leather241: 'he', leather242: 'hen', leather243: 'he', leather244: '', leather245: 'hen', leather246: 'hen', leather247: 'hen', leather248: 'he', leather249: 'hen', leather250: 'hen', leather251: 'hen', leather252: 'he',
+  cloth200: '', cloth201: '', cloth202: 'he', cloth203: 'e', cloth204: '', cloth205: 'he', cloth206: '', cloth207: 'he', cloth208: '', cloth209: 'he', cloth210: 'hen', cloth211: 'he', cloth212: 'hen',
+  cloth220: '', cloth221: '', cloth222: '', cloth223: '', cloth224: '', cloth225: '', cloth226: '', cloth227: 'hen', cloth228: 'he', cloth229: '', cloth230: 'n', cloth231: 'he', cloth232: 'he',
+  cloth240: 'hen', cloth241: 'hen', cloth242: '', cloth243: 'hen', cloth244: '', cloth245: 'hen', cloth246: 'hen', cloth247: 'hen', cloth248: 'hen', cloth249: 'hen', cloth250: 'hen', cloth251: 'he', cloth252: 'hen',
+  cloth260: 'hen', cloth261: 'hen', cloth262: 'hen', cloth263: '', cloth264: 'e', cloth265: 'hen', cloth266: 'he', cloth267: 'hen', cloth268: 'hen', cloth269: 'hen', cloth270: 'hen', cloth271: 'hn', cloth272: 'hen',
 };
 
 /** Which pieces of each class's own sets the tailor has drawn after WoW's (scripts/suits/suits_set_*.py), by tier (SETS in loot.ts): a letter
  *  each (`PIECE`). The rest, helms and shoulders mostly, are the models of scripts/blender/tiers.py, already WoW's in shape. */
 export const SET_SHEETS: Partial<Record<ClassId, Partial<Record<SetTier, string>>>> = {
-  knight: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'cwgblf', 4: 'cwgblf', 5: 'cwgblf', 6: 'hscwgblf', 7: 'scwgblf', 8: 'hcwgblf', 9: 'cwgblf', 10: 'cwgblf', 11: 'hcwgblf', 12: 'hcwgblf' },
-  paladin: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'scwgblf', 3: 'cwgblf', 4: 'cwgblf', 5: 'cwgblf', 6: 'scwgblf', 7: 'cwgblf', 8: 'cwgblf', 9: 'hcwgblf', 10: 'cwgblf', 11: 'hcwgblf', 12: 'cwgblf' },
-  dreadknight: { 9: 'cwgblf', 10: 'cwgblf', 11: 'hcwgblf', 12: 'cwgblf' },
-  rogue: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'scwgblf', 4: 'hscwgblf', 5: 'cwgblf', 6: 'hscwgblf', 7: 'cwgblf', 8: 'cwgblf', 9: 'hscwgblf', 10: 'cwgblf', 11: 'cwgblf', 12: 'cwgblf' },
-  druid: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'hcwgblf', 4: 'hscwgblf', 5: 'cwgblf', 6: 'cwgblf', 7: 'cwgblf', 8: 'cwgblf', 9: 'hcwgblf', 10: 'cwgblf', 11: 'cwgblf', 12: 'hcwgblf' },
-  archer: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hscwgblf', 3: 'hscwgblf', 4: 'hcwgblf', 5: 'scwgblf', 6: 'cwgblf', 7: 'hcwgblf', 8: 'hcwgblf', 9: 'cwgblf', 10: 'hcwgblf', 11: 'cwgblf', 12: 'hcwgblf' },
-  mage: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hcwgblf', 3: 'hcwgblf', 4: 'cwgblf', 5: 'cwgblf', 6: 'hcwgblf', 7: 'hscwgblf', 8: 'hcwgblf', 9: 'cwgblf', 10: 'cwgblf', 11: 'hcwgblf', 12: 'hcwgblf' },
-  priest: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'scwgblf', 3: 'cwgblf', 4: 'cwgblf', 5: 'cwgblf', 6: 'cwgblf', 7: 'cwgblf', 8: 'cwgblf', 9: 'cwgblf', 10: 'hcwgblf', 11: 'hcwgblf', 12: 'cwgblf' },
-  warlock: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'cwgblf', 3: 'cwgblf', 4: 'cwgblf', 5: 'cwgblf', 6: 'cwgblf', 7: 'cwgblf', 8: 'hcwgblf', 9: 'hcwgblf', 10: 'cwgblf', 11: 'hcwgblf', 12: 'cwgblf' },
-  shaman: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'scwgblf', 3: 'cwgblf', 4: 'cwgblf', 5: 'cwgblf', 6: 'scwgblf', 7: 'cwgblf', 8: 'cwgblf', 9: 'cwgblf', 10: 'hcwgblf', 11: 'cwgblf', 12: 'hcwgblf' },
+  knight: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hscwgblf', 3: 'hscwgblf', 4: 'hscwgblf', 5: 'hscwgblf', 6: 'hscwgblf', 7: 'hscwgblf', 8: 'hscwgblf', 9: 'hscwgblf', 10: 'hscwgblf', 11: 'hscwgblf', 12: 'hscwgblf' },
+  paladin: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hscwgblf', 3: 'hscwgblf', 4: 'hscwgblf', 5: 'hscwgblf', 6: 'hscwgblf', 7: 'hscwgblf', 8: 'hscwgblf', 9: 'hscwgblf', 10: 'hscwgblf', 11: 'hscwgblf', 12: 'hscwgblf' },
+  dreadknight: { 9: 'hscwgblf', 10: 'hscwgblf', 11: 'hscwgblf', 12: 'hscwgblf' },
+  rogue: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hscwgblf', 3: 'hscwgblf', 4: 'hscwgblf', 5: 'hscwgblf', 6: 'hscwgblf', 7: 'hscwgblf', 8: 'hscwgblf', 9: 'hscwgblf', 10: 'hscwgblf', 11: 'hscwgblf', 12: 'hscwgblf' },
+  druid: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hscwgblf', 3: 'hscwgblf', 4: 'hscwgblf', 5: 'hscwgblf', 6: 'hscwgblf', 7: 'hscwgblf', 8: 'hscwgblf', 9: 'hscwgblf', 10: 'hscwgblf', 11: 'hscwgblf', 12: 'hscwgblf' },
+  archer: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hscwgblf', 3: 'hscwgblf', 4: 'hscwgblf', 5: 'hscwgblf', 6: 'hscwgblf', 7: 'hscwgblf', 8: 'hscwgblf', 9: 'hscwgblf', 10: 'hscwgblf', 11: 'hscwgblf', 12: 'hscwgblf' },
+  mage: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hscwgblf', 3: 'hscwgblf', 4: 'hscwgblf', 5: 'hscwgblf', 6: 'hscwgblf', 7: 'hscwgblf', 8: 'hscwgblf', 9: 'hscwgblf', 10: 'hscwgblf', 11: 'hscwgblf', 12: 'hscwgblf' },
+  priest: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hscwgblf', 3: 'hscwgblf', 4: 'hscwgblf', 5: 'hscwgblf', 6: 'hscwgblf', 7: 'hscwgblf', 8: 'hscwgblf', 9: 'hscwgblf', 10: 'hscwgblf', 11: 'hscwgblf', 12: 'hscwgblf' },
+  warlock: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hscwgblf', 3: 'hscwgblf', 4: 'hscwgblf', 5: 'hscwgblf', 6: 'hscwgblf', 7: 'hscwgblf', 8: 'hscwgblf', 9: 'hscwgblf', 10: 'hscwgblf', 11: 'hscwgblf', 12: 'hscwgblf' },
+  shaman: { 0: 'hscwgblf', 1: 'hscwgblf', 2: 'hscwgblf', 3: 'hscwgblf', 4: 'hscwgblf', 5: 'hscwgblf', 6: 'hscwgblf', 7: 'hscwgblf', 8: 'hscwgblf', 9: 'hscwgblf', 10: 'hscwgblf', 11: 'hscwgblf', 12: 'hscwgblf' },
 };
 export const PIECE: Partial<Record<GearSlot, string>> = { head: 'h', shoulders: 's', chest: 'c', wrists: 'w', hands: 'g', waist: 'b', legs: 'l', feet: 'f' };
 /** The number of each class's first sheet: a set's is that and its tier. */

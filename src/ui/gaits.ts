@@ -120,6 +120,7 @@ export const GAITS: Partial<Record<EnemyType, Gait>> = {
   cavalier: { walk: 0, jog: 0, run: 0.744, dips: null, lie: 0, lie2: 0, lean: 0.04 },
   celebras: { walk: 0, jog: 0, run: 0.412, dips: null, lie: 0, lie2: 0.241, lean: 0.11 },
   centaur: { walk: 0, jog: 0, run: 0.514, dips: null, lie: 0, lie2: 0, lean: 0.04 },
+  centaurghost: { walk: 0, jog: 0, run: 0.525, dips: null, lie: 0, lie2: 0, lean: 0.04 },
   centaurbrute: { walk: 0, jog: 0, run: 0.525, dips: null, lie: 0, lie2: 0, lean: 0.04 },
   centaurcaster: { walk: 0, jog: 0, run: 0.515, dips: null, lie: 0, lie2: 0, lean: 0.12, bare: true },
   centrifuge: { walk: 0.698, jog: 1.788, run: 3.271, dips: null, lie: -0.2, lie2: 0, lean: 0.04, bare: true },

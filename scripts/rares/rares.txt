@@ -747,7 +747,7 @@ ironguard=bruegal | Bruegal Ironknuckle | Bruegal Ironknuckle | a bald dwarf, a 
 [gnomeregan]
 ironguard>firebinder=darkironambassador | Dark Iron Ambassador | Dark Iron Ambassador | a rose and violet robe, a long white beard, a green-gemmed mace | -
 [shadowfang]
-banshee>crusader=deathsworn | Deathsworn Captain | Deathsworn Captain | a ghost in steel plate, brown hair, a greatsword | - | ghost
+spectralfootman>crusader=deathsworn | Deathsworn Captain | Deathsworn Captain | a ghost in steel plate, brown hair, a greatsword | - | ghost
 [wailingcaverns]
 windserpent>faerie | Deviate Faerie Dragon | Deviate Faerie Dragon | cyan-blue, wings red, yellow and navy | body=2c9cd0 wing=d8402c edge=1c2860
 [maraudon]

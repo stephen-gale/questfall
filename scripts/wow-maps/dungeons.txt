@@ -92,13 +92,13 @@ r 66,53,7,5 zombie|The Kennels|dg_sfk_kennels
 c 5 60,57 54,56
 r 46,55,14,9,12 worg|The Courtyard|dg_sfk_wolf
 c 5 34,50 30,44
-r 28,40,7,6 banshee|The Stables|dg_sfk_stables
+r 28,40,7,6 spectralfootman|The Stables|dg_sfk_stables
 c 4 26,46 26,50
 r 25,55,6,6 worgen|The Kitchens|dg_sfk_kitchen
 c 4 31,60 30,64
 r 28,69,5,5 worgen|Commander Springvale's Chapel|dg_sfk_chapel
 c 4 22,60 18,62
-r 15,66,7,9,15 banshee|The Banquet Hall|dg_sfk_banquet
+r 15,66,7,9,15 spectralfootman|The Banquet Hall|dg_sfk_banquet
 c 4 10,58 8,62
 r 7,78,5,9,15 zombie|The West Gallery
 c 4 12,86 18,88
@@ -106,7 +106,7 @@ r 23,86,8,5,15 bat|The Guards' Walk
 r 67,29,5,9,15 worgencaster|The Lower Tower
 o 47,27,5,7 voidwalker|Fenrus's Lair|dg_sfk_den
 r 20,25,5,6,15 worgencaster|The Laboratory|dg_sfk_lab
-r 47,75,8,2.6,15 banshee|The Wall Walk
+r 47,75,8,2.6,15 spectralfootman|The Wall Walk
 r 88,66,7,5,15 zombie|The Battlements
 o 90,50,7,3 zombie|The Upper Walk
 r 27,11,6,8,15 worgencaster|Arugal's Chamber|dg_sfk_arugal

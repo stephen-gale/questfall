@@ -283,7 +283,9 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   golemling: { coats: ['golemling', 'golemling_fel'], in: { shadowmoon: 1 } },
   gnomebot: { coats: ['gnomebot', 'sentrybot'], in: { borean: 1 } },
   harvestgolem: { coats: ['harvestgolem', 'harvestcollector'], in: { borean: 1 } },
-  spectralfootman: { coats: ['spectralfootman', 'scourgedfootman', 'forgottenpeasant_ghost', 'cursedmarine_ghost'], in: { borean: 1, dragonblight: 2, wetlands: 3 } },
+  spectralfootman: { coats: ['spectralfootman', 'scourgedfootman', 'forgottenpeasant_ghost', 'cursedmarine_ghost', 'cursedsailor', 'servitor_ghost', 'guardsman_ghost', 'servitress_ghost', 'tormentedofficer_ghost', 'torturedsentinel_ghost', 'torturedruid_ghost', 'corpseman_ghost', 'marauderman_ghost', 'corpsewoman_ghost', 'marauderwoman_ghost'], in: { borean: 1, dragonblight: 2, wetlands: [3, 4], shadowfang: [5, 6, 7, 8], silithus: [9, 10], epl: [11, 12, 13, 14] } },
+  centaurghost: { coats: ['centaurmarauder_ghost', 'centaurraider_ghost'], in: { desolace: [0, 1] } },
+  skelmage: { coats: ['skelmage', 'skelmage_cursed'], in: { epl: 1 } },
   vulture: { coats: ['vulture', 'fjordcrow'], in: { howlingfjord: 1 } },
   plaguebrewer: { coats: ['plaguebrewer', 'technician', 'apothecary'], in: { dragonblight: 1, icecrown: 2 } },
   mossflayer: { coats: ['mossflayer', 'servantdrakuru'], in: { zuldrak: 1 } },
@@ -371,7 +373,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   naxcult: { coats: ['naxcult', 'naxcult_acolyte'], in: { naxxramas: [0, 1] } },
   patchgolem: { coats: ['patchgolem', 'patchgolem_retcher'], in: { naxxramas: [0, 1] } },
   // Karazhan: the guests and those who wait on them, the ladies and the hostesses, the Opera's company, its hounds, the Greater Fleshbeasts.
-  phantomguest: { coats: ['phantomguest', 'phantomguest_attendant', 'phantomguest_valet'], in: { karazhan: [0, 1, 2] } },
+  phantomguest: { coats: ['phantomguest', 'phantomguest_attendant', 'phantomguest_valet', 'spectralcoat_ghost', 'ghostlyblack_ghost', 'spectralgent_ghost', 'ghostlyindigo_ghost', 'spectralblouse_ghost', 'ghostlycharcoal_ghost', 'spectralblond_ghost', 'ghostlyorange_ghost', 'residentauburn_ghost', 'residentspiky_ghost', 'residentdark_ghost', 'residentlong_ghost'], in: { karazhan: [0, 1, 2], stratholmeliving: [3, 4, 5, 6, 7, 8, 9, 10], deadwind: [11, 12, 13, 14] } },
   spectralpatron: { coats: ['spectralpatron', 'spectralpatron_hostess'], in: { karazhan: [0, 1] } },
   operaplayer: { coats: ['strawman', 'tinhead', 'roarlion', 'dorothea'], in: { karazhan: [0, 1, 2, 3] } },
   phasehound: { coats: ['phasehound', 'dreadbeast'], in: { karazhan: [0, 1] } },
@@ -856,6 +858,7 @@ const MOB_CLIPS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType
   centaur: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   centaurcaster: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.7 },
   centaurbrute: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
+  centaurghost: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.75 },
   naga: { idle: 'Idle', run: 'Running_A', hurt: 'Hit_A', stun: 'Hit_A', death: 'Death_A', runScale: 0.9 },
   // (The dinosaurs have no flinch of their own: they hold their idle.)
   chimaera: { idle: 'Idle', run: 'Fly', hurt: 'Hit', stun: 'Hit', death: 'Death', runScale: 1 }, // (always on the wing, as the vulture)

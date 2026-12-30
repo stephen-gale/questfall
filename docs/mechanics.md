@@ -671,7 +671,9 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   | Best of Ten | slay | bested 10 champions | Argent champions | every kill | 200 |
   | Reaping What They Sow | slay | slay 9 soulguards | Soulguard Reavers | every kill | 200 |
   | The Whole Shift | slay | rest 10 phantoms laid to | Phantoms | every kill | 200 |
-  | The Third Fleet (the Wetlands) | slay | rest 10 Cursed Marines laid to | Cursed Marines | every kill | 200 |
+  | The Third Fleet (the Wetlands) | slay | rest 10 of the cursed crew laid to | Cursed Marines and Sailors | every kill | 200 |
+  | The Spirits of Southwind (Silithus) | slay | free 10 spirits | Tortured Sentinels and Druids | every kill | 200 |
+  | Ghost-o-plasm Round Up (Desolace) | collect | 8 Ghost-o-plasms | Ghostly Raiders and Marauders | 60% | 260 |
   | Mind Your Head | slay | break 6 moulten giants | Molten Giants | every kill | 200 |
   | Changing of the Guard | slay | break 10 deathtalons | Deathtalons | every kill | 200 |
   | Blood Is Thicker | slay | slay 10 gurubash trolls | Gurubashi trolls | every kill | 200 |
@@ -3139,7 +3141,7 @@ Mageweave Headband", "Cowl of Doan"). A class's own Tier 0 comes from the old wo
 WoW's own models, each painted flat, cut out along its outline and draped on each race's body. They are sets 20 and up (cloth and mail 30 and up);
 the older ones under those numbers now dress bosses and villains.
 
-**The classes' own sets are too** (Steve 2026-12-29: "Check and fix what strays"; `scripts/suits/suits_set_*.py`): each piece was set large beside WoW's model of it. Chests, legs, bracers, gloves, belts and boots had been one stock shape in each set's colours, so they are all drawn afresh, with the helms and shoulders whose shape strayed. Which pieces: `SET_SHEETS` (`src/ui/armourSkins.ts`).
+**The classes' own sets are too** (Steve 2026-12-29: "Check and fix what strays"; `scripts/suits/suits_set_<class>.py`): each piece was set large beside WoW's model of it. Chests, legs, bracers, gloves, belts and boots had been one stock shape in each set's colours, so they are all drawn afresh, with the helms and shoulders whose shape strayed. Which pieces: `SET_SHEETS` (`src/ui/armourSkins.ts`).
 
 **Plate sets** (2026-12-15; remade 2026-12-17 after WoW's best-remembered sets, Steve): over those colours, every plate
 piece shows its class's own model, so each class looks different, piece by piece (our own low-poly sets, our own
@@ -4392,7 +4394,8 @@ All 45 are WoW's, from vanilla, The Burning Crusade and Wrath of the Lich King (
 | Soulguard Reaper | 260 | 20 | 0.95 s | 6 | The Forge of Souls' harvesters, as WoW's Soulguard Reapers: a hooded thing in torn dark plate, a scythe longer than you. Wide cuts; 2.5 m |
 | Centrifuge Construct | 300 | 19 | 1.1 s | 6 | The Oculus's engines, as WoW's Centrifuge Constructs: rings and plates of blue and violet metal turning round a bright core. Slow and hard to knock about; a blow, 2.5 m |
 | Ruins Dweller | 210 | 17 | 0.8 s | 6 | Eck's brood in Gundrak's drowned halls, as WoW's Ruins Dwellers: a banded lizard on two legs, more than half of it head, orange fins fanned at the crown and cheeks, an underbite of long teeth, spiked whiskers. A bite, 1.9 m |
-| Spectral Footman | 220 | 17 | 0.9 s | 6 | What Frostmourne kept of its soldiers, as WoW's Spectral Footmen: a helmed man in plate, blue and thin enough to see the wall through. A blow, 2 m |
+| Spectral Footman | 220 | 17 | 0.9 s | 6 | What Frostmourne kept of its soldiers, as WoW's Spectral Footmen: a helmed man in plate, blue and thin enough to see the wall through. A blow, 2 m. Drowned, betrayed and slain people elsewhere are the same, each in its own body and called by its own name: Cursed Marines and Sailors, Haunted Servitors, Tortured Sentinels and Druids, Spectral Corpses and Marauders |
+| Ghostly Marauder | 240 | 16 | 1 s | 5 | The Magram dead of Desolace's Valley of Bones, see-through: a horse's body, black mohawk in a violet band; the Marauder in rose and violet scales with two hatchets, the Ghostly Raider bare-chested with a bow on him. 2.9 m |
 | Phantom Mage | 160 | 17 | 1.05 s | 6 | A mage the sword took, as WoW's Phantom Mages: long hair, a dark robe edged pale gold, blue light through it. Keeps about 9 m away and throws frost. Hitting it interrupts the cast |
 | Ghostly Priest | 170 | 17 | 1.05 s | 6 | A priest of Quel'Thalas the sword took, as WoW's Ghostly Priests: an elf in sea-green, long-robed, see-through. Keeps about 9 m away and throws shadow. Hitting it interrupts the cast |
 | Crystalline Shardling | 260 | 18 | 1.05 s | 6 | What broke off Krystallus, as WoW's Crystalline Shardlings: a stone man half a giant's height, dark brown with an orange glint. A blow, 2.2 m |
