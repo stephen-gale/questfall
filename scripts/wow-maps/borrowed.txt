@@ -279,7 +279,6 @@ Carrion Hill
 # nagrand
 Southwind Cleft
 # bladesedge
-Toshley's Station
 Vim'gol's Circle
 Skald
 # netherstorm

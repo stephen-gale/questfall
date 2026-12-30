@@ -723,6 +723,23 @@ Landingpad01, Bleachedelvendestroyer, Giantseaturtle02 - wrecks and a pad out on
 == mark goblinfort Cosmowrench
 Ol_Nether_Goblinbld_C = lm_cosmowrench
 
+== mark gnomewreck@bladesedge Toshley's Station
+Gnomehut = lm_toshley
+Gnomehuttwostory = lm_toshley
+Dsexcavationplatform x2 = lm_toshley (one platform stands for both)
+Excavationplatform02 - the same scaffold again, longer
+
+== mark gnomewreck@borean Fizzcrank Airstrip
+Radiotower = lm_fizzcrank_strip (the control tower)
+Gnomehuttwostory = lm_fizzcrank_strip
+Excavationplatform02 - a scaffold far down the strip from the rest
+
+== mark gnomeregan@dunmorogh Gnomeregan
+Kz_Gnomeragon = lm_gnomeregan (the great door)
+Gnomehut x2 = lm_gnomeregan
+Gnomehuttwostory = lm_gnomeregan
+Landingpad01 - an empty pad off by itself
+
 # The places places.txt had passed over as land, an isle or more of a neighbour (Steve 2026-12-30), each one model with every building WoW has there (lm_skipped.py).
 
 == mark alcaz Alcaz Island

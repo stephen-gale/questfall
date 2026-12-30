@@ -26,7 +26,7 @@ it('and each building listed stands there, or has its reason', () => {
     for (const r of t.rows) {
       const [, ours, why] = /^.+? (?:= (\w+)(?: \(.+\))?|- (.+))$/.exec(r) ?? [];
       expect(!!(ours ?? why), `${t.name}: "${r}" has neither`).toBe(true);
-      if (ours) expect(t.zone === 'mark' ? lookOf(t.side as MarkKind, ZONES.find(k => !isRift(k) && mapFor(k, 'alliance').marks.some(m => m[0] === t.side))!) === ours : got.includes(ours), `${t.name}: ${ours}`).toBe(true);
+      if (ours) expect(t.zone === 'mark' ? lookOf(t.side.split('@')[0] as MarkKind, (t.side.split('@')[1] as ZoneId) ?? ZONES.find(k => !isRift(k) && mapFor(k, 'alliance').marks.some(m => m[0] === t.side))!) === ours : got.includes(ours), `${t.name}: ${ours}`).toBe(true);
     }
     // (And as many of each as WoW has, Steve 2026-12-30: "Fix where short"; but for walls, their towers and gates, which go by how long ours are.)
     const need = new Map<string, number>(); if (t.zone !== 'mark') for (const r of t.rows) {

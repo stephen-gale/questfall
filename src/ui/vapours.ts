@@ -21,6 +21,7 @@ const BY_HAND: Record<string, Vapour[]> = {
   lm_steam_vent: [[0, 0.7, 0, 0.9, 3.4, STEAM, 0.95, RISES]], dg_stv_steamvent: [[0, 0.5, 0, 0.9, 3.2, STEAM, 0.95, RISES]],
   dg_mc_vent: [[0, 0.8, 0, 0.8, 2.6, SMOKE, 0.4, RISES]], dg_rfc_vent: [[0, 0.3, 0, 1, 2.4, SMOKE, 0.35, RISES]], dg_osa_vent: [[0, 0.5, 0, 0.8, 2.4, SMOKE, 0.4, RISES]],
   dg_azn_waterfall: [[0, 0, 0.4, 1.7, 2, WATER, 0.6, SPRAY]],
+  lm_gnomeregan: [[5.5, 6.0, -6.4, 0.9, 2.8, 0x6cdc38, 0.6, RISES], [-5.5, 6.0, -6.4, 0.9, 2.8, 0x6cdc38, 0.6, RISES]], // (its poisoned air)
   lm_forge: [[0.5, 6.4, -1, 0.9, 3, SMOKE, 0.5, RISES]], lm_if_blacksmith: [[-1.2, 6.1, -0.5, 0.7, 2.6, SMOKE, 0.45, RISES]],
 };
 // (The kit's houses are modelled small and drawn seven times as big.)
