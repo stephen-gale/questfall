@@ -243,7 +243,9 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
   pointer-events: none; z-index: 1; display: none; will-change: transform; }
 #castbar.on { display: block; }
 #castbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: var(--bar-cast); }
-#castbar b { position: absolute; top: 100%; left: -40px; right: -40px; margin-top: 5px; text-align: center; white-space: nowrap; font: 600 11px var(--body); color: #f3dfa6; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+/* (where it'll take you: the same letters, shadow and soft dark wash as his name on his frame) */
+#castbar b { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; white-space: nowrap; font: 12px var(--title); color: var(--gold); text-shadow: var(--outline), 0 0 6px #000; }
+#castbar b::before { content: ''; position: absolute; inset: -7px -26px -8px; z-index: -1; background: radial-gradient(closest-side, #0d0c10a8, #0d0c1090 40%, #0d0c1045 72%, #0d0c1000); }
 #castbar.stopped b { visibility: hidden; }
 #castbar.chan b { display: none; }
 #castbar.chan i { width: 100% !important; transform-origin: left; background: linear-gradient(#ffffff55, transparent 45%, #0005), var(--tone); }
@@ -1087,7 +1089,7 @@ body.menu #guide { display: none; }
 /* New character: the nine classes three to a row, all on one screen. */
 .classes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 372px; }
 #overlay button.classpick { min-width: 0; min-height: 148px; display: grid; justify-items: center; align-content: center; gap: 5px; padding: 10px 4px; text-transform: none; letter-spacing: 0; }
-#overlay button.classpick .gi { width: 56px; height: 56px; margin: 0; fill: var(--gold); }
+#overlay button.classpick .gi { width: 56px; height: 56px; margin: 0; fill: var(--cc); }
 .classpick b { font: 700 17px var(--title); color: var(--text); }
 .classpick small { font: 600 13px var(--body); color: var(--muted); }
 /* Then a race: the Alliance down the left, the Horde down the right, each race with its side's emblem over its name;

@@ -73,7 +73,7 @@ Veil Rhaze|arakkoavillage|26,55
 Veil Shalas|arakkoavillage|55.5,70
 Carrion Hill|bonepit|43,51
 Ring of Observance|draeneitomb|34,66
-Blackwind Lake|greatoaks|67,68
+Blackwind Lake|greatoaks|64.8,78.2
 Terokk's Rest|terokkrest|66,78
 Bleeding Hollow Ruins|felorchold|20,66
 The Barrier Hills|barrierhills|22.8,12.8
@@ -89,7 +89,7 @@ Warmaul Hill|ogrehall|27,22
 Kil'sorrow Fortress|manakeep|70,80
 The Ring of Blood|bloodring|43,21
 The Ring of Trials|ringoftrials|66,52
-Laughing Skull Ruins|ogrecamp|47,18
+Laughing Skull Ruins|ogrecamp|45.7,22
 Burning Blade Ruins|ogrecamp|73.5,69.5
 Ancestral Grounds|ancestors|27,60
 Clan Watch|maghar|62,63
@@ -98,7 +98,7 @@ Forge Camp: Hate|forgecamp|24,37
 Nesingwary Safari|huntcamp|71,41
 Southwind Cleft|waterfall|50,57
 Windyreed Village|brokenhuts|73,54
-Windyreed Pass|greatoaks|74,62
+Windyreed Pass|greatoaks|73.2,35.1
 Spirit Fields|apexis|44,64
 Aeris Landing|etherealcamp|32,57
 The Twilight Ridge|voidrift|17,40
@@ -123,16 +123,16 @@ Forge Camp: Anger|forgecamp|74,41
 Vim'gol's Circle|ritual|77,31
 Skald|fireplume|73,20
 Crystal Spine|apexis|63,11
-Vekhaar Stand|greatoaks|77,74
+Vekhaar Stand|greatoaks|74.5,69.5
 Bash'ir Landing|etherealcamp|52,15
 Razor Ridge|bladespires|67,54.6
-Veil Lashh|arakkoavillage|37,79
+Veil Lashh|arakkoavillage|35.2,76.9
 Veil Ruuan|arakkoavillage|65,28
-Northmaul Tower|maultower|44,69
+Northmaul Tower|maultower|46.6,74.6
 Draenethyst Mine|draenethyst|42.5,83.5
 Bloodmaul Camp|bloodmaulcamp|56.0,26.4
 Boulder'mok|bouldermok|30.9,22.4
-Veil Vekh|veilvekh|78.1,75.0
+Veil Vekh|veilvekh|78.3,75.2
 @netherstorm|Netherstorm|Area 52|canyons
 The Stormspire|stormspire|45,34
 Cosmowrench|goblinfort|66,67
@@ -155,7 +155,7 @@ Forge Base: Oblivion|forgecamp|38,27
 Forge Base: Gehenna|forgecamp|40,18
 Protectorate Watch Post|etherealcamp|58,31
 Ethereum Staging Grounds|etherealcamp|56,42
-Trelleum Mine|minetent|26.3,44.6
+Trelleum Mine|minetent|26.3,43.7
 Sunfury Hold|elftower|56,79
 The Heap|slagpit|30.8,75.5
 Gyro-Plank Bridge|gyrobridge|21,56
