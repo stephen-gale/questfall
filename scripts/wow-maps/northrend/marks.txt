@@ -10,12 +10,12 @@ Garrosh's Landing|warcamp|33,51
 Riplash Strand|nagashrine|47,79
 Farshire|farmstead|57,59
 Farshire Mine|farshiremine|57,55
-Coldrock Quarry|digsite|44,65
+Coldrock Quarry|digsite|52.3,34
 Magmoth|yeticave|56,11
 Temple City of En'kilah|scourgespire|87,26
 Talramas|necropolis|69,14
 Taunka'le Village|taunkacamp|77,37
-Death's Stand|plaguecamp|83,42
+Death's Stand|plaguecamp|81.9,47.2
 Kaskala|tuskarrcamp|66,47
 Bor'gorok Outpost|watchpost|49.5,10
 The Mammoth Plains|beastbones|58,33
@@ -46,9 +46,9 @@ Giants' Run|colossi|70,27
 The Ancient Lift|ancientlift|40.5,60
 Baleheim|vrykulred|64,40
 Scalawag Point|piratelanding|35,79
-Vibrant Glade|moontree|54,18
+Vibrant Glade|moontree|51.6,27.3
 Apothecary Camp|witchhut|26,24
-Cauldros Isle|necropolis|59,79
+Cauldros Isle|necropolis|58.2,37.2
 Ember Spear Tower|speartower|44.4,57.7
 Ivald's Ruin|ivald|78.6,45.4
 Westguard Inn|westguardinn|31,41
@@ -109,11 +109,11 @@ Zeb'Halak|trollruin|17,36
 Drakil'jin Ruins|greatruin|71,25
 Ursoc's Den|wolfden|52,21
 Solstice Village|loglodge|61,40
-Heart's Blood Shrine|beastshrine|44,28
-Rage Fang Shrine|beastshrine|37,66
-Redwood Trading Post|loglodge|55,46
+Heart's Blood Shrine|beastshrine|66.7,56.9
+Rage Fang Shrine|beastshrine|48.5,58.3
+Redwood Trading Post|loglodge|68.5,39.8
 Ruuna's Camp|caravan|44,48
-Boulder Hills|colossi|71,38
+Boulder Hills|colossi|65.6,17.6
 Evergreen Trading Post|bearpost|16.7,66.2
 Vordrassil's Heart|vordheart|38.5,52.5
 Voldrune Dwelling|voldrune|29,73
@@ -140,7 +140,7 @@ Heb'Valok|trollcamp|35,52
 Zim'Abwa|zimidol|37,73
 Reliquary of Pain|reliquary|28,48
 Reliquary of Agony|reliquary|21,77
-Mam'toth Crater|mamcrater|75,42
+Mam'toth Crater|mamcrater|73.1,49.6
 Drak'Agal|drakagal|46.8,63.4
 @sholazar|Sholazar Basin|Nesingwary Base Camp|jungle
 River's Heart|waterfall|46,66
@@ -159,14 +159,14 @@ The Makers' Overlook|makerhall|80,55
 Mistwhisper Refuge|gorlochut|44,37
 Sparktouched Haven|gorlochut|32,75
 The Sapphire Hive|hive|59,79
-Death's Hand Encampment|plaguecamp|66,46
+Death's Hand Encampment|plaguecamp|56.1,41.5
 The Lost Lands|bonepit|66,42
 The Stormwright's Shelf|elfpool|26,33
 Wildgrowth Mangal|mangrove|42,56
 Swindlegrin's Dig|digsite|35,47
 Dorian's Outpost|huntcamp|42,28
 Hardknuckle Clearing|beastbones|65,74
-The Bones of Nozronn|nozronn|58,48
+The Bones of Nozronn|nozronn|27.1,70.2
 Waygate|waygate|40,83
 Mosswalker Village|mosswalker|75.9,50.8
 @stormpeaks|The Storm Peaks|K-3|snow
@@ -183,10 +183,10 @@ Bouldercrag's Refuge|makerhall|31,38
 Nidavelir|forge|26,48
 Snowdrift Plains|frozenlake|30,43
 Engine of the Makers|makerengine|42,57
-Temple of Wisdom|titantemple|64,43
+Temple of Wisdom|titantemple|34.1,34
 Temple of Winter|titantemple|52,57
-Garm's Bane|gnomewreck|50,81
-Crystalweb Cavern|spidernest|43,76
+Garm's Bane|gnomewreck|43.9,81.8
+Crystalweb Cavern|spidernest|40.4,78.4
 Sifreldar Village|vrykulblue|41,72
 Thunderfall|icebattle|72,49
 Frostfield Lake|elfpool|70,60
@@ -206,19 +206,19 @@ Aldur'thar: The Desolation Gate|scourgewall|54,35
 Corp'rethar: The Horror Gate|scourgewall|49,72
 Mord'rethar: The Death Gate|scourgewall|68,60
 Ymirheim|vrykulred|56,56
-Jotunheim|vrykulred|28,40
+Jotunheim|vrykulred|20.6,56.9
 Onslaught Harbor|crusade|9,41
 The Fleshwerks|fleshwerks|33,66
 Sindragosa's Fall|dragon|73,40
-Valhalas|vrykulblue|36,24
-The Bombardment|infernalcrater|64,45
+Valhalas|vrykulblue|31.2,29.6
+The Bombardment|infernalcrater|58.4,40.1
 Scourgeholme|necropolis|79,62
 Crusaders' Pinnacle|watchpost|79,72
 Valley of Echoes|bonepit|82,79
 The Weeping Quarry|digsite|38,38
 The Broken Front|longwall|68,66
 Death's Rise|cursedtower|19,49
-The Conflagration|cauldron|42,54
+The Conflagration|cauldron|44.5,61.6
 Cathedral of Darkness|cathedral|43,78
 The Crimson Cathedral|crimsoncathedral|8,46
 Kul'galar Keep|kulgalar|27,33
@@ -226,7 +226,7 @@ Balargarde Fortress|balargarde|12,39
 Battlescar Spire|battlescar|28.7,52.4
 Halls of the Ancestors|ancestorhall|27.8,47.2
 Ufrang's Hall|kulgalar|40.2,23.9
-Ironwall Dam|scourgewall|74,69
+Ironwall Dam|scourgewall|69.9,72.3
 @crystalsong|Crystalsong Forest|Dalaran|moonwood
 The Violet Stand|violetdome|14.5,44
 Forlorn Woods|ruins|46,42
@@ -236,21 +236,21 @@ Sunreaver's Command|quelspire|77,50
 The Great Tree|greattree|13,34
 The Decrepit Flow|frozenlake|15,21
 The Azure Front|crystaltree|24,59
-The Twilight Rivulet|waterfall|49,52
+The Twilight Rivulet|waterfall|30.4,43.3
 Ruins of Shandaral|starfallruins|73,65
 The Unbound Glade|corruptwell|85,66
 @wintergrasp|Wintergrasp|Valiance Landing Camp|snow
 Wintergrasp Fortress|makerhall|50,16
 The Sunken Ring|siegeshop|65,40
-The Broken Temple|titantemple|50,51
+The Broken Temple|titantemple|32.9,37.5
 The Cauldron of Flames|fireplume|82,71
-Westspark Workshop|siegeshop|28,60
-Eastspark Workshop|siegeshop|75,56
-Shadowsight Tower|wgtower|40,69
-Winter's Edge Tower|wgtower|58,64
-Flamewatch Tower|wgtower|66,56
-The Forest of Shadows|shrooms|24,66
+Westspark Workshop|siegeshop|37,67.5
+Eastspark Workshop|siegeshop|66.3,69.5
+Shadowsight Tower|wgtower|23.9,58.8
+Winter's Edge Tower|wgtower|50.3,65.2
+Flamewatch Tower|wgtower|78.8,62.2
+The Forest of Shadows|shrooms|17.2,50.4
 Warsong Camp|warsonghold|21.6,34.9
-The Steppe of Life|moonwell|74,42
-Glacial Falls|frozenlake|30,27
-Central Bridge|titanbridge|50,33
+The Steppe of Life|moonwell|9.4,62.2
+Glacial Falls|frozenlake|77.7,43.7
+Central Bridge|titanbridge|49.8,55.9

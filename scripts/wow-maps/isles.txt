@@ -65,3 +65,8 @@ mark Boha'mu Ruins 76.2,98.2
 @dragonblight
 cut 4.4 7.6,55.5
 mark Westwind Refugee Camp 7.6,55.5
+@grizzly
+# (WoW's shrine is up in the hills)
+cut 5 90.5,86
+cut 2.6 90.5,86 87,79
+mark Rage Fang Shrine 90.5,86.5
