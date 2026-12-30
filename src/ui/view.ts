@@ -12,7 +12,7 @@ import { isRanged, isCaster, type ClassId, type GearSlot, type Item, type Style 
 import { DG_MODEL } from '../engine/dungeonModels';
 import { dressOf } from '../engine/dungeons';
 import * as THREE from 'three';
-import { ABILITY_ICON, screenH } from './layout';
+import { ABILITY_ICON } from './layout';
 import { GAME_ICONS } from './gameIcons';
 import { Grip } from './ik';
 import { Lean, Twist, give, giveWay, tip, type Give } from './poise';
@@ -1359,7 +1359,7 @@ export class View {
   // Resolution follows the frame rate: it starts at up to 1.25× on a phone (sharp) and steps down a quarter at a time
   // while frames run slow (to 1×, plain CSS pixels), and back up once there's been plenty of headroom for a while. On a
   // bigger screen both ends shrink so the pixel count stays a phone's (resRange).
-  private ratio = resRange(innerWidth, screenH())[0];
+  private ratio = resRange(innerWidth, innerHeight)[0];
   private frames = 0; private spent = 0; private calm = 0; private stuck = 0;
   /** Shadows held at Low for the session: frames ran slow even at Auto's lowest resolution. */
   private lite = false;
@@ -1388,7 +1388,7 @@ export class View {
   }
 
   /** The canvas's size on the page, kept: asked of the page itself every frame, it laid the whole page out again each time. */
-  readonly box = { clientWidth: innerWidth, clientHeight: screenH() };
+  readonly box = { clientWidth: innerWidth, clientHeight: innerHeight };
   private readonly boxed = new ResizeObserver(() => this.fitBox());
   private fitBox() { const c = this.renderer.domElement; this.box.clientWidth = c.clientWidth; this.box.clientHeight = c.clientHeight; }
 

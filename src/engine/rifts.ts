@@ -51,9 +51,6 @@ const AT = new Map(ROAD.map(st => [st.id, st]));
 export const stepOf = (id: string | undefined): Step | undefined => AT.get(id ?? '');
 /** What a step's called beside its place: the tier whose set it leaves your class, or, the second time round and none for you, that it's harder. */
 export const stepTier = (st: Step, cls: ClassId): string | null => st.set !== null && hasSet(cls, st.set) ? `Tier ${TIER_NAMES[st.set]}` : st.id.endsWith('+') ? 'Harder' : null;
-/** The gear a step's made for (Steve 2026-12-30, picking "the Meeting Stone says which gear each place wants"): the set before its own, epics where your
- *  class has no such set (a Death Knight's first is Tier 7), rares in Tier 0.5's places; none said below that, where the level says it. */
-export const gearFor = (st: Step, cls: ClassId): string | null => !st.set ? null : st.set === 1 ? 'Rare' : hasSet(cls, st.set - 1 as SetTier) ? `Tier ${TIER_NAMES[st.set - 1]}` : 'Epic';
 /** The step before one, on a side's road. */
 export const stepBefore = (id: string, side: Faction): Step | undefined => { const road = ROADS[side]; return road[road.findIndex(st => st.id === id) - 1]; };
 /** Whether a step is open to a side: from its level, whatever's been beaten (Steve 2026-12-30: "Dungeons shouldn't be locked until the previous one is

@@ -55,7 +55,7 @@ import { sharedFinds } from './ui/sharedPool';
 import { hasTitle, titleBy, titleFor, titleShare, titlesFor, withTitle } from './ui/titles';
 import { ACHIEVEMENTS, achievementsOf, CATEGORIES, REGIONS, pointsIn, pointsOf, progressOf, tally, worth, type Achievement, type CategoryId } from './ui/achievements';
 import { completed, doneOf, dropsAt, tallies, zoneTallies, type Found, type Tally } from './ui/dungeonLeft';
-import { roadOf, riftSpot, stepOf, stepTier, gearFor, stepOpen, stepsOpen, type Step } from './engine/rifts';
+import { roadOf, riftSpot, stepOf, stepTier, stepOpen, stepsOpen, type Step } from './engine/rifts';
 import type { Input, Rift, State } from './engine/types';
 import { fetchPicture, hideLoading, keepPlace, loadBar, loadingUp, showLoading } from './ui/loading';
 import { buzz, hushAudio, isMuted, MUSIC_LEVELS, musicSetting, setMuted, setAmbience, setMusic, setMusicSetting, sfx, unlockAudio } from './ui/audio';
@@ -64,8 +64,7 @@ import { matsLine, professionsScreen, readyCount } from './ui/professions';
 import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
-import { FlipPad, flipModeOf, flipWanted, nextPress, PAD_HOLD, padsIn, type FlipMode, type Pad } from './ui/flipPad';
-import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, CORNER, CLUSTER_AT, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, FLIP, FLIP_PAD, flipCover, flipSpots, setCovered, screenH, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
+import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, CORNER, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
@@ -132,15 +131,7 @@ const GUIDE_UNTIL = 3;
 const PAD_KEY = 'laststand-joystick';
 type MoveMode = 'drag' | 'pad' | 'arrows';
 const moveMode = (): MoveMode => (isTablet(innerWidth, innerHeight) ? 'pad' : 'drag'); // (Last Stand, Steve 2026-12-19: one-handed as Questfall: drag anywhere, or drag the big button, to move)
-/** FlipPad mode (`src/ui/flipPad.ts`): by itself, on or off, how much of the screen the pad hides (a share of its width) and whether A and B are swapped. */
-const FLIP_KEY = 'laststand-flippad', FLIP_COVER_KEY = 'laststand-flippad-cover', FLIP_SWAP_KEY = 'laststand-flippad-swap';
-let padIn = padsIn().length > 0, folded = false; // (`folded`: still plugged in, but folded away from the screen)
-const flipMode = (): FlipMode => flipModeOf(localStorage.getItem(FLIP_KEY));
-const flipOn = () => flipWanted(flipMode(), padIn) && !folded && !isTablet(innerWidth, innerHeight), flipSwap = () => localStorage.getItem(FLIP_SWAP_KEY) === '1';
-const flipShare = () => { const v = Number(localStorage.getItem(FLIP_COVER_KEY) ?? FLIP.cover); return Number.isFinite(v) ? Math.min(FLIP.max, Math.max(FLIP.min, v)) : FLIP.cover; };
-/** The page stopped above the pad, before anything asks how big it is. */
-const fitFlip = () => { const px = flipOn() ? flipCover(innerWidth, innerHeight, flipShare()) : 0; setCovered(px); document.documentElement.style.setProperty('--cover', `${px}px`); document.documentElement.classList.toggle('flip', flipOn()); };
-fitFlip(); addEventListener('resize', fitFlip);
+for (const k of ['', '-cover', '-swap']) localStorage.removeItem(`laststand-flippad${k}`); // (FlipPad mode's, taken out: Steve 2026-12-30)
 const guideOn = () => localStorage.getItem(GUIDE_KEY) === '1';
 /** The quest arrow head round him (Settings, on unless switched off: Steve 2026-12-19). */
 const QARROW_KEY = 'laststand-quest-arrow';
@@ -151,6 +142,10 @@ const tipsOn = () => localStorage.getItem(TIPS_KEY) !== '0';
 /** The global cooldown, on trial (Steve 2026-12-30): off unless switched on. */
 const GCD_KEY = 'laststand-gcd';
 const gcdOn = () => localStorage.getItem(GCD_KEY) === '1';
+/** How it's shown, to be picked from (Steve 2026-12-30: every button swept by a bright hand made him "a bit dizzy"): a thin ring round the big button, a faint sweep or a fading shade on them all, or nothing. */
+const GCD_LOOKS = { ring: 'Ring', sweep: 'Soft sweep', fade: 'Fade', none: 'Hidden' } as const, GCD_LOOK_KEY = 'laststand-gcd-look';
+type GcdLook = keyof typeof GCD_LOOKS;
+const gcdLook = (): GcdLook => { const v = localStorage.getItem(GCD_LOOK_KEY); return v && v in GCD_LOOKS ? v as GcdLook : 'ring'; };
 /** Every dungeon and raid open, for trying them out (Settings → Gameplay). */
 const RIFTS_KEY = 'laststand-rifts-any';
 const riftsAny = () => localStorage.getItem(RIFTS_KEY) === '1';
@@ -281,34 +276,22 @@ const BOARD_AT = { tap: 46, mark: 4.6 };
 /** How long a trainer's row is held for its tooltip (ms). */
 const TRAIN_HOLD = 420;
 const LEFTY_KEY = 'laststand-lefty', BUTTONS_W = 300, lefty = () => localStorage.getItem(LEFTY_KEY) === '1';
-const at = (el: HTMLElement, x: number, y: number) => { el.style.left = `${lefty() && !flipOn() ? BUTTONS_W - x : x}px`; el.style.bottom = `${y}px`; };
+const at = (el: HTMLElement, x: number, y: number) => { el.style.left = `${lefty() ? BUTTONS_W - x : x}px`; el.style.bottom = `${y}px`; };
 /** The abilities you have, fanned out evenly round the Charge button (redone when you learn one). Until Charge is
  *  learned, Heroic Strike takes the big button's place and size; when Charge comes, it glides out to its place in the
  *  fan (the buttons ease between places: `#buttons.anim`). */
 let arcKey = '';
 /** The moves known when last drawn (null before the first frame: those aren't new), and those learned but not yet shown
  *  popping in. */
+/** The global cooldown's ring, round the big button. */
+const gcdRing = document.createElement('i'); gcdRing.id = 'gcdring'; let ringWas = 0;
 let knownBefore: Set<AbilityId> | null = null, rankBefore = new Map<AbilityId, number>();
 const freshQueue = new Map<AbilityId, 'fresh' | 'rankup'>(); // (a new move pops in; a new rank of one swells where it is)
 /** How high the cluster's buttons reach (px over its bottom, their rims included): the frames keep above it. */
 let fanTop = STRIKE.y + STRIKE.size / 2 + 5;
 /** The top of the joystick's (or arrow keys') arc of buttons, px over the screen's bottom; 0 with neither. */
 let arcTop = 0;
-/** FlipPad mode: the moves' places over the pad, in the cluster's own px. */
-const flipNow = () => { const f = flipSpots(innerWidth), left = innerWidth - CLUSTER_AT.right - BUTTONS_W, inBox = (p: { x: number; y: number }) => ({ x: p.x - left, y: p.y - CLUSTER_AT.bottom }); return { ...f, inBox }; };
-const put = (el: HTMLElement, p: { x: number; y: number }) => { el.style.left = `${p.x}px`; el.style.bottom = `${p.y}px`; };
 function placeArc(known: AbilityId[], heroicBig = false) {
-  if (flipOn()) {
-    const k = `flip|${known.join()}|${innerWidth}`; if (k === arcKey) return; arcKey = k;
-    const f = flipNow(); fanTop = f.top - CLUSTER_AT.bottom; put(bStrike, f.inBox(f.big));
-    [['A', f.big, FLIP_PAD.big], ...['B', 'X', 'Y', 'R1'].map((key, i) => [key, f.slots[i], FLIP_PAD.slot]), ['R2', f.pops[0], FLIP_PAD.pop]].forEach(([key, spot, size], i) => {
-      const id = `pk${i}`, el = document.getElementById(id) ?? procs.appendChild(Object.assign(document.createElement('i'), { id, className: 'padkey', textContent: key as string })), p = f.inBox(spot as { x: number; y: number });
-      put(el, { x: p.x, y: p.y + (size as number) / 2 * f.k }); el.hidden = key === 'R2' || i > known.length; // (R2's while there's a pop-up: `placeLoot`)
-    });
-    popsKey = '';
-    known.slice(0, f.slots.length).forEach((id, i) => { put(abilityBtn[id], f.inBox(f.slots[i])); abilityBtn[id].classList.remove('big'); });
-    return;
-  }
   const k = `${known.join()}|${heroicBig}`; if (k === arcKey) return; arcKey = k;
   const inFan = heroicBig ? known.filter(id => id !== 'heroic') : known, pos = fan(inFan);
   fanTop = Math.max(STRIKE.y + STRIKE.size / 2, ...inFan.map(id => pos[id]!.y + SLOT_SIZE / 2)) + 5;
@@ -320,30 +303,20 @@ document.addEventListener('animationend', e => { if (e.animationName === 'newfad
 setTimeout(() => $('buttons').classList.add('anim'), 2500); // (no gliding as the game first lays them out)
 /** The pop-ups' places in the second arc: each move always comes up in its own, and Loot takes the first that's free. */
 let procAt: { x: number; y: number }[] = [], cornerBtns: { x: number; y: number }[] = Object.values(CORNER), lootAt = -1;
-/** FlipPad mode: which pop-ups were up when last placed (the first is always R2's). */
-let popsKey = '';
 function placeProcs() {
-  const f = flipOn() ? flipNow() : null; lootAt = -1; popsKey = '';
-  procAt = f ? Array.from({ length: MY_POPS.length + 1 }, (_, i) => f.inBox(f.pops[Math.min(i, f.pops.length - 1)])) : procSpots(innerWidth, cornerBtns, MY_POPS.length + 1);
-  procs.style.setProperty('--pop', `${f ? FLIP_PAD.pop * f.k : PROCS.size}px`);
+  procAt = procSpots(innerWidth, cornerBtns, MY_POPS.length + 1); lootAt = -1;
+  procs.style.setProperty('--pop', `${PROCS.size}px`);
   MY_POPS.forEach((id, i) => at(abilityBtn[id], procAt[i].x, procAt[i].y));
 }
 /** Loot's: it stays put unless a move comes up where it is. */
 function placeLoot(btn: HTMLElement) {
-  if (flipOn()) {
-    const up = MY_POPS.filter(id => !abilityBtn[id].classList.contains('hidden')), key = `|${up.join()}`; if (key === popsKey) return; popsKey = key;
-    up.forEach((id, i) => at(abilityBtn[id], procAt[i].x, procAt[i].y)); at(btn, procAt[up.length].x, procAt[up.length].y);
-    const r2 = document.getElementById('pk5'); if (r2) r2.hidden = !up.length;
-    return;
-  }
   const free = (i: number) => i >= MY_POPS.length || abilityBtn[MY_POPS[i]].classList.contains('hidden');
   if (lootAt >= 0 && free(lootAt)) return;
   lootAt = procAt.findIndex((_, i) => free(i)); at(btn, procAt[lootAt].x, procAt[lootAt].y);
 }
 function placeButtons() {
-  document.body.classList.toggle('lefty', lefty() && !flipOn()); arcKey = '';
+  document.body.classList.toggle('lefty', lefty()); arcKey = '';
   at(bStrike, STRIKE.x, STRIKE.y);
-  if (flipOn()) document.documentElement.style.setProperty('--flipk', String(flipNow().k));
   placeArc([...MY_ARC]);
   placeProcs();
   at(bStyle, STYLE_BTN.x, STYLE_BTN.y);
@@ -472,7 +445,7 @@ async function start() {
   const mapQuests = () => state.givers.map((g, k) => ({ g, k })).filter(x => (x.g.status === 'taken' || x.g.status === 'done') && x.g.where === hereKind(state) && !isErrand(x.g.quest))
     .map(({ g, k }, n) => ({ g, k, q: questDef(state, g.quest), kind: PIN_OF[questDef(state, g.quest).kind] ?? 'find', colour: QUEST_COLOURS[n % QUEST_COLOURS.length], spots: questSpots(state, k) }));
   /** The map as wide as the screen allows and never so tall that the quests under it don't fit. */
-  const fitMap = () => { const shape = zoneMap.shape(), w = Math.min(innerWidth - 2 * EDGE.pad - 8, (screenH() - 160 - mapQuests().length * 52) * shape); wmView.style.width = `${w}px`; wmView.style.aspectRatio = String(shape); };
+  const fitMap = () => { const shape = zoneMap.shape(), w = Math.min(innerWidth - 2 * EDGE.pad - 8, (innerHeight - 160 - mapQuests().length * 52) * shape); wmView.style.width = `${w}px`; wmView.style.aspectRatio = String(shape); };
   const listGoals = (quests: ReturnType<typeof mapQuests>) => {
     const key = `${mapPick}|${zoneMap.shape()}|${quests.map(x => `${x.k}:${x.g.quest}:${x.g.have}:${x.g.status}`).join()}`;
     if (key === mapGoalsKey) return;
@@ -685,7 +658,7 @@ async function start() {
     tipEl.innerHTML = html; tipEl.hidden = false;
     const r = el.getBoundingClientRect(), w = tipEl.offsetWidth;
     tipEl.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
-    tipEl.style.bottom = `${Math.min(screenH() - tipEl.offsetHeight - 8, screenH() - r.top + 14)}px`;
+    tipEl.style.bottom = `${Math.min(innerHeight - tipEl.offsetHeight - 8, innerHeight - r.top + 14)}px`;
   };
   const hideTip = () => { tipEl.hidden = true; };
   /** The buttons bottom left (Hearthstone, bag, Auto-run): a tap does what it does; held, its tooltip shows instead, as
@@ -802,16 +775,14 @@ async function start() {
     // The arrows: the keys' places, the Hearthstone and Auto-run in the T's top corners, the bag over the Hearthstone.
     const A = isTablet(innerWidth, innerHeight) ? ARROW_KEYS_TABLET : ARROW_KEYS, keys = arrowSpots(A);
     for (const k of ['up', 'down', 'left', 'right'] as const) Object.assign(arrowBtn[k].style, { width: `${A.key}px`, height: `${A.key}px`, left: `${keys[k].x - A.key / 2}px`, bottom: bottom(keys[k].y - A.key / 2) });
-    const flip = flipOn(), row = flipSpots(innerWidth), size = FLIP_PAD.round;
-    const arc: Record<string, { x: number; y: number }> = flip ? { hearth: row.hearth, bagbtn: row.bagbtn, pause: row.pause } : mode === 'arrows' ? { hearth: keys.hearth, autorun: keys.autorun, bagbtn: keys.bagbtn } : padArc(P), feed = $('lootfeed'), placed = on || mode === 'arrows' || flip;
-    for (const id of ['hearth', 'bagbtn', 'pause']) Object.assign($(id).style, { width: flip ? `${size}px` : '', height: flip ? `${size}px` : '', left: '', bottom: '' });
+    const arc = mode === 'arrows' ? { hearth: keys.hearth, autorun: keys.autorun, bagbtn: keys.bagbtn } : padArc(P), feed = $('lootfeed'), placed = on || mode === 'arrows';
     for (const [k, c] of Object.entries(arc)) {
-      const el = $(k), w = flip ? size : k === 'autorun' ? 52 : 54;
+      const el = $(k), w = k === 'autorun' ? 52 : 54;
       el.style.left = placed ? `${c.x - w / 2}px` : ''; el.style.bottom = placed ? bottom(c.y - w / 2) : '';
     }
-    arcTop = flip ? 0 : placed ? Math.max(...Object.values(arc).map(c => c.y)) + 27 : 0;
-    feed.style.bottom = flip ? bottom(row.bagbtn.y + size / 2 + 14) : placed ? bottom(arcTop + 18) : '';
-    cornerBtns = Object.values(placed ? arc : CORNER); placeButtons();
+    arcTop = placed ? Math.max(...Object.values(arc).map(c => c.y)) + 27 : 0;
+    feed.style.bottom = placed ? bottom(arcTop + 18) : '';
+    cornerBtns = Object.values(placed ? arc : CORNER); placeProcs();
   };
   addEventListener('resize', fitPad); fitPad();
   controls.onFirstTouch = unlockAudio;
@@ -833,7 +804,7 @@ async function start() {
     if (paused || state.phase !== 'fight') return false;
     // The quest board: its card, if you're by it.
     const bd = boardSpot();
-    if (bd) { const v = new THREE.Vector3(bd.x, heightAt(bd.x, bd.z) + 1.6, bd.z).project(view.camera), sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * screenH();
+    if (bd) { const v = new THREE.Vector3(bd.x, heightAt(bd.x, bd.z) + 1.6, bd.z).project(view.camera), sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight;
       if (Math.hypot(sx - x, sy - y) < BOARD_AT.tap) { if (Math.hypot(bd.x - state.player.pos.x, bd.z - state.player.pos.z) > BOUNTY.reach) showErr('You are too far away!'); else openBoard(); return true; } }
     // The Meeting Stone: the dungeons.
     const st = stoneInUse();
@@ -914,83 +885,12 @@ async function start() {
     near.sort((a, b) => a[0] - b[0]); controls.setAutoRun(false); dropTapClick(); near[0][1]();
     return true;
   };
-  /** FlipPad mode: A by itself, out of a fight: what's lying here, what's beside you, someone out here with an errand; else the big button's move. */
-  const padUse = () => {
-    const p = state.player;
-    if (state.enemies.some(e => e.id === p.target && e.state !== 'dead')) return false;
-    if (!lootBtn.classList.contains('hidden')) { pendingLoot = true; return true; }
-    if (controls.onBigUse()) return true;
-    const k = state.givers.findIndex((g, i) => { if (g.status === 'turned' || !awayAt(g)) return false; const q = giverAt(state, i); return zoneKind(state.worldSeed) === g.where && Math.hypot(q.x - p.pos.x, q.z - p.pos.z) <= HEARTH.talk; });
-    if (k < 0) return false;
-    openQuest(k, true); return true;
-  };
-  const popUp = () => MY_POPS.find(id => !abilityBtn[id].classList.contains('hidden'));
-  const padMove = (b: Pad): AbilityId | undefined => (b === 'a' ? BIG : b === 'r2' ? popUp() : MY_ARC[(['b', 'x', 'y', 'r1'] as Pad[]).indexOf(b)]);
-  const padHeld = new Map<Pad, AbilityId>();
-  const card = (id: string) => { const e = $(id); return e.hidden ? null : e; };
-  // Start and Select each do two things: one let go at once, the other held `PAD_HOLD`.
-  let holding: { b: Pad; t: number; quick: () => void } | null = null;
-  const orHold = (b: Pad, quick: () => void, held: () => void) => { if (holding) clearTimeout(holding.t); holding = { b, quick, t: window.setTimeout(() => { holding = null; held(); }, PAD_HOLD) }; };
-  const flipPadMenu = () => overlay.querySelector<HTMLElement>('.confirm') ?? card('learned') ?? card('questcard') ?? card('worldmap') ?? (overlay.classList.contains('on') ? overlay : null) ?? card('deathbox');
-  // The map, the inventory and the character, side by side: L1 and R1 go between them (Steve 2026-12-29), and a strip above the pad says which.
-  const TABS = ['map', 'bag', 'char'] as const;
-  let tabWas = '';
-  const tabOf = (m: HTMLElement | null): typeof TABS[number] | null => (!m || !live || state.phase !== 'fight' || state.player.flight ? null : m === worldmap ? 'map'
-    : m !== overlay || charFrom !== 'pause' ? null : m.querySelector('#bagclose') ? 'bag' : m.querySelector('#chclose') ? 'char' : null);
-  const flipPad = new FlipPad({
-    menu: () => { const m = flipPadMenu(), t = tabOf(m) ?? ''; if (t !== tabWas) { tabWas = t; if (t) document.body.dataset.tab = t; else delete document.body.dataset.tab; } return m; },
-    turn: by => {
-      const m = flipPadMenu(), at = tabOf(m); if (!at) return;
-      const to = TABS[(TABS.indexOf(at) + by + TABS.length) % TABS.length]; sfx.pick();
-      if (at === 'map') { closeMap(); paused = true; keepRun(); void pushNow(); } else if (at === 'bag') seenBag(); else seenWorn();
-      if (to === 'bag') bagScreen('pause'); else if (to === 'char') characterScreen('pause'); else { portrait?.dispose(); portrait = null; resumeGame(); openMap(); }
-    },
-    run: way => { controls.flipMove = way; },
-    down: b => {
-      unlockAudio();
-      if (b === 'start' && state.phase !== 'fight') { pauseBtn.click(); return; }
-      if (paused || state.phase !== 'fight') return;
-      if (b === 'start') { orHold(b, () => pauseBtn.click(), () => { if (!state.player.flight) useHearth(); }); return; }
-      if (b === 'select') { orHold(b, openMap, () => { if (!state.player.flight) openBag(); }); return; }
-      if (b === 'l1') { controls.padCycle(1); return; }
-      if (b === 'l2') { controls.setAutoRun(!controls.autoRun); return; }
-      if (b === 'a' && padUse()) return;
-      const id = padMove(b); if (id) { padHeld.set(b, id); controls.padPress(id); }
-    },
-    up: b => {
-      if (holding?.b === b) { const { t, quick } = holding; clearTimeout(t); holding = null; if (flipOn() && !flipPadMenu()) quick(); return; }
-      const id = padHeld.get(b); if (id) { padHeld.delete(b); controls.padLift(id); } },
-    swapped: flipSwap,
-    found: there => document.documentElement.classList.toggle('padded', there), // (no pause button while there's one: Start is it)
-  });
-  flipPad.set(flipOn());
-  const fitPads = () => { fitFlip(); flipPad.set(flipOn()); dispatchEvent(new Event('resize')); };
-  // (Plugged in, once a button's pressed, or pulled out: the mode comes and goes by itself.)
-  let settingsAgain = () => {};
-  const padFits = (change: () => void) => {
-    const was = flipOn(); change(); if (flipOn() === was) return;
-    fitPads(); if (!overlay.classList.contains('on')) return; // (a closed screen's words stay on the page)
-    if (document.getElementById('sflip')) settingsAgain(); else if (document.getElementById('resume')) pauseMenu();
-  };
-  // Folded away while it's plugged in, which nothing tells us (Steve 2026-12-29): a tap where it was, on words it hides while it's there, brings
-  // the whole screen back, and a press on it FlipPad mode.
-  let unwatch = () => {};
-  const fold = (away: boolean) => { unwatch(); padFits(() => { folded = away; }); if (away) unwatch = nextPress(() => fold(false)); };
-  document.documentElement.append($('unfold')); // (out of the page, which ends above it)
-  $('unfold').addEventListener('click', () => fold(true));
-  const padChanged = () => {
-    const was = flipOn(), had = padIn, there = padsIn().length > 0;
-    if (!there) unwatch();
-    padFits(() => { padIn = there; if (!there) folded = false; });
-    if (had && !there && was && live && !paused && state.phase === 'fight' && fighting()) pauseBtn.click(); // (come loose in a fight: Steve 2026-12-29)
-  };
-  addEventListener('gamepadconnected', padChanged); addEventListener('gamepaddisconnected', padChanged);
   controls.lookAbove = () => (view.cameraMode === 'behind' ? Infinity : -1); // (from behind, a drag anywhere off the button, or a tablet's joystick, turns the camera; the high view doesn't turn)
   controls.bigOnly = moveMode() === 'drag'; document.body.classList.toggle('bigonly', controls.bigOnly); // (Last Stand: the big button is the only stick)
   controls.lookAboveAuto = () => Infinity; // (auto-running: a drag anywhere steers, Steve 2026-12-19)
   controls.onLook = d => view.look(d);
   controls.onPitch = d => view.tilt(d);
-  const resize = () => view.resize(innerWidth, screenH());
+  const resize = () => view.resize(innerWidth, innerHeight);
   addEventListener('resize', resize); resize();
 
   let seed = (Date.now() % 100000) + 1;
@@ -1120,7 +1020,7 @@ async function start() {
   const hintEl = $('hint');
   const sayHint = (text: string, more = '') => {
     const f = $('face').getBoundingClientRect(); // (off the top as a ghost on a tablet: then where the last one was, or the stylesheet's place)
-    hintEl.textContent = text; if (more) hintEl.append(Object.assign(document.createElement('small'), { textContent: more })); if (f.top > screenH() / 3) hintEl.style.bottom = `${screenH() - f.top + HINT.above}px`;
+    hintEl.textContent = text; if (more) hintEl.append(Object.assign(document.createElement('small'), { textContent: more })); if (f.top > innerHeight / 3) hintEl.style.bottom = `${innerHeight - f.top + HINT.above}px`;
     hintEl.classList.remove('on'); void hintEl.offsetWidth; hintEl.classList.add('on');
   };
   /** A step done, shown or not: its hint never comes up again, on any character (till Reset hints). */
@@ -1418,7 +1318,7 @@ async function start() {
   // As tall as there's room for: down to just above the highest button under it (more abilities learnt, it shrinks back).
   const qFit = () => {
     const box = qList.getBoundingClientRect();
-    let floor = screenH();
+    let floor = innerHeight;
     for (const b of document.querySelectorAll<HTMLElement>('#buttons .btn, #loot')) {
       if (!b.offsetParent) continue;
       const r = b.getBoundingClientRect();
@@ -2324,7 +2224,7 @@ async function start() {
       q('.art').innerHTML = `<span class="zone">${zoneIcon(st.zone)}</span>`;
       q('.tolore span').textContent = placeLore(st.zone); // (how its story starts, beside its picture; tapped, all of it and its bosses')
       // What's left there (its set has a line of its own, below).
-      const gear = gearFor(st, profile.cls); q('.left').innerHTML = (gear ? `<p>Suggested gear<b>${gear}</b></p>` : '') + leftLines(tallies(st, found));
+      q('.left').innerHTML = leftLines(tallies(st, found));
       const rep = REPUTATION.on ? repAt(st.zone, sideOf(state.townSeed)) : null; if (rep) q('.left').innerHTML += `<p>${esc(REPS[rep].name)}<b>${STANDINGS[standingWith(state.recent, rep)]}</b></p>`;
       q('.toarms').hidden = !one;
       const got = set === null ? null : setGot(set);
@@ -2693,12 +2593,11 @@ async function start() {
     wireBack(() => (from === 'pause' ? pauseMenu() : title()));
   };
   type SettingsPage = 'game' | 'camera' | 'ui' | 'sound';
-  const PAD_KEYS = [['D-pad', 'Move'], ['A', 'Primary, use, loot'], ['B X Y R1', 'Your four slots'], ['R2', 'Pop-up ability'], ['L1', 'Next target'], ['L2', 'Auto-run'], ['Start', 'Pause; hold for the Hearthstone'], ['Select', 'Map; hold for the inventory']];
   const settingsPage = (page: SettingsPage, from: 'home' | 'pause', again = false) => {
-    const again_ = () => settingsPage(page, from, true); settingsAgain = again_;
+    const again_ = () => settingsPage(page, from, true);
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
-      game: `<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="shints" class="alt"${tipsOn() && !done.size ? ' disabled' : ''}>${tipsOn() && !done.size ? 'Hints reset' : 'Reset hints'}</button><button id="slefty" class="alt">Left hand mode: ${lefty() ? 'On' : 'Off'}</button>${isTablet(innerWidth, innerHeight) ? '' : `<button id="sflip" class="alt">FlipPad mode: ${{ auto: 'Auto', on: 'On', off: 'Off' }[flipMode()]}</button>`}${flipOn() ? `<div class="row zoom"><button id="fless" class="alt" aria-label="Less room for the pad">−</button><span>Pad height ${Math.round(flipShare() / FLIP.cover * 100)}%</span><button id="fmore" class="alt" aria-label="More room for the pad">+</button></div><button id="sswap" class="alt">A and B: ${flipSwap() ? 'Swapped' : 'Normal'}</button><div class="padkeys">${PAD_KEYS.map(([k, does]) => `<b>${k}</b><span>${does}</span>`).join('')}</div>` : ''}<button id="sgcd" class="alt">Global cooldown: ${gcdOn() ? 'On' : 'Off'}</button><button id="srifts" class="alt">Dungeons: ${riftsAny() ? 'All open' : 'As you reach them'}</button>`,
+      game: `<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="shints" class="alt"${tipsOn() && !done.size ? ' disabled' : ''}>${tipsOn() && !done.size ? 'Hints reset' : 'Reset hints'}</button><button id="slefty" class="alt">Left hand mode: ${lefty() ? 'On' : 'Off'}</button><button id="sgcd" class="alt">Global cooldown: ${gcdOn() ? 'On' : 'Off'}</button>${gcdOn() ? `<button id="sgcdlook" class="alt">Cooldown display: ${GCD_LOOKS[gcdLook()]}</button>` : ''}<button id="srifts" class="alt">Dungeons: ${riftsAny() ? 'All open' : 'As you reach them'}</button>`,
       camera: `${BEHIND_VIEW ? `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button>` : ''}<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
@@ -2714,13 +2613,11 @@ async function start() {
     on('sguide', () => localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'));
     on('sqarrow', () => localStorage.setItem(QARROW_KEY, qArrowOn() ? '0' : '1'));
     on('sgcd', () => localStorage.setItem(GCD_KEY, gcdOn() ? '0' : '1'));
+    on('sgcdlook', () => { const all = Object.keys(GCD_LOOKS) as GcdLook[]; localStorage.setItem(GCD_LOOK_KEY, all[(all.indexOf(gcdLook()) + 1) % all.length]); });
     on('srifts', () => localStorage.setItem(RIFTS_KEY, riftsAny() ? '0' : '1'));
     on('stips', () => localStorage.setItem(TIPS_KEY, tipsOn() ? '0' : '1'));
     on('shints', () => { done.clear(); keepHints(done); movedFor = 0; profile.hints = profile.hints?.filter(h => h !== 'cool' && h !== 'short' && h !== 'run'); saveProfile(profile); localStorage.setItem(TIPS_KEY, '1'); }); // (each shown again as it's next needed, helper tips back on for them)
     on('slefty', () => { localStorage.setItem(LEFTY_KEY, lefty() ? '0' : '1'); placeButtons(); });
-    const flipTo = (key: string, v: string) => { localStorage.setItem(key, v); if (folded) fold(false); fitPads(); };
-    const coverBy = (d: number) => flipTo(FLIP_COVER_KEY, String(Math.round(Math.min(FLIP.max, Math.max(FLIP.min, flipShare() + d)) * 100) / 100));
-    on('sflip', () => flipTo(FLIP_KEY, { auto: 'on', on: 'off', off: 'auto' }[flipMode()])); on('fless', () => coverBy(-FLIP.step)); on('fmore', () => coverBy(FLIP.step)); on('sswap', () => flipTo(FLIP_SWAP_KEY, flipSwap() ? '0' : '1'));
     on('spad', () => { // (Drag → Joystick → Arrows; a tablet has no Drag)
       const m = moveMode(), next: MoveMode = m === 'drag' ? 'pad' : m === 'pad' ? 'arrows' : isTablet(innerWidth, innerHeight) ? 'pad' : 'drag';
       localStorage.setItem(PAD_KEY, next === 'arrows' ? 'arrows' : next === 'pad' ? '1' : '0'); fitPad();
@@ -3151,13 +3048,11 @@ async function start() {
   });
   function resumeGame() { overlay.classList.remove('on', 'page'); inRun = false; charFrom = 'home'; paused = false; last = performance.now(); setTimeout(keepRun, 0); }
   function pauseMenu() {
-    const flip = flipOn(), hush = () => `${SPEAKER(isMuted())}${isMuted() ? 'Unmute' : 'Mute'}`; // (FlipPad mode: a button like the rest, at the top, for the D-pad to come to)
-    show(`${flip ? '' : `<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button>`}<h1>Paused</h1>
-      ${flip ? `<button id="pmute" class="alt">${hush()}</button>` : ''}
+    show(`<button id="mute" class="corner" aria-label="${isMuted() ? 'Unmute' : 'Mute'}">${SPEAKER(isMuted())}</button><h1>Paused</h1>
       <button id="pstats" class="alt">Settings</button>
       <button id="quit" class="alt">Log out</button>
       <button id="resume">Close</button>`); // (Close at the foot, back to the game, as WoW's Return to Game; Steve 2026-12-17)
-    if (flip) $('pmute').addEventListener('click', () => { toggleMute(); $('pmute').innerHTML = hush(); }); else $('mute').addEventListener('click', toggleMute);
+    $('mute').addEventListener('click', toggleMute);
     $('pstats').addEventListener('click', () => settingsScreen('pause'));
     $('resume').addEventListener('click', resumeGame);
     // Quit: logging out, as WoW's. Nothing ends: the world's kept just as it is (where he is, his quests) and it's to
@@ -3482,7 +3377,10 @@ async function start() {
       for (const [id, how] of freshQueue) { const b = abilityBtn[id]; b.classList.remove('fresh', 'rankup'); void b.offsetWidth; b.classList.add(how); }
       sfx.learn(); buzz([10, 30, 20]); freshQueue.clear();
     }
-    const pause = gcdOf(CLS, state.style, state.paced);
+    const pause = gcdOf(CLS, state.style, state.paced), look = gcdLook(), shaded = look === 'sweep' || look === 'fade';
+    if (gcdRing.parentElement !== abilityBtn[BIG]) abilityBtn[BIG].append(gcdRing);
+    const ringAt = pause && look === 'ring' ? Math.ceil(p.gcd / pause * 90) / 90 : 0;
+    if (ringAt !== ringWas) { ringWas = ringAt; gcdRing.style.setProperty('--left', String(ringAt)); gcdRing.classList.toggle('on', ringAt > 0); }
     for (const id of MY_IDS) {
       if (BIGS.includes(id) && id !== BIG) continue;
       const b = abilityBtn[id], known = m0.knows(id) && (id === BIG || MY_ARC.includes(id) || MY_POPS.includes(id));
@@ -3498,15 +3396,15 @@ async function start() {
         const n = (sk.poison ? p.poison : sk.quick ? p.quick?.n : sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) ?? 0, had = Number(b.dataset.n || 0);
         if (n !== had) { b.dataset.n = String(n || ''); if (n < had && n < lastFew((sk.poison ?? sk.quick ?? sk.next ?? sk.petNext)!.n)) runningOut(b); }
       }
-      // (The global cooldown: a lighter sweep, the icon left bright, so a move with a cooldown of its own still to run stands out.)
-      const gcd = OFF_GCD.includes(base) || !pause ? 0 : p.gcd / pause, own = cd > 0 && cd * full > gcd * pause;
+      // (The global cooldown: calm, no hand and no glint, so a move with a cooldown of its own still to run stands out.)
+      const gcd = OFF_GCD.includes(base) || !pause || !shaded ? 0 : p.gcd / pause, own = cd > 0 && cd * full > (OFF_GCD.includes(base) ? 0 : p.gcd);
       b.style.setProperty('--cd', String(Math.ceil((own ? cd : gcd) * 180) / 180)); // (in steps of 2°: painted afresh each time it moves)
       // (And its own cooldown in seconds, as OmniCC's: Steve 2026-12-26.)
       const secs = own ? Math.ceil(cd * full) : 0, num = cdEl[id] ??= b.querySelector<HTMLElement>('.cd')!, says = !secs ? '' : secs > 90 ? `${Math.ceil(secs / 60)}m` : String(secs);
       if ((num.dataset.s ?? '') !== says) num.dataset.s = says;
-      const was = b.classList.contains('cooling') ? 'own' : b.classList.contains('pausing') ? 'gcd' : '', waits = own || gcd > 0;
-      if (waits) b.classList.remove('glint', 'full'); else if (was) { b.classList.add('glint'); b.classList.toggle('full', was === 'own'); } // (ready: its rim glints)
-      b.classList.toggle('cooling', own); b.classList.toggle('pausing', !own && gcd > 0);
+      const was = b.classList.contains('cooling'), waits = own || gcd > 0;
+      if (waits) b.classList.remove('glint', 'full'); else if (was) b.classList.add('glint', 'full'); // (ready: its rim glints)
+      b.classList.toggle('cooling', own); b.classList.toggle('pausing', !own && gcd > 0); b.classList.toggle('fades', look === 'fade');
       b.classList.toggle('next', p.press?.id === id); // (pressed during it: goes off as it ends)
       // Lit only with the rage and an enemy in range. Else (Steve 2026-12-18): grey with nothing in range; red when what
       // you're targeting is in range but you're short of rage (Focus, Mana).
@@ -3524,7 +3422,7 @@ async function start() {
     for (const k of ['focus', 'mana', 'dread'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
     // Health and rage over his head.
     // (his frame and his target's: just above the ability fan's top button, Steve 2026-12-20)
-    const oh = view.overHead(), clear = flipOn() ? 0 : framesFoot() - Math.max(fanTop, arcTop) - FRAMES_CLEAR; // (and over the joystick's arc on a tablet; FlipPad mode has them along the top, style.css)
+    const oh = view.overHead(), clear = framesFoot() - Math.max(fanTop, arcTop) - FRAMES_CLEAR; // (and over the joystick's arc on a tablet)
     frames.style.transform = `translateY(${Math.round(clear)}px)`;
     castbar.style.transform = `translate(${Math.round(oh.x - 70)}px, ${Math.round(oh.y - 30)}px)`; // (over his head)
     drawTarget(tgt); drawEncounter(); drawDebuffPops(); drawPlates(tgt); drawLootNames(realDt);
