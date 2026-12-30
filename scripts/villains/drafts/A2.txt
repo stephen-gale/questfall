@@ -1,0 +1,15 @@
+Foreman Bonds | rogue human he hair=1c1614 cut=long beard=droop | suit leather320; shoulders bare; main heavy_mithril_axe axe
+Magistrate Burnside | mage human he hair=7c3c24 cut=thinning beard=goatee | suit cloth320; hands bare; shoulders bare
+Clerk Horrace Whitesteed | mage human he hair=6c4c34 cut=long beard=tuft | suit cloth321; hands bare; shoulders bare
+Miner Hackett | rogue human he hair=1c1614 cut=long beard=full | suit leather321; -wrists; wrists bare; two foremans_reaver axe; shoulders bare
+Ricter | rogue deathless he hair=1c2c28 cut=thinning face=Strapped skin=a9b6c0 | suit leather322; wrists bare; hands bare; main cross_dagger dagger; shoulders bare
+Alina | rogue deathless she hair=5c2c5c face=Stitched skin=98a860 | suit leather325; wrists bare; hands bare; main cross_dagger dagger; shoulders bare
+Dermot | rogue deathless he hair=4c4024 cut=thinning face=Rotting_Drooler skin=b0aed0 | suit leather323; wrists bare; hands bare; main cross_dagger dagger; shoulders bare
+Kegan Darkmar | rogue deathless he hair=2c2434 cut=balding face=Toothy skin=b0c4b8 | suit leather324; wrists bare; hands bare; main cross_dagger dagger; shoulders bare
+Baron Vardus | rogue human he hair=7c2c1c cut=thinning beard=goatee | suit leather326; wrists bare; hands bare; shoulders bare; main barovian_sword
+Mayor Quimby | rogue human he hair=8c8c90 beard=moustache beardhair=d0c8c0 | hat cap 7a3478 d0983c; suit leather327; hands bare; shoulders bare; main barons_scepter mace
+Jailor Borhuin | rogue human he hair=17120f skin=8a5030 cut=long beard=goatee | suit leather328; shoulders bare
+Harold Lane | rogue human he hair=1c1614 | suit leather329; shoulders leather329; two tribal_spear polearm
+Squeeg Idolhunter | mage dwarf he hair=8c2c14 cut=bald | suit cloth322; head cloth322; shoulders cloth322
+Prospector Khazgorm | knight dwarf he hair=b86820 | suit plate320; head plate320; shoulders bare; two foremans_reaver axe
+Mercutio Filthgorger | mage dwarf he hair=4c4c4e cut=thinning beard=dwarf skin=cc8250 | suit cloth323; wrists bare; shoulders bare
