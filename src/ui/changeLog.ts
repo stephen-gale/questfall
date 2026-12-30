@@ -5,7 +5,7 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-30', lines: [
-    'Dungeons and raids open at their level; the Meeting Stone suggests the gear for each',
+    'Dungeons and raids open at their level, no longer locked behind the one before',
     'Bosses fight harder, in dungeons, raids and quests; dungeon mobs are a little easier',
     'Global cooldown: switch it on in Settings, Gameplay to try it; four ways to show it',
     'Rares hidden till you\'re near, then a hunt with all else done; villains marked on maps too',
