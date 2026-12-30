@@ -248,7 +248,7 @@ def violetcitadel():
 ALL = { 'dolanaar': lambda: treetower('lm_pt_dolanaar', EVIOLET, EBARK, PINKLIT, 830), 'auberdine': lambda: twohall('lm_pt_auberdine', ETEAL, 831), 'astranaar': astranaar, 'nighthaven': lambda: twohall('lm_pt_nighthaven', EJADE, 833, wood=P('#5c5a50', '#6e6c60', 0.74, 0.3), lit=TEALLIT), 'sanctuary': sanctuary, 'nijeltower': nijel,
     'cenhold': lambda: cenarion('lm_pt_cenhold', Stone('#80707a', '#70626c', '#907e88', '#9e8c92', '#5e505a', '#42383e'), 836), 'cenrefuge': lambda: cenarion('lm_pt_cenrefuge', Stone('#5c6884', '#505c78', '#687494', '#7884a0', '#444e68', '#30384c'), 837, GLOW),
     'feathermoon': lambda: treetower('lm_pt_feathermoon', EJADE, GREYBARK, TEALLIT, 840, leaf=CROWN_G, spike=True), 'sylvanaar': lambda: treetower('lm_pt_sylvanaar', ETEAL, PALEBARK, TEALLIT, 841, leaf=Paint('#5c5434', top='#847a48', dark=0.6, blotch=0.4), spike=True), 'stonecolonnade': colonnade, 'thalanaar': thalanaar,
-    'honorhold': honorhold, 'allerian': allerian, 'telaar': telaar, 'wildhammer': wildhammer, 'northkeep': lambda: northkeep('lm_pt_northkeep', 860), 'northkeepsnow': lambda: northkeep('lm_pt_northkeepsnow', 861, True), 'amberpine': amberpine, 'argentstand': argentstand, 'argentgate': argentvanguard, 'violetcitadel': violetcitadel }
+    'honorhold': honorhold, 'allerian': allerian, 'telaar': telaar, 'wildhammer': wildhammer, 'amberpine': amberpine, 'argentstand': argentstand, 'violetcitadel': violetcitadel }
 if __name__ == '__main__':
     for n, f in ALL.items():
         if not WANT or n in WANT: f().export(OUT)

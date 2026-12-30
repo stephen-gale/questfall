@@ -256,7 +256,7 @@ def morganruin():
     for s in (-1, 1): k.box((0.8, 0.8, 1.5), (s * 3.0, -2.2, 0), paint=st.tones[1]); k.box((1.0, 1.0, 0.24), (s * 3.0, -2.2, 1.5), paint=st.trim); k.cyl(0.42, 0.55, 0.3, (s * 3.0, -2.2, 1.74), n=8, paint=st.foot)
     k.fire(-1.9, -3.0, 0.8); return k
 
-ALL = { 'senttower': senttower, 'lionspride': lionspride, 'lakehall': lambda: townhall('lm_pt_lakehall', Roof('#702018', '#5e1a14', '#461410'), WALLP, 803), 'darkhall': lambda: townhall('lm_pt_darkhall', DARK_R, GLOOMW, 804, GLASSG, GLASSG, wood=P('#4a4650', '#5c5862', 0.72, 0.3), stone=COLD),
+ALL = { 'senttower': senttower, 'lakehall': lambda: townhall('lm_pt_lakehall', Roof('#702018', '#5e1a14', '#461410'), WALLP, 803), 'darkhall': lambda: townhall('lm_pt_darkhall', DARK_R, GLOOMW, 804, GLASSG, GLASSG, wood=P('#4a4650', '#5c5862', 0.72, 0.3), stone=COLD),
     'southhall': lambda: townhall('lm_pt_southhall', OLD_R, GREYB, 805, belfry=True, wood=P('#665e54', '#786e62', 0.72, 0.3)),
     'thunderbrew': lambda: slabinn('lm_pt_thunderbrew', SLAB, SNOW, 806, True), 'stoutlager': lambda: slabinn('lm_pt_stoutlager', PALEST, Paint('#4c6a2a', top='#6e8a3a', dark=0.65, blotch=0.35), 812, cloth=REDCLOTH),
     'menethilkeep': lambda: citadel('lm_pt_menethilkeep', PALEST, SLATE_B, 813, True), 'foothold': foothold, 'nethergarde': nethergarde, 'lhchapel': lhchapel, 'thoriumtower': irontower_t, 'morganruin': morganruin }

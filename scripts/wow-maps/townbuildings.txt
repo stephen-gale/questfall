@@ -43,18 +43,18 @@ Redridge_Townhall_Nowall = lakehall
 == redridge horde Three Corners ~pictures
 Elwynnlionbridge
 
-== dunmorogh alliance Kharanos ~
-Snow_Blacksmith
-Hovel_Machine
-Snow_Inn
+== dunmorogh alliance Kharanos
+Snow_Blacksmith = dwsmiths
+Hovel_Machine = dwhovels
+Snow_Inn = thunderbrew (Thunderbrew Distillery)
 
 == dunmorogh horde Misty Pine Refuge ~pictures
 Snow_Hovel
 
-== lochmodan alliance Thelsamar ~
-Mud_Hovel x4
-Mud_2Story x2
-Wet_Inn
+== lochmodan alliance Thelsamar
+Mud_Hovel x4 = dwhovelg
+Mud_2Story x2 = dwhouseg
+Wet_Inn = stoutlager (Stoutlager Inn)
 
 == lochmodan horde Grizzlepaw Ridge ~pictures
 Md_Mushroomden
@@ -106,11 +106,11 @@ Trollhut01 - a troll's hut on the hill behind, not the camp's: ours is the Argen
 == alterac horde Frostwolf Village ~pictures
 (nothing under this name: tents, or a place of WoW's with no buildings)
 
-== hinterlands alliance Aerie Peak ~
-Wet_Dwarfbarracks
-Dwarven_Griffonaviary
-Wetland_Blacksmith
-Dwarven_Guardtower
+== hinterlands alliance Aerie Peak
+Wet_Dwarfbarracks = dwkeepg (Wildhammer Keep)
+Dwarven_Griffonaviary - the zone's own landmark, the great gryphon
+Wetland_Blacksmith = dwsmithg
+Dwarven_Guardtower = dwtowerg
 
 == hinterlands horde Revantusk Village ~pictures
 Trollshop01
@@ -154,15 +154,15 @@ Duskwoodfarmhouseburnt = huburntd
 == epl alliance Light's Hope Chapel
 Duskwoodchapel = lhchapel
 
-== badlands alliance Hammertoe's Digsite ~
-(nothing under this name: tents, or a place of WoW's with no buildings)
+== badlands alliance Hammertoe's Digsite
+(nothing under this name: tents, or a place of WoW's with no buildings) - a dwarven dig: ours is tents and awnings
 
 == badlands horde Kargath ~pictures
 Orcmedium
 Orctower
 
-== searinggorge alliance Thorium Point ~
-Darkirontower
+== searinggorge alliance Thorium Point
+Darkirontower = thoriumtower
 
 == peaks alliance Morgan's Vigil
 Outlandruinedmagetower = morganruin
@@ -172,9 +172,9 @@ Duskwoodfarmhouseburnt = huburntd
 == peaks horde Flame Crest ~pictures
 Md_Mushroomden
 
-== swamp alliance The Harborage ~
-Outland_Draeni_Hut_1 x2
-Draenihuthooded01
+== swamp alliance The Harborage
+Outland_Draeni_Hut_1 x2 = drhut
+Draenihuthooded01 = drhood
 
 == swamp horde Stonard ~pictures
 Swamptrollburrow x3
@@ -215,24 +215,24 @@ Orczeppelinhouse_Gromgol
 Orctower x2
 Orcblacksmith
 
-== teldrassil alliance Dolanaar ~
-Nightelfdruidtower
-Nightelfmoonwellornate
-Nightelfinn
-Nightelfsmallhouse
+== teldrassil alliance Dolanaar
+Nightelfdruidtower = dolanaar
+Nightelfmoonwellornate = newell
+Nightelfinn = neinn
+Nightelfsmallhouse = nehouse
 
 == teldrassil horde The Cleft ~pictures
 (nothing under this name: tents, or a place of WoW's with no buildings)
 
-== darkshore alliance Auberdine ~
-Dsnightelfhunterslodge
-Dsnightelfinn
-Darkshoredocks03
-Dsnightelf2Story
-Darkshorebridge01
-Darkshorebridge03 x2
-Dsnightelfmoonwellornate
-Dsnightelfsmallhouse
+== darkshore alliance Auberdine
+Dsnightelfhunterslodge = auberdine
+Dsnightelfinn = neinnd
+Darkshoredocks03 - a dock of the shore (docs/docks.md)
+Dsnightelf2Story = necrossd
+Darkshorebridge01 - a bridge (docs/bridges.md)
+Darkshorebridge03 x2 - a bridge (docs/bridges.md)
+Dsnightelfmoonwellornate = newell
+Dsnightelfsmallhouse = nehoused
 
 == darkshore horde The Long Wash ~pictures
 Elvendestroyerwreckback
@@ -241,13 +241,13 @@ Huruinedbuildingssmall01
 Wreckedbuildinghcorner02
 Giantseaturtle02
 
-== moonwood alliance Astranaar ~
-Nightelfhunterslodge
-Kalidarbridge01 x2
-Nightelfinn
-Nightelfsmallhouse x2
-Nightelf2Story
-Kalidardock01
+== moonwood alliance Astranaar
+Nightelfhunterslodge = astranaar
+Kalidarbridge01 x2 - a bridge (docs/bridges.md)
+Nightelfinn = neinn
+Nightelfsmallhouse x2 = nehouse
+Nightelf2Story = necross
+Kalidardock01 - a dock of the shore (docs/docks.md)
 
 == moonwood horde Splintertree Post ~pictures
 Orctower x3
@@ -255,11 +255,11 @@ Orchut
 Md_Hordemine
 Orcinn
 
-== canyons alliance Stonetalon Peak ~
-Dsnightelfmoonwellornate
-Dsnightelfsmallhouse
-Dsnightelfinn
-Nightelftent01_Pvp
+== canyons alliance Stonetalon Peak
+Dsnightelfmoonwellornate = newell
+Dsnightelfsmallhouse = nehoused
+Dsnightelfinn = neinnd
+Nightelftent01_Pvp = netent
 
 == canyons horde Sun Rock Retreat ~pictures
 Taurendruidtent
@@ -301,8 +301,8 @@ Orcbarracks
 Orcinn
 Orcblacksmith
 
-== mulgore alliance Bael'dun Digsite ~
-(nothing under this name: tents, or a place of WoW's with no buildings)
+== mulgore alliance Bael'dun Digsite
+(nothing under this name: tents, or a place of WoW's with no buildings) - a dwarven dig: ours is tents and awnings
 
 == mulgore horde Bloodhoof Village ~pictures
 Taurenchickenhut
@@ -314,8 +314,8 @@ Taurentallhut
 Taurendruidtent
 Taurenshamantent
 
-== thousandneedles alliance Thalanaar ~
-Nightelfmoonwell
+== thousandneedles alliance Thalanaar
+Nightelfmoonwell = newellp
 
 == thousandneedles horde Freewind Post ~pictures
 Taurenhutd
@@ -323,18 +323,18 @@ Taurentepee
 Thousandneedleselevator
 1000Needlesbridge x4
 
-== desolace alliance Nijel's Point ~
-Classicalelfruin02 x2
-Classicalelfruin10
-Classicalelfruin04
-Classicalelfruin05 x2
-Classicalelfruin01
-Nightelfoutpost
-Classicalelfruin06
-Classicalelfruin07 x2
-Classicalelfruin08 x2
-Nightelfmoonwellornate
-Nightelfinn
+== desolace alliance Nijel's Point
+Classicalelfruin02 x2 = neruin
+Classicalelfruin10 = neruin
+Classicalelfruin04 = neruin
+Classicalelfruin05 x2 = neruin
+Classicalelfruin01 = neruin
+Nightelfoutpost = neoutpost
+Classicalelfruin06 = neruin
+Classicalelfruin07 x2 = neruin
+Classicalelfruin08 x2 = neruin
+Nightelfmoonwellornate = newell
+Nightelfinn = neinn
 
 == desolace horde Shadowprey Village ~pictures
 Trollshop01 x4
@@ -342,12 +342,12 @@ Ratchet_Dock
 Trollshoppingmall01 x2
 Troll_Hotel01
 
-== forest alliance Feathermoon Stronghold ~
-Feathermoon_Dock
-Dsnightelfhunterslodge
-Dsnightelf2Story
-Dsnightelfdruidtower
-Dsnightelfinn
+== forest alliance Feathermoon Stronghold
+Feathermoon_Dock - a dock of the shore (docs/docks.md)
+Dsnightelfhunterslodge = auberdine
+Dsnightelf2Story = necrossd
+Dsnightelfdruidtower = feathermoon
+Dsnightelfinn = neinnd
 
 == forest horde Camp Mojache ~pictures
 Taurenlonghouse
@@ -393,22 +393,22 @@ Tanarisgoblinwallgatebig = gzgate
 == crater alliance Marshal's Refuge
 Md_Junglecave_Crystal - the cave behind the camp: ours is tents before the cliff
 
-== silithus alliance Cenarion Hold ~
-Dsnightelf2Story
-Nightelfoutpost_Silithus
-Elventowersilithus01
-Dsnightelfmoonwell
-Nightelftent02_Pvp
+== silithus alliance Cenarion Hold
+Dsnightelf2Story = necrossd
+Nightelfoutpost_Silithus = neoutpost
+Elventowersilithus01 = cenhold
+Dsnightelfmoonwell = newellp
+Nightelftent02_Pvp = netentw
 
-== cove alliance Talrendis Point ~
-(nothing under this name: tents, or a place of WoW's with no buildings)
+== cove alliance Talrendis Point
+No buildings of its own - tents: `taltent`, from its pictures
 
 == cove horde Valormok ~pictures
 (nothing under this name: tents, or a place of WoW's with no buildings)
 
-== felwood alliance Emerald Sanctuary ~
-Taurentepee
-Dsnightelfsmallhouse
+== felwood alliance Emerald Sanctuary
+Taurentepee = sanctuary
+Dsnightelfsmallhouse = nehoused
 
 == felwood horde Bloodvenom Post ~pictures
 Taurentepee
@@ -421,18 +421,18 @@ Kl_Goblin_Igloo_C x3 = evhut
 Everlookwall = evwall
 (its gate, part of that wall) = evgate
 
-== moonglade alliance Nighthaven ~
-Dsnightelf2Story x2
-Dsnightelfinn x2
-Darkshoredocks01 x5
-Darkshoredockscurve x2
-Dsnightelfhunterslodge
-Dsnightelfsmallhouse
-Dsnightelfmoonwellornate x2
-Moongladebridge x3
-Darkshoredocks02
-Darkshoredocks03
-Nightelfmoonwellornate
+== moonglade alliance Nighthaven
+Dsnightelf2Story x2 = necrossd
+Dsnightelfinn x2 = neinnd
+Darkshoredocks01 x5 - a dock of the shore (docs/docks.md)
+Darkshoredockscurve x2 - a dock of the shore (docs/docks.md)
+Dsnightelfhunterslodge = nighthaven
+Dsnightelfsmallhouse = nehoused
+Dsnightelfmoonwellornate x2 = newell
+Moongladebridge x3 - a bridge (docs/bridges.md)
+Darkshoredocks02 - a dock of the shore (docs/docks.md)
+Darkshoredocks03 - a dock of the shore (docs/docks.md)
+Nightelfmoonwellornate = newell
 
 == borean alliance Valiance Keep
 Boreantundraalliancetown = nhwall (the walls and ground of the town in one model)
@@ -554,12 +554,12 @@ Orcblacksmith
 Orcbarracks
 Orcinn
 
-== zangarmarsh alliance Cenarion Refuge ~
-Dsnightelfmoonwell
-Nightelfoutpost
-Nightelfpvpguardtower
-Zangar_Road_20_Cenarion
-Zangar_Road_21
+== zangarmarsh alliance Cenarion Refuge
+Dsnightelfmoonwell = newellp
+Nightelfoutpost = neoutpost
+Nightelfpvpguardtower = cenrefuge
+Zangar_Road_20_Cenarion - the walkway across the marsh
+Zangar_Road_21 - the walkway across the marsh
 
 == zangarmarsh horde Zabra'jin ~pictures
 Zangar_Hordebase_04
@@ -596,14 +596,14 @@ Ancorcwatchtower x2
 Ancorchutbig
 Ancorchutsmall
 
-== nagrand alliance Telaar ~
-Ancdraeflym
-Ancdraehutb
-Ancdraesmith
-Ancdraehuta
-Ancdrae_Terrace
-Terokkar_Draenei_Bridge01 x3
-Nagrand_Rockfloating_02 x4
+== nagrand alliance Telaar
+Ancdraeflym = telaar
+Ancdraehutb = telhutb
+Ancdraesmith = telsmith
+Ancdraehuta = telhut
+Ancdrae_Terrace - the paving between its houses
+Terokkar_Draenei_Bridge01 x3 - a bridge (docs/bridges.md)
+Nagrand_Rockfloating_02 x4 - the rock the town stands on in WoW: ours is on the ground
 
 == nagrand horde Garadar ~pictures
 Ancorctownhall
@@ -616,15 +616,15 @@ Ancorcfarm x2
 Ao_Footbridge01 x2
 Nagrand_Rockfloating_01
 
-== bladesedge alliance Sylvanaar ~
-Dsnightelfdruidtower
-Dsnightelf2Story
-Darkshoredocks03
-Dsnightelfmoonwell
-Dsnightelfmoonwellornate
-Dsnightelfsmallhouse
-Dsnightelfhunterslodge
-Nightelftent02_Pvp
+== bladesedge alliance Sylvanaar
+Dsnightelfdruidtower = sylvanaar
+Dsnightelf2Story = necrossd
+Darkshoredocks03 - a dock of the shore (docs/docks.md)
+Dsnightelfmoonwell - a second moonwell: the carved one stands in the middle
+Dsnightelfmoonwellornate = newell
+Dsnightelfsmallhouse = nehoused
+Dsnightelfhunterslodge = auberdine
+Nightelftent02_Pvp = netentw
 
 == bladesedge horde Thunderlord Stronghold ~pictures
 Ancorctownhall
@@ -643,16 +643,16 @@ Netherstorm_Area52Wall_01 = a5wall
 Netherstorm_Goblinbridge x2 - bridges over the Netherstorm's edge, away from the town's middle
 Dsexcavationplatform x3 - platforms of the dig beside it
 
-== shadowmoon alliance Wildhammer Stronghold ~
-Greatwall_Tower_01 x3
-Greatwall_Wall_03 x4
-Greatwall_Tower_02
-Ol_Wet_Inn
-Ol_Dwarfbarracks
-Ol_Mud_Hovel
-Ol_Dwarven_Stable
-Greatwall_Wall_02
-Ol_Dwarven_Guardtower
+== shadowmoon alliance Wildhammer Stronghold
+Greatwall_Tower_01 x3 = whtower
+Greatwall_Wall_03 x4 = whwall
+Greatwall_Tower_02 = whtower
+Ol_Wet_Inn = whinn
+Ol_Dwarfbarracks = dwkeepw
+Ol_Mud_Hovel = dwhovelw
+Ol_Dwarven_Stable = dwstablew
+Greatwall_Wall_02 = whwall
+Ol_Dwarven_Guardtower = dwtowerw
 
 == shadowmoon horde Shadowmoon Village ~pictures
 Outlandorcpigfarm01
@@ -668,15 +668,15 @@ Deathknightnecropolis
 Md_Warmcavetunnel01
 Nd_Necropolisteleport02
 
-== eversong alliance Goldenbough Pass ~
-Bloodelf_Guardtower01
+== eversong alliance Goldenbough Pass
+Bloodelf_Guardtower01 - the Blood Elves' own tower over the pass, not the scouts'
 
 == eversong horde Falconwing Square ~pictures
 (nothing under this name: tents, or a place of WoW's with no buildings)
 
-== ghostlands alliance An'daroth ~
-Nightelftent02_Pvp x4
-Nightelftent01_Pvp x4
+== ghostlands alliance An'daroth
+Nightelftent02_Pvp x4 = netentw
+Nightelftent01_Pvp x4 = netent
 
 == ghostlands horde Tranquillien ~pictures
 Bloodelf_Smallgazebo01_Aban

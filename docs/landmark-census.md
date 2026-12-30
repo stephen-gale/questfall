@@ -22,7 +22,7 @@ checked against it side by side and in the game. The Horde's towns: `docs/horde-
 
 | Zone | Town | What it's known by | Ours | Picture |
 |---|---|---|---|---|
-| Elwynn Forest | Goldshire | the Lion's Pride Inn: blue sagging roof, brick chimney, hanging sign | `lm_pt_lionspride` | `Lion's_Pride_Inn, Goldshire` |
+| Elwynn Forest | Goldshire | the Lion's Pride Inn: blue sagging roof, brick chimney, hanging sign | now `lm_pt_huinn`, a whole town: `docs/human-towns.md` | `Lion's_Pride_Inn, Goldshire` |
 | Westfall | Sentinel Hill | Sentinel Tower: round pale stone, black slits under a flaring crown | `lm_pt_senttower` | `Sentinel_Tower, Sentinel_Hill` |
 | Redridge Mountains | Lakeshire | the town hall: red roofs, timbered clock tower | `lm_pt_lakehall` | `Lakeshire_Town_Hall, Lakeshire` |
 | Duskwood | Darkshire | the town hall: the same, grey and slate, its windows lit | `lm_pt_darkhall` | `Darkshire_Town_Hall, Darkshire` |
@@ -54,15 +54,17 @@ checked against it side by side and in the game. The Horde's towns: `docs/horde-
 | Nagrand | Telaar | a brown draenei hull split round a crystal | `lm_pt_telaar` | `Telaar` |
 | Blade's Edge Mountains | Sylvanaar | a tree tower, teal roofed | `lm_pt_sylvanaar` | `Sylvanaar` |
 | Netherstorm | Area 52 | the rocket on its pad | a whole town now: `docs/goblin-towns.md` | `Area_52` |
-| Shadowmoon Valley | Wildhammer Stronghold | the green gates in a dwarven wall | `lm_pt_wildhammer` | `Wildhammer_Stronghold, Wildhammer_Keep` |
-| Borean Tundra | Valiance Keep | a round timbered tower house with a lookout | `lm_pt_northkeep` | `Valiance_Keep` |
-| Howling Fjord | Valgarde | the same | `lm_pt_northkeep` | none of its own; Valiance_Keep shows the same buildings |
-| Dragonblight | Wintergarde Keep | the same under snow | `lm_pt_northkeepsnow` | none of its own; Valiance_Keep |
+| Shadowmoon Valley | Wildhammer Stronghold | the green gates in a dwarven wall | `lm_pt_whgate`, `lm_pt_whwall` | `Wildhammer_Stronghold, Wildhammer_Keep` |
+| Borean Tundra | Valiance Keep | a round timbered tower house with a lookout | now `lm_pt_nhkeep`: `docs/human-towns.md` | `Valiance_Keep` |
+| Howling Fjord | Valgarde | the same | now `lm_pt_nhtower`: `docs/human-towns.md` | none of its own; Valiance_Keep shows the same buildings |
+| Dragonblight | Wintergarde Keep | the same under snow | now `lm_pt_nhkeeps`: `docs/human-towns.md` | none of its own; Valiance_Keep |
 | Grizzly Hills | Amberpine Lodge | the lodge and its flaring timber tower | `lm_pt_amberpine` | `Amberpine_Lodge` |
 | Zul'Drak | The Argent Stand | a troll ziggurat with a brazier on top | `lm_pt_argentstand` | `The_Argent_Stand` |
 | The Storm Peaks | K3 | a goblin dome with a green bottle on it | the same | `K3` |
-| Icecrown | The Argent Vanguard | the green-timbered gate towers | `lm_pt_argentgate` | `Argent_Vanguard` |
+| Icecrown | The Argent Vanguard | the green-timbered gate towers | now `lm_pt_aggate`: `docs/human-towns.md` | `Argent_Vanguard` |
 | Crystalsong Forest | Dalaran | the Violet Citadel's spires | `lm_pt_violetcitadel` | `Violet_Citadel, Dalaran_Northrend` |
+
+(The Night Elves', Telaar's and the dwarves' are whole towns too since 2026-12-30: `docs/alliance-towns.md`.)
 
 To add one: build it, `node scripts/landmarks.mjs <dir>`, its row in `pactSolids.ts` (`scripts/blender/solid.py`), in `TALL` (`pactTowns.ts`) if it's over
 6 m, its light in `PACT_LAMPS` (`src/ui/light.ts`), then `OWN`; then `doorways.mjs` and `surfaces.mjs`. It stands facing the camera, along the back of the

@@ -273,6 +273,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       }
       if (best) return best;
     }
+    // (A kit's building chance found no room for: every half metre looked at in turn, before it's given up.)
+    if (kit && tries >= 600) for (let z = z0; z <= z0 + deep; z += 0.5) for (let x = x0; x <= x0 + wide; x += 0.5) { const p = { x, z }; if (!onGreen(p, rr - 2) && ok(p) && room(p, rr) && placed.every(q => Math.hypot(q.x - p.x, q.z - p.z) >= q.rr + rr + 0.6) && seen(p, rr)) return p; }
     return null;
   };
   const toStreet = (p: Vec) => {
