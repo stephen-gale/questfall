@@ -1678,7 +1678,7 @@ export function inRangeFor(s: State, want: AbilityId): boolean {
 /** Advance one tick. */
 /** The share of its health an enemy of `level` has: less with the global cooldown on, as you make fewer moves (GCD). */
 const eased = (s: State, level: number, boss = false) => !s.paced ? 1 : between(boss ? GCD.boss : GCD.mob, level);
-/** The global cooldown switched on or off: whoever's about has their health changed for it, as hurt as they were. */
+/** The global cooldown on, as it is but in Diablo mode, or off: whoever's about has their health changed for it, as hurt as they were. */
 function setPace(s: State, on: boolean) {
   const share = (e: Enemy) => eased(s, mightOf(e), isBoss(e.type)), was = s.enemies.map(share);
   if (on) s.paced = true; else { delete s.paced; s.player.gcd = 0; }
@@ -1707,8 +1707,8 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   const ev: GameEvent[] = [];
   bagRoom = input.bagRoom ?? (input.bagFull ? 0 : Infinity); stacks = input.stacks ?? []; noJunk = !!input.noJunk; raresGot = input.raresGot ?? {}; villainsGot = input.villainsGot ?? {}; slain = input.slain;
   s.tick++;
-  if (!!input.paced !== !!s.paced) setPace(s, !!input.paced);
   if (!!input.diablo !== !!s.diablo && s.phase === 'fight' && !s.player.flight) setDiablo(s, !!input.diablo);
+  if (!!s.paced === !!s.diablo) setPace(s, !s.diablo); // (the global cooldown: everywhere but Diablo mode)
   matchCounts(s);
   updateChests(s);
   if (PROFESSIONS.on) { if (!s.player.flight) gather(s, ev); regrow(s); }

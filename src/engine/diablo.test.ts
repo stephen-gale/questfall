@@ -1,10 +1,10 @@
 // Diablo mode (Steve 2026-12-30): four times the mobs, each weaker and worth less, and blows, shots and charges you step out of (DIABLO).
 import { describe, expect, it } from 'vitest';
 import { arena, idle, newGame, secs } from './testkit';
-import { carryOver, fixCounts, packSize, questDef, step } from './sim';
+import { carryOver, fixCounts, mightOf, packSize, questDef, step } from './sim';
 import { QUESTS } from './talents';
 import { zone, zoneSeed } from './world';
-import { DIABLO, isBoss, type EnemyType } from './tuning';
+import { DIABLO, GCD, between, isBoss, type EnemyType } from './tuning';
 import type { GameEvent, Input, State, Vec } from './types';
 
 const ON: Input = { ...idle, diablo: true }, BARE = { dodge: -1, parry: -1, block: -1 };
@@ -32,8 +32,8 @@ describe('Diablo mode', () => {
   it('has four times the mobs, with a quarter of the health each; bosses are as they were', () => {
     const a = camp(idle), b = camp(ON), n = a.d.enemies.reduce((t: number, e: EnemyType) => t + packSize(e, 20), 0);
     expect(of(a.s, a.d)).toHaveLength(n); expect(of(b.s, b.d)).toHaveLength(n * DIABLO.many);
-    const one = of(a.s, a.d)[0], its = of(b.s, b.d).find(e => e.type === one.type && !e.lead)!; expect(its.maxHp / one.maxHp).toBeCloseTo(DIABLO.hp, 1);
-    const boss = (i: Input) => camp(i, 'moltencore', d => isBoss(d.enemies[0])); const x = boss(idle), y = boss(ON); expect(of(y.s, y.d).map(e => e.maxHp)).toEqual(of(x.s, x.d).map(e => e.maxHp));
+    const one = of(a.s, a.d)[0], its = of(b.s, b.d).find(e => e.type === one.type && !e.lead)!; const eased = (l: number) => between(GCD.mob, l); expect(its.maxHp / one.maxHp).toBeCloseTo(DIABLO.hp / eased(mightOf(one)), 1); // (the global cooldown's easing is off there)
+    const boss = (i: Input) => camp(i, 'moltencore', d => isBoss(d.enemies[0])); const x = boss(idle), y = boss(ON); const was = of(x.s, x.d); expect(of(y.s, y.d)).toHaveLength(was.length); of(y.s, y.d).forEach((e, i) => expect(was[i].maxHp / e.maxHp).toBeCloseTo(between(GCD.boss, mightOf(e)), 2));
   });
   it('comes and goes with the switch, wherever you are', () => {
     const { s, d } = camp(ON), many = of(s, d).length; let t = step(s, idle).state; expect(t.diablo).toBeUndefined(); expect(of(t, d)).toHaveLength(many / DIABLO.many);

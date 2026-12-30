@@ -1489,9 +1489,9 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **No global cooldown** (Steve 2026-12-26) unless it's switched on in Settings → Gameplay, on trial (Steve 2026-12-30): then WoW's, 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept, shown by a faint sweep on every button,
+- **The global cooldown** is WoW's, everywhere but Diablo mode (Steve 2026-12-30, after a trial): 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept, shown by a faint sweep on every button,
 - **Diablo mode** (Steve 2026-12-30; Settings → Gameplay, off till switched on; `DIABLO`, `blowGround` in `tuning.ts`, `setDiablo` in `sim.ts`, `diablo.test.ts`), for any character at any time, in zones, dungeons and raids alike, never with the global cooldown:
-  - **Four times the mobs**: every pack is 4 × as big, close about its first. Each has 25% of its health and lands 40% of its blows, and gives a quarter of the XP, healing and cooldown a kill gives; one kill in four leaves what one used to (junk, coin, companions, mounts, standing). Bosses, their helpers, rare elites and named villains are as many and as strong as ever.
+  - **Four times the mobs**: every pack is 4 × as big, close about its first. Each has 25% of its health (all health is what it was before the global cooldown eased it) and lands 40% of its blows, and gives a quarter of the XP, healing and cooldown a kill gives; one kill in four leaves what one used to (junk, coin, companions, mounts, standing). Bosses, their helpers, rare elites and named villains are as many and as strong as ever.
   - **Quests**: 4 × as many to slay or to loot from them, each kill as likely to have one as ever; things to gather or use in the world, bosses and villains as many as ever. Switched mid-quest, the count is turned to match, as far along as it was (`matchCounts`; a quest or a dungeon says how many `times` over it's counted).
   - **You step out of attacks**: a blow is aimed as it begins and lands only on the ground it marks (before it, its reach and arc); a shot flies straight at where you stood when it was let go; a boss's charge runs 18 m straight, down a lane marked first, and great blows mark theirs. No mob's blow follows you, and none dazes. Dodge, parry and block from gear still count for what does reach you. Rings on the ground are as ever.
   - **Splash**: your auto attacks and your Primary catch the 3 nearest within 2.5 m of their target for half the damage. All else that's aimed at one still hits one.
@@ -1547,7 +1547,7 @@ block button, no parry window.
 
 ## Pace and packs (every class)
 Steve 2026-12-25: "the game currently is way too fast-paced ... I would like us to return to a World of Warcraft style of play which feels more
-rhythmic and intentional", and "hacking through wolves and bears just feels odd". He chose WoW's pace and WoW's packs (`TOUGH`, `ARPG` in `tuning.ts`; the global cooldown that came with it went on 2026-12-26, and health went up for it):
+rhythmic and intentional", and "hacking through wolves and bears just feels odd". He chose WoW's pace and WoW's packs (`TOUGH`, `ARPG` in `tuning.ts`; the global cooldown that came with it went on 2026-12-26, and health went up for it; it came back on 2026-12-30, and health down again, `GCD.mob`, `GCD.boss`. The classes who lived by many quick casts hit harder for it from level 30 up, `GCD.power`: at 60 a Mage 1.75×, Warlock 1.6×, Hunter and Shaman 1.5×, Priest 1.2×):
 - **A mob lasts about 6 s** of your moves at every level: its health is multiplied by `TOUGH.at` (×3 at level 1, a little over 4 from 5 to 20, 10.3 at 60),
   and the kinds are drawn together about 150 health (`close`), so a wolf takes about 4 s and an ogre about 11. What they hit for hasn't changed.
 - **Out in the zones** beasts, elementals, plants and dragons stand **alone** (`lives`), and so do the heavies; folk stand in **twos** (`ARPG.out`), and the little
@@ -1556,7 +1556,7 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
   raids should be stronger than in outdoor zones"; `DEEP`): at least **1.1×** the health it would have in a zone at its level, and blows and shots at least **1.1×** as hard (1.2× till Steve found them harder than the bosses, 2026-12-30). The harder places' own numbers take over
   once they come to more: the health above × `TOUGH.deep` (26% at Tier 1, 18.5% in Northrend) × the place's (the table under Dungeons and raids), and its damage × 1.15 (`DEEP.least`).
   Until then they had a third of the health outdoors and under half the damage up to level 60, in packs of 3, and 4 from level 20. A boss's escort and helpers have less health (`TOUGH.aid`) and hit as before.
-- **Bosses:** a zone's about 25 s (`bossHp`). He never flinches at your blows (Steve, 2026-12-30), and since he gets to strike them all, each lands 0.8× to 0.85× as hard up to level 30, rising to 1× at 45, and softer still on a Mage (0.65×), Warlock (0.7×), Shaman (0.8×) and Druid (0.85×) (`LAIR`; a Mage 0.7× of that with the global cooldown on). A dungeon's or raid's has 0.7× to 0.96× of what his health was, by how hard the place is (`TOUGH.boss`).
+- **Bosses:** a zone's about 25 s (`bossHp`). He never flinches at your blows (Steve, 2026-12-30), and since he gets to strike them all, each lands 0.8× to 0.85× as hard up to level 30, rising to 1× at 45, and softer still on a Mage (0.65×), Warlock (0.7×), Shaman (0.8×) and Druid (0.85×) (`LAIR`; a Mage 0.85× of that but in Diablo mode). A dungeon's or raid's has 0.7× to 0.96× of what his health was, by how hard the place is (`TOUGH.boss`).
 - **A kill is worth more**, there being fewer: XP (`ARPG.kill`), copper, junk, 8% of your health back (3% before), and three times the chance of a companion or rare mount.
 - **The first quest** (`OPENING`): a new character's first quests are all to slay or loot mobs that fight, in WoW's own starting zones (Elwynn Forest, Dun Morogh, Teldrassil,
   Tirisfal, Durotar, Mulgore: `ZONE_LEVEL` 1). Landing for the first finds its nearest camp an easy one: half its health, hitting for about a third (3 at most), each sure to have the
@@ -3329,18 +3329,18 @@ pulling too many mobs, or clear them out as they go"; until then a bar filled by
 - **The bosses are evened out** (`BOSS_EASE` in `src/engine/bossEase.ts`): their moves differ far more than their numbers, so each place's last boss, his escort and whom he calls in have their health and blows multiplied by a number of the place's own, measured with every class (`scripts/playtest/guardian.ts`). A bot with one life beats the raids' and later dungeons' about eight times in ten in the whole of the set before, under half the time one set behind and one in five two behind; Tier 0.5's nearly always in Tier 0, and about nine in ten in the blues of the levelling dungeons (all numbers Claude's).
 - **Bosses hold their ground** (Steve, 2026-12-30: "I found the trash mobs harder than the bosses now ... make bosses and sub bosses a little harder"). Every blow used to make a boss flinch, and with no global cooldown he hardly got to swing: now nothing of yours interrupts a dungeon's or raid's boss but a stun or a kick. He rests a fifth as long between blows as his kind elsewhere (`RIFT.quick`), each blow 0.7× as hard (`RIFT.blow`). And while he's fighting you, your health and your pet's don't come back by themselves, only by your heals, kills and potions.
 - **Their blows** (`BLOW_EASE`, 2026-12-27): once a blow begun always lands, a wide boss who used to swing past you hit harder than he was measured at, so 42 places' last bosses' blows (his escort's too) are 0.42 to 0.86× what they'd be, which makes the damage taken what it was. Ordinary mobs' shots in dungeons and raids do 0.7× (`SHOT.deep`).
-- **The classes against them** (`BOSS_CLASS`, in every boss's fight there; Claude's numbers, measured 2026-12-30 so each class wins about as often): what each deals and takes, what it takes below level 60 and in Tier 0.5 (early), and how much of its healing works on it in the fight. With the global cooldown switched on, a boss from Tier 0.5 on hits those it slows most more softly still.
+- **The classes against them** (`BOSS_CLASS`, in every boss's fight there; Claude's numbers, measured 2026-12-30 so each class wins about as often): what each deals and takes, what it takes below level 60 and in Tier 0.5 (early), and how much of its healing works on it in the fight. Except in Diablo mode, a boss from Tier 0.5 on hits those it slows most more softly still.
 
   | Class | Deals | Takes | Early | Healing | Takes, × with the global cooldown |
   |---|---|---|---|---|---|
   | Warrior | 1× | 0.5× | 1× | 1× | 1× |
-  | Hunter | 1× | 0.65× | 1× | 1× | 0.45× |
-  | Mage | 0.95× | 0.6× | 0.75× | 1× | 0.3× |
+  | Hunter | 1× | 0.65× | 1× | 1× | 0.6× |
+  | Mage | 0.95× | 0.6× | 0.75× | 1× | 0.5× |
   | Rogue | 1× | 0.6× | 1× | 1× | 1× |
-  | Priest | 1.2× | 2.5× | 1.4× | 0.3× | 0.75× |
-  | Warlock | 1.1× | 0.68× | 0.9× | 1× | 0.5× |
-  | Paladin | 1.2× | 1.3× | 1.3× | 1× | 1× |
-  | Shaman | 1× | 1.9× | 0.8× | 0.35× | 0.5× |
+  | Priest | 1.2× | 2.5× | 1.4× | 0.3× | 0.85× |
+  | Warlock | 1.1× | 0.68× | 0.9× | 1× | 0.7× |
+  | Paladin | 1.2× | 1.3× | 1.3× | 1× | 0.8× |
+  | Shaman | 1× | 1.9× | 0.8× | 0.35× | 0.55× |
   | Druid (Bear) | 1× | 1.75× | 0.9× | 0.4× | 0.8× |
   | Druid (Cat) | 0.8× | 1.5× | 1× | 0.4× | 1× |
   | Death Knight | 1.25× | 0.55× | 1.2× | 1× | 1× |

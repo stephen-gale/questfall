@@ -177,7 +177,7 @@ export interface State {
   /** What's worn (armour, and each fighting style's weapons) and the style in use: switch any time. */
   kit: Kit; style: Style;
   shot?: ShotWith; // what a Hunter shoots with, by race (none given: a bow)
-  paced?: true; // the global cooldown is on (Input.paced), and the enemies' health eased for it
+  paced?: true; // the global cooldown is on (always, but in Diablo mode), and the enemies' health eased for it
   diablo?: true; // Diablo mode is on (Input.diablo; DIABLO)
   cls: ClassId; // the class: the Knight, the Archer (Auto Shot from range) or the Mage (Shoot from range, the Archer's twin)
   trained?: AbilityId[]; // the abilities trained at the class's trainer (MONEY.train; none given: every one its level allows, as before training cost gold)
@@ -251,7 +251,6 @@ export interface Input {
   visit?: 'trainer' | 'market' | null; // Last Stand: you opened your trainer's building or the market (an errand there done)
   rift?: 'in' | { id: string; reset?: true } | null; // into a dungeon by the Meeting Stone: on with yours, or the one picked (Step.id), as you left it or `reset`
   trade?: { set: SetTier; kind: ItemKind } | null; // RIFT_LOOT.price tokens of a set for the piece picked, at the Meeting Stone
-  paced?: boolean; // (Settings: the global cooldown on, GCD)
   diablo?: boolean; // (Settings: Diablo mode on, DIABLO)
   riftAny?: boolean; // (every dungeon open whatever your level: for the tests and playtests only)
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
