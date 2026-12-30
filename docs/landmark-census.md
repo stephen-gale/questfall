@@ -265,3 +265,13 @@ Jintha'kalar and Purgation Isle. Alcaz and Purgation stand on islands of their o
 - A reason in a word isn't a reason. Before writing `land` or `small`, count the buildings within the place on WoW's list.
 - A place wider than 14 m has its houses told apart (`src/ui/apart.ts`), so only the one hiding you turns to glass.
 - A band's spots in `isles.txt` are whole cells: one at 97.5 stands nowhere, and says nothing.
+
+### The villages (2026-12-30; Steve on a card: "Both, villages first")
+
+Fifty-two places that are villages in WoW were one model of two or three houses here. Each now has every house WoW has in it, 460 in all, standing apart and to be
+walked between: `scripts/wow-maps/villages.txt` lists them (the piece, and which way and how far from the middle WoW's stands), `node scripts/wow-maps/villages.mjs [id]` lays them out into
+`src/engine/villages.ts` (never by hand), `markProps` sets them down, `villages.test.ts` holds them. The 88 houses towns had no model for are `lm_houses.py` (`lm_vh_*`); the rest are the towns' own.
+
+- They stand nearer each other than WoW's, as our zones are smaller; doors look toward the middle, but never away from the camera.
+- A new village: its row in `villages.txt`, `villages.mjs <id>`, its houses' solids (`solid.py`), then look at it in the game.
+- `solid.py` read a file the game's scripts had written wrongly (corners' numbers side by side), which gave a lamp post three metres of unseen wall. `villages.test.ts` caught it: gaps between houses are measured from what's solid.

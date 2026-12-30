@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import VILLAGES_TXT from '../../scripts/wow-maps/villages.txt?raw';
 import { VILLAGES } from './villages';
 import { lookOf, markProps, markRadius, type MarkKind } from './landmarks';
 import { mapFor } from './maps/pact';
 import type { ZoneId } from './maps';
 
-const WANT = readFileSync('scripts/wow-maps/villages.txt', 'utf8').split(/^= /m).slice(1).map(b => { const [head, ...rest] = b.trim().split('\n'), [id, zone, kind, nth, ...name] = head.split(' '); return { id, zone, kind, nth: +nth, name: name.join(' '), core: rest.find(l => l[0] === '+')?.slice(2), houses: rest.filter(l => l.startsWith('lm_')).map(l => l.split(' ')[0]) }; });
+const WANT = VILLAGES_TXT.split(/^= /m).slice(1).map(b => { const [head, ...rest] = b.trim().split('\n'), [id, zone, kind, nth, ...name] = head.split(' '); return { id, zone, kind, nth: +nth, name: name.join(' '), core: rest.find(l => l[0] === '+')?.slice(2), houses: rest.filter(l => l.startsWith('lm_')).map(l => l.split(' ')[0]) }; });
 it('every village has every house WoW has in it (scripts/wow-maps/villages.txt), at its own place', () => {
   expect(Object.keys(VILLAGES).sort()).toEqual(WANT.map(w => w.id).sort());
   for (const w of WANT) {
