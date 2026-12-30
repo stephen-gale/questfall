@@ -6,6 +6,8 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-30', lines: [
     'Achievements and new standings always show their words, never covered by other messages',
+    'Dungeons and raids stay cleared, bosses too, until you press Reset instance',
+    'Ambush no longer takes most of an enemy\'s health in one press',
     'Better gear marked rightly in the bag, by what its armour and damage really do for you',
   ] },
   { day: '2026-12-29', lines: [
