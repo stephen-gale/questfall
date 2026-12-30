@@ -36,7 +36,7 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 | Swamp of Sorrows | Temple of Atal'Hakkar |
 | Blasted Lands | The Dark Portal |
 | Deadwind Pass | Karazhan |
-| Stranglethorn Vale | Booty Bay from above: its houses and the ship-built hall round the bay |
+| Stranglethorn Vale | Booty Bay: the Old Port Authority's tower and red tiles by the bay |
 | Teldrassil | Shadowglen |
 | Darkshore | The Master's Glaive |
 | Ashenvale | Astranaar |
@@ -48,12 +48,12 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 | Desolace | Kodo Graveyard |
 | Feralas | The Twin Colossals |
 | Dustwallow Marsh | Theramore from its harbour: the wharf, a ship and the keep's tower |
-| Tanaris | Gadgetzan |
+| Tanaris | Gadgetzan: its clay domes behind the great wrench |
 | Un'Goro Crater | Fire Plume Ridge |
 | Silithus | The Scarab Wall |
 | Azshara | Ruins of Eldarath |
 | Felwood | Timbermaw Hold |
-| Winterspring | Everlook |
+| Winterspring | Everlook: the ice observatory and its telescope |
 | Moonglade | Shrine of Remulos |
 | Borean Tundra | Warsong Hold |
 | Howling Fjord | Utgarde Keep |

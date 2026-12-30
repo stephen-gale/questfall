@@ -10,7 +10,7 @@ export const CHANGE_LOG: LogDay[] = [
     'All 121 tier sets reworked after WoW\'s from every side: shoulders, helms and glows most',
     'Diablo mode to try in Settings: 4x the mobs, 4x quest counts, attacks you step out of',
     'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
-    'Menethil Harbor, Southshore and fourteen more towns stand on the water, docks inside',
+    'Goblin towns built as WoW\'s, from Booty Bay to Area 52; waterside towns stand on the water',
     'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
     'Every ability has its own use: about 30 changed; a global cooldown to try',
   ] },

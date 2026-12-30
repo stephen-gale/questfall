@@ -16,14 +16,14 @@ const LIMBS = (['arm', 'leg'] as const).flatMap(limb => (['l', 'r'] as const).ma
 type Skin = THREE.SkinnedMesh;
 const boneOf = (m: Skin, name: string) => m.skeleton.bones.findIndex(b => b.name.replace('.', '') === name);
 /** Tell every point how far along an arm or leg it is from the joint (1 at it, a unit each `GONE`; 0: neither), and their paint to leave out what's by one. Before the model's drawn to its build. */
-export function gnaw(scene: THREE.Object3D) {
+export function gnaw(scene: THREE.Object3D, legs = true) {
   const done = new Set<THREE.BufferGeometry>(), v = new THREE.Vector3(), to = new THREE.Matrix4();
   scene.traverse(o => {
     const m = o as Skin, g = m.geometry; if (!m.isSkinnedMesh) return;
     for (const mat of [m.material].flat()) mat.userData.gnawed = true;
     if (done.has(g)) return; done.add(g);
     const p = g.getAttribute('position'), si = g.getAttribute('skinIndex'), sw = g.getAttribute('skinWeight'), out = new Float32Array(p.count);
-    if (!/_shoulders$/.test(m.name)) for (const { limb, side } of LIMBS) { // (a mantle's horns and fins, out over the elbow, were left as shards in the air)
+    if (!/_shoulders$/.test(m.name)) for (const { limb, side } of LIMBS) if (legs || limb === 'arm') { // (a mantle's horns and fins, out over the elbow, were left as shards in the air)
       const up = boneOf(m, `upper${limb}${side}`), low = boneOf(m, `lower${limb}${side}`); if (up < 0 || low < 0) continue;
       const ends = new Set(['wrist', 'hand', 'handslot', 'foot', 'toes'].map(n => boneOf(m, n + side)).filter(i => i >= 0)), long = m.skeleton.bones[low].position.y, mine: [number, number][] = []; let loose = 0, near = 0;
       const by = [up, low].map(b => m.skeleton.boneInverses[b].clone().multiply(m.bindMatrix));

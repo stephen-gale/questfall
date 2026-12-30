@@ -195,7 +195,7 @@ export const DOCKS: Partial<Record<ZoneId, Plan[]>> = {
     { kind: 'elfdock', at: [28, 93.5, 20, 93.5], ship: 'elf', side: -1, name: 'The Forgotten Coast' },
   ],
   desert: [
-    { kind: 'dock', at: [132.5, 13.2, 139.3, 15.1], name: 'Steamwheedle Port' },
+    { kind: 'dock', at: [133.5, 13.5, 140.3, 15.4], name: 'Steamwheedle Port' },
   ],
   desolace: [
     { kind: 'bamboo', at: [13.2, 97, 7.2, 97], name: 'Shadowprey Village' },
