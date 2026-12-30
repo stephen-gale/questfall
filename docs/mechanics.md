@@ -3141,7 +3141,7 @@ Mageweave Headband", "Cowl of Doan"). A class's own Tier 0 comes from the old wo
 WoW's own models, each painted flat, cut out along its outline and draped on each race's body. They are sets 20 and up (cloth and mail 30 and up);
 the older ones under those numbers now dress bosses and villains.
 
-**The classes' own sets are too** (Steve 2026-12-29: "Check and fix what strays"; `scripts/suits/suits_set_*.py`): each piece was set large beside WoW's model of it. Chests, legs, bracers, gloves, belts and boots had been one stock shape in each set's colours, so they are all drawn afresh, with the helms and shoulders whose shape strayed. Which pieces: `SET_SHEETS` (`src/ui/armourSkins.ts`).
+**The classes' own sets are too** (Steve 2026-12-29: "Check and fix what strays"; `scripts/suits/suits_set_<class>.py`): each piece was set large beside WoW's model of it. Chests, legs, bracers, gloves, belts and boots had been one stock shape in each set's colours, so they are all drawn afresh, with the helms and shoulders whose shape strayed. Which pieces: `SET_SHEETS` (`src/ui/armourSkins.ts`).
 
 **Plate sets** (2026-12-15; remade 2026-12-17 after WoW's best-remembered sets, Steve): over those colours, every plate
 piece shows its class's own model, so each class looks different, piece by piece (our own low-poly sets, our own

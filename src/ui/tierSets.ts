@@ -95,16 +95,20 @@ export function wearTiers(f: Figure, cls: ClassId | undefined, race: string | un
 }
 /** A set's piece as this figure wears it: a player's chest has no cape. */
 const pieceOf = (f: Figure, from: THREE.Object3D, name: string) => (caped(f) ? undefined : from.getObjectByName(name + BARE)) ?? from.getObjectByName(name);
+/** Light on armour (a ray, a halo, a flame: the tailor's `ray`, `halo`, `flame`): see-through and added to what's behind it, its strength in its corners' alpha. */
+const LIGHT = 'gw_light';
+let lightMat: THREE.MeshBasicMaterial | undefined;
+const lightOf = () => (lightMat ??= Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), { name: LIGHT }));
 /** A piece's meshes on the figure's own bones (`shaven`: without its beard). */
 function bind(f: Figure, piece: THREE.Object3D | undefined, shaven = false): THREE.Object3D[] {
   const out: THREE.Object3D[] = [], bones = (f.body.userData.bones ??= boneMap(f.body)) as Map<string, THREE.Bone>;
   piece?.traverse(o => {
     const m = o as THREE.SkinnedMesh;
     if (!m.isSkinnedMesh || shaven && !/_(metal|glow)$/.test((m.material as THREE.Material).name)) return;
-    const mat = (m.material as THREE.MeshStandardMaterial).clone();
-    if (!/_glow$/.test(mat.name)) { mat.emissive = new THREE.Color(0, 0, 0); paintFigure(mat); f.materials.push(mat); } // (as makeFigure's: a glow keeps its light, and stays out of the hit flash)
+    const shine = (m.material as THREE.Material).name === LIGHT, mat = shine ? lightOf() as unknown as THREE.MeshStandardMaterial : (m.material as THREE.MeshStandardMaterial).clone();
+    if (!shine && !/_glow$/.test(mat.name)) { mat.emissive = new THREE.Color(0, 0, 0); paintFigure(mat); f.materials.push(mat); } // (as makeFigure's: a glow keeps its light, and stays out of the hit flash)
     const s = new THREE.SkinnedMesh(m.geometry, mat);
-    s.name = piece.name.replace(BARE, ''); s.castShadow = true; s.frustumCulled = false;
+    s.name = piece.name.replace(BARE, ''); s.castShadow = !shine; s.frustumCulled = false;
     f.body.add(s);
     s.bind(new THREE.Skeleton(m.skeleton.bones.map(b => bones.get(b.name)!), m.skeleton.boneInverses), m.bindMatrix);
     if (caped(f) && /chest$/.test(piece.name)) cloaked(f.body, s); // (its cape blows about: cloak.ts)
