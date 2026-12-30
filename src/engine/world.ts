@@ -19,7 +19,9 @@ import { layCapital, outOfCapital } from './capitals';
 import { layOrgrimar, outOf } from './orgrimar';
 import { CITY_LABEL, cityOf, cityless, otherSide, sideOf, type Capital, type Faction } from './sides';
 import { enliven } from './townLife';
-import { sizeOf, inTown, layTown, walledOf, type Side, type Town } from './town';
+import { inTown, layTown, sizeOf, type Side, type Town, walledOf } from './town';
+import { TOWN_MORE } from './townMore';
+import { TOWN_SPOTS } from './townPlaces';
 import { giverOf } from './story';
 import { QUESTS, killQuest } from './talents';
 import { villainsIn } from './villains';
@@ -592,7 +594,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   for (const b of L.bosses) if (metBy(b.boss, side)) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
   // The settlement where you land (its gates where its roads leave), the flight master inside; a dungeon's,
   // the dungeon's own things about its way in.
-  const settled = (r: () => number, at: Vec, gates: { side: Side; toward: Vec }[], whose: Faction, name: string) => layTown(r, at, gates.map(g => ({ side: g.side, toward: g.toward })), sizeOf(name).wide, sizeOf(name).deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k, whose).look), walledOf(kind, whose), settleOf(kind, whose), peoplesOf(kind, whose), flierOf(kind, whose), map.dungeon ? [] : WATERFRONT[name]?.sides, L.bridges.filter(b => b.pier).flatMap(b => [0, -4, -8].map(m => ({ ...endOf(b, -1, m), foot: !m }))).filter(p => Math.abs(p.x - at.x) < sizeOf(name).wide / 2 && Math.abs(p.z - at.z) < sizeOf(name).deep / 2));
+  const settled = (r: () => number, at: Vec, gates: { side: Side; toward: Vec }[], whose: Faction, name: string) => layTown(r, at, gates.map(g => ({ side: g.side, toward: g.toward })), sizeOf(name).wide, sizeOf(name).deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k, whose).look), walledOf(kind, whose), settleOf(kind, whose), peoplesOf(kind, whose), flierOf(kind, whose), map.dungeon ? [] : WATERFRONT[name]?.sides, L.bridges.filter(b => b.pier).flatMap(b => [0, -4, -8].map(m => ({ ...endOf(b, -1, m), foot: !m }))).filter(p => Math.abs(p.x - at.x) < sizeOf(name).wide / 2 && Math.abs(p.z - at.z) < sizeOf(name).deep / 2), map.dungeon ? undefined : TOWN_SPOTS[`${kind}/${whose}`], map.dungeon ? [] : TOWN_MORE[`${kind}/${whose}`]);
   const town = settled(r, yard, L.gates, side, map.sett);
   town.name = map.sett;
   const own = map.dungeon ? dressOf(kind) : undefined;

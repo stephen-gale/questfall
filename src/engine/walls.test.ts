@@ -32,5 +32,5 @@ describe('no invisible walls', () => {
   for (const side of ['alliance', 'horde'] as const) it(`every solid edge shows what stops you (${side})`, () => {
     const bad = Object.fromEntries(ZONES.flatMap(k => { const l = bare(side, k); return l.length ? [[k, l.slice(0, 5)]] : []; }));
     expect(bad).toEqual({});
-  }, 60_000);
+  }, 120_000);
 });

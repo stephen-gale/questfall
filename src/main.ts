@@ -64,7 +64,8 @@ import { matsLine, professionsScreen, readyCount } from './ui/professions';
 import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
-import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, classIcon, FRAMES_CLEAR, PROCS, CORNER, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
+import { classMark } from './ui/classMark';
+import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, CORNER, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
@@ -1556,7 +1557,7 @@ async function start() {
       const p = heroes[k].profile, l = heroLine(heroes[k]);
       return `<div class="dashrow" data-id="${r.id}" role="button" aria-label="${esc(nameOf(p))}" style="--cc:${CLASS_COLOUR[p.cls]}">
         <button class="dashface" aria-label="View ${esc(nameOf(p))}"><canvas></canvas><em>${p.level}</em></button>
-        <div class="dashwho">${classIcon(p.cls)}<b>${esc(nameOf(p))}</b></div>
+        <div class="dashwho">${classMark(p.cls)}<b>${esc(nameOf(p))}</b></div>
         <button class="dashedit" aria-label="Edit ${esc(nameOf(p))}">${gameIcon('edit')}</button>
         <div class="dashfigs">${fig('Achievements', `${of(l.achievements)} <i>(${share(l.achievements[0], l.achievements[1])})</i>`)}${fig('Coins', money(purse(p.gold ?? 0)))}${fig('Played', hhmm(l.played))}</div></div>`;
     };
@@ -2715,7 +2716,7 @@ async function start() {
     const BLURB: Record<ClassId, string> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].blurb])) as Record<ClassId, string>;
     const first = untouched(); // (a first-time player: the first screen there is)
     if (first) { document.body.classList.add('menu'); controls.setAutoRun(false); }
-    show(`${first ? `<button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1 class="dashtitle">Questfall</h1><h2>Choose a class</h2>` : '<h1>New character</h1>'}<div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt" data-cls="${c}">${classIcon(c)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div>${first ? '' : '<button id="back">Back</button>'}`, !first);
+    show(`${first ? `<button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1 class="dashtitle">Questfall</h1><h2>Choose a class</h2>` : '<h1>New character</h1>'}<div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt" data-cls="${c}">${classMark(c)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div>${first ? '' : '<button id="back">Back</button>'}`, !first);
     $(first ? 'hset' : 'back').addEventListener('click', () => first ? settingsScreen() : title());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
   };

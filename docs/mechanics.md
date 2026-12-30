@@ -989,7 +989,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   **Cathedral Square** north-west; the **Dwarven District** north-east; **Stormwind Keep** and, below it, **Old Town** east (SI:7, Champions' Hall, the tavern); the **Mage Quarter** south-west, **Lion's Rest** west of it, and the **Harbour** in the north-west corner.
   Each district has its own roofs and paving. A low parapet runs along every bank and outer edge, always drawn, and marks where you stop. The arrow leads round its houses and over its bridges to whatever you're after (`townWay`, `nav.ts`).
 - **Settlements:** every wild zone has a small one where you land (`layTown` in `src/engine/town.ts`, kind
-  `settlement`). It has one or two **gates**, where the roads to its farthest landmarks leave it (`gates` from `layMap`). Only the
+  `settlement`), its buildings, wells, wagons and the like on WoW's own spots drawn in to its walls (`townPlaces.ts`, `townMore.ts`; `docs/human-towns.md`). It has one or two **gates**, where the roads to its farthest landmarks leave it (`gates` from `layMap`). Only the
   fortified ones are **walled** (`WALLED`: the Reach, the Fen, Feralas, the Expanse, Winterspring, the Marches, as the
   Crossroads, Menethil, Feathermoon, Gadgetzan, Everlook and Light's Hope Chapel); the rest are open villages and camps, no
   walls or towers, banners where the gates would be (Steve: "Not every settlement needs walls and gates though. Match

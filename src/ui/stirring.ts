@@ -14,6 +14,7 @@ const MILLS: Record<string, Wheel[]> = {
   lm_agamand_mill: FARM, lm_jansen_mill: FARM,
   lm_ambermill: [w([4.237, 4.313, -3.061], [-0.104, 0.105, 0.989], 2.33, 0.4, 0.48), w([6.803, 3.624, 0.383], [-0.274, 0.105, 0.956], 1.96, 0.4)],
   lm_farmstead: [w([4.2, 5.6, -1.95], [0, 0, 1], 3.75, 0.25, 0.4)],
+  lm_pt_huwindmill: [w([0, 4.3, 1.15], [0, 0, 1], 1.36, 0.16, 0.8)], lm_pt_tirismill: [w([0, 3.35, 1.55], [0, 0, 1], 2.06, 0.2, 0.4)],
   lm_tb_mill: [w([0, 5.2, 0.85], [0, 0, 1], 2.6, 0.2, 0.7)],
   ...Object.fromEntries(['blue', 'green', 'red', 'yellow'].map(c => [`t_windmill_${c}`, [w([0, 0.955, 0.36], [0, 0, 1], 0.56, 0.1, 0.5)]])),
 };
