@@ -1098,8 +1098,8 @@ body.menu #guide { display: none; }
 
 /* New character: the nine classes three to a row, all on one screen. */
 .classes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 372px; }
-#overlay button.classpick { min-width: 0; min-height: 148px; display: grid; justify-items: center; align-content: center; gap: 5px; padding: 10px 4px; text-transform: none; letter-spacing: 0; }
-#overlay button.classpick .gi { width: 56px; height: 56px; margin: 0; fill: var(--cc); }
+#overlay button.classpick { min-width: 0; min-height: 136px; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 5px 4px; text-transform: none; letter-spacing: 0; }
+.classpick .clsicon { width: 64px; height: 64px; }
 .classpick b { font: 700 17px var(--title); color: var(--text); }
 .classpick small { font: 600 13px var(--body); color: var(--muted); }
 /* Then a race: the Alliance down the left, the Horde down the right, each race with its side's emblem over its name;
@@ -1119,7 +1119,6 @@ body.menu #guide { display: none; }
 .racepick small { font: 600 11.5px/1.25 var(--body); color: var(--muted); }
 #overlay :is(button.racepick, button.classpick).no { opacity: .38; filter: grayscale(.7); }
 #overlay button.racepick.now { border-color: var(--gold); }
-.charrow .clsicon { width: 22px; height: 22px; fill: var(--gold); }
 
 /* Stats' tabs: Character and Account, side by side. */
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(320px, 92vw); }
@@ -1257,7 +1256,7 @@ button.ach.open .achparts { display: grid; }
 .dashface canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .dashface em { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); min-width: 28px; padding: 1px 5px; border-radius: 9px; font: 13px/16px var(--title); color: var(--gold); background: #0e0d11; box-shadow: 0 0 0 1px var(--cc); }
 .dashwho { display: flex; align-items: center; gap: 6px; min-width: 0; height: 40px; }
-.dashwho .clsicon { flex: none; width: 22px; height: 22px; fill: var(--cc); }
+.dashwho .clsicon { flex: none; width: 32px; height: 32px; }
 .dashwho > b { flex: 1; min-width: 0; font: 18px var(--title); color: var(--cc); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #overlay button.dashedit { min-width: 0; min-height: 0; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: none; border: 0; box-shadow: none; color: var(--muted); }
 .dashedit svg { width: 20px; height: 20px; fill: currentColor; }
