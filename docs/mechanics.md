@@ -54,7 +54,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   red dot for something new; Loot shows the same bag): the bag's name and slots, your money, then a grid of every slot,
   item icons, each with a green ▲ or red ▼ when it's worth more or less than what's worn in its slot (for a one-handed
   weapon, the lesser of the two hands; none when equal; ▲ for an empty slot). Its worth is its base (a weapon's
-  Damage, by the level it stands for; Armour by the Stamina that would keep you up as long, about 0.15 a point at level 19: Steve 2026-12-30; a level up that rounds to the same number gains nothing; a quiver or orb has none) plus its
+  Damage by the points of your main attribute that would have you hit as hard, 1.5 to 3 a weapon level, half that with two weapons out; Armour by the Stamina that would keep you up as long, about 0.15 a point at level 19: Steve 2026-12-30; a level up that rounds to the same number gains nothing; a quiver or orb has none) plus its
   attributes, weighted by class: each point of the main attribute (a Warrior's Strength, a Hunter's Agility) 1, of
   Stamina 0.5, of a Warrior's or Paladin's Agility 0.3, of Spirit 0.25, and nothing for an attribute that isn't the
   class's (a caster's Agility, a Hunter's, Rogue's or Druid's Strength; Steve 2026-12-23). Tap one to compare it with
