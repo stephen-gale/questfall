@@ -2,8 +2,8 @@
 //   npx vite build && OUT=/tmp/vistas node scripts/vistas.cjs try <zone ...>     a sheet of small tries for each (its landmarks, its boss's room, its town, its bridges and docks), named
 //   OUT=/tmp/vistas node scripts/vistas.cjs look '{"redridge":[["bridge 0 a",-50,4],...]}'   a sheet of just those views, to choose between
 //   OUT=/tmp/vistas node scripts/vistas.cjs take [zone ...]                     the ones chosen in scripts/vistas.json, big, made to look filmed (vistas_grade.py), into public/vistas/<zone>.webp
-// vistas.json: a zone's [which try, by name (its best-known sight: `docs/vistas.md`), turned by (degrees), nearer or further (m), how far up the camera looks (degrees), a step to the right (m), and last { lens, who }], all but the first left out where they're 0.
-// `lens` is how much of the height it takes in (degrees, 44 unless `take` closes in by itself so that the sight fills the picture: vistas_frame.py); `who` stands mobs or a boss there: [type, m to the right, m nearer, turned by] each.
+// vistas.json: a zone's [which try, by name (its best-known sight: `docs/vistas.md`), turned by (degrees), nearer or further (m), how far up the camera looks (degrees), a step to the right (m), and last { lens, who, high }], all but the first left out where they're 0.
+// `lens` is how much of the height it takes in (degrees, 44 unless `take` closes in by itself so that the sight fills the picture: vistas_frame.py); `who` stands mobs or a boss there: [type, m to the right, m nearer, turned by] each; `high` lifts the camera (m), to see over a wall into a town.
 // SIDE=horde for the Horde's cities.
 // About 8 s a zone: run a few side by side, a third of the zones each. After the ground or a landmark changes, `take` them all again.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -54,11 +54,11 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
     for (const [j, view] of views.entries()) {
       const more = typeof view.at(-1) === 'object' ? view.at(-1) : {}, [what, turn = 0, off = 0, up = level, side = 0] = view.filter(q => q !== more);
       const t = names.indexOf(what);
-      await p.evaluate(([t, turn, off, up, side, lens, who]) => {
+      await p.evaluate(([t, turn, off, up, side, lens, who, high]) => {
         const q = __at[t], a = q.a + turn * Math.PI / 180, d = q.d + off, v = __view;
         __set(s => { s.player.facing = a; s.player.hp = s.player.maxHp = 1e6; s.enemies = []; s.camps = []; s.loot = []; });
         __tp(q.x - Math.sin(a) * d - Math.cos(a) * side, q.z - Math.cos(a) * d + Math.sin(a) * side);
-        v.lens = lens;
+        v.lens = lens; v.high = high;
         // Whoever's to be in it, facing the camera and taking no notice of it.
         v.marker(null, true); v.marker = () => {}; v.critters.update = () => {}; v.critters.group && (v.critters.group.visible = false);
         v.stand = () => __set(s => {
@@ -82,7 +82,7 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
           if (window.__dry) s.traverse(o => { if (o.material?.name === 'vapour') o.visible = false; }); // (Silvermoon's fountain, stood before its spire, goes with its spray)
           for (const o of v.folk.list) if (Math.hypot(o.fig.root.position.x - c.position.x, o.fig.root.position.z - c.position.z) < 16) o.fig.root.visible = false; // (nobody's back fills the picture)
           // (Down by the ground, a longer lens, looking a little up: what's there stands tall against the sky.)
-          const a = v.camYaw; c.position.y -= 1; c.fov = v.lens; c.updateProjectionMatrix();
+          const a = v.camYaw; c.position.y += v.high - 1; c.fov = v.lens; c.updateProjectionMatrix();
           c.lookAt(c.position.x + Math.sin(a) * Math.cos(v.up), c.position.y + Math.sin(v.up), c.position.z + Math.cos(a) * Math.cos(v.up));
           draw(s, c); v.shotCam = c;
         };
@@ -95,7 +95,7 @@ for (const d of [OUT, path.join(ROOT, 'public/vistas')]) fs.mkdirSync(d, { recur
           const q = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest: false, uniforms: { d: { value: rt.depthTexture }, n: { value: c.near }, f: { value: c.far } }, vertexShader: 'varying vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D d;uniform float n,f;varying vec2 u;void main(){float z=texture2D(d,u).x*2.-1.;gl_FragColor=vec4(vec3(sqrt(min(1.,2.*n*f/(f+n-z*(f-n))/80.))),1.);}' }));
           q.frustumCulled = false; const s = new T.Scene(); s.add(q); draw(s, c); return [seen, png()];
         };
-      }, [t, turn, off, up, side, more.lens ?? 44, more.who ?? []]);
+      }, [t, turn, off, up, side, more.lens ?? 44, more.who ?? [], more.high ?? 0]);
       await p.waitForTimeout(more.who ? 4000 : take || !j ? 2500 : 700);
       const f = path.join(OUT, `${k}${take ? '' : '-' + j}.png`); await p.screenshot({ path: f }); files.push('-label', LOOK[k] ? JSON.stringify(views[j]).slice(1, -1) : what, f);
     }
