@@ -1589,6 +1589,10 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
 // (`quick`: how long its bosses rest between blows beside their kind elsewhere, and `blow` how hard each is, by how hard the place is: Steve 2026-12-30, trash was "harder than the bosses".
 //  `other`: a dungeon's bosses besides the last, beside a guardian, the same way; a raid's are `side`.)
 export const RIFT = { quick: 0.2, blow: [[1, 0.7], [10, 0.7]] as [number, number][], level: 60, xp: 0.35, pack: 9, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.45, other: [[1, 1.2], [2, 1.1], [4, 0.85], [11, 0.6]] as [number, number][], last: 0.75, half: 2, halfTo: 2, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [15, 22, 40], beside: 12, bare: 14, notice: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
+/** A quest's boss out in the zones no longer flinches at your blows either (Steve 2026-12-30, picking "Quest bosses stop flinching, tuned to stay fair"): how hard each of
+ *  his own lands now that he gets to strike them all, [your level, times], straight between, `soft` × that on
+ *  the classes who bore it worst, and `paced` × on a Mage with the global cooldown on. Measured: scripts/playtest/questboss.ts. */
+export const LAIR = { blow: [[1, 0.85], [15, 0.8], [30, 0.85], [45, 1]] as [number, number][], soft: { mage: 0.65, warlock: 0.7, shaman: 0.8, druid: 0.85 } as Partial<Record<import('./loot').ClassId, number>>, paced: 0.7 };
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
  *  `early`: is hit up to Tier 0.5, in place of `taken`; `paced`: and × this with the global cooldown on, from Tier 0.5; `heal`: how much of its healing in the fight does it good.
  *  Measured 2026-12-30, once bosses no longer flinched (scripts/playtest/guardian.ts). */
