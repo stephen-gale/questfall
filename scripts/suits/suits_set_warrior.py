@@ -15,7 +15,17 @@ def _right(fn):   # on='pad.r': a form or horn on the right shoulder alone, its 
         try: return _tl.mirror(fn(s, b, p, *a))
         finally: p.on = on
     return one_
-import tailor as _tl; _tl.rod, _tl.cut_piece = _right(_tl.rod), _right(_tl.cut_piece); R_ = dict(on='pad.r', both=False)
+import tailor as _tl
+def _edged(fn):   # a thick form's edge wears the paint just inside it, bent over, not one line of it drawn out into stripes like wood (these sheets only)
+    def one_(s, b, p, *a):
+        r = fn(s, b, p, *a)
+        if not (isinstance(p, form) and s.name.startswith('plate2') and p.k.get('thick', 0) >= 0.025): return r
+        Q, _, rim_ = _tl.FLAT[(s.name, id(p))]; n, m = len(Q), len(rim_)
+        if len(r[0]) != 2 * n + 4 * m: return r
+        T = r[2].copy(); z = np.array([_tl.WIDE, s.tall]); u, v = T[n:n + m] * z, T[n + m:n + 2 * m] * z; t = v - u; q = np.stack([-t[:, 1], t[:, 0]], 1) / np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-6) * min(p.k['thick'] * 170, 12)
+        T[n + 2 * m:n + 3 * m] = (u + q) / z; T[n + 3 * m:n + 4 * m] = (v + q) / z; return (r[0], r[1], T, *r[3:])
+    return one_
+_tl.rod, _tl.cut_piece = _right(_tl.rod), _right(_edged(_tl.cut_piece)); R_ = dict(on='pad.r', both=False)
 _sw = _tl.swatch
 def _ground(m, z=128):   # 'blued:rrggbb' on a horn: ground, polished steel, a facet's light down it and a few fine scratches, none of the older swatch's mottling
     if not m.startswith('blued:'): return _sw(m, z)
