@@ -1131,6 +1131,8 @@ const easeOf = (s: State) => s.rift?.on ? BOSS_EASE[s.rift.id] ?? 1 : 1;
 const raidEase = (s: State, last: boolean) => !s.rift?.on ? 1 : last ? (isRaid(s.rift.zone) ? RIFT.last : 1) * easeOf(s) : isRaid(s.rift.zone) ? RIFT.side : 1;
 /** A dungeon's or raid's boss's health beside what it was before there was a global cooldown (TOUGH.boss). */
 const bossPace = (s: State) => s.rift?.on ? between(TOUGH.boss, hardIn(s)) : 1;
+/** How much harder its bosses hit than its numbers say (RIFT.blow). */
+const bossBlow = (s: State) => s.rift?.on ? between(RIFT.blow, hardIn(s)) : 1;
 /** A new one, from its way in. */
 function openRift(s: State, id: string, k: WildKind) {
   const sp = riftSpot(zone(zoneSeed(s.townSeed, k)));
@@ -1787,7 +1789,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
   // Out of the fight for a while, health comes back.
   p.calm += TICK;
   const m = mods(s);
-  if (p.calm > m.regenAfter && p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + m.regen * TICK);
+  if (p.calm > m.regenAfter && p.hp > 0 && !bossOn(s)) p.hp = Math.min(p.maxHp, p.hp + m.regen * TICK);
   // Power Word: Shield: whole again whenever nothing is fighting her (no timer: it lasts till broken).
   if (m.knows('pwshield')) { const full = Math.round(p.maxHp * ABILITIES.pwshield.share * m.guard); if ((p.shield ?? 0) < full && !s.enemies.some(e => alive(e) && hostile(e))) { p.shield = full; ev.push({ type: 'shieldUp' }); } }
   else if (p.shield && s.cls === 'priest') p.shield = 0; // (anyone else's stands till it's broken: Skill.guard)
@@ -2954,6 +2956,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   // by a hit, only pushed back (CAST).
   if (e.state === 'stunned' || e.state === 'staggered') return;
   if (e.state === 'windup' && e.move !== undefined) return; // (a guardian's spell isn't pushed back, or quick blows would hold it off for good: interrupt it)
+  if (s.rift?.on && isBoss(e.type)) return; // (a dungeon's or raid's boss never flinches: since the global cooldown went, blow after blow held him flinching all fight and he hardly struck, 2026-12-30)
   if (e.rival) return; // (nor a rival: he keeps swinging through your blows, as you do through his)
   if (e.state === 'windup' && e.castT) { e.t = Math.min(e.castT, e.t + CAST.pushback); return; }
   if (e.state === 'windup' || e.state === 'strike') return; // (Last Stand: a blow never breaks a wind-up off, or quick swings would hold every mob still)
@@ -3040,7 +3043,7 @@ function updatePet(s: State, ev: GameEvent[]) {
     ev.push({ type: 'petUp' });
   }
   pet.calm += TICK; pet.biteT = Math.max(0, pet.biteT - TICK);
-  if (pet.calm > PET.regenAfter) pet.hp = Math.min(pet.maxHp, pet.hp + pet.maxHp * PET.regen * TICK);
+  if (pet.calm > PET.regenAfter && !bossOn(s)) pet.hp = Math.min(pet.maxHp, pet.hp + pet.maxHp * PET.regen * TICK);
   // Whom to bite: her target, else whatever is fighting it, else what it was already on.
   const near = (e: Enemy | undefined) => (e && targetable(e) && len(sub(e.pos, p.pos)) < PET.range ? e : undefined);
   let tgt = p.auto && p.target !== null ? near(s.enemies.find(e => e.id === p.target)) : undefined;
@@ -3390,6 +3393,9 @@ function rushing(s: State, e: Enemy, to: Vec, gap: number, ev: GameEvent[]): boo
   e.pos = { x: e.pos.x + d.x * step, z: e.pos.z + d.z * step }; e.facing = angleOf(to);
   return true;
 }
+/** Whether a dungeon's or raid's boss is fighting you: no health comes back by itself then, as in WoW (his blows come seconds apart, and standing
+ *  still between them undid each one: 2026-12-30). */
+const bossOn = (s: State) => !!s.rift?.on && s.enemies.some(e => isBoss(e.type) && !['dead', 'idle', 'home', 'lying', 'spawn'].includes(e.state));
 /** The last boss's fight in a dungeon or raid, him, his escort and whom he calls in: how strong the place has them all (BOSS_EASE). */
 const bossFight = (s: State, e: Enemy) => !!s.rift?.on && e.camp === 0 && !e.rival;
 const HOME_BY = 3; // (m from its spot that's near enough, when it can't get nearer)
@@ -3407,7 +3413,7 @@ const outBlow = (s: State, e: Enemy) => {
   return Math.max(1, between(FIELD.blow, mightOf(e)) * Math.min(1, FIELD.like / ENEMIES[e.type].damage) ** FIELD.close * (s.cls === 'druid' && s.style === 'shield' ? FIELD.bear : 1) / own);
 };
 /** What a mob's blow is worth against you, before your armour. */
-export const blowOf = (s: State, e: Enemy, shot = false) => fieldBlow(s, e, shot) * ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? (BOSS_CLASS[s.cls === 'druid' && s.style === 'two' ? 'cat' : s.cls ?? 'knight']?.taken ?? 1) * (BLOW_EASE[s.rift!.id] ?? 1) : 1);
+export const blowOf = (s: State, e: Enemy, shot = false) => fieldBlow(s, e, shot) * ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) * bossBlow(s) : bossFight(s, e) ? easeOf(s) : 1) * (bossFight(s, e) ? (BOSS_CLASS[s.cls === 'druid' && s.style === 'two' ? 'cat' : s.cls ?? 'knight']?.taken ?? 1) * (BLOW_EASE[s.rift!.id] ?? 1) : 1);
 /** A guardian's move on you, for `share` of his blow: dodged or blocked as a shot would be, never parried. */
 function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
   const p = s.player, m = mods(s);
