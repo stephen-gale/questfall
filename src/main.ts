@@ -3289,6 +3289,9 @@ async function start() {
               slowmo = Math.max(slowmo, 0.75); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));
               if (!profile.talentCard && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
+            if (e.type === 'nearby') turns.say('near', () => drawBanner(e.who === 'rare' ? 'Rare elite nearby' : 'Villain nearby', '')); // (never his name: Steve 2026-12-28)
+            if (e.type === 'marked') turns.say('near', () => drawBanner(e.villains > 1 ? 'Villains on the map' : 'Villain on the map', ''));
+            if (e.type === 'rare' && !r.events.some(x => x.type === 'nearby')) turns.say('near', () => drawBanner('Rare elite on the map', ''));
             if (e.type === 'chest') showBanner('Treasure chest', e.item.rarity === 'blue' || e.item.rarity === 'epic' ? `<span class="${e.item.rarity}">${esc(e.item.name)}</span>` : `<span style="color:#3ee03a">${esc(e.item.name)}</span>`);
             if (e.type === 'mountFound') { newMount(e.id); feed(`<span class="epic">[${esc(mountDef(e.id).name)}]</span>`); }
             if (e.type === 'companion') { newCompanion(e.id); feed(`<span class="blue">[${esc(COMPANIONS[e.id].name)}]</span>`); }

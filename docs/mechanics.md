@@ -2843,7 +2843,7 @@ left out and why: `docs/villains.md` (`src/engine/villains.ts`, made from `scrip
   the quest's sword only while you're on it. What he carries is in your bag as he falls. A set of three has one named enemy at most, a
   villain or the zone's boss, and a new character's first three quests have none. A zone's villains together come up `RAMP.villains`
   times as often as any one of its other quests, so each has his turn.
-- **On the maps as rares are** (Steve, 2026-12-30: "Same way as rares"; `spotVillains`): a **silver skull** from when you've been within 35 m of him, or, with the zone's boss slain and its places found, on every one left, till you've slain him; his name on a tap on the full map, the nearest at the mini map's edge. While you're on his quest its own mark shows him instead.
+- **On the maps as rares are** (Steve, 2026-12-30: "Same way as rares"; `spotVillains`): a **silver skull** from when you've been within 35 m of him, or, if the zone's boss was slain and its places found when you came in ("Villains on the map"), on every one left, till you've slain him; his name on a tap on the full map, the nearest at the mini map's edge. While you're on his quest its own mark shows him instead.
 - One who is only one side's enemy (`side`) isn't there for the other.
 - Each beaten is kept (`stats.villains`, from 2026-12-28) and counts towards his zone's per cent and the Villains achievements, quest or no quest. Villains left hold back the hunt for the zone's last rare elites (from 2026-12-30; `restDone`), never its boss's quest (`bossNext`).
 - One in three of the outlaws (cutthroats, bandits, footpads) carries a lit torch in the off hand.
@@ -2858,12 +2858,12 @@ dungeons and raids the same. It's one **none of your characters has slain** whil
 back changes nothing; then it's settled anew, at once if you're there. After one is slain the next is settled 20 minutes on.
 **It's off the maps till you're near** (Steve, 2026-12-30: "Hidden first, then a hunt"; `spotRare`): within **35 m** (`RARE.near`) its star comes up with a far horn, and stays till it's slain.
 **With only rare elites left to do, it's a hunt** (Steve, 2026-12-28 and 30; `raresOwed`, `restDone`): the boss slain and every place found and named villain slain (in a dungeon or raid, every boss), one you've never slain is always
-out, starred from the start, and the next comes out **2 seconds** after it falls (`RARE.next`), with no need to leave (in a dungeon or raid, one each time it's reset), till you've had them all; then it's one visit in three again, starred. Companions, mounts and sets are for farming: they don't
+out, starred from the start, and the next comes out **2 seconds** after it falls (`RARE.next`), with no need to leave (in a dungeon or raid, one each time it's reset), till you've had them all; then it's one visit in three again. **Each hunt starts as you next come in** (Steve, 2026-12-30: "so after a quest or final boss is defeated it feels like the end of the zone"; `huntOf`, `State.hunt`), the villains' and then the rares', never on the visit that finished what came before; logging out and in is the same visit. Companions, mounts and sets are for farming: they don't
 hold this back, and their chances never change.
 
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
 frame on its portrait (as WoW's rares; villains' are silver too, bosses' gold), and moves between its blows as a guardian has, by its kind. A silver
-star marks it on the mini map and the full map once it's been found, and a tap on the full map's star says its name (Steve, 2026-12-28; no longer named on the main screen); out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
+star marks it on the mini map and the full map once it's been found, and a tap on the full map's star says its name (Steve, 2026-12-28; no longer named on the main screen); **"Rare elite nearby"** (or "Villain nearby") comes up in the banner as you first come within 35 m of one (Steve, 2026-12-30: "so it's not reliant on sound"; `nearby`), and "Rare elite on the map" when the hunt stars one farther off; out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
 
 | Kind | Moves |
 |---|---|

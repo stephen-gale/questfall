@@ -8,7 +8,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Dungeons and raids open at their level, no longer locked behind the one before',
     'Dungeon and raid bosses fight harder; the mobs on the way are a little easier',
     'Global cooldown: switch it on in Settings, Gameplay to try it',
-    'Rares hidden till you\'re near, then a hunt with all else done; villains marked on maps too',
+    'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
     'Achievements and new standings always show their words, never covered by other messages',
     'Dungeons and raids stay cleared, bosses too, until you press Reset instance',
     'Ambush no longer takes most of an enemy\'s health in one press',
