@@ -19,7 +19,7 @@ import { layCapital, outOfCapital } from './capitals';
 import { layOrgrimar, outOf } from './orgrimar';
 import { CITY_LABEL, cityOf, cityless, otherSide, sideOf, type Capital, type Faction } from './sides';
 import { enliven } from './townLife';
-import { SETTLEMENT, inTown, layTown, sizeOf, type Side, type Town, walledOf } from './town';
+import { inTown, layTown, sizeOf, type Side, type Town, walledOf } from './town';
 import { TOWN_MORE } from './townMore';
 import { TOWN_SPOTS } from './townSpots';
 import { giverOf } from './story';

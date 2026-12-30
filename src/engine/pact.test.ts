@@ -16,6 +16,7 @@ import { run } from './testkit';
 import type { Enemy, State } from './types';
 import { route } from './nav';
 import { doorOf, inTown, SETTLEMENT } from './town';
+import { TOWN_MORE } from './townMore';
 import { collide, standable, zone, ZONES, zoneSeed, type WildKind } from './world';
 
 const HOME = seedFor(1234, 'horde'), city = zone(zoneSeed(HOME, 'town')), at = (k: WildKind) => zone(zoneSeed(HOME, k));
