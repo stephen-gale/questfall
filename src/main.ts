@@ -10,7 +10,7 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 // The loop: a fixed 60 Hz simulation with rendering interpolated between ticks (smooth on 90/120 Hz screens too),
 // plus hit-stop (the world freezes for a beat on a big hit) and slow motion after a parry.
-import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, moreOf, withRank, rankGain, con, type Con, type QuestDef, type QuestId, CLASS_TALENTS, allFx, canLearn, defence, mods, pointsAt, spent, talentLock, tierOpen, xpToNext } from './engine/talents';
+import { holds, MAX_LEVEL, TALENT_LEVEL, abilityFigure, moreOf, withRank, rankGain, con, type Con, type QuestDef, type QuestId, CLASS_TALENTS, allFx, canLearn, defence, mods, pointsAt, spent, talentLock, tierOpen, xpToNext } from './engine/talents';
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleIn, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
@@ -525,14 +525,14 @@ async function start() {
     execute: 'Deals heavy damage. Usable on enemies under 20% health', two: 'Allows you to use two-handed weapons', dual: 'Allows you to use a weapon in each hand', riding: 'Allows you to ride a mount',
     // The Mage's
     fireblast: 'Deals Fire damage instantly', frostbolt: 'Damages and slows your target. Generates Mana', missiles: 'Fires a stream of missiles at your target', ignite: 'Burns your target',
-    weakness: 'Fire Blast increases all damage your target takes', wandspec: 'Increases the damage of Shoot', nova: 'Slows the attacks of all nearby enemies', icelance: 'Deals Frost damage, increased against slowed enemies. Usable after a critical strike',
+    weakness: 'Fire Blast increases all damage your target takes', wandspec: 'Increases the damage of Shoot', nova: 'Freezes all nearby enemies, then slows their attacks', icelance: 'Deals Frost damage, increased against slowed enemies. Usable after a critical strike',
     pyroblast: 'Deals heavy Fire damage. Usable on enemies under 20% health', orb: 'Allows you to hold an orb in your off hand',
     // The Rogue's
     cheapshot: 'Rushes to an enemy and stuns it. Generates Focus', sinister: 'Strikes instantly for heavy damage', bladeflurry: 'Strikes up to four enemies',
     garrote: 'Makes your target bleed', expose: 'Sinister Strike increases the damage your target takes', riposte: 'Deals heavy damage. Usable after a dodge or parry',
     fanofknives: 'Damages and slows all nearby enemies', eviscerate: 'Deals heavy damage. Usable on enemies under 20% health', duals: 'Allows you to use a weapon in each hand',
     // The Priest's
-    smite: 'Damages and slows your target. Generates Mana', mindblast: 'Deals Shadow damage instantly, increased against enemies suffering Shadow Word: Pain', holynova: 'Damages your target and enemies near it', swpain: 'Deals Shadow damage over time to your target',
+    smite: 'Damages and slows your target. Generates Mana', mindblast: 'Deals Shadow damage instantly, increased against enemies suffering Shadow Word: Pain', holynova: 'Damages your target and enemies near it', swpain: 'Deals Shadow damage over a long time to your target',
     weaving: 'Mind Blast increases all damage your target takes', pwshield: 'Shields you from damage. Restored between fights', psychicscream: 'Slows the attacks of all nearby enemies',
     mindflay: 'Damages and slows your target. Usable after a critical strike', holyfire: 'Deals heavy Holy damage. Usable on enemies under 20% health',
     // The Warlock's
@@ -544,14 +544,14 @@ async function start() {
     crusader: 'Judgement increases the damage your target takes', reckoning: 'Deals heavy damage. Usable after a dodge or parry', holywrath: 'Damages and slows all nearby enemies', hammerwrath: 'Deals heavy damage. Usable on enemies under 20% health',
     // The Death Knight's
     gravegrip: 'Pulls an enemy to you and stuns it. Generates Runic Power', rimestrike: 'Deals Frost damage instantly', marrowcleave: 'Strikes up to four enemies', blightstrike: 'Infects your target, dealing damage over time',
-    gravechill: 'Damages and slows all nearby enemies', grimanswer: 'Deals heavy damage. Usable after a dodge or parry', reap: 'Deals heavy damage. Usable on enemies under 20% health',
+    gravechill: 'Damages and freezes all nearby enemies, then slows them', grimanswer: 'Deals heavy damage. Usable after a dodge or parry', reap: 'Deals heavy damage. Usable on enemies under 20% health',
     creepingrot: 'Frost Strike increases the damage your target takes', thrall: 'Summons a ghoul to fight for you',
     // The Shaman's
     frostshock: 'Damages and slows your target. Generates Mana', lightningbolt: 'Deals Nature damage instantly', chainlightning: 'Strikes your target and enemies near it', flameshock: 'Burns your target',
-    stormstrike: 'Lightning Bolt increases all damage your target takes', searing: 'Summons a totem that attacks your target', earthbind: 'Summons a totem that slows the attacks of nearby enemies',
+    stormstrike: 'Lightning Bolt increases all damage your target takes', searing: 'Summons a totem that attacks your target', earthbind: 'Summons a totem that holds nearby enemies still, then slows their attacks',
     earthshock: 'Deals Nature damage. Usable after a critical strike', elemastery: 'Deals heavy damage and always crits. Usable on enemies under 20% health',
     // The Druid's
-    pounce: 'Leaps to an enemy and stuns it. Generates Rage or Focus', claw: 'Strikes instantly for heavy damage', swipe: 'Strikes up to four enemies, or six in Bear Form', rake: 'Makes your target bleed',
+    pounce: 'Leaps to an enemy and stuns it. Generates Rage or Focus', claw: 'Strikes instantly for heavy damage', swipe: 'Strikes up to four enemies, or six in Bear Form', rake: 'Damages your target and makes it bleed',
     faeriefire: 'Claw increases the damage your target takes', shred: 'Deals heavy damage. Usable after a dodge or parry', roar: 'Damages and slows all nearby enemies', bite: 'Deals heavy damage. Usable on enemies under 20% health',
     cat: 'Allows you to fight in Cat Form, using Focus',
   };
@@ -599,16 +599,16 @@ async function start() {
       charge: id === 'hammerjustice' ? `Thrown at an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun.` : `Rushes an enemy up to ${CHARGE.range} m away: a ${secs(m.chargeStun)} sec stun, and starts your attacks.`,
       heroic: `An extra ${pc(A.heroic.bonus)} of ${unit}'s damage.`,
       cleave: `Hits ${m.cleaveTargets} enemies, each for an extra ${pc(A.cleave.bonus * moreOf(id))} of ${unit}.`,
-      rend: (d => `${d.ticks} hits over ${d.ticks * d.every} sec, each ${pc(d.damage)} of ${unit}.`)(ownBleed(CLS) ?? A.rend),
+      rend: ((d: NonNullable<ReturnType<typeof ownBleed>>) => `${d.hit ? `${pc(d.hit)} of ${unit}, then ` : ''}${d.ticks} hits over ${d.ticks * d.every} sec, each ${pc(d.damage)} of ${unit}.`)(ownBleed(CLS) ?? A.rend),
       overpower: `${pc(m.overpower)} of ${unit}, with ${pc(A.overpower.crit)} more chance to crit. Only after your target dodges or parries.`,
-      thunderclap: `${pc(A.thunderclap.damage * moreOf(id))} of ${unit} to everything within ${A.thunderclap.radius} m, their attacks slowed for ${secs(m.clapSlow)} sec.`,
+      thunderclap: `${pc(A.thunderclap.damage * moreOf(id))} of ${unit} to everything within ${A.thunderclap.radius} m, ${holds(id) ? `frozen for ${secs(holds(id))} sec, then ` : ''}their attacks slowed for ${secs(m.clapSlow)} sec.`,
       execute: `${pc(A.execute.damage)} of ${unit}. Only on a target under ${pc(A.execute.below)} health.`,
       arcane: `An extra ${pc(A.arcane.bonus)} of a shot's damage.`,
       concussive: `${pc(m.concDamage)} of a shot, and your target slowed for ${secs(m.concDaze)} sec.`,
       multishot: `Also hits up to ${m.multiTargets - 1} enemies near your target, each for ${pc(A.multishot.share * moreOf(id))} of a shot.`,
-      sting: `${A.sting.ticks} hits over ${A.sting.ticks * A.sting.every} sec, each ${pc(A.sting.damage)} of a shot.`,
-      trap: sprung ? `Goes off at once: everything within ${A.trap.radius} m has its attacks slowed for ${A.trap.slow} sec.`
-        : `Springs when an enemy comes within ${A.trap.trigger} m: everything within ${A.trap.radius} m has its attacks slowed for ${A.trap.slow} sec.`,
+      sting: (d => `${d.ticks} hits over ${d.ticks * d.every} sec, each ${pc(d.damage)} of a shot.`)(ownBleed(CLS) ?? A.sting),
+      trap: sprung ? `Goes off at once: everything within ${A.trap.radius} m ${m.trapStun ? `is ${id === 'earthbind' ? 'held still' : 'frozen'} for ${secs(m.trapStun)} sec, then ` : ''}has its attacks slowed for ${A.trap.slow} sec.`
+        : `Springs when an enemy comes within ${A.trap.trigger} m: everything within ${A.trap.radius} m ${m.trapStun ? `is held still for ${secs(m.trapStun)} sec, then ` : ''}has its attacks slowed for ${A.trap.slow} sec.`,
       rapidfire: `${pc(m.rapidfire)} of a shot. Only after a critical strike.`,
       killshot: `${pc(A.killshot.damage)} of a shot. Only on a target under ${pc(A.killshot.below)} health.`,
       pummel: `Interrupts a spell. Its caster can't cast again for ${A.pummel.lock} sec.`,
@@ -636,8 +636,8 @@ async function start() {
   /** What a later skill does, in numbers, from its makings (skills.ts). */
   const skillDetail = (k: Skill, unit: string) => {
     const out: string[] = [], who = k.radius ? k.targets ? `up to ${k.targets} enemies within ${k.radius} m` : `everything within ${k.radius} m` : 'your target';
-    if (k.damage) out.push(`${pc(k.damage)} of ${unit}${k.radius ? ` to ${who}` : ''}${k.perDot ? `, and ${pc(k.perDot)} more ${CLS === 'rogue' ? 'if Garrote is on it' : `for each of your ${CLS === 'druid' ? 'bleeds' : CLS === 'dreadknight' ? 'sicknesses' : 'burns and curses'} on it`}` : ''}${k.fresh ? `, ${secs(1 + k.fresh)} times that above ${pc(FRESH_OVER)} health or from Vanish` : ''}.`);
-    if (k.dot) out.push(`${k.dot.ticks} hits over ${secs(k.dot.ticks * k.dot.every)} sec, each ${pc(k.dot.damage)} of ${unit}${k.dot.leech ? `, ${pc(k.dot.leech)} of it back as health` : ''}.`);
+    if (k.damage) out.push(`${pc(k.damage)} of ${unit}${k.radius ? ` to ${who}` : ''}${k.perDot ? `, and ${pc(k.perDot)} more ${CLS === 'rogue' ? 'if Garrote is on it' : `for each of your ${CLS === 'druid' ? 'bleeds' : CLS === 'dreadknight' ? 'sicknesses' : 'burns and curses'} on it`}` : ''}${k.fresh ? `, ${secs(1 + k.fresh)} times that above ${pc(FRESH_OVER)} health${CLS === 'rogue' ? ' or from Vanish' : ''}` : ''}${k.pair ? `, ${pc(k.pair.more)} more ${k.pair.on === 'slow' ? 'against slowed enemies' : k.pair.on === 'poison' ? 'while Instant Poison is on your weapons' : `while ${NAMES[k.pair.on]} burns it`}` : ''}.`);
+    if (k.dot) out.push(`${k.dot.ticks} hits over ${secs(k.dot.ticks * k.dot.every)} sec, ${k.dot.grows ? `from ${pc(k.dot.damage * 2 / (k.dot.ticks + 1))} rising to ${pc(k.dot.damage * 2 * k.dot.ticks / (k.dot.ticks + 1))}` : `each ${pc(k.dot.damage)}`} of ${unit}${k.dot.leech ? `, ${pc(k.dot.leech)} of it back as health` : ''}.`);
     if (k.ground) out.push(groundText(k.ground, unit));
     if (k.stun) out.push(`Stuns ${k.damage && k.radius ? 'them' : who} for ${secs(k.stun)} sec.`);
     if (k.slow) out.push(`Slows ${k.damage && k.radius ? 'them' : who} for ${secs(k.slow)} sec.`);

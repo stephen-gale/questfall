@@ -811,6 +811,9 @@ const lv = (s: State, k: Effect) => { const key = `${s.cls ?? 'knight'}${s.level
 export const levelPower = (level: number, cls: ClassId = 'knight') => Math.pow(RUN.hp, (pace(level) - 1) / 6) / (1 + (CLASS_STAT_FX[cls][PRIMARY[cls]].damage ?? 0) * CLASS_BASE_STATS[cls][PRIMARY[cls]].per * (pace(level) - 1));
 
 /** How much harder than its twin's numbers a class's own move hits (`more` in ABILITIES). */
+/** A twin's own stun, s, and cooldown, where it has them (Frost Nova, Hungering Cold, Earthbind Totem). */
+export const holds = (id: AbilityId): number => (ABILITIES[id] as { stun?: number }).stun ?? 0;
+const ownWait = (id: AbilityId) => (ABILITIES[id] as { cooldown?: number }).cooldown;
 export const moreOf = (id: AbilityId): number => (ABILITIES[id] as { more?: number }).more ?? 1;
 /** Every effect, in one place. */
 /** Whether a free move (Effects.clear) can be this one: anything that costs, but an interrupt. */
@@ -839,7 +842,7 @@ export const mods = (s: State) => {
     cooldown: (id: AbilityId): number => {
       const own = ownMove(s.cls ?? 'knight', id), base = TWIN[id] ?? id, k = skillOf(base), t = 1 - skillMod(s, own).cooldown, r = isRanged(s.cls);
       const quick = (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, r ? 'concCd' : 'chargeCd')));
-      return t * (k ? (k.cooldown ?? 0) * (k.rage < 0 ? quick : 1) : base === 'charge' ? CHARGE.cooldown * quick : base === 'concussive' ? ABILITIES.concussive.cooldown * quick : base === 'thunderclap' ? ABILITIES.thunderclap.cooldown : base === 'trap' ? ABILITIES.trap.cooldown : 0);
+      return t * (k ? (k.cooldown ?? 0) * (k.rage < 0 ? quick : 1) : base === 'charge' ? CHARGE.cooldown * quick : base === 'concussive' ? ABILITIES.concussive.cooldown * quick : base === 'thunderclap' || base === 'trap' ? ownWait(own) ?? ABILITIES[base].cooldown : 0);
     },
     charges: (id: AbilityId): number => (skillOf(TWIN[id] ?? id)?.charges ?? 1) + skillMod(s, ownMove(s.cls ?? 'knight', id)).charges,
     /** What your talents do to a move (Talent.mod), added up. */
@@ -880,7 +883,7 @@ export const mods = (s: State) => {
     concCd: ABILITIES.concussive.cooldown * (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, 'concCd'))), concDamage: ABILITIES.concussive.damage * (1 + f(s, 'concDamage')),
     multiTargets: ABILITIES.multishot.targets + f(s, 'multishot'),
     rapidfire: ABILITIES.rapidfire.damage * (1 + f(s, 'rapidfire')), barrage: f(s, 'barrage') > 0,
-    trapStun: f(s, 'trapStun'), trapHeal: f(s, 'trapHeal'),
+    trapStun: f(s, 'trapStun') + holds(ownMove(s.cls ?? 'knight', 'trap')), clapStun: holds(ownMove(s.cls ?? 'knight', 'thunderclap')), trapHeal: f(s, 'trapHeal'),
     maxHp,
     crit: Math.min(1, f(s, 'crit') + lv(s, 'crit')), critMult: 2 + f(s, 'critDamage') + Math.max(0, f(s, 'crit') + lv(s, 'crit') - 1), // (chance past certain goes to a crit's damage: the late sets')
     leech: f(s, 'leech'),
@@ -940,13 +943,13 @@ export const abilityFigure = (s: State, id: AbilityId, rank?: number): { amount:
     case 'charge': return { amount: hit(m.chargeDamage * r), each: true };
     case 'heroic': return { amount: hit(m.unit * A.heroic.bonus * r) };
     case 'cleave': return { amount: hit(m.unit * A.cleave.bonus * r), each: true };
-    case 'rend': { const d = ownBleed(s.cls) ?? A.rend; return dot(m.unit * d.damage * r, d); }
+    case 'rend': { const d: { ticks: number; every: number; damage: number; hit?: number } = ownBleed(s.cls) ?? A.rend; const n = dot(m.unit * d.damage * r, d); return d.hit ? { ...n, amount: n.amount + hit(m.unit * d.hit * r) } : n; }
     case 'overpower': return { amount: hit(m.unit * m.overpower * r) };
     case 'thunderclap': return { amount: hit(m.unit * A.thunderclap.damage * r), each: true };
     case 'execute': return { amount: hit(m.unit * A.execute.damage * r) };
     case 'arcane': return { amount: hit(m.shotUnit * A.arcane.bonus * r) };
     case 'multishot': return { amount: hit(m.shotDamage * A.multishot.share * r), each: true };
-    case 'sting': return dot(m.shotUnit * A.sting.damage * r, A.sting);
+    case 'sting': { const d = ownBleed(s.cls) ?? A.sting; return dot(m.shotUnit * d.damage * r, d); }
     case 'concussive': return { amount: hit(m.shotUnit * m.concDamage * r) };
     case 'rapidfire': return { amount: hit(m.shotUnit * m.rapidfire * r) };
     case 'killshot': return { amount: hit(m.shotUnit * A.killshot.damage * r) };

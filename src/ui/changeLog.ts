@@ -11,7 +11,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Rares hidden till you\'re near, then a hunt with all else done; villains marked on maps too',
     'Achievements and new standings always show their words, never covered by other messages',
     'Dungeons and raids stay cleared, bosses too, until you press Reset instance',
-    'Ambush no longer takes most of an enemy\'s health in one press',
+    'Every ability has its own use: about 30 changed over all ten classes; Ambush eased',
     'Better gear marked rightly in the bag, by what its armour and damage really do for you',
   ] },
   { day: '2026-12-29', lines: [

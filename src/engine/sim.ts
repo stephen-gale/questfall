@@ -2093,7 +2093,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       for (const e of s.enemies) {
         if (!targetable(e) || len(sub(e.pos, p.pos)) > d.radius + ENEMIES[e.type].radius) continue;
         damageEnemy(s, e, mm.unit * d.damage * mm.rank('thunderclap'), norm(sub(e.pos, p.pos)), c.knock, true, 'clap', hits ? 0 : c.hitstop, ev, { crit: mm.skill('thunderclap').crit });
-        dazed(e, mm.skill('thunderclap').stun);
+        dazed(e, mm.clapStun + mm.skill('thunderclap').stun);
         hits++;
         if (alive(e)) e.slow = mm.clapSlow; // its attacks (everything it does) slowed
       }
@@ -2363,7 +2363,7 @@ function landSkill(s: State, id: SkillId, e: Enemy | null, at: Vec, ev: GameEven
     aggroCamp(s, o.camp);
     if (hit.length === 1 && !k.pet && k.rage >= 0 && avoided(s, o, ev)) { missed = true; continue; } // (as the first eight: a blow or bolt at one enemy can be dodged, a burst can't)
     if (k.damage) {
-      const x = k.damage + (k.perDot ? k.perDot * dotsOn(o) : 0), big = x >= 1.5;
+      const x = (k.damage + (k.perDot ? k.perDot * dotsOn(o) : 0)) * (paired(p, k, o) ? 1 + k.pair!.more : 1), big = x >= 1.5;
       if (k.pet) ev.push({ type: 'petBite', target: o.id });
       damageEnemy(s, o, unit * part * x * (opensOn(p, k, o) ? 1 + k.fresh! : 1), norm(sub(o.pos, p.pos)), STRIKE.knock * (big ? 1.5 : 0.7), big, k.pet ? 'pet' : big ? 'heroic' : k.radius ? 'clap' : 'strike', n || part < 1 ? 0 : STRIKE.hitstop * (big ? 1.4 : 0.8), ev, { crit: (m.archer ? m.shotCrit : 0) + x9.crit, early });
     }
@@ -2433,6 +2433,8 @@ function setUp(s: State, e: Enemy, move: AbilityId): number {
   const y = SYNERGY[s.cls ?? 'knight'];
   return y?.move === move && (y.on === 'slow' ? e.slow > 0 : y.on === 'stun' ? e.state === 'stunned' : e.bleed > 0) ? 1 + y.more : 1;
 }
+/** Whether what a skill works with is in place (Skill.pair). */
+const paired = (p: Player, k: Skill, e: Enemy) => !!k.pair && (k.pair.on === 'slow' ? e.slow > 0 : k.pair.on === 'poison' ? (p.poison ?? 0) > 0 : !!e.dots?.some(d => d.id === k.pair!.on));
 /** How many bleeds, poisons and burns of yours are on an enemy. */
 const dotsOn = (e: Enemy) => Number(e.bleed > 0) + (e.dots?.length ?? 0);
 /** A later skill's damage over time on an enemy, beside any other's; a fresh one replaces the last of its own. */
@@ -2503,7 +2505,7 @@ function abilityArrow(s: State, sh: Shot, e: Enemy, ev: GameEvent[]) {
   if (skillOf(id)) { landSkill(s, id as SkillId, e, { ...e.pos }, ev); return; }
   if (avoided(s, e, ev)) return;
   if (id === 'sting') {
-    const d = ABILITIES.sting;
+    const d = ownBleed(s.cls) ?? ABILITIES.sting;
     layDot(s, e, 'sting', true, Math.max(1, Math.round(m.shotUnit * d.damage * m.rank('sting') * m.out * dealtBy(mightOf(e), s.level))));
     empower(s, ownMove(s.cls, 'sting'), e, e.pos, ev);
     return;
@@ -2833,6 +2835,8 @@ function abilityHit(s: State, p: Player, e: Enemy, id: 'rend' | 'sunder' | 'over
   p.unseen = undefined;
   // Rend: a bleed, ticking every few seconds (a fresh one replaces it).
   const d = ownBleed(s.cls) ?? ABILITIES.rend;
+  const front = ownBleed(s.cls)?.hit; if (front) damageEnemy(s, e, m.unit * front * m.rank('rend'), dir, STRIKE.knock * 0.5, false, 'strike', STRIKE.hitstop, ev, { crit: m.skill('rend').crit });
+  if (!alive(e)) return;
   layDot(s, e, 'rend', false, Math.max(1, Math.round(m.unit * d.damage * m.rank('rend') * m.out * dealtBy(mightOf(e), s.level)))); // (the first tick at once)
   empower(s, ownMove(s.cls, 'rend'), e, e.pos, ev);
   aggroCamp(s, e.camp);
@@ -3216,8 +3220,8 @@ function act(s: State, e: Enemy, ev: GameEvent[], place?: number) { // (place: i
     for (const o of e.dots) {
       if ((o.t -= TICK) > 0) continue;
       o.n--; o.t = SKILLS_DOT(o.id).every;
-      const leech = SKILLS_DOT(o.id).leech, was = e.hp;
-      damageEnemy(s, e, o.dmg, { x: 0, z: 0 }, 0, false, 'bleed', 0, ev);
+      const { leech, ticks, grows } = SKILLS_DOT(o.id), was = e.hp, all = ticks + (grows ? mods(s).skill(o.id).ticks : 0);
+      damageEnemy(s, e, grows ? Math.max(1, Math.round(o.dmg * 2 * (all - o.n) / (all + 1))) : o.dmg, { x: 0, z: 0 }, 0, false, 'bleed', 0, ev);
       if (leech) heals(s, Math.min(o.dmg, was) * leech);
       if (!alive(e)) return;
     }
