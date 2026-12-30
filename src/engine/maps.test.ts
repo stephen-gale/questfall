@@ -9,6 +9,7 @@ import { FAR, FAR_LEVEL, FAR_ORDER, isFar } from './maps/continents';
 import { assaultAt, assaultIn } from './assaults';
 import { GARRISON, HOLD, isGarrison, type GarrisonType } from './garrison';
 import { mapFor, questsFor } from './maps/pact';
+import { VILLAGES } from './villages';
 import { metBy } from './guardians';
 import { flierOf, peoplesOf } from './peoples';
 import { seedFor, type Faction } from './sides';
@@ -68,7 +69,7 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     expect(d.places).toHaveLength(m.marks.length + 1); // (what's explored is counted by the map: dungeonLeft.ts)
     const kinds = m.marks.map(x => x[1]).filter(Boolean);
     expect(kinds.length).toBeGreaterThanOrEqual(3);
-    expect(z.marks!.map(x => x.kind).sort()).toEqual([...kinds].sort());
+    expect(z.marks!.map(x => x.kind).sort()).toEqual([...kinds, ...Object.values(VILLAGES).filter(v => v.spot && v.at.startsWith(`${k}/`)).map(() => 'outpost')].sort()); // (WoW's lone buildings with no name are on no list of places: outposts.txt)
     expect(z.marks!.filter(x => !markProps(x, () => 0.5).some(p => p.kind !== '_block')).map(x => x.kind), 'named, and nothing stands there').toEqual([]); // (Winterfin's huts, 2026-12-27)
   });
   if (ZONE_RARES[k]) test('every rare elite of its has a camp of its kind to stand in (Steve, 2026-12-23)', () => {
@@ -113,8 +114,8 @@ describe.each(ZONES.flatMap(k => (mapFor(k, 'horde') === MAPS[k] ? ['alliance' a
     if (t.board) { const b = t.board, f = t.flight.at; expect(Math.abs(b.x - f.x) >= 2.7 || b.z < f.z - 5 || b.z > f.z + 2).toBe(true); expect(Math.min(...t.pieces.filter(p => p.r > 1.5).map(p => Math.hypot(p.x - b.x, p.z - b.z) - p.r))).toBeGreaterThan(1.9); }
     expect(t.folk.filter(f => f.giver !== undefined)).toHaveLength(0); // (nor quests: the board's in the city)
     if (walledOf(k, side)) expect(t.pieces.some(p => p.kind.startsWith('t_wall'))).toBe(true); else expect(t.pieces.some(p => p.kind.startsWith('t_wall') || p.kind.startsWith('t_tower'))).toBe(false);
-    // (Every landmark's road comes in at a gate (Steve 2026-12-19).)
-    if (!m.dungeon) for (const e of z.marks!) {
+    // (Every landmark's road comes in at a gate (Steve 2026-12-19); a lone building has none (outposts.txt).)
+    if (!m.dungeon) for (const e of z.marks!.filter(m => m.kind !== 'outpost')) {
       const by = [...d.road!].find(c => { const [x, y] = c.split(',').map(Number); return Math.hypot((x + 0.5) * CELL - e.x, (y + 0.5) * CELL - e.z) < 26; })!;
       const seen = [...reach(by, c => d.road!.has(c), true)].map(c => c.split(',').map(Number));
       expect(t.gates.some(g => seen.some(([x, y]) => Math.hypot((x + 0.5) * CELL - g.at.x, (y + 0.5) * CELL - g.at.z) < 8)), `-> ${e.kind}`).toBe(true);
