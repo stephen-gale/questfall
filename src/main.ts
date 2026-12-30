@@ -151,6 +151,10 @@ const tipsOn = () => localStorage.getItem(TIPS_KEY) !== '0';
 /** The global cooldown, on trial (Steve 2026-12-30): off unless switched on. */
 const GCD_KEY = 'laststand-gcd';
 const gcdOn = () => localStorage.getItem(GCD_KEY) === '1';
+/** How it's shown, to be picked from (Steve 2026-12-30: every button swept by a bright hand made him "a bit dizzy"): a thin ring round the big button, a faint sweep or a fading shade on them all, or nothing. */
+const GCD_LOOKS = { ring: 'Ring', sweep: 'Soft sweep', fade: 'Fade', none: 'Hidden' } as const, GCD_LOOK_KEY = 'laststand-gcd-look';
+type GcdLook = keyof typeof GCD_LOOKS;
+const gcdLook = (): GcdLook => { const v = localStorage.getItem(GCD_LOOK_KEY); return v && v in GCD_LOOKS ? v as GcdLook : 'ring'; };
 /** Every dungeon and raid open, for trying them out (Settings → Gameplay). */
 const RIFTS_KEY = 'laststand-rifts-any';
 const riftsAny = () => localStorage.getItem(RIFTS_KEY) === '1';
@@ -288,6 +292,8 @@ const at = (el: HTMLElement, x: number, y: number) => { el.style.left = `${lefty
 let arcKey = '';
 /** The moves known when last drawn (null before the first frame: those aren't new), and those learned but not yet shown
  *  popping in. */
+/** The global cooldown's ring, round the big button. */
+const gcdRing = document.createElement('i'); gcdRing.id = 'gcdring'; let ringWas = 0;
 let knownBefore: Set<AbilityId> | null = null, rankBefore = new Map<AbilityId, number>();
 const freshQueue = new Map<AbilityId, 'fresh' | 'rankup'>(); // (a new move pops in; a new rank of one swells where it is)
 /** How high the cluster's buttons reach (px over its bottom, their rims included): the frames keep above it. */
@@ -2698,7 +2704,7 @@ async function start() {
     const again_ = () => settingsPage(page, from, true); settingsAgain = again_;
     const TITLE: Record<SettingsPage, string> = { game: 'Gameplay', camera: 'Camera', ui: 'Interface', sound: 'Sound' };
     const body: Record<SettingsPage, string> = {
-      game: `<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="shints" class="alt"${tipsOn() && !done.size ? ' disabled' : ''}>${tipsOn() && !done.size ? 'Hints reset' : 'Reset hints'}</button><button id="slefty" class="alt">Left hand mode: ${lefty() ? 'On' : 'Off'}</button>${isTablet(innerWidth, innerHeight) ? '' : `<button id="sflip" class="alt">FlipPad mode: ${{ auto: 'Auto', on: 'On', off: 'Off' }[flipMode()]}</button>`}${flipOn() ? `<div class="row zoom"><button id="fless" class="alt" aria-label="Less room for the pad">−</button><span>Pad height ${Math.round(flipShare() / FLIP.cover * 100)}%</span><button id="fmore" class="alt" aria-label="More room for the pad">+</button></div><button id="sswap" class="alt">A and B: ${flipSwap() ? 'Swapped' : 'Normal'}</button><div class="padkeys">${PAD_KEYS.map(([k, does]) => `<b>${k}</b><span>${does}</span>`).join('')}</div>` : ''}<button id="sgcd" class="alt">Global cooldown: ${gcdOn() ? 'On' : 'Off'}</button><button id="srifts" class="alt">Dungeons: ${riftsAny() ? 'All open' : 'As you reach them'}</button>`,
+      game: `<button id="sguide" class="alt">Waypoint arrow: ${guideOn() ? 'On' : 'Off'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="shints" class="alt"${tipsOn() && !done.size ? ' disabled' : ''}>${tipsOn() && !done.size ? 'Hints reset' : 'Reset hints'}</button><button id="slefty" class="alt">Left hand mode: ${lefty() ? 'On' : 'Off'}</button>${isTablet(innerWidth, innerHeight) ? '' : `<button id="sflip" class="alt">FlipPad mode: ${{ auto: 'Auto', on: 'On', off: 'Off' }[flipMode()]}</button>`}${flipOn() ? `<div class="row zoom"><button id="fless" class="alt" aria-label="Less room for the pad">−</button><span>Pad height ${Math.round(flipShare() / FLIP.cover * 100)}%</span><button id="fmore" class="alt" aria-label="More room for the pad">+</button></div><button id="sswap" class="alt">A and B: ${flipSwap() ? 'Swapped' : 'Normal'}</button><div class="padkeys">${PAD_KEYS.map(([k, does]) => `<b>${k}</b><span>${does}</span>`).join('')}</div>` : ''}<button id="sgcd" class="alt">Global cooldown: ${gcdOn() ? 'On' : 'Off'}</button>${gcdOn() ? `<button id="sgcdlook" class="alt">Cooldown display: ${GCD_LOOKS[gcdLook()]}</button>` : ''}<button id="srifts" class="alt">Dungeons: ${riftsAny() ? 'All open' : 'As you reach them'}</button>`,
       camera: `${BEHIND_VIEW ? `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button>` : ''}<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div>`,
       ui: `<button id="smap" class="alt">Mini map: ${mapNorth() ? 'North up' : 'Turns'}</button><button id="sfps" class="alt">Frame rate: ${fpsOn() ? 'Shown' : 'Hidden'}</button><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
@@ -2714,6 +2720,7 @@ async function start() {
     on('sguide', () => localStorage.setItem(GUIDE_KEY, guideOn() ? '0' : '1'));
     on('sqarrow', () => localStorage.setItem(QARROW_KEY, qArrowOn() ? '0' : '1'));
     on('sgcd', () => localStorage.setItem(GCD_KEY, gcdOn() ? '0' : '1'));
+    on('sgcdlook', () => { const all = Object.keys(GCD_LOOKS) as GcdLook[]; localStorage.setItem(GCD_LOOK_KEY, all[(all.indexOf(gcdLook()) + 1) % all.length]); });
     on('srifts', () => localStorage.setItem(RIFTS_KEY, riftsAny() ? '0' : '1'));
     on('stips', () => localStorage.setItem(TIPS_KEY, tipsOn() ? '0' : '1'));
     on('shints', () => { done.clear(); keepHints(done); movedFor = 0; profile.hints = profile.hints?.filter(h => h !== 'cool' && h !== 'short' && h !== 'run'); saveProfile(profile); localStorage.setItem(TIPS_KEY, '1'); }); // (each shown again as it's next needed, helper tips back on for them)
@@ -3479,7 +3486,10 @@ async function start() {
       for (const [id, how] of freshQueue) { const b = abilityBtn[id]; b.classList.remove('fresh', 'rankup'); void b.offsetWidth; b.classList.add(how); }
       sfx.learn(); buzz([10, 30, 20]); freshQueue.clear();
     }
-    const pause = gcdOf(CLS, state.style, state.paced);
+    const pause = gcdOf(CLS, state.style, state.paced), look = gcdLook(), shaded = look === 'sweep' || look === 'fade';
+    if (gcdRing.parentElement !== abilityBtn[BIG]) abilityBtn[BIG].append(gcdRing);
+    const ringAt = pause && look === 'ring' ? Math.ceil(p.gcd / pause * 90) / 90 : 0;
+    if (ringAt !== ringWas) { ringWas = ringAt; gcdRing.style.setProperty('--left', String(ringAt)); gcdRing.classList.toggle('on', ringAt > 0); }
     for (const id of MY_IDS) {
       if (BIGS.includes(id) && id !== BIG) continue;
       const b = abilityBtn[id], known = m0.knows(id) && (id === BIG || MY_ARC.includes(id) || MY_POPS.includes(id));
@@ -3495,15 +3505,15 @@ async function start() {
         const n = (sk.poison ? p.poison : sk.quick ? p.quick?.n : sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) ?? 0, had = Number(b.dataset.n || 0);
         if (n !== had) { b.dataset.n = String(n || ''); if (n < had && n < lastFew((sk.poison ?? sk.quick ?? sk.next ?? sk.petNext)!.n)) runningOut(b); }
       }
-      // (The global cooldown: a lighter sweep, the icon left bright, so a move with a cooldown of its own still to run stands out.)
-      const gcd = OFF_GCD.includes(base) || !pause ? 0 : p.gcd / pause, own = cd > 0 && cd * full > gcd * pause;
+      // (The global cooldown: calm, no hand and no glint, so a move with a cooldown of its own still to run stands out.)
+      const gcd = OFF_GCD.includes(base) || !pause || !shaded ? 0 : p.gcd / pause, own = cd > 0 && cd * full > (OFF_GCD.includes(base) ? 0 : p.gcd);
       b.style.setProperty('--cd', String(Math.ceil((own ? cd : gcd) * 180) / 180)); // (in steps of 2°: painted afresh each time it moves)
       // (And its own cooldown in seconds, as OmniCC's: Steve 2026-12-26.)
       const secs = own ? Math.ceil(cd * full) : 0, num = cdEl[id] ??= b.querySelector<HTMLElement>('.cd')!, says = !secs ? '' : secs > 90 ? `${Math.ceil(secs / 60)}m` : String(secs);
       if ((num.dataset.s ?? '') !== says) num.dataset.s = says;
-      const was = b.classList.contains('cooling') ? 'own' : b.classList.contains('pausing') ? 'gcd' : '', waits = own || gcd > 0;
-      if (waits) b.classList.remove('glint', 'full'); else if (was) { b.classList.add('glint'); b.classList.toggle('full', was === 'own'); } // (ready: its rim glints)
-      b.classList.toggle('cooling', own); b.classList.toggle('pausing', !own && gcd > 0);
+      const was = b.classList.contains('cooling'), waits = own || gcd > 0;
+      if (waits) b.classList.remove('glint', 'full'); else if (was) b.classList.add('glint', 'full'); // (ready: its rim glints)
+      b.classList.toggle('cooling', own); b.classList.toggle('pausing', !own && gcd > 0); b.classList.toggle('fades', look === 'fade');
       b.classList.toggle('next', p.press?.id === id); // (pressed during it: goes off as it ends)
       // Lit only with the rage and an enemy in range. Else (Steve 2026-12-18): grey with nothing in range; red when what
       // you're targeting is in range but you're short of rage (Focus, Mana).

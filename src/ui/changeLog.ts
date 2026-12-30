@@ -7,7 +7,7 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-30', lines: [
     'Dungeons and raids open at their level; the Meeting Stone suggests the gear for each',
     'Bosses fight harder, in dungeons, raids and quests; dungeon mobs are a little easier',
-    'Global cooldown: switch it on in Settings, Gameplay to try it',
+    'Global cooldown: switch it on in Settings, Gameplay to try it, with four calm ways to show it',
     'Rares hidden till you\'re near, then a hunt with all else done; villains marked on maps too',
     'Achievements and new standings always show their words, never covered by other messages',
     'Dungeons and raids stay cleared, bosses too, until you press Reset instance',

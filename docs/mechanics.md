@@ -1488,7 +1488,7 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **No global cooldown** (Steve 2026-12-26) unless it's switched on in Settings → Gameplay, on trial (Steve 2026-12-30): then WoW's, 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept,
+- **No global cooldown** (Steve 2026-12-26) unless it's switched on in Settings → Gameplay, on trial (Steve 2026-12-30): then WoW's, 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept, shown by a thin ring round the big button (or as picked under Cooldown display),
   and mobs and bosses with less health (a mob's 95% to 73%, a boss's 95% to 58%, by level) so fights last about as long. Off, only a move on its way to landing, its own cooldown and its cost hold the next. A button cooling goes dark and clears
   clockwise behind a bright hand, counting down in seconds, then glints; one waiting its turn is ringed in its colour.
 - **Where you step never decides a hit** (Steve 2026-12-27: "dodges and misses are not based on character movement but stats"). A blow
