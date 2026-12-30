@@ -62,7 +62,7 @@ export class Poser {
     for (const o of this.bones.values()) if (/arm|leg|wing|hand|foot|toe|finger|thigh|shin|tail|^FF|^IK|shoulder|claw/i.test(o.name) && o.name !== 'Shoulders') limbs.add(o);
     const strapped = [0, 0], sizes: number[] = [], lows: number[] = [], soles: number[] = [];
     this.f.body.traverse(o => {
-      const k = o as THREE.SkinnedMesh; if (!k.isSkinnedMesh || !k.visible || o.userData.outline) return;
+      const k = o as THREE.SkinnedMesh; if (!k.isSkinnedMesh || !k.visible || o.userData.shell) return;
       const n = k.geometry.attributes.position.count, step = Math.max(1, Math.floor(n / 1500));
       for (let i = 0; i < n; i += step) {
         J.fromBufferAttribute(k.geometry.attributes.skinIndex as THREE.BufferAttribute, i); W.fromBufferAttribute(k.geometry.attributes.skinWeight as THREE.BufferAttribute, i);
@@ -78,7 +78,7 @@ export class Poser {
       }
     });
     // (What's hung on a hand, not skinned to it, is held too.)
-    this.arms.forEach((a, i) => { if (this.man) a.c.traverse(o => { if ((o as THREE.Mesh).isMesh && o.visible && !o.userData.outline) out.armed[i] = true; }); });
+    this.arms.forEach((a, i) => { if (this.man) a.c.traverse(o => { if ((o as THREE.Mesh).isMesh && o.visible && !o.userData.shell) out.armed[i] = true; }); });
     lows.sort((a, b) => a - b); sizes.sort((a, b) => a - b); out.low = lows[Math.floor(lows.length * 0.04)] ?? 0; out.hand = sizes[Math.floor(sizes.length * 0.6)] ?? this.T * 0.04;
     out.foot = soles.length ? Math.min(...soles) : 0;
     this.skeleton = this.bonesOf(); return out;

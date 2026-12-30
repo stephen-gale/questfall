@@ -241,7 +241,7 @@ function colours(show: THREE.Object3D): [number, number, number][] {
 /** What's made round the set's own pieces, as WoW draws it: leg armour as a pair of trousers (gearTrousers.ts), boots as one boot (gearBoots.ts), a chest empty, with its shoulders (gearChests.ts), in the colours of what `meshes` show of it. */
 function madeIcon(slot: 'legs' | 'feet' | 'chest', root: THREE.Object3D, meshes: THREE.Mesh[], stuff: Stuff, waist: Waist): string {
   const yaw = root.rotation.y, tilt = root.parent!.rotation.z; root.rotation.y = 0; root.parent!.rotation.z = 0; root.parent!.updateMatrixWorld(true);
-  const worn: Worn[] = meshes.filter(m => shown(m) && !m.userData.outline).map(m => ({ m, shows: k => matAt(m, k) !== HIDDEN, bare: /_(Leg(Left|Right)|Body)/.test(m.name + m.parent?.name) }));
+  const worn: Worn[] = meshes.filter(m => shown(m) && !m.userData.shell).map(m => ({ m, shows: k => matAt(m, k) !== HIDDEN, bare: /_(Leg(Left|Right)|Body)/.test(m.name + m.parent?.name) }));
   const inks = (bare: boolean) => { const some = worn.filter(w => w.bare === bare); if (!some.length) return []; const off = worn.filter(w => w.bare !== bare).map(w => [w.m, w.m.material] as const); for (const [m] of off) m.material = HIDDEN; const got = colours(root); for (const [m, mat] of off) m.material = mat; return got; };
   seed = 7; const all = { set: inks(false), leg: inks(true) }, top = slot === 'chest' ? chest(worn, stuff, all, rnd) : undefined, t = top?.chest ?? (slot === 'legs' ? trousers(worn, stuff, waist, all, rnd) : boot(worn, stuff, all, rnd)), scene = new THREE.Scene(), turn = new THREE.Group(), metal = stuff === 'plate' || stuff === 'mail'; lights(scene, 1.05); turn.add(t); scene.add(turn);
   // (as WoW's: the waist to the knee, filling the picture, armour turned a little; a boot from its outside, toe to the left)
@@ -318,7 +318,7 @@ async function statue(o: Hero, stance: Stance): Promise<{ tall: number; at: numb
     let d = read.get(x); if (d) return d; const i = x.image as CanvasImageSource & { width: number; height: number }, g = Object.assign(document.createElement('canvas'), { width: Math.min(1024, i.width), height: Math.min(1024, i.height) }), k = g.getContext('2d', { willReadFrequently: true })!;
     k.drawImage(i, 0, 0, g.width, g.height); d = k.getImageData(0, 0, g.width, g.height); read.set(x, d); return d; };
   f.body.traverseVisible(x => {
-    const m = x as THREE.Mesh; if (!m.isMesh || m.userData.outline || !stance.cape && (/_Cape$/.test(m.name) || /_Cape$/.test(m.parent?.name ?? ''))) return;
+    const m = x as THREE.Mesh; if (!m.isMesh || m.userData.shell || !stance.cape && (/_Cape$/.test(m.name) || /_Cape$/.test(m.parent?.name ?? ''))) return;
     for (let q: THREE.Object3D | null = m; q; q = q.parent) if (/slot/i.test(q.name)) return;
     const g = m.geometry, idx = g.getIndex(), uv = g.getAttribute('uv'), n = idx ? idx.count : g.getAttribute('position').count, groups = Array.isArray(m.material) ? g.groups : [{ start: 0, count: n, materialIndex: 0 }];
     for (const gr of groups) {

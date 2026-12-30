@@ -248,7 +248,7 @@ export interface Input {
   rift?: 'in' | { id: string; reset?: true } | null; // into a dungeon by the Meeting Stone: on with yours, or the one picked (Step.id), as you left it or `reset`
   trade?: { set: SetTier; kind: ItemKind } | null; // RIFT_LOOT.price tokens of a set for the piece picked, at the Meeting Stone
   paced?: boolean; // (Settings: the global cooldown on, GCD)
-  riftAny?: boolean; // (Settings: every dungeon open, for trying them)
+  riftAny?: boolean; // (every dungeon open whatever your level: for the tests and playtests only)
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
   city?: City | null; // (with `fly: 'town'`: which of your side's capitals; the one you last left if it doesn't say)
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly

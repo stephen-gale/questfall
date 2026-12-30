@@ -22,7 +22,7 @@ const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLamber
 /** Some of a figure's points (those shown), to be read wherever its bones have put them. */
 function points(f: Figure, most = 700) {
   const meshes: THREE.Mesh[] = [];
-  const walk = (o: THREE.Object3D) => { if (!o.visible) return; if ((o as THREE.Mesh).isMesh && !o.userData.outline && !o.userData.shell) meshes.push(o as THREE.Mesh); o.children.forEach(walk); };
+  const walk = (o: THREE.Object3D) => { if (!o.visible) return; if ((o as THREE.Mesh).isMesh && !o.userData.shell) meshes.push(o as THREE.Mesh); o.children.forEach(walk); };
   walk(f.body);
   const n = meshes.reduce((s, m) => s + m.geometry.attributes.position.count, 0), step = Math.max(1, Math.floor(n / most));
   const at: [THREE.Mesh, number][] = [];
@@ -87,7 +87,7 @@ function held(f: Figure, h: number) {
   f.root.updateMatrixWorld(true);
   const at = hand.getWorldPosition(new THREE.Vector3()), v = new THREE.Vector3(); let far = 0;
   f.body.traverseVisible(o => {
-    const m = o as THREE.SkinnedMesh; if (!m.isMesh || o.userData.outline || o.userData.shell) return;
+    const m = o as THREE.SkinnedMesh; if (!m.isMesh || o.userData.shell) return;
     const n = m.geometry.attributes.position.count, sk = m.geometry.attributes.skinIndex, w = m.geometry.attributes.skinWeight;
     let on = false; for (let p: THREE.Object3D | null = o; p; p = p.parent) if (/^hand(slot)?r$/.test(p.name)) on = true;
     if (!on && !m.isSkinnedMesh) return;
