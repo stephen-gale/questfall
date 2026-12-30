@@ -145,7 +145,7 @@
   "violethold": ["The Arakkoa Cell", 0, 0, 2, 0, {"who": [["cyanigosa", 0, 4]]}],
   "wailingcaverns": ["Lord Pythas's Den", 0, -4],
   "westfall": ["town senttower", 90, 4],
-  "wetlands": ["dock 0 b", 0, 6],
+  "wetlands": ["dock 0 b", 82, 24, -12, -3, {"lens": 42, "high": 13}],
   "wintergrasp": ["Wintergrasp Fortress", -50, -6, 1, 0, {"lens": 36}],
   "zangarmarsh": ["Sporeggar"],
   "zulaman": ["The Amani Gates", -20, -5, 3],

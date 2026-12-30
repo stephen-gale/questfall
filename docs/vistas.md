@@ -21,7 +21,7 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 | Redridge Mountains | Everstill Bridge, Lakeshire's clock tower behind it |
 | Dun Morogh | Gates of Ironforge |
 | Loch Modan | Stonewrought Dam |
-| Wetlands | the ship at Menethil Harbor's wharf |
+| Wetlands | Menethil Harbor from over the water: the ship at the wharf, the walled town behind (Steve 2026-12-30: "show the boat in the harbour - not the boat alone") |
 | Arathi Highlands | Stromgarde Keep |
 | Hillsbrad Foothills | Southshore |
 | Alterac Mountains | Dalaran |
