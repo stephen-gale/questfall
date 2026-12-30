@@ -279,9 +279,10 @@ walked between: `scripts/wow-maps/villages.txt` lists them (the piece, and which
 ### Where they stand (2026-12-30; Steve: "Don't guess where these new towns etc go. Ensure they match the zone maps")
 
 WoW's land says, every 33 m, which place it belongs to. `scripts/wow-maps/areas.py <data.zip>` holds every landmark of ours to that: of 1,071, 907 stood in their own place (or within 16 m), 92 have no land by their name (their
-spots are their buildings' own), and 72 were out, 52 of them by more than 24 m or away from their houses. Those 52 were moved: Wintergrasp's towers, workshops, bridge, falls and steppe (mixed up from end to end), the Temple of Wisdom, the Bones of Nozronn,
-Coldrock Quarry, Cauldros Isle, Heart's Blood and Rage Fang Shrines, Boulder Hills, Windyreed Pass, the Venture Co. Operations Center, Jotunheim (it had stood on Njorndar Village), Tyr's Hand and the rest.
+spots are their buildings' own), and about 65 were out, 47 of them by more than 24 m or away from their houses. Those 47 were moved: Wintergrasp's towers, workshops, bridge, falls and steppe (mixed up from end to end), the Temple of Wisdom, the Bones of Nozronn,
+Coldrock Quarry, Cauldros Isle, Heart's Blood and Rage Fang Shrines, Boulder Hills, Windyreed Pass, the Venture Co. Operations Center, Jotunheim (it had stood on Njorndar Village), Plaguewood Tower and the rest.
 Why they passed: `zonespots.txt` checks our spots against the % in `marks.txt`, and those % were wrong themselves, read off guides or a like-named spot. Check the source, not only that we follow it.
 
-- The 32 left are 16 to 40 m from the edge of their place, where a mountain, the sea or a neighbour stands in the way; Rut'theran Village and Janeiro's Point are past the edge of our maps.
+- Wrath drew some zones' maps on another window than vanilla's: by it all the Eastern Plaguelands lie 28 m out. `areas.py` takes each zone's own middle error off first.
+- The 30 left are 16 to 40 m from the edge of their place, where a mountain, the sea or a neighbour stands in the way; Rut'theran Village and Janeiro's Point are past the edge of our maps.
 - A landmark in the hills has its clearing cut for it (`cut`, `isles.txt`: Rage Fang Shrine).

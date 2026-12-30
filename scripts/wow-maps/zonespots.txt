@@ -280,20 +280,20 @@ t 153,72
 p 65,109 Darrowshire
 p 65,95 Crown Guard Tower
 p 108,85 Corin's Crossing
-p 127,7 Zul'Mashar
+p 131,10 Zul'Mashar
 p 111,102 Lake Mereldar
 p 135,76 Pestilent Scar
 p 96,82 The Infectis Scar
 p 94,59 Blackwood Lake
 p 28,30 Terrordale
 p 47,12 Stratholme
-p 68,31 Plaguewood
-p 116,48 Eastwall Tower
+p 65,36 Plaguewood
+p 127,59 Eastwall Tower
 p 148,49 The Noxious Glade
-p 143,98 Tyr's Hand
+p 158,103 Tyr's Hand
 p 47,92 The Marris Stead
-p 68,51 The Fungal Vale
-p 30,28 Plaguewood Tower
+p 80,68 The Fungal Vale
+p 39,34 Plaguewood Tower
 p 152,99 Scarlet Basilica
 p 136,59 Browman Mill
 m abomination 5,65 10,72 1,70 113,102 118,100 107,99 58,31 45,34 63,26 40,14 75,37 50,23 80,35 49,44 67,18 38,29 63,35 73,17 77,22 57,22 108,90 113,84 106,77 104,83 68,61 64,77 159,43 63,70

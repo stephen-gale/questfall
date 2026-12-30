@@ -7,12 +7,14 @@ import re,struct,sys,zipfile
 Z=zipfile.ZipFile(sys.argv[1]);LIM=float(sys.argv[2]) if len(sys.argv)>2 else 4;sys.argv=sys.argv[:1]
 from marks import HERE,MAPS,ID,SETS,places,fit
 import json
+from statistics import median
+S=lambda q:(lambda l:sum(l)/len(l))(list(q))
 def dbc(name):
     b=Z.read('dbc/%s.dbc'%name);n,f,s,_=struct.unpack_from('<4I',b,4);t=b[20+n*s:]
     return [struct.unpack_from('<%dI'%f,b,20+i*s) for i in range(n)],lambda o:t[o:t.index(b'\0',o)].decode('utf8')
 F=lambda i:struct.unpack('<f',struct.pack('<I',i))[0];G=1600/3
 key=lambda s:re.sub(r'[^a-z]','',re.sub(r'^the ','',s.strip().lower()))
-A,S=dbc('AreaTable');NAME={r[0]:key(S(r[11])) for r in A};tiles={}
+A,T_=dbc('AreaTable');NAME={r[0]:key(T_(r[11])) for r in A};tiles={}
 def chunk(m,X,Y):
     gx,ix=divmod(X,16);gy,iy=divmod(Y,16);k=(m,gx,gy)
     if k not in tiles:
@@ -33,6 +35,8 @@ for table,data in dict(SETS+[('newlands/marks.txt','newlands.ts')]).items():
     for z,want in places(table).items():
         at=re.search(r"^  '?%s'?: \{$"%re.escape(ID.get(z,z)),src,re.M).end();ours={o[0]:o for o in json.loads(re.search(r'^    marks: (.*),$',src[at:],re.M).group(1))};P=LAND.get(key(label[z]),{})
         (a,b),(c,d)=fit([(*p,*ours[n][2:]) for n,_,p in want if p and n in ours])
+        D=[(a*S(q[0] for q in P[key(n)])+b-o[2],c*S(q[1] for q in P[key(n)])+d-o[3]) for n,o in ours.items() if len(P.get(key(n),()))in range(1,151)]
+        if len(D)>4:b-=median(q[0] for q in D);d-=median(q[1] for q in D)  # (Wrath drew some zones' maps on another window: all the Eastern Plaguelands lie 28 m out by it)
         for n,o in ours.items():
             if not o[1] or key(n) not in P:continue
             C=P[key(n)];off=min(((a*x+b-o[2])**2+(c*y+d-o[3])**2)**.5 for x,y in C);seen+=1

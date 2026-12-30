@@ -208,23 +208,23 @@ The Undercroft|mausoleum|The Undercroft
 Darrowshire|burntvillage|36,85
 Crown Guard Tower|tower|36,75
 Corin's Crossing|towngate|58,68
-Zul'Mashar|ziggurat|68.2,13.9
+Zul'Mashar|ziggurat|70,16
 Lake Mereldar|-|60,80
 Pestilent Scar|bonepit|72,62
 The Infectis Scar|oozepit|52,66
 Blackwood Lake|spidernest|51,50
 Terrordale|scourgespire|17,30
 Stratholme|stratgate|27,17
-Plaguewood|necropolis|37.9,30.1
+Plaguewood|necropolis|36,34
 Quel'Lithien Lodge|sentineltower|Quel'Lithien Lodge
-Northpass Tower|watchpost|51.8,19.9
+Northpass Tower|watchpost|Northpass Tower
 Northdale|orchard|Northdale
-Eastwall Tower|tower|62.3,42.4
+Eastwall Tower|tower|68,50
 The Noxious Glade|plaguecamp|78.7,43.2
-Tyr's Hand|crusade|76.2,77.3
+Tyr's Hand|crusade|84,81
 The Marris Stead|cauldron|27,73
-The Fungal Vale|shrooms|37.6,44.4
-Plaguewood Tower|ruintower|18,28
+The Fungal Vale|shrooms|44,56
+Plaguewood Tower|ruintower|22.6,32.2
 Scarlet Basilica|basilica|81,78
 Browman Mill|loggingcamp|72.5,50
 @hinterlands|The Hinterlands|Aerie Peak|hinterlands
