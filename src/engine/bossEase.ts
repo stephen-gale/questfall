@@ -1,11 +1,11 @@
 /** How strong each dungeon's boss, his escort and whom he calls in are made (health and blows alike) so that all are about as hard as one another for someone in the whole
- *  of the set before: their moves differ far more than their numbers, and each one gates the next (Steve 2026-12-24: "harder in
- *  difficult to require gear from the previous dungeon to comfortably finish it"). Measured, by every class: scripts/playtest/guardian.ts
- *  (`Z=all ONE=1`); a place without a row is 1. Outland's first few are easier than that: you come to them with a piece or two of Tier 3,
- *  not the whole of it (one raid leaves it), and the bot playing the whole road stuck there (2026-12-25). */
+ *  of the set before: their moves differ far more than their numbers (Steve 2026-12-24: "harder in
+ *  difficult to require gear from the previous dungeon to comfortably finish it"; 2026-12-30: nothing's locked, so this is what keeps you out).
+ *  Measured 2026-12-30, by every class: scripts/playtest/guardian.ts (`Z=all ONE=1`), each place's number moved till about 8 in 10 were won in the
+ *  set before; the early ones by how low your health gets. A place without a row is 1. */
 export const BOSS_EASE: Record<string, number> = {
   ragefire: 0.85, wailingcaverns: 0.82, cave: 0.78, blackfathom: 0.82, stockade: 0.78, gnomeregan: 0.92, scarletarmoury: 0.92, uldaman: 0.92,
-  zulfarak: 0.92, 'blackrockdepths+': 1.45, 'lowerblackrock+': 1.49, 'diremauleast+': 1.02, 'diremaulwest+': 1, 'diremaulnorth+': 0.93, 'upperblackrock+': 0.88, 'crypt+': 0.89,
+  zulfarak: 0.92, 'blackrockdepths+': 1.25, 'lowerblackrock+': 1.49, 'diremauleast+': 1.02, 'diremaulwest+': 1, 'diremaulnorth+': 0.93, 'upperblackrock+': 0.88, 'crypt+': 0.89,
   'stratholmeliving+': 0.74, 'stratholmedead+': 0.72, moltencore: 0.84, onyxiaslair: 0.87, blackwinglair: 1.13, zulgurub: 0.77, ahnruins: 0.61, ahntemple: 0.68,
   naxxramas: 0.82, ramparts: 0.74, bloodfurnace: 0.71, slavepens: 0.74, underbog: 0.82, manatombs: 0.66, auchenai: 0.59, oldhillsbrad: 0.7,
   sethekk: 0.64, shadowlab: 0.96, shatteredhalls: 0.56, steamvault: 0.59, blackmorass: 0.74, mechanar: 0.86, botanica: 0.76, arcatraz: 0.71,
