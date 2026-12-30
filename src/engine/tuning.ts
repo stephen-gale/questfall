@@ -61,9 +61,10 @@ export const NODE = { scout: 12, reach: 3.2, alarm: 16, spare: 2, gap: 3.5, ring
  *  the health and `damage` × the blows of his kind, drawn `size` × bigger. */
 export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
 /** Rare elites (Steve, 2026-12-15; WoW's own, each in its own zone, 2026-12-23: rares.ts): one at most in a zone, `up` of the
- *  time, settled anew once `hold` s have been played (updateRare in sim.ts): its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
+ *  time, settled anew once `hold` s have been played (updateRare in sim.ts), on the maps only once you've been within `near` m of him; with only rares left to do
+ *  the next is out, and on the maps, `next` s after the last is slain (Steve 2026-12-30): its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
  *  drawn `size` × bigger, a silver winged frame; it always drops a blue (or the odd epic), and at level 60 is likelier to drop a piece of your epic set (EPIC.rare). */
-export const RARE = { up: 1 / 3, hold: 1200, levels: 1, hp: 3, damage: 1.35, size: 1.33 };
+export const RARE = { up: 1 / 3, hold: 1200, near: 35, next: 2, levels: 1, hp: 3, damage: 1.35, size: 1.33 };
 /** Reputations (reputation.ts; 2026-12-24; `on` false takes all of it out: what's earned, the Reputation screen,
  *  achievements and titles). `steps`: the points each standing starts at, WoW's own. A quest earns `quest`
  *  with whoever's zone it's for; a dungeon's kills `kill` × what they're worth (riftWorth) and completing it `clear`, so

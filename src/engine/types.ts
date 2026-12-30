@@ -144,7 +144,7 @@ export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after q
 export interface CampState { id: number; status: 'dormant' | 'awake' | 'cleared'; timer: number; rare?: { slot: number; name: string }; down?: Record<number, number>; swarm?: true; walk?: number } // swarm: a new character's first pack, big and easy (OPENING); rare: its rare elite, decided as it (re)appears so the maps can show it (the `slot`th of its enemies); down: its killed enemies by slot, and seconds till each comes back (CAMP.respawn, wherever you are)
 
 /** What was settled for a zone's rare elite, at which tick: the one standing and his camp, if there's one. */
-export interface RareRoll { tick: number; got?: true; /* settled by his being slain */ up?: { camp: number; name: string } }
+export interface RareRoll { tick: number; up?: { camp: number; name: string; seen?: true /* on the maps (spotRare) */ } }
 
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
 export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ reps?: Partial<Record<RepId, number>>; /* points with each faction (reputation.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: string[]; /* the steps of the road you've beaten (Step.id) */ arms?: string[]; /* the bosses' own weapons and shields you've had (BossArm.look) */ tokens?: Record<string, number>; /* bosses' tokens not yet traded, by set (SetTier) */ road?: string; /* the furthest one open to a character from before the road ('' none) */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldshire, Elwynn Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
@@ -252,6 +252,7 @@ export interface Input {
   bagRoom?: number; // how many items your bag has room for (gear looted from bodies past it stays in them)
   stacks?: string[]; // the greys (by name) with a stack in your bag that isn't full: another needs no room
   raresGot?: Record<string, number>; // the rare elites slain, by any of the player's characters: the others turn up first
+  villainsGot?: Record<string, number>; // the named villains slain, the same way: whether only rares are left to do (restDone)
   slain?: Record<string, number>; // what the character has slain, by kind: whether a zone's boss is still to do (bossNext, raresOwed)
   noJunk?: boolean; // Auto loot junk off: greys are left behind
   loot?: boolean; // Loot pressed (or a body tapped): by a body with quest items in it, every such body near gives them up (CORPSE); else a quest's thing within reach is picked up or used (NODE)
@@ -321,7 +322,7 @@ export type GameEvent =
   | { type: 'honour'; kills: number; who: Rival; rank?: string } // an Honourable Kill (all told), and the rank it brought
   | { type: 'fight'; what: 'on' | 'wave' | 'volley' | 'heal' | 'ice' | 'thaw' | 'rocket' | 'won'; boss: FightId; pos: Vec; to?: Vec } // (a raid's fight of its own kind, encounters.ts: begun, more of them, your cannons' answer, her health back, your guns frozen and free, off by rocket pack, and won)
   | { type: 'gloat'; who: Rival } // you fell to a rival
-  | { type: 'rare'; id: number; name: string } // a rare elite among a camp waking
+  | { type: 'rare'; name: string } // a rare elite come onto the maps: you're near him, or he's the next of the hunt (spotRare)
   | { type: 'discover'; name: string; xp: number; pos: Vec } // a place found (once for good): its name and XP
   | { type: 'explored'; zone: ZoneKind } // every place in the zone found
   | { type: 'flightPath'; zone: ZoneKind; name: string } // a zone's flight master found: you can fly there from now on

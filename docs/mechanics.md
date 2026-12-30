@@ -2843,7 +2843,7 @@ left out and why: `docs/villains.md` (`src/engine/villains.ts`, made from `scrip
   villain or the zone's boss, and a new character's first three quests have none. A zone's villains together come up `RAMP.villains`
   times as often as any one of its other quests, so each has his turn.
 - One who is only one side's enemy (`side`) isn't there for the other.
-- Each beaten is kept (`stats.villains`, from 2026-12-28) and counts towards his zone's per cent and the Villains achievements, quest or no quest. Villains left never hold back the zone's last rare elites or its boss's quest (`raresOwed`, `bossNext`).
+- Each beaten is kept (`stats.villains`, from 2026-12-28) and counts towards his zone's per cent and the Villains achievements, quest or no quest. Villains left hold back the hunt for the zone's last rare elites (from 2026-12-30; `restDone`), never its boss's quest (`bossNext`).
 - One in three of the outlaws (cutthroats, bandits, footpads) carries a lit torch in the off hand.
 
 ## Rare elites
@@ -2854,12 +2854,14 @@ a fish with no camp of its kind there (Rippa, Ol' Eary) has a spot of his own in
 dungeons and raids the same. It's one **none of your characters has slain** while the zone has any left, then any of them (`updateRare` in `sim.ts`).
 **One that's up stays till you slay it** (Steve, 2026-12-28), wherever you go, however long you're gone, and through a reload or an update (`rareStill`, `carryOver`). With none up, that holds for **20 minutes** of play (`RARE.hold`), so leaving and coming
 back changes nothing; then it's settled anew, at once if you're there. After one is slain the next is settled 20 minutes on.
-**With only rare elites left to do, there's always one** (Steve, 2026-12-28; `raresOwed`): the boss slain (in a dungeon or raid, every boss) and every place found, one you've never slain is up each time you come, till you've had them all; then it's one visit
-in three again. Companions, mounts and sets are for farming: they don't hold this back, and their chances never change.
+**It's off the maps till you're near** (Steve, 2026-12-30: "Hidden first, then a hunt"; `spotRare`): within **35 m** (`RARE.near`) its star comes up with a far horn, and stays till it's slain.
+**With only rare elites left to do, it's a hunt** (Steve, 2026-12-28 and 30; `raresOwed`, `restDone`): the boss slain and every place found and named villain slain (in a dungeon or raid, every boss), one you've never slain is always
+out, starred from the start, and the next comes out **2 seconds** after it falls (`RARE.next`), with no need to leave, till you've had them all; then it's one visit in three again, starred. Companions, mounts and sets are for farming: they don't
+hold this back, and their chances never change.
 
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
 frame on its portrait (as WoW's rares; villains' are silver too, bosses' gold), and moves between its blows as a guardian has, by its kind. A silver
-star marks it on the mini map and the full map, and a tap on the full map's star says its name (Steve, 2026-12-28; no longer named on the main screen); out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
+star marks it on the mini map and the full map once it's been found, and a tap on the full map's star says its name (Steve, 2026-12-28; no longer named on the main screen); out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
 
 | Kind | Moves |
 |---|---|
