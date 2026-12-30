@@ -10,7 +10,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Settings in four pages; Global cooldown is under Gameplay to try, shown four ways',
     'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
     'Achievements and new standings always show their words, never covered by other messages',
-    'The Wetlands\' Cursed Marines are ghostly soldiers, with a quest; banshees coloured as WoW\'s',
+    'The Wetlands\' Cursed Marines are ghostly soldiers with a quest; banshees coloured as WoW\'s',
     'Ambush no longer takes most of an enemy\'s health in one press',
     'Better gear marked rightly in the bag, by what its armour and damage really do for you',
   ] },
