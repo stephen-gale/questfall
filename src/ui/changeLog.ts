@@ -6,7 +6,7 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-30', lines: [
     'Levels from 10 take twice as long; dungeons open at their level, cleared till you reset',
-    'Bosses fight harder, in dungeons, raids and quests; dungeon mobs are a little easier',
+    'Mobs attack on sight, or leave you be, as in WoW, and stand at WoW\'s sizes; harder bosses',
     'Tier sets and class emblems reworked; last bosses\' set pieces by chance, tokens always',
     'Diablo mode to try in Settings: 4x the mobs, 4x quest counts, attacks you step out of',
     'Rares hidden till near; villains on maps; total completion; reputation shown per boss',

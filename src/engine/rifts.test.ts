@@ -7,12 +7,13 @@ import { questsFor } from './maps/pact';
 import { ORDER, ROAD, roadOf, stepBefore, riftBlow, riftHealth, bossRoom, riftSpot, riftWorth, sparePacks, stepOf, stepTier, stepOpen, stepReached, stepsOpen } from './rifts';
 import { idle, newGame, run } from './testkit';
 import { mods } from './talents';
-import { DEEP, ENEMIES, PASSIVE, RIFT, RIFT_LOOT, SHOOTERS, SHOT, TICK, TOUGH, between } from './tuning';
+import { DEEP, ENEMIES, RIFT, RIFT_LOOT, SHOOTERS, SHOT, TICK, TOUGH, between } from './tuning';
 import { EPIC, pieceKey, isSetPiece, setTier, SETS, LOOT, usable, type Item } from './loot';
 import { guardianIn } from './guardians';
 import { rareNamed, rareType, ZONE_RARES } from './rares';
 import { route } from './nav';
-import { ZONES, collide, standable, zone, zoneSeed } from './world';
+import { ZONES, collide, standable, zone, zoneKind, zoneSeed } from './world';
+import { leavesBe, mild } from './temper';
 import { otherSide, seedFor } from './sides';
 import { alongOf, hasQuests, isRift, MAPS } from './maps';
 import type { Enemy, GameEvent, State } from './types';
@@ -147,7 +148,7 @@ describe('the dungeons and raids', () => {
     let some = 0;
     for (const k of RIFTS) {
       const z = zone(zoneSeed(7, k)), spare = sparePacks(z), way = route(z, riftSpot(z).at, [bossRoom(z)])!.way; some += spare.size;
-      const on = z.camps.filter(c => !c.boss && !spare.has(c.id) && c.enemies.some(t => !PASSIVE.includes(t)) && way.some(p => flat(p, c) < RIFT.beside));
+      const on = z.camps.filter(c => !c.boss && !spare.has(c.id) && c.enemies.some(t => !leavesBe(t, k)) && way.some(p => flat(p, c) < RIFT.beside));
       expect(on.length, k).toBeLessThanOrEqual((MAPS[k].bosses?.length ?? 0) > 2 ? RIFT.packs[1] : RIFT.packs[0]);
       expect(z.camps.some(c => c.boss && spare.has(c.id)), k).toBe(false);
       for (const r of ZONE_RARES[k] ?? []) if (z.camps.some(c => !c.boss && c.enemies.includes(r.of))) expect(z.camps.some(c => !c.boss && !spare.has(c.id) && c.enemies.includes(r.of)), `${k} ${r.name}`).toBe(true);
@@ -220,7 +221,7 @@ describe('the dungeons and raids', () => {
     expect(riftWorth('goblin', 1, true)).toBe(RIFT.rare); expect(riftWorth('stag', 1, false)).toBe(RIFT.passive);
     expect(riftWorth('goblin', 1, false, 'moltencore')).toBe(RIFT.pack * RIFT.raid); expect(riftWorth(guardianIn('gruulslair')!, 1, false, 'gruulslair')).toBe(RIFT.boss);
     let { state: s } = enter(atStone());
-    { const spare = sparePacks(zone(s.worldSeed)), c = zone(s.worldSeed).camps.find(c => !c.boss && !spare.has(c.id) && c.enemies.some(t => !PASSIVE.includes(t)))!; s.player.pos = { x: c.x + 3, z: c.z }; }
+    { const spare = sparePacks(zone(s.worldSeed)), c = zone(s.worldSeed).camps.find(c => !c.boss && !spare.has(c.id) && c.enemies.some(t => !leavesBe(t, zoneKind(s.worldSeed))))!; s.player.pos = { x: c.x + 3, z: c.z }; }
     s = run(s, 5).s;
     const e = s.enemies.find(e => e.camp > 0 && !e.rare && s.camps.some(c => c.id === e.camp))!;
     s.player.pos = { x: e.pos.x + 1, z: e.pos.z };
@@ -402,10 +403,10 @@ describe('XP in a dungeon', () => {
   it("is RIFT.xp of a mob's outdoors, and all of a boss's", () => {
     /** The XP one blow's kill gives, in the dungeon as it runs or as if it were open country. */
     const kill = (boss: boolean, on: boolean) => {
-      let s = enter(atStone(30), 'gnomeregan').state; const c = zone(s.worldSeed).camps.find(c => !c.boss && c.enemies.some(t => !PASSIVE.includes(t)))!;
+      let s = enter(atStone(30), 'gnomeregan').state; const c = zone(s.worldSeed).camps.find(c => !c.boss && c.enemies.some(t => !leavesBe(t, zoneKind(s.worldSeed))))!;
       if (!boss) s.player.pos = { x: c.x, z: c.z };
       s = run(s, 1).s;
-            const e = boss ? s.enemies.find(e => e.id === s.boss)! : s.enemies.find(e => e.state !== 'dead' && !PASSIVE.includes(e.type))!;
+            const e = boss ? s.enemies.find(e => e.id === s.boss)! : s.enemies.find(e => e.state !== 'dead' && !mild(s, e))!;
       s.enemies = [e]; e.state = 'chase'; e.t = 0; e.hp = 1; s.player.pos = { x: e.pos.x + 1.6, z: e.pos.z }; if (!on) delete s.rift;
       const paid = fell(s, 600, s => s.kills > 0).ev.filter(e => e.type === 'xp').map(e => (e as { amount: number }).amount); return boss ? Math.max(...paid) : paid.at(-1)!; // (the kill's: a place found on the way pays too)
     };
