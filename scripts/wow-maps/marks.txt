@@ -136,6 +136,7 @@ Nethander Stead|barn|Nethander Stead
 Dun Garok|dwarfgate|71,71
 Eastern Strand|sunken|62,70
 Western Strand|nagashrine|35,66
+Purgation Isle|purgation|15.3,81.9
 @alterac|Alterac Mountains|Chillwind Point|snow
 Lordamere Internment Camp|internment|20,86
 Dalaran|violetdome|22,75
@@ -151,6 +152,7 @@ Growless Cave|yeticave|Growless Cave
 The Headland|banditcamp|The Headland
 Corrahn's Dagger|banditcamp|Corrahn's Dagger
 Gallows' Corner|graveyard|51,60
+Ravenholdt Manor|ravenholdt|84.0,79.7
 @silverpine|Silverpine Forest|The Sepulcher|haunted
 Fenris Isle|islekeep|61,20
 Pyrewood Village|burntvillage|45,73
@@ -166,6 +168,8 @@ Malden's Orchard|orchard|Malden's Orchard
 The Dead Fields|graveyard|The Dead Field
 The Shining Strand|-|65,10.5
 North Tide's Hollow|wreck|39,27
+Ivar Patch|ivar|52.4,13.4
+Valgan's Field|valgan|53.2,26.3
 @tirisfal|Tirisfal Glades|Brill|haunted
 The Bulwark|bulwark|83,70
 Deathknell|graveyard|33,64
@@ -538,6 +542,8 @@ Onyxia's Lair|dragoncave|52.6,76.8
 Mudsprocket|mudsprocket|42,73
 Tabetha's Farm|homestead|46,57
 Swamplight Manor|swampmanor|55,26
+Alcaz Island|alcaz|75.8,17.6
+Blackhoof Village|blackhoof|41.9,13.0
 @feralas|Feralas|Camp Mojache|forest
 Grimtotem Compound|greattotem|68,40
 The Writhing Deep|hive|73,61

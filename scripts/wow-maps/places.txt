@@ -202,7 +202,7 @@ Durnholde Keep
 Eastern Strand
 Western Strand
 Nethander Stead
-Purgation Isle - isle
+Purgation Isle
 Southshore
 Hillsbrad Fields
 Southpoint Tower
@@ -221,7 +221,7 @@ Growless Cave
 The Headland
 Lordamere Lake - sea
 Misty Shore
-Ravenholdt Manor - nopic
+Ravenholdt Manor
 Ruins of Alterac
 Slaughter Hollow = Crushridge Hold
 Sofera's Naze
@@ -238,7 +238,7 @@ Deep Elem Mine
 Malden's Orchard
 Dead Field = The Dead Fields
 Greymane Wall
-Ivar Patch - more
+Ivar Patch
 Lordamere Lake - sea
 Dawning Isles = Fenris Isle
 Fenris Isle
@@ -248,7 +248,7 @@ Skittering Dark
 Olsen's Farthing
 The Sepulcher
 Shining Strand - land
-Valgan's Field - more
+Valgan's Field
 
 # tirisfal
 Agamand Mills
@@ -720,7 +720,8 @@ Camp Narache = Red Cloud Mesa
 Kodo Rock
 
 # dustwallow
-Alcaz Island - isle
+Blackhoof Village
+Alcaz Island
 Bluefen - land
 Brackenwall Village
 Darkmist Cavern
@@ -874,7 +875,7 @@ Honor Hold
 Honor Hold Mine
 Invasion Point: Annihilator = The Legion Front
 The Legion Front
-Mag'har Grounds - land
+Mag'har Grounds
 Mag'har Post
 Northern Rampart = Hellfire Citadel
 The Overlook
@@ -913,7 +914,7 @@ Ango'rosh Grounds
 Ango'rosh Stronghold
 Bloodscale Enclave
 Bloodscale Grounds
-Boha'mu Ruins - more
+Boha'mu Ruins
 Cenarion Refuge
 Firefly Tavern = Telredor
 Cenarion Watchpost - small
@@ -946,7 +947,7 @@ Allerian Post - small
 Allerian Stronghold
 Auchindoun
 Ring of Observance
-The Barrier Hills - land
+The Barrier Hills
 Bleeding Hollow Ruins
 Bonechewer Ruins
 The Bone Wastes - land
@@ -983,8 +984,8 @@ Stonebreaker Camp - small
 Stonebreaker Hold
 Sorrow Wing Point - small
 Tuurem
-Veil Lithic - more
-Veil Reskk - more
+Veil Lithic
+Veil Reskk
 Veil Rhaze
 Veil Shalas
 Veil Shienor
@@ -996,7 +997,7 @@ Aeris Landing
 Abandoned Armory - small
 Ancestral Grounds
 Arena Floor = The Ring of Trials
-The Barrier Hills - land
+The Barrier Hills - next
 Burning Blade Ruins
 Clan Watch
 Elemental Plateau - unseen
@@ -1039,12 +1040,12 @@ Blades' Run - land
 Bladespire Grounds - land
 Bladespire Hold
 Bladespire Outpost - more
-Bloodmaul Camp - more
+Bloodmaul Camp
 Bloodmaul Outpost
 Northmaul Tower
 Southmaul Tower - more
 Bloodmaul Ravine - land
-Boulder'mok - more
+Boulder'mok
 Broken Wilds - land
 Churning Gulch - land
 Circle of Blood
@@ -1086,7 +1087,7 @@ Toshley's Station
 Trogma's Claim - unseen
 Veil Lashh
 Veil Ruuan
-Veil Vekh - more
+Veil Vekh
 Vekhaar Stand
 Vim'gol's Circle
 Vortex Summit - land
@@ -1177,8 +1178,8 @@ Sanctum of the Stars
 The Scalding Pools - sea
 Shadowmoon Village
 Shattered Plains - land
-Sketh'lon Base Camp - more
-Sketh'lon Wreckage - more
+Sketh'lon Base Camp
+Sketh'lon Wreckage
 Warden's Cage
 Wildhammer Stronghold
 
@@ -1222,7 +1223,7 @@ Magmoth
 Nasam's Talon - land
 Naxxanar
 Njord's Breath Bay - sea
-Pal'ea - more
+Pal'ea
 Plains of Nasam - land
 Riplash Ruins = Riplash Strand
 Riplash Strand
@@ -1250,7 +1251,7 @@ Warsong Farms Outpost - small
 Torp's Farm - small
 Warsong Granary - small
 Warsong Slaughterhouse - small
-Mightstone Quarry - more
+Mightstone Quarry
 The Westrift - land
 Winterfin Retreat - more
 Saragosa's Landing = The Nexus
@@ -1285,7 +1286,7 @@ Daggercap Bay - sea
 Utgarde Keep
 Utgarde Catacombs = Utgarde Keep
 Valgarde
-Wyrmskull Village - more
+Wyrmskull Village
 Ember Clutch
 Ember Spear Tower
 Excavation Lift
@@ -1371,7 +1372,7 @@ Glittering Strand - land
 Icemist Village
 Indu'le Village
 Lake Indu'le
-Jintha'kalar - more
+Jintha'kalar
 Jintha'kalar Passage - land
 Kili'ua's Atoll - land
 Light's Trust
@@ -1393,7 +1394,7 @@ Snowfall Glade
 Stars' Rest
 Vengeance Pass - land
 Venomspite
-Westwind Refugee Camp - small
+Westwind Refugee Camp
 Wintergarde Keep
 Wintergarde Crypt = Wintergarde Keep
 Wintergarde Mine
@@ -1468,7 +1469,7 @@ Dargath's Demise = Voltarus
 Reliquary of Pain
 Thrym's End
 Voltarus
-Drak'Agal - more
+Drak'Agal
 Amphitheater of Anguish
 Drak'Mabwa - more
 Drak'Sotra = Drak'Sotra Fields
@@ -1509,7 +1510,7 @@ The Avalanche
 The Blight Line - land
 The Lifeblood Pillar
 The Sundered Shard - land
-Mosswalker Village - more
+Mosswalker Village
 Rainspeaker Rapids - sea
 The Lost Passage - land
 The Makers' Overlook
@@ -1734,7 +1735,7 @@ Elrendar River - sea
 Elrendar Crossing
 Farstrider Enclave
 Goldenmist Village
-Hatchet Hills - land
+Hatchet Hills
 Howling Ziggurat
 Lake Elrendar - sea
 Isle of Tribulations

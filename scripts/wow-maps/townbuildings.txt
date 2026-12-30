@@ -739,3 +739,123 @@ Kz_Gnomeragon = lm_gnomeregan (the great door)
 Gnomehut x2 = lm_gnomeregan
 Gnomehuttwostory = lm_gnomeregan
 Landingpad01 - an empty pad off by itself
+
+# The places places.txt had passed over as land, an isle or more of a neighbour (Steve 2026-12-30), each one model with every building WoW has there (lm_skipped.py).
+
+== mark alcaz Alcaz Island
+Headquarters = lm_pl_alcaz
+Longhouse x3 = lm_pl_alcaz
+Prison tower x5 = lm_pl_alcaz
+Oubliette x7 = lm_pl_alcaz
+Ruined tower = lm_pl_alcaz
+
+== mark ravenholdt Ravenholdt Manor
+Manor house = lm_pl_ravenholdt
+Terraces = lm_pl_ravenholdt
+Water tower = lm_pl_ravenholdt
+
+== mark blackhoof Blackhoof Village
+Tauren hut x6 = lm_pl_blackhoof
+Windbreak x20 = lm_pl_blackhoof
+
+== mark hatchethills Hatchet Hills
+Troll hut x6 = lm_pl_hatchethills
+Burnt hut x2 = lm_pl_hatchethills
+Ruined wall x3 = lm_pl_hatchethills
+
+== mark barrierhills The Barrier Hills
+Mushroom hut x4 = lm_pl_barrierhills
+Watchtower x3 = lm_pl_barrierhills
+Great hut = lm_pl_barrierhills
+
+== mark mosswalker Mosswalker Village
+Gorloc hut x15 = lm_pl_mosswalker
+
+== mark palea Pal'ea
+Tuskarr hut x4 = lm_pl_palea
+Wreck x5 = lm_pl_palea
+
+== mark bloodmaulcamp Bloodmaul Camp
+Ogre hut x2 = lm_pl_bloodmaulcamp
+Tower x3 = lm_pl_bloodmaulcamp
+Den = lm_pl_bloodmaulcamp
+
+== mark bouldermok Boulder'mok
+Tower x2 = lm_pl_bouldermok
+Ogre hut = lm_pl_bouldermok
+
+== mark veilvekh Veil Vekh
+Arakkoa hut x2 = lm_pl_veilvekh
+Tent x4 = lm_pl_veilvekh
+Shack = lm_pl_veilvekh
+House = lm_pl_veilvekh
+
+== mark veillithic Veil Lithic
+Arakkoa hut x3 = lm_pl_veillithic
+Tent = lm_pl_veillithic
+Shack = lm_pl_veillithic
+House x2 = lm_pl_veillithic
+
+== mark veilreskk Veil Reskk
+Tree house x2 = lm_pl_veilreskk
+Bridge = lm_pl_veilreskk
+Arakkoa hut = lm_pl_veilreskk
+Tent = lm_pl_veilreskk
+
+== mark wyrmskull Wyrmskull Village
+Vrykul dwelling x5 = lm_pl_wyrmskull
+Quay x2 = lm_pl_wyrmskull
+Bridge = lm_pl_wyrmskull
+Wall x2 = lm_pl_wyrmskull
+Den = lm_pl_wyrmskull
+
+== mark mightstone Mightstone Quarry
+Scaffold x6 = lm_pl_mightstone
+Crane x3 = lm_pl_mightstone
+Tower = lm_pl_mightstone
+Dig x4 = lm_pl_mightstone
+
+== mark skethcamp Sketh'lon Base Camp
+Shack x5 = lm_pl_skethcamp
+Hut x2 = lm_pl_skethcamp
+Tent = lm_pl_skethcamp
+
+== mark skethwreck Sketh'lon Wreckage
+Shack x3 = lm_pl_skethwreck
+Hut x4 = lm_pl_skethwreck
+Tent x4 = lm_pl_skethwreck
+
+== mark westwind Westwind Refugee Camp
+Taunka hut x2 = lm_pl_westwind
+Smokehouse x2 = lm_pl_westwind
+
+== mark ivar Ivar Patch
+Barn = lm_pl_ivar
+House = lm_pl_ivar
+
+== mark valgan Valgan's Field
+House = lm_pl_valgan
+Barn = lm_pl_valgan
+
+== mark bohamu Boha'mu Ruins
+Pod x2 = lm_pl_bohamu
+Temple = lm_pl_bohamu
+Wall = lm_pl_bohamu
+
+== mark magharground Mag'har Grounds
+Great hut x2 = lm_pl_magharground
+Small hut = lm_pl_magharground
+
+== mark drakagal Drak'Agal
+Slab house = lm_pl_drakagal
+Pillars = lm_pl_drakagal
+Calendar = lm_pl_drakagal
+
+== mark jinthakalar Jintha'kalar
+Altar = lm_pl_jinthakalar
+Tower = lm_pl_jinthakalar
+Slab house = lm_pl_jinthakalar
+
+== mark purgation Purgation Isle
+Tower = lm_pl_purgation
+Garden = lm_pl_purgation

@@ -698,7 +698,7 @@ export const QUESTS: QuestDef[] = [
   { id: 'chiefIronVrykul', kind: 'slay', name: 'Metal Fatigue', item: 'Siegebreaker broken', items: 'Siegebreakers broken', need: 9, chance: 1, from: ['ironvrykul'], xp: 200 },
   { id: 'chiefArgents', kind: 'slay', name: 'Best of Ten', item: 'Champion bested', items: 'Champions bested', need: 10, chance: 1, from: ['argent', 'argentpriest'], xp: 200 },
   { id: 'chiefSoulguards', kind: 'slay', name: 'Reaping What They Sow', item: 'Soulguard slain', items: 'Soulguards slain', need: 9, chance: 1, from: ['soulreaper'], xp: 200 },
-  { id: 'chiefPhantoms', kind: 'slay', name: 'The Whole Shift', item: 'Phantom laid to rest', items: 'Phantoms laid to rest', need: 10, chance: 1, from: ['spectralfootman', 'phantommage', 'ghostlypriest'], xp: 200, not: ['wetlands', 'silithus', 'epl'] },
+  { id: 'chiefPhantoms', kind: 'slay', name: 'The Whole Shift', item: 'Phantom laid to rest', items: 'Phantoms laid to rest', need: 10, chance: 1, from: ['spectralfootman', 'phantommage', 'ghostlypriest'], xp: 200, not: ['wetlands', 'silithus', 'epl', 'hillsbrad'] },
   { id: 'thirdFleet', kind: 'slay', name: 'The Third Fleet', item: 'Cursed crewman laid to rest', items: 'Cursed crew laid to rest', need: 10, chance: 1, from: ['spectralfootman'], xp: 200, zones: ['wetlands'] },
   { id: 'southwindSpirits', kind: 'slay', name: 'The Spirits of Southwind', item: 'Spirit freed', items: 'Spirits freed', need: 10, chance: 1, from: ['spectralfootman'], xp: 200, zones: ['silithus'] },
   { id: 'ghostoplasm', kind: 'collect', name: 'Ghost-o-plasm Round Up', item: 'Ghost-o-plasm', items: 'Ghost-o-plasms', need: 8, chance: 0.6, from: ['centaurghost'], xp: 260, zones: ['desolace'] },

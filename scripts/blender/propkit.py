@@ -229,7 +229,7 @@ class Kit:
         zs = [v.co.z for bm, _, _ in self.parts for v in bm.verts]
         z0, z1 = min(0.0, min(zs)), max(zs)
         objs = []
-        for i, (bm, paint, foot) in enumerate(self.parts):
+        for i, (bm, paint, foot) in enumerate(q for q in self.parts if q[0].verts):  # (a roof of one row leaves its second colour empty)
             paint = paint or Paint('#888888')
             if not paint.glow and not paint.smooth and paint.refine: self._refine(bm, getattr(self, 'fine', 0.6))
             lump = id(bm) in self.lumps; me = bpy.data.meshes.new(f'p{i}'); bm.to_mesh(me); bm.free()

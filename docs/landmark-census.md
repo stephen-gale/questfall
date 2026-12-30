@@ -252,3 +252,16 @@ Traps: a flat paint in place of a wrong one loses detail (Steve, of Telaar: "bef
 the old picture beside the new one too; a pool painted too grey is drawn as cloth, not water (`surfaces.mjs` asks for some colour in it).
 
 The Scarlet Enclave's (as a Death Knight) and Silverpine's (as the Horde) were looked at last: all matched but Beren's Peril, a rock cave now.
+
+## The places passed over (2026-12-30)
+
+Steve, of the goblins' towns: "How were these missed, and what else could be missing still?" Twenty-four places with buildings of their own in WoW had been
+settled in `places.txt` with a word (`land`, `isle`, `more`, `small`), which nobody had held against a list of what stands there. WoW's own placements
+(AzerothCore's `vmaps`, for measuring only) say how many buildings each has, and each is built with all of them, as one model (`lm_skipped.py`, `lm_pl_*`; the counts:
+`townbuildings.txt`, its `mark` sections): Alcaz Island, Ravenholdt, Blackhoof Village, Hatchet Hills, the Barrier Hills, Mosswalker Village, Pal'ea, Bloodmaul Camp,
+Boulder'mok, Veil Vekh, Lithic and Reskk, Wyrmskull, Mightstone Quarry, both of Sketh'lon's, Westwind, the Ivar Patch, Valgan's Field, Boha'mu, the Mag'har Grounds, Drak'Agal,
+Jintha'kalar and Purgation Isle. Alcaz and Purgation stand on islands of their own (`isles.txt`), reached by wading, with the mobs WoW has on them.
+
+- A reason in a word isn't a reason. Before writing `land` or `small`, count the buildings within the place on WoW's list.
+- A place wider than 14 m has its houses told apart (`src/ui/apart.ts`), so only the one hiding you turns to glass.
+- A band's spots in `isles.txt` are whole cells: one at 97.5 stands nowhere, and says nothing.

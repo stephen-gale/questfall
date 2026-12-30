@@ -43,12 +43,12 @@ async function photo(root: THREE.Object3D) {
 }
 Object.assign(window, { __ids: GUARDIAN_IDS, __shoot: shoot });
 
-/** One of the raids' fights' own (encounters.ts), or any boss by his id, looked over from every side: `__round('Maz\'dinah')`: front, three-quarter, side,
+/** One of the raids' fights' own (encounters.ts), or any boss by his id, or a mob by its model's, looked over from every side: `__round('Maz\'dinah')`: front, three-quarter, side,
  *  behind, the game's own view, and his head twice, `px` each. (`own`: a Druid as himself, not his beast.) */
 async function round(name: string, px = 600, own = false) {
   const f = FOES[name], t = f ? own ? f.type : f.form ?? f.type : name as GuardianId, who = f && name, [model, height] = enemyModel(t, 0, undefined, who); await request([model]);
   const fig = f || BOSS_PEOPLE[t] ? enemyFigure(t, 0, undefined, 60, undefined, f && name) : makeFigure(model, height), root = fig.root; await new Promise(f => setTimeout(f, 2500)); // (his armour comes piece by piece)
-  loop(fig, f ? idleClip(t) : restClip(t as GuardianId), 0); fig.mixer.update(0.3);
+  loop(fig, f ? idleClip(t) : GUARDIAN_IDS.includes(t as GuardianId) ? restClip(t as GuardianId) : 'Idle', 0); fig.mixer.update(0.3);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x596270); scene.add(new THREE.HemisphereLight(0xdce6f4, 0x3a3024, 1.7));
   const key = new THREE.DirectionalLight(0xffe0b8, 2.8); key.position.set(2, 3, 4); scene.add(key); const rim = new THREE.DirectionalLight(0x9abcff, 2); rim.position.set(-3, 2.5, -3); scene.add(rim);
   scene.add(root); root.updateMatrixWorld(true);
