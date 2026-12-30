@@ -39,7 +39,7 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 | Stranglethorn Vale | Booty Bay: the Old Port Authority's tower and red tiles by the bay |
 | Teldrassil | Shadowglen |
 | Darkshore | The Master's Glaive |
-| Ashenvale | Astranaar |
+| Ashenvale | Astranaar, its inn through a moon gate |
 | Stonetalon Mountains | Sishir Canyon, its webs and giant spiders |
 | The Barrens | The Crossroads |
 | Durotar | Orgrimmar |

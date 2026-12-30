@@ -54,7 +54,7 @@ checked against it side by side and in the game. The Horde's towns: `docs/horde-
 | Nagrand | Telaar | a brown draenei hull split round a crystal | `lm_pt_telaar` | `Telaar` |
 | Blade's Edge Mountains | Sylvanaar | a tree tower, teal roofed | `lm_pt_sylvanaar` | `Sylvanaar` |
 | Netherstorm | Area 52 | the rocket on its pad | a whole town now: `docs/goblin-towns.md` | `Area_52` |
-| Shadowmoon Valley | Wildhammer Stronghold | the green gates in a dwarven wall | `lm_pt_wildhammer` | `Wildhammer_Stronghold, Wildhammer_Keep` |
+| Shadowmoon Valley | Wildhammer Stronghold | the green gates in a dwarven wall | `lm_pt_whgate`, `lm_pt_whwall` | `Wildhammer_Stronghold, Wildhammer_Keep` |
 | Borean Tundra | Valiance Keep | a round timbered tower house with a lookout | `lm_pt_northkeep` | `Valiance_Keep` |
 | Howling Fjord | Valgarde | the same | `lm_pt_northkeep` | none of its own; Valiance_Keep shows the same buildings |
 | Dragonblight | Wintergarde Keep | the same under snow | `lm_pt_northkeepsnow` | none of its own; Valiance_Keep |
