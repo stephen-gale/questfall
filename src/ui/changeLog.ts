@@ -7,7 +7,7 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-30', lines: [
     'Dungeons and raids open at their level, and stay cleared until you press Reset instance',
     'Bosses fight harder, in dungeons, raids and quests; dungeon mobs are a little easier',
-    'Diablo mode in Settings, Gameplay: four times the mobs, and attacks you step out of',
+    'Diablo mode in Settings, Gameplay: 4x the mobs, 4x quest counts, attacks you step out of',
     'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
     'Menethil Harbor, Southshore and fourteen more towns stand on the water, docks inside',
     'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
