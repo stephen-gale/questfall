@@ -1,11 +1,11 @@
 /** Whose turn the banner is (`#banner`, one at a time). A ding's words (a level, an achievement, a new standing) are never wiped by the next
- *  thing said: that waits till they've been read (Steve 2026-12-30: Pathfinder, earned by the place that made fifty, had "Discovered" put over
+ *  thing said, nor is a rare elite or a villain nearby (`near`: they stand in the very places you're discovering): that waits till they've been read (Steve 2026-12-30: Pathfinder, earned by the place that made fifty, had "Discovered" put over
  *  it in the same instant, so only its light was seen). A plain line gives way to a newer one, and an achievement lets it be read first. */
-export type BannerKind = 'level' | 'achieve' | 'standing' | 'plain';
+export type BannerKind = 'level' | 'achieve' | 'standing' | 'near' | 'plain';
 /** How long each has the banner, ms (its animation, style.css). A plain line's is given with it. */
-export const TURN = { level: 3800, achieve: 5200, standing: 3000 } as const;
+export const TURN = { level: 3800, achieve: 5200, standing: 3000, near: 2200 } as const;
 /** An achievement waits this long after it's earned, so whatever earned it is said first; a standing longer (its hand-in, then the light). Cut off by a level before `READ`, either comes again. */
-const AFTER = { level: 0, plain: 0, achieve: 60, standing: 4200 } as const, READ = 3000;
+const AFTER = { level: 0, plain: 0, achieve: 60, standing: 4200, near: 0 } as const, READ = 3000;
 const MOST = 3; // plain lines kept waiting: older ones are no longer news
 
 interface Turn { kind: BannerKind; ms: number; from: number; show: () => void }
@@ -17,7 +17,7 @@ export class BannerTurns {
   say(kind: BannerKind, show: () => void, ms: number = kind === 'plain' ? 1800 : TURN[kind]) {
     const now = this.now(), t: Turn = { kind, ms, from: now + AFTER[kind], show }, up = this.up && now < this.up.at + this.up.ms ? this.up : null;
     if (kind === 'level') { // (its number lands with its light, so it can't wait)
-      if (up && (up.kind === 'achieve' || up.kind === 'standing') && now - up.at < READ) this.waiting.unshift({ ...up, from: now });
+      if (up && up.kind !== 'level' && up.kind !== 'plain' && now - up.at < READ) this.waiting.unshift({ ...up, from: now });
       this.put(t);
     } else if (kind === 'plain' && (!up || up.kind === 'plain') && !this.waiting.some(w => w.kind === 'plain')) this.put(t);
     else {
