@@ -1489,7 +1489,7 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **No global cooldown** (Steve 2026-12-26) unless it's switched on in Settings → Gameplay, on trial (Steve 2026-12-30): then WoW's, 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept, shown by a thin ring round the big button (or as picked under Cooldown display),
+- **No global cooldown** (Steve 2026-12-26) unless it's switched on in Settings → Gameplay, on trial (Steve 2026-12-30): then WoW's, 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept, shown by a faint sweep on every button,
 - **Diablo mode** (Steve 2026-12-30; Settings → Gameplay, off till switched on; `DIABLO`, `blowGround` in `tuning.ts`, `setDiablo` in `sim.ts`, `diablo.test.ts`), for any character at any time, in zones, dungeons and raids alike, never with the global cooldown:
   - **Four times the mobs**: every pack is 4 × as big, close about its first. Each has 25% of its health and lands 40% of its blows, and gives a quarter of the XP, healing and cooldown a kill gives; one kill in four leaves what one used to (junk, coin, companions, mounts, standing). Bosses, their helpers, rare elites and named villains are as many and as strong as ever.
   - **Quests**: 4 × as many to slay or to loot from them, each kill as likely to have one as ever; things to gather or use in the world, bosses and villains as many as ever. Switched mid-quest, the count is turned to match, as far along as it was (`matchCounts`; a quest or a dungeon says how many `times` over it's counted).
