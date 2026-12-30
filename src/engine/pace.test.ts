@@ -120,7 +120,7 @@ describe('the global cooldown, when switched on (Steve 2026-12-30)', () => {
   const on: Input = { ...idle, paced: true };
   it('holds the next move for WoW\'s 1.5 s, the Rogue\'s for 1, and keeps a press made meanwhile', () => {
     for (const [cls, secs] of [['knight', GCD.all], ['rogue', GCD.rogue]] as [ClassId, number][]) {
-      const id = GIVES[cls], at: number[] = []; let s = fight(cls, 20);
+      const id: AbilityId = cls === 'rogue' ? 'sinister' : 'heroic', at: number[] = []; let s = fight(cls, 20);
       expect(gcdOf(cls, s.style, true)).toBe(secs); expect(gcdOf(cls, s.style, undefined)).toBe(0);
       for (let k = 0; k < 4 / TICK; k++) { const r = step(s, { ...on, ability: k % 12 === 0 ? id : null }); s = r.state; if (r.events.some(e => e.type === 'ability' && e.id === id)) at.push(k * TICK); }
       expect(at.length, cls).toBeGreaterThan(1); for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1], cls).toBeGreaterThan(secs - 0.05);

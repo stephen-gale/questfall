@@ -20,7 +20,7 @@ import { DREAM, FIGHTS, FOES, foeOf, GUNSHIP, isFight, SHIPS, teamOf, WORK, type
 import { ZONE_RARES, rareId, rareNamed, rareType, type ZoneRare } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
 import { FRESH_OVER, IDENTITY, SYNERGY, ownBleed, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
-import type { CampState, RareRoll, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
+import type { CampState, Rift, RareRoll, Flight, Giver, Enemy, GameEvent, HitKind, Input, Pet, Player, QuestNode, Shot, Recent, State, Vec } from './types';
 import { contactAt, destFor, layNodes } from './errands';
 import { markMobs, type MarkKind } from './landmarks';
 import { gatherSpots } from './gather';
@@ -222,14 +222,15 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   keep(() => { if (s.risen !== undefined && s.givers[0]?.quest !== WAKING.quests[s.risen]) wake(s); });
   keep(() => { if (old.sets) s.sets = num(old.sets, 0); if (old.trainerAt) s.trainerAt = num(old.trainerAt, s.level); if (old.opened) s.opened = true; if (old.took && (ZONES as string[]).includes(old.took)) s.took = old.took; });
   keep(() => {
-    const r = old.rift;
-    // (One from before the road, by a rift's number, is the step it's at.)
-    const st = stepOf(r?.id ?? r?.zone); if (!r || !st || st.zone !== r.zone || closedTo(r.zone, sideOf(s.townSeed))) return;
-    // (Where you stepped out is found afresh if it's laid out otherwise now, and its mobs are all back.)
-    const rz = zone(zoneSeed(s.townSeed, r.zone)), fine = (v?: Vec) => !!v && Number.isFinite(v.x) && Number.isFinite(v.z) && standable(rz, v), sp = fine(r.at) ? r : riftSpot(rz);
-    s.rift = { id: st.id, zone: r.zone, at: { ...sp.at }, face: num(sp.face, 0),
-      ...(r.on && hereKind(s) === r.zone ? { on: true as const } : {}), ...(r.fell ? { fell: true as const } : {}), ...(r.rep ? { rep: num(r.rep, 0) } : {}), ...(r.home ? { home: { ...(fine(r.home) ? r.home : sp.at) } } : {}) };
+    const r = old.rift, got = r && soundRift(s, r); if (!got) return;
+    if (!r.slain) { // (from before they were counted: what its camps say)
+      const rz = zone(zoneSeed(s.townSeed, r.zone)), was: CampState[] = (r.on ? old.camps : (r as { camps?: CampState[] }).camps) ?? [];
+      if (!r.on || was.length === rz.camps.length) for (const c of was) for (const k of Object.keys(c.down ?? {})) if (campsOf(rz).get(c.id)?.enemies[+k]) ((got.slain ??= {})[c.id] ??= {})[+k] = -1;
+    }
+    s.rift = got;
+    if (r.on && hereKind(s) === r.zone) { got.on = true; stillSlain(s, zone(s.worldSeed)); }
   });
+  keep(() => { if (old.kept && typeof old.kept === 'object') s.kept = Object.fromEntries(Object.entries(old.kept).filter(([id, v]) => typeof v === 'string' && stepOf(id))); });
   keep(() => { if (Array.isArray(old.found)) s.found = [...old.found]; });
   keep(() => { if (PROFESSIONS.on && old.picked && typeof old.picked === 'object') s.picked = Object.fromEntries(Object.entries(old.picked).filter(([k]) => isZone(k))); });
   keep(() => { if (old.chests && typeof old.chests === 'object') s.chests = Object.fromEntries(Object.entries(old.chests).filter(([k]) => isZone(k))); });
@@ -1085,6 +1086,7 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
   // His escort, either side of him: two of his ground's toughest, never softer than 480.
   const g = ENEMIES[escort], glevel = bossLevel(questLevelOf(s), true), ghp = Math.round(Math.max(g.hp, 480) * mobScale(glevel).hp * tough(glevel, escort) * between(TOUGH.aid, hardIn(s)) * riftHp(s) * easeOf(s) * eased(s, glevel));
   for (const side of [-1, 1]) {
+    if (s.rift?.on && s.rift.slain?.[0]?.[side < 0 ? 0 : 1]) continue; // (killed already, and he left standing)
     // Either side of him if there's room; in a narrow tunnel, in front of or behind him instead; never inside a wall.
     const tries = [[side * 2.6, 0.8], [side * 1.6, 0.6], [0, side * 2.4], [side * 1.2, side * 1.6], [0, side * 1.4]];
     const off = tries.find(([dx, dz]) => fits(z, { x: at.x + dx, z: at.z + dz }, g.radius)) ?? [0, 0];
@@ -1092,12 +1094,12 @@ function spawnBoss(s: State, ev: GameEvent[], { boss, escort }: { boss: EnemyTyp
     collide(s.worldSeed, pos, g.radius);
     const gid = s.nextId++;
     s.enemies.push({ id: gid, type: escort, ...ranked(s, glevel), camp: 0, home: { ...pos }, pos, knock: { x: 0, z: 0 }, facing: Math.PI, hp: ghp, maxHp: ghp,
-      state: waiting ? 'idle' : 'spawn', t: g.spawn, cd: 1.5, token: false, orbit: side, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 });
+      state: waiting ? 'idle' : 'spawn', t: g.spawn, cd: 1.5, token: false, orbit: side, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0, ...(s.rift?.on ? { slot: side < 0 ? 0 : 1 } : {}) });
     if (!waiting) ev.push({ type: 'spawn', id: gid });
   }
 }
 
-/** Whether you're in a raid: its bosses each stand in their own room, quest or no, till they fall (and are back when you next come in). */
+/** Whether you're in a raid: its bosses each stand in their own room, quest or no, till they fall. */
 const raidHere = (s: State) => hereKind(s) !== 'town' && !!MAPS[hereKind(s) as WildKind].bosses;
 
 /** A boss quest: its boss is in his lair as you come within sight of it, and (if you leave him be) gone once you're
@@ -1134,7 +1136,46 @@ const bossPace = (s: State) => s.rift?.on ? between(TOUGH.boss, hardIn(s)) : 1;
 /** A new one, from its way in. */
 function openRift(s: State, id: string, k: WildKind) {
   const sp = riftSpot(zone(zoneSeed(s.townSeed, k)));
-  s.rift = { id, zone: k, at: sp.at, face: sp.face };
+  putBy(s, id); s.rift = { id, zone: k, at: sp.at, face: sp.face };
+}
+/** The one you were last in kept by as you left it, for another (`id`), whose own is taken out. */
+function putBy(s: State, id: string) {
+  const r = s.rift; if (r && r.id !== id && (r.slain || r.home)) (s.kept ??= {})[r.id] = JSON.stringify(r);
+  if (s.kept) delete s.kept[id];
+}
+/** One as it was saved, made good: where you stepped out is found afresh if it's laid out otherwise now (undefined: it's not on your road). */
+function soundRift(s: State, r: Rift): Rift | undefined {
+  // (One from before the road, by a rift's number, is the step it's at.)
+  const st = stepOf(r.id ?? r.zone); if (!st || st.zone !== r.zone || closedTo(r.zone, sideOf(s.townSeed))) return undefined;
+  const rz = zone(zoneSeed(s.townSeed, r.zone)), fine = (v?: Vec) => !!v && Number.isFinite(v.x) && Number.isFinite(v.z) && standable(rz, v), sp = fine(r.at) ? r : riftSpot(rz), points = Number.isFinite(r.rep) ? r.rep : 0;
+  return { id: st.id, zone: r.zone, at: { ...sp.at }, face: Number.isFinite(sp.face) ? sp.face : 0, ...(r.fell ? { fell: true as const } : {}), ...(points ? { rep: points } : {}), ...(r.home ? { home: { ...(fine(r.home) ? r.home : sp.at) } } : {}),
+    ...(r.slain ? { slain: r.slain } : {}), ...(r.lay !== undefined ? { lay: r.lay } : {}), ...(r.rare ? { rare: true as const } : {}) };
+}
+/** Whether you've one of this step under way or done, kept till you reset it. */
+export const heldRift = (s: State, id: string) => s.rift?.id === id || !!s.kept?.[id];
+/** Killed in a dungeon or raid: one of a camp's slot, or the `whole` of it. */
+function slay(s: State, camp: number, slot: number, whole: boolean) {
+  const r = s.rift; if (!r?.on) return;
+  const of = (r.slain ??= {})[camp] ??= {}; of[slot] = whole ? -1 : (of[slot] ?? 0) + 1;
+  r.lay ??= layOf(zone(s.worldSeed));
+}
+/** How a place's camps are laid out, as one number. */
+const lays = new WeakMap<Zone, number>();
+function layOf(z: Zone) {
+  let h = lays.get(z);
+  if (h === undefined) { h = 7; for (const ch of z.camps.map(c => `${c.id}:${Math.round(c.x)},${Math.round(c.z)}:${c.enemies}`).join()) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0; lays.set(z, h); }
+  return h;
+}
+/** What you've killed in the dungeon or raid you're in stays dead, its camps fresh as you come (or all back, if it's laid out otherwise now). */
+function stillSlain(s: State, z: Zone) {
+  const r = s.rift; if (!r?.on || r.zone !== z.kind || !r.slain) return;
+  if ((r.lay ??= layOf(z)) !== layOf(z)) { delete r.slain; delete r.lay; return; }
+  const defs = campsOf(z);
+  for (const c of s.camps) {
+    const dead = r.slain[c.id], def = defs.get(c.id); if (!dead || !def) continue;
+    for (const k of Object.keys(dead)) if (dead[+k] < 0) (c.down ??= {})[+k] = RIFT.gone;
+    if (c.down && def.enemies.every((_, k) => c.down![k] !== undefined)) { c.status = 'cleared'; c.timer = RIFT.gone; }
+  }
 }
 /** Through the portal into it. */
 function stepIn(s: State, ev: GameEvent[]) {
@@ -1143,15 +1184,15 @@ function stepIn(s: State, ev: GameEvent[]) {
   ev.push({ type: 'riftIn', id: r.id, zone: r.zone });
   travel(s, r.zone, ev);
   s.player.pos = { ...r.at }; s.player.facing = r.face; // (at its way in)
-  for (const was of r.camps ?? []) { const k = s.camps.findIndex(c => c.id === was.id); if (k >= 0) s.camps[k] = was; } // (what you killed stays dead)
-  delete r.camps; oneRare(s);
   if (s.pet) { s.pet.pos = followSpot(s.player); s.pet.target = null; }
 }
-/** In from the city, by the Meeting Stone: on with yours where you left it, or the one picked, if it's open to you. */
+/** In from the city, by the Meeting Stone: on with yours where you left it, or the one picked: as you left it, else (or `reset`) a new one, if it's open to you. */
 function enterRift(s: State, how: NonNullable<Input['rift']>, any: boolean, ev: GameEvent[]) {
   const at = stoneAt(s), st = stepOf(how === 'in' ? s.rift?.id : how.id);
   if (!st || !at || closedTo(st.zone, sideOf(s.townSeed)) || len(sub(at, s.player.pos)) > RIFT.tap + 1) return;
-  if (how !== 'in') { if (!any && !stepOpen(s.level, s.recent, st.id, sideOf(s.townSeed))) return; openRift(s, st.id, st.zone); }
+  if (how !== 'in' && !how.reset && heldRift(s, st.id)) {
+    if (s.rift?.id !== st.id) { let r: Rift | undefined; try { r = soundRift(s, JSON.parse(s.kept![st.id])); } catch { /* a new one, below */ } if (r) { putBy(s, st.id); s.rift = r; } else openRift(s, st.id, st.zone); }
+  } else if (how !== 'in') { if (!any && !stepOpen(s.level, s.recent, st.id, sideOf(s.townSeed))) return; openRift(s, st.id, st.zone); }
   stepIn(s, ev);
 }
 /** Open ground near you for something of radius `r` to come out on, with nothing between: out in front of you if it can be. */
@@ -1385,7 +1426,7 @@ function wonFight(s: State, f: Fight, ev: GameEvent[]) {
   const c = s.camps.find(o => o.id === f.camp)!, as = bossLevel(questLevelOf(s)), g = zone(s.worldSeed).gunship;
   for (const e of foesUp(s, f)) { if (foeOf(e)?.spared) continue; e.hp = 0; e.state = 'dead'; e.t = 0; e.token = false; }
   s.enemies = s.enemies.filter(e => !(e.camp === f.camp && foeOf(e)?.spared));
-  c.status = 'cleared'; c.timer = RIFT.gone; c.down = { 0: RIFT.gone };
+  c.status = 'cleared'; c.timer = RIFT.gone; c.down = { 0: RIFT.gone }; slay(s, c.id, 0, true);
   delete s.fight;
   s.killsBy[f.boss] = (s.killsBy[f.boss] ?? 0) + 1;
   const at = f.boss === 'overlord' && g ? g.out[0] : f.boss === 'valithria' ? { x: f.at.x + (s.player.pos.x - f.at.x) * 0.7, z: f.at.z + (s.player.pos.z - f.at.z) * 0.7 } : f.at;
@@ -1478,11 +1519,11 @@ function travel(s: State, to: ZoneKind, ev: GameEvent[], city?: City) {
   // (Every wild zone is one fixed map, its map's ( Steve 2026-12-17): the seed only names it.)
   if (to === 'town' && city) s.townSeed = withCity(s.townSeed, city); // (that capital's their city from now on: its board, its stone, the Hearthstone's way home)
   s.worldSeed = zoneSeed(s.townSeed, to);
-  if (s.rift?.on && s.rift.zone !== to) { if (s.rift.home) delete s.rift; else { delete s.rift.on; s.rift.camps = s.camps.filter(c => c.down && Object.keys(c.down).length).map(c => ({ ...c, status: c.status === 'awake' ? 'dormant' : c.status })); } } // (out of the rift: done, or it waits as it is)
+  if (s.rift?.on && s.rift.zone !== to) delete s.rift.on; // (out of the rift: it waits as it is, its boss down or not, till it's reset)
   delete s.trail;
   if (to !== 'town') remember(s.recent.zones, to, FRESH.zones);
   const z = zone(s.worldSeed), p = s.player;
-  s.camps = freshCamps(z); updateRare(s, z, true);
+  s.camps = freshCamps(z); stillSlain(s, z); updateRare(s, z, true);
   s.enemies = []; s.shots = []; s.boss = null; s.trap = null; s.grounds = undefined; s.place = null;
   if (s.bounty && s.lying?.at === to) { s.loot = s.lying.loot; delete s.lying; } // (back for what you left)
   p.pos = { ...z.flight.land }; p.facing = landFacing(z);
@@ -2901,12 +2942,14 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
     if (s.player.hp > 0) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * (isRift(hereKind(s)) ? ARPG.heal : FIELD.heal)); // (Last Stand: life back on every kill)
     // It comes back on its own spot a while later, wherever you are (CAMP.respawn).
     const camp = e.camp && e.slot !== undefined ? s.camps.find(o => o.id === e.camp) : undefined;
-    if (camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o))) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = s.rift?.on || isBoss(e.type) ? RIFT.gone : CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)
+    const whole = !!camp && !s.enemies.some(o => o !== e && o.camp === e.camp && o.slot === e.slot && alive(o));
+    if (camp) slay(s, camp.id, e.slot!, whole); else if (e.camp === 0 && e.slot !== undefined) slay(s, 0, e.slot, true); // (a dungeon's last boss's escort)
+    if (camp && whole) { let j: number; [j, s.seed] = rand(s.seed); (camp.down ??= {})[e.slot!] = s.rift?.on || isBoss(e.type) ? RIFT.gone : CAMP.respawn * (1 + (j * 2 - 1) * CAMP.jitter); } // (a pack's slot once the last of it falls)
     if (e.rare) { // (a rare elite: always a blue, or the odd epic, or in a dungeon something of his own; and gone from the maps)
       const id = rareId(e.rare), piece = setPiece(s, id, 1); if (piece) intoBody(s, e, piece, ev);
       intoBody(s, e, ownArm(s, { type: id }, RIFT_LOOT.own) ?? rollDrop(s, 1), ev);
       const c = s.camps.find(o => o.id === e.camp); if (c) delete c.rare;
-      (s.rares ??= {})[hereKind(s)] = { tick: s.tick, got: true }; // (not another at once)
+      (s.rares ??= {})[hereKind(s)] = { tick: s.tick, got: true }; if (s.rift?.on) s.rift.rare = true; // (not another at once, nor in a dungeon till it's reset)
     }
     if (e.rival) honour(s, e, ev);
     if (e.foe) foeFell(s, e, ev);
@@ -3603,7 +3646,8 @@ const standsIn = (c: CampDef, rare: ZoneRare): CampState['rare'] => ({ slot: c.e
 /** Which of a rare's camps he can stand in now: asleep, and his own place in it not one just killed. */
 const freeFor = (s: State, { rare, camps }: { rare: ZoneRare; camps: CampDef[] }) => { const by = new Map(s.camps.map(c => [c.id, c])); return camps.flatMap(def => {
   const c = by.get(def.id);
-  return c?.status === 'dormant' && !c.swarm && c.down?.[def.enemies.indexOf(rare.of)] === undefined ? [{ def, c }] : [];
+  const k = def.enemies.indexOf(rare.of);
+  return c?.status === 'dormant' && !c.swarm && c.down?.[k] === undefined && !(s.rift?.on && s.rift.slain?.[def.id]?.[k]) ? [{ def, c }] : [];
 }); };
 /** A zone's rare elite (Steve 2026-12-24: "Have max 1 per zone at once"; "only generate ones that haven't been got before"):
  *  whether there's one, and who, settled as you come. One who's up stays till he's slain, however long that is and wherever you go
@@ -3611,7 +3655,7 @@ const freeFor = (s: State, { rare, camps }: { rare: ZoneRare; camps: CampDef[] }
  *  there (`raresOwed`) there's always one, each time you come (`came`). */
 function updateRare(s: State, z: Zone, came = false) {
   const all = raresOf(z), last = s.rares?.[z.kind];
-  if (!all.length || s.camps.some(c => c.rare) || rareStill(s, z)) return;
+  if (!all.length || s.rift?.on && s.rift.rare || s.camps.some(c => c.rare) || rareStill(s, z)) return;
   const held = rareHeld(s, last);
   if (held && !came && last!.got) return; // (one slain this visit)
   const owed = raresOwed(s, z, all);
@@ -3671,7 +3715,7 @@ export function fitCamps(s: State) {
   const z = zone(s.worldSeed), defs = campsOf(z);
   if (s.camps.length === z.camps.length && s.camps.every(c => defs.has(c.id))) return false;
   const kept = new Map(s.camps.map(c => [c.id, c]));
-  s.camps = freshCamps(z).map(c => (kept.has(c.id) ? kept.get(c.id)! : c));
+  s.camps = freshCamps(z).map(c => (kept.has(c.id) ? kept.get(c.id)! : c)); stillSlain(s, z);
   s.enemies = s.enemies.filter(e => !e.camp || defs.has(e.camp));
   return true;
 }
@@ -3682,7 +3726,9 @@ const freshCamps = (z: Zone): CampState[] => { const spare = isRift(z.kind) ? sp
 function spawnSlot(s: State, c: CampState, def: CampDef, k: number, ev: GameEvent[], lying: boolean, rising = false) {
   // (Last Stand: each slot is a pack of ARPG.pack, the rest about the first; never a boss, a beast that leaves you be, or a rare.)
   // (Only those of the pack not standing already: one of it killed comes back alone.)
-  const n = c.rare?.slot === k || def.who ? 1 : packSize(def.enemies[k], s.level, isRift(hereKind(s))), have = s.enemies.filter(e => e.camp === c.id && e.slot === k && alive(e)).length;
+  const n = c.rare?.slot === k || def.who ? 1 : packSize(def.enemies[k], s.level, isRift(hereKind(s))), up = s.enemies.filter(e => e.camp === c.id && e.slot === k && alive(e)).length;
+  // (In a dungeon or raid, those of the pack you've killed stay dead though the rest slept and woke again.)
+  const dead = s.rift?.on ? Math.max(0, s.rift.slain?.[c.id]?.[k] ?? 0) : 0, have = Math.min(up + dead, n - (up ? 0 : 1));
   // (Mixed packs, PACK_MIX: the first stands as the camp has it; the rest as any of its variants, or now and then all as
   // the first. A whole pack mixed has one of another kind at least; one coming back alone is any of them.)
   const rare = c.rare?.slot === k ? rareNamed(c.rare.name) : undefined, head = rare ? rareType(rare) : def.enemies[k], pool = mixOf(zone(s.worldSeed), head).filter(t => !c.swarm || t === head || !ENEMIES[t].ranged);
@@ -3821,7 +3867,7 @@ function updateCamps(s: State, ev: GameEvent[]) {
       if (!mine.length) {
         // Every one of them down (each on its way back: any without a time yet, gets one).
         c.down ??= {};
-        def.enemies.forEach((t, k) => { c.down![k] ??= s.rift?.on || isBoss(t) ? RIFT.gone : CAMP.respawn; });
+        def.enemies.forEach((t, k) => { if (c.down![k] === undefined) { c.down![k] = s.rift?.on || isBoss(t) ? RIFT.gone : CAMP.respawn; slay(s, c.id, k, true); } });
         c.status = 'cleared'; c.timer = Math.max(...Object.values(c.down));
         delete c.rare; if (beat) c.walk = beat.post; // (back at its own spot)
         // (A lone wanderer's area cheers once all of it is down.)

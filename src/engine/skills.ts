@@ -72,7 +72,7 @@ export const SKILLS = table({
   meteor: { fall: true, name: 'Meteor', level: 50, rage: 35, aim: 'target', radius: 5, damage: 5, stun: 1, cooldown: 15, line: 'Damages and stuns your target and all enemies near it' },
   // The Rogue's.
   sliceanddice: { name: 'Slice and Dice', level: 8, rage: 20, aim: 'self', quick: { n: 40, haste: 0.4 }, line: 'Increases attack speed' },
-  ambush: { name: 'Ambush', level: 18, rage: 25, aim: 'target', damage: 2, fresh: 1.3, cooldown: 4, line: 'Deals greatly increased damage to healthy enemies, or from Vanish' },
+  ambush: { name: 'Ambush', level: 18, rage: 25, aim: 'target', damage: 2, fresh: 0.5, cooldown: 4, line: 'Deals increased damage to healthy enemies, or from Vanish' },
   instantpoison: { name: 'Instant Poison', level: 20, rage: 20, aim: 'self', poison: { n: 100, bonus: 0.4 }, line: 'Coats your weapons in poison, increasing auto attack damage' },
   vanish: { name: 'Vanish', level: 22, rage: 0, aim: 'self', vanish: 6, cooldown: 20, line: 'Hides you from all enemies until you attack. Readies Ambush' },
   envenom: { name: 'Envenom', level: 24, rage: 25, aim: 'target', damage: 1.8, perDot: 1.6, cooldown: 4, line: 'Damages your target. Deals more if it is bleeding from Garrote' },

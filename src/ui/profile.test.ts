@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../engine/loot';
-import { addItem, against, bagSize, canTrain, openStacks, sell, compare, equip, hasLook, learnLook, lookKey, parseProfile, shownWorn, worth, type Profile } from './profile';
-import { ARMOUR_OF, ARMOUR_SLOTS, CLASSES, epicItem, handsOf, levelScale, rollItem, setTier, styleLevel } from '../engine/loot';
+import { baseGap, addItem, against, bagSize, canTrain, openStacks, sell, compare, equip, hasLook, learnLook, lookKey, parseProfile, shownWorn, worth, type Profile } from './profile';
+import { ARMOUR_OF, ARMOUR_SLOTS, CLASSES, epicItem, handsOf, levelScale, PRIMARY, isRanged, kitOf, ratingFor, rollItem, setTier, styleLevel } from '../engine/loot';
+import { mods } from '../engine/talents';
+import { newGame } from '../engine/testkit';
 import { BAG, STYLE_LEVEL } from '../engine/tuning';
 import { zone, zoneSeed } from '../engine/world';
 
@@ -22,6 +24,31 @@ describe('gear comparison', () => {
     const worn = ring(7, { str: 2, spi: 3 }), next = ring(8, { str: 2, spi: 2 });
     expect(compare({ cls: 'knight', level: 8, worn: { chest: worn }, bag: [] } as never, next)).toBe('down');
     expect(compare({ cls: 'knight', level: 8, worn: { chest: worn }, bag: [] } as never, { ...next, armour: 12 })).toBe('up');
+  });
+  it('never lets a point or two of armour outweigh a real gain in the main attribute, for any class', () => {
+    for (const cls of CLASSES) for (const level of [5, 19, 40, 60]) for (const kind of ARMOUR_SLOTS) {
+      const material = ARMOUR_OF[cls], main = PRIMARY[cls], other = main === 'str' ? 'int' : 'str';
+      const boots = (armour: number, stats: Item['stats']): Item => ({ id: armour, kind, name: 'Test', level, suffixes: [], stats, material, armour }) as Item;
+      const p = { cls, level, worn: { [kind]: boots(4, { [other]: 3, spi: 2 }) }, bag: [] } as never;
+      expect(compare(p, boots(3, { [main]: 7, spi: 2 })), `${cls} ${level} ${kind}`).toBe('up'); // (Steve's Blackened Defias Boots)
+      expect(compare(p, boots(5, { [other]: 3, spi: 2 })), `${cls} ${level} ${kind}`).toBe('up'); // (all else the same, more armour's better)
+    }
+  });
+  it("weighs a weapon's damage as the fight does: its worth in points is what those points would add", () => {
+    for (const cls of CLASSES) for (const level of [12, 20, 40, 60]) {
+      const far = isRanged(cls), main = PRIMARY[cls], slot = far ? 'ranged' : 'main';
+      const arm = (lv: number, points: number): Item => ({ id: lv, kind: far ? 'ranged' : 'one', name: 'w', level: lv, weapon: cls === 'archer' ? 'bow' : far ? 'staff' : 'mace', damage: ratingFor(lv), suffixes: [], stats: { [main]: points } });
+      const deals = (it: Item) => { const m = mods(newGame(1, 7, { level, xp: 0, cls, kit: kitOf({ [slot]: it }, cls) })); return m.out * (far ? m.shotDamage : 1) * (1 + m.crit); };
+      const held = arm(level - 3, 20), better = arm(level, 20), points = baseGap({ cls, level, worn: { [slot]: held }, style: 'shield' }, better, held);
+      expect(deals(better) / deals(held), `${cls} ${level}`).toBeGreaterThan(1);
+      const by = Math.log(deals(better) / deals(held)) / (Math.log(deals(arm(level, 30)) / deals(better)) / 10);
+      expect(points / by, `${cls} ${level}`).toBeGreaterThan(0.75); expect(points / by, `${cls} ${level}`).toBeLessThan(1.25);
+    }
+  });
+  it('counts one of two weapons for half', () => {
+    const arm = (id: number, level: number): Item => ({ id, kind: 'one', name: 'w', level, weapon: 'dagger', damage: ratingFor(level), suffixes: [], stats: {} });
+    const main = arm(1, 20), off = arm(2, 20), one = { cls: 'rogue', level: 23, worn: { main }, style: 'shield' } as const, both = { ...one, worn: { main, off } };
+    expect(baseGap(both, arm(3, 23), off) / baseGap(one, arm(3, 23), main)).toBeCloseTo(0.5, 1);
   });
   it("counts nothing for an attribute that isn't the class's: 1 of its own beats any amount", () => {
     const OTHER = { mage: ['int', 'agi'], priest: ['int', 'agi'], warlock: ['int', 'agi'], shaman: ['int', 'agi'], archer: ['agi', 'str'], rogue: ['agi', 'str'], druid: ['agi', 'str'], knight: ['str', 'int'], paladin: ['str', 'int'], dreadknight: ['str', 'int'] } as const;
