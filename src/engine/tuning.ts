@@ -122,11 +122,13 @@ export const pace = (level: number) => 1 + (level - 1) * 29 / 59;
 /** How long a level takes (Steve 2026-12-20: XP from mobs felt too low at level 7, "have it feel the same as before 7"):
  *  from level `from`, `quests` quests' XP at your level (Normal's mobs are your level), so every level after takes
  *  the same (most of a set of three quests with their kills, or ~150 kills alone). Before it, EARLY_XP. */
-export const LEVELLING = { from: 10, quests: 2.8, kill: 0.5, ease: [5, 20] as const, longer: [20, 59, 2] as const }; // (longer: from the first level to the second each takes a little longer than the last, the second this many times as long as the first: about 2% a level, Steve 2026-12-25;
-// kill: a kill's XP, of what the first levels get: Steve 2026-12-25, levels flew by on kills alone; ease: down to it a little each level between these, so the XP you see a kill give hardly moves: at level 6 all at once, on top of a level 5 costing 3.4 of level 4, was a wall; quests: 2.8, Steve 2026-12-20: kills worth ARPG.kill × as much, the level a little longer so the pace holds)
+export const LEVELLING = { from: 10, quests: 5.6, kill: 0.5, ease: [5, 20] as const, longer: [20, 59, 2] as const }; // (longer: from the first level to the second each takes a little longer than the last, the second this many times as long as the first: about 2% a level, Steve 2026-12-25;
+// kill: a kill's XP, of what the first levels get: Steve 2026-12-25, levels flew by on kills alone; ease: down to it a little each level between these, so the XP you see a kill give hardly moves: at level 6 all at once, on top of a level 5 costing 3.4 of level 4, was a wall; quests: 2.8, Steve 2026-12-20: kills worth ARPG.kill × as much, the level a little longer so the pace holds; 5.6, twice that, Steve 2026-12-30: "flying through the zones too quick")
 /** XP shown ten times what it was (Steve 2026-12-20: "1 XP a kill doesn't seem right"): ARPG.xp and EARLY_XP carry it; a
  *  character or run saved before has its XP multiplied up on loading (profile.ts, runSave.ts). */
 export const XP_SCALE = 10;
+/** Which lengths of level a save's XP was earned on: 2 since each takes twice as much (2026-12-30; none: before). One from before is moved on loading (`onNewCurve`), its bar as full as it was. */
+export const LEVEL_CURVE = 2;
 
 /** The levels each old zone rises through with you (Steve 2026-12-27: "level with you to a point. E.g. Westfall could be
  *  10-17"): every mob in it is your level, but never below the first nor above the second. WoW Classic's own ranges ("Zones
