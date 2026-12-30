@@ -166,14 +166,14 @@ def rocket():
 BRASSG = P('#a87a2c', '#c8983e', 0.72, 0.25)
 
 # ---- Outland's ----
-def honorhold():
+def honorhold(name='lm_pt_honorhold', st=HOLD, tiles=HROOF, wood=HWOOD, seed=850):
     """Honor Hold's tower: a round shaft of violet-grey stone, flared at its foot, and leaning out over it a ring of timbered turrets each
     under a little gable, a pointed shingle roof in their midst."""
-    k = Town('lm_pt_honorhold', 850, HOLD); st = k.st; Y = 0.7; m0 = k.mark(); k.drum(2.6, 2.15, 0, 1.1, 2, n=12, proud=0.14); k.ring(2.35, 1.05, 0.22, n=12); k.drum(2.0, 1.8, 1.25, 4.8, 5, n=12); k.ring(1.95, 4.6, 0.24, n=12); k.corbels(1.95, 4.3, 14, size=(0.4, 0.24, 0.4)); k.cyl(1.85, 2.3, 1.0, (0, 0, 4.8), n=12, paint=HWOOD); k.cyl(2.25, 2.25, 1.3, (0, 0, 5.8), n=12, paint=st.tones[1])
+    k = Town(name, seed, st); Y = 0.7; m0 = k.mark(); k.drum(2.6, 2.15, 0, 1.1, 2, n=12, proud=0.14); k.ring(2.35, 1.05, 0.22, n=12); k.drum(2.0, 1.8, 1.25, 4.8, 5, n=12); k.ring(1.95, 4.6, 0.24, n=12); k.corbels(1.95, 4.3, 14, size=(0.4, 0.24, 0.4)); k.cyl(1.85, 2.3, 1.0, (0, 0, 4.8), n=12, paint=wood); k.cyl(2.25, 2.25, 1.3, (0, 0, 5.8), n=12, paint=st.tones[1])
     for i in range(6):
-        m = k.mark(); k.mesh([(x * w, y, z) for z, w, f in ((5.0, 0.5, -2.0), (6.0, 0.66, -2.75), (7.2, 0.7, -2.85)) for x, y in ((-1, f), (1, f), (1, -1.3), (-1, -1.3))], [[0, 1, 2, 3], [8, 9, 10, 11]] + [[l * 4 + j, l * 4 + (j + 1) % 4, l * 4 + 4 + (j + 1) % 4, l * 4 + 4 + j] for l in (0, 1) for j in range(4)], st.tones[0]); [k.tube([(s * 0.5, -2.02, 5.0), (s * 0.66, -2.78, 6.0), (s * 0.7, -2.88, 7.2)], 0.1, HWOOD, n=4) for s in (-1, 1)]; k.box((1.5, 0.2, 0.18), (0, -2.85, 6.0), paint=HWOOD); k.box((0.5, 0.14, 0.7), (0, -2.84, 6.3), paint=VOID)
-        k.pitched(0.72, 7.2, 0.9, -3.15, -0.9, HROOF, rows=3, ends=HWOOD, over=0.25); k.group(m, rot=(0, 0, 60 * i))
-    k.hip(3.2, 3.2, 7.3, 2.3, HROOF, rows=5, n=8, over=0.2, curve=0.12); k.cyl(0.06, 0.02, 0.8, (0, 0, 9.5), n=5, paint=IRON); k.round_door(-2.38, 1.1, 1.9, 0, wood=False); k.group(m0, loc=(0, Y, 0)); k.box((2.0, 0.9, 0.12), (0, -2.4, 0), paint=st.foot); k.torch(-1.5, -2.5, 1.5); k.torch(1.5, -2.5, 1.5); k.crates([(2.9, -1.9, 0.7, 12)]); return k
+        m = k.mark(); k.mesh([(x * w, y, z) for z, w, f in ((5.0, 0.5, -2.0), (6.0, 0.66, -2.75), (7.2, 0.7, -2.85)) for x, y in ((-1, f), (1, f), (1, -1.3), (-1, -1.3))], [[0, 1, 2, 3], [8, 9, 10, 11]] + [[l * 4 + j, l * 4 + (j + 1) % 4, l * 4 + 4 + (j + 1) % 4, l * 4 + 4 + j] for l in (0, 1) for j in range(4)], st.tones[0]); [k.tube([(s * 0.5, -2.02, 5.0), (s * 0.66, -2.78, 6.0), (s * 0.7, -2.88, 7.2)], 0.1, wood, n=4) for s in (-1, 1)]; k.box((1.5, 0.2, 0.18), (0, -2.85, 6.0), paint=wood); k.box((0.5, 0.14, 0.7), (0, -2.84, 6.3), paint=VOID)
+        k.pitched(0.72, 7.2, 0.9, -3.15, -0.9, tiles, rows=3, ends=wood, over=0.25); k.group(m, rot=(0, 0, 60 * i))
+    k.hip(3.2, 3.2, 7.3, 2.3, tiles, rows=5, n=8, over=0.2, curve=0.12); k.cyl(0.06, 0.02, 0.8, (0, 0, 9.5), n=5, paint=IRON); k.round_door(-2.38, 1.1, 1.9, 0, wood=False); k.group(m0, loc=(0, Y, 0)); k.box((2.0, 0.9, 0.12), (0, -2.4, 0), paint=st.foot); k.torch(-1.5, -2.5, 1.5); k.torch(1.5, -2.5, 1.5); k.crates([(2.9, -1.9, 0.7, 12)]); return k
 
 def allerian():
     """Allerian Stronghold: the high elves' ivory tower, wound with a golden vine, a gilt cup at its head with one golden wing standing out of
