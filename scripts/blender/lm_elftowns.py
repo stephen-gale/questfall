@@ -143,7 +143,7 @@ def tent(n, r, h, seed):
     for q, z, t in ((r * 1.33, 0.03, 0.12), (r * 0.97, h * 0.6, 0.16), (r * 1.05, h * 0.23, 0.08)): k.ring(q, z, t, n=N, paint=SILVERC)
     for i in range(N): a = (i + 0.5) / N * math.tau; q = r * 0.95; m = k.mark(); k.prism([(-r * 0.2, 0), (r * 0.2, 0), (0, -h * 0.13)], -0.05, 0.03, SILVERC); k.group(m, rot=(0, 0, math.degrees(a) + 90)); k.group(m, loc=(math.cos(a) * q, math.sin(a) * q, h * 0.6))
     k.tube([(0, 0, h - 0.1), (0, 0, h + 0.35)], 0.05, EBEAM, n=5); k.tube([(math.cos(t) * 0.26, 0, h + 0.62 + math.sin(t) * 0.26) for t in [math.radians(130 + 28 * i) for i in range(11)]], [0.02 + 0.06 * math.sin(math.pi * i / 10) for i in range(11)], SILVERC, n=5)
-    F = -r * 1.0; k.prism([(-r * 0.36, 0), (r * 0.36, 0), (r * 0.2, h * 0.38), (0, h * 0.5), (-r * 0.2, h * 0.38)], F * 1.27, F * 0.7, VOID); m = k.mark()
+    F = -r * 1.0; k.prism([(-r * 0.36, 0), (r * 0.36, 0), (r * 0.2, h * 0.38), (0, h * 0.5), (-r * 0.2, h * 0.38)], F * 1.27, F * 1.0, VOID); m = k.mark()
     for s in (-1, 1): k.sheet([(s * r * 0.36, F * 1.28, 0.02), (s * r * 0.95, F * 1.6, 0.05), (s * r * 0.5, F * 1.22, h * 0.36), (0, F * 1.0, h * 0.52)], [[0, 1, 2, 3]], C); k.tube([(s * r * 0.36, F * 1.29, 0), (s * r * 0.21, F * 1.27, h * 0.38), (0, F * 1.02, h * 0.52)], 0.05, SILVERC, n=4); k.tube([(s * r * 0.95, F * 1.6, 0.0), (s * r * 0.5, F * 1.22, h * 0.36)], 0.045, SILVERC, n=4); k.box((0.09, 0.09, 0.3), (s * r * 1.0, F * 1.64, 0), rot=(20, 0, 0), paint=EBEAM)
     for a in (40, 90, 140, 200, 340): t = math.radians(a); k.tube([(math.cos(t) * r * 1.0, math.sin(t) * r * 1.0, h * 0.58), (math.cos(t) * r * 1.75, math.sin(t) * r * 1.75, 0)], 0.022, P('#8a8068', '#a09478'), n=3); k.box((0.08, 0.08, 0.28), (math.cos(t) * r * 1.75, math.sin(t) * r * 1.75, -0.02), paint=EBEAM)
     k.globe(r * 0.8, F * 1.5, 0.35, GLOW, 1.1); return k
@@ -242,11 +242,6 @@ def necart(n):
     [k.tube([(s * 0.82, -1.35, 1.38), (s * 0.82, -0.9, 1.22), (s * 0.82, 0.9, 1.22), (s * 0.82, 1.4, 1.45)], 0.07, EBEAM, n=5) for s in (-1, 1)]; wheel(k, -0.95, 0.1, 0.55); wheel(k, 0.95, 0.1, 0.55)
     A = [(math.cos(t) * 0.78, 1.2 + math.sin(t) * 0.85) for t in [math.pi * i / 8 for i in range(9)]]; v = [(x, y, z) for y in (-0.35, 1.05) for x, z in A]; f = [[i, i + 1, i + 10, i + 9] for i in range(8)]; k.sheet(v, f, CLOTHV); [k.tube([(x * 1.02, y, z * 1.005) for x, z in A], 0.05, SILVERC, n=4) for y in (-0.35, 0.35, 1.05)]
     [k.tube([(s * 0.5, -0.9, 0.6), (s * 0.5, -1.7, 0.5), (s * 0.42, -2.3, 0.2), (s * 0.42, -2.5, 0.1)], [0.07, 0.06, 0.05, 0.03], EBEAM, n=5) for s in (-1, 1)]; crate(k, -0.2, -0.6, 0.5, 15, 0.65); pot(k, 0.42, -0.65, 0.6, z=0.65); k.globe(0.8, -1.4, 1.2, GLOW, 0.9); return k
-def nerail(n):
-    """Their road's rail: round-headed posts with two bowed rails slung between them."""
-    k = Elf(n, 1123); W = P('#a08c6c', '#b8a280', 0.75, 0.28, var='#8e7a5e')
-    for x in (-1.7, 0, 1.7): k.cyl(0.18, 0.16, 1.05, (x, 0, 0), n=8, paint=W); k.ring(0.2, 0.75, 0.12, (x, 0), n=8, paint=EBEAM); k.ball(0.19, (x, 0, 1.08), scale=(1, 1, 0.8), paint=EWOOD_V, sub=1)
-    [k.tube([(x, 0, z), (x + 0.85, 0, z - 0.14), (x + 1.7, 0, z)], 0.07, W, n=5, flat=(0.6, 1.3)) for x in (-1.7, 0) for z in (0.5, 0.85)]; return k
 def neglaive(n):
     """A glaive thrower: a low bronze-wheeled carriage between two violet wings swept back and up, a three-bladed glaive in its throat."""
     k = Elf(n, 1124); k.prism([(-0.4, 0.4), (0.4, 0.4), (0.55, 0.8), (0.3, 1.0), (-0.3, 1.0), (-0.55, 0.8)], -1.5, 1.4, BRONZEC); k.tube([(0, -1.4, 0.75), (0, -2.0, 0.7), (0, -2.3, 0.95)], [0.32, 0.22, 0.05], STEELW, n=6); [wheel(k, s * 0.75, y, r) for s in (-1, 1) for y, r in ((-0.9, 0.42), (0.9, 0.5))]
@@ -276,7 +271,7 @@ def silamp(n):
     """The firefly lamp of Silithus: a tapering dark pylon, a caged amber light at its head."""
     k = Elf(n, 1129, PLUMST); k.box((0.6, 0.6, 0.2), (0, 0, 0), paint=k.st.foot); k.box((0.42, 0.42, 1.1), (0, 0, 0.18), paint=k.st.tones[0], taper=0.65); [k.ring(0.27 - 0.03 * i, 0.4 + 0.4 * i, 0.08, n=4, paint=EBEAM) for i in range(2)]; k.ball(0.2, (0, 0, 1.45), paint=GLASSW, sub=1); [k.tube([(x * 0.14, y * 0.14, 1.25), (x * 0.24, y * 0.24, 1.48), (x * 0.1, y * 0.1, 1.75), (0, 0, 1.85)], 0.035, EBEAM, n=4) for x in (-1, 1) for y in (-1, 1)]; return k
 
-ALL = {**coats(nehouse), **coats(necross), **coats(neinn), **{f.__name__: (lambda n, f=f, C=C: f(n, C)) for f, C in ((neoutpost, V), (negaz, V))}, **{f.__name__: f for f in (netent, netentw, taltent, newell, newellp, nemoongate, nestall, nepots, necrates, nelamp, felamp, nestonelamp, nebench, nefount, nerune, netotem, neroost, necart, nerail, neglaive, netarget, neruin, siwall, sigate, silamp)}}
+ALL = {**coats(nehouse), **coats(necross), **coats(neinn), **{f.__name__: (lambda n, f=f, C=C: f(n, C)) for f, C in ((neoutpost, V), (negaz, V))}, **{f.__name__: f for f in (netent, netentw, taltent, newell, newellp, nemoongate, nestall, nepots, necrates, nelamp, felamp, nestonelamp, nebench, nefount, nerune, netotem, neroost, necart, neglaive, netarget, neruin, siwall, sigate, silamp)}}
 def main(all):
     for n in WANT or all: all[n](f'lm_pt_{n}').export(OUT)
 if __name__ == '__main__': main(ALL)

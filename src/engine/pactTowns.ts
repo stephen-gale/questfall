@@ -4,6 +4,7 @@
 // town by town with the pictures: docs/horde-towns.md. The lands round Silvermoon and the draenei's isles
 // (2026-12-26) have theirs here too, the Alliance's among them. The models: scripts/blender/lm_pact.py, lm_pact2.py, lm_pact3.py and lm_newtowns.py, and Death's Breach lm_breach.py (`lm_pt_<id>.glb`); a town's piece is
 // `t_<home|market|wall|gate|watch|flag>_pt<id>`.
+import { ALLIANCE_TALL, ALLIANCE_YARD } from './allianceTowns';
 import { PACT_SOLIDS } from './pactSolids';
 
 /** What a town is built of: ids of the models, but for `heart` and `about`, which are any piece's kind. */
@@ -27,7 +28,7 @@ export interface Kit {
 }
 /** What stands about the yards (scripts/blender/lm_pact3.py), and how wide each is solid (m). */
 export const YARD: Record<string, number> = { stores: 1.3, hidestores: 1.3, spit: 1.2, tanrack: 1.1, spears: 1, fishrack: 1.2, logpile: 1.2, bones: 0.8, headstones: 1,
-  fwlamp: 0.5, fwplanter: 0.8, fwbench: 1.2, fwtopiary: 0.6, trlamp: 0.5, trbarrels: 0.8, azgems: 0.8, azcrates: 1, azscrap: 0.9, aztorch: 0.4, blgems: 0.8, bltorch: 0.4, ebrack: 1.1, ebribs: 2.2, ebtorch: 1, ebcage: 0.8 };
+  fwlamp: 0.5, fwplanter: 0.8, fwbench: 1.2, fwtopiary: 0.6, trlamp: 0.5, trbarrels: 0.8, azgems: 0.8, azcrates: 1, azscrap: 0.9, aztorch: 0.4, blgems: 0.8, bltorch: 0.4, ebrack: 1.1, ebribs: 2.2, ebtorch: 1, ebcage: 0.8, ...ALLIANCE_YARD };
 const FIRE: Kit['heart'] = ['lm_org_bonfire', 1.4], PIT: Kit['heart'] = ['lm_firepit', 0.7];
 const pt = (id: string, r: number): [string, number] => [`lm_pt_${id}`, r];
 const ORC = { yard: ['stores', 'spit', 'spears', 'tanrack', 'logpile', 'bones', 'stores', 'spears'], stall: 'stall', heart: FIRE, flag: 'banner' }, STAKES = { wall: 'stakes', gate: 'gate' };
@@ -92,7 +93,7 @@ export const PACT_KITS: Record<string, Kit> = {
 };
 
 /** The ones tall enough to hide what's behind them (over 6 m): only ever along the back of the town. */
-const TALL = new Set(['inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'trolwatch', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch', 'fwinn', 'fwspire', 'trinn', 'trtower', 'bltower', 'ebdais',
+const TALL = new Set([...ALLIANCE_TALL, 'inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'trolwatch', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch', 'fwinn', 'fwspire', 'trinn', 'trtower', 'bltower', 'ebdais',
   'senttower', 'lakehall', 'darkhall', 'southhall', 'menethilkeep', 'foothold', 'nethergarde', 'lhchapel', 'thoriumtower', 'morganruin', 'bootybay', 'dolanaar', 'auberdine', 'nighthaven', 'astranaar', 'sanctuary', 'nijeltower', 'cenhold', 'cenrefuge', 'feathermoon', 'sylvanaar', 'thalanaar',
   'gadgetzan', 'everlook', 'kthree', 'rocket', 'honorhold', 'allerian', 'telaar', 'northkeep', 'northkeepsnow', 'amberpine', 'argentstand', 'violetcitadel']);
 export const isTall = (id: string) => TALL.has(id);

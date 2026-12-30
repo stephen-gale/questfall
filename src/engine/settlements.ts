@@ -3,6 +3,7 @@
 // repainted in the zone's own colours (`SETTLE_PAINT`, drawn over the pack's palette in src/ui/world.ts), the buildings a
 // place of its kind would have, and what stands about between them, taken from the zone's own scenery.
 
+import { ALLIANCE_KITS, CAMP_KITS } from './allianceTowns';
 import { PACT_KITS, SHARED_KITS, type Kit } from './pactTowns';
 import type { Faction } from './sides';
 import { CAMP_LIES, LIES, PACT_LIES, SHARED_FLY, type Lie } from './townLies';
@@ -104,7 +105,7 @@ export const SETTLES: Record<string, Settle> = {
   sunkentemple: s('marsh', 'green'), blackrockdepths: s('ember', 'yellow'), lowerblackrock: s('ember', 'red'), upperblackrock: s('ember', 'blue'), diremauleast: s('wood', 'green'), diremaulwest: s('wood', 'blue'), diremaulnorth: s('wood', 'yellow'),
   crypt: s('blight', 'green'), stratholmeliving: s('blight', 'red'), stratholmedead: s('blight', 'yellow'),
 };
-for (const [k, kit] of Object.entries(SHARED_KITS)) SETTLES[k].kit = kit;
+for (const [k, kit] of Object.entries({ ...SHARED_KITS, ...ALLIANCE_KITS })) SETTLES[k].kit = kit;
 /** The building each town is known by in WoW (Steve 2026-12-27: "Sentinel hill is missing its iconic watch tower"), standing among the houses
  *  every town shares: `lm_pt_<id>`, scripts/blender/lm_towns.py and lm_towns2.py. The pictures, and the places WoW gave none: docs/landmark-census.md. */
 export const OWN: Record<string, string> = {
@@ -136,6 +137,7 @@ const CAMP_SETTLES: Record<string, Settle> = {
   durotar: s('harbour', 'blue', 'blacksmith', 1, true), barrens: s('harbour', 'blue', 'church', 1, true), mulgore: s('highland', 'blue', 'blacksmith', 3), canyons: s('elven', 'blue', 'lumbermill'), badlands: s('clay', 'blue', 'blacksmith', 4), swamp: s('marsh', 'blue', 'lumbermill', 4),
   silverpine: s('lake', 'blue', 'church'), tirisfal: s('gloom', 'blue', 'blacksmith', 4), thousandneedles: s('elven', 'green', 'church'), forest: s('elven', 'blue', 'church', 0, true), eversong: s('elven', 'blue', 'lumbermill'), ghostlands: s('elven', 'green', 'lumbermill'),
 };
+for (const [k, kit] of Object.entries(CAMP_KITS)) CAMP_SETTLES[k].kit = kit;
 const DEATHLESS = new Set(['hillsbrad', 'plague', 'howlingfjord']);
 const PACT_SETTLES: Record<string, Settle> = Object.fromEntries(Object.entries(PACT_STYLE).map(([k, style]) => [k, { ...s(style, DEATHLESS.has(k) ? 'green' : 'red'), kit: PACT_KITS[k] }]));
 for (const [all, own] of [[SETTLES, OWN], [CAMP_SETTLES, CAMP_OWN]] as const) for (const [k, id] of Object.entries(own)) all[k].own = id;

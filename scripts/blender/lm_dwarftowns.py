@@ -127,7 +127,7 @@ def dwkeep(n, L):
         for a in (-150, -90, -30) if s < 0 else (-30, -90, -150): t = math.radians(a); m = k.mark(); k.box((0.5, 0.12, 0.26), (0, 0, 0), paint=LIT); k.box((0.62, 0.08, 0.38), (0, 0.03, -0.06), paint=DARKI); k.group(m, rot=(0, 0, a + 90)); k.group(m, loc=(s * 2.7 + math.cos(t) * 1.44, 0.6 + math.sin(t) * 1.44, 2.35)); m = k.mark(); k.box((0.55, 0.12, 0.26), (0, 0, 0), paint=LIT); k.box((0.67, 0.08, 0.38), (0, 0.03, -0.06), paint=DARKI); k.group(m, rot=(0, 0, a + 90)); k.group(m, loc=(s * 2.7 + math.cos(t) * 1.6, 0.6 + math.sin(t) * 1.6, 0.85))
         for x, h in ((1.35, 4.5), (3.9, 3.9)): m = k.mark(); k.box((0.72, 0.5, h), (0, 0, 0), paint=IR); [k.box((0.14, 0.62, h * 0.98), (q * 0.3, 0, 0), paint=IRL) for q in (-1, 1)]; [k.box((0.86, 0.64, 0.24), (0, 0, z * h), paint=IRL) for z in (0.08, 0.5, 0.9)]; [k.ball(0.06, (q * 0.3, -0.34, z * h + 0.12), paint=DARKI, sub=1) for q in (-1, 1) for z in (0.08, 0.5, 0.9)]; k.group(m, rot=(-9, -s * 5, 0)); k.group(m, loc=(s * x, -1.15 if x < 2 else -0.7, 0))
         k.box((0.8, 1.5, 0.6), (s * 1.75, -2.4, 0), paint=st.tones[2], bevel=0.05); k.box((0.95, 0.8, 0.26), (s * 1.75, -2.6, 0.6), paint=IR); k.box((0.5, 0.45, 0.07), (s * 1.75, -2.6, 0.85), paint=LIT)
-    k.box((2.3, 1.6, 2.6), (0, -0.6, 0), paint=st.tones[0]); k.cornice(3.3, 1.7, 0, -0.75, 2.55, 0.42); k.prism([(-0.95, 0), (0.95, 0), (0.95, 1.4), (0.6, 1.95), (-0.6, 1.95), (-0.95, 1.4)], -1.62, -0.9, IR); k.prism([(-0.72, 0), (0.72, 0), (0.72, 1.15), (0.5, 1.3), (-0.5, 1.3), (-0.72, 1.15)], -1.7, -0.9, VOID); [k.box((0.2, 0.1, 0.3), (-0.45 + 0.3 * i, -1.66, 1.45), paint=IRL) for i in range(4)]
+    k.box((2.3, 1.6, 2.6), (0, -0.6, 0), paint=st.tones[0]); k.cornice(3.3, 1.7, 0, -0.75, 2.55, 0.42); k.prism([(-0.95, 0), (0.95, 0), (0.95, 1.4), (0.6, 1.95), (-0.6, 1.95), (-0.95, 1.4)], -1.62, -0.9, IR); k.prism([(-0.72, 0), (0.72, 0), (0.72, 1.15), (0.5, 1.3), (-0.5, 1.3), (-0.72, 1.15)], -1.7, -1.42, VOID); [k.box((0.2, 0.1, 0.3), (-0.45 + 0.3 * i, -1.66, 1.45), paint=IRL) for i in range(4)]
     k.lathe([(1.1, 3.0), (0.95, 3.6), (0.85, 3.7)], (0, 0, 0), 12, IR); m = k.mark(); k.cyl(0.55, 0.48, 1.4, (0, 0, 0), n=12, paint=DARKI); k.ring(0.6, 1.2, 0.24, n=12, paint=DARKI); k.ring(0.58, 0.35, 0.14, n=12, paint=IRL); k.disc(0.4, (0, 0, 1.45), n=12, paint=VOID); k.group(m, rot=(18, 6, 0)); k.group(m, loc=(0, 0, 3.6))
     for i in range(9): k.box((0.72, 0.52, 0.08), (0.76 * (i % 3 - 1), -2.0 - 0.56 * (i // 3), 0), rot=(0, 0, k.r.uniform(-5, 5)), paint=st.foot)
     k.fir(-3.1, 2.6, 2.9, 1.5, L); k.fir(3.3, 2.3, 2.7, 1.2, L); return k
@@ -140,18 +140,11 @@ def dwlamp(n, L):
     if L.top is SNOW: k.ball(0.26, (0, 0, 1.38), scale=(1, 1, 0.4), paint=SNOW, sub=2)
     return k
 def dwfence(n, L):
-    """The stone fence: a low run of blocks with a stout capped post at its end."""
-    k = Hold(n, 1308, L.stone); st = k.st; x = -1.75
-    while x < 1.95: w = k.r.uniform(0.6, 0.95); w = min(w, 2.0 - x); k.box((w * 0.97, 0.46, k.r.uniform(0.5, 0.62)), (x + w / 2, 0, 0), rot=(0, 0, k.r.uniform(-2, 2)), paint=st.tones[k.r.randrange(3)], bevel=0.06); x += w
-    k.box((3.7, 0.56, 0.14), (0.15, 0, 0.56), paint=st.trim); k.box((0.62, 0.62, 0.85), (-1.85, 0, 0), paint=st.tones[1], bevel=0.05); k.mesh([(-1.85 + a * q, b * q, z) for q, z in ((0.33, 0.85), (0.44, 1.02), (0.36, 1.12)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [[3, 2, 1, 0], [8, 9, 10, 11]] + [[4 * j + i, 4 * j + (i + 1) % 4, 4 * j + 4 + (i + 1) % 4, 4 * j + 4 + i] for j in (0, 1) for i in range(4)], st.trim)
-    if L.top is SNOW: k.ball(0.5, (0.4, 0, 0.7), scale=(1.9, 0.5, 0.2), paint=SNOW, sub=2); k.ball(0.32, (-1.85, 0, 1.12), scale=(1, 1, 0.35), paint=SNOW, sub=2)
-    return k
-def dwgate(n, L):
-    """Their gateway: two broad knotted piers with a lamp on each, no leaf between."""
-    k = Hold(n, 1309, L.stone); st = k.st
-    for s in (-1, 1):
-        X = s * 2.75; k.box((1.3, 1.3, 0.35), (X, 0, 0), paint=st.foot); k.pier(X, 0, 1.75, 1.05, 0.3); k.cornice(1.05, 1.05, X, 0, 2.0, 0.34); k.box((0.4, 0.4, 0.4), (X, 0, 2.6), paint=LIT); [k.box((0.14, 0.14, 0.46), (X + a * 0.23, b * 0.23, 2.6), paint=st.trim) for a in (-1, 1) for b in (-1, 1)]; k.cyl(0.55, 0.12, 0.3, (X, 0, 3.04), n=4, rot=(0, 0, 45), paint=st.trim); k.hang(X, -0.58, 1.85, L, 0.6, 1.1); k.box((0.9, 0.5, 0.6), (s * 3.65, 0, 0), paint=st.tones[1], bevel=0.05)
-        if L.top is SNOW: k.ball(0.4, (X, 0, 3.24), scale=(1, 1, 0.3), paint=SNOW, sub=2)
+    """The stone fence: a short run of low blocks with a stout capped post at its end."""
+    k = Hold(n, 1308, L.stone); st = k.st; x = -0.75
+    while x < 1.15: w = k.r.uniform(0.6, 0.95); w = min(w, 1.2 - x); k.box((w * 0.97, 0.46, k.r.uniform(0.5, 0.62)), (x + w / 2, 0, 0), rot=(0, 0, k.r.uniform(-2, 2)), paint=st.tones[k.r.randrange(3)], bevel=0.06); x += w
+    k.box((1.95, 0.56, 0.14), (0.25, 0, 0.56), paint=st.trim); k.box((0.62, 0.62, 0.85), (-0.9, 0, 0), paint=st.tones[1], bevel=0.05); k.mesh([(-0.9 + a * q, b * q, z) for q, z in ((0.33, 0.85), (0.44, 1.02), (0.36, 1.12)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [[3, 2, 1, 0], [8, 9, 10, 11]] + [[4 * j + i, 4 * j + (i + 1) % 4, 4 * j + 4 + (i + 1) % 4, 4 * j + 4 + i] for j in (0, 1) for i in range(4)], st.trim)
+    if L.top is SNOW: k.ball(0.5, (0.4, 0, 0.7), scale=(1.2, 0.5, 0.2), paint=SNOW, sub=2); k.ball(0.32, (-0.9, 0, 1.12), scale=(1, 1, 0.35), paint=SNOW, sub=2)
     return k
 def whwall(n):
     """Wildhammer's wall: rough great courses stepping up, broken along the top, a spur of buttress behind."""
@@ -247,6 +240,6 @@ def ticrane(n):
     for a in range(4): m = k.mark(); [k.tube([(s * q * 0.7, -q * 0.7 - 0.03, z) for q, z in ((1.88, 0.05), (1.75, 0.55), (1.35, 1.65), (1.0, 2.75))], 0.09, RUST, n=4) for s in (-1, 1)]; k.box((1.5, 0.14, 0.95), (0, -1.2, 0.6), rot=(-14, 0, 0), paint=IRON); k.box((0.95, 0.12, 0.85), (0, -0.92, 1.72), rot=(-13, 0, 0), paint=IRON); [k.ball(0.07, (x, -1.25 + z * 0.24, 0.78 + z * 1.4), paint=RUST, sub=1) for x in (-0.42, 0.42) for z in (0, 0.4)]; k.group(m, rot=(0, 0, 90 * a))
     m = k.mark(); k.cyl(1.35, 1.45, 0.3, (0, 0, 3.0), n=12, paint=RUST); k.cyl(1.0, 1.0, 0.3, (0, 0, 3.3), n=12, paint=IRON); [k.prism([(-0.75, 3.5), (0.75, 3.5), (0.4, 4.9), (-0.4, 4.9)], y - 0.09, y + 0.09, DARKI) for y in (-0.45, 0.45)]; k.cyl(0.32, 0.32, 1.3, (0, 0.65, 4.55), rot=(90, 0, 0), n=10, paint=BRASS)
     k.fin([(-2.4, 0, 4.0), (-0.9, 0, 4.5), (0.6, 0, 5.1), (2.2, 0, 5.9), (3.6, 0, 6.0), (4.2, 0, 5.75)], [0.6, 0.62, 0.58, 0.45, 0.32, 0.25], [0.95, 0.85, 0.75, 0.55, 0.4, 0.3], DARKI, side=(0, 1, 0)); [k.box((0.14, 0.75, 0.95), (x, 0, z - 0.45), rot=(0, -22, 0), paint=RUST) for x, z in ((-0.3, 4.75), (0.9, 5.2), (1.9, 5.72))]; k.box((1.1, 1.3, 1.0), (-2.4, 0, 3.3), paint=IRON, taper=0.85); [k.box((1.16, 1.36, 0.1), (-2.4, 0, z), paint=RUST) for z in (3.45, 4.05)]; k.tube([(4.1, 0, 5.7), (4.1, 0, 2.3)], 0.045, IRON, n=4); [k.tube([(4.1, 0, 2.3), (4.1 + a * 0.4, b * 0.4, 1.75)], 0.03, IRON, n=4) for a in (-1, 1) for b in (-1, 1)]; k.box((0.9, 0.9, 0.75), (4.1, 0, 1.0), paint=OLDWOOD); k.box((0.96, 0.96, 0.1), (4.1, 0, 1.65), paint=TIMBER); [k.box((0.9, 0.2, 0.06), (4.1, y, 1.75), paint=OLDWOOD) for y in (-0.3, 0, 0.3)]; k.group(m, scale=0.92, rot=(0, 0, 24)); return k
-ALL = {**lands(dwhovel, 'sgw'), **lands(dwhouse, 'sgw'), **lands(dwsmith, 's'), **lands(dwstable, 'w'), **lands(dwtower, 'gw'), **lands(dwkeep, 'g'), **lands(dwlamp, 'sgw'), **lands(dwfence, 'sg'), **lands(dwgate, 'sg'), **lands(dwbanner, 'sgw'), **lands(dwfire, 'sgw'),
+ALL = {**lands(dwhovel, 'sgw'), **lands(dwhouse, 'sgw'), **lands(dwsmith, 's'), **lands(dwstable, 'gw'), **lands(dwtower, 'gw'), **lands(dwkeep, 'g'), **lands(dwlamp, 'sgw'), **lands(dwfence, 'sg'), **lands(dwbanner, 'sgw'), **lands(dwfire, 'sgw'),
     **{f.__name__: f for f in (whwall, whgate, dwstall, dwtent, dwkegs, dwrack, dwcannon, dwgyro, dwbarrow, titent, titent2, tistall, tilamp, tibench, tistove, tiwood, tibanner, ticrane)}}
 if __name__ == '__main__': lm_elftowns.WANT, lm_elftowns.OUT = WANT, OUT; main(ALL)
