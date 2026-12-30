@@ -1413,7 +1413,7 @@ export const TOUGH = { at: [[1, 3], [5, 4.6], [10, 4.1], [20, 4], [30, 4.95], [4
 export const DEEP = { hp: 1.1, blow: 1.1, least: 1.15 };
 /** Diablo mode (Steve 2026-12-30: "4x more mobs. Reduce health and damage of mobs to balance difficulty. Allow players to dodge spells and attacks", by
  *  moving "out the way of attacks"), off till it's switched on in Settings: each pack `many` times as big, each of them with `hp` of its health, landing `blow`
- *  of its blows and worth a `many`th of the XP, coin, junk and healing. A slay quest asks for `slay` × as many, a collect quest's things come `slay` × as seldom.
+ *  of its blows and worth a `many`th of the XP, coin, junk and healing. A slay or loot quest asks for `many` × as many (Steve 2026-12-30: "4x for mobs to slay or loot to collect").
  *  A camp wakes `wake` m off, nearer than ordinarily, so there are fewer about that you can't see. Bosses, rare elites and villains are as they were, but every blow, shot and charge is aimed where you stood: it misses once you're out of the
  *  ground it marks (`blowGround`; a great blow's `arc` wide each side); a charge runs `lane` m, straight. Your auto attack and Primary catch the `most` nearest
  *  within `splash.radius` m of their target for `share` of the damage. Now and then (`elite.chance`) a pack outdoors has a leader too, `elite.hp` × as hardy
@@ -1422,7 +1422,7 @@ export const DEEP = { hp: 1.1, blow: 1.1, least: 1.15 };
  *  (`reach`: a great blow's own). Always a little further than he begins one from. */
 export const blowGround = (t: EnemyType, reach?: number) => { const d = ENEMIES[t], touch = d.radius + PLAYER.radius;
   return reach !== undefined ? { far: touch + reach + DIABLO.leeway, half: DIABLO.arc } : { far: Math.max(d.reach + 0.45, d.reach * 0.8 + touch - 0.4 + DIABLO.leeway), half: d.arc / 2 }; };
-export const DIABLO = { many: 4, wake: 40, hp: 0.25, blow: 0.4, slay: 3, leeway: 0.35, arc: 1.2, lane: 18, splash: { radius: 2.5, most: 3, share: 0.5 }, elite: { chance: 0.12, hp: 2.5, loot: 0.35 } };
+export const DIABLO = { many: 4, wake: 40, hp: 0.25, blow: 0.4, leeway: 0.35, arc: 1.2, lane: 18, splash: { radius: 2.5, most: 3, share: 0.5 }, elite: { chance: 0.12, hp: 2.5, loot: 0.35 } };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
   const k = at.findIndex(([l]) => l >= n);

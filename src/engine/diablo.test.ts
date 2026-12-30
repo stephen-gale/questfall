@@ -1,7 +1,8 @@
 // Diablo mode (Steve 2026-12-30): four times the mobs, each weaker and worth less, and blows, shots and charges you step out of (DIABLO).
 import { describe, expect, it } from 'vitest';
 import { arena, idle, newGame, secs } from './testkit';
-import { packSize, questDef, step } from './sim';
+import { carryOver, fixCounts, packSize, questDef, step } from './sim';
+import { QUESTS } from './talents';
 import { zone, zoneSeed } from './world';
 import { DIABLO, isBoss, type EnemyType } from './tuning';
 import type { GameEvent, Input, State, Vec } from './types';
@@ -40,11 +41,18 @@ describe('Diablo mode', () => {
     // (Mid-fight: no more of them left than there would be, as hurt as they were.)
     const f = camp(ON); for (const e of of(f.s, f.d)) { e.state = 'chase'; e.hp = e.maxHp / 2; } const u = step(f.s, idle).state, left = of(u, f.d); expect(left).toHaveLength(many / DIABLO.many); for (const e of left) expect(e.hp / e.maxHp).toBeCloseTo(0.5, 1);
   });
-  it('asks for more to slay, and gives the count back as it was', () => {
-    let s = newGame(3, zoneSeed(7, 'westfall'), { level: 12, xp: 0, bounty: true }); s = step(s, idle).state;
-    const g = s.givers.find(g => questDef(s, g.quest).kind === 'slay'); if (!g) return; g.status = 'taken'; g.need = 8; g.have = 3;
-    s = step(s, ON).state; const h = s.givers.find(o => o.quest === g.quest)!; expect([h.have, h.need]).toEqual([9, 24]);
-    s = step(s, idle).state; const i = s.givers.find(o => o.quest === g.quest)!; expect([i.have, i.need]).toEqual([3, 8]);
+  it('asks four times as many to slay or loot, and gives the count back as it was', () => {
+    for (const kind of ['slay', 'collect'] as const) {
+      const quest = QUESTS.find(q => q.kind === kind && !q.off && !q.assault)!.id, ask = (s: State) => questDef(s, quest).need, held = (s: State) => { const g = s.givers.find(o => o.quest === quest)!; return [g.have, g.need]; };
+      let s = newGame(3, zoneSeed(7, 'westfall'), { level: 12, xp: 0, bounty: true }); s.givers = []; const plain = ask(s); s = step(s, ON).state; expect(ask(s), kind).toBe(plain * DIABLO.many); s = step(s, idle).state;
+      s.givers = [{ quest, have: 3, need: 8, status: 'taken', where: 'westfall' }];
+      s = step(s, ON).state; expect(held(s)).toEqual([12, 32]); s = step(s, ON).state; expect(held(s)).toEqual([12, 32]);
+      // (Kept through an update, the mode on: never turned twice.)
+      let t = carryOver(newGame(3, zoneSeed(7, 'westfall'), { level: 12, xp: 0, bounty: true }), structuredClone(s)); t = step(t, ON).state; expect(held(t)).toEqual([12, 32]);
+      expect(held(step(s, idle).state)).toEqual([3, 8]);
+      // (Taken in the mode's first build: three times as many to slay, as many as ever to loot.)
+      const old = structuredClone(s), g = old.givers[0]; delete g.times; Object.assign(g, kind === 'slay' ? { have: 9, need: 24 } : { have: 3, need: 8 }); fixCounts(old); expect(held(step(old, ON).state)).toEqual([12, 32]);
+    }
   });
   it('a blow lands if you stand there, and misses if you step back or round', () => {
     for (const t of ['goblin', 'brute'] as const) {

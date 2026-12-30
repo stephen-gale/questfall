@@ -181,6 +181,7 @@ export function carryOver(fresh: State, old: Partial<State>): State {
   const isQuest = (id: unknown) => QUESTS.some(q => q.id === id);
   const keep = (f: () => void) => { try { f(); } catch { /* left at the fresh game's */ } };
   const p = old.player;
+  keep(() => { if (old.diablo && Array.isArray(old.givers)) firstTimes(old.givers, old.rift ?? undefined); });
   keep(() => {
     if (!p || p.flight || sideOf(old.townSeed ?? 0) !== sideOf(s.townSeed)) return; // (the other side's world: set down afresh)
     // (mid-flight: landed at the zone's flight point, as the fresh game is)
@@ -317,8 +318,10 @@ const loneQuest = (q: QuestDef) => q.from.filter(t => packSize(t, 1) === 1).leng
 function needNow(s: State, q: QuestDef) {
   const more = s.bounty ? BOUNTY.more[q.kind] ?? 1 : 1, full = Math.ceil(q.need * more), ramp = QUEST.ramp[q.kind];
   if (!ramp) return Math.ceil(full * (s.level < EASY.below ? QUEST.easy : 1));
-  return Math.ceil(Math.min(full, ramp.filter(([l]) => s.level >= l).at(-1)![1]) * (loneQuest(q) ? QUEST.lone : 1)) * (s.diablo && q.kind === 'slay' ? DIABLO.slay : 1);
+  return Math.ceil(Math.min(full, ramp.filter(([l]) => s.level >= l).at(-1)![1]) * (loneQuest(q) ? QUEST.lone : 1)) * timesNow(s, q);
 }
+/** How many times over a quest asks: in Diablo mode a slay or loot quest DIABLO.many times, as there are so many of its mobs (Steve 2026-12-30). */
+const timesNow = (s: State, q: QuestDef) => s.diablo && killQuest(q) ? DIABLO.many : 1;
 /** A quest, with how many it needs: what it asked when you took it (Giver.need), or asks now; an assault, with its place in the zone it's given in. */
 export const questDef = (s: State, id: QuestId) => {
   const plain = QUESTS.find(q => q.id === id)!, at = plain.assault && (s.givers.find(g => g.quest === id && g.status !== 'turned') ?? s.givers.find(g => g.quest === id)), q = at ? assaultIn(plain, at.where, sideOf(s.townSeed)) : plain, held = s.givers.find(g => g.quest === id && (g.status === 'taken' || g.status === 'done') && g.need !== undefined);
@@ -327,15 +330,35 @@ export const questDef = (s: State, id: QuestId) => {
 };
 /** A giver's quest taken: its count fixed from here on. */
 function takeQuest(s: State, g: Giver) {
-  g.need = needNow(s, QUESTS.find(q => q.id === g.quest)!);
+  const q = QUESTS.find(q => q.id === g.quest)!; g.need = needNow(s, q); setTimes(g, timesNow(s, q));
   g.status = 'taken'; g.have = 0;
+}
+const setTimes = (o: { times?: number }, n: number) => { if (n > 1) o.times = n; else delete o.times; };
+/** What's counted by the mobs' numbers turned to match them as Diablo mode comes and goes, as far along as it was: the quests held, and what's slain in the
+ *  dungeon you're in. Each says how many times over it's counted, so one kept in a save or put by is never turned twice. */
+function matchCounts(s: State) {
+  for (const g of s.givers) {
+    if (g.status !== 'taken' || g.need === undefined) continue;
+    const q = QUESTS.find(q => q.id === g.quest), was = g.times ?? 1, now = q ? timesNow(s, q) : was; if (now === was) continue;
+    g.have = Math.floor(g.have * now / was); g.need = Math.max(1, Math.ceil(g.need * now / was)); setTimes(g, now);
+  }
+  const r = s.rift, was = r?.times ?? 1, now = s.diablo ? DIABLO.many : 1; if (!r || was === now) return;
+  for (const of of Object.values(r.slain ?? {})) for (const k of Object.keys(of)) if (of[+k] > 0) of[+k] = Math.floor(of[+k] * now / was);
+  setTimes(r, now);
+}
+/** A save from Diablo mode's first build, which didn't say: three times as many to slay then, four times the slain. */
+function firstTimes(givers: Giver[], rift?: Rift) {
+  if ([...givers, ...(rift ? [rift] : [])].some(o => o.times !== undefined)) return;
+  for (const g of givers) if (g.status === 'taken' && QUESTS.find(q => q.id === g.quest)?.kind === 'slay') g.times = 3;
+  if (rift) rift.times = DIABLO.many;
 }
 /** Quests held in a save from before counts were fixed: fixed at what they ask now, and done if that's already met. */
 export function fixCounts(s: State) {
+  if (s.diablo) firstTimes(s.givers, s.rift ?? undefined);
   for (const g of s.givers) {
     if (g.need !== undefined || (g.status !== 'taken' && g.status !== 'done') || isErrand(g.quest)) continue;
     const q = QUESTS.find(q => q.id === g.quest); if (!q) continue;
-    g.need = g.status === 'done' ? Math.max(1, g.have) : needNow(s, q);
+    g.need = g.status === 'done' ? Math.max(1, g.have) : needNow(s, q); setTimes(g, timesNow(s, q));
     if (g.have >= g.need) { g.have = g.need; g.status = 'done'; }
   }
 }
@@ -1157,7 +1180,7 @@ function soundRift(s: State, r: Rift): Rift | undefined {
   const st = stepOf(r.id ?? r.zone); if (!st || st.zone !== r.zone || closedTo(r.zone, sideOf(s.townSeed))) return undefined;
   const rz = zone(zoneSeed(s.townSeed, r.zone)), fine = (v?: Vec) => !!v && Number.isFinite(v.x) && Number.isFinite(v.z) && standable(rz, v), sp = fine(r.at) ? r : riftSpot(rz), points = Number.isFinite(r.rep) ? r.rep : 0;
   return { id: st.id, zone: r.zone, at: { ...sp.at }, face: Number.isFinite(sp.face) ? sp.face : 0, ...(r.fell ? { fell: true as const } : {}), ...(points ? { rep: points } : {}), ...(r.home ? { home: { ...(fine(r.home) ? r.home : sp.at) } } : {}),
-    ...(r.slain ? { slain: r.slain } : {}), ...(r.lay !== undefined ? { lay: r.lay } : {}), ...(r.rare ? { rare: true as const } : {}) };
+    ...(r.slain ? { slain: r.slain } : {}), ...(r.lay !== undefined ? { lay: r.lay } : {}), ...(r.times ? { times: r.times } : {}), ...(r.rare ? { rare: true as const } : {}) };
 }
 /** Whether you've one of this step under way or done, kept till you reset it. */
 export const heldRift = (s: State, id: string) => s.rift?.id === id || !!s.kept?.[id];
@@ -1655,7 +1678,7 @@ const common = (e: Enemy) => e.camp > 0 && !isBoss(e.type) && !e.rare && !e.name
 /** Whether a kill leaves what one used to: in Diablo mode one in DIABLO.many of a pack does (their ids run on, so it's shared out evenly), or four times the mobs would bring four times the loot. */
 const pays = (s: State, e: Enemy) => !s.diablo || !common(e) || e.id % DIABLO.many === 0;
 /** Diablo mode switched on or off (DIABLO): camps not fighting stand afresh in their new numbers; one that is keeps who's left, as hurt as they were
- *  (switched off, no more of them than there would be). A quest's count goes with it, as far along as it was. */
+ *  (switched off, no more of them than there would be). The counts go with it (`matchCounts`). */
 function setDiablo(s: State, on: boolean) {
   const busy = new Set(s.enemies.filter(e => common(e) && alive(e) && !['idle', 'home', 'spawn', 'lying'].includes(e.state)).map(e => e.camp)), mixed = new Set(s.enemies.filter(e => e.camp > 0 && !common(e)).map(e => e.camp)), deep = isRift(hereKind(s)), left = new Map<string, number>(), defs = campsOf(zone(s.worldSeed));
   if (on) s.diablo = true; else delete s.diablo;
@@ -1667,9 +1690,6 @@ function setDiablo(s: State, on: boolean) {
     return on || n <= packSize(defs.get(e.camp)?.enemies[e.slot ?? 0] ?? e.type, s.level, deep);
   });
   for (const c of s.camps) if (c.status === 'awake' && !busy.has(c.id) && !mixed.has(c.id)) c.status = 'dormant';
-  if (s.rift?.slain) for (const of of Object.values(s.rift.slain)) for (const k of Object.keys(of)) if (of[+k] > 0) of[+k] = on ? of[+k] * DIABLO.many : Math.floor(of[+k] / DIABLO.many);
-  for (const g of s.givers) if (g.status === 'taken' && g.need !== undefined && QUESTS.find(q => q.id === g.quest)?.kind === 'slay') {
-    g.have = on ? g.have * DIABLO.slay : Math.floor(g.have / DIABLO.slay); g.need = on ? g.need * DIABLO.slay : Math.max(1, Math.ceil(g.need / DIABLO.slay)); }
 }
 export function step(prev: State, input: Input): { state: State; events: GameEvent[] } {
   const s: State = clone(prev);
@@ -1678,6 +1698,7 @@ export function step(prev: State, input: Input): { state: State; events: GameEve
   s.tick++;
   if (!!input.paced !== !!s.paced) setPace(s, !!input.paced);
   if (!!input.diablo !== !!s.diablo && s.phase === 'fight' && !s.player.flight) setDiablo(s, !!input.diablo);
+  matchCounts(s);
   updateChests(s);
   if (PROFESSIONS.on) { if (!s.player.flight) gather(s, ev); regrow(s); }
   if (s.phase !== 'fight') { fallen(s, input, ev); return { state: s, events: ev }; }
@@ -3025,9 +3046,8 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
       const q = questDef(s, g.quest);
       if (g.status !== 'taken' || !killQuest(q) || g.have >= q.need || g.where !== hereKind(s) || !askedBy(s, q, e)) continue; // (only its own zone's)
       let r = 0;
-      const chance = q.chance / (s.diablo && q.kind === 'collect' && common(e) && !e.weak ? DIABLO.slay : 1); // (Diablo mode: as many to collect, from more of them)
-      if (chance < 1 && !e.weak) [r, s.seed] = rand(s.seed); // (the opening's swarm: every one has it, so the first pack is the first quest done)
-      if (r >= chance) continue;
+      if (q.chance < 1 && !e.weak) [r, s.seed] = rand(s.seed); // (the opening's swarm: every one has it, so the first pack is the first quest done)
+      if (r >= q.chance) continue;
       if (q.kind === 'collect' && !s.bounty) { (e.loot ??= []).push(q.id); continue; } // (Questfall: straight into your bag, as a slay quest's kill)
       g.have++;
       ev.push({ type: 'questItem', id: q.id, pos: { ...e.pos }, have: g.have, need: q.need }); // (a slay quest's kill pops up like an item: "Bat slain 2/12")
