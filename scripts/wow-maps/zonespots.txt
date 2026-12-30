@@ -71,7 +71,7 @@ p 56,80 Lake Everstill
 p 115,73 Stonewatch Keep
 p 76,24 Render's Camp
 p 147,50 Galardell Valley
-p 139,67 Tower of Ilgalar
+p 150,65 Tower of Ilgalar
 p 34,29 Rethban Caverns
 m blackwhelp 117,102 73,104 89,100 94,98 101,100 99,105 106,105 37,84 82,103 44,84 50,101 37,47 60,97 71,44 74,54 78,47 57,91 61,84 54,84 56,102 44,100
 m boar 21,66 25,62 78,22 79,13 83,33 27,58 30,53 39,105 51,96 70,20 44,101 55,88 56,81 49,105 64,98 40,81 26,74 29,97
@@ -240,7 +240,7 @@ p 134,64 Crusader Outpost
 p 137,22 Scarlet Watch Post
 p 61,81 Nightmare Vale
 p 96,89 Ruins of Lordaeron
-p 132,74 Faol's Rest
+p 137,40 Faol's Rest
 p 93,72 The Zeppelin Tower
 p 11,73 Night Web's Hollow
 m banshee 129,75 135,73 74,20 80,21 73,15 111,45 115,41 58,24
@@ -280,19 +280,19 @@ t 153,72
 p 65,109 Darrowshire
 p 65,95 Crown Guard Tower
 p 108,85 Corin's Crossing
-p 131,10 Zul'Mashar
+p 127,7 Zul'Mashar
 p 111,102 Lake Mereldar
 p 135,76 Pestilent Scar
 p 96,82 The Infectis Scar
 p 94,59 Blackwood Lake
 p 28,30 Terrordale
 p 47,12 Stratholme
-p 65,36 Plaguewood
-p 127,59 Eastwall Tower
+p 68,31 Plaguewood
+p 116,48 Eastwall Tower
 p 148,49 The Noxious Glade
-p 158,103 Tyr's Hand
+p 143,98 Tyr's Hand
 p 47,92 The Marris Stead
-p 80,68 The Fungal Vale
+p 68,51 The Fungal Vale
 p 30,28 Plaguewood Tower
 p 152,99 Scarlet Basilica
 p 136,59 Browman Mill
@@ -484,7 +484,7 @@ p 58,88 Gurubashi Arena
 p 40,142 Janeiro's Point
 p 9,29 Yojamba Isle
 p 50,117 Nek'mani Wellspring
-p 94,75 Venture Co. Operations Center
+p 95,36 Venture Co. Operations Center
 m basilisk 85,93 89,98 84,84 96,90 117,20 113,14 37,33 47,36 52,77 61,70 54,72 78,79 74,74 71,14 77,17 59,7
 m buccaneer 62,101 54,164 58,168 65,105 68,163 62,132 34,101 39,101 46,153 56,151 66,144 62,148 66,137 50,131 44,125
 m crocolisk 9,20 18,24 30,35 69,60 44,37 51,40 56,44 92,40 87,41 90,34 86,48 85,60 84,54 95,33 74,17 87,29 78,21 87,23 69,20 64,18
@@ -522,7 +522,7 @@ p 97,115 Lake Al'Ameth
 p 151,83 Starbreeze Village
 p 77,126 Gnarlpine Hold
 p 59,30 The Oracle Glade
-p 84,30 Wellspring Lake
+p 75,50 Wellspring Lake
 p 67,103 Pools of Arlithrien
 p 84,83 Ban'ethil Hollow
 p 111,69 Fel Rock
@@ -908,7 +908,7 @@ p 97,73 Sentry Point
 p 76,142 Onyxia's Lair
 p 46,135 Mudsprocket
 p 57,104 Tabetha's Farm
-p 83,44 Swamplight Manor
+p 85,44 Swamplight Manor
 m blackwhelp 80,131 54,146 53,137 62,130 73,125 71,138 83,136 56,157 45,142 49,152 60,154 50,130 68,128 57,120 51,123 60,124 86,130 64,146 55,127 72,132 82,157 44,148
 m crocolisk 45,82 52,70 24,81 22,76 45,74 31,75 37,74 37,81 52,78 36,61 24,60 43,54 48,65 42,60 40,68 46,49 68,149 80,128 84,133 85,127 70,142 63,118 70,114 71,131 45,118 64,89 74,135 58,92 61,141 49,146 55,144 36,129 56,139 63,127 53,129 52,134 56,111 59,147 61,133 45,128 50,141 51,114 69,98 57,116 62,101 32,133 66,107 57,98 27,112 24,107 25,101 47,89 34,85 33,91 38,89 39,95 53,90 35,100 42,100 38,108 43,106 47,98 52,85 32,106 48,103 43,111 28,88 69,34 52,30 31,45 95,61 56,34 64,37 34,49 41,45
 m dragonspawn 80,157 87,136 90,144 87,148 70,153 81,139 85,154 74,158 69,148 65,140 76,140 71,142 78,134 31,124 54,153 53,124 46,125 69,132 59,144 67,125 38,120 49,120
@@ -963,7 +963,7 @@ m yeti 59,123 49,121 54,116 59,118 48,127 44,123 56,67 51,62
 @thousandneedles
 t 83,73
 p 62,50 Darkcloud Pinnacle
-p 114,81 Windbreak Canyon
+p 98,61 Windbreak Canyon
 p 150,119 Mirage Raceway
 p 143,87 The Shimmering Flats
 p 29,28 Camp E'thok
@@ -1034,7 +1034,7 @@ p 69,102 Terror Run
 p 95,113 The Slithering Scar
 p 56,70 Golakka Hot Springs
 p 133,90 The Marshlands
-p 142,53 Ironstone Plateau
+p 155,55 Ironstone Plateau
 p 150,73 The Eastern Pylon
 p 42,83 The Western Pylon
 p 121,26 Fungal Rock
@@ -1193,7 +1193,7 @@ p 26,86 Veil Rhaze
 p 96,110 Veil Shalas
 p 66,80 Carrion Hill
 p 45,104 Ring of Observance
-p 124,107 Blackwind Lake
+p 130,118 Blackwind Lake
 p 121,123 Terokk's Rest
 p 11,104 Bleeding Hollow Ruins
 m apparition 35,101 33,96 37,93 40,98 37,106 41,111 52,124 57,124 61,128 81,118 30,83 27,89 24,94 51,118 48,109 47,102 69,120 68,125 65,117 78,83 83,87 77,89
@@ -1233,7 +1233,7 @@ p 30,15 Warmaul Hill
 p 138,112 Kil'sorrow Fortress
 p 71,13 The Ring of Blood
 p 128,65 The Ring of Trials
-p 81,8 Laughing Skull Ruins
+p 77,15 Laughing Skull Ruins
 p 147,94 Burning Blade Ruins
 p 30,78 Ancestral Grounds
 p 118,83 Clan Watch
@@ -1242,7 +1242,7 @@ p 23,40 Forge Camp: Hate
 p 141,47 Nesingwary Safari
 p 88,73 Southwind Cleft
 p 146,68 Windyreed Village
-p 149,82 Windyreed Pass
+p 147,37 Windyreed Pass
 p 73,85 Spirit Fields
 p 43,73 Aeris Landing
 p 5,45 The Twilight Ridge
@@ -1287,12 +1287,12 @@ p 119,53 Forge Camp: Anger
 p 127,37 Vim'gol's Circle
 p 117,20 Skald
 p 94,6 Crystal Spine
-p 127,104 Vekhaar Stand
+p 121,97 Vekhaar Stand
 p 68,12 Bash'ir Landing
 p 103,74 Razor Ridge
-p 32,112 Veil Lashh
+p 28,108 Veil Lashh
 p 98,33 Veil Ruuan
-p 49,96 Northmaul Tower
+p 55,105 Northmaul Tower
 p 45,119 Draenethyst Mine
 m arakkoa 26,109 29,104 127,102 126,107 109,108 112,102 115,106 131,105 98,42 97,35 45,28 41,21 36,20 46,23 45,17 40,15 37,27 39,32 93,41 16,83
 m basilisk 44,20 39,16 115,28 116,17 123,20 112,23 98,40
@@ -1350,7 +1350,7 @@ p 53,34 Forge Base: Oblivion
 p 58,19 Forge Base: Gehenna
 p 105,41 Protectorate Watch Post
 p 100,60 Ethereum Staging Grounds
-p 23,64 Trelleum Mine
+p 23,63 Trelleum Mine
 p 100,123 Sunfury Hold
 p 35,117 The Heap
 p 9,84 Gyro-Plank Bridge
@@ -1460,12 +1460,12 @@ p 42,74 Garrosh's Landing
 p 68,118 Riplash Strand
 p 88,87 Farshire
 p 88,81 Farshire Mine
-p 63,96 Coldrock Quarry
+p 79,48 Coldrock Quarry
 p 86,12 Magmoth
 p 145,35 Temple City of En'kilah
 p 110,16 Talramas
 p 126,52 Taunka'le Village
-p 137,60 Death's Stand
+p 135,69 Death's Stand
 p 105,68 Kaskala
 p 73,10 Bor'gorok Outpost
 p 89,46 The Mammoth Plains
@@ -1537,9 +1537,9 @@ p 118,39 Giants' Run
 p 51,89 The Ancient Lift
 p 104,59 Baleheim
 p 38,117 Scalawag Point
-p 81,26 Vibrant Glade
+p 76,40 Vibrant Glade
 p 18,35 Apothecary Camp
-p 93,117 Cauldros Isle
+p 91,54 Cauldros Isle
 p 60,85 Ember Spear Tower
 p 138,67 Ivald's Ruin
 p 29,60 Westguard Inn
@@ -1678,11 +1678,11 @@ p 29,51 Zeb'Halak
 p 133,33 Drakil'jin Ruins
 p 97,27 Ursoc's Den
 p 114,57 Solstice Village
-p 81,38 Heart's Blood Shrine
-p 68,98 Rage Fang Shrine
-p 102,66 Redwood Trading Post
+p 125,84 Heart's Blood Shrine
+p 90,86 Rage Fang Shrine
+p 128,57 Redwood Trading Post
 p 81,70 Ruuna's Camp
-p 133,54 Boulder Hills
+p 123,22 Boulder Hills
 p 29,98 Evergreen Trading Post
 p 71,77 Vordrassil's Heart
 p 52,109 Voldrune Dwelling
@@ -1735,7 +1735,7 @@ p 55,76 Heb'Valok
 p 59,108 Zim'Abwa
 p 41,69 Reliquary of Pain
 p 27,114 Reliquary of Agony
-p 135,60 Mam'toth Crater
+p 132,72 Mam'toth Crater
 m abomination 55,100 36,119 35,113 21,120 26,103 25,109 31,110 28,119 20,110 20,103 51,66 50,78 47,63 50,59
 m apparition 92,51 84,126 77,124 56,93 63,88 57,87 140,89 130,81 125,88 133,87 140,83
 m banshee 45,85 28,90 39,91 46,95 51,89 50,83 31,76 39,81 30,95 30,84 34,87
@@ -1781,14 +1781,14 @@ p 151,65 The Makers' Overlook
 p 65,37 Mistwhisper Refuge
 p 37,96 Sparktouched Haven
 p 101,103 The Sapphire Hive
-p 117,51 Death's Hand Encampment
+p 94,44 Death's Hand Encampment
 p 117,45 The Lost Lands
 p 23,31 The Stormwright's Shelf
 p 61,67 Wildgrowth Mangal
 p 44,53 Swindlegrin's Dig
 p 61,23 Dorian's Outpost
 p 115,95 Hardknuckle Clearing
-p 99,54 The Bones of Nozronn
+p 25,89 The Bones of Nozronn
 p 56,109 Waygate
 m crocolisk 65,83 74,66 73,55 81,94 82,87 72,87 65,70 20,73 33,79 59,88 66,76 14,74 66,63 58,76 54,63 25,76 59,66 47,71 53,72 41,74 43,83 47,77 51,84 53,78 70,98 62,59
 m drake 77,18 77,26 68,20 69,25
@@ -1832,10 +1832,10 @@ p 33,58 Bouldercrag's Refuge
 p 19,77 Nidavelir
 p 30,67 Snowdrift Plains
 p 64,93 Engine of the Makers
-p 126,67 Temple of Wisdom
+p 41,50 Temple of Wisdom
 p 92,93 Temple of Winter
-p 86,138 Garm's Bane
-p 67,129 Crystalweb Cavern
+p 69,140 Garm's Bane
+p 59,133 Crystalweb Cavern
 p 61,121 Sifreldar Village
 p 149,78 Thunderfall
 p 143,99 Frostfield Lake
@@ -1881,19 +1881,19 @@ p 94,29 Aldur'thar: The Desolation Gate
 p 85,82 Corp'rethar: The Horror Gate
 p 120,65 Mord'rethar: The Death Gate
 p 98,59 Ymirheim
-p 45,36 Jotunheim
+p 31,60 Jotunheim
 p 9,38 Onslaught Harbor
 p 54,74 The Fleshwerks
 p 130,36 Sindragosa's Fall
-p 60,13 Valhalas
-p 113,43 The Bombardment
+p 51,21 Valhalas
+p 102,36 The Bombardment
 p 141,68 Scourgeholme
 p 141,82 Crusaders' Pinnacle
 p 147,92 Valley of Echoes
 p 64,33 The Weeping Quarry
 p 120,74 The Broken Front
 p 28,49 Death's Rise
-p 71,56 The Conflagration
+p 76,67 The Conflagration
 p 73,91 Cathedral of Darkness
 p 7,45 The Crimson Cathedral
 p 43,26 Kul'galar Keep
@@ -1901,7 +1901,7 @@ p 15,35 Balargarde Fortress
 p 46,54 Battlescar Spire
 p 45,47 Halls of the Ancestors
 p 68,13 Ufrang's Hall
-p 132,78 Ironwall Dam
+p 124,83 Ironwall Dam
 m abomination 90,69 76,84 70,78 78,79 87,74 94,75 99,107 90,102 96,101 93,108 107,36 107,41 102,43 101,34 125,83 121,87 129,63 87,95 115,64 112,60 116,69 92,92 120,62 120,79 127,76 127,69 119,74 106,77 98,93 101,82 98,86 104,87 72,20 53,81 138,68 96,36 62,76 57,78 62,81 55,73 49,73 51,68 52,63
 m apparition 78,71 83,65 75,66 70,65 75,61 85,72 88,40 83,42 84,35 89,33 79,35
 m bonewhelp 130,30 129,37 133,41 126,43 120,32 125,30 122,38
@@ -1941,7 +1941,7 @@ p 130,47 Sunreaver's Command
 p 11,23 The Great Tree
 p 15,4 The Decrepit Flow
 p 31,61 The Azure Front
-p 78,50 The Twilight Rivulet
+p 43,37 The Twilight Rivulet
 p 122,70 Ruins of Shandaral
 p 144,72 The Unbound Glade
 m apparition 148,61 123,55 139,65 131,71 125,71 139,71 127,76 121,61 156,57 155,63 76,64 66,46 72,34 56,55 69,41 59,61 22,33 22,39 71,62
@@ -1959,18 +1959,18 @@ m wolf 73,63 86,60 89,46 83,35 54,34 70,42 82,42 62,32 20,21 41,42 53,54 42,26 3
 t 130,30
 p 81,8 Wintergrasp Fortress
 p 114,44 The Sunken Ring
-p 81,60 The Broken Temple
+p 43,40 The Broken Temple
 p 152,90 The Cauldron of Flames
-p 33,74 Westspark Workshop
-p 137,68 Eastspark Workshop
-p 59,87 Shadowsight Tower
-p 99,80 Winter's Edge Tower
-p 117,68 Flamewatch Tower
-p 24,83 The Forest of Shadows
+p 52,85 Westspark Workshop
+p 117,89 Eastspark Workshop
+p 23,72 Shadowsight Tower
+p 82,81 Winter's Edge Tower
+p 145,77 Flamewatch Tower
+p 8,59 The Forest of Shadows
 p 19,51 Warsong Camp
-p 134,47 The Steppe of Life
-p 37,24 Glacial Falls
-p 81,33 Central Bridge
+p -9,77 The Steppe of Life
+p 142,49 Glacial Falls
+p 81,68 Central Bridge
 m airelemental 88,105 62,106 22,81 30,86 68,95 71,88 88,95 108,95 55,99 81,105 101,102 93,90 50,92
 m apparition 100,61 53,47 64,69 95,61 50,24 138,43 26,25 31,29 43,62 56,66 44,22 42,17 144,45 105,62 27,39 69,66 38,21 34,55 52,61 72,74 39,30 32,46 54,42 22,43 28,56 59,53 119,69 28,62 118,59 113,76 53,54 112,67 133,52 129,55 140,49 124,59 86,63 82,50 89,67 82,70
 m golemling
