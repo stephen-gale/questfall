@@ -179,11 +179,9 @@ with suit('cloth266', 'mage'):   # Cyclone Regalia
     dm = lambda e: tilt(bell(0.67, 0, (0.03, 1.64 + e), (.16 + e, 1.60 + e), (.25 + e, 1.48 + e), (.29 + e, 1.30 + e), (.29 + e, 1.10)), *TI)
     with form(*dm(0.0), thick=0.01, step=(8, 10)):
         P('-50,0! 50,0! 50,80! -50,80!', 'glow:2c70c8', t=4, b=1); dabs('glow:4c9cec', 40, -50, 50, 6, 78, 9, 3); dabs('glow:1c50a0', 22, -50, 50, 10, 78, 7, 5)
-        for i in range(17): x = -50 + i * 6.2; I(f'~{x:.1f},8 {x+4*math.sin(i*2.3):.1f},34 {x+5*math.cos(i*1.7):.1f},58 {x+2:.1f},80', 2.6 + 1.6 * math.sin(i * 3.1), 'glow:80c4ff' if i % 3 else 'glow:c4ecff')
-        [swirl(x, y, 9, f, a, 1.6, 'glow:d4f4ff', 1.1) for x, y, f, a in ((-30, 44, 1, 0), (-4, 34, -1, 2), (22, 48, 1, 4), (42, 32, -1, 1))]; dabs('glow:f0fcff', 10, -48, 48, 24, 60, 5, 9)
+        for i in range(17): x = -50 + i * 6.2; I(f'~{x:.1f},8 {x+4*math.sin(i*2.3):.1f},34 {x+5*math.cos(i*1.7):.1f},58 {x+2:.1f},80', 2.6 + 1.6 * math.sin(i * 3.1), 'glow:4c94e0' if i % 3 else 'glow:88ccf8')
+        [swirl(x, y, 9, f, a, 1.4, 'glow:88ccf8', 1.1) for x, y, f, a in ((-30, 44, 1, 0), (-4, 34, -1, 2), (22, 48, 1, 4), (42, 32, -1, 1))]; dabs('glow:b0e4ff', 8, -48, 48, 24, 60, 5, 9)
     [halo(sho(q, *TI).strip(), r, m, alpha=a) for q, r, m, a in (('0.66,1.44,0', 0.50, '3c88ff', 0.45), ('0.74,1.44,0.10', 0.30, 'a0d8ff', 0.4), ('0.74,1.44,-0.12', 0.30, 'a0d8ff', 0.35))]
-    for z0 in (-0.16, 0.0, 0.16):   # (the wind itself, in thin bright hoops clear of the dome)
-        for i in range(9): a, b = [math.radians(18 + 15 * (i + j)) for j in (0, 1.35)]; rr = 0.345 - abs(z0) * 0.35; ray(sho(f'{0.67+rr*math.cos(a):.3f},{1.31+rr*math.sin(a):.3f},{z0}', *TI).strip(), sho(f'{0.67+rr*math.cos(b):.3f},{1.31+rr*math.sin(b):.3f},{z0}', *TI).strip(), 0.022, 'c8ecff', alpha=0.6, tip=1.0)
     kt = [' '.join(f'{o+0.05*(1-(z/0.44)**2)+abs(z)*0.10:.3f},{u:.3f},{z:.3f}' for z in np.linspace(0.44, -0.44, 9)) for o, u in ((0.37, 1.88), (0.35, 1.62), (0.34, 1.36), (0.38, 1.08), (0.46, 0.86))]
     with form(*tilt(kt, *TI), thick=0.055, step=(8, 8)):
         P('-6,0! 12,5! 36,22! 48,42! 44,58! 20,66! -8,66! -26,74! -40,82! -36,68! -48,54! -44,28! -26,8!', D(SV, 0.92), t=7, b=9); P('-6,9! 10,13! 29,27! 38,43! 34,52! 16,58! -8,58! -26,62! -37,52! -34,31! -21,15!', TL, t=8, b=4)
@@ -252,7 +250,7 @@ with suit('cloth267', 'mage'):   # Cataclysm Regalia
         for x, y in ((-28, 46), (6, 54), (34, 42)): O(x, y, 5, 'glow:c83010', ry=7); O(x, y, 3.4, 'black:140404', ry=5.4)
     MG = ((.02, 1.60), (.20, 1.56), (.32, 1.40), (.35, 1.18), (.32, 1.0))
     with form(*tilt(bell(0.62, 0.0, *MG), *TI), thick=0.01, step=(8, 11)):
-        P('-50,0! 50,0! 50,80! -50,80!', FI, t=4, b=1); dabs('glow:ff8c10', 40, -50, 50, 0, 80, 12, 3); dabs('glow:f4a414', 44, -50, 50, 4, 60, 10, 4); dabs('glow:ffcc30', 24, -50, 50, 10, 50, 7, 5); dabs('glow:8c2002', 26, -50, 50, 54, 80, 9, 6)
+        P('-50,0! 50,0! 50,80! -50,80!', FI, t=4, b=1); dabs('glow:ff8c10', 40, -50, 50, 0, 80, 12, 3); dabs('glow:f4a414', 44, -50, 50, 4, 60, 10, 4); dabs('glow:ffcc30', 24, -50, 50, 10, 50, 7, 5); dabs('copper:641c08', 34, -50, 50, 54, 80, 9, 6)
     with form(*tilt(bell(0.62, 0.0, *[(r + 0.03 + 0.02 * (i > 0), h + 0.03) for i, (r, h) in enumerate(MG)]), *TI), thick=0.06, step=(6, 8), rise=0.8):
         for i, q in enumerate(('-32,14! -20,10! -14,26! -17,48! -24,58! -31,46! -36,28!', '-12,30! 0,20! 11,30! 14,56! 8,76! -8,78! -17,60!', '16,40! 25,28! 36,36! 38,60! 30,74! 18,70!', '-50,30! -40,32! -34,54! -40,74! -50,76!', '42,30! 50,28! 50,76! 42,70! 40,46!', '-14,6! -2,0! 12,4! 26,8! 22,20! 12,24! 0,14! -10,20!', '30,4! 46,2! 50,18! 38,30! 28,22!', '-48,4! -26,0! -18,4! -24,8! -38,24! -48,22!', '-32,62! -20,64! -14,80! -30,80!', '16,76! 32,78! 32,80! 16,80!')): rock(q, D(K, (1.0, 1.15, 0.9, 1.1, 1.0, 1.1, 0.9, 1.2, 0.8, 0.8)[i]), 10, 7, i + 1)
     with form(*tilt([' '.join(f'{o:.3f},{u-abs(z)*0.5:.3f},{z:.3f}' for z in np.linspace(0.20, -0.20, 5)) for o, u in ((0.24, 1.46), (0.34, 1.53), (0.46, 1.50))], *TI), thick=0.07, step=(14, 14)): rock('-44,0! 10,4! 48,0! 50,50! 30,80! -20,74! -50,60!', D(K, 1.1), 8, 6, 9)
@@ -301,7 +299,7 @@ with suit('cloth267', 'mage'):   # Cataclysm Regalia
         O(0, 50, 9, 'copper:7c2408'); O(0, 50, 7, FI); O(0, 49, 3.8, HOT); [I('0,52 0,94', w, m) for w, m in ((8, 'copper:6c2408'), (4.6, FI), (2, YE))]; X('boot', 95, 102, 'copper:8c4418', t=6, b=4); I('-66,98 66,98', 1.6, FI); lava(-60, 60, 106, 124, 5, 6, 2, 16)
         [P(f'~-46,{y+8}! 0,{y} 46,{y+8}! 46,{y+18}! 0,{y+11} -46,{y+18}!', D(IR, k), t=5 + i * .4, b=5) for i, (y, k) in enumerate(((104, 0.7), (116, 0.85)))]; toe(D(IR, 0.9), 131, 6); [I(f'~-46,{y+6} 0,{y} 46,{y+6}', 2.6, D(IR, 0.45)) for y in (137, 145)]; [I(f'~-46,{y+8} 0,{y+2} 46,{y+8}', 1.2, HI) for y in (137, 145)]; scr(-50, 104, 50, 152, IR, 26, 5)
 with suit('cloth268', 'mage'):   # Skyshatter Regalia
-    SL, LT, DK, FU, IN, CP, CH, TL = 'steel:46526c', 'steel:7484a4', 'steel:1e2434', 'bone:9c947c', 'cloth:2c2c8c', 'copper:b0601c', 'copper:e8a050', 'cloth:1c4c6c'; HOT, WH, DB = 'glow:28b4f0', 'glow:c0f8ff', 'glow:1060b0'; HI = 'steel:9ca4b8'
+    SL, LT, DK, FU, IN, CP, CH, TL = 'steel:46526c', 'steel:7484a4', 'steel:1e2434', 'bone:8c8874', 'cloth:2c2c8c', 'copper:b0601c', 'copper:e8a050', 'cloth:1c4c6c'; HOT, WH, DB = 'glow:28b4f0', 'glow:c0f8ff', 'glow:1060b0'; HI = 'steel:9ca4b8'
     s_, s2, c_, c2 = cord(LT), cord2(LT), cord(CP), cord2(CP)
     def lit_(x, y, rx, ry, set=None, t=12):   # (a stone with lightning in it)
         O(x, y, rx + 2.6, set or DK, ry=ry + 2.6); [P('~' + ' '.join(f'{x+a*k*rx:.1f},{y+b*k*ry:.1f}' for a, b in [(math.sin(j), -math.cos(j)) for j in np.linspace(0, 5.76, 12)]), m, t=t * 0.6 + i * .3, b=0.6) for i, (k, m) in enumerate(((1, DB), (0.88, HOT), (0.48, WH)))]
@@ -335,7 +333,7 @@ with suit('cloth268', 'mage'):   # Skyshatter Regalia
         z = lambda v: f'{v*zz:.3f}'; yaw = 0 if zz > 0 else 180
         with form(*tilt([' '.join(f'{0.66+x*w:.3f},{u:.3f},{zz*(d-0.5*abs(x*w)**1.6):.3f}' for x in np.linspace(-zz, zz, 7)) for u, w, d in ((1.50, .11, .30), (1.40, .21, .385), (1.24, .235, .44), (1.06, .19, .46), (.88, .10, .455), (.72, .01, .44))], *TI), thick=0.06, step=(12, 14)):
             P('-50,0! 50,0! 50,80! -50,80!', D(SL, 1.1), t=5, b=8); I(G.circle(0, 27, 32, 17), 9, D(SL, 0.55), closed=True); I(G.circle(0, 27, 35, 19), 2, HI, closed=True); [S(q, 8, 0.45, 0.45) for q in ('~-30,46 -14,58 0,74', '~30,46 14,58 0,74')]; I('~-48,30 -42,52 -30,70 0,79', 3, LT); I('~48,30 42,52 30,70 0,79', 3, LT); scr(-40, 48, 40, 74, LT, 14, 6)
-        with form(*tilt(lens((0.66, 1.26, 0.435 * zz), 0.135, 0.03, yaw), *TI), thick=0.01, step=(14, 14)): P('-50,0! 50,0! 50,80! -50,80!', DB, t=4, b=1); dabs(HOT, 30, -50, 50, 4, 58, 9, 3); dabs(WH, 24, -50, 50, 0, 32, 8, 4)
+        with form(*tilt(lens((0.66, 1.26, 0.435 * zz), 0.135, 0.03, yaw), *TI), thick=0.01, step=(14, 14)): P('-50,0! 50,0! 50,80! -50,80!', DB, t=4, b=1); P('-50,0! 50,0! 50,60! -50,60!', HOT, t=4, b=1); P('-50,0! 50,0! 50,28! -50,28!', WH, t=4, b=6); dabs(HOT, 10, -50, 50, 18, 34, 5, 4)
         at = sho(f'0.66,1.26,{0.52*zz}', *TI).strip(); halo(at, 0.27, '2890ff', alpha=0.6); halo(at, 0.12, 'c0f0ff', alpha=0.7)
         [horn(sho(q, *TI), r, m, sides=4, rings=max(4, n * 2 // 3), flat=fl, **SHO) for q, r, m, n, fl in (
             (f'0.56,0.74,{z(.40)} 0.47,0.96,{z(.47)} 0.46,1.18,{z(.46)} 0.52,1.36,{z(.42)} 0.45,1.56,{z(.40)} 0.47,1.82,{z(.36)} 0.54,2.06,{z(.30)} 0.40,2.46,{z(.20)}', [0.02, 0.075, 0.085, 0.085, 0.08, 0.075, 0.062, 0.003], BW, 12, 0.55),
