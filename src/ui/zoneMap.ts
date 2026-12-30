@@ -3,7 +3,7 @@
 // (a sword to slay, a bag to collect, a cog to use, a glass to find, a skull for a boss), a colour to each quest. Tapping one
 // says what it's for; picking a quest in the list under it fades the others.
 import { FAR_LOOK } from './farLooks';
-import { AREA, LAST_BOSS, SUB_BOSS, glyphMark, mark, arrow, type Goal, type Mark, type MiniMap } from './minimap';
+import { AREA, LAST_BOSS, glyphMark, mark, questMark, arrow, type Goal, type Mark, type MiniMap } from './minimap';
 import { canvas, mapIcons, pinOf, rgb, shade, type MapIcon } from './mapPins';
 import { stands } from './stands';
 import { CELL, tarOf, type Cave, type DungeonKind, type Zone } from '../engine/world';
@@ -153,7 +153,7 @@ export class ZoneMap {
     // (A dungeon's last boss keeps his place; the others keep off him and one another, where two share a room.)
     for (const o of goals) if (o.name) boxed.push([X(o.x) - PIN * 0.4, Y(o.z) - PIN * 0.4, X(o.x) + PIN * 0.4, Y(o.z) + PIN * 0.4]);
     for (const m of marks) {
-      if (m.kind === 'boss') { const [x, y] = clear(m, SUB); g.drawImage(pinOf('boss', SUB_BOSS, Math.round(SUB * dpr)), x - SUB / 2, y - SUB / 2, SUB, SUB); this.spots.push({ x, y, mark: m }); continue; }
+      if (m.kind === 'boss') { const [x, y] = clear(m, SUB); g.drawImage(pinOf('boss', m.colour, Math.round(SUB * dpr)), x - SUB / 2, y - SUB / 2, SUB, SUB); this.spots.push({ x, y, mark: m }); continue; }
       let x = X(m.x), y = Y(m.z);
       if (m.kind === 'board') { // (a hand-in's ?: bigger, and clear of the flight master's medal, which stands a few px off)
         const f = marks.find(o => o.kind === 'flight'), dx = f ? x - X(f.x) : 0, dy = f ? y - Y(f.z) : 0, clear = PIN * 0.85;
@@ -166,8 +166,9 @@ export class ZoneMap {
     }
     for (const o of goals) {
       if (o.glyph) { glyphMark(g, X(o.x), Y(o.z), 24, o.glyph); continue; }
+      if (!o.name) { questMark(g, X(o.x), Y(o.z), 22); continue; } // (somewhere to go, the board say: the mini map's gold sword)
       put('boss', LAST_BOSS, X(o.x), Y(o.z));
-      if (o.name) this.spots.push({ x: X(o.x), y: Y(o.z), mark: { ...o, name: o.name, kind: 'boss', colour: LAST_BOSS } });
+      this.spots.push({ x: X(o.x), y: Y(o.z), mark: { ...o, name: o.name, kind: 'boss', colour: LAST_BOSS } });
     }
     arrow(g, X(p.x), Y(p.z), 1.5, facing, 0);
   }

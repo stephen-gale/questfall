@@ -6,11 +6,14 @@ import CENSUS from '../../scripts/villains/census.txt?raw';
 import TABLE from '../../scripts/villains/villains.txt?raw';
 import { FAR_FIGHTERS, rareMoves, rareNamed } from './rares';
 import { seedFor } from './sides';
-import { objectives, questDef, stockBoard, zoneQuests } from './sim';
+import { carryOver, objectives, questDef, villainsSeen, stockBoard, zoneQuests } from './sim';
 import { byBoard, kill, newGame, run } from './testkit';
 import { ENEMIES, isBoss } from './tuning';
+import type { State } from './types';
 import { villainNamed, villainQuest, villainsIn, ZONE_VILLAINS } from './villains';
 import { VILLAIN_PEOPLE } from '../ui/villainPeople';
+import { placesOf } from './explore';
+import { guardianIn } from './guardians';
 import { CELL, zone, zoneSeed, type ZoneKind } from './world';
 
 const all = Object.entries(ZONE_VILLAINS).flatMap(([z, l]) => l.map(v => ({ z: z as ZoneKind, v })));
@@ -70,6 +73,18 @@ describe("WoW's named villains", () => {
     const k = kill(up);
     expect(k.events.some(e => e.type === 'questItem' && e.id === villainQuest('Garrick Padfoot'))).toBe(true);
     expect(k.s.givers[0].status).toBe('done');
+  });
+
+  it('on the maps once you\u2019ve been near, or all left with the boss and places done, till he\u2019s slain (Steve 2026-12-30)', () => {
+    const s = newGame(3, zoneSeed(seedFor(3, 'alliance'), 'westfall')), mine = villainsIn('westfall', 'alliance').map(v => v.name).sort(), seen = (s: State, got = {}) => villainsSeen(s, got).map(v => v.name).sort();
+    s.enemies = []; expect(mine.length).toBeGreaterThan(1); expect(seen(run(s, 16).s)).toEqual([]);
+    const c = zone(s.worldSeed).camps.find(c => c.who === mine[0])!, near = structuredClone(s); near.player.pos = { x: c.x, z: c.z };
+    const met = run(near, 16).s; expect(seen(met)).toEqual([mine[0]]); expect(seen(met, { [mine[0]]: 1 })).toEqual([]);
+    expect(seen(carryOver(newGame(5, s.worldSeed), JSON.parse(JSON.stringify(met))))).toEqual([mine[0]]);
+    s.recent.places = { westfall: placesOf(zone(s.worldSeed)).map((_, i) => i) };
+    expect(seen(run(s, 16).s)).toEqual([]); const slain = { [guardianIn('westfall')!]: 1 };
+    expect(seen(run(s, 16, { slain }).s)).toEqual(mine);
+    expect(seen(run(s, 16, { slain, villainsGot: { [mine[0]]: 1 } }).s)).toEqual(mine.slice(1));
   });
 
   it("the board: one named enemy a set at most, none in a character's first, and each has its turn", () => {

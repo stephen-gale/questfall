@@ -2843,6 +2843,7 @@ left out and why: `docs/villains.md` (`src/engine/villains.ts`, made from `scrip
   the quest's sword only while you're on it. What he carries is in your bag as he falls. A set of three has one named enemy at most, a
   villain or the zone's boss, and a new character's first three quests have none. A zone's villains together come up `RAMP.villains`
   times as often as any one of its other quests, so each has his turn.
+- **On the maps as rares are** (Steve, 2026-12-30: "Same way as rares"; `spotVillains`): a **silver skull** from when you've been within 35 m of him, or, with the zone's boss slain and its places found, on every one left, till you've slain him; his name on a tap on the full map, the nearest at the mini map's edge. While you're on his quest its own mark shows him instead.
 - One who is only one side's enemy (`side`) isn't there for the other.
 - Each beaten is kept (`stats.villains`, from 2026-12-28) and counts towards his zone's per cent and the Villains achievements, quest or no quest. Villains left hold back the hunt for the zone's last rare elites (from 2026-12-30; `restDone`), never its boss's quest (`bossNext`).
 - One in three of the outlaws (cutthroats, bandits, footpads) carries a lit torch in the off hand.
