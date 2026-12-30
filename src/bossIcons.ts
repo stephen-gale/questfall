@@ -64,6 +64,26 @@ async function round(name: string, px = 600, own = false) {
 }
 Object.assign(window, { __foes: Object.keys(FOES), __round: round });
 
+/** Any boss or mob turned round in the eight views WoW's models are looked at in (scripts/wow-look/mobs.mjs), each `px` square, cropped to fit: `part` 'up' is his top half,
+ *  twice as large. `clip` and `at` for another pose. */
+async function turnRound(id: GuardianId, { px = 500, part = 'whole', clip = '', at = 0.3, rare = '', model: other = '' } = {}) {
+  const [model, height] = other ? [other as ModelKey, undefined] : enemyModel(id, 0, rare || undefined); await request([model]);
+  const dressed = !rare && !other && !!BOSS_PEOPLE[id], fig = dressed ? enemyFigure(id) : makeFigure(model, height), root = fig.root, fire = burning(fig, rare); await new Promise(f => setTimeout(f, dressed ? 2500 : 250));
+  loop(fig, clip || (GUARDIAN_IDS.includes(id) ? restClip(id) : idleClip(id)), 0); fig.mixer.update(at); if (fire) blaze({ fig, speed: 0, blaze: fire }, 3);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x59606c); scene.add(new THREE.HemisphereLight(0xdce6f4, 0x3a3024, 1.7));
+  const key = new THREE.DirectionalLight(0xffe0b8, 2.8), rim = new THREE.DirectionalLight(0x9abcff, 2); key.position.set(2, 3, 4); rim.position.set(-3, 2.5, -3); scene.add(key, rim, root); root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root, true), mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()), wide = Math.hypot(size.x, size.z) * 0.86;
+  const half = part === 'whole' ? Math.max(size.y, wide) * 0.53 : size.y * 0.3; if (part === 'up') mid.y = box.max.y - half * 0.95; if (part === 'low') mid.y = box.min.y + half * 0.95;
+  const out = document.createElement('canvas'), d = half / Math.tan(THREE.MathUtils.degToRad(12)); out.width = px * 4; out.height = px * 2; renderer.setSize(px, px, false); renderer.render(scene, camera); await new Promise(f => setTimeout(f, 60));
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4; camera.position.set(mid.x + d * Math.sin(a), mid.y + d * 0.12, mid.z + d * Math.cos(a)); camera.lookAt(mid);
+    key.position.set(camera.position.x + 2 * Math.cos(a), camera.position.y + 3, camera.position.z - 2 * Math.sin(a)); key.target.position.copy(mid); key.target.updateMatrixWorld();
+    renderer.render(scene, camera); out.getContext('2d')!.drawImage(canvas, px * (i % 4), px * Math.floor(i / 4));
+  }
+  return out.toDataURL('image/jpeg', 0.92);
+}
+Object.assign(window, { __turn: turnRound });
+
 /** Everyone on one body in a row beside whose it is, at the size the game draws them (`node scripts/kin.mjs sheet <dir>`). */
 async function row(body: ModelKey, ids: ModelKey[], step = 3.4) {
   const W = 300 * (ids.length + 1), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(), all = [body, ...ids], folk = all.filter(k => /^folk_/.test(k)); await request(all.filter(k => !folk.includes(k))); if (folk.length) await loadFolk('', folk as FolkKey[]);
