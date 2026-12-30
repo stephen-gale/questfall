@@ -174,7 +174,7 @@ export function track(events: GameEvent[], s: State) {
       case 'bountiesDone': st.boards = (st.boards ?? 0) + 1; break;
       case 'interrupted': if (!e.by) continue; st.interrupts = (st.interrupts ?? 0) + 1; break;
       case 'levelUp': st.bestLevel = Math.max(st.bestLevel, e.level); break;
-      case 'pickup': st.itemsFound++; if (e.item.rarity === 'blue') st.blues++; if (e.item.rarity === 'epic') st.epics = (st.epics ?? 0) + 1; break;
+      case 'pickup': if (e.again) break; st.itemsFound++; if (e.item.rarity === 'blue') st.blues++; if (e.item.rarity === 'epic') st.epics = (st.epics ?? 0) + 1; break;
       case 'dodge': st.dodges++; break;
       case 'campCleared': st.campsCleared++; break;
       case 'questDone': {

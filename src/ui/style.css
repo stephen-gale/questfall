@@ -1039,6 +1039,7 @@ body:has(#overlay.on) :is(#pause, #gmute) { visibility: hidden; }
 .tip .hint { margin: 0; }
 .tip .row { margin: 0; }
 #overlay .tip button { min-height: 44px; }
+#overlay .tip .acts button { flex: 1 1 0; min-width: 0; margin: 0; padding: 0 4px; font-size: 14px; }
 /* A one-handed weapon: a column per hand, its change against what that hand holds over that hand's button. */
 .tip .hands { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .tip { grid-template-columns: minmax(0, 1fr); } .tip > * { min-width: 0; } .tip .itemcard { width: auto; }

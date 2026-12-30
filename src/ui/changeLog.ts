@@ -12,7 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
     'Every town of its own people\'s buildings, as WoW\'s; 24 more places, like Alcaz Island',
     'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
-    'Every ability has its own use: about 30 changed; a global cooldown to try',
+    'About 30 abilities changed so each has its use; a global cooldown to try; Drop for items',
   ] },
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',
