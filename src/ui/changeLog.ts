@@ -7,7 +7,7 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-30', lines: [
     'Levels from 10 take twice as long; dungeons open at their level, cleared till you reset',
     'Bosses fight harder, in dungeons, raids and quests; dungeon mobs are a little easier',
-    'All 121 tier sets reworked after WoW\'s; last bosses\' pieces by chance, tokens always',
+    'Tier sets and class emblems reworked; last bosses\' set pieces by chance, tokens always',
     'Diablo mode to try in Settings: 4x the mobs, 4x quest counts, attacks you step out of',
     'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
     'Each people\'s own towns, on WoW\'s spots; 52 villages with every house; 24 more places',
