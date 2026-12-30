@@ -127,6 +127,7 @@ const GUIDE_UNTIL = 3;
 const PAD_KEY = 'laststand-joystick';
 type MoveMode = 'drag' | 'pad' | 'arrows';
 const moveMode = (): MoveMode => (isTablet(innerWidth, innerHeight) ? 'pad' : 'drag'); // (Last Stand, Steve 2026-12-19: one-handed as Questfall: drag anywhere, or drag the big button, to move)
+for (const k of ['', '-look']) localStorage.removeItem(`laststand-gcd${k}`); // (the global cooldown's trial, now the standard)
 for (const k of ['', '-cover', '-swap']) localStorage.removeItem(`laststand-flippad${k}`); // (FlipPad mode's, taken out: Steve 2026-12-30)
 /** The quest arrow head round him (Settings, on unless switched off: Steve 2026-12-19). */
 const QARROW_KEY = 'laststand-quest-arrow';
@@ -134,9 +135,6 @@ const qArrowOn = () => localStorage.getItem(QARROW_KEY) !== '0';
 /** Helper tips (Steve 2026-12-20, Settings): the bag-full reminder and the red line for an ability short of its resource. */
 const TIPS_KEY = 'laststand-tips';
 const tipsOn = () => localStorage.getItem(TIPS_KEY) !== '0';
-/** The global cooldown, on trial (Steve 2026-12-30): off unless switched on. */
-const GCD_KEY = 'laststand-gcd';
-const gcdOn = () => localStorage.getItem(GCD_KEY) === '1' && !diabloOn();
 /** Diablo mode (DIABLO): four times the mobs, weaker, and blows you step out of. Never with the global cooldown. */
 const DIABLO_KEY = 'laststand-diablo', diabloOn = () => localStorage.getItem(DIABLO_KEY) === '1';
 const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
@@ -2590,7 +2588,7 @@ async function start() {
     const again_ = () => settingsPage(page, from, true);
     const TITLE = { game: 'Gameplay', sound: 'Sound' };
     const body = {
-      game: `${BEHIND_VIEW ? `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button>` : ''}<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Left hand mode: ${lefty() ? 'On' : 'Off'}</button><button id="sdiablo" class="alt">Diablo mode: ${diabloOn() ? 'On' : 'Off'}</button><button id="sgcd" class="alt"${diabloOn() ? ' disabled' : ''}>Global cooldown: ${gcdOn() ? 'On' : 'Off'}</button>`,
+      game: `${BEHIND_VIEW ? `<button id="scam" class="alt">View: ${cameraMode() === 'behind' ? 'Behind you' : 'From above'}</button>` : ''}<div class="row zoom"><button id="zout" class="alt" aria-label="Zoom out">−</button><span>Zoom ${Math.round(zoomLevel() * 100)}%</span><button id="zin" class="alt" aria-label="Zoom in">+</button></div><button id="splates" class="alt">Nameplates: ${platesAll() ? 'All enemies' : 'Target only'}</button><button id="sqarrow" class="alt">Quest arrow: ${qArrowOn() ? 'On' : 'Off'}</button><button id="stips" class="alt">Helper tips: ${tipsOn() ? 'On' : 'Off'}</button><button id="slefty" class="alt">Left hand mode: ${lefty() ? 'On' : 'Off'}</button><button id="sdiablo" class="alt">Diablo mode: ${diabloOn() ? 'On' : 'Off'}</button>`,
       sound: `<button id="ssound" class="alt">Sound: ${isMuted() ? 'Off' : 'On'}</button><button id="smusic" class="alt">Music: ${MUSIC_LEVELS[musicSetting()].name}</button>`,
     };
     show(`${topBar(TITLE[page])}<div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
@@ -2602,7 +2600,6 @@ async function start() {
     on('splates', () => localStorage.setItem(PLATES_KEY, platesAll() ? 'target' : 'all'));
     on('sqarrow', () => localStorage.setItem(QARROW_KEY, qArrowOn() ? '0' : '1'));
     on('sdiablo', () => localStorage.setItem(DIABLO_KEY, diabloOn() ? '0' : '1'));
-    on('sgcd', () => localStorage.setItem(GCD_KEY, gcdOn() ? '0' : '1'));
     on('stips', () => { // (switched on again, each shown afresh as it's next needed)
       const on = !tipsOn(); localStorage.setItem(TIPS_KEY, on ? '1' : '0'); if (!on) return;
       done.clear(); keepHints(done); movedFor = 0; profile.hints = profile.hints?.filter(h => h !== 'cool' && h !== 'short' && h !== 'run'); saveProfile(profile);
@@ -3138,7 +3135,6 @@ async function start() {
           if (pendingRevive) { inp.revive = true; pendingRevive = false; }
           if (pendingLoot) { inp.loot = true; pendingLoot = false; }
           state.wake = cameraMode() === 'behind' ? BEHIND.wake : undefined;
-          if (gcdOn()) inp.paced = true;
           if (diabloOn()) inp.diablo = true;
           const r = step(state, inp);
           state = r.state;

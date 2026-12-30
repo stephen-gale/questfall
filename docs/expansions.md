@@ -108,7 +108,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 
 ### Rules of the game that new content must not bend
 - Level cap, tiers, classes, item slots and professions are Steve's to change. **Don't invent**: no tier, raid, boss, set or title WoW doesn't have; no legendaries yet.
-- Nothing earned runs out with time. No global cooldown, kill bar, rifts or difficulty settings, health globes, food and drink, rested XP, repairs or tabards. All were tried or offered, and turned down.
+- Nothing earned runs out with time. No kill bar, rifts or difficulty settings, health globes, food and drink, rested XP, repairs or tabards. All were tried or offered, and turned down.
 - Quests are in zones only, dungeons at the Meeting Stone only, elites outdoors only rare ones and quest bosses.
 - What's aimed at one hits one. No new chores ("more admin").
 - Both sides are asked of every place: its towns, its posts, who lives there, who is shut out (`offLimits`). Races, classes, factions and dungeons may be one side's.

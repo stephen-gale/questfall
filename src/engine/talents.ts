@@ -3,7 +3,7 @@
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
 // All numbers here; their effects are read through mods() below.
 import type { City, Faction } from './sides';
-import { SHOWN, between, MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, AUTOS, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, LOW, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, QUEST, type AbilityId, type EnemyType, type PetFamily, type RageAbility } from './tuning';
+import { SHOWN, GCD, between, MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, AUTOS, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, LOW, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, QUEST, type AbilityId, type EnemyType, type PetFamily, type RageAbility } from './tuning';
 import { mountPace } from './mounts';
 import { IDENTITY, ownBleed, skillOf, strikes } from './skills';
 import type { SetBonus } from './sets';
@@ -824,6 +824,8 @@ export const moreOf = (id: AbilityId): number => (ABILITIES[id] as { more?: numb
 /** Every effect, in one place. */
 /** Whether a free move (Effects.clear) can be this one: anything that costs, but an interrupt. */
 export const freed = (id: AbilityId) => ABILITIES[id].rage > 0 && !['pummel', 'scatter'].includes(TWIN[id] ?? id);
+/** With the global cooldown (not in Diablo mode) the classes of many quick casts hit harder (GCD.power). */
+const paced = (s: State) => { const row = !s.diablo && s.cls && GCD.power[s.cls]; return row ? between(row, s.level) : 1; };
 export const mods = (s: State) => {
   const style: Style = s.style ?? 'shield', close = s.level >= IDENTITY.close.level ? s.cls ?? 'knight' : undefined, kit = s.kit?.styles?.[style], weapon = kit?.weapon ?? 'sword', wt = WEAPON_TYPES[weapon];
   const speed = (1 + f(s, 'haste')) * ((s.player?.flurry ?? 0) > 0 ? 1 + f(s, 'flurry') : 1) * (1 + (s.player?.quick?.haste ?? 0)), auto = AUTO[style];
@@ -832,7 +834,7 @@ export const mods = (s: State) => {
     style, weapon, off: kit?.off,
     /** Everything you deal is multiplied by `out` (gear and level, the weapon's damage against your level's);
      *  everything you take by `taken`. */
-    out: (1 + f(s, 'might')) * (1 + f(s, 'damage') + lv(s, 'damage')) * levelPower(s.level, s.cls ?? 'knight') * weaponFactor(kit?.rating ?? OWN_RATING, s.level)
+    out: (1 + f(s, 'might')) * (1 + f(s, 'damage') + lv(s, 'damage')) * levelPower(s.level, s.cls ?? 'knight') * weaponFactor(kit?.rating ?? OWN_RATING, s.level) * paced(s)
       * ((s.player?.rage ?? 0) >= (RAGE.max + f(s, 'rageMax')) / 2 ? 1 + f(s, 'rageDamage') : 1) * STYLE_RISK[style].dealt
       * ((s.player?.enraged ?? 0) > 0 ? 1 + f(s, 'enrage') : 1),
     taken: (1 - Math.min(0.5, f(s, 'wards'))) * (s.player && s.player.hp < s.player.maxHp * LOW ? 1 - f(s, 'lowTaken') : 1) * STYLE_RISK[style].taken * (close === 'knight' && s.player ? 1 - IDENTITY.close.grit - (IDENTITY.close.hurt - IDENTITY.close.grit) * (1 - clamp01(1, s.player.hp / s.player.maxHp)) : close === 'paladin' ? 1 - IDENTITY.close.faith : close === 'dreadknight' ? 1 - IDENTITY.close.pall : 1),

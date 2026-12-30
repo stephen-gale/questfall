@@ -133,7 +133,7 @@ describe('the later skills', () => {
     expect(hits(run(a.s, 0.2).events)).toHaveLength(1);
   });
   it('Envenom bites harder where Garrote bleeds, however often it was laid', () => {
-    const bite = (laid: number) => { let s = fight('rogue', 60); for (let k = 0; k < laid; k++) { s.player.rage = 100; s = run(s, 0.6, 'garrote').s; }
+    const bite = (laid: number) => { let s = fight('rogue', 60); for (let k = 0; k < laid; k++) { s.player.rage = 100; s = run(s, 1.1, 'garrote').s; }
       s.player.rage = 100; s.player.swingT = s.player.offT = 9; return hits(run(s, 0.3, 'envenom').events).find(e => e.kind === 'heroic')!.damage; };
     const n = [0, 1, 3].map(bite); expect(n[1]).toBeGreaterThan(n[0] * 1.4); expect(n[2]).toBe(n[1]);
   });
