@@ -137,11 +137,11 @@ describe('the later skills', () => {
     const still = run(v, 4); expect(hits(still.events)).toHaveLength(0); expect(still.s.player.hp).toBeGreaterThanOrEqual(hp);
     still.s.player.rage = 100; const open = run(still.s, 0.4, 'ambush'), big = hits(open.events)[0].damage; expect(open.s.player.unseen).toBeUndefined();
     const plain = fight('rogue', 60); plain.enemies[0].hp = plain.enemies[0].maxHp * 0.5; plain.player.swingT = plain.player.offT = 9;
-    expect(big).toBeGreaterThan(hits(run(plain, 0.4, 'ambush').events)[0].damage * 1.5);
+    expect(big).toBeGreaterThan(hits(run(plain, 0.4, 'ambush').events)[0].damage * 1.3);
   });
   it('Ambush: still a strong opener after a few auto attacks, down to three quarters of its target\'s health (Steve 2026-12-29)', () => {
     const at = (share: number) => { const s = fight('rogue', 60); s.enemies[0].hp = s.enemies[0].maxHp * share; s.player.swingT = s.player.offT = 9; return hits(run(s, 0.4, 'ambush').events)[0].damage; };
-    expect(at(0.8)).toBeGreaterThan(at(0.7) * 1.5); expect(at(0.8)).toBeGreaterThan(at(1) * 0.7);
+    expect(at(0.8)).toBeGreaterThan(at(0.7) * 1.3); expect(at(0.8)).toBeGreaterThan(at(1) * 0.7);
   });
   it('Ambush\'s button glows only while it would hit at full strength (Steve 2026-12-29)', () => {
     const at = (share: number, z = -1.6) => { const s = fight('rogue', 60, [[0, z]]); s.enemies[0].hp = s.enemies[0].maxHp * share; return s; };

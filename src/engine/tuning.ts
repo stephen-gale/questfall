@@ -527,9 +527,10 @@ export const HAMMER = { speed: 24, recover: 0.35 };
 export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, dual: 1.15 };
-/** The global cooldown, s after a move before another: none (Steve 2026-12-26, "Get rid of the global cooldown"; WoW's 1.5, 1 on Energy, till then, and 1.2 and
- *  1.0 before). Set above 0 it's back, with its sweep on the buttons; mobs' and bosses' health (TOUGH, bossHp) is weighed for the moves made without it. */
-export const GCD = 0, GCD_ENERGY = 0;
+/** The global cooldown, s after a move before another: WoW's (`rogue`: the Rogue and Cat Form), on trial again behind Settings → Gameplay (Steve 2026-12-30, "I want
+ *  to re test adding the global cooldown back in"; Input.paced). Off, as it is till switched on, there's none (Steve 2026-12-26). Mobs' and bosses' health (TOUGH, bossHp) is weighed
+ *  for the moves made without it, so with it on they've this share of it (`mob`, `boss`: [level, share]), to last as long. */
+export const GCD = { all: 1.5, rogue: 1, mob: [[1, 0.95], [10, 0.81], [30, 0.79], [48, 0.73], [60, 0.75]] as [number, number][], boss: [[1, 0.95], [17, 0.8], [44, 0.62], [60, 0.58]] as [number, number][] };
 /** The moves outside it: they neither wait for it nor start it (the interrupts: Pummel, Scatter Shot and their twins), as WoW's. */
 export const OFF_GCD: string[] = ['pummel', 'scatter'];
 /** The channelled spells, WoW's own (Steve 2026-12-25): standing still, one tick `every` s, each `each` times what the move
@@ -600,8 +601,8 @@ export const LEVEL_GAP = {
 export const RAGE = { max: 100, swing: 2.5, off: 0.5, hit: 2 };
 export type Resource = 'dread' | 'rage' | 'focus' | 'mana';
 export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'dreadknight' ? 'dread' : cls === 'archer' || cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
-/** This character's global cooldown, s. */
-export const gcdOf = (cls: ClassKey | undefined, style: Style) => cls === 'rogue' || (cls === 'druid' && style === 'two') ? GCD_ENERGY : GCD;
+/** This character's global cooldown, s (`paced`: State.paced). */
+export const gcdOf = (cls: ClassKey | undefined, style: Style, paced: boolean | undefined) => !paced ? 0 : cls === 'rogue' || (cls === 'druid' && style === 'two') ? GCD.rogue : GCD.all;
 /** Death Grip: how fast what it drags comes, as a knock (it slides and fades), and how near him it stops, m. */
 export const GRIP = { pull: 4.9, stop: 1.4, recover: 0.35 };
 /** A press made while a move is still on its way is kept this long, s, and goes off as soon as it can: `after` s past the
@@ -1584,7 +1585,7 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  you'd land. The portal home opens `near` m off you, and has to be `away` m clear of you before it
  *  takes you. `tap` m: the Meeting Stone's reach. `xp`: what a kill in one is worth of its XP
  *  outdoors, bosses aside: its packs stand so close that a level and a half came before the boss did (Steve 2026-12-25; 0.4 until kills everywhere were halved that evening; 0.3 till its packs were fewer and smaller, 2026-12-29). */
-export const RIFT = { blow: [[1, 1], [10, 1]] as [number, number][], level: 60, xp: 0.35, pack: 9, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.45, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [15, 22, 40], beside: 12, bare: 14, notice: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
+export const RIFT = { quick: 1, blow: [[1, 1], [10, 1]] as [number, number][], level: 60, xp: 0.35, pack: 9, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.45, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [15, 22, 40], beside: 12, bare: 14, notice: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
  *  The boss's escort and helpers count as him. Each gates the next. (Hunter and Shaman had bonuses here, and the Mage a bigger one, until the bot playtest of 2026-12-25: they never lost.) */
 export const BOSS_CLASS: Partial<Record<import('./loot').ClassId | 'cat', { dealt?: number; taken?: number }>> = { mage: { dealt: 0.95, taken: 0.8 }, warlock: { dealt: 1.1, taken: 0.9 }, priest: { dealt: 1.2, taken: 1.4 }, paladin: { dealt: 1.2 }, dreadknight: { dealt: 1.25 }, cat: { dealt: 0.8 } };

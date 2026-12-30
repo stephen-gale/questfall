@@ -259,7 +259,10 @@ describe('the dungeons and raids', () => {
     s.enemies = []; s.player.pos = { ...s.rift!.at }; s = run(s, 1).s;
     s.player.pos = { ...s.rift!.home! }; const r = run(s, 1); s = r.s;
     expect(r.events.map(e => e.type)).toContain('riftHome');
-    expect(hereKind(s)).toBe('town'); expect(s.rift).toBeUndefined(); expect(flat(s.player.pos, stoneAt(s)!)).toBeLessThan(4);
+    expect(hereKind(s)).toBe('town'); expect(s.rift!.on).toBeUndefined(); expect(flat(s.player.pos, stoneAt(s)!)).toBeLessThan(4);
+    // (Back in, he's still down, the portal still there; reset, he stands again.)
+    const id = s.rift!.id, at = structuredClone(s); at.player.pos = { ...stoneAt(at)! }; const back = run(enter(at, id).state, 5).s; expect(back.rift!.home).toBeTruthy(); expect(back.boss).toBeNull();
+    const anew = run(step(at, { ...idle, rift: { id, reset: true } }).state, 5).s; expect(anew.rift!.home).toBeUndefined(); expect(anew.boss).not.toBeNull();
     expect(s.loot).toEqual([]); expect(s.found.length).toBeGreaterThanOrEqual(1);
   });
 
@@ -316,13 +319,31 @@ describe('the dungeons and raids', () => {
 
   it('home by the Hearthstone it waits as you left it, the dead still dead; or a new one', () => {
     let { state: s } = enter(atStone()); const k = s.rift!.zone, c = s.camps.find(c => c.status === 'dormant')!;
-    s.enemies = []; c.down = { 0: RIFT.gone }; 
+    s.enemies = []; s.rift!.slain = { [c.id]: { 0: -1 } };
     s.camps.forEach(o => { if (o !== c && o.status !== 'cleared') { o.status = 'cleared'; o.timer = 999; } });
     s = run(s, Math.ceil(5 / TICK), n => ({ hearth: n === 0 })).s;
     expect(hereKind(s)).toBe('town'); expect(s.rift).toMatchObject({ id: 'moltencore' }); expect(s.rift!.on).toBeUndefined();
     s.player.pos = { ...stoneAt(s)! };
     const back = enter(s, 'in').state; expect(back.rift).toMatchObject({ id: 'moltencore', zone: k, on: true }); expect(back.camps.find(o => o.id === c.id)!.down![0]).toBeGreaterThan(1e8);
-    const other = enter(s, 'crypt+').state; expect(other.rift).toMatchObject({ id: 'crypt+', zone: 'crypt', on: true }); expect(other.rift!.camps).toBeUndefined();
+    const other = enter(s, 'crypt+').state; expect(other.rift).toMatchObject({ id: 'crypt+', zone: 'crypt', on: true }); expect(other.rift!.slain).toBeUndefined();
+    // (And the first is still as it was, by its name, till it's reset.)
+    const home = structuredClone(s); home.rift = other.rift; delete home.rift!.on; home.kept = other.kept;
+    const again = enter(home).state; expect(again.rift).toMatchObject({ id: 'moltencore', slain: { [c.id]: { 0: -1 } } }); expect(again.camps.find(o => o.id === c.id)!.down![0]).toBeGreaterThan(1e8); expect(again.kept?.moltencore).toBeUndefined();
+    const anew = step(home, { ...idle, rift: { id: 'moltencore', reset: true } }).state; expect(anew.rift!.slain).toBeUndefined(); expect(anew.kept?.moltencore).toBeUndefined(); expect(anew.camps.find(o => o.id === c.id)!.down).toBeUndefined();
+  });
+
+  it('one of a pack killed stays dead though the rest sleep and wake again, and over an update (Steve 2026-12-30)', () => {
+    let { state: s } = enter(atStone()); s = run(s, 1).s;
+    const z = zone(s.worldSeed), by = (x: number, zz: number) => { s.player.pos = { x, z: zz }; s.player.hp = s.player.maxHp = 1e6; s = run(s, 1).s; };
+    const c = z.camps.find(d => !d.boss && !d.rare && !d.who && s.camps.find(o => o.id === d.id)!.status === 'dormant' && packSize(d.enemies[0], 60, true) > 1)!, n = packSize(c.enemies[0], 60, true);
+    const up = () => s.enemies.filter(e => e.camp === c.id && e.slot === 0 && e.state !== 'dead');
+    by(c.x + 30, c.z); expect(up()).toHaveLength(n);
+    s.enemies = up(); const [e, ...rest] = s.enemies; e.state = 'chase'; e.hp = 1; for (const o of rest) { o.pos = { x: o.pos.x + 25, z: o.pos.z }; o.home = { ...o.pos }; } s.player.pos = { x: e.pos.x + 1.6, z: e.pos.z };
+    for (let k = 0; k < 600 && !s.rift!.slain?.[c.id]; k++) { s.player.hp = 1e6; s = step(s, { ...idle, strike: k % 20 === 0 }).state; }
+    expect(s.rift!.slain![c.id][0]).toBe(1);
+    s.enemies = []; s.camps.find(o => o.id === c.id)!.status = 'dormant'; by(c.x + 30, c.z); expect(up()).toHaveLength(n - 1);
+    s = carryOver(fresh(5, s.worldSeed, { level: 60, xp: 0, bounty: true }), JSON.parse(JSON.stringify(s))); by(c.x + 30, c.z); expect(up()).toHaveLength(n - 1);
+    s.rift!.lay = 1; s = carryOver(fresh(5, s.worldSeed, { level: 60, xp: 0, bounty: true }), JSON.parse(JSON.stringify(s))); expect(s.rift!.slain).toBeUndefined(); // (laid out otherwise since: all back)
   });
 
   it('fallen, you run back from where you stepped out; the boss is whole again', () => {

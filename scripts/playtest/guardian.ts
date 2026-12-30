@@ -11,15 +11,15 @@ import { appendFileSync } from 'fs';
 const E = process.env, ROAD = roadOf(SIDE), CL = (E.CL ?? CLASSES.join()).split(',') as ClassId[], T = E.Z === 'stone' ? ROAD.filter(st => (st.set ?? 0) === 0).map(st => st.id) : E.Z === 'half' ? ROAD.filter(st => st.set === 1).map(st => st.id) : E.Z === 'all' ? ROAD.filter(st => (st.set ?? 0) > 0).map(st => st.id) : E.Z ? E.Z.split(',') : ROAD.filter((st, i) => st.set !== null && ROAD[i - 1]?.set !== st.set).map(st => st.id), N = +(E.N ?? 12), out = E.OUT ?? '/tmp/guardian.jsonl';
 /** SUB=1: a raid's other bosses, each in its own room, instead of its last (BOSS= only these). */
 const SUB = !!E.SUB, foes = (id: string) => { const z = zone(zoneSeed(7, stepOf(id)!.zone)), only = E.BOSS?.split(','); return SUB ? z.camps.filter(c => c.boss && c.enemies[0] !== guardianIn(z.kind) && (!only || only.includes(c.enemies[0]))).map(c => c.id) : [0]; };
-/** Z=stone: the levelling dungeons' and Tier 0's, each at its own level; half: Tier 0.5's. LESS=1: in the set before that (2: two before); ONE=1: one style a round; DODGE=0: standing in every blow a boss winds up. */
+/** LV=: another level (with HOW=green). Z=stone: the levelling dungeons' and Tier 0's, each at its own level; half: Tier 0.5's. LESS=1: in the set before that (2: two before); ONE=1: one style a round; DODGE=0: standing in every blow a boss winds up. */
 const less = (how: string) => { for (let k = +(E.LESS ?? 0); k > 0; k--) how = how.startsWith('set') ? how === 'set0' ? 'blue' : `set${+how.slice(3) - 1}` : how; return how; };
-// (To try a change before making it: BHP=, BBLOW= × the bosses' health and blows, SIDEX= × a raid's other bosses' both.)
-if (E.BHP) for (const row of TOUGH.boss) row[1] *= +E.BHP; if (E.BBLOW) for (const row of RIFT.blow) row[1] *= +E.BBLOW; if (E.SIDEX) (RIFT as any).side *= +E.SIDEX;
+// (To try a change before making it: BHP=, BBLOW= × the bosses' health and blows, QUICK= RIFT.quick, SIDEX= × a raid's other bosses' both.)
+if (E.BHP) for (const row of TOUGH.boss) row[1] *= +E.BHP; if (E.BBLOW) for (const row of RIFT.blow) row[1] *= +E.BBLOW; if (E.QUICK) RIFT.quick = +E.QUICK; if (E.SIDEX) (RIFT as any).side *= +E.SIDEX;
 /** One fight, his blows `x` as hard. */
 function fight(c: ClassId, style: string, tier: string, camp: number, r: number, x = 1) {
   const was = RIFT.blow.map(q => q[1]); RIFT.blow.forEach(q => { q[1] *= x; });
   try {
-  const s = character(c, stepOf(tier)!.level, style, 900 + r * 17, 'town', E.HOW ?? less(bestFor(stepOf(tier)!))); s.player.pos = { ...stoneAt(s)! };
+  const s = character(c, +(E.LV ?? stepOf(tier)!.level), style, 900 + r * 17, 'town', E.HOW ?? less(bestFor(stepOf(tier)!))); s.player.pos = { ...stoneAt(s)! };
   const P = new Play(s); if (E.DODGE === '0') P.dodge = false; const dealt: Record<string, number> = {}, taken: Record<string, number> = {}; let healed = 0;
   P.do({ rift: { id: tier }, riftAny: true }); P.s.camps.forEach(c => { if (c.id !== camp) { c.status = 'cleared' as typeof c.status; c.timer = 1e9; } }); P.s.enemies = []; P.do({});
   if (SUB) { const def = zone(P.s.worldSeed).camps.find(c => c.id === camp)!; if (!def) return null; P.s.player.pos = { x: def.x, z: def.z + 0.1 }; for (let k = 0; k < 60 && !P.s.enemies.some(e => e.camp === camp); k++) P.do({}); }

@@ -149,7 +149,7 @@ export interface RareRoll { tick: number; got?: true; /* settled by his being sl
 /** The zones flown to and quests taken lately, most recent first (kept with the character). */
 export interface Recent { honour?: number; /* Honourable Kills (rivals.ts), kept for good */ reps?: Partial<Record<RepId, number>>; /* points with each faction (reputation.ts), kept for good */ zones: ZoneKind[]; quests: QuestId[]; been?: ZoneKind[]; rifts?: string[]; /* the steps of the road you've beaten (Step.id) */ arms?: string[]; /* the bosses' own weapons and shields you've had (BossArm.look) */ tokens?: Record<string, number>; /* bosses' tokens not yet traded, by set (SetTier) */ road?: string; /* the furthest one open to a character from before the road ('' none) */ done?: Partial<Record<ZoneKind, number>>; paths?: ZoneKind[]; places?: Partial<Record<ZoneKind, number[]>>; home?: ZoneKind } // home: where the Hearthstone is set (an inn's tavern; none: Goldshire, Elwynn Forest's settlement) // paths: the zones whose flight master you've found (talked to), so can fly to (the city's always); places: each zone's places (`placesOf`) found, kept for good (once `explored`, by the chunks of the old maps) // been: every zone the quests have been in for this character, in order (a zone newly opened that isn't among them comes next: ZONE_LEVEL)
 
-/** Your dungeon or raid (rifts.ts), kept till its boss is down or you start another: which step of the road and
+/** Your dungeon or raid (rifts.ts), kept as you left it till you reset it: which step of the road and
  *  where you stepped out. `on`: you're in it (else it waits as you left it while you're in the city). */
 export interface Rift {
   id: string; /* Step.id */ zone: ZoneKind; at: Vec; face: number;
@@ -157,7 +157,9 @@ export interface Rift {
   home?: Vec; // its boss down, the dungeon over: the portal back to the city
   fell?: true; // you've fallen in it
   rep?: number; // the reputation it's earned so far (REPUTATION), told once it's done
-  camps?: CampState[]; // while you're out of it: those of its camps you've killed any of, as you left them
+  slain?: Record<number, Record<number, number>>; // what you've killed in it, by camp and slot: how many of that pack, or -1 for all of it. None come back till it's reset (Steve 2026-12-30)
+  lay?: number; // how its camps were laid out then (layOf): laid out otherwise since, its mobs are all back
+  rare?: true; // its rare elite slain: no other till it's reset
   met?: number[]; left?: number[]; // a raid's other bosses you've come up to, and those you then went on past (the arrow leaves them be)
   armed?: true; // (and you've been clear of that since, so stepping in is meant)
 }
@@ -174,6 +176,7 @@ export interface State {
   /** What's worn (armour, and each fighting style's weapons) and the style in use: switch any time. */
   kit: Kit; style: Style;
   shot?: ShotWith; // what a Hunter shoots with, by race (none given: a bow)
+  paced?: true; // the global cooldown is on (Input.paced), and the enemies' health eased for it
   cls: ClassId; // the class: the Knight, the Archer (Auto Shot from range) or the Mage (Shoot from range, the Archer's twin)
   trained?: AbilityId[]; // the abilities trained at the class's trainer (MONEY.train; none given: every one its level allows, as before training cost gold)
   ranks?: Partial<Record<AbilityId, number>>; // each trained ability's rank bought (RANK; none listed: rank 1; none given: every rank, as before ranks)
@@ -206,6 +209,7 @@ export interface State {
   nodes?: { seed: number; list: QuestNode[] }; // the things for gather and use quests taken in the zone you're in (laid out afresh each visit: `seed` the layout's)
   recent: Recent; // the zones flown to and quests taken lately (kept with the character): offers lean away from them
   rift?: Rift;
+  kept?: Record<string, string>; // the other dungeons and raids you've been in, by step, each till you reset it (as words, so a tick needn't copy them)
   trail?: Vec[]; // in a dungeon: the way you've come lately (HUNT), oldest first
   rival?: { m: number; who: Rival }; // the rival who'll come for you next, and metres till he does (RIVAL)
   fight?: Fight; // the raid's fight of its own kind you've come to (encounters.ts)
@@ -240,8 +244,9 @@ export interface Input {
   board?: ZoneKind | null; // Last Stand: the three bounties handed in at the board in the city
   boardQuest?: QuestId | null; // with `board`: only this quest of it handed in (its own Hand in button)
   visit?: 'trainer' | 'market' | null; // Last Stand: you opened your trainer's building or the market (an errand there done)
-  rift?: 'in' | { id: string } | null; // into a dungeon by the Meeting Stone: on with yours, or the one picked (Step.id)
+  rift?: 'in' | { id: string; reset?: true } | null; // into a dungeon by the Meeting Stone: on with yours, or the one picked (Step.id), as you left it or `reset`
   trade?: { set: SetTier; kind: ItemKind } | null; // RIFT_LOOT.price tokens of a set for the piece picked, at the Meeting Stone
+  paced?: boolean; // (Settings: the global cooldown on, GCD)
   riftAny?: boolean; // (Settings: every dungeon open, for trying them)
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
   city?: City | null; // (with `fly: 'town'`: which of your side's capitals; the one you last left if it doesn't say)
