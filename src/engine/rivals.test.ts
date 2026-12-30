@@ -44,14 +44,12 @@ describe('rival adventurers', () => {
     const s = newGame(3, undefined, { level: 30 }); s.rival = wild().rival;
     if (zone(s.worldSeed).kind === 'town') expect(until(s, () => false, 5).events.some(e => e.type === 'rival')).toBe(false);
   });
-  it('fights with his class’s own moves, whatever the class', () => {
-    for (const t of RIVAL_TYPES) {
-      const seen = new Set<string>();
-      const r = until(wild(30, t), () => false, 45, s => { safe(s); const e = s.enemies.find(e => e.rival); if (e) { if (e.state !== 'idle') e.hp = Math.max(e.hp, e.maxHp * 0.4); if (e.move !== undefined && castName(e)) seen.add(castName(e)!); } });
-      const names = RIVALS[t].moves.filter(m => m.kind === 'nova' || m.kind === 'bolt').map(m => m.name);
-      expect([...seen].filter(n => names.includes(n)).length, t).toBeGreaterThan(0);
-      if (RIVALS[t].pets) expect(r.s.enemies.some(e => e.owner), t).toBe(true);
-    }
+  for (const t of RIVAL_TYPES) it(`${t} fights with his class’s own moves`, () => {
+    const seen = new Set<string>();
+    const r = until(wild(30, t), () => false, 45, s => { safe(s); const e = s.enemies.find(e => e.rival); if (e) { if (e.state !== 'idle') e.hp = Math.max(e.hp, e.maxHp * 0.4); if (e.move !== undefined && castName(e)) seen.add(castName(e)!); } });
+    const names = RIVALS[t].moves.filter(m => m.kind === 'nova' || m.kind === 'bolt').map(m => m.name);
+    expect([...seen].filter(n => names.includes(n)).length, t).toBeGreaterThan(0);
+    if (RIVALS[t].pets) expect(r.s.enemies.some(e => e.owner), t).toBe(true);
   });
   it('slain: an Honourable Kill, his gear in his body and his pet gone with him', () => {
     const r = until(wild(30, 'rivalhunter'), s => s.enemies.some(e => e.owner), 30, safe);

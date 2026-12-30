@@ -3407,9 +3407,10 @@ function guardianMoves(s: State, e: Enemy, gap: number, face: number, pet: boole
     }
   });
   if (e.cd > 0) return false;
-  const k = moves.findIndex((m, k) => 'every' in m && e.cds![k] <= 0 && (m.kind === 'blow' ? gap < m.reach && !e.lockT : m.kind === 'nova' ? gap < m.radius * 0.7
+  const can = moves.map((m, k) => 'every' in m && e.cds![k] <= 0 && (m.kind === 'blow' ? gap < m.reach && !e.lockT : m.kind === 'nova' ? gap < m.radius * 0.7
     : m.kind === 'charge' ? !pet && gap > m.from && gap < 16 && clearRun(s, e.pos, s.player.pos)
     : m.kind === 'bolt' ? !pet && !e.lockT && gap < 14 : !e.lockT && (e.foe ? share(neediest(s, e)) : left) < m.below));
+  const k = can.reduce((at, ok, k) => ok && (at < 0 || e.cds![k] < e.cds![at]) ? k : at, -1); // (the one that's waited longest, or those listed last never got their turn)
   const m = moves[k];
   if (!m || !('every' in m)) return false;
   e.state = 'windup'; e.move = k; e.t = e.windT = m.time; e.facing = face; e.bolting = false; e.cds[k] = m.every;
