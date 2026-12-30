@@ -486,7 +486,7 @@ with suit('plate209', 'knight'):   # Valorous Dreadnaught Battlegear
     with bt(N, None, None, [(28, 0.05), (42, 0.055), (56, 0.045), (76, 0.026), (94, 0.020), (99, 0.012), (103, 0.003), (150, 0)], (28, 34), 'black:141414'):   # Valorous Dreadnaught Sabatons: a riveted band at the knee and at the ankle, a strap round midnight cloth
         X('boot', 28, 48, ST, t=7, b=5); riv(*[(x, 38) for x in (-50, -24, 0, 24, 50)]); [I(f'-66,{y} 66,{y}', 1.6, 'steel:b0b8b4') for y in (30, 46)]; scr(-60, 30, 60, 46, ST, 14, 3); strap(-24, 24, 62, 13, -16); r1('~18,50 14,60 16,78 22,88', 5); r1('~66,86 48,96 34,84 30,52', 5); [S(q, 8) for q in ('~-10,50 -6,60', '~-8,78 -12,92')]; X('boot', 92, 102, ST, t=6, b=4); riv(*[(x, 97) for x in (-40, 0, 40)]); X('boot', 104, 156, 'leather:201e20', t=2, b=1); [S(f'~-40,{y+7} 0,{y} 40,{y+7}', 6) for y in (114, 126)]; toe('leather:1a191b', 138, 4)
 with suit('plate210', 'knight'):   # Siegebreaker Battlegear
-    T, L, G_, C, RD, LE, BL_ = 'steel:74644c', 'steel:a8987a', 'gold:8a6026', 'steel:744420', 'leather:5c2614', 'leather:3a2818', 'glow:3c80e8'; HN, HD_ = 'blued:94702f', 'blued:6c4a1c'
+    T, L, G_, C, RD, LE, BL_ = 'steel:74644c', 'steel:a8987a', 'gold:8a6026', 'steel:664626', 'leather:482818', 'leather:3a2818', 'glow:3c80e8'; HN, HD_ = 'blued:94702f', 'blued:6c4a1c'
     e1 = lambda q, w=4, m=L: (I(q, w * 1.5, D(C, 0.3)), I(q, w, m), I(q, w * 0.3, D(m, 1.35))); e2 = lambda q, w=4, m=L: (I2(q, w * 1.5, D(C, 0.3)), I2(q, w, m), I2(q, w * 0.3, D(m, 1.35)))
     def curl(x, y, r, s, m, turns=1.35, w=8):
         """A ram's horn painted in relief: ridged, close-curled, s the way it goes."""
