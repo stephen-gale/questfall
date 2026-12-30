@@ -1,0 +1,188 @@
+# WoW's display id of everyone drawn on the players' figure (people.txt; foePeople.ts): their model turned round is scripts/wow-look/turn.cjs's `npc` of it.
+Garrick Padfoot | 2073
+Morgan the Collector | 2074
+Surena Caledon | 3321
+Rageclaw | 6231
+Captain Perrine | 1738
+Captain Vachon | 1737
+Captain Melrache | 1739
+Meven Korgal | 3531
+Yarrog Baneshadow | 1876
+Lieutenant Benedict | 1276
+Surveyor Candress | 16249
+Stalvan Mistmantle | 1562
+Morbent Fel | 4272
+Morganth | 3383
+Tharil'zun | 6043
+Balgaras the Foul | 1398
+Valdred Moray | 3555
+Dalin Forgewright | 3981
+Athrikus Narassin | 4413
+Anaya Dawnrunner | 1937
+Shade of Elura | 4958
+Shadow Lord Fel'dan | 10198
+Ilkrud Magthrull | 2532
+Taneel Darkwood | 4166
+Uthil Mooncall | 4165
+Mavoris Cloudsbreak | 4163
+Prospector Khazgorm | 1400
+Captain Fairmount | 1855
+Sarilus Foulborne | 3842
+Ambassador Malcin | 12909
+Lord Falconcrest | 3985
+Otto | 3971
+Myzrael | 1165
+Marez Cowl | 4031
+Fardel Dabyrie | 4021
+Kenata Dabyrie | 4025
+Marcel Dabyrie | 4024
+Hitah'ya the Keeper | 10659
+Farmer Ray | 3614
+Farmer Getz | 3620
+Foreman Bonds | 3635
+Magistrate Burnside | 3637
+Clerk Horrace Whitesteed | 3644
+Miner Hackett | 3645
+Farmer Kalaba | 3630
+Ricter | 1838
+Alina | 1828
+Dermot | 1829
+Kegan Darkmar | 1831
+Baron Vardus | 1827
+Nagaz | 1836
+Lord Aliden Perenolde | 1833
+Nancy Vishas | 2047
+Colonel Kurzen | 637
+Ana'thek the Cruel | 4634
+Gan'zulah | 4582
+Captain Stillwater | 4873
+Gerenzo Wrenchwhistle | 3885
+Tyranis Malem | 3790
+Jugkar Grim'rod | 4696
+Twilight Keeper Havunth | 11798
+Magregan Deepshadow | 4938
+Trade Master Kovic | 7795
+Overseer Maltorius | 14665
+Lady Sevine | 6768
+Cavalier Durgen | 11459
+Huntsman Radley | 11462
+Mercutio Filthgorger | 11830
+Twilight Keeper Exeter | 11793
+Twilight Keeper Mayna | 15328
+Vyral the Vile | 15411
+Twilight Prophet | 15373
+Twilight Marauder Morna | 15551
+Magus Rimtori | 18986
+Arch Mage Xintor | 16522
+Lieutenant Commander Thalvos | 16523
+Lisaile Fireweaver | 18003
+Giselda the Crone | 17742
+Captain Arathyn | 19111
+Battle-Mage Dathric | 18971
+Spellbinder Maryana | 19019
+Summoner Kanthin | 19084
+Spellreaver Marathelle | 19119
+Rhonsus | 19602
+Ruul the Darkener | 20218
+Val'zareq the Conqueror | 20674
+Chancellor Bloodleaf | 20702
+Force-Commander Gorax | 18686
+Drillmaster Zurok | 18725
+Warlord Morkh | 16484
+Warboss Nekrogg | 18679
+Worg Master Kruush | 19345
+Smith Gorlunk | 20743
+Grillok "Darkeye" | 19346
+Shadowlord Deathwail | 20699
+Karen "I Don't Caribou" the Culler | 23388
+Harold Lane | 23389
+Vanthryn the Merciless | 24880
+Luthion the Vile | 24881
+Inquisitor Caleras | 23331
+Kaw the Mammoth Destroyer | 23387
+Necro Overlord Mezhen | 16309
+Necrolord Horus | 24084
+Necrolord X'avius | 23181
+Necrolord Amarion | 23276
+Rothin the Decaying | 24580
+Squeeg Idolhunter | 22025
+High Cultist Zangus | 23979
+Torturer LeCraft | 24412
+Blacksmith Goodman | 24435
+Bishop Street | 24459
+Captain Emmy Malin | 24024
+Lieutenant Ta'zinni | 24046
+Onslaught Commander Iustus | 24556
+Captain Brightwater | 24681
+Captain Olster | 21940
+Sergeant Bonesnap | 24679
+Captain Zorna | 24683
+Vladek | 23825
+Prince Navarius | 26574
+Overseer Jhaeqon | 27884
+Overseer Savryn | 27888
+Overseer Faedris | 27851
+Overseer Veraj | 27864
+Captain Hartford | 26306
+Archbishop Landgren | 26326
+Baelok | 27409
+Rokir | 27410
+Sapph | 27411
+Orbaz Bloodbane | 25448
+Mayor Quimby | 103
+Jailor Borhuin | 1830
+Spearcrafter Otembe | 16425
+Tazan | 5236
+Grik'nir the Cold | 27505
+Vejrek | 27506
+Mogh the Undying | 4633
+Nezzliok the Dire | 4584
+Drak'aguul | 24452
+Prophet of Rhunok | 25442
+Warlord Zol'Maz | 27863
+First Mate Snellig | 3512
+Captain Halyndor | 3494
+Netharel | 20122
+Theras | 20124
+Alandien | 20126
+Varedis | 20130
+Grundig Darkcloud | 11791
+tyrius_duskblade | 29765
+kavina_grovesong | 29764
+melador_valestrider | 29780
+alyssia_moonstalker | 29770
+noozle_whizzlestick | 29995
+velanaa | 29769
+baelnor_lightbearer | 29774
+anthar_forgemender | 29990
+brienna_nightfell | 29778
+irieth_shadowstep | 29776
+saamul | 29773
+shaabad | 29768
+serissa_grimdabbler | 29777
+shocuul | 29779
+gorgrim_shadowcleave | 29782
+birana_stormhoof | 29781
+erin_misthoof | 29780
+ginselle_blightslinger | 29787
+liandra_suncaller | 29785
+malithas_brightblade | 29789
+caiphus_the_stern | 30000
+vivienne_blackwhisper | 29791
+thrakgar | 29788
+broln_stouthorn | 29784
+harkzog | 29792
+narrhok_steelbreaker | 29793
+high_overlord_saurfang | 23033
+kor_kron_reaver | 27328
+kor_kron_sergeant | 30745
+kor_kron_axethrower | 30739
+kor_kron_battle_mage | 30744
+muradin_bronzebeard | 30582
+skybreaker_marine | 30598
+skybreaker_sergeant | 30608
+skybreaker_rifleman | 30603
+skybreaker_sorcerer | 30469
+wushoolay | 15269
+ruj_kah | 29786
+maz_dinah | 29790
