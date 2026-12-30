@@ -1732,7 +1732,7 @@ export const JUNK_AT: Record<string, string> = {
   violethold: "corehound:398 dragonspawn:1 scalebane:1 waterelemental:982",
   wailingcaverns: "crocolisk:616 lasher:947 ooze:617 raptor:614 snake:615 windserpent:339",
   westfall: "banditmage:260 boar:418 canyonwolf:873 crab:872 ghoul:419 gnollmystic:875 harvestwatcher:876 kobold:77 minion:874 roc:420 tideseer:877 vulture:417 woodbandit:260 zombie:357",
-  wetlands: "banshee:214 firebinder:17 gnoll:5 gnollbrute:5 gnollmystic:881 murloc:153 orc:151 raptor:437 spider:438 tarooze:879 tideseer:153 whelp:880",
+  wetlands: "spectralfootman:214 firebinder:17 gnoll:5 gnollbrute:5 gnollmystic:881 murloc:153 orc:151 raptor:437 spider:438 tarooze:879 tideseer:153 whelp:880",
   wintergrasp: "airelemental:205 apparition:205 flamerevenant:320 golemling:320 lasher:205 orc:55 rockelemental:205 stonerevenant:748 waterelemental:320 waterrevenant:205",
   zangarmarsh: "basilisk:777 bogstrok:996 frenzy:778 fungalgiant:194 hydra:483 lostone:7 marshstrider:57 naga:64 nagacaster:64 ogre:7 ogremage:7 ravager:245 silithidwasp:245 threshadon:776",
   zulaman: "crocolisk:829 dragonhawk:677 gurubashaxe:7 gurubashi:7 hakkaripriest:7",

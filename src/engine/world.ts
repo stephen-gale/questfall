@@ -27,7 +27,7 @@ import { ZONE_RARES } from './rareList';
 import { arrivalPieces, dressOf, dungeonFloor, dungeonProps, placed } from './dungeons';
 import { farmFields, markRadius, placeMarksAt, type Mark, type MarkKind } from './landmarks';
 import { IN_DUNGEONS, graveyardBy, signsOf, YARD, YARD_SOLID, type Graveyard, type Ground, type Sign } from './wayside';
-import { alongOf, AT_ANCHOR, berthOf, layMap, MAPS, mapOf, OVERHEAD, RAIL, type Bridge, type HallStyle, type ZoneId } from './maps';
+import { alongOf, AT_ANCHOR, berthOf, layMap, MAPS, mapOf, endOf, OVERHEAD, RAIL, WATERFRONT, type Bridge, type HallStyle, type ZoneId } from './maps';
 import { GIRTH } from './girth';
 import { HOME_SCENERY, type HomeScenery } from './homeScenery';
 import { FAR_SCENERY } from './scenery';
@@ -585,8 +585,8 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   for (const b of L.bosses) if (metBy(b.boss, side)) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
   // The settlement where you land (its gates where its roads leave), the flight master inside; a dungeon's,
   // the dungeon's own things about its way in.
-  const settled = (r: () => number, at: Vec, gates: { side: Side; toward: Vec }[], whose: Faction) => layTown(r, at, gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k, whose).look), walledOf(kind, whose), settleOf(kind, whose), peoplesOf(kind, whose), flierOf(kind, whose));
-  const town = settled(r, yard, L.gates, side);
+  const settled = (r: () => number, at: Vec, gates: { side: Side; toward: Vec }[], whose: Faction, name: string) => layTown(r, at, gates.map(g => ({ side: g.side, toward: g.toward })), SETTLEMENT.wide, SETTLEMENT.deep, map.dungeon ? 'camp' : 'settlement', [0, 1, 2].map(k => giverOf(kind, k, whose).look), walledOf(kind, whose), settleOf(kind, whose), peoplesOf(kind, whose), flierOf(kind, whose), map.dungeon ? [] : WATERFRONT[name]?.sides, L.bridges.filter(b => b.pier).flatMap(b => [0, -4, -8].map(m => ({ ...endOf(b, -1, m), foot: !m }))).filter(p => Math.abs(p.x - at.x) < SETTLEMENT.wide / 2 && Math.abs(p.z - at.z) < SETTLEMENT.deep / 2));
+  const town = settled(r, yard, L.gates, side, map.sett);
   town.name = map.sett;
   const own = map.dungeon ? dressOf(kind) : undefined;
   if (own) {
@@ -597,7 +597,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   // The other side's town and posts, and those who hold them (garrison.ts; on numbers of their own, so they move nothing else).
   let rival: Town | undefined, s3 = (seed ^ 0x3d20adea) >>> 0;
   if (L.rival) {
-    rival = settled(() => { let v: number; [v, s3] = rand(s3); return v; }, L.rival.yard, [L.rival.gate], otherSide(side));
+    rival = settled(() => { let v: number; [v, s3] = rand(s3); return v; }, L.rival.yard, [L.rival.gate], otherSide(side), map.rival!.name);
     rival.name = map.rival!.name; rival.folk = []; rival.pieces = rival.pieces.filter(p => !/^lm_(roost|flag)_|_board$/.test(p.kind)); delete rival.board; // (no one there to talk to, nor to fly you, nor work for you)
   }
   const hold = (place: string, spots: Vec[], most: number, who: [Garrisoned, number][], ok: (p: Vec, camps?: number) => boolean) => {
@@ -608,10 +608,11 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     for (const g of packs) spread.push({ id: spread.length + 1, x: g.x, z: g.z, enemies: [g.type], tier, area, cave: true, held: place });
   };
   let held = 0;
+  const onDock = (p: Vec) => L.bridges.some(b => { const { t, s } = alongOf(b, p.x, p.z); return b.pier && Math.abs(t) < b.long / 2 + 4 && Math.abs(s) < b.wide + 4; }); // (nobody on guard on a dock)
   if (rival) {
     const t = rival, solid = t.pieces.filter(p => p.r > 0), spots: Vec[] = [];
     for (let x = -t.wide / 2 + 4; x <= t.wide / 2 - 4; x += 2) for (let z = -t.deep / 2 + 4; z <= t.deep / 2 - 4; z += 2) spots.push({ x: t.x + x, z: t.z + z });
-    hold(t.name, spots, HOLD.town, peoplesOf(kind, otherSide(side)).flatMap(([p, n]) => p === 'goblin' || sideHeld(p) === side ? [] : [[p, n] as [Garrisoned, number]]), p => solid.every(q => Math.hypot(q.x - p.x, q.z - p.z) > q.r + 1.6) && !nearYard(yard, p));
+    hold(t.name, spots, HOLD.town, peoplesOf(kind, otherSide(side)).flatMap(([p, n]) => p === 'goblin' || sideHeld(p) === side ? [] : [[p, n] as [Garrisoned, number]]), p => solid.every(q => Math.hypot(q.x - p.x, q.z - p.z) > q.r + 1.6) && !nearYard(yard, p) && !onDock(p));
   }
   const wild = spread.filter(c => !c.held);
   for (const post of map.posts ?? []) {
@@ -619,7 +620,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     for (let x = -r0 - HOLD.ring[1]; x <= r0 + HOLD.ring[1]; x += 2) for (let z = -r0 - HOLD.ring[1]; z <= r0 + HOLD.ring[1]; z += 2) { const d = Math.hypot(x, z); if (d > r0 + HOLD.ring[0] && d < r0 + HOLD.ring[1]) spots.push({ x: m.x + x, z: m.z + z }); }
     hold(post.at, spots, HOLD.post, post.who.map((p, n) => [p as Garrisoned, post.who.length - n]), (p, camps = HOLD.camps) => {
       const k = key(p);
-      return cave.open.has(k) && !cave.water.has(k) && !cave.lava.has(k) && !cave.built.has(k) && !nearRoad(cave.road, p) && !siteClear.has(k) && !nearYard(yard, p) && !(rival && inTown(rival, p, 8))
+      return cave.open.has(k) && !cave.water.has(k) && !cave.lava.has(k) && !cave.built.has(k) && !nearRoad(cave.road, p) && !siteClear.has(k) && !nearYard(yard, p) && !onDock(p) && !(rival && inTown(rival, p, 8))
         && wild.every(c => !within(c.x - p.x, c.z - p.z, camps)) && onFoot(m, p) <= Math.hypot(m.x - p.x, m.z - p.z) * SPREAD.round + 2 * CELL && Math.hypot(lair.x - p.x, lair.z - p.z) > SPREAD.lair;
     });
   }
@@ -960,14 +961,15 @@ function setProps(seed: number, cx: number, cz: number): Prop[] {
   if (z.bounds && (x0 + CELL < z.bounds.x0 - CITY_SCENERY || x0 > z.bounds.x1 + CITY_SCENERY || z0 + CELL < z.bounds.z0 - CITY_SCENERY || z0 > z.bounds.z1 + CITY_SCENERY)) { propCache.set(key, out); return out; }
   // The city or settlement (and a strip round its walls): its own pieces only.
   const mid = { x: x0 + CELL / 2, z: z0 + CELL / 2 };
-  if (townsIn(z).some(t => inTown(t, mid, 3))) { const c = [...paved(z, cx, cz), ...(z.townCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
+  if (townsIn(z).some(t => inTown(t, mid, 3))) { const k = `${cx},${cz}`, c = [...paved(z, cx, cz), ...(z.townCells.get(k) ?? []), ...(z.siteCells.get(k) ?? []).filter(p => /^(_block$|lm_(bridge|ship)_)/.test(p.kind))]; propCache.set(key, c); return c; }
+  const arms = z.townCells.get(`${cx},${cz}`) ?? []; // (a harbour's walls, out in the water past the town's edge)
   const own = z.dungeons[0]?.dungeon ? dressOf(z.kind) : undefined; // (a dungeon with its own scenery: dungeons.ts)
   if (own && dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) { const c = [...dungeonProps(z, z.dungeons[0], own, cx, cz, rnd, !!z.siteClear?.has(`${cx},${cz}`)), ...(z.siteCells.get(`${cx},${cz}`) ?? [])]; propCache.set(key, c); return c; }
   if (dungeonAt(z, { x: x0 + CELL / 2, z: z0 + CELL / 2 })) {
     const k = `${cx},${cz}`, mark = z.siteClear?.has(k) && dungeonAt(z, { x: x0 + 2, z: z0 + 2 })!.open.has(k); // (a landmark's ground: its pieces only)
-    const c = [...(mark ? paved(z, cx, cz) : unhide(z, cx, cz, grow(dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, fitLow(caveProps(z, cx, cz, rnd))))), ...(z.siteCells.get(k) ?? []).map(p => markLook(z, p))]; propCache.set(key, c); return c;
+    const c = [...(mark ? paved(z, cx, cz) : unhide(z, cx, cz, grow(dungeonAt(z, { x: x0 + 2, z: z0 + 2 }), cx, cz, fitLow(caveProps(z, cx, cz, rnd))))), ...(z.siteCells.get(k) ?? []).map(p => markLook(z, p)), ...arms]; propCache.set(key, c); return c;
   }
-  if (z.kind !== 'town') { const c = rimProps(z, mid, rnd); propCache.set(key, c); return c; }
+  if (z.kind !== 'town') { const c = [...rimProps(z, mid, rnd), ...arms]; propCache.set(key, c); return c; }
   // The city: the forest round its walls.
   const p = { x: x0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7, z: z0 + CELL / 2 + (rnd() - 0.5) * CELL * 0.7 };
   const rot = rnd() * Math.PI * 2, open = openness(z, p);
@@ -1022,11 +1024,13 @@ const RIM_ROCK: Partial<Record<DungeonKind, [string[], number, number]>> = {
   plague: [['pl_rock_b', 'pl_rock_c', 'pl_rock_d'], 8, 4], crater: [['cr_rock_a', 'cr_rock_b', 'cr_rock_d'], 8, 4], canyons: [['sv_rock_b', 'sv_rock_c', 'sv_rock_d'], 8, 4], barrens: [['bn_rock_b', 'bn_rock_c', 'bn_rock_d'], 7, 3],
   cave: [['rock_a', 'rock_b', 'rock_c', 'rock_d'], 8, 4], crypt: [['pl_rock_b', 'pl_rock_c', 'pl_rock_d'], 8, 4],
 };
+/** Whether a point is out on the open sea past a zone's edge. */
+export const atSea = (z: Zone, p: Vec) => { const d = z.dungeons[0], b = d?.box; return !!d?.sea?.some(s => (s === 'n' ? p.z < b.cz0 * CELL : s === 's' ? p.z > (b.cz1 + 1) * CELL : s === 'w' ? p.x < b.cx0 * CELL : p.x > (b.cx1 + 1) * CELL)); };
 /** Past a zone's edge: mountains in its rock, thick along it and thinner behind, none out on the sea, nor round a dungeon (only the dark). */
 function rimProps(z: Zone, p: Vec, rnd: () => number): Prop[] {
   const dg = z.dungeons[0], b = dg.box, d = boxDist(b, p), kind = dg.kind;
   if (dg.dungeon || d > RIM) return [];
-  if (dg.sea?.some(s => (s === 'n' ? p.z < b.cz0 * CELL : s === 's' ? p.z > (b.cz1 + 1) * CELL : s === 'w' ? p.x < b.cx0 * CELL : p.x > (b.cx1 + 1) * CELL))) return [];
+  if (atSea(z, p)) return [];
   if (rnd() >= (d < 5 ? 0.55 : 0.25)) return [];
   const far = FAR_SCENERY[dg.zone as FarId], home = HOME_SCENERY[dg.zone]?.rock.filter(b => isRock(b[0]));
   const own = home ? [home.map(b => b[0]), Math.max(...home.map(b => b[1])) * 1.1, 1.2] as [string[], number, number] : far ? [far.rock.map(b => b[0]).filter(isRock), 2.4, 1.2] as [string[], number, number] : dg.alt && kind === 'canyons' ? [['dl_rock_b', 'dl_rock_c', 'dl_rock_d'], 8, 4] as [string[], number, number] : RIM_ROCK[kind];

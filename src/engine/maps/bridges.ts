@@ -6,6 +6,7 @@
 // (`deckHeight`; src/ui/terrain.ts). A kind's sizes are in bridges.json, which its model is built from too (scripts/blender/lm_bridges.py).
 import type { Vec } from '../types';
 import type { ZoneId } from './zones';
+import type { Side } from '../town';
 import KINDS from './bridges.json';
 
 export type BridgeKind = keyof typeof KINDS;
@@ -51,7 +52,7 @@ export const BRIDGES: Partial<Record<ZoneId, Plan[]>> = {
     { kind: 'timber', at: [62.8, 61.1, 61.2, 68.9] },
   ],
   mulgore: [
-    { kind: 'rope', at: [70.9, 96, 82, 100.6] },
+    { kind: 'rope', at: [70.7, 96.2, 81.8, 100.8] },
     { kind: 'rope', at: [58.5, 116.5, 51.5, 120.5] },
     { kind: 'rope', at: [39.2, 139.4, 46.8, 141.6] },
   ],
@@ -164,31 +165,31 @@ export const BRIDGES: Partial<Record<ZoneId, Plan[]>> = {
 /** The docks WoW has on its shores (docs/docks.md): each from dry ground, its first end, out over the water. */
 export const DOCKS: Partial<Record<ZoneId, Plan[]>> = {
   redridge: [
-    { kind: 'dock', at: [59.5, 61.5, 66.5, 61.5] },
+    { kind: 'dock', at: [44.5, 65.8, 44.5, 72.8] },
     { kind: 'dock', at: [54.5, 78.5, 61.5, 78.5], name: 'Lake Everstill' },
   ],
   plains: [
     { kind: 'dock', at: [67.8, 64.8, 72, 69], name: 'Crystal Lake' },
   ],
   wetlands: [
-    { kind: 'wharf', at: [10.4, 83, 2.6, 87.5], ship: 'human', side: -1 },
-    { kind: 'wharf', at: [10.2, 92.8, 3.8, 99.2] },
+    { kind: 'wharf', at: [10.2, 88.8, 1.2, 88.8], ship: 'human', side: -1 },
+    { kind: 'dock', at: [15.6, 90.8, 15.6, 97.8] },
   ],
   hillsbrad: [
-    { kind: 'dock', at: [88, 78.5, 88, 85.5] },
+    { kind: 'dock', at: [88, 79.8, 88, 86.8] },
   ],
   dustwallow: [
-    { kind: 'wharf', at: [126.6, 104, 134.4, 108.5], ship: 'human', side: -1 },
+    { kind: 'wharf', at: [123.8, 90.6, 132.8, 90.6], ship: 'human', side: 1 },
   ],
   jungle: [
-    { kind: 'goblin', at: [40.5, 135.2, 31.8, 137.6], ship: 'human', side: -1 },
+    { kind: 'goblin', at: [39.2, 135.8, 30.4, 137.8], ship: 'human', side: -1 },
   ],
   barrens: [
     { kind: 'goblin', at: [108.5, 65.5, 117.5, 65.5], ship: 'human', side: 1 },
   ],
   darkshore: [
-    { kind: 'elfdock', at: [28.2, 68.8, 22.6, 74.4], ship: 'elf', side: -1 },
-    { kind: 'elfdock', at: [28.2, 76.8, 22.6, 82.4] },
+    { kind: 'elfdock', at: [28.7, 71.2, 23.1, 76.8], ship: 'elf', side: -1 },
+    { kind: 'elfdock', at: [27.6, 77.6, 22, 83.2] },
   ],
   forest: [
     { kind: 'elfdock', at: [28, 93.5, 20, 93.5], ship: 'elf', side: -1, name: 'The Forgotten Coast' },
@@ -197,13 +198,13 @@ export const DOCKS: Partial<Record<ZoneId, Plan[]>> = {
     { kind: 'dock', at: [132.5, 13.2, 139.3, 15.1], name: 'Steamwheedle Port' },
   ],
   desolace: [
-    { kind: 'bamboo', at: [14.5, 102.8, 14.5, 108.8], name: 'Shadowprey Village' },
+    { kind: 'bamboo', at: [13.2, 97, 7.2, 97], name: 'Shadowprey Village' },
   ],
   durotar: [
     { kind: 'bamboo', at: [75.6, 129, 80.8, 132] },
   ],
   hinterlands: [
-    { kind: 'bamboo', at: [150.5, 117.5, 156.5, 117.5] },
+    { kind: 'bamboo', at: [148.8, 113, 154.8, 113], name: 'Revantusk Village' },
   ],
   silverpine: [
     { kind: 'dock', at: [80.5, 60.5, 87.5, 60.5], name: 'The Decrepit Ferry' },
@@ -215,12 +216,13 @@ export const DOCKS: Partial<Record<ZoneId, Plan[]>> = {
     { kind: 'dock', at: [102.8, 93.5, 101.2, 87.7], name: 'Lake Mereldar' },
   ],
   howlingfjord: [
-    { kind: 'dock', at: [98.5, 96.8, 98.5, 102.8] },
+    { kind: 'dock', at: [99.8, 92, 106.8, 92] },
+    { kind: 'dock', at: [141.8, 44, 147.8, 44], name: 'Vengeance Landing' },
     { kind: 'tuskarr', at: [13.5, 86.2, 6.7, 88.1], ship: 'turtle', side: -1 },
     { kind: 'dock', at: [46.2, 122.8, 52.3, 126.3], ship: 'pirate', side: 1 },
   ],
   borean: [
-    { kind: 'wharf', at: [95.6, 106, 103.4, 110.5], ship: 'human', side: 1 },
+    { kind: 'wharf', at: [97.8, 106.4, 106.8, 106.4], ship: 'human', side: 1 },
     { kind: 'tuskarr', at: [128.6, 78, 134.7, 81.5], name: "Unu'pe", ship: 'turtle', side: -1 },
   ],
   dragonblight: [
@@ -238,6 +240,16 @@ export const DOCKS: Partial<Record<ZoneId, Plan[]>> = {
 };
 /** What a zone's crossed by and what stands out from its shores. */
 export const spansOf = (id: ZoneId): Plan[] => [...(BRIDGES[id] ?? []), ...(DOCKS[id] ?? [])];
+/** The towns WoW has on the water's edge (Steve 2026-12-30: "The harbour should be within the settlement walls", "Check for other settlements close to water too"; docs/docks.md), by name, each side's alike:
+ *  the sides they meet it on, where they have no wall, a stone one's ends running on out into the water round the harbour. `out`: how far (cells) any land left there is dug to water, 3 if
+ *  not said; `wade`: a lake's shallows, not deep; `cut`: a bay dug to join it to its lake. */
+export interface Front { sides: Side[]; out?: number; wade?: true; cut?: Plan['cut'] }
+export const WATERFRONT: Record<string, Front> = {
+  'Menethil Harbor': { sides: ['w', 's'], out: 9 }, Southshore: { sides: ['s'], out: 2 }, Lakeshire: { sides: ['s'], wade: true }, Auberdine: { sides: ['w'] }, Theramore: { sides: ['e'], out: 6 }, 'Booty Bay': { sides: ['w'], out: 6 },
+  "Grom'gol Base Camp": { sides: ['w'] }, 'Revantusk Village': { sides: ['e'], out: 5 }, 'Shadowprey Village': { sides: ['w'] }, 'Bloodhoof Village': { sides: ['w'], wade: true },
+  Nighthaven: { sides: ['s'], wade: true, out: 4, cut: [{ along: [[60, 38], [68, 41], [78, 48]], wide: 9 }] },
+  Valgarde: { sides: ['e'], cut: [{ along: [[102, 84], [104.5, 88], [105, 94], [102, 98]], wide: 8, deep: true }] }, 'Vengeance Landing': { sides: ['e'] }, 'Valiance Keep': { sides: ['e'], out: 4 }, "Zabra'jin": { sides: ['w'], out: 5, wade: true }, Garadar: { sides: ['n'], wade: true },
+};
 /** Ships lying off a shore, at anchor: where (cells of the zone's map), and which way their bows point (degrees, 0 east). */
 export const AT_ANCHOR: Partial<Record<ZoneId, { ship: ShipKind; at: [number, number]; turn: number }[]>> = {
   jungle: [{ ship: 'pirate', at: [59, 156.5], turn: 12 }, { ship: 'pirate', at: [73, 151.5], turn: 48 }],

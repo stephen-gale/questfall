@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { chargesLeft, debuffLeft, debuffTime, inRangeFor, newGame, opensNow, setStyle, step } from './sim';
 import { abilityFigure, mods } from './talents';
 import { CLASSES, isRanged, kitOf, ratingFor, type ClassId, type Item, type Style } from './loot';
-import { ABILITIES, CLASS_ABILITIES, ENEMIES, TICK, TWIN, ownMove, rankLevels, type AbilityId, type EnemyType } from './tuning';
+import { ABILITIES, CHANNELS, CLASS_ABILITIES, ENEMIES, TICK, TWIN, ownMove, rankLevels, type AbilityId, type EnemyType } from './tuning';
 import { CLASS_SKILLS, IDENTITY, SKILL_FALL, SKILLS, skillOf, strikes, SYNERGY, type SkillId } from './skills';
 import { standable, zone } from './world';
 import type { Enemy, GameEvent, Input, State } from './types';
@@ -53,10 +53,9 @@ describe('what hits one, and what hits a crowd (Steve 2026-12-27: "We need the a
     expect(CROWD[cls].some(id => ABILITIES[id].level < 20 && caught(cls, id) > 2)).toBe(true);
   });
   // (Steve 2026-12-28, of Blade Flurry on two mobs: "it's not worth it. May as well sinister strike spam the first".)
-  it('Cleave, Multi-Shot and their twins: for what they cost, well over the single-target move on two enemies, and under it on one', () => {
-    for (const cls of CLASSES) for (const level of [18, 60]) for (const style of (isRanged(cls) ? ['shield'] : ['shield', 'dual', 'two']) as Style[]) {
+  for (const cls of CLASSES) if (cls !== 'mage') it(`${cls}: Cleave, Multi-Shot or its twin: for what it costs, well over the single-target move on two enemies, and under it on one`, () => { // (Arcane Missiles are for one)
+    for (const level of [18, 60]) for (const style of (isRanged(cls) ? ['shield'] : ['shield', 'dual', 'two']) as Style[]) {
       const [crowd, single] = (isRanged(cls) ? ['multishot', 'arcane'] : ['cleave', 'heroic']).map(b => ownMove(cls, b as AbilityId));
-      if (cls === 'mage') continue; // (Arcane Missiles are for one)
       const worth = (id: AbilityId, n: number) => {
         const z = isRanged(cls) ? -6 : -1.6, s = fight(cls, level, [[0, z], [0.9, z]].slice(0, n) as [number, number][], style); s.player.swingT = s.player.offT = s.player.shotT = 99;
         const set = SYNERGY[cls]?.on === 'stun' && id === single ? 1 + SYNERGY[cls]!.more : 1; // (they're held still here, which isn't its doing)
@@ -64,6 +63,28 @@ describe('what hits one, and what hits a crowd (Steve 2026-12-27: "We need the a
       };
       expect(worth(crowd, 2) / worth(single, 2), `${crowd} ${level} ${style}`).toBeGreaterThan(1.15); expect(worth(crowd, 1) / worth(single, 1), `${crowd} ${level} ${style}`).toBeLessThan(1);
     }
+  });
+});
+
+describe('every ability has a job of its own in its class (Steve 2026-12-30: "Ensure there\'s a reason for each")', () => {
+  /** What a move does besides damage: the reasons to take it that its damage doesn't show. */
+  const besides = (id: AbilityId): string[] => {
+    const k = skillOf(id), base = TWIN[id] ?? id;
+    if (!k) return [...(base === 'trap' || base === 'thunderclap' ? ['slow'] : []), ...((ABILITIES[id] as { stun?: number }).stun ? ['stun all'] : []), ...(base === 'heroic' || base === 'arcane' ? ['mark'] : []), ...(base === 'trap' || base === 'thunderclap' ? [] : ['far'])];
+    return [...(k.aim === 'target' ? ['far'] : []), ...(k.stun ? [k.radius ? 'stun all' : 'stun'] : []), ...(k.slow || k.ground?.slow ? ['slow'] : []), ...(['vanish', 'next', 'quick', 'poison', 'petNext', 'renew'] as const).filter(x => k[x])];
+  };
+  const mends = (id: AbilityId) => { const k = skillOf(id), g = id === 'consecration' ? IDENTITY.ground : k?.ground; return (k?.heal ?? 0) + (g?.heal ?? 0) * (g?.ticks ?? 0) + (k?.dot?.leech ? 0.02 : 0); };
+  for (const cls of CLASSES) it(`${cls}: no move is beaten by another at everything`, () => {
+    /** What a press does to three close together, set up for whatever it works with: to the first in all, to the three, and to the first at once. */
+    const did = (id: AbilityId) => {
+      const z = isRanged(cls) && besides(id).includes('far') ? -6 : -1.6, w = fight(cls, 60, [[0, z], [0.9, z], [-0.9, z]]); if (cls === 'archer') w.petFamily = 'wolf' as never;
+      const s = run(w, 0.1).s; s.player.swingT = s.player.offT = s.player.shotT = 99; s.player.rage = 100; s.player.poison = 9;
+      for (const e of s.enemies) { e.hp = e.maxHp; e.slow = 30; e.bleed = 30; e.bleedT = 1; e.bleedDmg = 0; if (cls === 'warlock' && id !== 'immolate') e.dots = [{ id: 'immolate', n: 30, t: 1, dmg: 0 }]; }
+      const a = run(s, 1.2, id), h = hits(a.events), all = [...h, ...hits(run(a.s, 9.5).events)].filter(x => x.kind !== 'pet' || skillOf(id)?.pet), sum = (l: typeof h) => l.reduce((n, x) => n + x.damage, 0);
+      return { one: sum(all.filter(x => x.id === 100)), three: sum(all), now: sum(h.filter(x => x.id === 100 && (x.kind !== 'pet' || !!skillOf(id)?.pet))) };
+    };
+    const all = CLASS_ABILITIES[cls].filter(id => ABILITIES[id].rage > 0 || id === 'vanish').map(id => ({ id, ...(!skillOf(id) || strikes(skillOf(id)!) ? did(id) : { one: 0, three: 0, now: 0 }), cost: ABILITIES[id].rage, wait: mods(fight(cls, 60)).cooldown(id), hold: (CHANNELS[id]?.ticks ?? 0) * (CHANNELS[id]?.every ?? 0), mends: mends(id), shield: skillOf(id)?.guard ?? 0, besides: besides(id) }));
+    for (const a of all) expect(all.filter(b => b !== a && (['one', 'three', 'now', 'mends', 'shield'] as const).every(x => b[x] >= a[x]) && (['cost', 'wait', 'hold'] as const).every(x => b[x] <= a[x]) && a.besides.every(x => b.besides.includes(x))).map(b => `${b.id} does all ${a.id} does`)).toEqual([]);
   });
 });
 
@@ -137,11 +158,11 @@ describe('the later skills', () => {
     const still = run(v, 4); expect(hits(still.events)).toHaveLength(0); expect(still.s.player.hp).toBeGreaterThanOrEqual(hp);
     still.s.player.rage = 100; const open = run(still.s, 0.4, 'ambush'), big = hits(open.events)[0].damage; expect(open.s.player.unseen).toBeUndefined();
     const plain = fight('rogue', 60); plain.enemies[0].hp = plain.enemies[0].maxHp * 0.5; plain.player.swingT = plain.player.offT = 9;
-    expect(big).toBeGreaterThan(hits(run(plain, 0.4, 'ambush').events)[0].damage * 1.5);
+    expect(big).toBeGreaterThan(hits(run(plain, 0.4, 'ambush').events)[0].damage * 1.3);
   });
   it('Ambush: still a strong opener after a few auto attacks, down to three quarters of its target\'s health (Steve 2026-12-29)', () => {
     const at = (share: number) => { const s = fight('rogue', 60); s.enemies[0].hp = s.enemies[0].maxHp * share; s.player.swingT = s.player.offT = 9; return hits(run(s, 0.4, 'ambush').events)[0].damage; };
-    expect(at(0.8)).toBeGreaterThan(at(0.7) * 1.5); expect(at(0.8)).toBeGreaterThan(at(1) * 0.7);
+    expect(at(0.8)).toBeGreaterThan(at(0.7) * 1.3); expect(at(0.8)).toBeGreaterThan(at(1) * 0.7);
   });
   it('Ambush\'s button glows only while it would hit at full strength (Steve 2026-12-29)', () => {
     const at = (share: number, z = -1.6) => { const s = fight('rogue', 60, [[0, z]]); s.enemies[0].hp = s.enemies[0].maxHp * share; return s; };

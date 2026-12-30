@@ -1,0 +1,64 @@
+// Diablo mode (Steve 2026-12-30): four times the mobs, each weaker and worth less, and blows, shots and charges you step out of (DIABLO).
+import { describe, expect, it } from 'vitest';
+import { arena, idle, newGame, secs } from './testkit';
+import { packSize, questDef, step } from './sim';
+import { zone, zoneSeed } from './world';
+import { DIABLO, isBoss, type EnemyType } from './tuning';
+import type { GameEvent, Input, State, Vec } from './types';
+
+const ON: Input = { ...idle, diablo: true }, BARE = { dodge: -1, parry: -1, block: -1 };
+const OUTCOME = ['hurt', 'dodge', 'parry', 'blocked'];
+const facing = (type: EnemyType, z: number): State => {
+  const s = arena([type, 0, z]), e = s.enemies[0]; e.cd = 0; e.hp = e.maxHp = 1e9; s.player.hp = s.player.maxHp = 1e7; s.fx = { ...s.fx, ...BARE }; return step(s, ON).state;
+};
+/** What comes of its first attack, stepping `way` from when it begins (a blow) or lets go (a shot). */
+function first(s: State, way: Vec, from: 'windup' | 'shot'): GameEvent[] {
+  const all: GameEvent[] = []; let off = false;
+  for (let k = 0; k < secs(6); k++) {
+    const r = step(s, { ...ON, move: off ? way : { x: 0, z: 0 } }); s = r.state; all.push(...r.events);
+    if (r.events.some(e => e.type === from)) off = true;
+    if (off && (from === 'windup' ? r.events.some(e => e.type === 'enemySwing') : !s.shots.some(o => !o.mine))) break;
+  }
+  expect(off).toBe(true); return all;
+}
+/** A zone with the camp nearest `n` in come upon. */
+const camp = (input: Input, k = 'westfall', pick = (d: any) => !d.boss && !d.who && !d.rare) => {
+  let s = newGame(3, zoneSeed(7, k as any), { level: 20, xp: 0 }); const d = zone(s.worldSeed).camps.find(pick)!; s = step(s, input).state; s.player.pos = { x: d.x + 14, z: d.z }; s = step(s, input).state; return { s, d };
+};
+const of = (s: State, d: any) => s.enemies.filter(e => e.camp === d.id);
+
+describe('Diablo mode', () => {
+  it('has four times the mobs, with a quarter of the health each; bosses are as they were', () => {
+    const a = camp(idle), b = camp(ON), n = a.d.enemies.reduce((t: number, e: EnemyType) => t + packSize(e, 20), 0);
+    expect(of(a.s, a.d)).toHaveLength(n); expect(of(b.s, b.d)).toHaveLength(n * DIABLO.many);
+    const one = of(a.s, a.d)[0], its = of(b.s, b.d).find(e => e.type === one.type && !e.lead)!; expect(its.maxHp / one.maxHp).toBeCloseTo(DIABLO.hp, 1);
+    const boss = (i: Input) => camp(i, 'moltencore', d => isBoss(d.enemies[0])); const x = boss(idle), y = boss(ON); expect(of(y.s, y.d).map(e => e.maxHp)).toEqual(of(x.s, x.d).map(e => e.maxHp));
+  });
+  it('comes and goes with the switch, wherever you are', () => {
+    const { s, d } = camp(ON), many = of(s, d).length; let t = step(s, idle).state; expect(t.diablo).toBeUndefined(); expect(of(t, d)).toHaveLength(many / DIABLO.many);
+    t = step(t, ON).state; expect(of(t, d)).toHaveLength(many);
+    // (Mid-fight: no more of them left than there would be, as hurt as they were.)
+    const f = camp(ON); for (const e of of(f.s, f.d)) { e.state = 'chase'; e.hp = e.maxHp / 2; } const u = step(f.s, idle).state, left = of(u, f.d); expect(left).toHaveLength(many / DIABLO.many); for (const e of left) expect(e.hp / e.maxHp).toBeCloseTo(0.5, 1);
+  });
+  it('asks for more to slay, and gives the count back as it was', () => {
+    let s = newGame(3, zoneSeed(7, 'westfall'), { level: 12, xp: 0, bounty: true }); s = step(s, idle).state;
+    const g = s.givers.find(g => questDef(s, g.quest).kind === 'slay'); if (!g) return; g.status = 'taken'; g.need = 8; g.have = 3;
+    s = step(s, ON).state; const h = s.givers.find(o => o.quest === g.quest)!; expect([h.have, h.need]).toEqual([9, 24]);
+    s = step(s, idle).state; const i = s.givers.find(o => o.quest === g.quest)!; expect([i.have, i.need]).toEqual([3, 8]);
+  });
+  it('a blow lands if you stand there, and misses if you step back or round', () => {
+    for (const t of ['goblin', 'brute'] as const) {
+      expect(first(facing(t, -1.4), { x: 0, z: 0 }, 'windup').some(e => e.type === 'hurt'), t).toBe(true);
+      for (const way of [{ x: 0, z: 1 }, { x: 1, z: 0 }]) expect(first(facing(t, -1.4), way, 'windup').some(e => OUTCOME.includes(e.type)), t).toBe(false);
+    }
+  });
+  it('a shot hits if you stand there, and flies past if you step aside', () => {
+    expect(first(facing('banditmage', -8), { x: 0, z: 0 }, 'shot').some(e => e.type === 'hurt')).toBe(true);
+    expect(first(facing('banditmage', -8), { x: 1, z: 0 }, 'shot').some(e => OUTCOME.includes(e.type))).toBe(false);
+  });
+  it('your auto attack catches those beside its target, only in this mode', () => {
+    const hit = (i: Input) => { let s = arena(['goblin', 0, -1.5], ['goblin', 1.2, -1.7]); for (const e of s.enemies) { e.hp = e.maxHp = 1e6; e.state = 'stunned'; e.t = 99; } const ids = new Set<number>();
+      s.player.auto = true; s.player.target = s.enemies[0].id; for (let k = 0; k < secs(8); k++) { const r = step(s, i); s = r.state; for (const e of r.events) if (e.type === 'hit') ids.add(e.id); } return ids.size; };
+    expect(hit(idle)).toBe(1); expect(hit(ON)).toBe(2);
+  });
+});

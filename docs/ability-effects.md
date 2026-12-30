@@ -21,7 +21,7 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Overpower | a gold cut and a big gold flash | Overpower TCG Card.png |
 | Execute | a great dark red cut, blood, the ground scorched | Execute TCG.jpg |
 | Pummel | a flash; the spell's circle cracks across | Pummel TCG.jpg |
-| Whirlwind | steel sweeps and wind going round | Sweeping Strikes TCG.jpg |
+| Whirlwind | three steel sweeps all round and a gust, at once | Sweeping Strikes TCG.jpg |
 | Victory Rush | an orange cut, orange motes rising off him | Victory Rush TCG.jpg |
 | Mortal Strike | the biggest red cut, blood, the ground scorched | Mortal Strike TCG.jpg |
 | Heroic Leap | a gold ring, broken ground | Heroic Leap (2011 Class Starter Alliance Warrior) TCG Card.png |

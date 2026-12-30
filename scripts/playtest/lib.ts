@@ -43,8 +43,8 @@ export function character(cls: ClassId, level: number, style: string, seed: numb
   const s = newGame(seed, zoneSeed(TOWN_SEED, at), { level, xp: 0, cls, bounty: true, opened: true, talents: tal(cls, level), kit: gear(cls, level, style, how), ...(cls === 'archer' && level >= 10 ? { pet: 'wolf' } : {}) } as any);
   s.opened = true; setStyle(s, style as any); s.player.hp = s.player.maxHp = mods(s).maxHp; s.player.rage = 0; return s;
 }
-/** What a player coming to a step of the road (rifts.ts) would wear: the set the places before leave, by its place in EPIC.budget; blues while levelling, and Tier 0.5 as it's found. */
-export const bestFor = (st: { set: number | null; hard: number }) => st.set === null || st.set === 0 ? 'blue' : `set${st.set > 1 ? st.set - 1 : st.hard < 5 ? 0 : 1}`;
+/** What a player coming to a step of the road (rifts.ts) would wear: the set the places before leave, by its place in EPIC.budget; blues while levelling, Tier 0 in Tier 0.5's places (Steve 2026-12-30: what quests and dungeons leave is enough till Molten Core). */
+export const bestFor = (st: { set: number | null; hard: number }) => st.set === null || st.set === 0 ? 'blue' : `set${st.set - 1}`;
 const D = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.z - b.z);
 const bad = (n: unknown) => typeof n === 'number' && !Number.isFinite(n);
 export interface Note { t: number; what: string; at?: Vec; more?: string }
@@ -59,7 +59,7 @@ export class Play {
   note(what: string, more = '') { if (this.notes.filter(n => n.what === what).length < 6) this.notes.push({ t: Math.round(this.ticks * TICK), what, at: { x: +this.s.player.pos.x.toFixed(1), z: +this.s.player.pos.z.toFixed(1) }, more }); }
   /** One tick, with what's always checked. */
   do(input: any) {
-    const was = this.s, r = step(was, { move: { x: 0, z: 0 }, strike: false, bagRoom: 30, ...input }), s = this.s = r.state, p = s.player; this.ticks++; this.lastEv = r.events;
+    const was = this.s, r = step(was, { move: { x: 0, z: 0 }, strike: false, bagRoom: 30, ...(process.env.GCD ? { paced: true } : {}), ...(process.env.DIABLO ? { diablo: true } : {}), ...input }), s = this.s = r.state, p = s.player; this.ticks++; this.lastEv = r.events;
     if (bad(p.pos.x) || bad(p.pos.z) || bad(p.hp) || bad(p.rage) || bad(s.xp)) { this.note('NaN player', JSON.stringify({ pos: p.pos, hp: p.hp, rage: p.rage })); throw new Error('NaN player'); }
     if (this.ticks % 30 === 0) {
       if (!p.flight && this.z.kind !== 'town' && !this.ok(p.pos)) { if (++this.away > 3) { this.note('player off the ground'); this.away = 0; } } else this.away = 0;

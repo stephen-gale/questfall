@@ -74,7 +74,7 @@ describe('bosses\' own weapons, shields and armour', () => {
   it('comes from the boss you beat, about as often as RIFT_LOOT says', () => {
     const fell = (id: string, n: number) => {
       let own = 0; const boss = guardianIn(stepOf(id)!.zone)!, mine = armsFrom(boss, 'knight').map(a => a.name); expect(mine.length).toBeGreaterThan(0);
-      let s0 = newGame(5, zoneSeed(7, 'town'), { level: 60 }); s0.player.pos = { ...stoneAt(s0)! }; s0.recent.road = ROAD[ROAD.length - 1].id; s0 = step(s0, { ...idle, rift: { id } }).state;
+      let s0 = newGame(5, zoneSeed(7, 'town'), { level: 60 }); s0.player.pos = { ...stoneAt(s0)! }; s0 = step(s0, { ...idle, rift: { id } }).state;
       s0 = run(s0, 1).s;
       for (let k = 0; k < n; k++) {
         let s = structuredClone(s0); s.seed = k * 7919 + 1; const g = s.enemies.find(e => e.id === s.boss)!;

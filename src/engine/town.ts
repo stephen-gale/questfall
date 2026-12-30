@@ -58,6 +58,8 @@ export interface Town {
   flight: { at: Vec; face: number; land: Vec; roost?: { at: Vec; face: number }; beast?: Beast };
   /** Where the quest board stands: a settlement's by the middle of its green (`boardSpot`). */
   board?: Vec;
+  /** The sides it meets the water on, with no wall (maps/bridges.ts, WATERFRONT), and how far (m) its stone walls run out into it round its harbour. */
+  front?: { sides: Side[]; arm: number };
   /** Cut into rock rather than walled (Orgrimmar): nothing grows round it, only its own cliffs. */
   canyon?: boolean;
 }
@@ -135,6 +137,10 @@ export const walledOf = (k: string, side: Faction) => { const away = awayOf(k, s
 const SETTLE_BITS = 22;
 /** How many of its people's own things stand about a Horde town, and how many spots are tried for each: it goes in the barest. */
 const YARD_BITS = 16, YARD_TRIES = 300;
+/** How many sections a harbour town's stone walls run out into the water. */
+const HARBOUR_ARM = 3;
+/** How clear the foot of a dock is (m). */
+const QUAY = 6;
 /** What's being laid out: a wild zone's settlement, or the camp pitched at a dungeon's way in. */
 export type TownKind = 'settlement' | 'camp';
 
@@ -161,7 +167,7 @@ export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep =
 /** Lay out a town round `c` with gates on `sides` (toward the given points; the first is where you start), `wide` by
  *  `deep`: its gates open, a well, a few homes and a building or two about its green. (The cities are laid out by hand:
  *  capitals/, orgrimar.ts.) */
-export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'settlement', looks?: string[], walled = true, settle?: Settle, peoples?: Share[], [flier, beast]: [string, Beast] = FLIER): Town {
+export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'settlement', looks?: string[], walled = true, settle?: Settle, peoples?: Share[], [flier, beast]: [string, Beast] = FLIER, front: Side[] = [], quays: (Vec & { foot: boolean })[] = []): Town {
   const pick = <T,>(list: T[]) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
   const picked = pick(['blue', 'red', 'green', 'yellow'] as const), hamlet = pick(HAMLETS);
   const colour = settle?.banner ?? picked, name = hamlet;
@@ -196,18 +202,28 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       }
     }
   };
-  if (walled) (['n', 's', 'w', 'e'] as Side[]).forEach(wallRun);
+  if (walled) (['n', 's', 'w', 'e'] as Side[]).filter(s => !front.includes(s)).forEach(wallRun);
+  // (On the water its walls have no corner: they run on out into it and end in a tower, the harbour between them.)
+  const arm = walled && front.length && !kit && !settle?.stakes ? HARBOUR_ARM * seg : 0, jetty = (x: number, z: number, o: Vec, ns: boolean) => {
+    for (let k = 0; k < HARBOUR_ARM; k++) {
+      const at = { x: x + o.x * (k + 0.5) * seg, z: z + o.z * (k + 0.5) * seg };
+      pieces.push({ kind: `t_wall${own}`, ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, sy: 0.4 });
+      for (let f = -seg / 2; f <= seg / 2; f += 1.6) pieces.push({ kind: '_wall', x: at.x + o.x * f, z: at.z + o.z * f, rot: 0, scale: 1, r: 1 });
+    }
+  }, corner = (x: number, z: number): Vec | null => { const [h, v]: Side[] = [x < mid.x ? 'w' : 'e', z < mid.z ? 'n' : 's']; if (front.includes(h) && front.includes(v)) return null; const o = SIDE_OUT[front.includes(h) ? h : v], a = front.includes(h) || front.includes(v) ? arm : 0; return { x: x + o.x * a, z: z + o.z * a }; };
+  if (arm) for (const s of front) for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { const o = SIDE_OUT[s], end = corner(x, z); if (end && (o.x ? (o.x < 0) === (x === x0) : (o.z < 0) === (z === z0))) jetty(x, z, o, !!o.x); }
   // A tower at each corner, the south ones low; the north ones watchtowers (one of them); banners in the
   // town's colour either side of each gate.
   const watch = r() < 0.5 ? x0 : x1;
   // (The watchtowers set square to the walls, facing in.)
   const square = (x: number, z: number) => { r(); return Math.abs(x - mid.x) / wide > Math.abs(z - mid.z) / deep ? (x < mid.x ? Math.PI / 2 : -Math.PI / 2) : z < mid.z ? 0 : Math.PI; }; // (r(): as many draws as before)
-  for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) {
-    if (!walled) { r(); continue; } // (an open settlement: no towers)
-    const w = z === z0 && watch === x;
+  for (const [cx, cz] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) {
+    const end = corner(cx, cz);
+    if (!walled || !end) { r(); continue; } // (an open settlement: no towers; nor where the harbour is)
+    const { x, z } = end, w = cz === z0 && watch === cx && z === cz && x === cx;
     if (kit) { if (w && kit.watch) pieces.push({ kind: `t_watch_pt${kit.watch[0]}`, x, z, rot: 0, scale: 1, r: 1.8 }); continue; }
     if (settle?.stakes && !w) { r(); continue; } // (a palisade: its one watchtower, no stone ones)
-    pieces.push(w ? { kind: `t_watch_${paint}`, x, z, rot: square(x, z), scale: S, r: 2.2 } : { kind: `t_tower_${paint}`, x, z, rot: r() * 6.28, scale: S, r: 2, ...(z === z1 ? { sy: 0.45 } : {}) });
+    pieces.push(w ? { kind: `t_watch_${paint}`, x, z, rot: square(x, z), scale: S, r: 2.2 } : { kind: `t_tower_${paint}`, x, z, rot: r() * 6.28, scale: S, r: 2, ...(cz === z1 ? { sy: 0.45 } : {}) });
   }
   if (!kit?.gate) for (const g of gates) {
     const o = SIDE_OUT[g.side], along = { x: -o.z, z: o.x };
@@ -215,7 +231,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   }
   // The streets: from each gate in to the square in the middle.
   const inner = gates.map(g => ({ x: g.at.x - SIDE_OUT[g.side].x * 3, z: g.at.z - SIDE_OUT[g.side].z * 3 }));
-  const streets: [Vec, Vec][] = gates.map((g, k) => [g.at, inner[k]] as [Vec, Vec]).concat(inner.map(p => [p, c] as [Vec, Vec]));
+  const streets: [Vec, Vec][] = gates.map((g, k) => [g.at, inner[k]] as [Vec, Vec]).concat(inner.map(p => [p, c] as [Vec, Vec]), quays.filter(q => q.foot).map(q => [q, c] as [Vec, Vec])); // (and one from each of its docks)
   // (A big town: lanes across it too, a quarter of the way in from each side, so its blocks fill with houses.)
   if (big > 8) for (const f of [-0.25, 0.25]) {
     streets.push([{ x: x0 + 6, z: c.z + deep * f }, { x: x1 - 6, z: c.z + deep * f }], [{ x: c.x + wide * f, z: z0 + 6 }, { x: c.x + wide * f, z: z1 - 6 }]);
@@ -228,7 +244,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   const room = (p: Vec, rr: number) =>
     p.x - rr > x0 + 1.6 && p.x + rr < x1 - 1.6 && p.z - rr > z0 + 1.6 && p.z + rr < z1 - 1.6
     && streets.every(([a, b]) => segDist(p, a, b) > rr + 1.9)
-    && Math.hypot(p.x - start.x, p.z - start.z) > rr + 1.8
+    && Math.hypot(p.x - start.x, p.z - start.z) > rr + 1.8 && quays.every(q => Math.hypot(p.x - q.x, p.z - q.z) > rr + QUAY)
     && placed.every(q => Math.hypot(q.x - p.x, q.z - p.z) > q.rr + rr + 0.8)
     && [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].every(([x, z]) => Math.hypot(p.x - x, p.z - z) > rr + 3)
     && lanes.every(([a, b]) => segDist(p, a, b) > rr + 1)
@@ -511,7 +527,7 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     }
   }
   if (board) { pieces.push({ kind: 't_quest_board', ...board, rot: 0, scale: 1, r: 0 }); for (const x of [-0.6, 0.6]) pieces.push({ kind: '_board', x: board.x + x, z: board.z, rot: 0, scale: 1, r: 0.5 }); }
-  return { name, wide, deep, colour, x: mid.x, z: mid.z, gates, streets, lanes, start, pieces, folk, givers, hearth, flight, ...(board && { board }) };
+  return { name, wide, deep, colour, x: mid.x, z: mid.z, gates, streets, lanes, start, pieces, folk, givers, hearth, flight, ...(board && { board }), ...(front.length && { front: { sides: front, arm } }) };
 }
 
 /** The flight master's place in a settlement, as near FLY_OUT from its middle on the side `way` as leaves him, his beast and you room: where he and his

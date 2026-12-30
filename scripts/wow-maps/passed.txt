@@ -88,7 +88,7 @@ nerubian: Nerub'ar Corpse Harvester
 fleshgiant: Corp'rethar Guardian
 deathstalker: Blight Falconer
 mossflayer: Blightblood Troll, Drakuru Prophet, Servant of Drakuru, Drakuru's Guard
-spectralfootman: Forgotten Peasant, Forgotten Footman, Forgotten Rifleman, Forgotten Knight, Scourged Footman
+spectralfootman: Forgotten Peasant, Forgotten Footman, Forgotten Rifleman, Forgotten Knight, Scourged Footman, Cursed Marine, Cursed Sailor
 crusader: Unyielding Footman, Unyielding Knight, Unyielding Sorcerer
 phantommage: Tormented Citizen, Kirin'Var Apprentice
 orcspirit: Agitated Orc Spirit

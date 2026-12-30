@@ -1,6 +1,5 @@
-// The road of dungeons and raids (Steve 2026-12-24: "Scrap rifts and difficulty. They are chosen at the meeting stone. You can
-// advance to the next dungeon when the previous one is beat once"): every one is a step on it (ROAD), in WoW's order, each of
-// one difficulty, picked at the city's Meeting Stone. All are played the same (`isRift` in maps, State.rift): you step
+// The road of dungeons and raids (Steve 2026-12-24: "Scrap rifts and difficulty. They are chosen at the meeting stone"): every one is a step on it (ROAD), in WoW's order, each of
+// one difficulty, picked at the city's Meeting Stone, open from its level (Steve 2026-12-30). All are played the same (`isRift` in maps, State.rift): you step
 // in at its way in, its boss, its guardian, stands in his room from the start, and it's up to you to clear your way to him or run for
 // it (Steve 2026-12-25); he's down, and a portal takes you home (sim.ts runs it; the numbers are RIFT in tuning.ts). (The code still
 // calls it a rift.) Where you step out and what stands in your way: packs.ts.
@@ -48,25 +47,19 @@ export const ROAD: readonly Step[] = [
 /** The road as a side walks it: without the dungeon in the other's capital. */
 export const roadOf = (side?: Faction): readonly Step[] => side ? ROADS[side] : ROAD;
 const ROADS: Record<Faction, readonly Step[]> = { alliance: ROAD.filter(st => !closedTo(st.zone, 'alliance')), horde: ROAD.filter(st => !closedTo(st.zone, 'horde')) };
-const AT = new Map(ROAD.map((st, i) => [st.id, i]));
-export const stepOf = (id: string | undefined): Step | undefined => ROAD[AT.get(id ?? '') ?? -1];
+const AT = new Map(ROAD.map(st => [st.id, st]));
+export const stepOf = (id: string | undefined): Step | undefined => AT.get(id ?? '');
 /** What a step's called beside its place: the tier whose set it leaves your class, or, the second time round and none for you, that it's harder. */
 export const stepTier = (st: Step, cls: ClassId): string | null => st.set !== null && hasSet(cls, st.set) ? `Tier ${TIER_NAMES[st.set]}` : st.id.endsWith('+') ? 'Harder' : null;
 /** The step before one, on a side's road. */
 export const stepBefore = (id: string, side: Faction): Step | undefined => { const road = ROADS[side]; return road[road.findIndex(st => st.id === id) - 1]; };
-/** Whether a step is open to a side: from its level, once the one before it's been beaten (or it has, or it's no further than `road`, what a
- *  character from before the road had reached). */
-export const stepOpen = (level: number, recent: { rifts?: string[]; road?: string }, id: string, side: Faction): boolean => {
-  const st = stepOf(id), done = recent.rifts ?? [];
-  if (!st || closedTo(st.zone, side) || level < st.level) return false;
-  const last = stepBefore(id, side);
-  return !last || done.includes(id) || done.includes(last.id) || AT.get(id)! <= (AT.get(recent.road ?? '') ?? -1);
-};
+/** Whether a step is open to a side: from its level, whatever's been beaten (Steve 2026-12-30: "Dungeons shouldn't be locked until the previous one is
+ *  completed anymore": how hard it is keeps you out till you've the gear for it). */
+export const stepOpen = (level: number, id: string, side: Faction): boolean => { const st = stepOf(id); return !!st && !closedTo(st.zone, side) && level >= st.level; };
 /** How many are open: more than when you last looked, and the Meeting Stone glows (Steve 2026-12-24). */
-export const stepsOpen = (level: number, recent: { rifts?: string[]; road?: string }, side: Faction) => ROADS[side].filter(st => stepOpen(level, recent, st.id, side)).length;
-/** The furthest step a character from before the road had open: by level every one of the old world's dungeons, and by the hardest
- *  Nether Rift completed the places as hard. */
-export const roadReached = (level: number, bestRift = 0): string => ROAD.filter(st => st.level <= level && (st.hard <= 1 || (bestRift > 0 && st.hard <= bestRift + 9))).pop()?.id ?? '';
+export const stepsOpen = (level: number, side: Faction) => ROADS[side].filter(st => stepOpen(level, st.id, side)).length;
+/** Whether you've got as far as a step: it, or the one before it on your side's road, beaten (what a place leaves of a later set waits for that: setDrops.ts). */
+export const stepReached = (rifts: readonly string[] | undefined, id: string, side: Faction) => !!rifts?.includes(id) || !!rifts?.includes(stepBefore(id, side)?.id ?? '');
 
 import { manyBosses } from './packs';
 export { bossRoom, riftSpot, sparePacks, type RiftSpot } from './packs';

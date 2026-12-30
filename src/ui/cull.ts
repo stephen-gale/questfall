@@ -52,7 +52,11 @@ export class Eye {
   }
 }
 /** An object's own matrices worked out only while it shows (three.js does every hidden object's too). */
-function whenShown(this: THREE.Object3D, force?: boolean) { if (this.visible) THREE.Object3D.prototype.updateMatrixWorld.call(this, force); }
+/** One of a crowd standing just as it was drawn last (`held`): neither moved nor its bones worked out again this frame. */
+export function holds(root: THREE.Object3D) {
+  root.traverse(o => { const k = (o as THREE.SkinnedMesh).skeleton; if (k && k.update === THREE.Skeleton.prototype.update) k.update = function () { if (!root.userData.held) THREE.Skeleton.prototype.update.call(this); }; });
+}
+function whenShown(this: THREE.Object3D, force?: boolean) { if (this.visible && !this.userData.held) THREE.Object3D.prototype.updateMatrixWorld.call(this, force); }
 
 /** A big flat grid (a `PlaneGeometry` `nx` by `nz` squares, already shaped) cut into tiles of `n` squares, each with its
  *  own bounds, so those off the screen aren't drawn. `keep`: whether a tile (its box in the grid's own x, z) is wanted. */

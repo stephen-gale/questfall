@@ -7,7 +7,7 @@ import { GUARDIANS, type GuardianId } from './guardians';
 import { ORDER, type Step } from './rifts';
 import { rareId, ZONE_RARES } from './rares';
 
-/** At the steps of the set `at` (its place in SETS): `who` leaves these kinds, to all or only these classes; `set`: of another set than the place's; `needs`: once that step's open to you.
+/** At the steps of the set `at` (its place in SETS): `who` leaves these kinds, to all or only these classes; `set`: of another set than the place's; `needs`: once you've beaten that step or the one before it (stepReached).
  *  `who`: a boss, several that are one fight (a+b: a share each), `trash:<place>` (any pack of its ordinary mobs) or a rare elite (rareId). */
 interface Row { at: SetTier; who: string; kinds: string; to?: string; set?: SetTier; needs?: string }
 const rows = (at: SetTier, ...list: [who: string, kinds: string, to?: string, set?: SetTier, needs?: string][]): Row[] => list.map(([who, kinds, to, set, needs]) => ({ at, who, kinds, to, set, needs }));

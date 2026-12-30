@@ -70,10 +70,11 @@ function field(cells: Set<string>, deep: Set<string>) {
 }
 
 /** The sheet itself: a square over each cell that's wet or near it, in blocks so those off the screen aren't drawn. */
-function sheets(cells: Set<string>, middle: Set<string>, room: number): THREE.BufferGeometry[] {
+function sheets(cells: Set<string>, middle: Set<string>, room: number, not?: Set<string>): THREE.BufferGeometry[] {
   const near = new Set<string>();
   for (const k of cells) { const [x, z] = k.split(',').map(Number); for (let i = -room; i <= room; i++) for (let j = -room; j <= room; j++) near.add(`${x + i},${z + j}`); }
   for (const k of middle) near.delete(k);
+  if (not) for (const k of not) near.delete(k);
   return blocked(near);
 }
 function blocked(near: Set<string>) {
@@ -191,12 +192,12 @@ function sheetMat(kind: 'water' | 'lava' | 'sea', look: WaterLook, f?: ReturnTyp
   return m;
 }
 
-/** A sheet over these cells, `deep` the ones too deep to wade. Its meshes lie `y` over the ground. */
-export function wetSheet(kind: 'water' | 'lava', cells: Set<string>, deep: Set<string>, look: WaterLook, y: number, order: number): THREE.Group {
+/** A sheet over these cells, `deep` the ones too deep to wade. Its meshes lie `y` over the ground. `sea`: cells of open sea past the zone's edge, not drawn here (it has a sheet of its own), so no shore's drawn between them. */
+export function wetSheet(kind: 'water' | 'lava', cells: Set<string>, deep: Set<string>, look: WaterLook, y: number, order: number, sea?: Set<string>): THREE.Group {
   // (The middle, where nothing shows through, is drawn solid, so the ground under it isn't drawn at all; deep water there is the open sea's, with no shore to work out.)
-  const thick = kind === 'lava' ? cells : deep, middle = new Set([...thick].filter(k => { const [x, z] = k.split(',').map(Number); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (!thick.has(`${x + i},${z + j}`)) return false; return true; }));
-  const out = new THREE.Group(), f = field(cells, deep);
-  for (const [geos, mat] of [[sheets(cells, middle, SHEET[kind]), sheetMat(kind, look, f)], [blocked(middle), sheetMat(kind === 'water' ? 'sea' : kind, look, f, true)]] as const) for (const g of geos) {
+  const thick = kind === 'lava' ? cells : sea ? new Set([...deep, ...sea]) : deep, middle = new Set([...thick].filter(k => { const [x, z] = k.split(',').map(Number); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (!thick.has(`${x + i},${z + j}`)) return false; return true; }));
+  const out = new THREE.Group(), f = sea ? field(new Set([...cells, ...sea]), thick) : field(cells, deep), drawn = (s: Set<string>) => (sea ? new Set([...s].filter(k => !sea.has(k))) : s);
+  for (const [geos, mat] of [[sheets(cells, middle, SHEET[kind], sea), sheetMat(kind, look, f)], [blocked(drawn(middle)), sheetMat(kind === 'water' ? 'sea' : kind, look, f, true)]] as const) for (const g of geos) {
     const m = new THREE.Mesh(g, mat); m.position.y = y; m.renderOrder = order; m.receiveShadow = kind === 'water'; out.add(m);
   }
   return out;

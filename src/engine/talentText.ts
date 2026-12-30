@@ -29,7 +29,7 @@ const SAID: Partial<Record<keyof Effects, Line>> = {
   slowCrit: n => `+${pc(n)} chance to crit slowed enemies`, stunCrit: n => `+${pc(n)} chance to crit stunned enemies`, shieldDamage: n => `+${pc(n)} damage while a shield is on you`,
   guard: n => `Your shields hold ${pc(n)} more`, healing: n => `Your healing does ${pc(n)} more`, drink: n => `Heal for ${pc(n)} of the damage you deal`,
   leech: n => `Heal ${num(n)} a hit`, cleave: (n, _, __, call) => `${call('cleave')} hits ${n} more ${n > 1 ? 'enemies' : 'enemy'}`, multishot: (n, _, __, call) => `${call('multishot')} hits ${n} more ${n > 1 ? 'enemies' : 'enemy'}`,
-  trapStun: (n, _, __, call) => `${call('trap')} stuns for ${num(n)} s`, trapHeal: (n, _, __, call) => `${call('trap')} heals ${pc(n)} of your health`,
+  trapStun: (n, _, __, call) => `${call('trap')} stuns for ${num(n)} s longer`, trapHeal: (n, _, __, call) => `${call('trap')} heals ${pc(n)} of your health`,
   sweep: (_, __, ___, call) => `${call('overpower')} hits everything around you`, shock: (n, _, __, call) => `${call('charge')} stuns everything near where you land for ${num(n)} s`, catch: n => `Auto attacks hit ${num(n)} more ${n > 1 ? 'enemies' : 'enemy'}`,
   flurry: n => `After a crit, your next ${FLURRY} auto attacks come ${pc(n)} faster`, enrage: n => `Being hit makes your next ${ENRAGE} hits do ${pc(n)} more`,
   wound: n => `Crits do ${pc(n)} of their damage again over time`, clear: n => `Auto attacks have ${a(n)} chance to make your next ability free`,

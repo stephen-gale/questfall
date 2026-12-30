@@ -20,7 +20,7 @@ for (const cls of (E.CL ?? CLASSES.join()).split(',') as ClassId[]) {
   const run = (id: string) => {
     const s = newGame(900 + n * 13 + 1000 * +(E.SEED ?? 1), zoneSeed(7, 'town'), { ...buildOf(pr), level: 60, xp: 0, opened: true } as any); s.opened = true; setStyle(s, style as any); s.player.hp = s.player.maxHp = mods(s).maxHp; s.player.pos = { ...stoneAt(s)! };
     const P = new Play(s), got: string[] = [], orig = P.do.bind(P); (P as any).do = (i: any) => { const ev = orig(i) as any[]; for (const e of ev) if (e.type === 'pickup' && e.item.kind !== 'junk') { got.push(e.item); } return ev; };
-    P.do({ rift: { id } }); if (!P.s.rift?.on) throw new Error(`${id} did not open`);
+    P.do({ rift: { id, reset: true } }); if (!P.s.rift?.on) throw new Error(`${id} did not open`);
     P.play(1500, () => !P.s.rift?.on || P.s.boss !== null, undefined, () => true); const falls = P.deaths;
     P.play(1500, () => !!P.s.rift?.home || P.deaths > falls + 3, undefined, () => true); const won = !!P.s.rift?.home;
     const near = () => P.s.loot.filter(l => l.item.kind !== 'junk' && D(l.pos, P.s.player.pos) < 40).sort((a, b) => D(a.pos, P.s.player.pos) - D(b.pos, P.s.player.pos))[0];

@@ -24,7 +24,7 @@ interface Landing {
 }
 export const PACT_TOWNS: Partial<Record<ZoneId, Landing>> = {
   hillsbrad: { at: 'Tarren Mill' }, arathi: { at: 'Hammerfall' }, alterac: { at: [106, 92], sett: 'Frostwolf Village' },
-  hinterlands: { at: [140, 112], sett: 'Revantusk Village' }, plague: { at: 'The Bulwark' }, peaks: { at: [110, 30], sett: 'Flame Crest' },
+  hinterlands: { at: [144, 112], sett: 'Revantusk Village' }, plague: { at: 'The Bulwark' }, peaks: { at: [110, 30], sett: 'Flame Crest' },
   moonwood: { at: [130, 78], sett: 'Splintertree Post' }, desolace: { at: 'Shadowprey Village' }, dustwallow: { at: 'Brackenwall Village' },
   cove: { at: 'Valormok' }, felwood: { at: [48, 96], sett: 'Bloodvenom Post', was: 'moonwell' }, jungle: { at: "Grom'gol Base Camp", was: 'piratelanding' },
   borean: { at: 'Warsong Hold' }, howlingfjord: { at: 'Vengeance Landing' }, dragonblight: { at: "Agmar's Hammer" }, grizzly: { at: 'Conquest Hold' }, wintergrasp: { at: 'Warsong Camp', sett: 'Horde Landing' },

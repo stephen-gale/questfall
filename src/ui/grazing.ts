@@ -36,7 +36,7 @@ function depthOf(f: Figure, neck: Neck): number {
   const head = neck.chain[neck.chain.length - 1], pts: THREE.Vector3[] = [], floor = new THREE.Vector3();
   f.root.updateMatrixWorld(true); const inv = head.matrixWorld.clone().invert();
   f.body.traverse(o => {
-    const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || !m.visible || o.userData.outline) return;
+    const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || !m.visible || o.userData.shell) return;
     const at = m.skeleton.bones.indexOf(head as THREE.Bone), J = m.geometry.attributes.skinIndex, W = m.geometry.attributes.skinWeight; if (at < 0) return;
     for (let i = 0; i < J.count; i += 3) { let w = 0; for (let k = 0; k < 4; k++) if (J.getComponent(i, k) === at) w += W.getComponent(i, k); if (w > 0.6) pts.push(m.localToWorld(m.getVertexPosition(i, new THREE.Vector3())).applyMatrix4(inv)); }
   });

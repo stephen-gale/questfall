@@ -61,9 +61,10 @@ export const NODE = { scout: 12, reach: 3.2, alarm: 16, spare: 2, gap: 3.5, ring
  *  the health and `damage` × the blows of his kind, drawn `size` × bigger. */
 export const WANTED = { levels: 1, hp: 2.4, damage: 1.25, size: 1.1 };
 /** Rare elites (Steve, 2026-12-15; WoW's own, each in its own zone, 2026-12-23: rares.ts): one at most in a zone, `up` of the
- *  time, settled anew once `hold` s have been played (updateRare in sim.ts): its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
+ *  time, settled anew once `hold` s have been played (updateRare in sim.ts), on the maps only once you've been within `near` m of him; with only rares left to do as you came in
+ *  the next is out, and on the maps, `next` s after the last is slain (Steve 2026-12-30): its own name, `levels` above the rest, `hp` × the health and `damage` × the blows,
  *  drawn `size` × bigger, a silver winged frame; it always drops a blue (or the odd epic), and at level 60 is likelier to drop a piece of your epic set (EPIC.rare). */
-export const RARE = { up: 1 / 3, hold: 1200, levels: 1, hp: 3, damage: 1.35, size: 1.33 };
+export const RARE = { up: 1 / 3, hold: 1200, near: 35, next: 2, levels: 1, hp: 3, damage: 1.35, size: 1.33 };
 /** Reputations (reputation.ts; 2026-12-24; `on` false takes all of it out: what's earned, the Reputation screen,
  *  achievements and titles). `steps`: the points each standing starts at, WoW's own. A quest earns `quest`
  *  with whoever's zone it's for; a dungeon's kills `kill` × what they're worth (riftWorth) and completing it `clear`, so
@@ -431,7 +432,7 @@ export const ABILITIES = {
   ignite: { name: 'Ignite', level: 4, rage: 10 }, // as Serpent Sting: her target burns
   weakness: { name: 'Fire Vulnerability', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Fire Blast's target takes more from everything
   wandspec: { name: 'Wand Specialization', level: 26, rage: 0, bonus: 0.25 }, // a passive: Shoot deals this much more (WoW's)
-  nova: { name: 'Frost Nova', level: 6, rage: 15, radius: 5 }, // as Frost Trap, sprung at once round her
+  nova: { name: 'Frost Nova', level: 6, rage: 15, radius: 5, stun: 3, cooldown: 12 }, // as Frost Trap, sprung at once round her, and it freezes them first (Cone of Cold only slows)
   icelance: { name: 'Ice Lance', level: 12, rage: 0 }, // as Rapid Fire: after a crit (WoW's Fingers of Frost)
   pyroblast: { name: 'Pyroblast', level: 34, rage: 0 }, // as Kill Shot: a target under 20% health
   // The Rogue's (Focus for rage; Classic WoW's rogue moves): each works as its Warrior twin (TWIN), with its numbers.
@@ -442,7 +443,7 @@ export const ABILITIES = {
   eviscerate: { name: 'Eviscerate', level: 16, rage: 0 }, // as Execute: a target under 20% health
   expose: { name: 'Expose Armor', level: 14, rage: 0 }, // a passive, as Sunder Armor: Sinister Strike's target takes more
   riposte: { name: 'Riposte', level: 26, rage: 0 }, // as Overpower: after her target dodges or parries
-  fanofknives: { name: 'Fan of Knives', level: 40, rage: 20, more: 1.2 }, // as Thunder Clap: knives all round, slowing
+  fanofknives: { name: 'Fan of Knives', level: 40, rage: 20 }, // as Thunder Clap: knives all round, slowing
   garrote: { name: 'Garrote', level: 4, rage: 10 }, // as Rend: her target bleeds
   // The Priest's (Mana; Classic WoW's priest spells), each as its Hunter twin.
   smite: { name: 'Smite', level: 1, rage: -GIVES }, // as Concussive Shot: gives Mana, her target slowed (her first spell, holy: Steve 2026-12-19)
@@ -468,7 +469,7 @@ export const ABILITIES = {
   hammerjustice: { name: 'Hammer of Justice', level: 1, rage: -GIVES }, // as Charge, thrown (no rush): a stun and Mana
   judgement: { name: 'Judgement', level: 2, rage: 15 }, // as Heroic Strike
   sealcommand: { name: 'Seal of Command', level: 6, rage: 20, more: 1.6 }, // as Cleave
-  consecration: { name: 'Consecration', level: 4, rage: 10, more: 1.4 }, // as Rend: holy ground under his target
+  consecration: { name: 'Consecration', level: 4, rage: 15, more: 1.4 }, // as Rend: holy ground under his target
   crusader: { name: 'Judgement of the Crusader', level: 14, rage: 0 }, // a passive, as Sunder Armor: Judgement's target takes more
   reckoning: { name: 'Reckoning', level: 12, rage: 0 }, // as Overpower
   holywrath: { name: 'Holy Wrath', level: 26, rage: 20, more: 1.45 }, // as Thunder Clap
@@ -480,7 +481,7 @@ export const ABILITIES = {
   flameshock: { name: 'Flame Shock', level: 4, rage: 10 }, // as Serpent Sting
   stormstrike: { name: 'Stormstrike', level: 14, rage: 0 }, // a passive, as Hunter's Mark: Lightning Bolt's target takes more
   searing: { name: 'Searing Totem', level: 10, rage: 0 }, // a passive, as Tame Beast: a totem planted by him, throwing fire
-  earthbind: { name: 'Earthbind Totem', level: 22, rage: 15 }, // as Frost Trap: set at his feet
+  earthbind: { name: 'Earthbind Totem', level: 22, rage: 15, stun: 2.5, cooldown: 10 }, // as Frost Trap: set at his feet, and it holds them first (Thunderstorm only slows)
   earthshock: { name: 'Earth Shock', level: 12, rage: 0 }, // as Rapid Fire
   elemastery: { name: 'Elemental Mastery', level: 34, rage: 0 }, // as Kill Shot
   // The Druid's (each as its Warrior twin; Rage in Bear Form, Focus in Cat Form).
@@ -500,7 +501,7 @@ export const ABILITIES = {
   creepingrot: { name: 'Ebon Plague', level: 14, rage: 0 }, // a passive, as Sunder Armor: Frost Strike's target takes more
   thrall: { name: 'Raise Dead', level: 10, rage: 0 }, // a passive, as Tame Beast: a ghoul at his side
   grimanswer: { name: 'Rune Strike', level: 12, rage: 0 }, // as Overpower
-  gravechill: { name: 'Hungering Cold', level: 6, rage: 20, more: 1.15 }, // as Thunder Clap
+  gravechill: { name: 'Hungering Cold', level: 6, rage: 20, more: 1.15, stun: 3, cooldown: 12 }, // as Thunder Clap, and it freezes them first
   reap: { name: 'Soul Reaper', level: 34, rage: 0 }, // as Execute
   throttle: { name: 'Mind Freeze', level: 26, rage: 0 }, // as Pummel
   // The interrupts (Steve 2026-12-18, from a WoW clip: "enemy cast bars, and interrupts"): each pops up while your
@@ -527,9 +528,10 @@ export const HAMMER = { speed: 24, recover: 0.35 };
 export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, dual: 1.15 };
-/** The global cooldown, s after a move before another: none (Steve 2026-12-26, "Get rid of the global cooldown"; WoW's 1.5, 1 on Energy, till then, and 1.2 and
- *  1.0 before). Set above 0 it's back, with its sweep on the buttons; mobs' and bosses' health (TOUGH, bossHp) is weighed for the moves made without it. */
-export const GCD = 0, GCD_ENERGY = 0;
+/** The global cooldown, s after a move before another: WoW's (`rogue`: the Rogue and Cat Form), on trial again behind Settings → Gameplay (Steve 2026-12-30, "I want
+ *  to re test adding the global cooldown back in"; Input.paced). Off, as it is till switched on, there's none (Steve 2026-12-26). Mobs' and bosses' health (TOUGH, bossHp) is weighed
+ *  for the moves made without it, so with it on they've this share of it (`mob`, `boss`: [level, share]), to last as long. */
+export const GCD = { all: 1.5, rogue: 1, mob: [[1, 0.95], [10, 0.81], [30, 0.79], [48, 0.73], [60, 0.75]] as [number, number][], boss: [[1, 0.95], [17, 0.8], [44, 0.62], [60, 0.58]] as [number, number][] };
 /** The moves outside it: they neither wait for it nor start it (the interrupts: Pummel, Scatter Shot and their twins), as WoW's. */
 export const OFF_GCD: string[] = ['pummel', 'scatter'];
 /** The channelled spells, WoW's own (Steve 2026-12-25): standing still, one tick `every` s, each `each` times what the move
@@ -537,9 +539,9 @@ export const OFF_GCD: string[] = ['pummel', 'scatter'];
  *  tick), as does an interrupt, a heal, a shield or an escape; anything else pressed waits for its end. `beam`: held on
  *  the target, nothing flies. */
 export const CHANNELS: Partial<Record<AbilityId, { ticks: number; every: number; each: number; beam?: true; slow?: number }>> = {
-  missiles: { ticks: 5, every: 0.45, each: 1.52 / 1.5 },
+  missiles: { ticks: 5, every: 0.35, each: 1.2 },
   mindflay: { ticks: 3, every: 0.7, each: 1.05, beam: true, slow: 3 },
-  drainlife: { ticks: 5, every: 0.5, each: 0.6, beam: true },
+  drainlife: { ticks: 5, every: 0.4, each: 0.7, beam: true },
   drainsoul: { ticks: 4, every: 0.55, each: 0.52, beam: true },
 };
 /** An instant ability's animation (Rend, Overpower, Execute): the hit after `windup`. */
@@ -600,8 +602,8 @@ export const LEVEL_GAP = {
 export const RAGE = { max: 100, swing: 2.5, off: 0.5, hit: 2 };
 export type Resource = 'dread' | 'rage' | 'focus' | 'mana';
 export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'dreadknight' ? 'dread' : cls === 'archer' || cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
-/** This character's global cooldown, s. */
-export const gcdOf = (cls: ClassKey | undefined, style: Style) => cls === 'rogue' || (cls === 'druid' && style === 'two') ? GCD_ENERGY : GCD;
+/** This character's global cooldown, s (`paced`: State.paced). */
+export const gcdOf = (cls: ClassKey | undefined, style: Style, paced: boolean | undefined) => !paced ? 0 : cls === 'rogue' || (cls === 'druid' && style === 'two') ? GCD.rogue : GCD.all;
 /** Death Grip: how fast what it drags comes, as a knock (it slides and fades), and how near him it stops, m. */
 export const GRIP = { pull: 4.9, stop: 1.4, recover: 0.35 };
 /** A press made while a move is still on its way is kept this long, s, and goes off as soon as it can: `after` s past the
@@ -1404,11 +1406,23 @@ export const FIELD = { blow: [[1, 1.25], [10, 2.5]] as [number, number][], like:
  *  packs, have `deep` of it, [how hard the dungeon is (Step.hard), share], its bosses `boss` of theirs, and whoever fights beside a boss `aid`: in a set the skills do
  *  most of the work, and there are fewer of them now. A quest's boss has his own (bossHp). */
 export const TOUGH = { at: [[1, 3], [5, 4.6], [10, 4.1], [20, 4], [30, 4.95], [40, 7], [50, 8.8], [60, 10.3]] as [number, number][], like: 150, close: 0.4, pair: 0.72, three: 0.5, aid: [[1, 0.28], [10, 0.16], [30, 0.11]] as [number, number][],
-  deep: [[1, 0.34], [10, 0.29], [30, 0.23], [80, 0.205]] as [number, number][], boss: [[1, 0.5], [10, 0.4], [30, 0.36], [70, 0.34]] as [number, number][] };
+  deep: [[1, 0.31], [10, 0.26], [30, 0.205], [80, 0.185]] as [number, number][], boss: [[1, 0.7], [2, 0.7], [9, 0.86], [11, 0.96], [30, 0.86], [70, 0.82]] as [number, number][] };
 /** An ordinary mob in a dungeon or raid beside the same kind out in the zones at its level (Steve 2026-12-29: "Mobs in dungeons and raids should be
  *  stronger than in outdoor zones"): never less than `hp` × its health or `blow` × its blows and shots. The harder places' own numbers (TOUGH.deep, RIFT) take over once
  *  they're more, a blow or shot there `least` × as hard as those say: their packs were of four before, each softer. */
-export const DEEP = { hp: 1.2, blow: 1.2, least: 1.15 };
+export const DEEP = { hp: 1.1, blow: 1.1, least: 1.15 };
+/** Diablo mode (Steve 2026-12-30: "4x more mobs. Reduce health and damage of mobs to balance difficulty. Allow players to dodge spells and attacks", by
+ *  moving "out the way of attacks"), off till it's switched on in Settings: each pack `many` times as big, each of them with `hp` of its health, landing `blow`
+ *  of its blows and worth a `many`th of the XP, coin, junk and healing. A slay quest asks for `slay` × as many, a collect quest's things come `slay` × as seldom.
+ *  A camp wakes `wake` m off, nearer than ordinarily, so there are fewer about that you can't see. Bosses, rare elites and villains are as they were, but every blow, shot and charge is aimed where you stood: it misses once you're out of the
+ *  ground it marks (`blowGround`; a great blow's `arc` wide each side); a charge runs `lane` m, straight. Your auto attack and Primary catch the `most` nearest
+ *  within `splash.radius` m of their target for `share` of the damage. Now and then (`elite.chance`) a pack outdoors has a leader too, `elite.hp` × as hardy
+ *  as a dungeon's for its mode, leaving a green or better `elite.loot` of the time. */
+/** The ground a blow takes in Diablo mode, as it's drawn and as it lands: `far` m from the middle of whoever strikes, `half` radians each side of where he faced
+ *  (`reach`: a great blow's own). Always a little further than he begins one from. */
+export const blowGround = (t: EnemyType, reach?: number) => { const d = ENEMIES[t], touch = d.radius + PLAYER.radius;
+  return reach !== undefined ? { far: touch + reach + DIABLO.leeway, half: DIABLO.arc } : { far: Math.max(d.reach + 0.45, d.reach * 0.8 + touch - 0.4 + DIABLO.leeway), half: d.arc / 2 }; };
+export const DIABLO = { many: 4, wake: 40, hp: 0.25, blow: 0.4, slay: 3, leeway: 0.35, arc: 1.2, lane: 18, splash: { radius: 2.5, most: 3, share: 0.5 }, elite: { chance: 0.12, hp: 2.5, loot: 0.35 } };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
   const k = at.findIndex(([l]) => l >= n);
@@ -1584,10 +1598,18 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
  *  you'd land. The portal home opens `near` m off you, and has to be `away` m clear of you before it
  *  takes you. `tap` m: the Meeting Stone's reach. `xp`: what a kill in one is worth of its XP
  *  outdoors, bosses aside: its packs stand so close that a level and a half came before the boss did (Steve 2026-12-25; 0.4 until kills everywhere were halved that evening; 0.3 till its packs were fewer and smaller, 2026-12-29). */
-export const RIFT = { level: 60, xp: 0.35, pack: 9, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.45, last: 0.75, half: 2, halfTo: 7, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [15, 22, 40], beside: 12, bare: 14, notice: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
+// (`quick`: how long its bosses rest between blows beside their kind elsewhere, and `blow` how hard each is, by how hard the place is: Steve 2026-12-30, trash was "harder than the bosses".
+//  `other`: a dungeon's bosses besides the last, beside a guardian, the same way; a raid's are `side`.)
+export const RIFT = { quick: 0.2, blow: [[1, 0.7], [10, 0.7]] as [number, number][], level: 60, xp: 0.35, pack: 9, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.45, other: [[1, 1.2], [2, 1.1], [4, 0.85], [11, 0.6]] as [number, number][], last: 0.75, half: 2, halfTo: 2, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [15, 22, 40], beside: 12, bare: 14, notice: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
+/** A quest's boss out in the zones no longer flinches at your blows either (Steve 2026-12-30, picking "Quest bosses stop flinching, tuned to stay fair"): how hard each of
+ *  his own lands now that he gets to strike them all, [your level, times], straight between, `soft` × that on
+ *  the classes who bore it worst, and `paced` × on a Mage with the global cooldown on. Measured: scripts/playtest/questboss.ts. */
+export const LAIR = { blow: [[1, 0.85], [15, 0.8], [30, 0.85], [45, 1]] as [number, number][], soft: { mage: 0.65, warlock: 0.7, shaman: 0.8, druid: 0.85 } as Partial<Record<import('./loot').ClassId, number>>, paced: 0.7 };
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
- *  The boss's escort and helpers count as him. Each gates the next. (Hunter and Shaman had bonuses here, and the Mage a bigger one, until the bot playtest of 2026-12-25: they never lost.) */
-export const BOSS_CLASS: Partial<Record<import('./loot').ClassId | 'cat', { dealt?: number; taken?: number }>> = { mage: { dealt: 0.95, taken: 0.8 }, warlock: { dealt: 1.1, taken: 0.9 }, priest: { dealt: 1.2, taken: 1.4 }, paladin: { dealt: 1.2 }, dreadknight: { dealt: 1.25 }, cat: { dealt: 0.8 } };
+ *  `early`: is hit up to Tier 0.5, in place of `taken`; `paced`: and × this with the global cooldown on, from Tier 0.5; `heal`: how much of its healing in the fight does it good.
+ *  Measured 2026-12-30, once bosses no longer flinched (scripts/playtest/guardian.ts). */
+export const BOSS_CLASS: Partial<Record<import('./loot').ClassId | 'cat', { dealt?: number; taken?: number; early?: number; paced?: number; heal?: number }>> = { knight: { taken: 0.46 }, archer: { paced: 0.45, taken: 0.65 }, mage: { paced: 0.3, dealt: 0.95, taken: 0.6, early: 0.75 }, rogue: { taken: 0.6 }, priest: { paced: 0.75, dealt: 1.2, taken: 2.5, early: 1.4, heal: 0.3 }, warlock: { paced: 0.5, dealt: 1.1, taken: 0.68, early: 0.9 },
+  paladin: { dealt: 1.2, taken: 1.18, early: 1.3 }, shaman: { paced: 0.5, taken: 1.9, early: 0.8, heal: 0.35 }, druid: { paced: 0.8, taken: 1.75, early: 0.9, heal: 0.4 }, dreadknight: { dealt: 1.25, taken: 0.55, early: 1.2 }, cat: { dealt: 0.8, taken: 1.5, heal: 0.4 } };
 /** What a dungeon's bosses leave (Steve 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss
  *  drops a token and set piece, sub bosses drop a non set epic"), always: the piece any of its set's, had already or not ("like in wow. Makes it
  *  that much sweeter the right piece drops"), and Tier 0's places the same ("anything with a set piece should drop from the final boss. Other bosses a standalone

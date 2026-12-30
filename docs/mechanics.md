@@ -53,8 +53,8 @@ stats. Everything is saved in the browser (`warrior-character`).
   own, opened by the **bag** button above the Hearthstone (its picture the biggest bag bought, items in it / slots on it, e.g. 3/12, a
   red dot for something new; Loot shows the same bag): the bag's name and slots, your money, then a grid of every slot,
   item icons, each with a green ▲ or red ▼ when it's worth more or less than what's worn in its slot (for a one-handed
-  weapon, the lesser of the two hands; none when equal; ▲ for an empty slot). Its worth is its item level (for armour and weapons, the
-  level its shown Armour or Damage stands for, so a level up that rounds to the same armour gains nothing; for a quiver or orb, which has neither, nothing) plus its
+  weapon, the lesser of the two hands; none when equal; ▲ for an empty slot). Its worth is its base (a weapon's
+  Damage by the points of your main attribute that would have you hit as hard, 1.5 to 3 a weapon level, half that with two weapons out; Armour by the Stamina that would keep you up as long, about 0.15 a point at level 19: Steve 2026-12-30; a level up that rounds to the same number gains nothing; a quiver or orb has none) plus its
   attributes, weighted by class: each point of the main attribute (a Warrior's Strength, a Hunter's Agility) 1, of
   Stamina 0.5, of a Warrior's or Paladin's Agility 0.3, of Spirit 0.25, and nothing for an attribute that isn't the
   class's (a caster's Agility, a Hunter's, Rogue's or Druid's Strength; Steve 2026-12-23). Tap one to compare it with
@@ -671,6 +671,7 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   | Best of Ten | slay | bested 10 champions | Argent champions | every kill | 200 |
   | Reaping What They Sow | slay | slay 9 soulguards | Soulguard Reavers | every kill | 200 |
   | The Whole Shift | slay | rest 10 phantoms laid to | Phantoms | every kill | 200 |
+  | The Third Fleet (the Wetlands) | slay | rest 10 Cursed Marines laid to | Cursed Marines | every kill | 200 |
   | Mind Your Head | slay | break 6 moulten giants | Molten Giants | every kill | 200 |
   | Changing of the Guard | slay | break 10 deathtalons | Deathtalons | every kill | 200 |
   | Blood Is Thicker | slay | slay 10 gurubash trolls | Gurubashi trolls | every kill | 200 |
@@ -836,11 +837,10 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   With the bag full, what doesn't fit stays in the body ("Bag full"), and a body holding anything of yours never sinks
   away, and its mob doesn't come back while it does (nothing earned runs out with time). Only a quest's reward with a
   full bag still lands at your feet under a beam; walk within **2.6 m** to pick it up.
-- **The arrow** (off unless switched on: Settings → Waypoint arrow, `warrior-guide`; always on, to a giver, for a character below level 3 with no quest taken, `GUIDE_UNTIL`, so a new player finds the first givers) is a guide, as in Diablo III, sitting at the edge of the screen on the side the target is (clear of the
-  bars at the top and the buttons at the bottom). It **always** points to the nearest of the taken quests' mobs (one already
-  up, or the nearest camp of them), or a giver with a quest done (or, with nothing taken, one with a quest on offer), **down the way you'd walk**: it finds the shortest way along the paths and trails
+- **The waypoint arrow** (only for a character below level 3 with no quest taken, to a giver, `GUIDE_UNTIL`, so a new player finds the first givers, and for a ghost, to its corpse; no setting since 2026-12-30, the quest arrow does the rest) is a guide, as in Diablo III, sitting at the edge of the screen on the side the target is (clear of the
+  bars at the top and the buttons at the bottom). It points **down the way you'd walk**: it finds the shortest way along the paths and trails
   and through the areas' passages and open cells (Feralas' glades and the woods' edges too; never across an area's wall) and points at a spot 12 m
-  along it, worked out four times a second. While a boss is up it points to him. Hidden once the target's on screen, or within 12 m.
+  along it, worked out four times a second. Hidden once the target's on screen, or within 12 m.
 - **The quest arrow** (Steve, 2026-12-19; no active quest to pick since 2026-12-27): a golden arrow head round your character
   (`#qarrow`, `view.questArrow`) points the way to the closest objective of any quest you're on in the zone
   (`questWay` in `sim.ts`): the nearest mob out (or a camp of them), boss, villain or thing to find or use. All done, the quest
@@ -862,7 +862,7 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   or three make a fan before you and six or seven a ring (closer together if there isn't the room). One still in another's way steps round before it strikes, for a second at most. A boss, and any in the middle of a blow or stunned, stays put and the others make room. Those waiting
   their turn stand behind, and casters and archers spread out at their own distance. The same round your pet. One running you down in a dungeon comes straight at you.
 - No one blow takes more than **70%** of all your health (`PLAYER.most`).
-- Health comes back at **8 per second**, or **4% of it all** a second if that's more (`PLAYER.regenShare`), after **5 s** without being hurt.
+- Health comes back at **8 per second**, or **4% of it all** a second if that's more (`PLAYER.regenShare`), after **5 s** without being hurt; not while a boss is fighting you, in a dungeon, a raid or his lair.
 - Stats are kept behind the scenes (time played, enemies defeated and a count of each enemy type, greens found)
   for the achievements; there's no Stats screen.
 
@@ -1392,13 +1392,13 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   him, easing in and out (a damped spring, at most about 63°/s); and a push on the stick keeps the direction it had
   when it started until you let go, so he runs straight while the camera comes round; the stick pushes relative to the view (up is the way the camera looks). **Top-down**: the original high
   view, always looking north. With the behind camera, scenery standing between it and him dithers away round the line
-  to him, so he's never hidden. Settings → Camera switches between them (kept in the browser, `warrior-camera`); Settings → Zoom brings either closer
+  to him, so he's never hidden. Settings → Gameplay switches between them (kept in the browser, `warrior-camera`); Settings → Gameplay → Zoom brings either closer
   or further out, 70–160%, more is closer (`warrior-zoom`). Settings → View distance: Normal (1.5×: the haze from 72 to 150 m
   from the camera, scenery built round him to 102 m), Far (the default, 2×) or Farthest (2.5×), all times the original
   view (the haze from 48 to 100 m, scenery to 68 m): the haze, the scenery built round him, the townsfolk shown round
   a town and the camera's far plane all scale with it (`SIGHT` in `src/ui/world.ts`; `warrior-sight`; the
   grass stays within about 40 m). Mobs show from 90 m (camps wake there); those over 45 m from the camera animate every
-  second frame, over 75 m every fourth, to keep the cost down. Settings → Frame rate shows frames a second and the adaptive resolution top middle (`warrior-fps`).
+  second frame, over 75 m every fourth, to keep the cost down. Settings → Graphics → Frame rate shows frames a second and the adaptive resolution top middle (`warrior-fps`).
 
 - **His frame** (beside and under him, on the left, 112 px wide and inset from the edge, as WoW's player frame: his portrait, with his name, health and rage stacked under it; his target's frame mirrored on the right, both aligned at the top). His portrait: his head as he's dressed (live: idling, blinking, now and then rolling his neck), the level on the frame's lower left, a red dot
   on its upper right when there's an upgrade in the inventory or a piece of gear has gone on by itself (picked up into
@@ -1419,8 +1419,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   else a gold ! if there's one you can take, else a grey ? (taken, not yet done). Over their heads the marks are big and
   chunky too, bobbing gently. With any of the zone's quests to hand in, its **bounty board** has the gold **?** on both maps, as over the board itself
   (Steve 2026-12-28); past the mini map's window it sits at its edge with a gold pointer out to the rim, whatever else is marked.
-- **The mini map** (top-right corner, round): north up (Settings → Mini map turns it with the view instead, up the way the camera
-  looks, `warrior-mapnorth` `0`), an N on its rim, the warrior a white arrow in the middle pointing his way, 126 m
+- **The mini map** (top-right corner, round): north up, an N on its rim, the warrior a white arrow in the middle pointing his way, 126 m
   each way. Tap it for **the zone map**, the whole zone north up with him on it, titled with its name and level (the game waits; × closes): the forest's paths and clearings, the rock ridges, the town and the areas (their open ground lighter, the
   swamp's water blue).
 
@@ -1456,8 +1455,8 @@ block button, no parry window.
   The first time one runs the same way for 5 s (give or take 30°) out of a fight: "Double tap Primary button to auto run", for 4 s or till they do, the big button lit; never to one
   who has already used auto-run, and a hint already up is left 4 s first (Steve 2026-12-27).
   What's been done counts for every character on the
-  device; one already at level 10 when hints came in is past them all. Settings → Gameplay: **Helper tips** off hides them,
-  **Reset hints** brings them all back.
+  device; one already at level 10 when hints came in is past them all. Settings → Gameplay → **Helper tips** off hides them;
+  on again, each is shown afresh.
 - **Movement** (Settings → Gameplay → Movement, `questfall-joystick`): **Drag** (a phone's default), **Joystick** (the
   tablet's fixed joystick, a tablet's default; smaller on a phone, `PAD_PHONE` in `layout.ts`, the bag, Hearthstone and
   Auto-run in its arc) or **Arrows** (Steve 2026-12-19, WoW's WASD): four arrow keys in an inverted T bottom left
@@ -1488,7 +1487,15 @@ block button, no parry window.
 | Dual wielding | 1.8 s | 29 main hand, 14.5 off hand | 24 |
 
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
-- **No global cooldown** (`GCD` 0; Steve 2026-12-26): only a move on its way to landing, its own cooldown and its cost hold the next. A button cooling goes dark and clears
+- **No global cooldown** (Steve 2026-12-26) unless it's switched on in Settings → Gameplay, on trial (Steve 2026-12-30): then WoW's, 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept, shown by a thin ring round the big button (or as picked under Cooldown display),
+- **Diablo mode** (Steve 2026-12-30; Settings → Gameplay, off till switched on; `DIABLO`, `blowGround` in `tuning.ts`, `setDiablo` in `sim.ts`, `diablo.test.ts`), for any character at any time, in zones, dungeons and raids alike, never with the global cooldown:
+  - **Four times the mobs**: every pack is 4 × as big, close about its first. Each has 25% of its health and lands 40% of its blows, and gives a quarter of the XP, healing and cooldown a kill gives; one kill in four leaves what one used to (junk, coin, companions, mounts, standing). Bosses, their helpers, rare elites and named villains are as many and as strong as ever.
+  - **Quests**: 3 × as many to slay, and a collect quest's things a third as often, as many asked for. Switched mid-quest, the count is turned to match.
+  - **You step out of attacks**: a blow is aimed as it begins and lands only on the ground it marks (before it, its reach and arc); a shot flies straight at where you stood when it was let go; a boss's charge runs 18 m straight, down a lane marked first, and great blows mark theirs. No mob's blow follows you, and none dazes. Dodge, parry and block from gear still count for what does reach you. Rings on the ground are as ever.
+  - **Splash**: your auto attacks and your Primary catch the 3 nearest within 2.5 m of their target for half the damage. All else that's aimed at one still hits one.
+  - **Elite packs**: 12% of whole packs outdoors from level 8 have a leader (`LEADER`), 2.5 × as hardy as his kind's in a dungeon beside the rest, who leaves a green or better 35% of the time. Dungeons' leaders come as often as ever.
+  - **On the screen**: nameplates on your target, leaders, rares, villains and bosses alone, small bars on whoever's hurt; past 18 mobs in sight those only standing or walking are drawn afresh every second frame, past 40 every third (`CROWD`, `view.ts`), and camps wake 40 m off, not 50.
+  and mobs and bosses with less health (a mob's 95% to 73%, a boss's 95% to 58%, by level) so fights last about as long. Off, only a move on its way to landing, its own cooldown and its cost hold the next. A button cooling goes dark and clears
   clockwise behind a bright hand, counting down in seconds, then glints; one waiting its turn is ringed in its colour.
 - **Where you step never decides a hit** (Steve 2026-12-27: "dodges and misses are not based on character movement but stats"). A blow
   begun with you in reach keeps up with you and lands; a shot (yours or theirs) follows whom it's for, always at least 8 m/s faster than you
@@ -1531,7 +1538,7 @@ block button, no parry window.
 - **Nameplates** (Classic WoW's): your target's lit, the others within 24 m dimmed (at most 10, nearest first, stacked
   clear of each other); each its name on a soft shade, health, level, the quest sword on a gold medal, its debuffs over it and its cast bar under it. Each debuff's icon, there and in your target's frame, darkens round from the top as its time runs out (`debuffTime`, `sim.ts`), and in its last 1.2 s grows, shakes, drops and fades, gone just as the debuff is (`ENDING`, `src/ui/debuffRow.ts`).
   With more than four up, only your target's, rares' and villains' keep their names (Steve 2026-12-23).
-  Settings → Interface → Nameplates: All enemies (the default) or Target only.
+  Settings → Gameplay → Nameplates: All enemies (the default) or Target only.
 - **Crits** (from Cruelty and Agility) double a hit's damage (more with Impale).
 - Hits have hit-stop: 50 ms (a swing), 80 ms (Charge), 100–160 ms (abilities), 70 ms on a crit.
 - **No blow moves a living mob** (Steve, 2026-12-28): it rocks back where it stands, harder for a heavy blow or a crit (`JOLT` in `src/ui/view.ts`). Only the blow that kills it knocks the body back (`THROW`).
@@ -1544,10 +1551,10 @@ rhythmic and intentional", and "hacking through wolves and bears just feels odd"
 - **Out in the zones** beasts, elementals, plants and dragons stand **alone** (`lives`), and so do the heavies; folk stand in **twos** (`ARPG.out`), and the little
   and the many (kobolds, murlocs, gnolls, goblins, imps, ghouls, bandits...) in **threes** (`ARPG.crowd`), each a little frailer (×0.72 and ×0.5; 0.8 and 0.62 till 2026-12-27, when auto attacks stopped splashing).
 - **In dungeons and raids** (`ARPG.pack`) 2 to a pack, 3 from level 30, the heavies always two. **Every one is stronger than its kind outdoors** (Steve 2026-12-29: "Mobs in dungeons and
-  raids should be stronger than in outdoor zones"; `DEEP`): at least **1.2×** the health it would have in a zone at its level, and blows and shots at least **1.2×** as hard. The harder places' own numbers take over
-  once they come to more: the health above × `TOUGH.deep` (29% at Tier 1, 20.5% in Northrend) × the place's (the table under Dungeons and raids), and its damage × 1.15 (`DEEP.least`).
+  raids should be stronger than in outdoor zones"; `DEEP`): at least **1.1×** the health it would have in a zone at its level, and blows and shots at least **1.1×** as hard (1.2× till Steve found them harder than the bosses, 2026-12-30). The harder places' own numbers take over
+  once they come to more: the health above × `TOUGH.deep` (26% at Tier 1, 18.5% in Northrend) × the place's (the table under Dungeons and raids), and its damage × 1.15 (`DEEP.least`).
   Until then they had a third of the health outdoors and under half the damage up to level 60, in packs of 3, and 4 from level 20. A boss's escort and helpers have less health (`TOUGH.aid`) and hit as before.
-- **Bosses:** a zone's about 25 s (`bossHp`). A dungeon's or raid's has half its old health at first, a third in the later raids (`TOUGH.boss`).
+- **Bosses:** a zone's about 25 s (`bossHp`). He never flinches at your blows (Steve, 2026-12-30), and since he gets to strike them all, each lands 0.8× to 0.85× as hard up to level 30, rising to 1× at 45, and softer still on a Mage (0.65×), Warlock (0.7×), Shaman (0.8×) and Druid (0.85×) (`LAIR`; a Mage 0.7× of that with the global cooldown on). A dungeon's or raid's has 0.7× to 0.96× of what his health was, by how hard the place is (`TOUGH.boss`).
 - **A kill is worth more**, there being fewer: XP (`ARPG.kill`), copper, junk, 8% of your health back (3% before), and three times the chance of a companion or rare mount.
 - **The first quest** (`OPENING`): a new character's first quests are all to slay or loot mobs that fight, in WoW's own starting zones (Elwynn Forest, Dun Morogh, Teldrassil,
   Tirisfal, Durotar, Mulgore: `ZONE_LEVEL` 1). Landing for the first finds its nearest camp an easy one: half its health, hitting for about a third (3 at most), each sure to have the
@@ -1632,7 +1639,10 @@ passives take none.
 - The Skills screen lists only what's learnt, under **Primary** (the big button's), **Secondaries** (the four slots') and **Procs** (the pop-ups).
 - **Damage** below is in units of a normal swing, as the core moves'. Whatever deals none has one rank; the rest get a rank every eight levels.
 - Nothing you ready runs out with time: "your next 12 auto attacks" are counted in blows.
-- **Every class has a pair that works together** (Steve 2026-12-27; `SYNERGY`, `Skill.perDot`, `fresh`, `renew`): Rend and Overpower, Serpent Sting and Chimera Shot, a chill and Ice Lance, Garrote and Envenom (Vanish and Ambush), Shadow Word: Pain and Mind Blast, curses and Chaos Bolt, Hammer of Justice and Judgement, Flame Shock and Lava Burst, bleeds and Mangle, sicknesses and Obliterate.
+- **Every class has a pair that works together** (Steve 2026-12-27; `SYNERGY`, `Skill.perDot`, `fresh`, `renew`): Rend and Overpower, Serpent Sting and Chimera Shot, a chill and Ice Lance, Garrote or Instant Poison and Envenom (Vanish and Ambush), Shadow Word: Pain and Mind Blast, curses and Chaos Bolt, Immolate and Soul Fire, a slow and Explosive Shot, Hammer of Justice and Judgement, Flame Shock and Lava Burst, bleeds and Mangle, sicknesses and Obliterate.
+- **Every ability has a job of its own in its class** (Steve 2026-12-30: "not 2 that do the same thing or there's a newer one makes an older one redundant ... choosing a loadout is just based on playstyle preference"):
+  no move may be beaten by another of its class's at everything at once: damage on one, damage on three, cost, cooldown and what else it does (`skills.test.ts`). Measured with `loadouts.mjs` (`scripts/playtest`): at level 60 the best set of buttons with an attack in it is within about 12% of the best without it,
+  on one enemy, a pack or a boss (Vanish, the interrupts, heals, shields and stuns earn their place otherwise).
 - **What makes each class its own** (`IDENTITY`), always on:
   - Warrior: a kill with Execute readies the Primary.
   - Hunter: the pet hits a marked target 30% harder.
@@ -1661,12 +1671,12 @@ in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-hand
 | Thunder Clap | 6 | 20 | 2.5 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Execute | 34 | 0 | Only on a target under 20% health: 3 units |
 | Pummel | 26 | 0 | Pops up while your target is casting a spell (see Enemy spells) in your reach: breaks it off, and its caster can't cast for 6 s (it comes at you in melee meanwhile). No damage, one rank |
-| Whirlwind | 16 | 25 | Goes with you: 5 ticks, 0.4 s apart, 0.6 units to everything within 4 m. 8 s cooldown |
+| Whirlwind | 16 | 25 | One great spin: 3.6 units to everything within 4 m. 8 s cooldown (Bladestorm is the one that goes on) |
 | Victory Rush | 20 | 20 | 1.6 units; heals 12% of your health. 6 s cooldown |
 | Mortal Strike | 28 | 30 | 5 units. 6 s cooldown |
 | Heroic Leap | 36 | +30 | 1.2 units to everything within 4.5 m of the target; stunned 0.6 s (not bosses); you leap to it. Range 12 m. 5 s cooldown, 2 charges |
 | Intimidating Shout | 40 | 15 | Everything within 6 m; stunned 3 s (not bosses). 15 s cooldown |
-| Concussion Blow | 44 | 15 | 3 units; stunned 4 s (not bosses). 12 s cooldown |
+| Concussion Blow | 44 | 15 | 2 units; stunned 4 s (not bosses). 12 s cooldown |
 | Bladestorm | 50 | 40 | Goes with you: 8 ticks, 0.4 s apart, 1 units to everything within 5 m. 20 s cooldown |
 
 - **Learning something** at a level up (an ability, a fighting style, the horse) pauses the game on a card: its
@@ -1713,12 +1723,12 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Rapid Fire | 12 | 0 | Ready once she crits (it keeps till used, or till nothing is fighting her): another instant shot, 1.6 units |
 | Kill Shot | 26 | 0 | Only on a target under 20% health: 3 units |
 | Scatter Shot | 34 | 0 | Pops up while her target is casting a spell in bow range: breaks it off, and its caster can't cast for 6 s (it comes at her in melee meanwhile). No damage, one rank |
-| Aimed Shot | 14 | 25 | 2.8 units. 6 s cooldown |
-| Explosive Shot | 24 | 25 | 2.4 units to everything within 3.5 m of the target. 4 s cooldown, 2 charges |
-| Kill Command | 28 | 20 | 4 units; dealt by the pet. 6 s cooldown, 2 charges |
+| Aimed Shot | 14 | 25 | 3.2 units; 60% more above 75% health, its button glowing gold while it would be, as Ambush's. 6 s cooldown |
+| Explosive Shot | 24 | 25 | 2.4 units to everything within 3.5 m of the target; half as much again on whatever is slowed (Frost Trap, Concussive Shot, Disengage). 4 s cooldown, 2 charges |
+| Kill Command | 28 | 20 | 3.7 units; dealt by the pet. 6 s cooldown, 2 charges |
 | Volley | 32 | 30 | On the ground: 6 ticks, 0.5 s apart, 0.8 units to everything within 5 m. 8 s cooldown |
 | Disengage | 36 | +30 | 1.4 units to everything within 4 m of the target; slowed 4 s; you spring back. 5 s cooldown, 2 charges |
-| Bestial Wrath | 44 | 25 | The pet's next 10 attacks hit 100% harder. 20 s cooldown |
+| Bestial Wrath | 44 | 25 | The pet's next 10 attacks hit 60% harder. 20 s cooldown |
 | Chimera Shot | 50 | 35 | 6 units; starts every damage over time of yours on it afresh. 8 s cooldown |
 
 - **The quiver** slot opens at level **16** (no quivers drop before); a quiver carries attributes only, half an item's
@@ -1743,11 +1753,11 @@ spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is 
 |---|---|---|---|
 | Fire Blast | 2 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana |
 | Frostbolt | 1 | +30 | As Concussive Shot: costs none, gives 30 Mana (from level 2). 0.9 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 4 s cooldown (2.4 at level 1) |
-| Arcane Missiles | 10 | 20 | **Channelled**, 2.25 s: five violet missiles at her target, one every 0.45 s, each 152% of a shot |
+| Arcane Missiles | 10 | 20 | **Channelled**, 1.75 s: five violet missiles at her target, one every 0.35 s, each 180% of a shot |
 | Ignite | 4 | 10 | As Serpent Sting: her target burns (its icon as a debuff), 4 ticks of 0.4 units, the first at once, then every second |
 | Fire Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 4% more from everything (her spells and bolts alike) for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Wand Specialization | 26 | 0 | A passive, as WoW's: Shoot deals 25% more |
-| Frost Nova | 6 | 15 | As Frost Trap, sprung at once round her (only with an enemy within 5 m): everything within 5 m at 55% speed for 10 s. 4 s cooldown |
+| Frost Nova | 6 | 15 | Sprung at once round her (only with an enemy within 5 m): everything within 5 m frozen for 3 s (stunned; not bosses), and at 55% speed for 10 s. 12 s cooldown |
 | Ice Lance | 12 | 0 | As Rapid Fire (WoW's Fingers of Frost): ready once she crits (it keeps till used, or till nothing is fighting her), a lance of ice, 1.6 units. 75% harder on a slowed enemy |
 | Pyroblast | 34 | 0 | As Kill Shot: a great ball of fire, only on a target under 20% health, 3 units |
 | Counterspell | 22 | 0 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
@@ -1755,8 +1765,8 @@ spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is 
 | Mana Shield | 20 | 20 | A shield of 20% of your health, till broken. 12 s cooldown |
 | Blizzard | 28 | 25 | On the ground: 7 ticks, 0.5 s apart, 0.5 units to everything within 5 m, slowed 2 s. 8 s cooldown |
 | Blink | 36 | +30 | 1.4 units; you spring back. 5 s cooldown, 2 charges |
-| Flamestrike | 40 | 20 | 1.6 units to everything within 4 m of the target; 3 ticks, 1 s apart, of 0.2 units. 6 s cooldown, 2 charges |
-| Presence of Mind | 44 | 20 | Your next 10 auto attacks hit 100% harder. 15 s cooldown |
+| Flamestrike | 40 | 20 | 1.6 units to everything within 4 m of the target; 4 ticks, 1 s apart, of 0.3 units. 6 s cooldown, 2 charges |
+| Presence of Mind | 44 | 20 | Your next 10 auto attacks hit 45% harder. 15 s cooldown |
 | Meteor | 50 | 35 | 5 units to everything within 5 m of the target; stunned 1 s (not bosses). 15 s cooldown |
 
 - **The off-hand orb** slot (her twin of the quiver) opens at level **16**: an orb carries attributes only, half an
@@ -1810,14 +1820,14 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 | Garrote | 4 | 10 | As Rend: her target bleeds, 8 ticks of 0.5 units, the first at once, then every second, on the one target; laid again it starts afresh |
 | Expose Armor | 14 | 0 | A passive, as Sunder Armor: every Sinister Strike leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Riposte | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
-| Fan of Knives | 40 | 20 | As Thunder Clap: 3 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
+| Fan of Knives | 40 | 20 | As Thunder Clap: 2.5 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Eviscerate | 16 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Kick | 12 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
 | Slice and Dice | 8 | 20 | Her next 40 auto attacks come 40% faster, landed or not, kept till used (Steve 2026-12-28; about 12 s of blows with a blade in each hand, 24 with one); the number left is on its button, and pressed again, there are 40 again. Every button that counts blows shakes at each of the last few (`lastFew`, `skills.ts`: 5 of 40 or more, 3 of 10) |
-| Ambush | 18 | 25 | 2 units; 2.3 times that above 75% health, or from Vanish, its button glowing gold while it would be (`opensNow`). 4 s cooldown |
+| Ambush | 18 | 20 | 2 units; half as much again above 75% health, or from Vanish, its button glowing gold while it would be (`opensNow`). 4 s cooldown |
 | Instant Poison | 20 | 20 | Coats her weapons (Steve 2026-12-27): her next 100 auto attacks that land do 40% more, all they catch included; the blows left are counted on its button. Kept from fight to fight till used, never by the clock; put on again there are 100 again |
 | Vanish | 22 | 0 | Everything after her loses her for 6 s or till she strikes, and stands where it is; shots in the air at her are lost. Ambush is ready at once and hits as on a healthy enemy. If it runs out, those within half the usual distance (and any boss) find her again, the rest go home. 20 s cooldown |
-| Envenom | 24 | 25 | 1.8 units; +1.6 units if her Garrote is on it. 4 s cooldown |
+| Envenom | 24 | 25 | 1.8 units; +1.6 units if her Garrote is on it; all of it 40% more while Instant Poison is on her weapons. 4 s cooldown |
 | Gouge | 30 | 10 | 1.5 units; stunned 4 s (not bosses). 10 s cooldown |
 | Shadowstep | 36 | +30 | 1.4 units; stunned 0.6 s (not bosses); you appear behind it. Range 12 m. 5 s cooldown, 2 charges |
 | Killing Spree | 50 | 40 | 4.5 units to up to 7 enemies within 6 m of the target. Range 8 m. 18 s cooldown |
@@ -1834,7 +1844,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Smite | 1 | +30 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot: gives Mana, 0.9 units, and its target **slowed** to 55% for 4 s. 4 s cooldown (2.4 at level 1) |
 | Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. 40% harder on an enemy with Shadow Word: Pain |
 | Holy Nova | 14 | 20 | As Multi-Shot: light on her target and everything within 5 m of it, each 165% of a shot |
-| Shadow Word: Pain | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
+| Shadow Word: Pain | 4 | 10 | On her target: 10 ticks of 0.28 units, the first at once, then every second |
 | Shadow Weaving | 14 | 0 | A passive, as Hunter's Mark: every Mind Blast leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Power Word: Shield | 6 | 0 | A passive, in Tame Beast's place: a golden shield worth **10% of her max health**, full again whenever nothing is fighting her, kept till blows break it (it takes them before her health). No timer |
 | Mind Flay | 22 | 0 | As Rapid Fire, ready once she crits (it goes when nothing is fighting her), but **channelled**, 2.1 s: three pulls 0.7 s apart, each 1.68 units and slowing for 3 s |
@@ -1843,10 +1853,10 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Silence | 26 | 0 | As Scatter Shot: breaks off her target's spell, 6 s without casting |
 | Devouring Plague | 8 | 15 | 4 ticks, 1 s apart, of 0.5 units, 40% of it back as health. |
 | Flash Heal | 16 | 25 | Heals 22% of your health. 8 s cooldown |
-| Shadow Word: Death | 24 | 20 | 3.2 units. 6 s cooldown, 2 charges |
+| Shadow Word: Death | 24 | 20 | 4 units. 6 s cooldown, 2 charges |
 | Mind Sear | 22 | 25 | On the ground: 6 ticks, 0.45 s apart, 0.75 units to everything within 5 m. 7 s cooldown |
 | Penance | 36 | +30 | 1.6 units; heals 4% of your health. 5 s cooldown, 2 charges |
-| Power Infusion | 44 | 20 | Your next 10 auto attacks hit 100% harder. 15 s cooldown |
+| Power Infusion | 44 | 20 | Your next 10 auto attacks hit 45% harder. 15 s cooldown |
 | Halo | 50 | 40 | 3.8 units to everything within 8 m; heals 15% of your health. 15 s cooldown |
 
 ## Warlock
@@ -1868,12 +1878,12 @@ the walls, `src/engine/town.ts`).
 | Howl of Terror | 34 | 15 | As Frost Trap, sprung at once round him (only with an enemy within 5 m): everything within 5 m cowers at 55% speed for 10 s. 4 s cooldown |
 | Drain Soul | 26 | 0 | As Kill Shot, only on a target under 20% health, but **channelled**, 2.2 s: four pulls 0.55 s apart, each 1.56 units |
 | Spell Lock | 12 | 0 | As Scatter Shot: breaks off his target's spell, 6 s without casting |
-| Immolate | 6 | 15 | 0.4 units; 3 ticks, 1 s apart, of 0.45 units. |
-| Drain Life | 10 | 20 | **Channelled**, 2.5 s: five pulls 0.5 s apart, each 0.84 units and healing 3% of your health. 4 s cooldown |
-| Curse of Agony | 20 | 15 | 6 ticks, 1 s apart, of 0.45 units. |
-| Seed of Corruption | 28 | 25 | 1.3 units to everything within 4.5 m of the target; 3 ticks, 1 s apart, of 0.2 units. 5 s cooldown, 2 charges |
+| Immolate | 6 | 15 | 0.8 units; 4 ticks, 1 s apart, of 0.35 units. Soul Fire does 30% more while it burns |
+| Drain Life | 10 | 20 | **Channelled**, 2 s: five pulls 0.4 s apart, each 0.98 units and healing 3.5% of your health. 4 s cooldown |
+| Curse of Agony | 20 | 15 | 10 ticks, 1 s apart, each harder than the last: 0.28 units in the middle, 0.05 at first, 0.51 at the end |
+| Seed of Corruption | 28 | 25 | 1.3 units to everything within 4.5 m of the target; 4 ticks, 1 s apart, of 0.3 units. 5 s cooldown, 2 charges |
 | Chaos Bolt | 36 | +30 | 1.4 units; +0.4 units for each bleed, poison or burn of yours on it. 5 s cooldown |
-| Soul Fire | 42 | 35 | 6 units. 8 s cooldown |
+| Soul Fire | 42 | 35 | 6 units; 30% more while Immolate burns the target. 8 s cooldown |
 | Inferno | 50 | 40 | 3.2 units to everything within 5 m of the target; On the ground: 6 ticks, 0.6 s apart, 0.4 units to everything within 5 m; stunned 1.5 s (not bosses). 18 s cooldown |
 
 - **His demon** works as the Hunter's pet (its health and damage drawn on his, it falls and gets up the same way), but
@@ -1905,18 +1915,18 @@ Night Elf (and the cattle-folk once there are some). She learns her talents at t
 | Pounce | 1 | +30 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun. 4 s cooldown (2.4 at level 1) |
 | Claw | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
 | Swipe | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.9 units |
-| Rake | 4 | 10 | As Rend: her target bleeds, 4 ticks of 0.4 units, the first at once, then every second |
+| Rake | 4 | 10 | 0.8 units, and her target bleeds: 4 ticks of 0.3 units, the first at once, then every second |
 | Faerie Fire | 14 | 0 | A passive, as Sunder Armor: every Claw leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Shred | 26 | 0 | As Overpower: ready once her target dodges or parries (it goes when nothing is fighting her), 1.6 units, +25% chance to crit |
 | Demoralizing Roar | 12 | 20 | As Thunder Clap: 2.5 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
 | Ferocious Bite | 22 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Bash | 34 | 0 | As Pummel: breaks off her target's spell, 6 s without casting |
 | Mangle | 10 | 20 | 1.6 units; +0.7 units for each bleed, poison or burn of yours on it. 3 s cooldown, 2 charges |
-| Rip | 16 | 15 | 5 ticks, 1 s apart, of 0.55 units. |
+| Rip | 16 | 20 | 10 ticks, 1 s apart, of 0.45 units: the long bleed, for what takes a while to kill |
 | Frenzied Regeneration | 20 | 25 | Heals 22% of your health. 8 s cooldown |
-| Thrash | 28 | 25 | 1.5 units to everything within 4.5 m; 3 ticks, 1 s apart, of 0.3 units. 6 s cooldown |
+| Thrash | 28 | 25 | 2 units to everything within 4.5 m; 5 ticks, 1 s apart, of 0.4 units. 6 s cooldown |
 | Wild Charge | 36 | +30 | 1.3 units; slowed 5 s; you leap to it. Range 12 m. 5 s cooldown, 2 charges |
-| Savage Roar | 44 | 20 | Your next 14 auto attacks hit 80% harder. 12 s cooldown |
+| Savage Roar | 44 | 20 | Your next 14 auto attacks hit 50% harder. 12 s cooldown |
 | Berserk | 50 | 40 | Goes with you: 8 ticks, 0.4 s apart, 1 units to everything within 5 m. 20 s cooldown |
 
 ## Paladin
@@ -1933,7 +1943,7 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 | Hammer of Justice | 1 | +30 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun. 4 s cooldown (2.4 at level 1) |
 | Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. 60% harder on a stunned enemy |
 | Seal of Command | 6 | 20 | As Cleave: four enemies within 2.8 m, +1.44 units |
-| Consecration | 4 | 10 | Holy fire on the ground at his feet: 4 ticks of 0.56 units, 0.9 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
+| Consecration | 4 | 15 | Holy fire on the ground at his feet: 4 ticks of 0.49 units, 0.9 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
 | Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armor: every Judgement leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Reckoning | 12 | 0 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
 | Holy Wrath | 26 | 20 | As Thunder Clap: 3.63 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
@@ -1945,7 +1955,7 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 | Exorcism | 32 | 20 | 3.4 units. Range 12 m. 6 s cooldown, 2 charges |
 | Crusader Strike | 36 | +30 | 2.6 units; heals 5% of your health. 4 s cooldown |
 | Divine Shield | 42 | 30 | A shield of 30% of your health, till broken. 18 s cooldown |
-| Avenging Wrath | 50 | 30 | Heals 30% of your health; your next 15 auto attacks hit 100% harder. 18 s cooldown |
+| Avenging Wrath | 50 | 30 | Your next 15 auto attacks hit 40% harder. 18 s cooldown |
 
 ## Death Knight
 Melee, in plate, Strength: a two-hander, or a blade in each hand (one blade until level 20); never a shield, so no block. Open to every race.
@@ -1969,7 +1979,7 @@ He works as the Warrior does move for move (`TWIN`), with four things of his own
 | Death Grip | 1 | +30 | As Charge (range, stun, cooldown), but it drags the enemy to him in place of a rush; a boss only takes the blow and the stun |
 | Frost Strike | 2 | 15 | As Heroic Strike |
 | Plague Strike | 4 | 10 | As Rend: a sickness, not a bleed |
-| Hungering Cold | 6 | 20 | As Thunder Clap: 2.88 units |
+| Hungering Cold | 6 | 20 | 2.88 units to everything within 5 m, frozen for 3 s (stunned; not bosses), and at 55% speed for 10 s. 12 s cooldown |
 | Heart Strike | 8 | 20 | As Cleave: +0.9 units |
 | Raise Dead | 10 | 0 | A passive: a ghoul (`thrall` in `PET_FAMILIES`) at his side, 0.9× a pet's health and damage, up again after each fight |
 | Rune Strike | 12 | 0 | As Overpower: after his target dodges or parries |
@@ -1978,10 +1988,10 @@ He works as the Warrior does move for move (`TWIN`), with four things of his own
 | Death and Decay | 20 | 25 | Within 10 m: 0.45 units within 4.5 m, 7 times over 4.9 s, slowing. 8 s cooldown |
 | Bone Shield | 24 | 20 | A shield of 22% of his health, till broken. 12 s cooldown |
 | Mind Freeze | 26 | 0 | As Pummel: breaks off his target's spell, 6 s without casting |
-| Howling Blast | 28 | 25 | Within 10 m: 1.9 units to everything within 5 m of the target, slowed 5 s. 6 s cooldown, 2 charges |
+| Howling Blast | 28 | 25 | Within 10 m: 2.1 units to everything within 5 m of the target, each left with a disease: 4 ticks, 1 s apart, of 0.35 units (Death Strike and Obliterate do more for it). 6 s cooldown, 2 charges |
 | Soul Reaper | 34 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Obliterate | 36 | +30 | The other big button: 1.4 units, 0.4 more for each sickness. 5 s cooldown, 2 charges |
-| Death Coil | 40 | 20 | Within 12 m: 1.8 units, then 0.35 a second for 4 s. 6 s cooldown |
+| Death Coil | 40 | 20 | Within 12 m: 2.4 units, then 0.4 a second for 4 s. 6 s cooldown |
 | Army of the Dead | 50 | 40 | 0.95 units within 5 m of him, 8 times over 3.2 s, going with him. 20 s cooldown |
 
 ## Shaman
@@ -2001,15 +2011,15 @@ sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Taur
 | Stormstrike | 14 | 0 | A passive, as Hunter's Mark: every Lightning Bolt leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Searing Totem | 10 | 0 | A passive, in Tame Beast's place: a totem planted where he fights (below) |
 | Earth Shock | 12 | 0 | As Rapid Fire: ready once he crits (it goes when nothing is fighting him), 1.6 units |
-| Earthbind Totem | 22 | 15 | As Frost Trap: set at his feet, it springs on the first enemy within 5 m: everything within 5 m at 55% speed for 10 s |
+| Earthbind Totem | 22 | 15 | As Frost Trap: set at his feet, it springs on the first enemy within 5 m: everything within 5 m held still for 2.5 s (stunned; not bosses), and at 55% speed for 10 s. 10 s cooldown |
 | Elemental Mastery | 34 | 0 | As Kill Shot: only on a target under 20% health, 3 units |
 | Wind Shear | 26 | 0 | As Scatter Shot: breaks off his target's spell, 6 s without casting |
 | Magma Totem | 6 | 20 | On the ground: 7 ticks, 0.5 s apart, 1.2 units to everything within 4.5 m. 6 s cooldown |
 | Healing Stream Totem | 18 | 20 | On the ground: 6 ticks, 1.5 s apart, 4% of your health while you're within 6 m. 12 s cooldown |
-| Lava Burst | 28 | 30 | 2.6 units; +1.6 units for each bleed, poison or burn of yours on it. 6 s cooldown, 2 charges |
-| Windfury | 32 | 20 | Your next 10 auto attacks hit 100% harder. 15 s cooldown |
+| Lava Burst | 28 | 30 | 3 units; +1.8 units for each bleed, poison or burn of yours on it. 6 s cooldown, 2 charges |
+| Windfury | 32 | 20 | Your next 10 auto attacks hit 70% harder. 15 s cooldown |
 | Thunderstorm | 36 | +30 | 1.4 units to everything within 5.5 m of the target; slowed 4 s. 5 s cooldown |
-| Healing Wave | 42 | 30 | Heals 28% of your health. 10 s cooldown |
+| Healing Wave | 42 | 30 | Heals 40% of your health. 14 s cooldown |
 | Earthquake | 50 | 40 | On the ground: 8 ticks, 0.4 s apart, 1.9 units to everything within 6 m, slowed 2 s. 15 s cooldown |
 
 - **The Searing Totem** is a pet that never moves: planted where he is when a fight starts, it throws fire (as the
@@ -2163,7 +2173,7 @@ The effect is a first rank's.
 | Improved Frostbolt | 1 | Frostbolt deals 6% more and gives 3% more Mana | 5 |
 | Arcane Concentration | 2 | Auto attacks have a 2% chance to make your next ability free | 5 |
 | Ignite | 2 | Crits do 5% of their damage again over time | 5 |
-| Frostbite | 2 | Frost Nova stuns for 0.5 s | 3 |
+| Frostbite | 2 | Frost Nova stuns for 0.5 s longer | 3 |
 | Arcane Meditation | 3 | Your Primary generates 4% more Mana | 3 |
 | Critical Mass | 3 | +2% chance to crit | 3 |
 | Ice Shards | 3 | Crits deal 4% more | 5 |
@@ -2842,8 +2852,9 @@ left out and why: `docs/villains.md` (`src/engine/villains.ts`, made from `scrip
   the quest's sword only while you're on it. What he carries is in your bag as he falls. A set of three has one named enemy at most, a
   villain or the zone's boss, and a new character's first three quests have none. A zone's villains together come up `RAMP.villains`
   times as often as any one of its other quests, so each has his turn.
+- **On the maps as rares are** (Steve, 2026-12-30: "Same way as rares"; `spotVillains`): a **silver skull** from when you've been within 35 m of him, or, if the zone's boss was slain and its places found when you came in ("Villains on the map"), on every one left, till you've slain him; his name on a tap on the full map, the nearest at the mini map's edge. While you're on his quest its own mark shows him instead.
 - One who is only one side's enemy (`side`) isn't there for the other.
-- Each beaten is kept (`stats.villains`, from 2026-12-28) and counts towards his zone's per cent and the Villains achievements, quest or no quest. Villains left never hold back the zone's last rare elites or its boss's quest (`raresOwed`, `bossNext`).
+- Each beaten is kept (`stats.villains`, from 2026-12-28) and counts towards his zone's per cent and the Villains achievements, quest or no quest. Villains left hold back the hunt for the zone's last rare elites (from 2026-12-30; `restDone`), never its boss's quest (`bossNext`).
 - One in three of the outlaws (cutthroats, bandits, footpads) carries a lit torch in the off hand.
 
 ## Rare elites
@@ -2854,12 +2865,14 @@ a fish with no camp of its kind there (Rippa, Ol' Eary) has a spot of his own in
 dungeons and raids the same. It's one **none of your characters has slain** while the zone has any left, then any of them (`updateRare` in `sim.ts`).
 **One that's up stays till you slay it** (Steve, 2026-12-28), wherever you go, however long you're gone, and through a reload or an update (`rareStill`, `carryOver`). With none up, that holds for **20 minutes** of play (`RARE.hold`), so leaving and coming
 back changes nothing; then it's settled anew, at once if you're there. After one is slain the next is settled 20 minutes on.
-**With only rare elites left to do, there's always one** (Steve, 2026-12-28; `raresOwed`): the boss slain (in a dungeon or raid, every boss) and every place found, one you've never slain is up each time you come, till you've had them all; then it's one visit
-in three again. Companions, mounts and sets are for farming: they don't hold this back, and their chances never change.
+**It's off the maps till you're near** (Steve, 2026-12-30: "Hidden first, then a hunt"; `spotRare`): within **35 m** (`RARE.near`) its star comes up with a far horn, and stays till it's slain.
+**With only rare elites left to do, it's a hunt** (Steve, 2026-12-28 and 30; `raresOwed`, `restDone`): the boss slain and every place found and named villain slain (in a dungeon or raid, every boss), one you've never slain is always
+out, starred from the start, and the next comes out **2 seconds** after it falls (`RARE.next`), with no need to leave (in a dungeon or raid, one each time it's reset), till you've had them all; then it's one visit in three again. **Each hunt starts as you next come in** (Steve, 2026-12-30: "so after a quest or final boss is defeated it feels like the end of the zone"; `huntOf`, `State.hunt`), the villains' and then the rares', never on the visit that finished what came before; logging out and in is the same visit. Companions, mounts and sets are for farming: they don't
+hold this back, and their chances never change.
 
 A rare is **1 level** above the rest, with **3×** the health and **1.35×** the blows, a third bigger than its kind, with a **silver** winged
 frame on its portrait (as WoW's rares; villains' are silver too, bosses' gold), and moves between its blows as a guardian has, by its kind. A silver
-star marks it on the mini map and the full map, and a tap on the full map's star says its name (Steve, 2026-12-28; no longer named on the main screen); out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
+star marks it on the mini map and the full map once it's been found, and a tap on the full map's star says its name (Steve, 2026-12-28; no longer named on the main screen); **"Rare elite nearby"** (or "Villain nearby") comes up in the banner as you first come within 35 m of one (Steve, 2026-12-30: "so it's not reliant on sound"; `nearby`), and "Rare elite on the map" when the hunt stars one farther off; out of the mini map's window, the nearest's star sits at its edge with a silver pointer out to the rim, as an objective's (Steve, 2026-12-24 and 27). It **always drops a blue** (one in ten an epic instead).
 
 | Kind | Moves |
 |---|---|
@@ -3285,18 +3298,18 @@ WoW has him from the start, and with the last one down it's done; what's between
 pulling too many mobs, or clear them out as they go"; until then a bar filled by kills brought the boss out). No quests in them. The road: `ORDER` and `ROAD` in
 `src/engine/rifts.ts` (the code still says rift); how it runs: `updateRift` in `sim.ts`; the numbers: `RIFT` and `RIFT_LOOT` in `tuning.ts`; the portal home: `src/ui/portal.ts`.
 
-- **The Meeting Stone** stands alone in the middle of Stormwind's square, where the streets meet, on a round of brick with four waystones (`MEETING` in `town.ts`; the market is just off the square, by the landing), blue, not WoW's red (Steve: "Red looks nefarious"). It opens on the list of dungeons and raids (Steve, 2026-12-24), at the last you ran (at first, the furthest you've reached), each with the tier it leaves. It lists what's open to you with something left to do there; **Filters** has two ticks, both off at first, **Show unavailable** (those not open yet) and **Show completed**, which stay as set while the game's open. Tap one for what's left there, its set and tokens, its story (below, The Lore Library) and **Enter**; the arrows step along those listed. The one you're part way through has Continue in place of Enter, and Start again.
+- **The Meeting Stone** stands alone in the middle of Stormwind's square, where the streets meet, on a round of brick with four waystones (`MEETING` in `town.ts`; the market is just off the square, by the landing), blue, not WoW's red (Steve: "Red looks nefarious"). It opens on the list of dungeons and raids (Steve, 2026-12-24), at the last you ran (at first, the furthest you've reached), each with the tier it leaves. It lists what's open to you with something left to do there; **Filters** has two ticks, both off at first, **Show unavailable** (those not open yet) and **Show completed**, which stay as set while the game's open. Tap one for what's left there, its set and tokens, its story (below, The Lore Library) and **Enter**; the arrows step along those listed. Any you've been in and not reset has Continue in place of Enter, and **Reset instance**, which takes you into it afresh.
   **Completed** is nothing left to do there (`src/ui/dungeonLeft.ts`): its boss beaten, and each of a raid's; every rare elite that roams it defeated; every companion and mount that drops only there found; and every set piece anyone there leaves your class, wherever it was found. A place that comes twice has its boss to beat each time. Its bosses' other loot doesn't count (Steve, 2026-12-28: "Set pieces yes but other drops are not required to collect"; "Companions and mounts should be needed too"), and there's no exploring: a dungeon's or raid's whole map shows from the start, with no places to discover.
   Till the first dungeon opens (Ragefire Chasm at level 13 for the Horde, Wailing Caverns at 17 for the Alliance) it does nothing: no card, no mark on the map (Steve, 2026-12-27; `stoneInUse`, `main.ts`).
   It **glows** when something has opened since you last looked (`stepsOpen`; "Meeting stones should glow when a new dungeon becomes available").
-- **Each side's capital has its own dungeon** (Steve, 2026-12-28): Ragefire Chasm is closed to the Alliance and The Stockade to the Horde, never listed, not even with every dungeon opened in Settings, and the road goes on past them (`closedTo`, `sides.ts`; `roadOf`, `rifts.ts`). Neither leaves a set, a companion or a mount. The Lore Library and the achievements ask a character for nothing in them, nor in a zone or for a mob, companion or mount only the other side can get to (`offLimits`, `maps/pact.ts`).
-- **A step opens** at its level, once the one before it on your side's road has been beaten. A character from before the road keeps what was open to it: by its level every one of the old world's dungeons, and the places as hard as its best rift (`roadReached`). Settings → Gameplay → Dungeons opens them all, for trying them.
+- **Each side's capital has its own dungeon** (Steve, 2026-12-28): Ragefire Chasm is closed to the Alliance and The Stockade to the Horde, never listed, and the road goes on past them (`closedTo`, `sides.ts`; `roadOf`, `rifts.ts`). Neither leaves a set, a companion or a mount. The Lore Library and the achievements ask a character for nothing in them, nor in a zone or for a mob, companion or mount only the other side can get to (`offLimits`, `maps/pact.ts`).
+- **A step opens** at its level, whatever's been beaten (Steve, 2026-12-30: "Dungeons shouldn't be locked until the previous one is completed anymore. At level 60 it should be too difficult to do black wing lair until Molten core has been completed and it's loot obtained, and so on, however before molten core then being the correct level and having found loot from quests and other dungeons should be enough"; `stepOpen`). So everything from Tier 0.5 on opens at 60, and how hard it is does the rest.
 
-| Places, in order | Level | Leaves | Enemies' health, first to last (ordinary mobs never under 1.2× outside) | Damage (the same) |
+| Places, in order | Level | Leaves | Enemies' health, first to last (ordinary mobs never under 1.1× outside) | Damage (the same) |
 |---|---|---|---|---|
-| Ragefire Chasm to the Sunken Temple: 17 dungeons by level (16 to each side) | 13 to 50 | a rare, or 20% of the time an epic | 1.2× outside | 1.2× outside |
-| Blackrock Depths, Lower Blackrock Spire, Dire Maul East, West and North, Upper Blackrock Spire, Scholomance, Stratholme Living and Dead Side | 52 to 58 | Tier 0 | 1.2× outside | 1.2× outside |
-| The same nine again, picked for themselves ("Tier 0 and tier 0.5 need to be selections so players can get all tier 0") | 60 | Tier 0.5 | 1.25× to 3.1× | 1.4× to 4.7× |
+| Ragefire Chasm to the Sunken Temple: 17 dungeons by level (16 to each side) | 13 to 50 | a rare, or 20% of the time an epic | 1.1× outside | 1.1× outside |
+| Blackrock Depths, Lower Blackrock Spire, Dire Maul East, West and North, Upper Blackrock Spire, Scholomance, Stratholme Living and Dead Side | 52 to 58 | Tier 0 | 1.1× outside | 1.1× outside |
+| The same nine again, picked for themselves ("Tier 0 and tier 0.5 need to be selections so players can get all tier 0") | 60 | Tier 0.5 | 1.25× to 1.95× | 1.4× to 2.7× |
 | Molten Core | 60 | Tier 1 | 3.3× | 4.9× |
 | Onyxia's Lair, Blackwing Lair | 60 | Tier 2 | 4.8× to 5.6× | 5.9× to 6.3× |
 | Zul'Gurub, the Ruins and the Temple of Ahn'Qiraj | 60 | Tier 2.5 | 7× to 8.6× | 7× to 7.7× |
@@ -3311,9 +3324,24 @@ pulling too many mobs, or clear them out as they go"; until then a bar filled by
 
   A raid not in the game yet isn't on the road till it is, and a set waits till each before it has a place: the Ruby Sanctum for Ulduar, the Trial and the Citadel.
 - **How hard** (`hard` in `ROAD`): each set's first place is made to be had in the whole of the set before, and the rest of its places are a little harder each. A step of `hard` to 5 has 1.25× the last's health and hits 1.4× as hard, each after 5 1.06× and 1.05×, each after 10 1.039× and 1.018×, each after 40 1.03× and 1.019×; a set is ten steps on from the last.
-- **The bosses are evened out** (`BOSS_EASE` in `src/engine/bossEase.ts`): their moves differ far more than their numbers, and each gates the next, so each place's last boss, his escort and whom he calls in have their health and blows multiplied by a number of the place's own, measured with every class (`scripts/playtest/guardian.ts`). A bot that never dodges beats them about three times in five at one try in the whole of the set before, and under half the time in the set before that.
+- **The bosses are evened out** (`BOSS_EASE` in `src/engine/bossEase.ts`): their moves differ far more than their numbers, so each place's last boss, his escort and whom he calls in have their health and blows multiplied by a number of the place's own, measured with every class (`scripts/playtest/guardian.ts`). A bot with one life beats the raids' and later dungeons' about eight times in ten in the whole of the set before, under half the time one set behind and one in five two behind; Tier 0.5's nearly always in Tier 0, and about nine in ten in the blues of the levelling dungeons (all numbers Claude's).
+- **Bosses hold their ground** (Steve, 2026-12-30: "I found the trash mobs harder than the bosses now ... make bosses and sub bosses a little harder"). Every blow used to make a boss flinch, and with no global cooldown he hardly got to swing: now nothing of yours interrupts a dungeon's or raid's boss but a stun or a kick. He rests a fifth as long between blows as his kind elsewhere (`RIFT.quick`), each blow 0.7× as hard (`RIFT.blow`). And while he's fighting you, your health and your pet's don't come back by themselves, only by your heals, kills and potions.
 - **Their blows** (`BLOW_EASE`, 2026-12-27): once a blow begun always lands, a wide boss who used to swing past you hit harder than he was measured at, so 42 places' last bosses' blows (his escort's too) are 0.42 to 0.86× what they'd be, which makes the damage taken what it was. Ordinary mobs' shots in dungeons and raids do 0.7× (`SHOT.deep`).
-- **The classes against them** (`BOSS_CLASS`, only in that fight; Claude's pick, the numbers measured with that bot): the Mage deals 0.95× and takes 0.8×, the Warlock 1.1× and 0.9×, the Priest 1.2× and 1.4×; the Paladin deals 1.2×, the Death Knight 1.25×, Cat Form 0.8×; the rest as they are. Damage a second then runs from 0.77× to 1.29× the classes' average (0.53× to 1.63× before 2026-12-28). (The Mage, Hunter and Shaman had more, 1.5× and 0.65× for the Mage, until 2026-12-25: with today's skills they never lost, and a boss lasted 20 seconds.)
+- **The classes against them** (`BOSS_CLASS`, in every boss's fight there; Claude's numbers, measured 2026-12-30 so each class wins about as often): what each deals and takes, what it takes below level 60 and in Tier 0.5 (early), and how much of its healing works on it in the fight. With the global cooldown switched on, a boss from Tier 0.5 on hits those it slows most more softly still.
+
+  | Class | Deals | Takes | Early | Healing | Takes, × with the global cooldown |
+  |---|---|---|---|---|---|
+  | Warrior | 1× | 0.5× | 1× | 1× | 1× |
+  | Hunter | 1× | 0.65× | 1× | 1× | 0.45× |
+  | Mage | 0.95× | 0.6× | 0.75× | 1× | 0.3× |
+  | Rogue | 1× | 0.6× | 1× | 1× | 1× |
+  | Priest | 1.2× | 2.5× | 1.4× | 0.3× | 0.75× |
+  | Warlock | 1.1× | 0.68× | 0.9× | 1× | 0.5× |
+  | Paladin | 1.2× | 1.3× | 1.3× | 1× | 1× |
+  | Shaman | 1× | 1.9× | 0.8× | 0.35× | 0.5× |
+  | Druid (Bear) | 1× | 1.75× | 0.9× | 0.4× | 0.8× |
+  | Druid (Cat) | 0.8× | 1.5× | 1× | 0.4× | 1× |
+  | Death Knight | 1.25× | 0.55× | 1.2× | 1× | 1× |
 - **The way in.** You start at the way in (Steve, 2026-12-24: "so players are encouraged to make their way through the dungeons, not farm mobs at the start") with the last boss's name at the top (a raid: how many of its bosses are down). Along the way to him (within 12 m of it) at most **15** packs stand, **22** in a raid with three bosses or more, and at most **40** on the round of all a raid's bosses (`RIFT.packs`, `sparePacks` in `packs.ts`); wherever 14 m of the way had none by it, one from off it stands there (`standInWay`), so none can be strolled into. None stand by the tents at the way in. The golden arrow leads to the next boss: in a raid the nearest still standing, but one you've come up to and gone on past, then the last. What you kill stays dead, and there's no timer.
 - **Running past them** (Steve, 2026-12-25: "Consider how / why people don't speed run in wow. There's the daze debuff that does most of the work to deter it"; `HUNT` and `DAZE` in `tuning.ts`, the numbers Claude's after [WoW's](https://warcraft.wiki.gg/wiki/Dazed)). In a dungeon or raid:
   - its mobs notice you from **12 m** if nothing's between (7.5 m out in the zones), and never give up: they follow by the way you went, and only lose you after 6 s with no sight of you or your trail (or once you're back at the tents, or fallen). Bosses keep to their rooms.
@@ -3321,9 +3349,10 @@ pulling too many mobs, or clear them out as they go"; until then a bar filled by
   - you can't parry or block a blow from behind as you run (anywhere, not only in a dungeon), and it may **daze** you: half speed for 4 s. The chance is 20% from one of your level, 4% more for each level above you and less for each below, 40% at most; none before level 6, growing to the full by level 30 (about 7% at 10). A blow your shield soaks up whole never dazes.
   - past 12 on you at once, one more strikes at a time for every 3 and one more casts for every 4.
   Standing and fighting, nothing of this changes. Bots that ran past everything to the boss fell 1 to 9 times (most dungeons cleared cost none), and seldom saved much time (`RUN=1` in `scripts/playtest/rift.ts`).
-- **A raid's bosses** wait in their rooms and can be left be (Steve, 2026-12-24: "Sub bosses should be optional"), each with 0.45× a guardian's health and blows and each leaving an epic of no set, as good as a piece of the set before (Steve, 2026-12-24: no token, "or it'd be too quickly and easy to farm the full set. However they should drop a non set epic"). Its last boss is its guardian (0.75× a dungeon's strength for his kind, being made harder).
-- **The boss** (`docs/guardians.md`) stands with his escort in his own room, where WoW has him (`bossRoom` in `packs.ts`), and waits there for you. He's down, and it's over: a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
-- **Loot** (Steve, 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss drops a token and set piece, sub bosses drop a non set epic"), every time. The last boss of a place with a set leaves a token, a non-set piece **and**, if WoW's leaves any piece your class wears, that (Steve, 22:12: "bosses should drop a set piece and a non set piece. So it could be a set helmet and a non piece sword"). Tier 0's places, below 60, go by the second rule too ("Basically anything with a set piece should drop from the final boss. Other bosses a standalone" epic), but which pieces are whose is WoW's own since 2026-12-29 (`docs/set-drops.md`): any other boss who has one for your class leaves it 20% of the time besides his epic (`RIFT_LOOT.piece`; WoW's own rate is about that), a rare elite who has one always, and a dungeon's ordinary mobs theirs about one full clear in five each (`trash`). Emalon's, Koralon's and Toravon's in the Vault of Archavon come once Ulduar, the Trial of the Crusader and Icecrown Citadel are open to you. Where there's no set, any boss leaves a rare, or an epic 20% of the time (Steve, later that day: "Dungeons with no set: have bosses drop a rare with a chance of an epic"). The mobs' own drops are 15% likelier to be blue, and carry 15% more coin, a step (6% past 10).
+- **A raid's bosses** wait in their rooms and can be left be (Steve, 2026-12-24: "Sub bosses should be optional"), each with 0.45× a guardian's health and blows (a dungeon's other bosses 1.2× in the levelling dungeons, 1.1× to 0.85× in Tier 0.5's, 0.6× past Molten Core: `RIFT.other`) and each leaving an epic of no set, as good as a piece of the set before (Steve, 2026-12-24: no token, "or it'd be too quickly and easy to farm the full set. However they should drop a non set epic"). Its last boss is its guardian (0.75× a dungeon's strength for his kind, being made harder).
+- **The boss** (`docs/guardians.md`) stands with his escort in his own room, where WoW has him (`bossRoom` in `packs.ts`), and waits there for you. He's down, and it's over: his skull goes from the maps and a blue portal opens for home. What's still on the ground comes home with you, as far as your bag has room.
+- **Loot** (Steve, 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss drops a token and set piece, sub bosses drop a non set epic"), every time. The last boss of a place with a set leaves a token, a non-set piece **and**, if WoW's leaves any piece your class wears, that (Steve, 22:12: "bosses should drop a set piece and a non set piece. So it could be a set helmet and a non piece sword"). Tier 0's places, below 60, go by the second rule too ("Basically anything with a set piece should drop from the final boss. Other bosses a standalone" epic), but which pieces are whose is WoW's own since 2026-12-29 (`docs/set-drops.md`): any other boss who has one for your class leaves it 20% of the time besides his epic (`RIFT_LOOT.piece`; WoW's own rate is about that), a rare elite who has one always, and a dungeon's ordinary mobs theirs about one full clear in five each (`trash`). Emalon's, Koralon's and Toravon's in the Vault of Archavon come once you've got as far as Ulduar, the Trial of the Crusader and Icecrown Citadel (it or the place before it beaten: `stepReached`). Where there's no set, any boss leaves a rare, or an epic 20% of the time (Steve, later that day: "Dungeons with no set: have bosses drop a rare with a chance of an epic"). The mobs' own drops are 15% likelier to be blue, and carry 15% more coin, a step (6% past 10).
+- **Nothing comes back till you reset it** (Steve, 2026-12-30: "Mobs in instances shouldn't respawn until the instance is reset"): every mob, boss, escort and rare elite you've killed in a dungeon or raid stays dead, one of a pack too, whether you leave, fall, log out or go into another meanwhile. Each place is kept by itself (`Rift.slain`, `State.kept`) till **Reset instance** at the Meeting Stone. Only if an update lays the place out otherwise are its mobs back.
 - **Set pieces and tokens** (Steve, 2026-12-24: "Have it so bosses drop a random piece for the set. They will also drop a token. Trade X tokens for a set piece. So always progressing"): a piece may come whether you've had it or not ("Even pieces that have been got can drop again, like in wow. Makes it that much sweeter the right piece drops"), from whoever WoW has leave it (above), and the last boss of any place with a set always leaves a **token** of it, straight to your purse (`State.recent.tokens`, the character's own; they take no room). **Four tokens** buy the piece of that set you choose, at the Meeting Stone: Set pieces on the set's page, where the ones you've found are ticked and each says who leaves it. It goes into your bag, so it needs room there. A token buys only its own set.
 - **XP:** a dungeon's mobs give **0.35×** what they would outdoors (`RIFT.xp`; 0.3× till they were fewer and stronger, 2026-12-29), its bosses all of theirs: about a level for clearing the way to the boss at 20, less as the levels grow longer past it. Questing levels you faster; a dungeon is for its gear (Steve, 2026-12-25: "Dungeons are a bit OP for xp. I've got a level and a half and the boss hasn't spawned yet"; the number is Claude's, measured with `scripts/playtest/rift.ts`).
 - **Leaving:** the Hearthstone. It waits as you left it, the dead still dead, and so it does if you close the game; or start another (one at a time). No flying or walking out.

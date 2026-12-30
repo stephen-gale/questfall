@@ -3,7 +3,6 @@ import { carryOver, newGame as fresh, stoneAt, step } from './sim';
 import { NO_ONES, REP_IDS, REP_MAX, STANDINGS, earn, placesOfRep, repAt, repOf, repsAt, repsFrom, repsOf, standingAt, inWords, within, type RepId } from './reputation';
 import { ZONES, zone, zoneSeed } from './world';
 import { BOUNTY, REPUTATION, RIFT } from './tuning';
-import { ROAD } from './rifts';
 import { offLimits } from './maps/pact';
 import { byBoard, finish, idle, newGame, run } from './testkit';
 import type { GameEvent, State } from './types';
@@ -17,7 +16,7 @@ function handedIn(reps?: Partial<Record<RepId, number>>, level = 30) {
   return run(finish(s), 1, { board: 'arathi' });
 }
 const inDungeon = (id: string, reps: Partial<Record<RepId, number>> = {}) => {
-  const s = newGame(5, zoneSeed(7, 'town'), { level: 60, recent: { zones: [], quests: [], reps } }); s.player.pos = { ...stoneAt(s)! }; s.recent.road = ROAD[ROAD.length - 1].id;
+  const s = newGame(5, zoneSeed(7, 'town'), { level: 60, recent: { zones: [], quests: [], reps } }); s.player.pos = { ...stoneAt(s)! };
   return step(s, { ...idle, rift: { id } }).state;
 };
 /** Its boss out and felled, everything else gone. */

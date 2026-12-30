@@ -4,6 +4,16 @@
 export interface LogDay { /** London's date, as 2026-12-27. */ day: string; lines: string[] }
 
 export const CHANGE_LOG: LogDay[] = [
+  { day: '2026-12-30', lines: [
+    'Dungeons and raids open at their level, and stay cleared until you press Reset instance',
+    'Bosses fight harder, in dungeons, raids and quests; dungeon mobs are a little easier',
+    'Diablo mode in Settings, Gameplay: four times the mobs, and attacks you step out of',
+    'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
+    'Menethil Harbor, Southshore and fourteen more towns stand on the water, docks inside',
+    'The Wetlands\' Cursed Marines are ghostly soldiers with a quest; banshees coloured as WoW\'s',
+    'Every ability has its own use: about 30 changed over all ten classes; Ambush eased',
+    'Settings in four pages, a global cooldown to try there; better gear marked rightly in bags',
+  ] },
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',
     'Northrend\'s Runed Giants, Spores and Scourged Flamespitters look as they do in WoW',
@@ -22,7 +32,6 @@ export const CHANGE_LOG: LogDay[] = [
     'Every boss of WoW\'s raids and dungeons, 250 of them new, many since reshaped',
     '195 more of WoW\'s mounts, each race\'s sold in its own city; others need Exalted, as in WoW',
     'Villains count towards zones; Ragefire and The Stockade are one side\'s; new bar filling',
-    'FlipPad mode: play with real buttons, menus and all; comes on by itself when plugged in',
   ] },
   { day: '2026-12-27', lines: [
     'Helms and plate reshaped to fit, a new Battlegear of Wrath helm, and a grander level up',

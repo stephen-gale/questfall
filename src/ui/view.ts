@@ -12,7 +12,7 @@ import { isRanged, isCaster, type ClassId, type GearSlot, type Item, type Style 
 import { DG_MODEL } from '../engine/dungeonModels';
 import { dressOf } from '../engine/dungeons';
 import * as THREE from 'three';
-import { ABILITY_ICON, screenH } from './layout';
+import { ABILITY_ICON } from './layout';
 import { GAME_ICONS } from './gameIcons';
 import { Grip } from './ik';
 import { Lean, Twist, give, giveWay, tip, type Give } from './poise';
@@ -33,7 +33,7 @@ import { groom, type Look } from './groom';
 import { dressPerson, personModel, waysOfPerson } from './costume';
 import { rivalGear } from './rivalGear';
 import { DREAM, FOES, GUNSHIP, foeOf, SHIPS } from '../engine/encounters';
-import { LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, PUNCHES, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
+import { DIABLO, blowGround, LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, PUNCHES, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { lookOf } from '../engine/maps';
 import { CELL, campFire, cellProps, tarOf, sceneKind, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type Zone } from '../engine/world';
 import { healersIn } from '../engine/packs';
@@ -72,7 +72,7 @@ import { tierHere } from '../engine/professions';
 import { REPS } from '../engine/reputation';
 import { Usable, type UsablePiece } from './usable';
 import { BEHIND, type Seen } from './behind';
-import { Eye } from './cull';
+import { Eye, holds } from './cull';
 import { rest } from './bodies';
 import { SIGHT, WorldView, letGoProps, propGroup, readyProp } from './world';
 import { Sky } from './sky';
@@ -86,7 +86,7 @@ import { Wildlife } from './wildlife';
 import { Weather } from './weather';
 import { BOOT, HOOF, PAW, Prints } from './prints';
 import { smokeAt } from './vapours';
-import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, aimAt, applyTone, blobMesh, flatDisc, ON_GROUND, gradeColour, markMob, outline, outlineFor, quickShaders, showOutlines } from './gfx';
+import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, TABLET, U, applyLook, aimAt, applyTone, blobMesh, flatDisc, ON_GROUND, gradeColour, markMob, outlineFor, quickShaders } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -97,6 +97,9 @@ function clipTime(t: number, windup: number, rest: number, from: number, impact:
   return lerp(impact, to, Math.min(1, (t - windup) / rest));
 }
 
+/** Diablo mode's crowds: how many in sight before those standing or walking are drawn afresh every second frame (`from`), or every third (`many`), and how
+ *  many are looked for behind the scenery (`seek`). */
+const CROWD = { from: 18, many: 40, seek: 8 };
 /** The clips in which a two-handed weapon is held in both hands (in the rest the left is busy: a punch, a throw, a shout). */
 const BOTH = /^(2H_Melee|Hit_|UAL_Hit|Dodge|Block)/;
 /** The clips you turn a blow aside with: which, from when (s), and how fast. */
@@ -113,14 +116,12 @@ const HEELS: Partial<Record<Ground, number>> = { snow: 0xffffff, desert: 0, cove
 interface EnemyView {
   k: number; // how big it is for what lands on it (1: a man): skillLooks.ts
   fig: Figure; type: EnemyType; shadow: THREE.Mesh; blaze?: Blaze; // blaze: the flames at its hooves (mounts.ts)
-  zone: THREE.Group; zoneFill: THREE.Mesh;
-  nova?: { ring: THREE.Group; fill: THREE.Mesh; move: number }; // a guardian's area move: the ground it will take, filling as it winds up
+  zone: THREE.Group; zoneFill: THREE.Mesh; holds?: true; // (holds: its bones can be left as they are for a frame, cull.ts)
+  nova?: { ring: THREE.Group; fill: THREE.Mesh; move: number; lane: boolean }; // a guardian's area move: the ground it will take, filling as it winds up
   stars: THREE.Group; bar: THREE.Group; barFill: THREE.Mesh; lvl: THREE.Mesh; lvlKey: string; quest: THREE.Mesh; debuffs: THREE.Mesh[]; order: Debuff[]; stk?: number; had?: Map<Debuff, number>; // had: how much of each was left last frame, to see one go on
   // debuffs: the icons over the bar, `order` in the order they went on (at most DEBUFFS_SHOWN) // quest: the sword by its level (one of the quest's mobs)
   /** Animation time saved up while it's far off (its animation is stepped less often there). */
   animDt: number;
-  /** Far off in the view from behind: drawn without its outline. */
-  plain?: boolean;
   /** Whether it's fighting you, and whether it's fallen (behind.ts). */
   fights?: boolean; dead?: boolean;
   flashT: number; last: string; lastPos: THREE.Vector2; deadT: number; spawnT: number; lain: boolean; // lain: was lying on the crypt floor (so it gets up rather than climbing out)
@@ -282,7 +283,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   golemling: { coats: ['golemling', 'golemling_fel'], in: { shadowmoon: 1 } },
   gnomebot: { coats: ['gnomebot', 'sentrybot'], in: { borean: 1 } },
   harvestgolem: { coats: ['harvestgolem', 'harvestcollector'], in: { borean: 1 } },
-  spectralfootman: { coats: ['spectralfootman', 'scourgedfootman', 'forgottenpeasant_ghost'], in: { borean: 1, dragonblight: 2 } },
+  spectralfootman: { coats: ['spectralfootman', 'scourgedfootman', 'forgottenpeasant_ghost', 'cursedmarine_ghost'], in: { borean: 1, dragonblight: 2, wetlands: 3 } },
   vulture: { coats: ['vulture', 'fjordcrow'], in: { howlingfjord: 1 } },
   plaguebrewer: { coats: ['plaguebrewer', 'technician', 'apothecary'], in: { dragonblight: 1, icecrown: 2 } },
   mossflayer: { coats: ['mossflayer', 'servantdrakuru'], in: { zuldrak: 1 } },
@@ -389,7 +390,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   waterelemental: { coats: ['waterelemental', 'waterelemental_aqueous', 'waterelemental_fouled', 'waterelemental_enraged'], in: { blacktemple: 1, bloodmyst: 2, shadowmoon: 3 } },
   felorc: { coats: ['felorc', 'felorc_shadowmoon'], in: { blacktemple: [0, 1] } },
   felorccaster: { coats: ['felorccaster', 'felorccaster_dragonmaw'], in: { blacktemple: [1, 0] } },
-  banshee: { coats: ['banshee', 'banshee_soul'], in: { blacktemple: 1 } },
+  banshee: { coats: ['banshee', 'apparition', 'apparition_violet', 'shade'], in: { darkshore: 1, razorfendowns: 1, crypt: 1, deadwind: 2, snow: 2, blacktemple: 2, plague: 3, scarletgraveyard: 3, naxxramas: 3 } }, // (WoW's wraiths and shades: only its banshees have a gown and a mane, Steve 2026-12-30)
   succubus: { coats: ['succubus', 'succubus_pain'], in: { blacktemple: [0, 1] } },
   satyrrogue: { coats: ['satyrrogue', 'satyrrogue_boneslicer', 'satyrrogue_defiler'], in: { blacktemple: [1, 2] } },
   gurubashi: { coats: ['gurubashi', 'gurubashi_amani'], in: { zulaman: 1 } },
@@ -1100,16 +1101,14 @@ export class View {
     const sun = this.sun, q = GFX.shadows === 'high' && this.lite ? 'low' : GFX.shadows;
     sun.castShadow = q !== 'off';
     if (q !== 'off') {
-      const reach = SHADOW_REACH[GFX.shadowDist], size = SHADOW_MAP[q] * (q === 'high' && GFX.shadowDist === 'far' ? 2 : 1);
+      const size = SHADOW_MAP[q];
       this.renderer.shadowMap.type = q === 'low' ? THREE.BasicShadowMap : THREE.PCFShadowMap;
       if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; }
-      Object.assign(sun.shadow.camera, { left: -20 * reach, right: 20 * reach, top: 26 * reach, bottom: -14 * reach, far: 70 + 20 * (reach - 1) });
+      Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 26, bottom: -14, far: 70 });
       sun.shadow.camera.updateProjectionMatrix();
     }
     // With no shadows from the sun, the soft blob under each figure darkens to stand in for them.
     BLOB_MAT.opacity = q === 'off' ? BLOB.off : BLOB.on; shadeStrength(q === 'off' ? 1 : 0.4); // (and the scenery's: shade.ts)
-    for (const b of this.bodies) showOutlines(b.fig.root);
-    for (const v of this.enemies.values()) { showOutlines(v.fig.root); v.plain = false; } // (the mobs' outlines: gfx.ts STANDOUT)
     const sz = this.renderer.getSize(new THREE.Vector2()); this.fitRatio(sz.x, sz.y); this.renderer.setSize(sz.x, sz.y, false);
     this.world?.cover.refresh();
     this.eye.again();
@@ -1359,7 +1358,7 @@ export class View {
   // Resolution follows the frame rate: it starts at up to 1.25× on a phone (sharp) and steps down a quarter at a time
   // while frames run slow (to 1×, plain CSS pixels), and back up once there's been plenty of headroom for a while. On a
   // bigger screen both ends shrink so the pixel count stays a phone's (resRange).
-  private ratio = resRange(innerWidth, screenH())[0];
+  private ratio = resRange(innerWidth, innerHeight)[0];
   private frames = 0; private spent = 0; private calm = 0; private stuck = 0;
   /** Shadows held at Low for the session: frames ran slow even at Auto's lowest resolution. */
   private lite = false;
@@ -1388,7 +1387,7 @@ export class View {
   }
 
   /** The canvas's size on the page, kept: asked of the page itself every frame, it laid the whole page out again each time. */
-  readonly box = { clientWidth: innerWidth, clientHeight: screenH() };
+  readonly box = { clientWidth: innerWidth, clientHeight: innerHeight };
   private readonly boxed = new ResizeObserver(() => this.fitBox());
   private fitBox() { const c = this.renderer.domElement; this.box.clientWidth = c.clientWidth; this.box.clientHeight = c.clientHeight; }
 
@@ -1594,7 +1593,7 @@ export class View {
     const size = foeSize(e); fig.body.scale.multiplyScalar(size); // (one of a raid's fight: a champion as big as any boss of his people)
     fig.body.userData.grown = size * (e.rare ? RARE.size : e.lead ? LEADER.size : 1) * (e.named ? WANTED.size : 1);
     if (TORCHBEARERS.has(e.type) && e.id % 3 === 0) this.torchIn(fig); // (the outlaws: one in three carries a torch)
-    const lit = () => { markMob(fig.materials); outline(fig.body); }; // (lit apart from the world, with a thin dark outline, so it stands out from it: gfx.ts STANDOUT)
+    const lit = () => { markMob(fig.materials); }; // (lit apart from the world, so it stands out from it: gfx.ts STANDOUT)
     if (fig.body.visible) lit(); else fig.redressed = lit; // (somebody still being dressed: costume.ts)
     this.scene.add(fig.root);
     const d = ENEMIES[e.type];
@@ -1748,13 +1747,18 @@ export class View {
     if (this.gasMesh?.visible && !this.enemies.get(this.gasBy)?.ways?.now) this.gasMesh.visible = false; // (its giant gone, or set upon)
     const seen = new Set<number>(), wanted = questWanted(cur);
     setFlight(zone(cur.worldSeed).kind);
+    this.diablo = !!cur.diablo;
+    const before = new Map(prev.enemies.map(e => [e.id, e]));
+    // (Diablo mode's crowds: past CROWD.from in sight, those with nothing to do just now are drawn afresh every second frame, or third.)
+    let about = 0; if (this.diablo) for (const v of this.enemies.values()) if (v.fig.root.visible && !v.dead) about++;
+    const crowd = about > CROWD.many ? 3 : about > CROWD.from ? 2 : 1;
     for (const e of cur.enemies) {
       seen.add(e.id);
       const was = this.enemies.get(e.id), shape = shapeOf(e);
       if (was && was.type !== shape && enemyReady(shape, coatOf(e), undefined, e.foe)) { this.removeEnemy(was); this.enemies.delete(e.id); this.fx.ring(new THREE.Vector3(e.pos.x, 0.06, e.pos.z), 1.4, 0xff9a40, 0.4, 0.6, 0.3); } // (a rival Druid shifting)
       const v = this.enemies.get(e.id) ?? (enemyReady(shape, coatOf(e), ownName(e), e.foe) ? this.addEnemy(e) : null);
       if (!v) continue; // (its model still on its way: drawn once it's in)
-      const e0 = prev.enemies.find(x => x.id === e.id) ?? e;
+      const e0 = before.get(e.id) ?? e;
       const x = lerp(e0.pos.x, e.pos.x, alpha), z = lerp(e0.pos.z, e.pos.z, alpha);
       v.fig.root.position.set(x, 0, z);
       v.fig.root.rotation.y = lerpAngle(e0.facing, e.facing, alpha);
@@ -1773,8 +1777,9 @@ export class View {
       // (Far off, a mob's animation is stepped every second or fourth frame, with the time saved up, so the many more in
       // sight since the view went further cost little: at that size nobody sees the difference.)
       v.animDt += dt;
-      const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), every = far > 75 ? 4 : far > 45 ? 2 : 1;
-      { const plain = this.cameraMode === 'behind' && far > (v.plain ? 40 : 44); if (plain !== !!v.plain) { v.plain = plain; if (plain) v.fig.root.traverse(o => { if (o.userData.outline) o.visible = false; }); else showOutlines(v.fig.root); } } // (an outline there is finer than a pixel, and as dear as the mob)
+      const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), idler = crowd > 1 && (e.state === 'idle' || e.state === 'chase' || e.state === 'home') && v.flashT <= 0 && !v.jolt && v !== this.aimed, every = Math.max(far > 75 ? 4 : far > 45 ? 2 : 1, idler ? crowd : 1);
+      if (idler && !v.holds) { holds(v.fig.root); v.holds = true; }
+      v.fig.root.userData.held = idler && v.fig.root.visible && (this.frameN + e.id) % every !== 0;
       if (v.fig.root.visible && (this.frameN + e.id) % every === 0) {
         if (v.graze === undefined) v.graze = grazes(v.type) && e.state === 'idle' && v.animDt > 0 ? grazing(v.fig, v.type, e.id) : undefined;
         if (v.ways) unpose(v.ways);
@@ -1790,7 +1795,7 @@ export class View {
       const chilled = e.slow > 0 && e.state !== 'dead' && CHILLS.has(this.cls);
       const shine = e.state === 'dead' && v.flashT <= 0 && (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (a body with loot in it glows, pulsing)
       flash(v.fig, v.flashT > 0 ? 0.55 : shine ? 0.32 + Math.sin(this.time * 3.5) * 0.14 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : chilled ? 0.22 : 0, shine ? this.lootColour(e) : e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : chilled && v.flashT <= 0 ? 0x3090ff : 0xffffff);
-      v.bar.visible = !(e.rival?.cls === 'rogue' && e.state === 'idle') && e.state !== 'dead' && e.state !== 'lying' && !this.plated.has(e.id); // (those with a nameplate show it instead: plateAt)
+      v.bar.visible = !(e.rival?.cls === 'rogue' && e.state === 'idle') && e.state !== 'dead' && e.state !== 'lying' && !this.plated.has(e.id) && !(this.diablo && e.hp >= e.maxHp && !e.lead && !e.rare && !e.named && !isBoss(e.type)); // (in Diablo mode's crowds, only the hurt and the great) (those with a nameplate show it instead: plateAt)
       v.barFill.scale.x = Math.max(0.001, e.hp / e.maxHp);
       // Debuffs on: added to the end of the row as they go on, dropped as they wear off.
       const left = new Map<Debuff, number>([['rend', e.poison ? 0 : e.bleed], ['sunder', e.sunderT], ['sting', e.poison ? e.bleed : 0], ['mark', e.markT ?? 0]]), had = v.had;
@@ -1810,13 +1815,13 @@ export class View {
       v.bar.quaternion.copy(this.camera.quaternion);
       v.bar.quaternion.premultiply(v.fig.root.quaternion.clone().invert());
     }
-    for (const [id, v] of this.enemies) if (!seen.has(id)) { this.layBody(v, px, pz); this.enemies.delete(id); }
+    for (const [id, v] of this.enemies) if (!seen.has(id)) { v.fig.root.userData.held = false; this.layBody(v, px, pz); this.enemies.delete(id); }
     this.drawBodies(px, pz, dt);
 
     this.world.update(px, pz);
     this.rift.update(realDt, this.camera);
     // The sun (and its shadow map) follows the warrior; snapped to texels so shadows don't shimmer as you move.
-    const snap = 40 * SHADOW_REACH[GFX.shadowDist] / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
+    const snap = 40 / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
     this.fx.dings.update(this.renderer.domElement.height, Math.max(0, 1 - Math.hypot(p1.vel.x, p1.vel.z) / 2)); this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); this.tar.update(px, pz, dt);
@@ -1847,6 +1852,7 @@ export class View {
     this.eye.look(this.camera, this.sun.castShadow);
     for (const v of this.enemies.values()) {
       const was = v.fig.root.visible, on = this.eye.figure(v.fig.root, v.fig.reach * v.fig.body.userData.grown);
+      if (on && !was) v.fig.root.userData.held = false;
       if (on && !was && v.animDt > 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; }
     }
     for (const b of this.bodies) this.eye.figure(b.fig.root, b.fig.reach * b.fig.body.userData.grown);
@@ -1861,10 +1867,12 @@ export class View {
     if (this.alt < 1) { // (not up on the gryphon)
       look(at, 1.8);
       for (const c of this.chests.near(at, BEHIND.chest)) look(c, 0.9);
+      let looked = 0;
       for (const v of this.enemies.values()) {
+        if (this.diablo && v !== this.aimed && looked >= CROWD.seek) continue;
         if (!v.fig.root.visible || v.dead || v.seen !== undefined && v.seen < 1) continue; // (nor a Rogue who's all but unseen)
         const p = v.fig.root.position;
-        if (Math.hypot(p.x - at.x, p.z - at.z) < (v.fights || v === this.aimed ? BEHIND.fight : BEHIND.reach)) look(p, Math.min(4, v.fig.tall * (v.fig.body.userData.grown as number)));
+        if (Math.hypot(p.x - at.x, p.z - at.z) < (v.fights || v === this.aimed ? BEHIND.fight : BEHIND.reach) && ++looked) look(p, Math.min(4, v.fig.tall * (v.fig.body.userData.grown as number)));
       }
     }
     this.world.cull(this.eye, seen, this.camera.position, dt);
@@ -2107,20 +2115,27 @@ export class View {
     });
   }
 
-  /** The ground a guardian's area move will take: a circle round him in its colour, filling up as it comes. */
-  private novaZone(v: EnemyView, e: Enemy, x: number, z: number) {
-    const m = e.state === 'windup' && e.move !== undefined ? movesFor(e)?.[e.move] : undefined;
-    if (v.nova) v.nova.ring.visible = m?.kind === 'nova';
-    if (m?.kind !== 'nova') return;
-    if (v.nova?.move !== e.move) {
+  /** The ground a guardian's area move will take: a circle round him in its colour, filling up as it comes. In Diablo mode, where you step out
+   *  of any blow, a great blow's arc before him and the lane of a charge too. */
+  private novaZone(v: EnemyView, e: Enemy, x: number, z: number, diablo: boolean) {
+    const d = ENEMIES[e.type], m = e.state === 'windup' && e.move !== undefined ? movesFor(e)?.[e.move] : undefined;
+    const on = m?.kind === 'nova' || diablo && !e.onPet && (m?.kind === 'blow' || m?.kind === 'charge');
+    if (v.nova) v.nova.ring.visible = on;
+    if (!on || !m) return;
+    const move = e.move!, lane = m.kind === 'charge';
+    if (v.nova?.move !== move) {
       if (v.nova) { this.scene.remove(v.nova.ring); for (const o of v.nova.ring.children) (o as THREE.Mesh).geometry.dispose(); }
-      const disc = (opacity: number, inner = 0) => new THREE.Mesh(flatDisc(m.radius, 0, Math.PI * 2, inner), new THREE.MeshBasicMaterial({ color: MOVE_COLOURS[m.look], opacity, ...ON_GROUND.mat }));
-      const ring = new THREE.Group(), fill = disc(0.34);
-      ring.add(disc(0.2), fill, disc(0.85, m.radius - 0.1)); this.scene.add(ring); // (and its edge, so you see where to stand)
-      v.nova = { ring, fill, move: e.move! };
+      const blow = m.kind === 'blow' ? blowGround(e.type, m.reach) : null, far = m.kind === 'nova' ? m.radius : blow?.far ?? 0, from = blow ? -Math.PI / 2 - blow.half : 0, arc = blow ? blow.half * 2 : Math.PI * 2, wide = d.radius * 2 + 1;
+      const strip = (w: number, at: number) => { const g = new THREE.PlaneGeometry(w, DIABLO.lane, 2, 24).rotateX(-Math.PI / 2).translate(at, 0, DIABLO.lane / 2); g.computeBoundingSphere(); g.boundingSphere!.radius += 10; return g; };
+      const flat = (g: THREE.BufferGeometry, opacity: number) => new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: MOVE_COLOURS[m.look], opacity, ...ON_GROUND.mat }));
+      const ring = new THREE.Group(), fill = flat(lane ? strip(wide, 0) : flatDisc(far, from, arc), 0.34);
+      ring.add(flat(lane ? strip(wide, 0) : flatDisc(far, from, arc), 0.2), fill); // (and its edge, so you see where to stand)
+      if (lane) ring.add(flat(strip(0.1, -wide / 2), 0.85), flat(strip(0.1, wide / 2), 0.85)); else ring.add(flat(flatDisc(far, from, arc, far - 0.1), 0.85));
+      this.scene.add(ring); v.nova = { ring, fill, move, lane };
     }
-    v.nova!.ring.position.set(x, ON_GROUND.y, z);
-    v.nova!.fill.scale.setScalar(Math.max(0.05, 1 - e.t / (e.windT ?? 1)));
+    const k = Math.max(0.05, 1 - e.t / (e.windT ?? 1));
+    v.nova!.ring.position.set(x, ON_GROUND.y, z); v.nova!.ring.rotation.y = m.kind === 'nova' ? 0 : e.facing;
+    if (lane) v.nova!.fill.scale.set(1, 1, k); else v.nova!.fill.scale.setScalar(k);
   }
 
   /** A body thrown by the blow that killed it, `t` s ago: up and over, leaning back, down with a thud and a small bounce. */
@@ -2197,13 +2212,17 @@ export class View {
     this.fx.smoke.puff(x - Math.sin(back) * d, z - Math.cos(back) * d, mounted ? 0.3 : 0.12, mounted ? 2 : 1, c || this.fx.rubble.dust(), { size: mounted ? 0.62 : 0.42, up: mounted ? 0.5 : 0.35, out: 0.35, alpha: g === 'snow' ? 0.34 : 0.27, life: 0.6, y: 0.12 });
   }
 
+  /** Diablo mode's on (State.diablo). */
+  private diablo = false;
   private animateEnemy(v: EnemyView, e: Enemy, x: number, z: number, dt: number) {
     const c = CLIPS[v.type], d = ENEMIES[e.type], f = v.fig;
     const moved = Math.hypot(x - v.lastPos.x, z - v.lastPos.y) / Math.max(dt, 1e-4);
     v.lastPos.set(x, z);
     { const a = f.root.rotation.y, by = Math.abs(Math.atan2(Math.sin(a - (v.faced ?? a)), Math.cos(a - (v.faced ?? a)))) / Math.max(dt, 1e-4); v.faced = a; if (by > PIVOT.over && dt > 0) { v.turned = PIVOT.on; v.turning = Math.min(8, by); } else v.turned = Math.max(0, (v.turned ?? 0) - dt); }
-    v.zone.visible = e.state === 'windup' && e.move === undefined;
-    this.novaZone(v, e, x, z);
+    const diablo = !!this.diablo;
+    v.zone.visible = e.state === 'windup' && e.move === undefined && !(diablo && (d.ranged && !e.lockT || e.bolting)); // (Diablo mode: a shot marks no ground, it's watched for in the air)
+    if (diablo && v.zone.visible) v.zone.scale.setScalar(blowGround(e.type).far / (d.reach + 0.45)); else v.zone.scale.setScalar(1);
+    this.novaZone(v, e, x, z, diablo);
     v.stars.visible = e.state === 'stunned' || e.state === 'staggered';
     if (v.stars.visible) v.stars.rotation.y += dt * 6;
     const changed = v.last !== e.state;
@@ -2313,7 +2332,6 @@ export class View {
       if (v.seen !== a) {
         v.seen = a; v.shadow.visible = a === 1;
         v.fig.body.traverse(o => {
-          if (o.userData.outline) { o.visible = a === 1 && GFX.outline; return; }
           const m = o as THREE.Mesh; if (!m.isMesh || o.userData.shell) return;
           for (const x of Array.isArray(m.material) ? m.material : [m.material]) { x.userData.solid ??= !x.transparent; if (x.userData.solid) { x.transparent = a < 1; x.opacity = a; x.needsUpdate = true; } }
         });
@@ -2360,7 +2378,7 @@ export class View {
     const { x, z: y } = z.marks?.find(m => m.kind === 'dg_icc_dream') ?? z.camps[i], near = Math.hypot(s.player.pos.x - x, s.player.pos.z - y) < 60;
     if (!this.dream) {
       if (!near || !enemyReady('valithria', 0)) return;
-      const fig = enemyFigure('valithria'), shadow = this.blob(4.2); markMob(fig.materials); outline(fig.body); this.scene.add(fig.root);
+      const fig = enemyFigure('valithria'), shadow = this.blob(4.2); markMob(fig.materials); this.scene.add(fig.root);
       fig.root.position.set(x, DAIS, y); fig.root.rotation.y = -0.75; shadow.position.set(x, 0.03, y); this.dream = { fig, shadow, seed: s.worldSeed };
     }
     const { fig, shadow } = this.dream; fig.root.visible = shadow.visible = near; if (!near) return;
@@ -3017,16 +3035,19 @@ export class View {
     if (!all.size) return;
     const [shallow, deep, glow, bank, glint = 1, foam = 0.6, murk = 0.65] = (c.hall ? View.WATER.cave : FAR_LOOK[c.zone]?.water ?? View.WATER[c.kind]) ?? View.WATER.other; // (a hall's: dark, whatever its look)
     const look = { shallow, deep, glow, bank, glint, foam, murk };
-    this.caveBits.add(wetSheet('water', all, c.deep, look, 0.05, 1)); // (drawn after the zone's floor, whatever their distance)
+    // (Where the sea runs on past the zone's edge, a strip of it is told of, so no shore shows along the seam.)
+    const beyond = new Set<string>(), { cx0, cx1, cz0, cz1 } = c.box, strip = (x: number, z: number, i: number, j: number) => { if (c.deep.has(`${x},${z}`)) for (let k = 1; k <= 4; k++) beyond.add(`${x + i * k},${z + j * k}`); };
+    for (const s of c.sea ?? []) if (s === 'n' || s === 's') for (let x = cx0; x <= cx1; x++) strip(x, s === 'n' ? cz0 : cz1, 0, s === 'n' ? -1 : 1); else for (let z = cz0; z <= cz1; z++) strip(s === 'w' ? cx0 : cx1, z, s === 'w' ? -1 : 1, 0);
+    this.caveBits.add(wetSheet('water', all, c.deep, look, 0.05, 1, beyond.size ? beyond : undefined)); // (drawn after the zone's floor, whatever their distance)
     if (!c.sea?.length) return;
     const b = c.box, X0 = b.cx0 * CELL, X1 = (b.cx1 + 1) * CELL, Z0 = b.cz0 * CELL, Z1 = (b.cz1 + 1) * CELL, far = 400, round = 120, near = 40, mat = seaMat(look);
     // (Cut into 8 m squares near the shore, for the light round you; one long strip past that.)
     const plane = (x0: number, x1: number, z0: number, z1: number, cut = false) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0, cut ? Math.ceil((x1 - x0) / 8) : 1, cut ? Math.ceil((z1 - z0) / 8) : 1).rotateX(-Math.PI / 2), mat); m.position.set((x0 + x1) / 2, 0.05, (z0 + z1) / 2); this.caveBits.add(m); };
     for (const side of c.sea) {
-      if (side === 'n') { plane(X0 - round, X1 + round, Z0 + 2 - near, Z0 + 2, true); plane(X0 - round, X1 + round, Z0 + 2 - far, Z0 + 2 - near); }
-      if (side === 's') { plane(X0 - round, X1 + round, Z1 - 2, Z1 - 2 + near, true); plane(X0 - round, X1 + round, Z1 - 2 + near, Z1 - 2 + far); }
-      if (side === 'w') { plane(X0 + 2 - near, X0 + 2, Z0 - round, Z1 + round, true); plane(X0 + 2 - far, X0 + 2 - near, Z0 - round, Z1 + round); }
-      if (side === 'e') { plane(X1 - 2, X1 - 2 + near, Z0 - round, Z1 + round, true); plane(X1 - 2 + near, X1 - 2 + far, Z0 - round, Z1 + round); }
+      if (side === 'n') { plane(X0 - round, X1 + round, Z0 - near, Z0, true); plane(X0 - round, X1 + round, Z0 - far, Z0 - near); }
+      if (side === 's') { plane(X0 - round, X1 + round, Z1, Z1 + near, true); plane(X0 - round, X1 + round, Z1 + near, Z1 + far); }
+      if (side === 'w') { plane(X0 - near, X0, Z0 - round, Z1 + round, true); plane(X0 - far, X0 - near, Z0 - round, Z1 + round); }
+      if (side === 'e') { plane(X1, X1 + near, Z0 - round, Z1 + round, true); plane(X1 + near, X1 + far, Z0 - round, Z1 + round); }
     }
   }
 

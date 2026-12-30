@@ -1,6 +1,6 @@
 // Running past a dungeon's mobs instead of clearing them (HUNT, DAZE in tuning.ts).
 import { describe, expect, it } from 'vitest';
-import { bossRoom, ROAD } from './rifts';
+import { bossRoom } from './rifts';
 import { dazeChance, step, stoneAt } from './sim';
 import { idle, newGame, run } from './testkit';
 import { DAZE, HUNT, PLAYER, TICK } from './tuning';
@@ -10,7 +10,7 @@ import { route } from './nav';
 
 const secs = (n: number) => Math.round(n / TICK);
 function inside(id = 'crypt', level = 60): State {
-  const s = newGame(5, zoneSeed(7, 'town'), { level }); s.player.pos = { ...stoneAt(s)! }; s.recent.road = ROAD[ROAD.length - 1].id;
+  const s = newGame(5, zoneSeed(7, 'town'), { level }); s.player.pos = { ...stoneAt(s)! };
   const r = run(step(s, { ...idle, rift: { id }, riftAny: true }).state, 1).s; r.camps.forEach(c => { c.status = 'cleared'; c.timer = 1e9; }); return r;
 }
 /** Only this one, after you, `back` m behind where you're heading from. */

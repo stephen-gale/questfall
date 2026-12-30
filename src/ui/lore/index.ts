@@ -34,6 +34,6 @@ export const placeLore = (k: WildKind) => fillNames(PLACE_LORE[k]);
 export const bossLore = (b: GuardianId) => fillNames(BOSS_LORE[b]);
 /** Whether a place's lore can be read (Steve 2026-12-24: "Open as you unlock them, not beat"): a zone's once you've set foot in it (every
  *  one is open to go to), a dungeon's or raid's once it's open at the Meeting Stone. */
-export const loreOpen = (level: number, recent: Pick<Recent, 'places' | 'rifts' | 'road'>, k: WildKind, side: Faction) => !!recent.places?.[k]?.length || ROAD.some(st => st.zone === k && stepOpen(level, recent, st.id, side));
+export const loreOpen = (level: number, recent: Pick<Recent, 'places'>, k: WildKind, side: Faction) => !!recent.places?.[k]?.length || ROAD.some(st => st.zone === k && stepOpen(level, st.id, side));
 /** A place's bosses: a raid's in the order you meet them, anywhere else its one. */
 export const bossesIn = (k: WildKind, side?: Faction): GuardianId[] => mapOf(k)?.bosses?.map(b => b[0]).filter(b => metBy(b, side)) ?? [guardianIn(k)].filter(g => !!g) as GuardianId[];

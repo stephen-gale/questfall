@@ -102,7 +102,7 @@ describe('a run', () => {
         if (!off) continue;
         const t = structuredClone(s); t.player.pos = off;
         const r = run(t, 2), rare = r.events.find(e => e.type === 'rare');
-        if (rare && rare.type === 'rare') { const e = r.s.enemies.find(x => x.id === rare.id)!; expect(rareType(rareNamed(e.rare!)!)).toBe(e.type); expect(e.maxHp).toBeGreaterThan(ENEMIES[e.type].hp * 2); found++; break; }
+        if (rare && rare.type === 'rare') { const e = r.s.enemies.find(x => x.rare === rare.name)!; expect(rareType(rareNamed(e.rare!)!)).toBe(e.type); expect(e.maxHp).toBeGreaterThan(ENEMIES[e.type].hp * 2); found++; break; }
       }
     }
     expect(found).toBe(1);
