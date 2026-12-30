@@ -548,6 +548,18 @@ export function haunt(body: THREE.Object3D) {
 }
 const SPIRIT = 0.55;
 
+const lights = new Map<THREE.Texture | null, THREE.Material>();
+/** Light itself on a model, added to what's behind it and never solid: a `_light` part is as bright as it's painted (black is nothing), a `_halo` ball brightest at its middle and gone at its rim. */
+function lightOf(c: THREE.MeshStandardMaterial): THREE.Material {
+  const halo = /_halo$/.test(c.name), was = !halo && lights.get(c.map); if (was) return was;
+  const m = new THREE.MeshBasicMaterial({ name: c.name, map: c.map, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, side: halo ? THREE.FrontSide : THREE.DoubleSide });
+  if (halo) m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vFace; void main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvFace = abs(dot(normalize(transformedNormal), normalize(-mvPosition.xyz)));');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vFace; void main() {').replace('#include <opaque_fragment>', 'outgoingLight *= pow(vFace, 2.6);\n#include <opaque_fragment>');
+  }; else lights.set(c.map, m);
+  return m;
+}
+
 export function makeFigure(key: ModelKey, height?: number): Figure {
   const g = loaded.get(key)!;
   if (HERO.test(key) && !rounded.has(key)) { tessellateScene(g.scene); rounded.add(key); }
@@ -560,6 +572,7 @@ export function makeFigure(key: ModelKey, height?: number): Figure {
     m.castShadow = true;
     const list = (Array.isArray(m.material) ? m.material : [m.material]).map(x => {
       const c = (x as THREE.MeshStandardMaterial).clone();
+      if (/_(light|halo)$/.test(c.name)) { m.castShadow = false; return lightOf(c); } // (light itself, such as a companion's flames or the glow round a spirit)
       if (/_glow$/.test(c.name)) return c; // (a glowing part, such as a caster's orb: keeps its light, and stays out of the hit flash)
       if (/_energy_lit$/.test(c.name)) { c.transparent = true; c.opacity = 0.85; } // (a body of light, such as the Highborne Apparition's: self-lit (the _lit rule below) and a little see-through)
       if (/_ghost$/.test(c.name)) { c.transparent = true; c.opacity = c.userData.sheer ?? 0.82; c.depthWrite = true; } // (a ghost's body, such as a banshee's: drawn a little see-through)
