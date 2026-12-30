@@ -368,11 +368,11 @@
       "blackrockdepths": {"print":"911dd294db","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "blacktemple": {"print":"7f6bbd1fe9","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "blackwinglair": {"print":"6952c1d93e","day":"2026-12-25","commit":"25fc5e3c","runs":1},
-      "bladesedge": {"print":"55f4bdacbb","day":"2026-12-30","commit":"da21734bd","runs":1},
+      "bladesedge": {"print":"e8fdce88aa","day":"2026-12-30","commit":"0eb7fccb2","runs":1},
       "blastedlands": {"print":"8b21c57010","day":"2026-12-28","commit":"994a31cf","runs":1},
       "bloodfurnace": {"print":"10974ee29a","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "bloodmyst": {"print":"10754bf9b1","day":"2026-12-28","commit":"994a31cf","runs":1},
-      "borean": {"print":"d6b382f3dd","day":"2026-12-28","commit":"994a31cf","runs":1},
+      "borean": {"print":"58fe54435e","day":"2026-12-30","commit":"0eb7fccb2","runs":1},
       "botanica": {"print":"520e84f95a","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "canyons": {"print":"c29a2344b2","day":"2026-12-30","commit":"da21734bd","runs":1},
       "cave": {"print":"9c7f0f594b","day":"2026-12-25","commit":"25fc5e3c","runs":1},
@@ -390,7 +390,7 @@
       "diremaulwest": {"print":"839c7d8534","day":"2026-12-25","commit":"25fc5e3c","runs":1},
       "dragonblight": {"print":"ef4e03f8c0","day":"2026-12-28","commit":"994a31cf","runs":1},
       "draktharon": {"print":"1aaa6c9670","day":"2026-12-25","commit":"25fc5e3c","runs":1},
-      "dunmorogh": {"print":"b80a13a9b7","day":"2026-12-30","commit":"da21734bd","runs":1},
+      "dunmorogh": {"print":"74549da950","day":"2026-12-30","commit":"0eb7fccb2","runs":1},
       "durotar": {"print":"157aaae235","day":"2026-12-28","commit":"994a31cf","runs":1},
       "dustwallow": {"print":"7fe9abb03a","day":"2026-12-30","commit":"8cc8cfc7","runs":1},
       "enclave": {"print":"38c8e23d11","day":"2026-12-26","commit":"c6606e81","runs":1},
@@ -532,5 +532,5 @@
       "warlock": {"print":"f03c9dc418","day":"2026-12-27","commit":"e124b29c","runs":1}
     }
   },
-  "shared": {"play":{"print":"7b1b78a2f0","day":"2026-12-30","commit":"e75442d14"},"screen":{"print":"63e5c750cc","day":"2026-12-30","commit":"da21734bd"}}
+  "shared": {"play":{"print":"7b1b78a2f0","day":"2026-12-30","commit":"e75442d14"},"screen":{"print":"63e5c750cc","day":"2026-12-30","commit":"0eb7fccb2"}}
 }
