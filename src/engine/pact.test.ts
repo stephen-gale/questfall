@@ -90,7 +90,7 @@ describe("the Horde's towns", () => {
       for (const id of built) expect(count(`t_home_pt${id}`), `${k} ${id}`).toBe(built.filter(x => x === id).length);
       for (const w of kit.watch ?? []) expect(count(`t_watch_pt${w}`), `${k} ${w}`).toBeGreaterThan(0);
       for (const [kind] of [kit.heart, ...(kit.about ?? [])]) expect(count(kind), `${k} ${kind}`).toBeGreaterThan(0);
-      expect(p.filter(q => q.kind.slice(6) in YARD || kit.yard.some(y => modelOf(y) === q.kind)).length, `${k}: things about its yards`).toBeGreaterThanOrEqual(7);
+      expect(p.filter(q => q.kind.slice(6) in YARD || kit.yard.some(y => modelOf(y) === q.kind) || (TOWN_MORE[`${k}/${side}`] ?? []).some(m => m[0] === q.kind)).length, `${k}: things about its yards`).toBeGreaterThanOrEqual(7);
       for (const q of p) { const m = pactModel(q.kind) ?? (q.kind.startsWith('lm_pt_') ? q.kind : ''); if (m) expect(`../../public/models/props/${m}.glb` in models, m).toBe(true); }
     }
   }, 120000);

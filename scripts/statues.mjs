@@ -19,6 +19,8 @@ export const HEROES = {
   alleria: [{ cls: 'archer', race: 'bloodelf', sex: 'f', worn: { ...suit(35, 'leather'), shoulders: undefined } }, { arms: [[0.32, 0.36, 0.02], [-0.34, 0.74, 0.18]], elbows: [[1, 0, -0.6], [-1, -0.7, -0.1]], feet: [[0.1, 0, -0.06], [-0.1, 0, 0.08]], chest: [0, 0.12, 0], look: [-0.06, -0.3, 0], head: 0.84 }],
   // Feet wide, his hammer swung up over his head, the other fist thrust out.
   kurdran: [{ cls: 'knight', race: 'dwarf', worn: { ...suit(15, undefined, 0, 'blue'), shoulders: [25, undefined, 0, 'blue'] } }, { arms: [[0.44, 0.92, 0.1], [-0.42, 0.55, 0.26]], elbows: [[1, -0.3, -0.3], [-1, 0, -0.3]], feet: [[0.12, 0, -0.03], [-0.12, 0, 0.06]], chest: [0, 0.15, 0.06], look: [-0.12, 0, 0], head: 0.95 }],
+  // Bare-headed, his sword held low across him, the other hand at his side, feet planted wide (Valiance Keep, scripts/blender/lm_townmore.py).
+  varian: [{ cls: 'knight', worn: { ...suit(35, undefined, 0, 'blue'), shoulders: [25, undefined, 0, 'blue'] } }, { arms: [[0.2, 0.36, 0.2], [-0.24, 0.34, 0.08]], elbows: [[1, -0.4, -0.5], [-1, -0.4, -0.5]], feet: [[0.05, 0, 0.02], [-0.05, 0, 0.0]], look: [-0.08, -0.12, 0], head: 0.8 }],
   // The knights by Champions' Hall, both hands on their swords.
   knight: [{ cls: 'knight', worn: { ...suit(35, undefined, 0, 'blue'), head: [35, undefined, 0, 'blue'], shoulders: [25, undefined, 0, 'blue'] } }, { arms: [[0.03, 0.46, 0.24], [-0.03, 0.47, 0.25]], elbows: [[1, -0.3, -0.2], [-1, -0.3, -0.2]], head: 0.9 }],
 };
