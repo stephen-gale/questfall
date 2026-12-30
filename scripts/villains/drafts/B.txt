@@ -1,0 +1,16 @@
+Captain Perrine | knight human he hair=b8843c beard=goatee | suit plate340; shoulders plate340; main merc_sword
+Captain Vachon | knight human he hair=4c2416 cut=long beard=droop | suit plate340; shoulders plate340; main merc_sword
+Captain Melrache | knight human he hair=17120f skin=74503a cut=bald beard=moustache | suit plate340; shoulders plate340; main merc_sword
+Meven Korgal | knight human he hair=2c2826 beard=full beardhair=68686c | suit plate341; shoulders bare; head plate341; main merc_sword
+Cavalier Durgen | knight human he hair=17120f skin=c89872 | suit plate342; feet plate340; shoulders plate342; main merc_sword
+Huntsman Radley | knight human she hair=5c2420 | suit plate343; -wrists; head plate343; shoulders plate343; main merc_sword
+Nancy Vishas | mage human she hair=2c2a28 skin=8c6040 | suit cloth340; -legs; hands bare; shoulders bare
+Torturer LeCraft | knight human he hair=5c3018 beard=goatee | suit plate344; wrists bare; head plate344; shoulders plate344; two arced_war_axe axe
+Blacksmith Goodman | knight human he hair=8c6c44 | suit plate345; wrists bare; shoulders bare; main crowd_pummeler mace
+Bishop Street | mage human he hair=8c8c88 | suit cloth341; -legs; wrists bare; hat crown 8c1416 c49440; shoulders cloth341
+Onslaught Commander Iustus | knight human he | suit plate346; head plate346; shoulders plate346; main barovian_sword; shield eagle_shield
+Captain Hartford | mage human she hair=1c1614 cut=long | suit cloth342; -legs; -wrists; head cloth342; shoulders cloth342
+Archbishop Landgren | mage human he hair=1c1614 beard=goatee | suit cloth343; -legs; -wrists; hat mitre a01c18 d8a43c; shoulders cloth343
+Captain Brightwater | knight human he hair=8c3c1c beard=full cut=bald | suit plate347; head plate347; wrists bare; hands bare; shoulders bare; main barovian_sword
+Captain Olster | knight human he hair=a8a8a4 cut=long beard=long | suit plate348; wrists bare; shoulders plate348; main barovian_sword
+Lieutenant Benedict | knight human he hair=c8a080 beardhair=1c1614 cut=bald beard=droop | suit plate349; shoulders plate349; main merc_sword

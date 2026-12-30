@@ -1,0 +1,16 @@
+Tharil'zun | knight orc he hair=30284c | all plate440; two arced_war_axe axe
+Lord Falconcrest | rogue human he hair=6c3018 cut=long | all leather440; main barovian_sword
+Otto | rogue human he hair=c8a080 cut=bald | all leather441; main barovian_sword
+Lord Aliden Perenolde | knight human he hair=9c9ca0 cut=long beard=full | all plate441; main barovian_sword
+Colonel Kurzen | knight human he hair=3c2c1c | all plate442; two espadon
+Magregan Deepshadow | mage dwarf he hair=2c2820 skin=544a44 beard=full | all cloth440
+Overseer Maltorius | mage dwarf he hair=8c2c10 skin=5c524c | all cloth441; shoulders bare
+Lieutenant Commander Thalvos | knight dwarf he hair=8c8c88 skin=c08860 cut=balding beard=full | all plate443; two arced_war_axe axe
+Captain Fairmount | knight human she hair=a8a8b0 | all plate444; main merc_sword
+Baelok | knight human he hair=2c2c34 | all plate445; two ebon_greatsword
+Rokir | knight human he hair=2c2c34 | all plate445; head plate446; two ebon_greatsword
+Sapph | knight bloodelf she hair=90c8dc skin=c4c8d8 | all plate445; head plate450; chest plate446; two ebon_greatsword
+Orbaz Bloodbane | knight human he hair=17120f | all plate447; two ebon_greatsword
+Myzrael | mage human she hair=7c4028 skin=8a5234 | all cloth442; head cloth442; shoulders bare; hands bare
+Kaw the Mammoth Destroyer | knight tauren he | all plate448; -head; hands bare; feet bare; two headsmans_cleaver axe
+Sergeant Bonesnap | knight orc he hair=6c2c14 skin=8c8c20 | all plate449; hands bare; wrists bare; two arced_war_axe axe

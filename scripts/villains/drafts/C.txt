@@ -1,0 +1,15 @@
+Surena Caledon | mage human she hair=1c1614 | chest cloth366; waist cloth366; hands cloth366; feet cloth366; shoulders cloth366
+Rageclaw | mage nightelf he hair=2c9c8c skin=74747e beard=point | chest cloth365; waist cloth365; feet cloth365; head cloth365; shoulders cloth363 202a28 8caa98 485c54; hands bare
+Yarrog Baneshadow | mage orc he hair=3c2468 beard=braid | chest cloth371; waist cloth371; wrists cloth371; shoulders bare; hands bare; feet bare
+Surveyor Candress | mage bloodelf she hair=8a2418 cut=long | chest cloth360; waist cloth360; hands cloth360; feet cloth360
+Lisaile Fireweaver | mage bloodelf she hair=343454 skin=c89478 cut=long | chest cloth360; waist cloth360; feet cloth360; hands bare
+Morbent Fel | mage human he hair=1c1614 beard=chin beardhair=5c5c60 | chest cloth361; hands cloth361; feet cloth361; head cloth361
+Sarilus Foulborne | mage deathless he hair=1a1716 cut=thinning face=Rotting_Slackjaw | chest cloth362; shoulders cloth367 4c3438 7868b4; hands bare; feet bare
+Morganth | mage human he hair=1c1614 cut=long beard=droop | chest cloth363; waist cloth363; hands cloth363; feet cloth363; shoulders cloth363
+Balgaras the Foul | mage dwarf he hair=1a1630 skin=6a5a4c | chest cloth364; waist cloth364; head cloth364; wrists bare; hands bare; feet bare
+Athrikus Narassin | mage nightelf he hair=d8d8e4 skin=8c5c70 cut=long beard=long | chest cloth367; hands cloth367; feet cloth367; shoulders cloth367
+Anaya Dawnrunner | mage nightelf she hair=14643c skin=a07898 | chest cloth368; waist cloth368; shoulders bare; wrists bare; hands bare; feet bare
+Ilkrud Magthrull | mage orc he hair=3c1c50 skin=5c9c3c beard=braid | chest cloth369; waist cloth369; feet cloth369; shoulders bare; wrists bare; hands bare
+Taneel Darkwood | mage nightelf he hair=1c7c54 skin=946878 cut=long beard=full | chest cloth370; waist cloth370; hands cloth370; feet cloth370; shoulders bare; wrists bare
+Marez Cowl | mage orc she hair=201c1c | chest cloth372; waist cloth372; feet cloth372; shoulders bare; wrists bare; hands bare
+Hitah'ya the Keeper | mage troll she hair=1c5c38 skin=2c9c50 | chest cloth373; waist cloth373; wrists cloth373; shoulders cloth373; hands bare; feet bare

@@ -9,7 +9,7 @@ Read this before planning any new place, mob or gear, and before any review. It 
 
 1. **Start from WoW's list, never from ours.** Every big miss came from checking what we had built: that can only find faults in it, never what isn't there.
 2. **No census, no build.** Everything WoW has of the kind is listed, pictured and tabled first. Nothing is made up to fill a gap; what we can't find a source for is said to Steve, not guessed.
-3. **A name in a list isn't a check, a picture is.** Several large pictures of each thing, from more than one side, set beside ours **as it looks in the game**, in that zone's light. No thumbnails, no renders alone, no judging from words.
+3. **A name in a list isn't a check, a picture is.** WoW's own model of each thing turned right round, eight views, large (`scripts/wow-look/README.md`: how anything made after WoW is looked at, Steve 2026-12-30), set beside ours **as it looks in the game**, in that zone's light. No thumbnails, no renders alone, no judging from words.
 4. **What has no name is missed.** Bridges, docks, lifts, small camps and signposts are on no list of places, so they have reviews of their own.
 5. **Old things get every new review too.** Stormwind was the first city built, and was the last one anyone looked at properly.
 6. **Whatever is left out is written down with its reason**, where a test can see it.
@@ -67,6 +67,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 ### Looking right
 | What happened | Why | Now |
 |---|---|---|
+| Half the class sets' shoulders wrong a day after all 121 were redrawn: spikes WoW hasn't, single ones where there are two, rays of light as solid bars, whole shoulders from another tier (Steve: "i dont want to have to spot-check any more") | 155 older helms and shoulders had been kept after a look at small pictures, all from the front | Each judged alone and large against WoW's own model turned round in eight views, ours under it turned the same way, then moulded, at least twice (`scripts/wow-look/README.md`). Steve, of the result: "ensure what you did here is used for builds going forward" |
 | The Blight Falconer without his hood, the Guardian of Zim'Rhuk with none of his detail, and 60 more like them (Steve: "a lot are missing a lot of detail") | Each was lent the nearest body we had in new colours. That was taken for a coat, not a build, so the shape was never checked; and all were passed on one sheet of small pictures, by colour | What each picture shows is written down part by part in `looks.txt`, place by place, before ours is looked at, both of them large. `looks.test.ts` fails if a mob has no line, or is given another model or name than was looked at |
 | Mokra the Skullcrusher's shoulders standing away from him (Steve: "Skull crusher orc shoulders looks far away"), and the same on about 25 other bosses; sleeves and lower shoulder plates turned inside out; thigh plates like boards | Armour is modelled on the plain body, and the game broadens an orc's or a dwarf's chest afterwards (`physique.ts`), which pushes whatever hangs on it outwards. The sheets that passed them were small, and from the front | `settle` (`physique.ts`) keeps plates and panels in as each loads, and `physique.test.ts` measures it for five races. A plate goes on `chest`, never on the upper arm. Look at each boss **in the game's own figure**, large, from the front, the side and above |
 | Four villains' tall hats shipped as smooth tubes in two flat colours, one the wrong shape (Steve: "This level of detail should be done in the first round") | A hat added to a finished figure wasn't taken for a build, so nobody listed its embroidery, stones and lace; and Wowhead's 300 px picture was cut off at the top | Every part, however small, has its details listed and numbered first (shape, stuff, pattern, trim, what's set on it) and each found on ours, large, from every side; no part is left bare unless it's plain in WoW. A picture that cuts anything off is replaced first (the wiki's, by name). Nine more villains had been built from pictures cut off the same way |
@@ -160,7 +161,7 @@ And find the sources:
 
 **A race or class** also: both sexes, every armour set on it, dais scene, face and hair, starting place, talents, and every class timed again.
 
-**Gear** also: WoW's names and pictures, on every race, both sexes, with no hair or nose showing through, and its icon made again.
+**Gear** also: every piece beside WoW's model from all eight sides, WoW's names, on every race, both sexes, with no hair or nose showing through, and its icon made again.
 
 ## Testing it
 

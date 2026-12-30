@@ -1,0 +1,11 @@
+High Overlord Saurfang | knight orc he hair=d4d0c8 cut=long beard=braid | all plate540; -head; two twin_battleaxe axe
+Kor'kron Reaver | knight orc he hair=2c2454 beard=long | all plate541; main warsong_axe axe; off warsong_axe axe
+Kor'kron Sergeant | knight tauren he hair=1c1614 cut=long | all plate501; -head; chest plate542; two arced_war_axe axe
+Kor'kron Axethrower | rogue troll he hair=c02810 skin=4c9c7c | all leather540; -head; feet bare; main scalping_tomahawk axe; off scalping_tomahawk axe
+Kor'kron Battle-Mage | mage bloodelf she hair=8c1c18 | all cloth540; -head; hands bare; ranged sindorei_staff staff
+Muradin Bronzebeard | knight dwarf he hair=c8701c beard=braid | all plate543; main glittering_axe axe; off lightstone_hammer mace
+Skybreaker Marine | knight human he hair=5a3418 beard=shaven | all plate544; -wrists; main north_shortsword; shield lionhead shield
+Skybreaker Sergeant | knight human he hair=4a2a14 beard=moustache skin=a8744c | all plate545; -wrists; two arced_war_axe axe
+Skybreaker Rifleman | rogue dwarf he hair=5a2414 beard=long | all leather541; ranged old_blunderbuss gun
+Skybreaker Sorcerer | mage gnome he hair=b060a8 beard=long | all cloth541; ranged magus_staff staff
+Wushoolay | rogue troll he hair=2c8c1c skin=7a9a9c beard=jaw | all leather542; feet bare
