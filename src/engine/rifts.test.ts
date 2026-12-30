@@ -265,18 +265,18 @@ describe('the dungeons and raids', () => {
     expect(boss('naxxramas+') / boss('naxxramas')).toBeCloseTo(riftHealth(stepOf('naxxramas+')!.hard) / riftHealth(40) * BOSS_EASE['naxxramas+'] / BOSS_EASE.naxxramas * between(TOUGH.boss, stepOf('naxxramas+')!.hard) / between(TOUGH.boss, 40), 1); expect(riftBlow(10)).toBeGreaterThan(3);
   });
 
-  it('its last boss always leaves the piece that\'s his in WoW, had already or not, and a token; one with none, no piece (Steve 2026-12-29: "Do they drop from the right sub bosses?")', () => {
+  it('its last boss leaves the piece that\'s his in WoW about RIFT_LOOT.end of the time, had already or not, and always a token; one with none, no piece (Steve 2026-12-30: "Don\'t guarantee a drop from the final boss either")', () => {
     const looks = ORDER.flatMap((_, t) => Object.keys(SETS[t].knight.pieces).map(k => pieceKey(k, t as never)));
     for (const [level, id, set, kind] of [[58, 'crypt', 0, 'head'], [60, 'stratholmedead+', 1, 'legs'], [60, 'moltencore', 3, 'legs'], [60, 'onyxiaslair', 3, 'head'], [60, 'blackwinglair', 3, 'chest'], [60, 'blackrockdepths', null, null]] as const) {
-      const got = sets(() => dungeon(atStone(level), id).state, 3, s => { for (const c of s.camps) c.status = 'cleared'; s.looks = [...looks]; }).filter(isSetPiece);
-      expect(got.map(i => [setTier(i), i.kind]), id).toEqual(set === null ? [] : Array(3).fill([set, kind]));
+      const got = sets(() => dungeon(atStone(level), id).state, 12, s => { for (const c of s.camps) c.status = 'cleared'; s.looks = [...looks]; }).filter(isSetPiece);
+      expect(got.map(i => [setTier(i), i.kind]), id).toEqual(got.map(() => [set, kind])); if (set === null) expect(got.length, id).toBe(0); else { expect(got.length, id).toBeGreaterThan(0); expect(got.length, id).toBeLessThan(12); }
     }
-    // (No set there: a rare, now and then an epic; at 60 a piece of the set, the token and a piece of none.)
+    // (No set there: a rare, now and then an epic; at 60 the token and a piece of none, whatever of the set.)
     const low = sets(() => dungeon(atStone(20), 'wailingcaverns').state, 30, s => { for (const c of s.camps) c.status = 'cleared'; }), epics = low.filter(i => i.rarity === 'epic').length;
     expect(low.length).toBe(30); expect(low.filter(i => i.rarity === 'blue').length).toBe(30 - epics); expect(epics).toBeGreaterThan(0); expect(epics).toBeLessThan(15);
     for (const id of ['crypt', 'crypt+', 'moltencore']) {
       const left = sets(() => dungeon(atStone(), id).state, 3, s => { for (const c of s.camps) c.status = 'cleared'; }).filter(i => i.rarity === 'epic' || isSetPiece(i) || armOf(i));
-      expect(left.filter(i => isSetPiece(i)).length, id).toBe(3); expect(left.filter(i => !isSetPiece(i)).length, id).toBe(3);
+      expect(left.filter(i => !isSetPiece(i)).length, id).toBe(3);
     }
     const done = clearRift(enter(atStone(), 'crypt+').state); expect(done.ev.filter(e => e.type === 'token')).toMatchObject([{ set: 1, n: 1 }]); expect(done.s.recent.tokens).toEqual({ 1: 1 });
     expect(clearRift(dungeon(atStone(), 'wailingcaverns').state).s.recent.tokens).toBeUndefined();
@@ -291,7 +291,7 @@ describe('the dungeons and raids', () => {
       if (set) expect(left.filter(i => points(i) > LOOT.budget(50) * EPIC.budget[set] * 0.9).length, id).toBeGreaterThanOrEqual(4);
     }
     expect(clearRift(his('moltencore')).s.recent.tokens).toBeUndefined();
-    expect(sets(() => his('naxxramas+'), 3).filter(i => setTier(i) === 9).length).toBe(3); expect(clearRift(his('naxxramas+')).s.recent.tokens).toEqual({ 9: 1 });
+    expect(sets(() => his('naxxramas+'), 6).filter(i => setTier(i) === 9).length).toBeGreaterThan(0); expect(clearRift(his('naxxramas+')).s.recent.tokens).toEqual({ 9: 1 });
     expect(['crypt', 'crypt+', 'moltencore', 'naxxramas+', 'ragefire'].map(id => stepTier(stepOf(id)!, 'dreadknight'))).toEqual([null, 'Harder', null, 'Tier 7', null]); expect(stepTier(stepOf('crypt+')!, 'mage')).toBe('Tier 0.5');
   }, 120000);
   it('trades tokens for the piece you choose, at the Meeting Stone', () => {
