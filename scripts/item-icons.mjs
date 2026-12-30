@@ -27,6 +27,12 @@ const SHARED = { // (a_<this>, by class of level: src/engine/gearNames.ts, the g
 for (const [m, [cls, ...rows]] of Object.entries(SHARED)) rows.forEach((row, fine) => row.forEach((name, b) => {
   if (name) jobs[name] = { fn: 'armourIcons', args: [cls, Object.fromEntries(SLOTS.map(s => [s, [b * 10 + 5, m === 'plate' ? undefined : m, 0, fine ? 'blue' : 'green']]))], out: `a_${name}` };
 }));
+// (and each level's second suit, a piece by its name: some have no helm or shoulders)
+const NAMES = await (await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } })).ssrLoadModule('/src/engine/gearNames.ts');
+for (const [fine, suits] of [[false, NAMES.MORE_GREEN], [true, NAMES.MORE_BLUE]]) for (const [m, six] of Object.entries(suits)) six.forEach((s, b) => {
+  const has = SLOTS.flatMap(x => { const n = NAMES.pieceName(s, x); return n ? [[x, [b * 10 + 5, m === 'plate' ? undefined : m, 0, fine ? 'blue' : 'green', n]]] : []; });
+  jobs[`${m}${s.set}`] ??= { fn: 'armourIcons', args: [SHARED[m][0], Object.fromEntries(has)], out: `a_${m}${s.set}` };
+});
 // (no human is a Hunter, a Druid or a Shaman, so their later sets are on another race's body only)
 const RACE = { archer: 'dwarf', druid: 'nightelf', shaman: 'dwarf' };
 for (const cls of ['knight', 'paladin', 'archer', 'rogue', 'druid', 'mage', 'priest', 'warlock', 'shaman', 'dreadknight']) for (let t = 0; t < 13; t++) if (cls !== 'dreadknight' || !t || t > 8) // (the Death Knight's: the suit he starts in, then Tiers 7 to 10)
@@ -40,7 +46,7 @@ for (const [, slot, material, skin, name] of readFileSync('src/engine/bossArmour
 for (const [skin, l] of Object.entries(looks)) jobs[`b_${skin}`] = { boss: l };
 
 const ONLY = process.env.ONLY;
-if (ONLY) for (const [k, j] of Object.entries(jobs)) if (j.boss ? j.boss.slot !== ONLY : j.fn !== 'armourIcons') delete jobs[k]; else if (!j.boss) j.args[1] = { [ONLY]: j.args[1][ONLY] };
+if (ONLY) for (const [k, j] of Object.entries(jobs)) if (j.boss ? j.boss.slot !== ONLY : j.fn !== 'armourIcons') delete jobs[k]; else if (!j.boss) { if (j.args[1][ONLY]) j.args[1] = { [ONLY]: j.args[1][ONLY] }; else delete jobs[k]; }
 const WAIST = Object.fromEntries(Object.entries(JSON.parse(readFileSync('scripts/leg-waists.json', 'utf8'))).flatMap(([w, on]) => on.split(' ').map(k => [k, w]))); // (each piece's waist, after its own icon in WoW: src/gearTrousers.ts)
 for (const j of Object.values(jobs)) if (j.fn === 'armourIcons') j.args[3] = WAIST[j.out];
 const [part, of] = (process.env.SHARD ?? '0/1').split('/').map(Number);
@@ -68,7 +74,7 @@ try {
       const file = `${OUT}/${j.out}.webp`, was = readFileSync(file);
       await sharp(was).composite([{ input: png(got[ONLY]), left: SLOTS.indexOf(ONLY) * 96, top: 0 }]).webp({ quality: 82, effort: 6 }).toFile(file); continue;
     }
-    const img = typeof got === 'string' ? sharp(png(got)) : sharp({ create: { width: 96 * SLOTS.length, height: 96, channels: 3, background: '#000' } }).composite(SLOTS.map((s, i) => ({ input: png(got[s]), left: i * 96, top: 0 })));
+    const img = typeof got === 'string' ? sharp(png(got)) : sharp({ create: { width: 96 * SLOTS.length, height: 96, channels: 3, background: '#000' } }).composite(SLOTS.flatMap((s, i) => got[s] ? [{ input: png(got[s]), left: i * 96, top: 0 }] : []));
     await img.webp({ quality: 82, effort: 6 }).toFile(`${OUT}/${j.out}.webp`);
   }
   console.log(`${want.length} drawn`);
