@@ -337,6 +337,7 @@ Coldmist Widow
 Coldwind Witch
 Collapsing Voidwalker
 Colossus of Zora
+Condemned Cleric
 Congealed Void Horror
 Conquest Hold Berserker
 Constrictor Vine
@@ -391,6 +392,7 @@ Cursed Atal'ai
 Cursed Darkhound
 Cursed Mage
 Cursed Marine
+Cursed Paladin
 Cursed Sailor
 Cursed Sycamore
 Daggerspine Raider
@@ -1726,6 +1728,9 @@ Stormwind City Guard
 Stranded Thresher
 Stranglethorn Raptor
 Stranglethorn Tiger
+Strashaz Hydra
+Strashaz Siren
+Strashaz Warrior
 Strigid Owl
 Subterranean Diemetradon
 Succubus
@@ -2021,6 +2026,7 @@ Wrekt Seer
 Wretched Bruiser
 Wretched Urchin
 Writhing Highborne
+Writhing Mage
 Wyrmcult Blackwhelp
 Wyrmcult Hewer
 Wyrmkin Dreamwalker

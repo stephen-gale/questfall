@@ -49,7 +49,8 @@ band bear 1 84,116 103,104
 isle 125.5,28.5 8.2,7.8
 bar 101,33 113,29.5 125,28.5
 mark Alcaz Island 125.5,27.5
-band naga 3 120,33 131,32 126,34
+band naga 3 120,33 131,32
+band nagacaster 3 126,34
 band hydra 3 130,22 119,24
 @hillsbrad
 isle 25,102 7.6,7.2
