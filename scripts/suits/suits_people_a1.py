@@ -11,7 +11,7 @@ def arms(sk=SK, y1=112):
         X('gown', -4, y1, sk, t=0.5, b=0.5); Z('~14,2 37,-4 60,2 58,24 37,30 16,24', 1.07, 9); [S(q, 12, d, 0.08) for q, d in (('~8,24 22,36 37,40 54,34 68,22', 0.13), ('~-26,20 -16,34 -18,50', 0.09), ('~-40,64 -10,60 20,64', 0.09), ('~24,66 30,82 26,100', 0.08))]
 def ak(d):
     """A ring round the ankle, over the instep and down to the heel (the painting's rows tip with the foot, and in front they double back up the shin till y 131)."""
-    g = [(16, 117 + d * 0.6), (24, 104 + d * 0.85), (33, 95 + d * 1.05), (50, 89 + d * 0.55), (66, 88 + d * 0.45)]; return [(-x, y) for x, y in g[::-1]] + [(-8, 129 + d * 0.35), (0, 134 + d * 0.3), (8, 129 + d * 0.35)] + g
+    g = [(16, 124 + d * 0.42), (24, 106 + d * 0.8), (33, 95 + d * 1.05), (50, 89 + d * 0.55), (66, 88 + d * 0.45)]; return [(-x, y) for x, y in g[::-1]] + [(-8, 135 + d * 0.33), (0, 138 + d * 0.36), (8, 135 + d * 0.33)] + g
 def aband(d0, d1, m, **k):
     """A band round the ankle, over the instep and down to the heel."""
     q = ak(d0) + ak(d1)[::-1]; P('~' + ' '.join(f'{x},{y:.1f}' + '!' * (abs(x) > 60) for x, y in q), m, **{'t': 4, 'b': 2, **k})
@@ -22,7 +22,9 @@ def wr(w, y0, y1, n, seed, x0=None, x1=None, d=0.3, l=0.32, s=8):
     """The creases of cloth pulled round a limb: soft waves across it."""
     g = np.random.default_rng(seed); a, b = (-W[w] if x0 is None else x0), (W[w] if x1 is None else x1)
     for i in range(n):
-        L = g.uniform(26, 52); x, y, u, v = g.uniform(a, max(a + 1, b - L)), y0 + (y1 - y0) * (i + g.uniform(0.1, 0.9)) / n, g.uniform(-5, 5), g.uniform(-4, 4); S(f'~{x:.0f},{y:.0f} {x+L/2:.0f},{y+u:.0f} {x+L:.0f},{y+v:.0f}', s, d, l)
+        L = g.uniform(26, 52); x, y, u, v = g.uniform(a, max(a + 1, b - L)), y0 + (y1 - y0) * (i + g.uniform(0.1, 0.9)) / n, g.uniform(-5, 5), g.uniform(-4, 4)
+        if w == 'boot': L = min(L, 38); x = 20 if i % 2 else -20 - L   # (never in front: the painting doubles back up the shin there)
+        S(f'~{x:.0f},{y:.0f} {x+L/2:.0f},{y+u:.0f} {x+L:.0f},{y+v:.0f}', s, d, l)
 def hb(m, seed, seam=True):
     """Breeches from the belt to the fork: drawn from the crotch, a fly, a seam down each side."""
     X('torso', 116, 178, m, t=1.5); [S2(q, 9, 0.75, 1.0) for q in ('~4,152 24,142 50,138', '~6,160 30,154 62,156', '~4,168 26,168 52,174', '~60,146 84,142 104,148', '~150,150 172,158 196,152', '~120,164 150,170 180,166')]; S('0,126 0,176', 6, 0.8, 0.6)
@@ -242,7 +244,7 @@ with suit('leather307', 'rogue'):   # Marcel Dabyrie: a flame-red bolero with si
 LP, DP, PV, GDL = 'leather:3a2230', 'leather:24141e', 'steel:9a98b4', 'gold:7c6830'
 with suit('cloth300', 'mage'):   # Kenata Dabyrie: a plum bodice studded with steel over a white shift, a long striped skirt
     def st(x, y, r, ry=None): O(x, y, r, PV, ry=ry or r, set=D(LP, 0.6)); I(f'{x-r*0.4:.1f},{y-r*0.5:.1f} {x+r*0.1:.1f},{y-r*0.6:.1f}', r * 0.3, 'steel:f0f0ff')
-    with chest(bulge=lambda x, y: 0.03 * np.exp(-((y - 24) / 18) ** 2) * np.clip((abs(x) - 90) / 40, 0, 1)):
+    with chest(bulge=lambda x, y: 0.022 * np.exp(-((y - 24) / 18) ** 2) * np.clip((abs(x) - 90) / 40, 0, 1)):
         X('torso', -4, 126, 'linen:e0d8c8', t=2); P('~-60,-4! 60,-4! 40,12 20,22 0,26! -20,22 -40,12', SK, t=3, b=1); S('0,4 0,24', 5, 0.35, 0.1); zig(24, -5, 'cloth:ece4d8', 14, -54, 54, 4, t=3.5) if 0 else I2('~0,27 20,23 40,13 58,-2', 3, 'cloth:f0e8dc')
         P2('~0,44! 10,28 26,22 42,28! 52,44 48,60 60,64! 0,66!', LP, t=6, b=5); I2('~0,43 10,27 26,21 42,27 53,44 50,60', 2, D(LP, 0.4)); st(28, 42, 5, 9); st(-28, 42, 5, 9); [st(s * 11, 50, 2.6, 4) for s in (1, -1)]; Z2('~18,30 34,30 36,40 16,42', 1.4, 5)
         P2('~56,-4! 74,-4! 72,20 66,40 62,64! 52,62! 54,40 58,20', 'cloth:6c5c8c', t=5, b=3); I2('~61,0 63,30 57,60', 1.6, 'cloth:9c90bc')
