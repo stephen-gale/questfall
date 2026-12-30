@@ -6,7 +6,7 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 - Where two places share a sight, only one has it: the Dark Portal is the Blasted Lands' (and The Black Morass's own), so Hellfire Peninsula has Hellfire Citadel; Shattrath's dome is the city's, so Terokkar Forest has Auchindoun; the Black Temple is the raid's, so Shadowmoon Valley has the Hand of Gul'dan.
 - A town is the sight where players remember the town (Booty Bay, Gadgetzan, The Crossroads, Everlook).
 - A dungeon's or raid's is its boss, where he's what a player remembers (Ragnaros, Onyxia, C'Thun, Illidan), else its best-known room or set piece: VanCleef's ship, the stair at Zul'Farrak, Karazhan's opera. A zone's may be its creatures: Stonetalon's spiders (Steve 2026-12-29: "more iconic than the hut").
-- **It fills the picture** (Steve 2026-12-29, of Stormwind's: "mostly sky with the statues looking small"): `take` finds its top and foot and closes in on it by itself (`vistas_frame.py`); where that goes wrong (a rise in front, a sight with wings) give it its own `lens`.
+- **It fills the picture** (Steve 2026-12-29, of Stormwind's: "mostly sky with the statues looking small"): `take` finds its top and foot and closes in on it by itself (`vistas_frame.py`); where that goes wrong (a rise in front, a sight with wings) give it its own `lens`. A town on the water is filmed from over it (`high`, `back`), with its dock or ship and the town behind, never the ship alone (Steve 2026-12-30).
 - Nothing stands in the way, nobody's back fills it, no quest mark or lit building shows.
 
 **How one's chosen and taken:** `scripts/vistas.cjs`: `try` pictures every view of a place by name, `look` a few framings side by side, `take` the one in `scripts/vistas.json`. Look at each one taken. Anything outdoors that the Horde alone may enter, and the Horde's towns in the Barrens and the like, want `SIDE=horde`.
@@ -18,12 +18,12 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 | Elwynn Forest | Northshire Abbey |
 | Duskwood | Darkshire, its town hall's clock tower |
 | Westfall | Sentinel Hill's tower |
-| Redridge Mountains | Everstill Bridge, Lakeshire's clock tower behind it |
+| Redridge Mountains | Lakeshire from over Lake Everstill, its clock tower and dock |
 | Dun Morogh | Gates of Ironforge |
 | Loch Modan | Stonewrought Dam |
-| Wetlands | Menethil Harbor from over the water: the ship at the wharf, the walled town behind (Steve 2026-12-30: "show the boat in the harbour - not the boat alone") |
+| Wetlands | Menethil Harbor from over the water: the harbour tower, the ship at the wharf and the town behind (Steve 2026-12-30: "show the boat in the harbour - not the boat alone") |
 | Arathi Highlands | Stromgarde Keep |
-| Hillsbrad Foothills | Southshore |
+| Hillsbrad Foothills | Southshore from the sea: its dock and town hall |
 | Alterac Mountains | Dalaran |
 | The Hinterlands | Aerie Peak |
 | Silverpine Forest | Shadowfang Keep |
@@ -36,7 +36,7 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 | Swamp of Sorrows | Temple of Atal'Hakkar |
 | Blasted Lands | The Dark Portal |
 | Deadwind Pass | Karazhan |
-| Stranglethorn Vale | Booty Bay |
+| Stranglethorn Vale | Booty Bay from above: its houses and the ship-built hall round the bay |
 | Teldrassil | Shadowglen |
 | Darkshore | The Master's Glaive |
 | Ashenvale | Astranaar |
@@ -47,7 +47,7 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 | Thousand Needles | The Great Lift |
 | Desolace | Kodo Graveyard |
 | Feralas | The Twin Colossals |
-| Dustwallow Marsh | Theramore |
+| Dustwallow Marsh | Theramore from its harbour: the wharf, a ship and the keep's tower |
 | Tanaris | Gadgetzan |
 | Un'Goro Crater | Fire Plume Ridge |
 | Silithus | The Scarab Wall |
