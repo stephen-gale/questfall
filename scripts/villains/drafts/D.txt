@@ -11,6 +11,6 @@ Twilight Marauder Morna | rogue human she hair=1c1614 | all leather380; -wrists;
 Magus Rimtori | mage bloodelf she hair=544c74 | suit cloth387; head cloth387; shoulders cloth387; hands bare; -legs
 Arch Mage Xintor | mage human he hair=6c3c1c cut=long beard=goatee | suit cloth388; shoulders cloth388; hands bare; wrists bare; -legs
 Giselda the Crone | mage orc she hair=a8a48c skin=54604c | suit cloth240; shoulders cloth385; under shoulders bare; -legs
-Battle-Mage Dathric | mage human he hair=5c2c14 cut=long | suit cloth389; shoulders cloth206; hands bare; wrists bare; -legs
+Battle-Mage Dathric | mage human he hair=5c2c14 cut=long | suit cloth389; shoulders cloth389; hands bare; wrists bare; -legs
 Shadow Lord Fel'dan | mage orc he hair=c4bca4 skin=943430 beard=point | suit cloth390; head cloth390; shoulders cloth390; under chest bare; under shoulders bare; under hands bare; under wrists bare; -legs
 Ambassador Malcin | mage deathless he hair=8c8478 cut=thinning face=Toothy | suit cloth391; shoulders cloth391; feet bare; under shoulders bare; under hands bare; under wrists bare; -legs
