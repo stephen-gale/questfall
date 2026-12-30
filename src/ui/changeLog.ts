@@ -5,14 +5,14 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-30', lines: [
-    'Bosses fight harder, in dungeons, raids and quests; dungeon mobs are a little easier',
-    'Menethil Harbor, Southshore and fourteen more towns now stand on the water, docks inside',
-    'Global cooldown: switch it on in Settings, Gameplay to try it; four ways to show it',
-    'Rares hidden till you\'re near, then a hunt with all else done; villains marked on maps too',
-    'Achievements and new standings always show their words, never covered by other messages',
     'Dungeons and raids open at their level, and stay cleared until you press Reset instance',
-    'Ambush no longer takes most of an enemy\'s health in one press',
-    'Better gear marked rightly in the bag, by what its armour and damage really do for you',
+    'Bosses fight harder, in dungeons, raids and quests; dungeon mobs are a little easier',
+    'Settings in four pages; Global cooldown is under Gameplay to try, shown four ways',
+    'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
+    'Menethil Harbor, Southshore and fourteen more towns stand on the water, docks inside',
+    'The Wetlands\' Cursed Marines are ghostly soldiers with a quest; banshees coloured as WoW\'s',
+    'Every ability has its own use: about 30 changed over all ten classes; Ambush eased',
+    'Achievements\' words never covered by other messages; better gear marked rightly in bags',
   ] },
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',

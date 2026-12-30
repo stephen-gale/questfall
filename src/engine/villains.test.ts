@@ -79,12 +79,17 @@ describe("WoW's named villains", () => {
     const s = newGame(3, zoneSeed(seedFor(3, 'alliance'), 'westfall')), mine = villainsIn('westfall', 'alliance').map(v => v.name).sort(), seen = (s: State, got = {}) => villainsSeen(s, got).map(v => v.name).sort();
     s.enemies = []; expect(mine.length).toBeGreaterThan(1); expect(seen(run(s, 16).s)).toEqual([]);
     const c = zone(s.worldSeed).camps.find(c => c.who === mine[0])!, near = structuredClone(s); near.player.pos = { x: c.x, z: c.z };
+    const told = (s: State, input = {}) => run(s, 16, input).events.filter(e => e.type === 'nearby').map(e => e.type === 'nearby' && e.name);
+    expect(told(near)).toEqual([mine[0]]); expect(told(run(near, 16).s)).toEqual([]); expect(told(near, { villainsGot: { [mine[0]]: 1 } })).toEqual([]); expect(told(s)).toEqual([]);
     const met = run(near, 16).s; expect(seen(met)).toEqual([mine[0]]); expect(seen(met, { [mine[0]]: 1 })).toEqual([]);
     expect(seen(carryOver(newGame(5, s.worldSeed), JSON.parse(JSON.stringify(met))))).toEqual([mine[0]]);
     s.recent.places = { westfall: placesOf(zone(s.worldSeed)).map((_, i) => i) };
     expect(seen(run(s, 16).s)).toEqual([]); const slain = { [guardianIn('westfall')!]: 1 };
-    expect(seen(run(s, 16, { slain }).s)).toEqual(mine);
-    expect(seen(run(s, 16, { slain, villainsGot: { [mine[0]]: 1 } }).s)).toEqual(mine.slice(1));
+    // (All of them only as you next come in, never as the boss falls: Steve 2026-12-30.)
+    const go = (s: State, to: ZoneKind, input: object) => { const t = structuredClone(s), at = t.player.pos; t.phase = 'fight'; t.player.flight = { to, leg: 0, from: { ...at }, end: { x: at.x + 1, z: at.z }, d: 1 }; const down = run(t, 1, input).s; delete down.player.flight; return run(down, 16, input); };
+    const end = run(s, 16, { slain }).s, back = (input: object) => go(go(end, 'town', input).s, 'westfall', input); expect(seen(end)).toEqual([]);
+    expect(seen(back({ slain }).s)).toEqual(mine); expect(back({ slain }).events.filter(e => e.type === 'marked')).toEqual([{ type: 'marked', villains: mine.length }]);
+    expect(seen(back({ slain, villainsGot: { [mine[0]]: 1 } }).s)).toEqual(mine.slice(1));
   });
 
   it("the board: one named enemy a set at most, none in a character's first, and each has its turn", () => {

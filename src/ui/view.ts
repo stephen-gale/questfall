@@ -86,7 +86,7 @@ import { Wildlife } from './wildlife';
 import { Weather } from './weather';
 import { BOOT, HOOF, PAW, Prints } from './prints';
 import { smokeAt } from './vapours';
-import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, SHADOW_REACH, TABLET, U, applyLook, aimAt, applyTone, blobMesh, flatDisc, ON_GROUND, gradeColour, markMob, outline, outlineFor, quickShaders, showOutlines } from './gfx';
+import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, TABLET, U, applyLook, aimAt, applyTone, blobMesh, flatDisc, ON_GROUND, gradeColour, markMob, outlineFor, quickShaders } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -119,8 +119,6 @@ interface EnemyView {
   // debuffs: the icons over the bar, `order` in the order they went on (at most DEBUFFS_SHOWN) // quest: the sword by its level (one of the quest's mobs)
   /** Animation time saved up while it's far off (its animation is stepped less often there). */
   animDt: number;
-  /** Far off in the view from behind: drawn without its outline. */
-  plain?: boolean;
   /** Whether it's fighting you, and whether it's fallen (behind.ts). */
   fights?: boolean; dead?: boolean;
   flashT: number; last: string; lastPos: THREE.Vector2; deadT: number; spawnT: number; lain: boolean; // lain: was lying on the crypt floor (so it gets up rather than climbing out)
@@ -282,7 +280,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   golemling: { coats: ['golemling', 'golemling_fel'], in: { shadowmoon: 1 } },
   gnomebot: { coats: ['gnomebot', 'sentrybot'], in: { borean: 1 } },
   harvestgolem: { coats: ['harvestgolem', 'harvestcollector'], in: { borean: 1 } },
-  spectralfootman: { coats: ['spectralfootman', 'scourgedfootman', 'forgottenpeasant_ghost'], in: { borean: 1, dragonblight: 2 } },
+  spectralfootman: { coats: ['spectralfootman', 'scourgedfootman', 'forgottenpeasant_ghost', 'cursedmarine_ghost'], in: { borean: 1, dragonblight: 2, wetlands: 3 } },
   vulture: { coats: ['vulture', 'fjordcrow'], in: { howlingfjord: 1 } },
   plaguebrewer: { coats: ['plaguebrewer', 'technician', 'apothecary'], in: { dragonblight: 1, icecrown: 2 } },
   mossflayer: { coats: ['mossflayer', 'servantdrakuru'], in: { zuldrak: 1 } },
@@ -389,7 +387,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   waterelemental: { coats: ['waterelemental', 'waterelemental_aqueous', 'waterelemental_fouled', 'waterelemental_enraged'], in: { blacktemple: 1, bloodmyst: 2, shadowmoon: 3 } },
   felorc: { coats: ['felorc', 'felorc_shadowmoon'], in: { blacktemple: [0, 1] } },
   felorccaster: { coats: ['felorccaster', 'felorccaster_dragonmaw'], in: { blacktemple: [1, 0] } },
-  banshee: { coats: ['banshee', 'banshee_soul'], in: { blacktemple: 1 } },
+  banshee: { coats: ['banshee', 'apparition', 'apparition_violet', 'shade'], in: { darkshore: 1, razorfendowns: 1, crypt: 1, deadwind: 2, snow: 2, blacktemple: 2, plague: 3, scarletgraveyard: 3, naxxramas: 3 } }, // (WoW's wraiths and shades: only its banshees have a gown and a mane, Steve 2026-12-30)
   succubus: { coats: ['succubus', 'succubus_pain'], in: { blacktemple: [0, 1] } },
   satyrrogue: { coats: ['satyrrogue', 'satyrrogue_boneslicer', 'satyrrogue_defiler'], in: { blacktemple: [1, 2] } },
   gurubashi: { coats: ['gurubashi', 'gurubashi_amani'], in: { zulaman: 1 } },
@@ -1100,16 +1098,14 @@ export class View {
     const sun = this.sun, q = GFX.shadows === 'high' && this.lite ? 'low' : GFX.shadows;
     sun.castShadow = q !== 'off';
     if (q !== 'off') {
-      const reach = SHADOW_REACH[GFX.shadowDist], size = SHADOW_MAP[q] * (q === 'high' && GFX.shadowDist === 'far' ? 2 : 1);
+      const size = SHADOW_MAP[q];
       this.renderer.shadowMap.type = q === 'low' ? THREE.BasicShadowMap : THREE.PCFShadowMap;
       if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; }
-      Object.assign(sun.shadow.camera, { left: -20 * reach, right: 20 * reach, top: 26 * reach, bottom: -14 * reach, far: 70 + 20 * (reach - 1) });
+      Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 26, bottom: -14, far: 70 });
       sun.shadow.camera.updateProjectionMatrix();
     }
     // With no shadows from the sun, the soft blob under each figure darkens to stand in for them.
     BLOB_MAT.opacity = q === 'off' ? BLOB.off : BLOB.on; shadeStrength(q === 'off' ? 1 : 0.4); // (and the scenery's: shade.ts)
-    for (const b of this.bodies) showOutlines(b.fig.root);
-    for (const v of this.enemies.values()) { showOutlines(v.fig.root); v.plain = false; } // (the mobs' outlines: gfx.ts STANDOUT)
     const sz = this.renderer.getSize(new THREE.Vector2()); this.fitRatio(sz.x, sz.y); this.renderer.setSize(sz.x, sz.y, false);
     this.world?.cover.refresh();
     this.eye.again();
@@ -1594,7 +1590,7 @@ export class View {
     const size = foeSize(e); fig.body.scale.multiplyScalar(size); // (one of a raid's fight: a champion as big as any boss of his people)
     fig.body.userData.grown = size * (e.rare ? RARE.size : e.lead ? LEADER.size : 1) * (e.named ? WANTED.size : 1);
     if (TORCHBEARERS.has(e.type) && e.id % 3 === 0) this.torchIn(fig); // (the outlaws: one in three carries a torch)
-    const lit = () => { markMob(fig.materials); outline(fig.body); }; // (lit apart from the world, with a thin dark outline, so it stands out from it: gfx.ts STANDOUT)
+    const lit = () => { markMob(fig.materials); }; // (lit apart from the world, so it stands out from it: gfx.ts STANDOUT)
     if (fig.body.visible) lit(); else fig.redressed = lit; // (somebody still being dressed: costume.ts)
     this.scene.add(fig.root);
     const d = ENEMIES[e.type];
@@ -1774,7 +1770,6 @@ export class View {
       // sight since the view went further cost little: at that size nobody sees the difference.)
       v.animDt += dt;
       const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), every = far > 75 ? 4 : far > 45 ? 2 : 1;
-      { const plain = this.cameraMode === 'behind' && far > (v.plain ? 40 : 44); if (plain !== !!v.plain) { v.plain = plain; if (plain) v.fig.root.traverse(o => { if (o.userData.outline) o.visible = false; }); else showOutlines(v.fig.root); } } // (an outline there is finer than a pixel, and as dear as the mob)
       if (v.fig.root.visible && (this.frameN + e.id) % every === 0) {
         if (v.graze === undefined) v.graze = grazes(v.type) && e.state === 'idle' && v.animDt > 0 ? grazing(v.fig, v.type, e.id) : undefined;
         if (v.ways) unpose(v.ways);
@@ -1816,7 +1811,7 @@ export class View {
     this.world.update(px, pz);
     this.rift.update(realDt, this.camera);
     // The sun (and its shadow map) follows the warrior; snapped to texels so shadows don't shimmer as you move.
-    const snap = 40 * SHADOW_REACH[GFX.shadowDist] / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
+    const snap = 40 / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
     this.fx.dings.update(this.renderer.domElement.height, Math.max(0, 1 - Math.hypot(p1.vel.x, p1.vel.z) / 2)); this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); this.tar.update(px, pz, dt);
@@ -2313,7 +2308,6 @@ export class View {
       if (v.seen !== a) {
         v.seen = a; v.shadow.visible = a === 1;
         v.fig.body.traverse(o => {
-          if (o.userData.outline) { o.visible = a === 1 && GFX.outline; return; }
           const m = o as THREE.Mesh; if (!m.isMesh || o.userData.shell) return;
           for (const x of Array.isArray(m.material) ? m.material : [m.material]) { x.userData.solid ??= !x.transparent; if (x.userData.solid) { x.transparent = a < 1; x.opacity = a; x.needsUpdate = true; } }
         });
@@ -2360,7 +2354,7 @@ export class View {
     const { x, z: y } = z.marks?.find(m => m.kind === 'dg_icc_dream') ?? z.camps[i], near = Math.hypot(s.player.pos.x - x, s.player.pos.z - y) < 60;
     if (!this.dream) {
       if (!near || !enemyReady('valithria', 0)) return;
-      const fig = enemyFigure('valithria'), shadow = this.blob(4.2); markMob(fig.materials); outline(fig.body); this.scene.add(fig.root);
+      const fig = enemyFigure('valithria'), shadow = this.blob(4.2); markMob(fig.materials); this.scene.add(fig.root);
       fig.root.position.set(x, DAIS, y); fig.root.rotation.y = -0.75; shadow.position.set(x, 0.03, y); this.dream = { fig, shadow, seed: s.worldSeed };
     }
     const { fig, shadow } = this.dream; fig.root.visible = shadow.visible = near; if (!near) return;

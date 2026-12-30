@@ -48,7 +48,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   (forest models as `f_*`, scaled by `FOREST` in `src/engine/world.ts` to match the knight). Keep every pack collected.
 - **Model sources have a repo of their own** (Steve 2026-12-26: the private `stephen-gale/questfall-models`; "the `models` branch" in any doc or script means its one branch, `models`). Attach it with `add_repo` if it isn't there. It is 6 GB and GitHub advises
   at most 10: clone shallow with only the folders you need (`git clone --depth 1 --filter=blob:none --sparse -b models`, then `git sparse-checkout set mobs/<name>`), `git push origin models`, and never commit turnaround or pose renders or `.blend1` files.
-- **The view from behind is off for now** (Steve 2026-12-23: "we may re add later"): `BEHIND_VIEW` in `main.ts` brings it back. **Two views** then (Settings → Camera → View; `cameraMode()` in `main.ts`, `setCamera` in `view.ts`): from above (the default) and from behind, which sees the horizon.
+- **The view from behind is off for now** (Steve 2026-12-23: "we may re add later"): `BEHIND_VIEW` in `main.ts` brings it back. **Two views** then (Settings → Gameplay → View; `cameraMode()` in `main.ts`, `setCamera` in `view.ts`): from above (the default) and from behind, which sees the horizon.
   Before turning it on, check what's been added since: from behind it needs a far edge that fades (`HAZE` in `light.ts`; a roofed dungeon ends in the dark, `darkOf` in `halls.ts`: an open-air one goes in `OPEN_AIR`, `maps/index.ts`).
 - **Frame rate:** from above the camera sees about 25 × 45 m, so nothing out of its view is drawn (`src/ui/cull.ts`: ground in 32 m tiles, scenery
   pooled one instanced mesh per kind, figures by their reach; anything new that's big, many or skinned should go through it). Matt surfaces
@@ -242,7 +242,7 @@ Every rule and number: `docs/mechanics.md`. The pitch, controls, feel and Steve'
   `stephen-gale/questfall-sound-src`, never in this public repo. A new mob gets its voice family there.
 - What's saved where (browser keys, the world in progress, the GitHub `saves` branch): `docs/saving.md`. Bump `RUN_VERSION`
   in `src/ui/runSave.ts` when the engine's `State` changes shape.
-- **Change log** (Steve 2026-12-27; Settings → Change log): `src/ui/changeLog.ts`, a day a row, newest first. Shipping something a player would notice adds or widens a bullet under that day (London's date): a simple overview, at most eight a day,
+- **Change log** (Steve 2026-12-27; Settings → System → Change log): `src/ui/changeLog.ts`, a day a row, newest first. Shipping something a player would notice adds or widens a bullet under that day (London's date): a simple overview, at most eight a day,
   so fold small things into what's there; no fixes too small to notice, no tests or docs.
 - Tooltips and all UI text: never say what's obvious or implied (Steve 2026-12-18: it "looks clearly AI generated"). A new rank's row says "+11 damage", not "+11 damage over Rank 2"; no labels restating what the layout already shows.
 - Races and classes are written with capitals wherever they're read, in the middle of a sentence too (Steve 2026-12-26: "Title case as they are nouns"): Night Elves, a Human Warlock (`lore.test.ts`).

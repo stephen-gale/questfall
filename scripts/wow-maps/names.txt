@@ -1569,6 +1569,7 @@ Shore Crawler
 Shore Strider
 Shoveltusk Calf
 Shoveltusk Stag
+Shrieking Banshee
 Shrike Bat
 Sifreldar Runekeeper
 Silithid Creeper
