@@ -344,6 +344,7 @@ COATS = {
         (dict(hue=(200, 264), sat=(.1, 1)), ['241208', '6c4024', 'a87848', 'd0a878'], 1.1), (dict(hue=(150, 199), sat=(.1, .75)), ['2c1a0c', '7c5430', 'b88c58'], 1.2)]),
     'rockelemental_slag': ('rockelemental', [(dict(sat=(0, .42)), ['070608', '1c1a1e', '3c3a40', '7a7478'], .8), (dict(hue=(10, 60), sat=(.42, 1), val=(0, .5)), ['c03008', 'ff7020', 'ffb050'], 2.0)]),
     'shardling': ('giant', [(dict(), ['140a06', '4c2814', '945028', 'e8a050'], 1.0)]),
+    'apparition_violet': ('apparition', [(dict(), ['1a0830', '6420a0', 'b45cf0', 'f4d8ff'], .85)]), # (the Suffering Highborne, Wailing Spectres, Hungering Soul Fragments)
     # Frostmourne's ghosts (the Halls of Reflection): the footman steel blue, the mage dark blue edged pale gold, the priest sea-green.
     'spectralfootman': ('crusader', [(dict(), ['06141e', '1c4a62', '5c9cb4', 'c8f4ff'], 1.1)]),
     'phantommage': ('argentpriest', [

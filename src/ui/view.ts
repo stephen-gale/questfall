@@ -282,7 +282,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   golemling: { coats: ['golemling', 'golemling_fel'], in: { shadowmoon: 1 } },
   gnomebot: { coats: ['gnomebot', 'sentrybot'], in: { borean: 1 } },
   harvestgolem: { coats: ['harvestgolem', 'harvestcollector'], in: { borean: 1 } },
-  spectralfootman: { coats: ['spectralfootman', 'scourgedfootman', 'forgottenpeasant_ghost'], in: { borean: 1, dragonblight: 2 } },
+  spectralfootman: { coats: ['spectralfootman', 'scourgedfootman', 'forgottenpeasant_ghost', 'cursedmarine_ghost'], in: { borean: 1, dragonblight: 2, wetlands: 3 } },
   vulture: { coats: ['vulture', 'fjordcrow'], in: { howlingfjord: 1 } },
   plaguebrewer: { coats: ['plaguebrewer', 'technician', 'apothecary'], in: { dragonblight: 1, icecrown: 2 } },
   mossflayer: { coats: ['mossflayer', 'servantdrakuru'], in: { zuldrak: 1 } },
@@ -389,7 +389,7 @@ const ZONE_COATS: Partial<Record<EnemyType, { coats: ModelKey[]; in: Record<stri
   waterelemental: { coats: ['waterelemental', 'waterelemental_aqueous', 'waterelemental_fouled', 'waterelemental_enraged'], in: { blacktemple: 1, bloodmyst: 2, shadowmoon: 3 } },
   felorc: { coats: ['felorc', 'felorc_shadowmoon'], in: { blacktemple: [0, 1] } },
   felorccaster: { coats: ['felorccaster', 'felorccaster_dragonmaw'], in: { blacktemple: [1, 0] } },
-  banshee: { coats: ['banshee', 'banshee_soul'], in: { blacktemple: 1 } },
+  banshee: { coats: ['banshee', 'apparition', 'apparition_violet', 'shade'], in: { darkshore: 1, razorfendowns: 1, crypt: 1, deadwind: 2, snow: 2, blacktemple: 2, plague: 3, scarletgraveyard: 3, naxxramas: 3 } }, // (WoW's wraiths and shades: only its banshees have a gown and a mane, Steve 2026-12-30)
   succubus: { coats: ['succubus', 'succubus_pain'], in: { blacktemple: [0, 1] } },
   satyrrogue: { coats: ['satyrrogue', 'satyrrogue_boneslicer', 'satyrrogue_defiler'], in: { blacktemple: [1, 2] } },
   gurubashi: { coats: ['gurubashi', 'gurubashi_amani'], in: { zulaman: 1 } },

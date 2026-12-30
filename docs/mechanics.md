@@ -671,6 +671,7 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   | Best of Ten | slay | bested 10 champions | Argent champions | every kill | 200 |
   | Reaping What They Sow | slay | slay 9 soulguards | Soulguard Reavers | every kill | 200 |
   | The Whole Shift | slay | rest 10 phantoms laid to | Phantoms | every kill | 200 |
+  | The Third Fleet (the Wetlands) | slay | rest 10 Cursed Marines laid to | Cursed Marines | every kill | 200 |
   | Mind Your Head | slay | break 6 moulten giants | Molten Giants | every kill | 200 |
   | Changing of the Guard | slay | break 10 deathtalons | Deathtalons | every kill | 200 |
   | Blood Is Thicker | slay | slay 10 gurubash trolls | Gurubashi trolls | every kill | 200 |

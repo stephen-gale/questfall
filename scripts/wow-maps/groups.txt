@@ -1216,7 +1216,7 @@
 = zombie 16 40,132 Undead Excavator, Undead Dynamiter
 
 @wetlands
-= banshee 12 26,43 Cursed Sailor, Cursed Marine
+= spectralfootman 12 26,43 Cursed Sailor, Cursed Marine
 = scalebane 14 158,105 Scalebane Royal Guard
 = scalebane 12 160,76 Red Scalebane, Scalebane Lieutenant
 = wyrmkin 11 165,88 Wyrmkin Firebrand, Scalebane Lieutenant

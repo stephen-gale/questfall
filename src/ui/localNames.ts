@@ -32,7 +32,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     rockcaller: 'Tunnel Rat Geomancer', frenzy: 'Loch Frenzy', firebinder: 'Shadowforge Surveyor', ogremage: "Mo'grosh Shaman",
   },
   wetlands: {
-    orc: 'Dragonmaw Raider', ironguard: 'Dark Iron Tunneler', murloc: 'Bluegill Raider', gnoll: 'Mosshide Fenrunner', banshee: 'Cursed Marine',
+    orc: 'Dragonmaw Raider', ironguard: 'Dark Iron Tunneler', murloc: 'Bluegill Raider', gnoll: 'Mosshide Fenrunner', spectralfootman: 'Cursed Marine',
     raptor: 'Highland Razormaw', spider: 'Leech Stalker', scalebane: 'Scalebane Royal Guard', wyrmkin: 'Red Wyrmkin', crocolisk: 'Wetlands Crocolisk',
     orccaster: 'Dragonmaw Shadowwarder', tideseer: 'Bluegill Oracle', gnollmystic: 'Mosshide Mystic', gnollbrute: 'Mosshide Brute', dragonspawn: 'Red Dragonspawn',
     firebinder: 'Dark Iron Demolitionist',
@@ -324,7 +324,7 @@ export const LOCAL_NAMES: Partial<Record<ZoneKind, Partial<Record<EnemyType, str
     banshee: 'Spectral Citizen', brute: 'Skeletal Berserker', minion: 'Skeletal Guardian',
   },
   stratholmedead: {
-    ghoul: 'Plague Ghoul', minion: 'Skeletal Guardian', cryptfiend: 'Crypt Crawler', banshee: 'Spectral Citizen', abomination: 'Bile Spewer', zombie: 'Mangled Cadaver',
+    ghoul: 'Plague Ghoul', minion: 'Skeletal Guardian', cryptfiend: 'Crypt Crawler', banshee: 'Shrieking Banshee', abomination: 'Bile Spewer', zombie: 'Mangled Cadaver',
     skelmage: 'Thuzadin Shadowcaster', gargoyle: 'Rockwing Gargoyle', deathknight: 'Risen Champion',
     abomspewer: 'Venom Belcher', brute: 'Skeletal Berserker', necromancer: 'Thuzadin Necromancer',
   },
