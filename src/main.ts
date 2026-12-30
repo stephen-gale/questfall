@@ -14,7 +14,7 @@ import { MAX_LEVEL, TALENT_LEVEL, abilityFigure, moreOf, withRank, rankGain, con
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleIn, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
-import { mightOf, debuffTime, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, rareSeen, bossesUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, byHealer, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, opensNow, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
+import { mightOf, heldRift, debuffTime, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, rareSeen, bossesUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, byHealer, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, opensNow, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
 import { DebuffRow, runningOut, type Debuffed } from './ui/debuffRow';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -47,6 +47,7 @@ import { CREST_AUTHORS, crest, repCard, repRows, standingName } from './ui/reput
 import { EXALTED, REPS, STANDINGS, inWords, repAt, repsOf, standingWith, type RepId } from './engine/reputation';
 import { BuildingPortrait, Face, Faces, Portrait, TargetFace } from './ui/portrait';
 import { GearIcons } from './ui/gearIcons';
+import { BannerTurns, TURN } from './ui/bannerTurns';
 import { checkAchievements, freezeStats, getAccountStats, getStats, noteClass, progress, saveStats, track, trackDeath, trackRunStart, trackTime } from './ui/stats';
 import { CHANGE_LOG, dayName } from './ui/changeLog';
 import { bossesIn, bossLore, loreOpen, placeLore } from './ui/lore';
@@ -420,7 +421,8 @@ async function start() {
   const mapGoals = (): Goal[] => {
     if (state.phase !== 'fight' && state.corpse) return [{ ...state.corpse, glyph: '\u2620\ufe0e' }]; // (a ghost: its corpse, a skull)
     const town = zone(state.worldSeed).town, hand = handInAt();
-    if (state.rift?.on && !state.rift.home && state.boss !== null) return objectives(state, false).map(o => ({ ...o, name: ENEMY_NAMES[guardianIn(state.rift!.zone)!] })); // (a dungeon's last boss)
+    if (state.rift?.on && state.rift.home) return []; // (its last boss down: no skull till it's reset; the portal home has a mark of its own)
+    if (state.rift?.on && state.boss !== null) return objectives(state, false).map(o => ({ ...o, name: ENEMY_NAMES[guardianIn(state.rift!.zone)!] })); // (a dungeon's last boss)
     const goals = objectives(state, false).filter(o => o.x !== hand?.x || o.z !== hand.z); // (the board has its own ?)
     const mine = goals.filter(o => !atQuests(state) || !town?.givers.some(g => g.x === o.x && g.z === o.z));
     const g = giverGlyph();
@@ -1040,8 +1042,13 @@ async function start() {
     el.addEventListener('animationend', () => el.remove());
     while (box.children.length > 4) box.firstElementChild!.remove();
   };
-  /** `ding`: a level's or a new standing's, its light and sound with it (ding.ts); a level's `text` is its number. */
+  let levelUntil = 0; // (till when a new level has the banner)
+  const turns = new BannerTurns(() => paused);
+  /** A line in the banner, in its turn (bannerTurns.ts). `ding`: a level's or a new standing's, its light and sound with it (ding.ts); a level's `text` is its number. */
   const showBanner = (text: string, sub = '', ach?: Achievement, ding?: 'level' | 'standing') => {
+    turns.say(ach ? 'achieve' : ding ?? 'plain', () => { drawBanner(text, sub, ach, ding); if (ach) view.ding('achieve'); else if (ding === 'standing') view.ding('standing'); }, ach || ding ? undefined : sub ? 2600 : 1800);
+  };
+  const drawBanner = (text: string, sub: string, ach?: Achievement, ding?: 'level' | 'standing') => {
     banner.innerHTML = ach
       ? `<i class="emb">${gameIcon('trophy')}</i><small class="kind">Achievement earned</small><span class="t">${ach.name}</span><span class="what">${ach.line}</span>${titleFor(ach.id, profile.cls) ? `<span class="wtitle">Title: ${titleFor(ach.id, profile.cls)!.text}</span>` : ''}`
       : ding === 'level' ? `<i class="rays"></i><span class="t lv">Level</span><span class="num"><span class="t">${text}</span><b>${text}</b></span>${sub ? `<small>${sub}</small>` : ''}`
@@ -1326,8 +1333,8 @@ async function start() {
   const questHad = new Map<string, number>(), countUntil = new Map<string, number>();
   // In a dungeon: which, and its boss (in a raid, how many of its bosses are down), in the quests' place.
   const bossesDown = (r: Rift) => {
-    const last = guardianIn(r.zone)!, rooms = zone(zoneSeed(state.townSeed, r.zone)).camps.filter(c => c.boss && c.enemies[0] !== last), camps = r.on ? state.camps : r.camps ?? [];
-    const down = rooms.filter(c => camps.find(o => o.id === c.id)?.down?.[0] !== undefined).length + +!!r.home;
+    const last = guardianIn(r.zone)!, rooms = zone(zoneSeed(state.townSeed, r.zone)).camps.filter(c => c.boss && c.enemies[0] !== last);
+    const down = rooms.filter(c => r.slain?.[c.id]?.[0] !== undefined).length + +!!r.home;
     return rooms.length ? `Bosses: ${down}/${rooms.length + 1}` : `${bossName(last)}: ${down}/1`;
   };
   const drawRift = (r: Rift) => {
@@ -2014,20 +2021,8 @@ async function start() {
     $('repclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => characterScreen(from));
   };
-  /** New standings, one banner after another once whatever earned them has had its own, and never behind a card or a screen. */
-  let standingsDue = 0, standingUntil = 0, levelUntil = 0; // (till when one waiting, one showing, or a new level has the banner)
-  const newStanding = (id: RepId, n: 0 | 1 | 2 | 3 | 4) => {
-    const at = Math.max(performance.now() + 4200, standingsDue, achUntil, levelUntil); standingsDue = at + 3000;
-    const show = () => {
-      const now = performance.now(), wait = paused ? 400 : Math.max(standingUntil, achUntil, levelUntil) - now;
-      standingsDue = Math.max(standingsDue, now + Math.max(0, wait) + 3000);
-      if (wait > 0) { setTimeout(show, wait); return; }
-      standingUntil = now + 3000;
-      showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, `${standingName(n)}`, undefined, 'standing');
-      view.ding('standing');
-    };
-    setTimeout(show, at - performance.now());
-  };
+  /** A new standing, once whatever earned it has been said. */
+  const newStanding = (id: RepId, n: 0 | 1 | 2 | 3 | 4) => showBanner(`${crest(id, 44)}<br>${esc(REPS[id].name)}`, `${standingName(n)}`, undefined, 'standing');
   const achievementScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     statsBtn.classList.add('hidden');
     const level = from === 'pause' ? state.level : profile.level;
@@ -2094,17 +2089,7 @@ async function start() {
   };
   /** An achievement earned mid-run: "Achievement earned", its name and what it was for in the banner (one after another if several come at once). */
   let achDue = false; // something's happened since they were last checked
-  let chestDue = 0; // (till when a chest just opened has the banner)
-  const achQueue: Achievement[] = []; let achBusy = false, achUntil = 0; // (till when the one showing has the banner)
-  const achieved = (a: Achievement) => { unseenAch.add(a.id); achQueue.push(a); if (!achBusy) nextAchieved(); };
-  const nextAchieved = () => {
-    const wait = paused ? 400 : Math.max(standingsDue, chestDue, levelUntil) - performance.now(); // (never behind a card or a screen; a level, new standings due, and what a chest held, have the banner first)
-    if (achQueue.length && wait > 0) { achBusy = true; setTimeout(nextAchieved, wait); return; }
-    const a = achQueue.shift();
-    if (!a) { achBusy = false; return; }
-    achBusy = true; achUntil = performance.now() + 5200; showBanner(a.name, '', a); view.ding('achieve');
-    setTimeout(nextAchieved, 5200); // (Steve, 2026-12-20: held long enough to read, the trophy over it)
-  };
+  const achieved = (a: Achievement) => { unseenAch.add(a.id); showBanner(a.name, '', a); };
   /** A tooltip over the Character screen, by the item tapped (above it if there's room, else below): tap outside to
    *  close it. The page itself stays put. */
   const tip = (anchor: HTMLElement, html: string) => {
@@ -2325,10 +2310,10 @@ async function start() {
     const beside = (by: number) => by < 0 ? listed().filter(i => i < at).pop() : listed().find(i => i > at);
     paused = true;
     questCard.innerHTML = `<div class="card quest rift stone"><button class="x" aria-label="Close">×</button><h2>Meeting Stone</h2>`
-      + (r ? `<p class="deep"><b>${esc(BIOME_LABEL[r.zone])}</b><span>${r.id.endsWith('+') ? `${stepTier(stepOf(r.id)!, profile.cls)} · ` : ''}${bossesDown(r)}</span></p><button class="ok in">Continue</button>` : '')
+      + (r && !r.home ? `<p class="deep"><b>${esc(BIOME_LABEL[r.zone])}</b><span>${r.id.endsWith('+') ? `${stepTier(stepOf(r.id)!, profile.cls)} · ` : ''}${bossesDown(r)}</span></p><button class="ok in">Continue</button>` : '')
       + '<div class="tens"><button data-page="-1" aria-label="Earlier">‹</button><div class="which"><b></b><span></span></div><button data-page="1" aria-label="Later">›</button></div>'
       + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${([['unavail', 'Show unavailable'], ['done', 'Show completed']] as const).map(([k, name]) => `<label><input type="checkbox" data-filt="${k}" ${stoneFilter[k] ? 'checked' : ''}><span>${name}</span></label>`).join('')}</div></div>`
-      + '<div class="top"><div class="art"></div><button class="tolore"><span></span><b>Read more</b></button></div><div class="left"></div><button class="alt toarms">Drops</button><h3 class="setline"></h3><div class="tokens"><span></span><button class="alt"></button></div><div class="list"></div><button class="ok go"></button><button class="all again">Start again</button><button class="all back">Back</button></div>';
+      + '<div class="top"><div class="art"></div><button class="tolore"><span></span><b>Read more</b></button></div><div class="left"></div><button class="alt toarms">Drops</button><h3 class="setline"></h3><div class="tokens"><span></span><button class="alt"></button></div><div class="list"></div><button class="ok go"></button><button class="all again">Reset instance</button><button class="all back">Back</button></div>';
     const q = <T extends HTMLElement>(sel: string) => questCard.querySelector<T>(sel)!;
     const show = () => {
       const st = ROAD[at], set = st.set !== null && hasSet(profile.cls, st.set) ? st.set : null, ok = open(st), one = face === 'dungeon', list = q('.list');
@@ -2348,9 +2333,9 @@ async function start() {
       // His tokens of the set, and what they buy (Steve 2026-12-24: "Trade X tokens for a set piece. So always progressing").
       const has = state.recent.tokens?.[set ?? -1] ?? 0, price = RIFT_LOOT.price, go = q<HTMLButtonElement>('.go');
       q('.tokens').hidden = set === null || face === 'all' || face === 'lore' || face === 'arms'; q('.tokens span').innerHTML = `${TOKEN}Tokens <b>${has} / ${price}</b>`; q('.tokens button').textContent = one ? 'Set pieces' : 'Back';
-      const mine = r?.id === st.id; go.hidden = !one; go.disabled = !ok && !mine; go.textContent = mine ? 'Continue' : ok ? 'Enter' : stepLock(at);
+      const mine = heldRift(state, st.id); go.hidden = !one; go.disabled = !ok && !mine; go.textContent = mine ? 'Continue' : ok ? 'Enter' : stepLock(at);
       q('.back').hidden = face === 'pieces' || face === 'all'; q('.again').hidden = !one || !mine;
-      if (r) q('.deep').hidden = q('.in').hidden = face !== 'all'; // (on its own page, Enter goes on with it)
+      if (r && !r.home) q('.deep').hidden = q('.in').hidden = face !== 'all'; // (on its own page, Enter goes on with it)
       list.hidden = one; list.classList.toggle('road', face === 'all'); list.scrollTop = 0; list.innerHTML = '';
       if (face === 'all') {
         const is = listed(), near = is.find(i => i >= at) ?? is[is.length - 1];
@@ -2393,9 +2378,9 @@ async function start() {
     questCard.hidden = false; cardAt = performance.now();
     q('.x').addEventListener('click', closeQuest);
     questCard.querySelector('.in')?.addEventListener('click', () => { pendingRift = 'in'; closeQuest(); });
-    const go = (how: 'in' | { id: string }) => { profile.stoneLast = ROAD[at].id; saveProfile(profile); pendingRift = how; closeQuest(); };
-    q('.go').addEventListener('click', () => go(r?.id === ROAD[at].id ? 'in' : { id: ROAD[at].id }));
-    q('.again').addEventListener('click', () => go({ id: ROAD[at].id }));
+    const go = (how: { id: string; reset?: true }) => { profile.stoneLast = ROAD[at].id; saveProfile(profile); pendingRift = how; closeQuest(); };
+    q('.go').addEventListener('click', () => go({ id: ROAD[at].id }));
+    q('.again').addEventListener('click', () => go({ id: ROAD[at].id, reset: true }));
     q('.tokens button').addEventListener('click', () => { face = face === 'pieces' ? 'dungeon' : 'pieces'; show(); });
     q('.toarms').addEventListener('click', () => { face = 'arms'; sfx.pick(); show(); });
     q('.tolore').addEventListener('click', () => { face = 'lore'; sfx.pick(); show(); });
@@ -2410,7 +2395,7 @@ async function start() {
   /** The portal home, in a dungeon once its boss is down. */
   const placeRift = () => { const r = state.rift; view.rift.set(r?.on && r.home ? r.home : null); };
   /** Quit: logging out, as WoW's, to the character select (the pause menu's). */
-  const logOut = () => { inRun = false; charFrom = 'home'; keepRun(); absorb(profile, state); void pushNow(); live = false; atHome(true); title(); };
+  const logOut = () => { inRun = false; turns.clear(); charFrom = 'home'; keepRun(); absorb(profile, state); void pushNow(); live = false; atHome(true); title(); };
   /** The city's blacksmith (transmog), if you're in the city. */
   const smithy = () => { const z = zone(state.worldSeed); return z.kind === 'town' && z.town ? z.town.pieces.find(q => q.kind.startsWith('t_blacksmith_')) ?? null : null; };
   /** Where you can sell (Steve, 2026-12-17: items are sold at a shop, not from the menu): the market, the only place
@@ -3298,12 +3283,12 @@ async function start() {
             if (e.type === 'levelUp') {
               // The ding (ding.ts): its number struck as the light lands, a golden flash over the screen and a moment of slow motion.
               const point = pointsAt(e.level) > pointsAt(e.level - 1); // (a point every level from TALENT_LEVEL)
-              showBanner(String(e.level), point ? 'Talent point gained' : firstSkill() ? `New skill at the ${hall().name}` : '', undefined, 'level'); levelUntil = performance.now() + 3800;
+              showBanner(String(e.level), point ? 'Talent point gained' : firstSkill() ? `New skill at the ${hall().name}` : '', undefined, 'level'); levelUntil = performance.now() + TURN.level;
               document.body.classList.remove('ding', 'landing'); void document.body.offsetWidth; document.body.classList.add('ding', 'landing');
               slowmo = Math.max(slowmo, 0.75); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));
               if (!profile.talentCard && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
-            if (e.type === 'chest') chestDue = performance.now() + 2700, showBanner('Treasure chest', e.item.rarity === 'blue' || e.item.rarity === 'epic' ? `<span class="${e.item.rarity}">${esc(e.item.name)}</span>` : `<span style="color:#3ee03a">${esc(e.item.name)}</span>`);
+            if (e.type === 'chest') showBanner('Treasure chest', e.item.rarity === 'blue' || e.item.rarity === 'epic' ? `<span class="${e.item.rarity}">${esc(e.item.name)}</span>` : `<span style="color:#3ee03a">${esc(e.item.name)}</span>`);
             if (e.type === 'mountFound') { newMount(e.id); feed(`<span class="epic">[${esc(mountDef(e.id).name)}]</span>`); }
             if (e.type === 'companion') { newCompanion(e.id); feed(`<span class="blue">[${esc(COMPANIONS[e.id].name)}]</span>`); }
             if (e.type === 'rival') { showBanner(esc(rivalName(e.who)), `<span class="nw">Level ${e.level} ${rivalKind(e.who)}<br>${FACTIONS[factionOf(e.who.race)].name}</span>`); sfx.voice(`rival_${e.who.race}`, 'a'); }

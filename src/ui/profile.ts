@@ -1,8 +1,8 @@
 import { WAKING, risenGear } from '../engine/risen';
-import { PROFESSIONS, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
+import { DEFENCE, PLAYER, PROFESSIONS, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, TWIN, XP_SCALE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up).
-import { QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, toShot, setOf, setTier, epicItem, pieceKey, sharedOut, matching, SETS, type ClassId, type GearSlot, type Item, type SetTier, type ShotWith, type Stat, type Style } from '../engine/loot';
+import { CLASS_STAT_FX, PRIMARY, levelFx, levelScale, QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, toShot, setOf, setTier, epicItem, pieceKey, sharedOut, matching, SETS, type ClassId, type GearSlot, type Item, type SetTier, type ShotWith, type Stat, type Style } from '../engine/loot';
 import { armOf } from '../engine/bossLoot';
 import { MAX_LEVEL, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
@@ -277,9 +277,9 @@ export function discard(p: Profile, id: number) {
  *  one). */
 export const against = (p: Profile, it: Item): Item | undefined => {
   const ws = handsOf(p.cls, it.kind, p.level, p.skills ?? []).map(sl => p.worn[sl]);
-  return ws.some(w => !w) ? undefined : ws.reduce((a, b) => (worth(p.cls, b!) < worth(p.cls, a!) ? b : a));
+  return ws.some(w => !w) ? undefined : ws.reduce((a, b) => (gain(p, it, b!) > gain(p, it, a!) ? b : a));
 };
-/** How much an attribute point is worth to each class, against a point of item level: its main attribute the most (the
+/** How much an attribute point is worth to each class: its main attribute the most (the
  *  Knight's Strength, the Archer's Agility), then Stamina, then a Knight's or Paladin's Agility (crit and dodge), then
  *  Spirit. An attribute that isn't the class's counts for nothing (a caster's Agility, an Archer's, Rogue's or Druid's
  *  Strength: Steve 2026-12-23, "for a warlock 1 int is better than any amount of agility"). */
@@ -295,16 +295,28 @@ export const STAT_WORTH: Record<ClassId, Record<Stat, number>> = {
   druid: { agi: 1, sta: 0.5, str: 0, spi: 0.25, int: 0 },
   dreadknight: { str: 1, sta: 0.5, agi: 0.3, spi: 0.25, int: 0 },
 };
-/** An item's worth to a class: its level (armour and damage go with it) plus its attributes, weighted. */
-export const worth = (cls: ClassId, it: Item) => it.level + (Object.entries(it.stats) as [Stat, number][]).reduce((t, [k, v]) => t + STAT_WORTH[cls][k] * v, 0);
-/** How many levels better one item's armour (or a weapon's damage) is than another's, read off the numbers you see
- *  (levelScale's inverse), so a higher item level that rounds to the same armour counts for nothing (Steve 2026-12-18:
- *  a breastplate one level up with the same 10 Armour and a point less Spirit showed a green arrow). Items with neither
- *  (quivers, orbs) are only their attributes, so their item level counts for nothing. */
-export const levelGap = (it: Item, w: Item) => {
-  const a = it.armour ?? it.damage, b = w.armour ?? w.damage;
-  return a && b ? (6 * 59 / 29) * Math.log(a / b) / Math.log(1.5) : 0;
+/** What an item's attributes are worth to a class, weighted. */
+export const worth = (cls: ClassId, it: Item) => (Object.entries(it.stats) as [Stat, number][]).reduce((t, [k, v]) => t + STAT_WORTH[cls][k] * v, 0);
+/** What one item's armour (or a weapon's damage) is worth over another's, in points of the main attribute, read off the
+ *  numbers you see, so a higher item level that rounds to the same armour counts for nothing (Steve 2026-12-18: a
+ *  breastplate one level up with the same 10 Armour and a point less Spirit showed a green arrow). Each by what it really
+ *  does (Steve 2026-12-30: a Rogue's boots with 7 more Agility and 1 less Armour showed as worse; on leather and cloth a
+ *  point of Armour had counted as 5 levels or more, and a weapon's level as 1 point when it's 1.5 to 3): armour as the
+ *  Stamina that would keep you up as long, damage as the points that would have you hit as hard, by your level and what
+ *  you wear (weaponFactor, `out`: talents.ts). With two weapons out each is half of it. Quivers and orbs have neither. */
+export const baseGap = (p: Pick<Profile, 'cls' | 'level' | 'worn' | 'style'>, it: Item, w: Item) => {
+  const { cls, level } = p, by = levelFx(level, cls), fx = CLASS_STAT_FX[cls], main = PRIMARY[cls];
+  if (it.damage && w.damage) {
+    const dual = it.kind === 'one' && STYLES_OF[cls]?.includes('dual') && p.worn.main && p.worn.off && (cls === 'rogue' || p.style === 'dual');
+    const other = dual ? (w === p.worn.off ? p.worn.main : p.worn.off)!.damage ?? 0 : 0, held = worn(p as Profile).reduce((t, i) => t + (i.stats[main] ?? 0), 0);
+    const point = fx[main].damage! / (1 + (by.damage ?? 0) + held * fx[main].damage!) + (fx[main].crit ?? 0); // (the share more you deal for a point)
+    return Math.log((it.damage + other) / (w.damage + other)) / 2 / point;
+  }
+  const saved = (PLAYER.hp + (by.hp ?? 0)) / (DEFENCE.armourK * levelScale(level)); // (health a point of armour is as good as: defence, talents.ts)
+  return ((it.armour ?? 0) - (w.armour ?? 0)) * saved / fx.sta.hp! * STAT_WORTH[cls].sta;
 };
+/** What you'd gain by an item in place of another, in points of your main attribute. */
+const gain = (p: Profile, it: Item, w: Item) => worth(p.cls, it) - worth(p.cls, w) + baseGap(p, it, w);
 /** How an item in the bag compares with what's worn in its slot (by worth, so a Knight's Strength counts for more than
  *  Agility, and the other way round for an Archer): up, down or the same (or no: the other class's, which can't be
  *  worn). */
@@ -313,7 +325,7 @@ export const compare = (p: Profile, it: Item): 'up' | 'down' | 'same' | 'no' => 
   if (!usable(p.cls, it, p.level, p.skills ?? [])) return 'no';
   const w = against(p, it);
   if (!w) return 'up';
-  const d = worth(p.cls, it) - worth(p.cls, w) - (it.level - w.level) + levelGap(it, w);
+  const d = gain(p, it, w);
   return d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'same';
 };
 

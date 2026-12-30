@@ -128,7 +128,7 @@ describe('the rare elites', () => {
   const rest = (k: ZoneKind) => ({ slain: Object.fromEntries((isRift(k) ? bossesAt(k as never) : [guardianIn(k)!]).map(b => [b, 1])), villainsGot: Object.fromEntries((ZONE_VILLAINS[k] ?? []).map(v => [v.name, 1])) });
   const wait = (s: State, secs: number, input: object) => { s = structuredClone(s); s.phase = 'fight'; for (let m = 0; m < secs * 60; m++) s = step(s, { ...idle, ...input }).state; return s; };
 
-  it('with only rares left to do, one after another without leaving, all on the maps, zones and dungeons alike (Steve 2026-12-30)', () => {
+  it('with only rares left to do, one after another without leaving, all on the maps (Steve 2026-12-30; a dungeon, once in by its portal, holds to one till it\u2019s reset)', () => {
     const dungeon = (Object.keys(ZONE_RARES) as ZoneKind[]).find(k => isRift(k) && ZONE_RARES[k]!.length > 1)!;
     for (const k of ['darkshore', dungeon] as ZoneKind[]) {
       const names = ZONE_RARES[k]!.map(r => r.name), done = rest(k), raresGot: Record<string, number> = {}, input = { ...done, raresGot };
