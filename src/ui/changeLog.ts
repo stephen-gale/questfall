@@ -6,6 +6,7 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-30', lines: [
     'Ambush no longer takes most of an enemy\'s health in one press',
+    'Better gear marked rightly in the bag, by what its armour and damage really do for you',
   ] },
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',
