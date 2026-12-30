@@ -324,6 +324,9 @@ def robe_lattice(b, p):
     """A robe's skirts on this body: round the hips at the top, standing off the legs below, in folds."""
     xs, ys = np.linspace(-200, 200, 81), np.linspace(0, 130, 12); X, Y = np.meshgrid(xs, ys); t = Y / 130; a = X / 200 * math.pi; tx, ty, Tp, _, _ = lattice(b, 'torso'); i = int(np.argmin(np.abs(ty - 118))); ring = Tp[i]; c = ring.mean(0); r = np.hypot(ring[:, 0] - 0, ring[:, 2] - c[2]); r = nd.gaussian_filter1d(r, 3, mode='wrap')
     top, foot = ring[:, 1].mean(), b.B['foot.l'][1] * 0.45; h = top + (foot - top) * t; f = 1 + p.fold * t * np.cos(a * 11); rad = (r[None] + p.wide * t ** 0.8) * f; back = np.where(np.cos(a) < 0, 1 - 0.12 * t * -np.cos(a), 1)
+    # (under the belt it keeps to the body, or a broad one's hips push it out over the belt)
+    hs = Tp[:, :, 1].mean(1); R_ = nd.gaussian_filter1d(np.hypot(Tp[..., 0], Tp[..., 2] - c[2]), 3, axis=1, mode='wrap'); lo = hs[int(np.argmin(np.abs(ty - 142)))]; o = np.argsort(hs)
+    under = np.stack([np.interp(h[:, 0], hs[o], R_[o, j]) for j in range(R_.shape[1])], 1); free = np.clip((lo + 0.01 - h) / 0.12, 0, 1); rad = np.where(rad > under, under + (rad - under) * free, rad)
     Pt = np.stack([rad * np.sin(a), h, c[2] + rad * np.cos(a) * back], -1); side = np.clip(Pt[..., 0] / 0.15, -1, 1); hip = 1 - 0.75 * t
     return xs, ys, Pt, normals(Pt), {'hips': hip, 'upperleg.l': (1 - hip) * (1 + side) / 2, 'upperleg.r': (1 - hip) * (1 - side) / 2}
 def collar_lattice(b, p):
