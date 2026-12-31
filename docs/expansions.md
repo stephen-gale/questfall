@@ -91,11 +91,13 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Wood drawn plain, leaves drawn as roof tiles | Its name wasn't known to the painter | `matter.py`, `paintRole`: look at `surfaces.mjs sheet` |
 | Floors meeting along a ruled line (Stormwind's districts, 54 dungeons, ploughed fields, paving behind four cities' walls) | Each floor was looked at alone, never the place where two meet | They wear into each other (`melt`, `floorSeams`), and `seams.test.ts` checks every dungeon and city. Picture the borders too, not only the middles |
 | Water all round Stormwind, when WoW's sea is only off its harbour | The districts were set beside WoW's map, never what lies outside them | A city's outside (sea, land, cliff) is checked against WoW's map on every side, and Stormwind's is tested (`capitals.test.ts`) |
+| Giants and devilsaurs far smaller than WoW's, gnolls and kobolds bigger | Each mob was set beside its own picture, which has nothing in it to measure by | Heights go by WoW's model and scale for that creature, a place at a time (`scripts/temper/sizes.py`, `PLACE_SIZES`): run it for a new place |
 | Styles that clashed | Textured packs were mixed in | The flat look is kept |
 
 ### Standing right in the world
 | What happened | Now |
 |---|---|
+| About 80 mobs attacked on sight that WoW leaves neutral, and 13 the other way | Whether they did went by their kind, though WoW has it differ by the creature, the place and your side; no review had asked | `scripts/temper/temper.py` looks every name up in WoW's tables; `temper.test.ts` fails for one that isn't in `tempers.txt` or doesn't keep to it |
 | Things floating on hills or sunk in hollows | `grounded.test.ts`, and pictures of each on a hill and in a hollow (`scripts/playtest/things.cjs`) |
 | Invisible walls | `walls.test.ts`; `walls.mjs` after any change of layout or of what's solid |
 | Roads ending nowhere, or running under water or through fields | `docs/zone-rules.md`; roads stop only at a place, and cross water by a bridge |

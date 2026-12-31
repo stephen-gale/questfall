@@ -63,6 +63,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { Companion } from './companion';
 import { blaze, burning, makeMount, mountReady, requestMount, riddenOf, sit, strideMount, type Blaze, type Steed } from './mounts';
 import type { CompanionId } from '../engine/companions';
+import { PLACE_SIZES } from './placeSizes';
 import { heightOf, shapeUnder, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, requestAhead, requestMob, letGo, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import { Folk, type Contact, type GiverMark } from './folk';
@@ -428,6 +429,11 @@ const GUARD_MODELS: Record<GarrisonType, ModelKey> = {
 };
 /** Its own name, if it has colours of its own under it: a rare elite's or a villain's. */
 export const ownName = (e: Enemy) => e.rare ?? e.named;
+/** A kind's model at the height it stands in this place: WoW's own are bigger in one zone than another (placeSizes.ts). */
+function placed(type: EnemyType, k: ModelKey): [ModelKey, number?] {
+  const q = PLACE_SIZES[coatZone]?.[type], h = q && heightOf(k);
+  return h ? [k, h * q] : [k];
+}
 /** The model an enemy is drawn with, and how tall if not its own height. (`rare`: a rare
  *  elite's or a named villain's name, `ownName`: its kind in colours of its own; `foe`: one of a raid's fight's, encounters.ts, who may be a champion with a body of his own.) */
 export function enemyModel(type: EnemyType, coat = 0, rare?: string, foe?: string): [ModelKey, number?] {
@@ -441,12 +447,12 @@ export function enemyModel(type: EnemyType, coat = 0, rare?: string, foe?: strin
   const r = rare ? rareNamed(rare) ?? villainNamed(rare) : undefined;
   // (A villain in another's body is still as tall as his kind.)
   if (r) { const its = enemyModel(type), [kind, height] = !r.model ? its : villainNamed(rare!) ? [r.model as ModelKey, its[1] ?? heightOf(its[0])] : [r.model as ModelKey], h = height ?? heightOf(kind); return [rareModel(kind, r.name, r.ghost, r.mane, 'plain' in r), h && h * (r.size ?? 1)]; }
-  if (DRAGONSPAWN.has(type)) return [(coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey];
+  if (DRAGONSPAWN.has(type)) return placed(type, (coat ? `${type}_${COLOURS[coat]}` : type) as ModelKey);
   if (isRival(type)) return [figureOf(RIVALS[type].cls, [...foesOf(type, 'alliance'), ...foesOf(type, 'horde')].includes(RIVAL_RACES[coat]) ? RIVAL_RACES[coat] : RIVALS[type].races[0])];
   if (isGarrison(type)) return [GUARD_MODELS[type]];
-  const zc = ZONE_COATS[type]; if (zc) return [zc.coats[coat]];
-  if (type === 'kodo') return [KODO_COATS[coat % KODO_COATS.length]];
-  return type === 'lich' ? ['skelmage', 4.2] : type === 'wyrm' ? ['blackwyrm', 8.0] : [type as ModelKey];
+  const zc = ZONE_COATS[type]; if (zc) return placed(type, zc.coats[coat]);
+  if (type === 'kodo') return placed(type, KODO_COATS[coat % KODO_COATS.length]);
+  return type === 'lich' ? ['skelmage', 4.2] : type === 'wyrm' ? ['blackwyrm', 8.0] : placed(type, type as ModelKey);
 }
 /** Is an enemy's model in, to draw it? If not, it's asked for (models.ts `request`), and it's drawn once it's in. */
 export function enemyReady(type: EnemyType, coat = 0, rare?: string, foe?: string): boolean {

@@ -4,7 +4,7 @@ import { BOSS_ARMS, armKey, armOf, armsAt, armsFrom, bossItem } from './bossLoot
 import { isDungeonBoss } from './dungeonBosses';
 import { GUARDIANS, guardianIn, type GuardianId } from './guardians';
 import { CLASSES, hasSet, EPIC_SETS, SETS, epicItem, isSetPiece, upgradeItem, usable, type Item } from './loot';
-import { mapOf } from './maps';
+import { isRift, mapOf } from './maps';
 import { rareId, ZONE_RARES } from './rares';
 import { ROAD, stepOf } from './rifts';
 import { idle, newGame, run } from './testkit';
@@ -31,7 +31,7 @@ const NONE = ['thredd', 'stalag', 'feugenn', 'rokadd', 'thaladred', 'sanguinar',
 describe('bosses\' own weapons, shields and armour', () => {
   it('each has a boss, a model and a picture of its own, and is in docs/mechanics.md', () => {
     for (const a of BOSS_ARMS) {
-      for (const b of a.from) expect(b.startsWith('rare:') ? RARES.has(b) : GUARDIANS[b as GuardianId], `${a.name}: ${b}`).toBeTruthy();
+      for (const b of a.from) expect(b.startsWith('rare:') ? RARES.has(b) : b.startsWith('trash:') ? isRift(b.slice(6) as WildKind) : GUARDIANS[b as GuardianId], `${a.name}: ${b}`).toBeTruthy();
       expect(a.skin ? armourGuide : guide, a.name).toContain(a.name);
       if (a.skin) expect(pictures.has(`b_${a.skin}`), `b_${a.skin}.webp`).toBe(true);
       else { expect(models.has(`gw_${a.look}`), `gw_${a.look}.glb`).toBe(true); expect(pictures.has(`w_${a.look}`), `w_${a.look}.webp`).toBe(true); }
