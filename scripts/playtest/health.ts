@@ -28,5 +28,5 @@ for (const seed of (E.SEED ?? '1').split(',').map(Number)) for (const [zi, k] of
   };
   const done = new Map<any, number>(), goal = () => { const p = P.s.player.pos, l = P.s.camps.map((x: any, i: number) => ({ x: P.z.camps[i], i })).filter(q => q.x && !q.x.boss && !(done.get(q.i)! > P.ticks)).sort((a, b) => D(a.x, p) - D(b.x, p)); for (const q of l) { if (D(q.x, p) < 4) { done.set(q.i, P.ticks + 120 / TICK); continue; } return { x: q.x.x, z: q.x.z }; } return null; };
   let err; try { P.play(+(E.MINS ?? 8) * 60, () => false, goal, (e: any) => !mild(P.s, e)); } catch (e: any) { err = String(e.stack).slice(0, 300); }
-  appendFileSync(out, JSON.stringify({ tag: E.TAG ?? '', c, k, level, style, seed, deaths: P.deaths, kills: P.kills, mins: P.ticks * TICK / 60, max: mods(P.s).maxHp, regen: mods(P.s).regen, after: mods(P.s).regenAfter, err, hits, other, life, ms: Date.now() - t0, fights: fights.map(f => ({ ...f, ids: undefined, n: f.ids.size })) }) + '\n');
+  appendFileSync(out, JSON.stringify({ tag: E.TAG ?? '', c, k, level, style, seed, deaths: P.deaths, kills: P.kills, xp: P.xp, mins: P.ticks * TICK / 60, max: mods(P.s).maxHp, regen: mods(P.s).regen, after: mods(P.s).regenAfter, err, hits, other, life, ms: Date.now() - t0, fights: fights.map(f => ({ ...f, ids: undefined, n: f.ids.size })) }) + '\n');
 }

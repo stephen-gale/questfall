@@ -11,8 +11,8 @@ export const CHANGE_LOG: LogDay[] = [
     'Mobs attack on sight, or leave you be, as in WoW, and stand at sizes closer to WoW\'s',
     'Forty more of WoW\'s armour suits to find, two at every level; what you hold drops far less',
     '1,300 mobs and 187 villains and champions have WoW\'s own bodies, colours, armour and hair',
-    '178 of WoW\'s famous people in their zones, from Mankrik to Tirion; 208 more small places',
-    'Every companion WoW has: 120 more to find, from Perky Pug to Mini Diablo, 165 in all',
+    '178 of WoW\'s famous people in their zones, 208 more small places, all 165 companions',
+    'Diablo mode: packs of 20, quests for 200 to 500, no costs, 1.5 s on every ability',
   ] },
   { day: '2026-12-30', lines: [
     'Levels from 10 take twice as long; dungeons open at their level, cleared till you reset',

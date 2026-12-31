@@ -1415,10 +1415,11 @@ export const TOUGH = { at: [[1, 3], [5, 4.6], [10, 4.1], [20, 4], [30, 4.95], [4
  *  stronger than in outdoor zones"): never less than `hp` × its health or `blow` × its blows and shots. The harder places' own numbers (TOUGH.deep, RIFT) take over once
  *  they're more, a blow or shot there `least` × as hard as those say: their packs were of four before, each softer. */
 export const DEEP = { hp: 1.1, blow: 1.1, least: 1.15 };
-/** Diablo mode (Steve 2026-12-30: "4x more mobs. Reduce health and damage of mobs to balance difficulty. Allow players to dodge spells and attacks", by
- *  moving "out the way of attacks"), off till it's switched on in Settings: each pack `many` times as big, each of them with `hp` of its health, landing `blow`
- *  of its blows and worth a `many`th of the XP, coin, junk and healing. A slay or loot quest asks for `many` × as many (Steve 2026-12-30: "4x for mobs to slay or loot to collect").
- *  A camp wakes `wake` m off, nearer than ordinarily, so there are fewer about that you can't see. Bosses, rare elites and villains are as they were, but every blow, shot and charge is aimed where you stood: it misses once you're out of the
+/** Diablo mode (Steve 2026-12-30: "4x more mobs. Reduce health and damage of mobs to balance difficulty. Allow players to dodge spells and attacks", by moving "out the way of
+ *  attacks"; 2026-12-31: groups of 20, quests of 200 to 500 kills, no costs and 1.5 s on every move), off till it's switched on in Settings: each camp or dungeon pack `pack` strong, a boss's
+ *  guards `many` × as many. By level: each has `hp` of its health and lands `blow` of its blows, a boss has `boss` × his, and a quest to slay or loot asks for `quest` kills' worth, paying `pay` ×
+ *  the XP. A kill is worth `worth` of its XP, healing and time off cooldowns, one in `loot` leaving what it might; the camp's back `respawn` s on. Every move costs nothing and waits `cooldown` s,
+ *  and heals `mend` of what it would. A camp wakes `wake` m off, nearer than ordinarily, so there are fewer about that you can't see; no two within `apart` m stand at once (22 m, 36 of one kind), though each kind keeps `keep` camps (`standDown`). Every blow, shot and charge is aimed where you stood: it misses once you're out of the
  *  ground it marks (`blowGround`; a great blow's `arc` wide each side); a charge runs `lane` m, straight. Your auto attack and Primary catch the `most` nearest
  *  within `splash.radius` m of their target for `share` of the damage. Now and then (`elite.chance`) a pack outdoors has a leader too, `elite.hp` × as hardy
  *  as a dungeon's for its mode, leaving a green or better `elite.loot` of the time. */
@@ -1426,7 +1427,8 @@ export const DEEP = { hp: 1.1, blow: 1.1, least: 1.15 };
  *  (`reach`: a great blow's own). Always a little further than he begins one from. */
 export const blowGround = (t: EnemyType, reach?: number) => { const d = ENEMIES[t], touch = d.radius + PLAYER.radius;
   return reach !== undefined ? { far: touch + reach + DIABLO.leeway, half: DIABLO.arc } : { far: Math.max(d.reach + 0.45, d.reach * 0.8 + touch - 0.4 + DIABLO.leeway), half: d.arc / 2 }; };
-export const DIABLO = { many: 4, wake: 40, hp: 0.25, blow: 0.4, leeway: 0.35, arc: 1.2, lane: 18, splash: { radius: 2.5, most: 3, share: 0.5 }, elite: { chance: 0.12, hp: 2.5, loot: 0.35 } };
+export const DIABLO = { pack: 20, many: 4, apart: [22, 36], keep: 3, wake: 40, respawn: 25, hp: [[1, 0.25], [15, 0.25], [30, 0.35], [48, 0.26], [60, 0.45]] as [number, number][], boss: [[1, 2], [48, 2], [60, 2.8]] as [number, number][], blow: [[1, 0.3], [15, 0.3], [30, 0.4], [48, 0.5], [60, 0.9]] as [number, number][], cooldown: 1.5, mend: 0.35, quest: [[1, 200], [60, 500]] as [number, number][], pay: 3, worth: 0.1, loot: 8,
+  leeway: 0.35, arc: 1.2, lane: 18, splash: { radius: 2.5, most: 3, share: 0.5 }, elite: { chance: 0.12, hp: 2.5, loot: 0.35 } };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
   const k = at.findIndex(([l]) => l >= n);

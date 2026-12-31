@@ -1,10 +1,14 @@
-// Diablo mode (Steve 2026-12-30): four times the mobs, each weaker and worth less, and blows, shots and charges you step out of (DIABLO).
+// Diablo mode (Steve 2026-12-30): packs of twenty, each weaker and worth less, moves that cost nothing, and blows, shots and charges you step out of (DIABLO).
 import { describe, expect, it } from 'vitest';
 import { arena, idle, newGame, secs } from './testkit';
 import { carryOver, fixCounts, mightOf, packSize, questDef, step } from './sim';
 import { QUESTS } from './talents';
 import { zone, zoneSeed } from './world';
-import { DIABLO, GCD, between, isBoss, type EnemyType } from './tuning';
+import { sparePacks, standDown } from './rifts';
+import { isRift } from './maps';
+import { CLASS_ABILITIES, DIABLO, GCD, between, type EnemyType } from './tuning';
+import { CLASSES } from './loot';
+import { mods } from './talents';
 import type { GameEvent, Input, State, Vec } from './types';
 
 const ON: Input = { ...idle, diablo: true }, BARE = { dodge: -1, parry: -1, block: -1 };
@@ -23,36 +27,59 @@ function first(s: State, way: Vec, from: 'windup' | 'shot'): GameEvent[] {
   expect(off).toBe(true); return all;
 }
 /** A zone with the camp nearest `n` in come upon. */
-const camp = (input: Input, k = 'westfall', pick = (d: any) => !d.boss && !d.who && !d.rare) => {
+const camp = (input: Input, k = 'westfall', pick = (d: any) => !d.boss && !d.who && !d.rare && !standDown(zone(zoneSeed(7, k as any))).has(d.id)) => {
   let s = newGame(3, zoneSeed(7, k as any), { level: 20, xp: 0 }); const d = zone(s.worldSeed).camps.find(pick)!; s = step(s, input).state; s.player.pos = { x: d.x + 14, z: d.z }; s = step(s, input).state; return { s, d };
 };
 const of = (s: State, d: any) => s.enemies.filter(e => e.camp === d.id);
 
 describe('Diablo mode', () => {
-  it('has four times the mobs, with a quarter of the health each; bosses are as they were', () => {
-    const a = camp(idle), b = camp(ON), n = a.d.enemies.reduce((t: number, e: EnemyType) => t + packSize(e, 20), 0);
-    expect(of(a.s, a.d)).toHaveLength(n); expect(of(b.s, b.d)).toHaveLength(n * DIABLO.many);
-    const one = of(a.s, a.d)[0], its = of(b.s, b.d).find(e => e.type === one.type && !e.lead)!; const eased = (l: number) => between(GCD.mob, l); expect(its.maxHp / one.maxHp).toBeCloseTo(DIABLO.hp / eased(mightOf(one)), 1); // (the global cooldown's easing is off there)
-    const boss = (i: Input) => camp(i, 'moltencore', d => isBoss(d.enemies[0])); const x = boss(idle), y = boss(ON); const was = of(x.s, x.d); expect(of(y.s, y.d)).toHaveLength(was.length); of(y.s, y.d).forEach((e, i) => expect(was[i].maxHp / e.maxHp).toBeCloseTo(between(GCD.boss, mightOf(e)), 2));
+  it('has packs of twenty, each with less health', () => {
+    for (const k of ['westfall', 'duskwood', 'stonetalon']) {
+      const a = camp(idle, k), b = camp(ON, k); expect(of(b.s, b.d), k).toHaveLength(DIABLO.pack);
+      const one = of(a.s, a.d)[0], its = of(b.s, b.d).find(e => e.type === one.type && !e.lead)!; expect(its.maxHp / one.maxHp).toBeCloseTo(between(DIABLO.hp, one.level) / between(GCD.mob, mightOf(one)), 1);
+    }
+  });
+  it('keeps its packs apart, every kind still there, and has them all back with it off', () => {
+    for (const k of ['forest', 'westfall', 'desolace', 'icecrown', 'moltencore'] as const) {
+      const z = zone(zoneSeed(7, k)), out = standDown(z), deep = isRift(k) ? sparePacks(z) : new Set<number>(), all = z.camps.filter(c => !c.boss && !c.who && !c.rare && !deep.has(c.id)), up = all.filter(c => !out.has(c.id));
+      expect(new Set(up.flatMap(c => c.enemies)), k).toEqual(new Set(all.flatMap(c => c.enemies)));
+      const near = up.map(c => up.filter(o => Math.hypot(o.x - c.x, o.z - c.z) < DIABLO.wake).length).sort((a, b) => a - b); expect(near[near.length >> 1], k).toBeLessThanOrEqual(5);
+    }
+    const z = zone(zoneSeed(7, 'westfall')), gone = standDown(z), pick = (d: any) => gone.has(d.id), a = camp(ON, 'westfall', pick); expect(of(a.s, a.d)).toHaveLength(0); expect(of(step(a.s, idle).state, a.d).length).toBeGreaterThan(0);
   });
   it('comes and goes with the switch, wherever you are', () => {
-    const { s, d } = camp(ON), many = of(s, d).length; let t = step(s, idle).state; expect(t.diablo).toBeUndefined(); expect(of(t, d)).toHaveLength(many / DIABLO.many);
+    const { s, d } = camp(ON), many = of(s, d).length, few = d.enemies.reduce((t: number, e: EnemyType) => t + packSize(e, 20), 0); let t = step(s, idle).state; expect(t.diablo).toBeUndefined(); expect(of(t, d)).toHaveLength(few);
     t = step(t, ON).state; expect(of(t, d)).toHaveLength(many);
     // (Mid-fight: no more of them left than there would be, as hurt as they were.)
-    const f = camp(ON); for (const e of of(f.s, f.d)) { e.state = 'chase'; e.hp = e.maxHp / 2; } const u = step(f.s, idle).state, left = of(u, f.d); expect(left).toHaveLength(many / DIABLO.many); for (const e of left) expect(e.hp / e.maxHp).toBeCloseTo(0.5, 1);
+    const f = camp(ON); for (const e of of(f.s, f.d)) { e.state = 'chase'; e.hp = e.maxHp / 2; } const u = step(f.s, idle).state, left = of(u, f.d); expect(left).toHaveLength(few); for (const e of left) expect(e.hp / e.maxHp).toBeCloseTo(0.5, 1);
   });
-  it('asks four times as many to slay or loot, and gives the count back as it was', () => {
+  it('asks for the mobs in their hundreds, and gives the count back as it was', () => {
     for (const kind of ['slay', 'collect'] as const) {
-      const quest = QUESTS.find(q => q.kind === kind && !q.off && !q.assault)!.id, ask = (s: State) => questDef(s, quest).need, held = (s: State) => { const g = s.givers.find(o => o.quest === quest)!; return [g.have, g.need]; };
-      let s = newGame(3, zoneSeed(7, 'westfall'), { level: 12, xp: 0, bounty: true }); s.givers = []; const plain = ask(s); s = step(s, ON).state; expect(ask(s), kind).toBe(plain * DIABLO.many); s = step(s, idle).state;
-      s.givers = [{ quest, have: 3, need: 8, status: 'taken', where: 'westfall' }];
-      s = step(s, ON).state; expect(held(s)).toEqual([12, 32]); s = step(s, ON).state; expect(held(s)).toEqual([12, 32]);
+      const q = QUESTS.find(q => q.kind === kind && !q.off && !q.assault)!, quest = q.id, held = (s: State) => { const g = s.givers.find(o => o.quest === quest)!; return [g.have, g.need]; };
+      const world = (level = 12) => newGame(3, zoneSeed(7, 'westfall'), { level, xp: 0, bounty: true });
+      for (const level of [1, 30, 60]) { const s = step({ ...world(level), givers: [] }, ON).state, kills = questDef(s, quest).need / (kind === 'collect' ? q.chance : 1); expect(kills, `${kind} ${level}`).toBeGreaterThan(190); expect(kills).toBeLessThan(515); }
+      let s = world(); s.givers = [{ quest, have: 3, need: 8, status: 'taken', where: 'westfall' }];
+      s = step(s, ON).state; const on = held(s); expect(on[1]).toBe(questDef({ ...s, givers: [] }, quest).need); expect(on[0]! / on[1]!).toBeCloseTo(3 / 8, 1); s = step(s, ON).state; expect(held(s)).toEqual(on);
       // (Kept through an update, the mode on: never turned twice.)
-      let t = carryOver(newGame(3, zoneSeed(7, 'westfall'), { level: 12, xp: 0, bounty: true }), structuredClone(s)); t = step(t, ON).state; expect(held(t)).toEqual([12, 32]);
+      expect(held(step(carryOver(world(), structuredClone(s)), ON).state)).toEqual(on);
       expect(held(step(s, idle).state)).toEqual([3, 8]);
-      // (Taken in the mode's first build: three times as many to slay, as many as ever to loot.)
-      const old = structuredClone(s), g = old.givers[0]; delete g.times; Object.assign(g, kind === 'slay' ? { have: 9, need: 24 } : { have: 3, need: 8 }); fixCounts(old); expect(held(step(old, ON).state)).toEqual([12, 32]);
+      // (Taken in the mode's earlier builds: four times as many, or three to slay and as many as ever to loot.)
+      for (const [have, need, times] of [[12, 32, 4], kind === 'slay' ? [9, 24] : [3, 8]] as [number, number, number?][]) {
+        const old = structuredClone(s), g = old.givers[0]; delete g.plain; Object.assign(g, { have, need, ...(times ? { times } : {}) }); fixCounts(old);
+        const now = step(old, ON).state; expect(held(now)).toEqual(on); expect(held(step(now, idle).state)).toEqual([3, 8]);
+      }
     }
+  });
+  it('costs nothing, and every move waits its own second and a half', () => {
+    for (const cls of CLASSES) for (const level of [20, 60]) {
+      const s = newGame(3, zoneSeed(7, 'westfall'), { level, xp: 0, cls }); s.diablo = true; const m = mods(s);
+      for (const id of CLASS_ABILITIES[cls]) { expect(m.cost(id), id).toBe(0); expect(m.cooldown(id), id).toBe(DIABLO.cooldown); expect(m.charges(id), id).toBe(1); }
+    }
+    // (Two different ones one after the other, neither again till its time's up.)
+    let s = arena(['goblin', 0, -1.4]); s.level = 20; const e = s.enemies[0]; e.hp = e.maxHp = 1e9; e.state = 'stunned'; e.t = 1e9; const cast: [string, number][] = [];
+    for (let k = 0; k < secs(6); k++) { const r = step(s, { ...ON, ability: k % 2 ? 'heroic' : 'rend' }); s = r.state; for (const v of r.events) if (v.type === 'ability') cast.push([v.id, k]); }
+    for (const id of ['heroic', 'rend']) { const at = cast.filter(c => c[0] === id).map(c => c[1]); expect(at.length, id).toBeGreaterThanOrEqual(3); for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1]).toBeGreaterThanOrEqual(secs(DIABLO.cooldown) - 2); }
+    expect(cast.length).toBeGreaterThanOrEqual(6);
   });
   it('a blow lands if you stand there, and misses if you step back or round', () => {
     for (const t of ['goblin', 'brute'] as const) {

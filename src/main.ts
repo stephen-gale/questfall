@@ -140,7 +140,7 @@ const qArrowOn = () => localStorage.getItem(QARROW_KEY) !== '0';
 /** Helper tips (Steve 2026-12-20, Settings): the bag-full reminder and the red line for an ability short of its resource. */
 const TIPS_KEY = 'laststand-tips';
 const tipsOn = () => localStorage.getItem(TIPS_KEY) !== '0';
-/** Diablo mode (DIABLO): four times the mobs, weaker, and blows you step out of. Never with the global cooldown. */
+/** Diablo mode (DIABLO): packs of twenty, weaker, and blows you step out of. Never with the global cooldown. */
 const DIABLO_KEY = 'laststand-diablo', diabloOn = () => localStorage.getItem(DIABLO_KEY) === '1';
 const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
 const zoomKey = () => (cameraMode() === 'behind' ? `${ZOOM_KEY}-behind` : ZOOM_KEY); // (each view keeps its own)
@@ -552,7 +552,7 @@ async function start() {
     const a = ABILITIES[id], base = TWIN[id] ?? id, m = mods(withRank(state, id, at?.rank)), res = RES[barOf(CLS, state.style)];
     const unit = isRanged(CLS) ? 'a shot' : 'a swing', cost = m.cost(id);
     const own = skillOf(id);
-    const costLine = a.rage < 0 ? `Generates ${own ? -a.rage + RANK.extra.gain * (m.rankN(id) - 1) : base === 'charge' ? m.chargeGain : base === 'concussive' ? m.concGain : -a.rage} ${res}` : cost > 0 ? `${cost} ${res}` : 'No cost';
+    const costLine = state?.diablo ? '' : a.rage < 0 ? `Generates ${own ? -a.rage + RANK.extra.gain * (m.rankN(id) - 1) : base === 'charge' ? m.chargeGain : base === 'concussive' ? m.concGain : -a.rage} ${res}` : cost > 0 ? `${cost} ${res}` : 'No cost';
     const sprung = SPRUNG.includes(CLS);
     const range = own ? own.aim === 'self' ? own.radius || own.ground ? 'Around you' : 'On you' : own.range ? `${own.range} m range` : isRanged(CLS) ? `${RANGED.range} m range` : 'Melee range' : base === 'rend' && CLS === 'paladin' ? 'At your feet' : base === 'charge' ? `${CHARGE.range} m range` : base === 'thunderclap' || (base === 'trap' && sprung) ? 'Around you'
       : base === 'trap' ? 'At your feet' : isRanged(CLS) ? `${RANGED.range} m range` : 'Melee range';
@@ -3405,8 +3405,8 @@ async function start() {
         const n = (sk.poison ? p.poison : sk.quick ? p.quick?.n : sk.next ? p.boost?.id === id ? p.boost.n : 0 : state.pet?.boost?.n) ?? 0, had = Number(b.dataset.n || 0);
         if (n !== had) { b.dataset.n = String(n || ''); if (n < had && n < lastFew((sk.poison ?? sk.quick ?? sk.next ?? sk.petNext)!.n)) runningOut(b); }
       }
-      // (The global cooldown: a faint sweep, no hand and no glint, so a move with a cooldown of its own still to run stands out.)
-      const gcd = OFF_GCD.includes(base) || !pause ? 0 : p.gcd / pause, own = cd > 0 && cd * full > (OFF_GCD.includes(base) ? 0 : p.gcd);
+      // (The global cooldown: a faint sweep, no hand and no glint, so a move with a cooldown of its own still to run stands out. In Diablo mode each move's own, as short, is drawn the same.)
+      const gcd = state.diablo ? cd : OFF_GCD.includes(base) || !pause ? 0 : p.gcd / pause, own = !state.diablo && cd > 0 && cd * full > (OFF_GCD.includes(base) ? 0 : p.gcd);
       b.style.setProperty('--cd', String(Math.ceil((own ? cd : gcd) * 180) / 180)); // (in steps of 2°: painted afresh each time it moves)
       // (And its own cooldown in seconds, as OmniCC's: Steve 2026-12-26.)
       const secs = own ? Math.ceil(cd * full) : 0, num = cdEl[id] ??= b.querySelector<HTMLElement>('.cd')!, says = !secs ? '' : secs > 90 ? `${Math.ceil(secs / 60)}m` : String(secs);
@@ -3425,7 +3425,7 @@ async function start() {
       b.style.setProperty('--q', RING[id] ?? '#f0c86a');
     }
     document.body.classList.toggle('fighting', p.auto && !!tgt && state.phase === 'fight'); // (and a glow round the screen's edge)
-    rageFill.style.width = `${p.rage / m0.rageMax * 100}%`;
+    rageFill.style.width = `${p.rage / m0.rageMax * 100}%`; rageFill.parentElement!.hidden = !!state.diablo; // (nothing costs any in Diablo mode)
     rageFill.parentElement!.classList.toggle('hidden', !m0.knows(MY_IDS[0])); // (no rage shown until he has something to spend it on)
     const bar = barOf(CLS, state.style); // (Focus orange, Mana blue)
     for (const k of ['focus', 'mana', 'dread'] as const) rageFill.parentElement!.classList.toggle(k, bar === k);
