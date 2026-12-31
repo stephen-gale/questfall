@@ -56,14 +56,14 @@ export function groom(f: Figure, look: Look | undefined): Figure {
 const BEARD = new Set(['dwarf', 'gnome']), BROW = new Set(['orc', 'troll']);
 const dyes = new Map<string, THREE.Texture>();
 /** Their hair (and skin) in colours of their own: the head's squares of the atlas painted over. `exact`: however little it differs from their people's. */
-export function dyed(f: Figure, p: { race: string; sex: string; hair?: number; skin?: number }, exact = false) {
+export function dyed(f: Figure, p: { race: string; sex: string; hair?: number; skin?: number }, exact = false, again = false) {
   if (p.hair === undefined && p.skin === undefined) return;
   let skin: THREE.Texture | undefined; const faces: THREE.Mesh[] = [];
   f.body.traverse(o => {
     const m = o as THREE.Mesh, mat = m.material as THREE.MeshStandardMaterial;
     if (m.name === 'Face') { faces.push(m); return; }
     if (m.name === 'Hat' || m.name === 'Beard') return;
-    if (!m.isMesh || Array.isArray(m.material) || !/_Head|^Race_|^Hairdo|^Facial|^Scalp/.test(m.name + (m.parent?.name ?? '')) || !mat.map || m.userData.dyed) return;
+    if (!m.isMesh || Array.isArray(m.material) || !/_Head|^Race_|^Hairdo|^Facial|^Scalp/.test(m.name + (m.parent?.name ?? '')) || !mat.map || m.userData.dyed && !again) return;
     const src = mat.map, img = src.image as (CanvasImageSource & { width: number; height: number }) | undefined; if (!img?.width) return;
     const key = `${src.uuid} ${p.hair} ${p.skin}`; let t = dyes.get(key);
     if (!t) {
@@ -77,7 +77,7 @@ export function dyed(f: Figure, p: { race: string; sex: string; hair?: number; s
     skin = t;
     const own = mat.clone(); own.map = t; own.userData.hair = mat.userData.hair; keepPaint(own); m.material = own; m.userData.dyed = true; f.materials.push(own);
   });
-  if (skin) for (const m of faces) if (!m.userData.dyed) { // (his painted face, brought to that skin, and its brows to his hair)
+  if (skin) for (const m of faces) if (!m.userData.dyed || again) { // (his painted face, brought to that skin, and its brows to his hair)
     const own = (m.material as THREE.MeshStandardMaterial).clone(); own.userData.face = { ...own.userData.face }; if (p.skin !== undefined) { if (p.race === 'tauren') { own.userData.face.own = new THREE.Color(p.skin).toArray().map(k => k / PAINTED); own.userData.face.by = undefined; } else complexion(own, skin, exact); } if (p.hair !== undefined) { const plate = p.race === 'draenei' && p.sex !== 'she'; own.userData.face.brow = (plate ? new THREE.Color(p.skin ?? 0x8c96cc).multiplyScalar(0.6) : new THREE.Color(p.hair)).toArray(); } // (a Draenei man has plates there, no hair)
     keepPaint(own); m.material = own; m.userData.dyed = true; f.materials.push(own);
   }

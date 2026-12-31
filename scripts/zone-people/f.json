@@ -74,10 +74,10 @@
    ]
   },
   "empty": true,
-  "_covers": "",
   "skin": 7628980,
   "_needs": "Two-handed Draenei mace, WoW Mace_2H_Draenei_A_02 Magenta (display 36712): a head of three broad swept fins like folded wings round a pointed spike, dull violet-pink metal with darker scored lines, a violet-wrapped haft, a faceted pointed pommel; no glow. (Hammer of the Naaru is a different shape.)",
-  "_verdict": "15 of 19 found, his mace is missing (_needs): the strip of bare midriff over the belt isn't shown (our waist is too short), his bare upper arms show only from behind under the shoulders; feet are our Draenei body's own (violet, squat, no fetlock) not WoW's dark hooves; no orange ring on the tail."
+  "_verdict": "15 of 19 found, his mace is missing (_needs): the strip of bare midriff over the belt isn't shown (our waist is too short), his bare upper arms show only from behind under the shoulders; feet are our Draenei body's own (violet, squat, no fetlock) not WoW's dark hooves; no orange ring on the tail.",
+  "covers": ""
  },
  "Exarch Onaala": {
   "cls": "knight",
@@ -214,8 +214,7 @@
    "hands": "plate223",
    "waist": "plate223",
    "legs": "plate223",
-   "feet": "plate223",
-   "head": "plate765"
+   "feet": "plate223"
   },
   "plain": {},
   "_sheet": 765,
@@ -237,8 +236,8 @@
   "empty": true,
   "hair": 14726248,
   "skin": 14461068,
-  "_covers": "",
-  "_verdict": "16 of 16 found: he wears our Judgement (plate223) as WoW's does; its shoulders are larger on him than WoW's. The gold eyes are painted over the race's green."
+  "_verdict": "16 of 16 found: he wears our Judgement (plate223) as WoW's does; its shoulders are larger on him than WoW's. The gold eyes are painted over the race's green.",
+  "eyes": 16764992
  },
  "Dark Ranger Lyana": {
   "cls": "rogue",
@@ -280,10 +279,11 @@
   },
   "skin": 11844780,
   "hair": 1317928,
-  "_covers": "h",
   "hairdo": null,
   "_ranged": "bonewing_bow bow",
-  "_verdict": "17 of 19 found, both swords WoW's own shapes: no red glow on the scimitar, and her bone bow (bonewing_bow) is left out, as it would take the swords' place. Red eyes are painted over the green, a rim of which shows close up."
+  "_verdict": "17 of 19 found, both swords WoW's own shapes: no red glow on the scimitar, and her bone bow (bonewing_bow) is left out, as it would take the swords' place. Red eyes are painted over the green, a rim of which shows close up.",
+  "eyes": 16721944,
+  "covers": "h"
  },
  "Baron Sliver": {
   "cls": "knight",
@@ -326,9 +326,10 @@
   "skin": 12107960,
   "empty": true,
   "hair": 11024916,
-  "_covers": "",
   "_needs": "Two-handed Northrend axe, WoW Axe_2H_Northrend_B_02 Blue (display 52564): a double-bitted head, two broad crescents of worked bronze with blue-steel edges, a round teal boss with a skull-like face in the middle, a bronze-bound haft with a blue collar, a faceted blue pommel; a strong blue glow over the blades.",
-  "_verdict": "18 of 19 found, the axe is missing (_needs): his spikes stand out further than WoW's, and the steel by his neck is plainer. Blue eyes are painted over the green."
+  "_verdict": "18 of 19 found, the axe is missing (_needs): his spikes stand out further than WoW's, and the steel by his neck is plainer. Blue eyes are painted over the green.",
+  "eyes": 5818623,
+  "covers": ""
  },
  "Koltira Deathweaver": {
   "cls": "knight",
@@ -370,9 +371,10 @@
   "skin": 12107960,
   "empty": true,
   "hair": 13155498,
-  "_covers": "",
   "_needs": "Greataxe of the Ebon Blade, WoW Axe_2H_Deathknight_C_01 Blue (display 50966): a single ragged pale-steel blade stained red with a long hooked beard, bone-like spikes fanned from its back and two tall ones over the head, a curving haft wrapped in blue-black and red leather, a hooked spiked pommel.",
-  "_verdict": "16 of 17 found, the axe is missing (_needs): the guards by his ears stand taller than WoW's. Blue eyes are painted over the green."
+  "_verdict": "16 of 17 found, the axe is missing (_needs): the guards by his ears stand taller than WoW's. Blue eyes are painted over the green.",
+  "eyes": 5818623,
+  "covers": ""
  },
  "Spymaster Thalodien": {
   "cls": "rogue",

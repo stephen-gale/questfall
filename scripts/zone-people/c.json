@@ -117,7 +117,8 @@
    ]
   },
   "_verdict": "11 of 11 found: russet hair, upswept moustache, beard, charcoal waistcoat laced over blue, red armholes, mauve sleeves in two bands, stave cuffs edged in gold, plum gloves, blue belt with crosses, patched mustard breeches, banded boots. Strays: the armholes' red is mostly under his sleeves.",
-  "empty": true
+  "empty": true,
+  "beardout": 0.14
  },
  "Ragnar Thunderbrew": {
   "cls": "rogue",
@@ -914,7 +915,7 @@
   },
   "_verdict": "11 of 12 found: lit goggles, grey hair, bound braids, olive shirt, stars on the sleeves, apron with its diamond, straps, riveted navy belt, pointed skirt, rust breeches with teal patches, high boots. Missing: the red hair on his forearms (bare skin shows instead).",
   "empty": true,
-  "_covers": ""
+  "covers": ""
  },
  "Falstad Wildhammer": {
   "cls": "knight",
@@ -1599,8 +1600,8 @@
     }
    ]
   },
-  "_covers": "",
-  "hair": 6564111
+  "hair": 6564111,
+  "covers": ""
  },
  "Hemet Nesingwary Jr.": {
   "cls": "rogue",
@@ -1866,8 +1867,8 @@
     }
    ]
   },
-  "_covers": "",
-  "hair": 1052171
+  "hair": 1052171,
+  "covers": ""
  },
  "Barnil Stonepot": {
   "cls": "rogue",
@@ -2012,7 +2013,8 @@
    ],
    "thick": 0.025
   },
-  "_covers": "h"
+  "beardout": 0.14,
+  "covers": "h"
  },
  "Hemet Nesingwary": {
   "cls": "rogue",
@@ -2326,7 +2328,8 @@
   },
   "_verdict": "12 of 13 found: bald crown, long grey hair, eyeglass, bound moustache, long beard, olive waistcoat, white sleeves banded in green, gold thread at the cuff, fingerless gloves, square buckle, gold side lacing, black buckled boots. Missing: the Bowie Knife. Strays: each boot shows one buckle for WoW's two, long hem hides the breeches below the thigh.",
   "_needs": "Bowie Knife (WoW display 6434): a broad pale steel blade, clipped point, three saw teeth in its back near the hilt, bronze oval guard, handle in gilt-brown rings",
-  "_covers": ""
+  "beardout": 0.14,
+  "covers": ""
  },
  "Kurdran Wildhammer": {
   "cls": "knight",
@@ -2627,7 +2630,8 @@
     }
    ]
   },
-  "hair": 8405007
+  "hair": 8405007,
+  "beardout": 0.14
  },
  "Theldurin the Lost": {
   "cls": "rogue",
@@ -2953,7 +2957,8 @@
     }
    ]
   },
-  "hair": 1052171
+  "hair": 1052171,
+  "beardout": 0.14
  },
  "Ragged John": {
   "cls": "rogue",
@@ -3095,7 +3100,8 @@
   "_verdict": "12 of 13 found: eyepatch, bald crown, bound braid behind, long russet beard, two-fold ochre shoulders with studded brown, harness, mustard shirt, belt of tools, ragged shorts, bare knees, black gauntlets, buckled boots. Missing: the Bowie Knife. Strays: the shoulders hang lower than WoW's and hide most of the bare arm; the eyepatch strap stands a little off his temples.",
   "empty": true,
   "_needs": "Bowie Knife (WoW display 6434): a broad pale steel blade, clipped point, three saw teeth in its back near the hilt, bronze oval guard, handle in gilt-brown rings",
-  "_covers": ""
+  "beardout": 0.14,
+  "covers": ""
  },
  "Mountaineer Stormpike": {
   "cls": "rogue",
@@ -3636,6 +3642,6 @@
   "_verdict": "10 of 12 found: green hood with its tail, grey plaited beard in its ferrule, ringed braids, ragged mantle, cloak of gold and green, white scales on the arms, battlement cuffs and boot tops, claws on the jerkin, pale belt with crests, plated breeches over mail. Missing: hammer and shield. Strays: the green mail on his lower sleeve is under the cuffs.",
   "empty": true,
   "_needs": "Ornate Metal Hammer, one-handed (WoW display 7438): a blocky gold head with a violet beast painted on its face, a gold finial above and a short gold hoof-shaped claw below; dark wood neck, grip bound in violet between gold collars; and a Kite Metal shield (WoW display 1705): a plain coffin-shaped shield of dull brown-grey steel, flat top, long point, a thick double bevelled rim, a ridge down its middle",
-  "_covers": "he"
+  "covers": "he"
  }
 }

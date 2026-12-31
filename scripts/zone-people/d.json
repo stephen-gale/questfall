@@ -40,8 +40,8 @@
    ]
   },
   "_verdict": "11 of 11 found: hood drawn to a peak, turned edge, laced tunic with its hem to a point, russet sleeves gilt at the cuff, leaf belt with diamond buckle, pale breeches, boots with olive falls. Strays: the falls sit low on the short gnome leg and read darker; our face is younger than his.",
-  "_covers": "he",
-  "_needs": "The shield held is only the nearest: WoW gives a plain metal kite shield (Monster - Shield, Kite Metal): long, pointed at the foot, bare steel, no device. Ours is a plain steel plate rimmed in blue."
+  "_needs": "The shield held is only the nearest: WoW gives a plain metal kite shield (Monster - Shield, Kite Metal): long, pointed at the foot, bare steel, no device. Ours is a plain steel plate rimmed in blue.",
+  "covers": "he"
  },
  "Narain Soothfancy": {
   "cls": "mage",
@@ -80,7 +80,7 @@
   },
   "_verdict": "13 of 13 found: red turban, cream band, violet stone, plume, curled moustache and chin tuft, gilt-traced shoulders in two tiers, corded red coat before and behind, white shirt, black skirts and cuffs in silver scrollwork, sash, red-brown slippers. Strays: the moustache curls closer to his face and the back of his head shows a little more below the turban than in WoW.",
   "empty": true,
-  "_covers": "he"
+  "covers": "he"
  },
  "Lotwil Veriatus": {
   "cls": "rogue",
@@ -161,10 +161,10 @@
   },
   "_verdict": "13 of 13 found: two great wound buns, fringe, gold breastplate, green stone, wing shoulders in scallops, white robe, bell cuffs, dark bands edged in gold, two ribbons down the skirt, gold tabs on the belt. Strays: breastplate is flatter and its bare strip of white at the waist is hidden; earrings are plain hoops; our face is softer.",
   "empty": true,
-  "_covers": "",
   "hair": 12158248,
   "skin": 14196860,
-  "_needs": "Monster - Staff, Holy Staff: a tall staff; no picture of it was to hand, so none was guessed (ironstaff, pale shaft with a gold star and blue stone, is a stopgap to look at beside it)."
+  "_needs": "Monster - Staff, Holy Staff: a tall staff; no picture of it was to hand, so none was guessed (ironstaff, pale shaft with a gold star and blue stone, is a stopgap to look at beside it).",
+  "covers": ""
  },
  "Fizzcrank Fullthrottle": {
   "cls": "knight",
@@ -413,8 +413,8 @@
   },
   "_verdict": "12 of 12 found: dusky hood with its peak, furred yoke, cream shirt, buttoned rust front, ring girdle with a blue stone, rust panel, frayed rust hem, rust cuffs, horned shoulders, brown shoes. Strays: her olive is a little darker and more striped.",
   "empty": true,
-  "_covers": "he",
-  "_needs": "Two bottles: a round blue potion in one hand and a slim purple vial in the other."
+  "_needs": "Two bottles: a round blue potion in one hand and a slim purple vial in the other.",
+  "covers": "he"
  },
  "\"Swamp Eye\" Jarl": {
   "cls": "rogue",
@@ -499,8 +499,8 @@
    ]
   },
   "_verdict": "13 of 13 found: broad hat with buckled band, white shirt full at the cuff and gilt, tan waistcoat frogged in gold, collar, pockets, black belt of silver teeth, breeches laced down the side, patched knees, black buckled boots, dark cropped hair. Strays: the hat's brim is flatter than WoW's, which lifts at the sides.",
-  "_covers": "",
   "_needs": "Two: a spiked mace with a skull for its head, and a burning torch in his other hand, a plain wooden brand.",
-  "empty": true
+  "empty": true,
+  "covers": ""
  }
 }

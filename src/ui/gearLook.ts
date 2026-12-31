@@ -665,8 +665,9 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
   const fw = knife ? new THREE.Matrix4().compose(knife.position, knife.quaternion, knife.scale).invert().multiply(new THREE.Matrix4().makeRotationY(Math.PI)) : new THREE.Matrix4().makeRotationY(Math.PI);
   const r = worn.ranged?.kind === 'ranged' ? worn.ranged : undefined, bow = r?.weapon !== 'crossbow' && r?.weapon !== 'gun';
   const blades = !r; // (the Rogue's: no bow, so blades)
-  hold(right, 'main', blades ? worn.main : undefined, knife, undefined, false, fw, by);
+  hold(right, 'main', blades ? worn.main ?? worn.two : undefined, knife, undefined, false, fw, by);
   hold(left, 'off', blades && style === 'dual' ? worn.off : undefined, offRef, undefined, false, fw, by);
+  hold(left, 'shield', blades && style === 'shield' ? worn.shield : undefined, SHIELD_AT, undefined, false, new THREE.Matrix4().makeRotationY(Math.PI), by); // (no player of theirs carries one, but people in the world do: costume.ts)
   hold(left, 'ranged-bow', bow ? r : undefined, offRef, undefined, false, fw, by);
   hold(cb2?.parent ?? right, 'ranged-xbow', bow ? undefined : r, cb2, undefined, false, fw, by);
   quiverOn(f, worn.quiver?.kind === 'quiver' ? worn.quiver : undefined);
@@ -694,7 +695,7 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   if (cape) cape.visible = caped(f) && !!mine(worn.chest) && set.chest === undefined; // (each cloth or mail set's chest has a cape of its own)
   // Her staff or wand (her own models), the one she fights with showing, in its class's colours and size.
   const r = worn.ranged?.kind === 'ranged' && (worn.ranged.weapon === 'staff' || worn.ranged.weapon === 'wand') ? worn.ranged : undefined;
-  const by = heldBy(raceSkin(f).race), own = !r; // (nothing worn there: her model's own wand)
+  const by = heldBy(raceSkin(f).race), own = !r && !f.body.userData.empty; // (nothing worn there: her model's own wand)
   for (const [name, w] of [['2H_Staff', 'staff'], ['1H_Wand', 'wand']] as const) {
     const o = f.body.getObjectByName(name);
     if (!o) continue;

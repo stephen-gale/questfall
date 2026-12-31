@@ -195,10 +195,10 @@
    ]
   },
   "empty": true,
-  "_covers": "",
   "skin": 13808013,
   "hair": 8948368,
-  "_verdict": "11 of 11 found (grey fringe and beard, monocle, chain, short scrolled waistcoat, buttoned shirt, bracers, fingerless gloves, hooked violet sash, piped red breeches, dark knees, scrolled boots). Strays: the boots are too short on our legs for WoW's full scroll, so it is only its top; the reds are a little brighter"
+  "_verdict": "11 of 11 found (grey fringe and beard, monocle, chain, short scrolled waistcoat, buttoned shirt, bracers, fingerless gloves, hooked violet sash, piped red breeches, dark knees, scrolled boots). Strays: the boots are too short on our legs for WoW's full scroll, so it is only its top; the reds are a little brighter",
+  "covers": ""
  },
  "Foreman Oslow": {
   "cls": "rogue",
@@ -312,10 +312,10 @@
    ]
   },
   "empty": true,
-  "_covers": "",
   "skin": 12029542,
   "hair": 1315087,
-  "_verdict": "10 of 10 found (long black hair and beard, monocle, chain, short dark waistcoat, buttoned shirt, banded sleeves, fingerless gloves, hooked green sash, piped breeches with green knees, scrolled boots). Strays: the boots' scroll is only its top; the green is a little brighter; hair catches more light than WoW's black"
+  "_verdict": "10 of 10 found (long black hair and beard, monocle, chain, short dark waistcoat, buttoned shirt, banded sleeves, fingerless gloves, hooked green sash, piped breeches with green knees, scrolled boots). Strays: the boots' scroll is only its top; the green is a little brighter; hair catches more light than WoW's black",
+  "covers": ""
  },
  "Madame Eva": {
   "cls": "mage",

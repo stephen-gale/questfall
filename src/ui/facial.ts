@@ -49,8 +49,10 @@ export function facialMade(face: THREE.SkinnedMesh | undefined, race: string, wo
   }
   return m;
 }
-export function wearFacial(f: Figure, race: string, woman: boolean, style: Facial) {
+/** `out`: how far a long beard is brought forward (m), to hang over what's on the chest. */
+export function wearFacial(f: Figure, race: string, woman: boolean, style: Facial, out = 0) {
   const face = f.body.getObjectByName('Face') as THREE.SkinnedMesh | undefined, m = facialMade(face, race, woman, style); if (!face || !m) return;
+  if (out) for (let i = 0; i < m.pos.length; i += 3) { const k = Math.min(1, Math.max(0, (-0.22 - m.pos[i + 1]) / 0.22)); m.pos[i + 2] += out * k * k * (3 - 2 * k); }
   dressFace(f, race, woman, m, style.ring);
   if (style.feature) face.userData.coming = refaced(face, race, woman, style.feature);
   if (style.marks) void marked(face, `${race}_${woman ? 'f' : 'm'}`, style.marks);

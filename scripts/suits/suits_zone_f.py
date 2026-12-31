@@ -188,14 +188,12 @@ with suit('leather764', 'rogue'):   # Captain Helios: aubergine leather piped in
         P(FULL, c_('485c68'), t=4, b=2, to=c_('0c1414'), way='v', span=(0.5, 0.9)); hang(); Z('~-18,22 18,22 18,46 -18,46', 1.3, 9); P('~-50,-3! 50,-3! 38,4 18,14 0,24! -18,14 -38,4', c_('4c6470'), t=6, b=4); [S(q, 5) for q in ('~-34,2 0,18 34,2', '~-24,-1 0,10 24,-1')]; LB = c_('6c4c34'); [P(f'~{s*46},2! {s*50},0! {s*50},83! {s*45},83!', LB, t=5, b=2) for s in (1, -1)]; P('~-50,74! -42,71 -34,75 -24,71 -14,75 -4,71 6,75 16,71 26,75 36,71 44,75 50,72! 50,83! -50,83!', LB, t=5, b=2); [L3(f'~{x-6},80 {x-2},76.5 {x+2},80 {x+6},76.5', 1.4, c_('3c2818')) for x in range(-40, 44, 14)]; [O(x, y, 1.6, 'black:040606', ry=2.6) for x, y in ((-36, 62), (-31, 66), (-20, 68), (14, 67), (24, 64), (35, 59), (38, 66), (-8, 69))]
     cape(MID, slate)
 
-with suit('plate765', 'knight'): shine('ffc820', 0.045)   # Arator the Redeemer: Judgement as it is (plate223); only his eyes, gold as his father's
 
 with suit('leather766', 'rogue'):   # Dark Ranger Lyana: Sylvanas's own colours: midnight leather bound in tan, a deep hood, a black cloak bordered in red and gold, eyes like coals
     MN, TA, OL, SK, GR = c_('28223c'), c_('b86c38'), c_('c89c58'), 'b4bcac', c_('100e18')
     ta = lambda q, w=5: (I(q, w + 2.2, c_('4c2010')), I(q, w, TA), I(q, w * 0.34, c_('eca468'))); ta2 = lambda q, w=5: [ta(z, w) for z in two(q)]
     with helm(off=0.03, bulge=lambda x, y: HOODB(x, y) + 0.035 * np.exp(-((y - 6) / 26) ** 2) + 0.05 * np.exp(-((abs(x) - 300) / 95) ** 2) * np.exp(-((y - 140) / 95) ** 2), thick=0.02):
         H = c_('1c2c46'); X('head', -4, 70, H, t=2, b=2); P2('~0,66! 14,84 44,104 72,132! 94,170 100,214 90,262! 88,276! 304,276! 304,60! 60,60!', H, t=3, b=2); el2('~0,67 14,86 44,106 72,134 95,172 101,214 91,268', 5, c_('0c141e'), 1.9); [S2(q, 12, 0.45, 0.6) for q in ('~10,40 70,60 120,130 134,220', '~30,16 120,40 170,120 180,240', '~200,30 220,120 210,230', '~260,30 264,140 250,250')]; Z2('~230,40 300,40 300,140 230,140', 1.6, 18); Z2('~110,80 160,80 160,140 110,140', 1.35, 12); I('0,10 0,64', 1.4, c_('304258')); I('300,10 300,270', 1.4, c_('304258'))
-    shine('ff1008', dy=20)
     with chest():
         skin(-4, 126, 'torso', SK, 0.4); [S2(q, 6, 0.2, 0.1) for q in ('~2,30 8,44 4,56', '~2,84 2,104')]
         P2('~10,34! 22,14 40,-4! 80,-4! 90,40 88,126! 14,126! 10,112 6,84! 6,60!', GR, t=5, b=4); P2('~26,16! 74,6! 84,40 62,56 26,52!', MN, t=6, b=6); [S2(q, 8) for q in ('~34,46 56,50 78,40', '~34,24 54,32 74,22')]
@@ -260,7 +258,6 @@ with suit('plate767', 'knight'):   # Baron Sliver: the Ebon Blade's violet-black
         P('~-50,-3! 50,-3! 50,12! 0,40! -50,12!', BU, t=7, b=3); Z('~-20,4 20,4 10,22 -10,22', 1.4, 7); P('~-30,-3! 30,-3! 0,11!', c_('20a094'), t=8, b=2); [edge(q, 4.4, 'silver:98a0a8') for q in ('~-50,-2 -28,1 0,12 28,1 50,-2', '-50,12 0,38 50,12')]; [I(q, 2, 'silver:88909c') for q in ('-50,3 0,27 50,3',)]; [P(f'{x-1.8},{y} {x},{y-2.4} {x+1.8},{y} {x},{y+2.4}', c_('50a0d8'), t=9, b=1) for s in (1, -1) for x, y in ((s * 10, 28), (s * 22, 21.5), (s * 34, 15.5))]
         P('~-50,72! 50,72! 50,83! -50,83!', c_('0c4c54'), t=6, b=2); [I(f'-50,{y} 50,{y}', 2.6, GR_) for y in (72, 82)]; [P(f'{x-2.4},77 {x},74.6 {x+2.4},77 {x},79.4', c_('3088c0'), t=8, b=1) for x in (-44, -33, -22, 22, 33, 44)]; P('0,54! 13,70! 0,83! -13,70!', GR_, t=9, b=4); P('0,58.5! 8.6,70! 0,80! -8.6,70!', 'glow:1838d8', t=11, b=3); [I(q, 1, 'glow:5c98ff') for q in ('0,59 0,79', '-8,70 8,70')]
     cape(LONG, ebon)
-    shine('38d8f8')
 
 with suit('plate768', 'knight'):   # Koltira Deathweaver: the Ebon Blade's navy plate edged in dark studded steel, dead faces alight in it, great shoulders with a guard by each ear, a cloak of violet and flame
     NV, SE, SH, SD, LG = c_('201c48'), 'steel:5c5850', 'steel:a8a49c', c_('0c0c18'), c_('58a8b0')
@@ -299,7 +296,6 @@ with suit('plate768', 'knight'):   # Koltira Deathweaver: the Ebon Blade's navy 
         P('~-50,-3! 50,-3! 48,36! 26,28 0,46! -26,28 -48,36!', GD, t=6, b=4); P('~-30,-3! 30,-3! 22,8 0,20! -22,8', PU, t=8, b=4); [S(q, 5) for q in ('~-8,0 -3,8 0,16', '~8,0 3,8 0,16')]; [P(q, RU_, t=8, b=2) for q in ('~-44,32! -24,20 0,34! 24,20 44,32! 40,22 22,12 0,25! -22,12 -40,22',)]; [ln(q, 1.6, D(GD, 0.5)) for q in ('~32,4 42,2 42,12 34,12 36,8', '~44,16 34,18 28,12')]; P('0,30! 10,39! 0,50! -10,39!', GD, t=9, b=3); P('0,33! 6.6,39! 0,46! -6.6,39!', c_('8420d8'), t=11, b=3)
         P('~0,46! 5,58 7,70 0,77! -7,70 -5,58', OR, t=8, b=3); P('~0,51! 3,60 4.4,69 0,73.4! -4.4,69 -3,60', PU, t=10, b=3); I('~-1.6,58 -2.6,68', 1.2, c_('b060f0')); [I(q, 1.4, 'gold:f0b840') for q in ('-50,77 50,77', '-44,2 -43.4,76', '44,2 43.4,76')]
     cape(LONG, flameweave)
-    shine('38d8f8')
 
 with suit('leather769', 'rogue'):   # Spymaster Thalodien: a black tabard with a winged golden sign, plum sleeves in bands of brown and silver, red and plum gauntlets with the fingers bare, belled boots
     BK, GD, PL, BR2, RD, SK = c_('1a1c20'), c_('c8ac68'), c_('301c44'), c_('5c3020'), c_('9c0c0c'), 'e0a084'

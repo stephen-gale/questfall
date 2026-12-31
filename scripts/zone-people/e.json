@@ -35,7 +35,7 @@
   "skin": 6975884,
   "hair": 1347708,
   "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); his boots' red-laced shins are mostly hidden by our short boots. WoW's 'Staff, Basic' is stood in for by gnarled_staff.",
-  "_covers": ""
+  "covers": ""
  },
  "Raene Wolfrunner": {
   "cls": "rogue",
@@ -175,9 +175,9 @@
   },
   "hair": 4988048,
   "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); the straps across her bare thighs show only from the side.",
-  "_covers": "",
   "_needs": "Glaive of the Night Elf sentinels: WoW's 'Glaive - 1 Blade Basic', one broad curved blade on a long haft (no picture of it was to hand: look it up before drawing). She also has a plain white bow; nightwatch_bow could pass",
-  "empty": true
+  "empty": true,
+  "covers": ""
  },
  "Shandris Feathermoon": {
   "cls": "rogue",
@@ -216,12 +216,12 @@
     "gloves"
    ]
   },
-  "_covers": "",
   "skin": 8683680,
   "hair": 2892944,
   "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); our eyes are bigger, so her raven's mask sits a little lower on the brow.",
   "_needs": "Glaive of the Night Elf sentinels: WoW's 'Glaive - 3 Blade', three curved blades set round a middle grip (no picture of it was to hand: look it up before drawing)",
-  "empty": true
+  "empty": true,
+  "covers": ""
  },
  "Rabine Saturna": {
   "cls": "rogue",
@@ -257,7 +257,7 @@
   "skin": 8676480,
   "hair": 10268876,
   "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); his hair stops at the shoulder blades, WoW's goes to the waist.",
-  "_covers": ""
+  "covers": ""
  },
  "Rivern Frostwind": {
   "cls": "rogue",
@@ -295,10 +295,10 @@
     "gloves"
    ]
   },
-  "_covers": "",
   "skin": 6055550,
   "hair": 10268876,
-  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); his long hair is shorter than WoW's, and living_root (a crooked wooden staff) stands in for WoW's 'Staff, Crooked'."
+  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); his long hair is shorter than WoW's, and living_root (a crooked wooden staff) stands in for WoW's 'Staff, Crooked'.",
+  "covers": ""
  },
  "Commander Mar'alith": {
   "cls": "knight",
@@ -340,10 +340,10 @@
     "gloves"
    ]
   },
-  "_covers": "n",
   "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted): plate202 is the set he wears in WoW. No sheet of his own (753 unused).",
   "_needs": "WoW's 'Polearm, PVPAlliance_A01', the Alliance's honour polearm (no picture of it was to hand: look it up before drawing)",
-  "empty": true
+  "empty": true,
+  "covers": "n"
  },
  "Altruis the Sufferer": {
   "cls": "rogue",
@@ -379,12 +379,12 @@
     "boots"
    ]
   },
-  "_covers": "",
   "skin": 6254728,
   "hair": 3156108,
   "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted). WoW's picture shows no horns and no tattoos, so he has neither; where his bare shoulder meets his chest a seam shows.",
   "_needs": "A pair of black Demon Hunter warglaives (WoW's 'Glaive - Demonhunter Black' and its offhand), one a hand; Loramus holds the same (no picture of them was to hand: look them up before drawing)",
-  "empty": true
+  "empty": true,
+  "covers": ""
  },
  "Loramus Thalipedes": {
   "cls": "rogue",
@@ -422,12 +422,12 @@
     "gloves"
    ]
   },
-  "_covers": "",
   "skin": 7627388,
   "hair": 4988056,
   "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted). WoW's picture shows no horns, no tattoos and no glow through the linen, so he has none; the plum leaves on his kilt are fainter than WoW's and a seam shows at his bare shoulder.",
   "_needs": "The same pair of black Demon Hunter warglaives as Altruis",
-  "empty": true
+  "empty": true,
+  "covers": ""
  },
  "Ysiel Windsinger": {
   "cls": "rogue",
@@ -548,9 +548,9 @@
   "skin": 10774668,
   "hair": 1347708,
   "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); the leaves and branches on her shoulders stand larger than WoW's.",
-  "_covers": "",
   "_needs": "WoW's 'Staff Green Sphere Glowing': a staff with a glowing green ball at its head (no picture of it was to hand: look it up before drawing)",
-  "empty": true
+  "empty": true,
+  "covers": ""
  },
  "Arch Druid Lathorius": {
   "cls": "rogue",
@@ -584,7 +584,7 @@
   "skin": 6057084,
   "hair": 10531020,
   "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); the leaves and branches on his shoulders stand larger than WoW's, and a seam shows at his bare shoulder.",
-  "_covers": ""
+  "covers": ""
  },
  "Maiev Shadowsong": {
   "cls": "knight",
@@ -610,10 +610,10 @@
    "display": 20628,
    "slots": []
   },
-  "_covers": "hen",
   "hairdo": null,
   "empty": true,
   "skin": 9202828,
-  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted), the blades at her cloak's hem and the two crescents on her shoulders among them; her cloak hangs wider open and shorter than WoW's, and her ears show until her helm's covers are registered. Her model in WoW holds nothing."
+  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted), the blades at her cloak's hem and the two crescents on her shoulders among them; her cloak hangs wider open and shorter than WoW's, and her ears show until her helm's covers are registered. Her model in WoW holds nothing.",
+  "covers": "hen"
  }
 }
