@@ -21,6 +21,13 @@ def wst(at, d, r, m, **k):
 def whole(m, t=5, b=6, **k): P('~-50,-3! 50,-3! 50,83! -50,83!', m, t=t, b=b, **k)
 E3 = lambda q, w, m, h=1.5: (I(q, w * 1.45, D(m, 0.3)), I(q, w, m), I(q, w * 0.32, D(m, h)))
 E4 = lambda q, w, m, h=1.5: (I2(q, w * 1.45, D(m, 0.3)), I2(q, w, m), I2(q, w * 0.32, D(m, h)))
+def drum(c, d, prof, n=9, **k):
+    """Discs and hoops on an axle: `c` its middle (out,up,forward, as worn), `d` the way it points, prof (radius, how far along) from the first row to the last; n - 1 sides. Painted, x goes round it from its foot (0; its seam above) and y from the first row to the last."""
+    c, d = [np.array([float(v) for v in q.split(',')]) for q in (c, d)]; d = d / np.linalg.norm(d); f = np.array([0, 0, 1.0]); u = np.cross(d, f); u = -u if u[1] > 0 else u; u /= np.linalg.norm(u); w = np.cross(d, u)
+    return form(*wn([' '.join(','.join(f'{v:.4f}' for v in c + d * t + r * (u * math.cos(a) + w * math.sin(a))) for a in np.linspace(-math.pi, math.pi, n)) for r, t in prof]), **{**dict(hard=True, thick=0.03, step=(5, 27)), **k})
+def cog(n, y, m, gap=0.5, **k):
+    """The outline of a toothed wheel on a drum: n teeth standing out to its first row, cut in as far as y."""
+    q = []; [q.extend((f'{-50+100*(i+a)/n:.1f},{b}!') for a, b in ((0, y), (gap / 2, 0), (gap / 2 + 0.5 * gap, 0), (gap / 2 + gap * 0.6, y))) for i in range(n)]; P('~' + ' '.join(q) + f' 50,{y}! 50,83! -50,83!', m, **{**dict(t=6, b=5), **k})
 def shardof(at, d, l, r, m, **k):
     """A cut crystal in the air: its middle, the way it points, half its length, its girth."""
     a, b = [np.array([float(v) for v in q.split(',')]) for q in (at, d)]; b = b / np.linalg.norm(b) * l; j = lambda p: ','.join(f'{v:.3f}' for v in p); wh(' '.join(j(a + b * t) for t in (-1, -0.15, 0.25, 1)), [0.003, r, r * .9, 0.003], m, **{**dict(sides=5, rings=4, flat=0.6), **k})
@@ -129,9 +136,21 @@ with suit('plate113', 'knight'):
     wave_boots('leather:4c1c16', 'leather:301814', 'leather:742c1c', 'steel:9c7074', 'leather:200e0c')   # Battlescar Boots
 
 with suit('plate114', 'knight'):
-    with pd('gold:8a6317', 'steel:b9c3cc', 2, 3, 'steel:7c848c', long=0.33, wide=0.36):   # Pauldrons of Sacrifice
-        pl('~-18,4! 0,0 18,4! 22,30 0,50! -22,30', 'steel:98a2ac', 'steel:d8e0e8', 8, 5); P('~-7,12! 0,6 7,12! 9,26 0,40! -9,26', 'glow:58b0ea', t=10, b=2); [l1(q, 2, 'gold:c49a3c') for q in ('~-44,10 -30,24 -40,40', '~44,10 30,24 40,40')]
-    horn('0.24,1.30,0.0 0.30,1.44,0.0 0.40,1.54,0.0', [0.06, 0.045, 0.004], 'gold:a87c24', slot='shoulders', on='upperarm.l', flat=0.6)
+    # Pauldrons of Sacrifice (item 69573, after WoW's own picture of it worn): a pine cone of dark steel wheels laid one over another out along the shoulder, blocks of pale steel set in a maroon hoop between them, black toothed wheels at the end and on the last a skull in green light with an amber glow round it
+    PS_, PK, PM = 'steel:4c524c', 'steel:22242a', 'cloth:4a2028'; PX = '.68,.73,0'
+    with drum('.32,1.20,0', PX, ((.335, -.06), (.31, .0), (.24, .06)), n=17, thick=.05): cog(8, 26, D(PS_, .85), gap=.9); [(S(f'{x},8 {x},60', 8), S(f'{x+6},30 {x+5},70', 6)) for x in np.arange(-44, 50, 12.5)]; scr(-48, 4, 48, 76, PS_, 30, 3)
+    with drum('.375,1.285,0', PX, ((.325, -.055), (.33, .035), (.28, .07)), n=17, thick=.05):
+        whole(PS_); [(P(f'~{x-5.4},2! {x+5.4},2! {x+5},46! {x-5},46!', D(PS_, a), t=9, b=6), I(f'{x-4.6},6 {x+4.6},6', 1.4, D(PS_, 1.9)), S(f'{x-6.2},0 {x-6.2},50', 4, .7)) for i, x in enumerate(np.arange(-43.75, 50, 12.5)) for a in ((1.35, .95)[i % 2],)]; E3('-50,54 50,54', 3, D(PS_, .7)); scr(-48, 2, 48, 78, PS_, 34, 5)
+    with drum('.42,1.38,0', PX, ((.27, -.06), (.28, .02), (.24, .07)), n=17, thick=.03):
+        whole(PM); [(P(f'~{x-6.5},-2! {x+6.5},-2! {x+6},58! {x-6},58!', D(PS_, 1.5), t=11, b=8), I(f'{x-5},4 {x+5},4', 1.6, D(PS_, 2.3)), scr(x - 5, 4, x + 5, 54, PS_, 4, int(x) + 60)) for x in np.arange(-37.5, 50, 25)]; [S(f'{x},4 {x+2},60', 7) for x in np.arange(-48, 50, 12.5)]; [I(f'{x},6 {x+1},50', 1.2, D(PM, 1.7)) for x in np.arange(-28, 50, 25)]
+    with drum('.46,1.455,0', PX, ((.27, 0), (.20, .02), (.10, .04)), n=17, thick=.035): cog(12, 16, D(PS_, .9), gap=.95); [I(f'{x},4 {x},22', 1.4, D(PS_, 1.7)) for x in np.arange(-48, 50, 8.33)]; E3('-50,34 50,34', 3, D(PS_, .6)); scr(-48, 2, 48, 50, PS_, 24, 7)
+    with drum('.52,1.51,0', PX, ((.235, 0), (.17, .02), (.05, .03)), n=17, thick=.035): cog(9, 22, PK, gap=.8); [I(f'{x},6 {x},26', 1.2, D(PK, 2.2)) for x in np.arange(-46, 50, 11.1)]; scr(-48, 2, 48, 50, PK, 20, 9)
+    with drum('.56,1.565,0', PX, ((.17, 0), (.12, .02), (.04, .03)), n=17, thick=.035): cog(9, 24, D(PK, 1.3), gap=.7); [I(f'{x},6 {x},30', 1.2, D(PK, 2.4)) for x in np.arange(-46, 50, 11.1)]
+    wh('.44,1.56,0 .54,1.70,0 .56,1.79,0', [.05, .045, .02], 'blued:4c524c', sides=4, rings=3); [wh(f'.40,1.50,{s*.15} .46,1.62,{s*.22} .48,1.68,{s*.25}', [.045, .04, .018], 'blued:3c423e', sides=4, rings=3) for s in (1, -1)]
+    with form(*wn(dish((.60, 1.575, 0), .095, .20, .12, yaw=90, pitch=-14, prof=(.62, 1, .96, .66, .5), dp=(.45, .95, 1, .9, .7))), thick=.03, rise=.9):
+        whole('glow:3c7810', t=5); P('~-50,0! 50,0! 50,34 -50,34!', 'glow:58a016', t=6, b=8); [(P(f'~{s*6},34! {s*18},27 {s*34},30! {s*36},42 {s*22},50 {s*9},46!', 'black:0c1a04', t=5, b=2), O(s * 21, 39, 3.6, 'glow:ffc030'), E3(f'~{s*3},30 {s*20},22 {s*40},28', 3.4, 'glow:80c428')) for s in (1, -1)]; P('~0,44! 5,56! 0,53! -5,56!', 'black:0c1a04', t=5, b=1); P('-28,62! 28,62! 24,78! -24,78!', 'black:102006', t=5, b=1); [P(f'{x-3},61! {x+3},61! {x+2.4},{y}! {x-2.4},{y}!', 'glow:9cd040', t=8, b=2) for x in (-21, -14, -7, 0, 7, 14, 21) for y in (70,)]
+    wl('.68,1.56,0', .17, 'x:ff9820', alpha=.8); wl('.62,1.62,0', .24, 'x:80e020', alpha=.55); [wfl(f'.62,1.68,{z}', h, .14, 'x:90f030', lean=f'.05,0,{z*.4:.2f}', alpha=.5) for z, h in ((.03, .24), (-.05, .19))]
+    #--
     SF, SB, GB = 'steel:241c30', 'steel:4c6078', 'glow:2ca0ff'
     with ch(SF, 'steel:5c7088', SF, 'steel:1c1826'):   # Scourgelord's Frigid Chestplate: a skull on crossed runed straps
         plates(['~6,68! 44,62 58,74! 54,96 44,120! 4,122!'], SB, 'steel:7c94ac', 5, 5); [I(f'{x},74 {x},118', 2, 'steel:2a3444') for x in (-34, -22, -10, 10, 22, 34)]; [(P(q, 'copper:5c4038', t=8, b=3)) for q in ('-72,16 -62,8 66,66 58,76', '72,16 62,8 -66,66 -58,76')]; [I(q, 2.2, GB) for q in ('-60,16 -48,24 -50,18 -38,30', '60,16 48,24 50,18 38,30', '36,52 48,60 46,52 56,64', '-36,52 -48,60 -46,52 -56,64')]; P('~-22,26! 0,18 22,26! 25,44 14,54 11,70! 0,74 -11,70! -14,54 -25,44', 'steel:a0acb8', t=12, b=7, dome=True); [gem(s * 9, 42, 5, 'glow:2c60ff', 'steel:3c4858') for s in (1, -1)]; P('-3,52 3,52 0,59', 'black', t=5, b=1); [I(f'{x},63 {x},71', 1.5, 'steel:3c4858') for x in (-6, -2, 2, 6)]; P('~-40,98! 40,98! 38,107! -38,107!', 'copper:5c4038', t=7, b=3); [P(f'{x-5},100 {x+5},100 {x+3},105 {x-3},105', GB, t=8, b=1) for x in (-24, 0, 24)]; P2('~14,4! 34,2 40,14 22,20!', SB, t=6, b=3)
