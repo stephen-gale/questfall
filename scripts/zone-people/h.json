@@ -1,0 +1,350 @@
+{
+ "Shadow Priest Sarvis": {
+  "cls": "",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 8
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 784,
+  "_wow": {
+   "place": "Tirisfal",
+   "holds": [
+    "Monster - Staff, Badass Red Staff"
+   ],
+   "race": "deathless",
+   "display": 1584,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Gunther Arcanus": {
+  "cls": "",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 785,
+  "_wow": {
+   "place": "Tirisfal",
+   "holds": [
+    "Monster - Torch"
+   ],
+   "race": "deathless",
+   "display": 3518,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Executor Zygand": {
+  "cls": "",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 786,
+  "_wow": {
+   "place": "Tirisfal",
+   "holds": [
+    "Monster - Axe, Large Basic"
+   ],
+   "race": "deathless",
+   "display": 1649,
+   "slots": [
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "High Executor Mavren": {
+  "cls": "",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 787,
+  "_wow": {
+   "place": "Ghostlands",
+   "holds": [
+    "Monster - Sword2H, Black Metal Hilt"
+   ],
+   "race": "deathless",
+   "display": 16099,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "High Executor Hadrec": {
+  "cls": "",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 2
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 788,
+  "_wow": {
+   "place": "Silverpine",
+   "holds": [
+    "Monster - Axe, Metal Badass"
+   ],
+   "race": "deathless",
+   "display": 3545,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Dalar Dawnweaver": {
+  "cls": "",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 789,
+  "_wow": {
+   "place": "Silverpine",
+   "holds": [
+    "Monster - Staff, Crooked"
+   ],
+   "race": "deathless",
+   "display": 1278,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "High Executor Darthalia": {
+  "cls": "",
+  "race": "deathless",
+  "sex": "she",
+  "look": {
+   "skin": 4,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 790,
+  "_wow": {
+   "place": "Hilsbrad",
+   "holds": [
+    "Monster - Axe, Metal Badass"
+   ],
+   "race": "deathless",
+   "display": 1645,
+   "slots": [
+    "head",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Apothecary Lydon": {
+  "cls": "",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 791,
+  "_wow": {
+   "place": "Hilsbrad",
+   "holds": [
+    "Monster - Item, Potion Blue",
+    "Monster - Item, Vial Yellow Offhand"
+   ],
+   "race": "deathless",
+   "display": 1660,
+   "slots": [
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Alexi Barov": {
+  "cls": "",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 5
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 792,
+  "_wow": {
+   "place": "Tirisfal",
+   "holds": [
+    "Monster - Dagger, Jeweled Hilt"
+   ],
+   "race": "deathless",
+   "display": 10456,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Leonid Barthalomew the Revered": {
+  "cls": "",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 4
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 793,
+  "_wow": {
+   "place": "EasternPlaguelands",
+   "holds": [
+    "Monster - Axe, 2H Single Bladed /w Pick"
+   ],
+   "race": "deathless",
+   "display": 10474,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Nathanos Blightcaller": {
+  "cls": "",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 794,
+  "_wow": {
+   "place": "EasternPlaguelands",
+   "holds": [
+    "Monster - Axe, Metal Badass",
+    "Monster - Axe, Metal Badass",
+    "Monster - Bow, Black"
+   ],
+   "race": "deathless",
+   "display": 11814,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "High Executor Anselm": {
+  "cls": "",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 795,
+  "_wow": {
+   "place": "HowlingFjord",
+   "holds": [
+    "Severance",
+    "Monster - Bow, Hunter Epic"
+   ],
+   "race": "deathless",
+   "display": 21752,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  }
+ }
+}

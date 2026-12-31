@@ -2,7 +2,7 @@
 """The clothes of the named villains who are of a playable people, out of people.txt, as src/ui/villainPeople.ts (docs/villains.md, Their clothes).
 
     python3 scripts/villains/people.py          writes it
-    python3 scripts/villains/people.py json     prints them, for a sheet beside WoW's pictures"""
+    python3 scripts/villains/people.py json [file]     prints them (or those in a file of the same kind), for a sheet beside WoW's pictures"""
 import json
 import re
 import sys
@@ -36,9 +36,9 @@ def exists(slot, shape, race):
     return file.exists() and slot in pieces(file)
 
 
-def people():
+def people(file=HERE / 'people.txt'):
     out, wrong = {}, []
-    for n, line in enumerate((HERE / 'people.txt').read_text().splitlines(), 1):
+    for n, line in enumerate(Path(file).read_text().splitlines(), 1):
         if not line or line.startswith('#'):
             continue
         name, who, clothes = (c.strip() for c in line.split(' | '))
@@ -90,4 +90,4 @@ def write():
 
 
 if __name__ == '__main__':
-    print(json.dumps(people(), ensure_ascii=False)) if sys.argv[1:] == ['json'] else write()
+    print(json.dumps(people(*sys.argv[2:3]), ensure_ascii=False)) if sys.argv[1:2] == ['json'] else write()

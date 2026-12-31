@@ -1,0 +1,324 @@
+{
+ "Force Commander Danath Trollbane": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 844,
+  "_wow": {
+   "place": "Hellfire",
+   "holds": [],
+   "race": "human",
+   "display": 16362,
+   "slots": [
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Admiral Odesyus": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 7
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 845,
+  "_wow": {
+   "place": "AzuremystIsle",
+   "holds": [],
+   "race": "human",
+   "display": 16931,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Jorad Mace": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 8
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 846,
+  "_wow": {
+   "place": "Netherstorm",
+   "holds": [],
+   "race": "human",
+   "display": 19382,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  }
+ },
+ "David Wayne": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 3
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 847,
+  "_wow": {
+   "place": "TerokkarForest",
+   "holds": [
+    "Monster - Mace, Basic Metal Hammer"
+   ],
+   "race": "human",
+   "display": 20296,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  }
+ },
+ "Vice Admiral Keller": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 848,
+  "_wow": {
+   "place": "HowlingFjord",
+   "holds": [],
+   "race": "human",
+   "display": 21608,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "tabard",
+    "cape"
+   ]
+  }
+ },
+ "Highlord Bolvar Fordragon": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 2
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 849,
+  "_wow": {
+   "place": "Dragonblight",
+   "holds": [
+    "Monster - Sword, 1H Alliance PvP",
+    "Monster - Shield, Alliance PVP"
+   ],
+   "race": "human",
+   "display": 24879,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  }
+ },
+ "High Commander Halford Wyrmbane": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 8
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 850,
+  "_wow": {
+   "place": "Dragonblight",
+   "holds": [],
+   "race": "human",
+   "display": 24348,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  }
+ },
+ "Harold Lane": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 851,
+  "_wow": {
+   "place": "Nagrand",
+   "holds": [],
+   "race": "human",
+   "display": 17597,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs"
+   ]
+  }
+ },
+ "Sasha": {
+  "cls": "",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 852,
+  "_wow": {
+   "place": "GrizzlyHills",
+   "holds": [
+    "Gnomish Assault Rifle"
+   ],
+   "race": "human",
+   "display": 24705,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  }
+ },
+ "\"Silvermoon\" Harry": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 853,
+  "_wow": {
+   "place": "HowlingFjord",
+   "holds": [
+    "Monster - Sword, 1H Blood Elf A02 Red",
+    "Monster - Shield, Blood Elf A01"
+   ],
+   "race": "human",
+   "display": 22525,
+   "slots": [
+    "head",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Shakes O'Breen": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 854,
+  "_wow": {
+   "place": "Arathi",
+   "holds": [
+    "Monster - Dagger Basic"
+   ],
+   "race": "human",
+   "display": 11358,
+   "slots": []
+  }
+ },
+ "Captain Hecklebury Smotts": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 855,
+  "_wow": {
+   "place": "Stranglethorn",
+   "holds": [],
+   "race": "human",
+   "display": 797,
+   "slots": []
+  }
+ }
+}

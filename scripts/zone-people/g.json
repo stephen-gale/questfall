@@ -1,0 +1,313 @@
+{
+ "Krasus": {
+  "cls": "",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 15,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 772,
+  "_wow": {
+   "place": "Dragonblight",
+   "holds": [
+    "Monster - Sword 1H - Widow's Remorse"
+   ],
+   "race": "bloodelf",
+   "display": 24976,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "cape"
+   ]
+  }
+ },
+ "Haleh": {
+  "cls": "",
+  "race": "bloodelf",
+  "sex": "she",
+  "look": {
+   "skin": 14,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 773,
+  "_wow": {
+   "place": "Winterspring",
+   "holds": [
+    "Monster - Staff, Ornate Priest Staff"
+   ],
+   "race": "bloodelf",
+   "display": 19806,
+   "slots": [
+    "chest",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Alexstrasza the Life-Binder": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 774,
+  "_wow": {
+   "place": "Dragonblight",
+   "holds": [],
+   "race": "human",
+   "display": 28227,
+   "slots": []
+  }
+ },
+ "Kalecgos": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 775,
+  "_wow": {
+   "place": "Dragonblight",
+   "holds": [],
+   "race": "human",
+   "display": 31103,
+   "slots": []
+  }
+ },
+ "Baron Sablemane": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 9,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 776,
+  "_wow": {
+   "place": "BladesEdgeMountains",
+   "holds": [
+    "Monster - Staff, Lord Valthalak"
+   ],
+   "race": "human",
+   "display": 20807,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  }
+ },
+ "Nalice": {
+  "cls": "",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 777,
+  "_wow": {
+   "place": "Dragonblight",
+   "holds": [],
+   "race": "human",
+   "display": 24786,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  }
+ },
+ "Lord Itharius": {
+  "cls": "",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 13,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 778,
+  "_wow": {
+   "place": "Dragonblight",
+   "holds": [],
+   "race": "bloodelf",
+   "display": 24806,
+   "slots": [
+    "shoulder",
+    "chest",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  }
+ },
+ "Zidormi": {
+  "cls": "",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 7,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 779,
+  "_wow": {
+   "place": "CrystalsongForest",
+   "holds": [],
+   "race": "human",
+   "display": 27756,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Archmage Xylem": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 780,
+  "_wow": {
+   "place": "Aszhara",
+   "holds": [],
+   "race": "human",
+   "display": 7591,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Highlord Demitrian": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 9,
+   "dye": 8
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 781,
+  "_wow": {
+   "place": "Silithus",
+   "holds": [],
+   "race": "human",
+   "display": 14395,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Archmage Alturus": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 8
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 782,
+  "_wow": {
+   "place": "DeadwindPass",
+   "holds": [
+    "Monster - Staff, D01 Flaming Red"
+   ],
+   "race": "human",
+   "display": 17123,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Archmage Tervosh": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 783,
+  "_wow": {
+   "place": "Dustwallow",
+   "holds": [
+    "Monster - Staff, Ornate Mage Staff"
+   ],
+   "race": "human",
+   "display": 2969,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ }
+}

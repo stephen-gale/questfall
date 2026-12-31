@@ -1,0 +1,302 @@
+{
+ "Gornek": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 7,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 796,
+  "_wow": {
+   "place": "Durotar",
+   "holds": [
+    "Monster - Axe, Stone Basic"
+   ],
+   "race": "orc",
+   "display": 1653,
+   "slots": [
+    "shirt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Mankrik": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 797,
+  "_wow": {
+   "place": "Barrens",
+   "holds": [
+    "Monster - Sword, Horde Jagged Bloody",
+    "Monster - Shield, Small Metal Damaged"
+   ],
+   "race": "orc",
+   "display": 3855,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Sergra Darkthorn": {
+  "cls": "",
+  "race": "orc",
+  "sex": "she",
+  "look": {
+   "skin": 4,
+   "dye": 5
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 798,
+  "_wow": {
+   "place": "Barrens",
+   "holds": [
+    "Monster - Axe, 2H Horde Black War Axe"
+   ],
+   "race": "orc",
+   "display": 3850,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Thork": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 7,
+   "dye": 2
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 799,
+  "_wow": {
+   "place": "Barrens",
+   "holds": [
+    "Monster - Sword2H, Horde Broad"
+   ],
+   "race": "orc",
+   "display": 3856,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "wrist"
+   ]
+  }
+ },
+ "Fallen Hero of the Horde": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 5
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 800,
+  "_wow": {
+   "place": "SwampOfSorrows",
+   "holds": [
+    "Monster - Mace2H, Wood Handle Large Spiked Head"
+   ],
+   "race": "orc",
+   "display": 6775,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Rokaro": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 12,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 801,
+  "_wow": {
+   "place": "Desolace",
+   "holds": [
+    "Monster - Dagger, Exotic B01 Red",
+    "Monster - Dagger, Exotic B01 Green"
+   ],
+   "race": "orc",
+   "display": 11660,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  }
+ },
+ "Nazgrel": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 802,
+  "_wow": {
+   "place": "Hellfire",
+   "holds": [
+    "Monster - Axe, 2H Horde Massive Spiked"
+   ],
+   "race": "orc",
+   "display": 1872,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "tabard"
+   ]
+  }
+ },
+ "Oronok Torn-heart": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 6,
+   "dye": 7
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 803,
+  "_wow": {
+   "place": "ShadowmoonValley",
+   "holds": [
+    "Monster - Staff, Feathered Silver"
+   ],
+   "race": "orc",
+   "display": 20136,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Earthmender Torlok": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 4
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 804,
+  "_wow": {
+   "place": "ShadowmoonValley",
+   "holds": [
+    "Monster - Staff, Crooked Green"
+   ],
+   "race": "orc",
+   "display": 20004,
+   "slots": [
+    "shirt",
+    "chest",
+    "legs",
+    "wrist"
+   ]
+  }
+ },
+ "Lantresor of the Blade": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 11,
+   "dye": 7
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 805,
+  "_wow": {
+   "place": "Nagrand",
+   "holds": [
+    "Monster - Polearm, Lantresor"
+   ],
+   "race": "orc",
+   "display": 17659,
+   "slots": [
+    "legs",
+    "boots",
+    "wrist"
+   ]
+  }
+ },
+ "Leoroxx": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 12,
+   "dye": 6
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 806,
+  "_wow": {
+   "place": "BladesEdgeMountains",
+   "holds": [
+    "Monster - Axe, 2H Horde Red War Axe"
+   ],
+   "race": "orc",
+   "display": 20928,
+   "slots": [
+    "shoulder",
+    "chest",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  }
+ }
+}

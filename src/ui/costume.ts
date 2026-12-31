@@ -46,6 +46,8 @@ export interface Person {
   beard?: Beard; beardhair?: number;
   /** As a player's own is chosen (groom.ts). */
   look?: Look;
+  /** Nothing in their hands (a knight's figure has a sword of its own). */
+  empty?: true;
   /** In a Priest's Shadowform: dark, violet and half seen through. */
   shadow?: true;
 }
@@ -73,7 +75,7 @@ export function waysOfPerson(p: Person, type: EnemyType): RivalType {
  *  painted as it's first seen; they're not to be seen till they're dressed. */
 export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
   const all = wornBy(p), slots = Object.keys(all) as GearSlot[], style = p.style ?? (p.worn.two ? 'two' : p.worn.shield ? 'shield' : 'dual'), sets = setsWorn(all, p.cls);
-  let on = 0; f.body.visible = false; if (p.look) groom(f, p.look);
+  let on = 0; f.body.visible = false; if (p.empty) f.body.userData.empty = true; if (p.look) groom(f, p.look);
   const next = () => {
     const from = performance.now();
     do { f.body.userData.partly = on + 1 < slots.length; dress(f, Object.fromEntries(slots.slice(0, ++on).map(s => [s, all[s]])), style, p.cls); } while (on < slots.length && performance.now() - from < 4);

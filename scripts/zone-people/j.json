@@ -1,0 +1,348 @@
+{
+ "Garrosh": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 12,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 808,
+  "_wow": {
+   "place": "Nagrand",
+   "holds": [
+    "Monster - Axe, 1h Grom's",
+    "Monster - Axe, 1h Grom's"
+   ],
+   "race": "orc",
+   "display": 17452,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  }
+ },
+ "Garrosh Hellscream": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 12,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 809,
+  "_wow": {
+   "place": "BoreanTundra",
+   "holds": [
+    "Monster - Axe, 1h Grom's",
+    "Monster - Axe, 1h Grom's"
+   ],
+   "race": "orc",
+   "display": 23006,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  }
+ },
+ "High Overlord Saurfang": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 8,
+   "dye": 7
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 810,
+  "_wow": {
+   "place": "BoreanTundra",
+   "holds": [
+    "Monster - Axe, 2H Horde PvP"
+   ],
+   "race": "orc",
+   "display": 23033,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Saurfang the Younger": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 12,
+   "dye": 5
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 811,
+  "_wow": {
+   "place": "Nagrand",
+   "holds": [
+    "Monster - Axe, 2H Arcanite Reaper"
+   ],
+   "race": "orc",
+   "display": 17611,
+   "slots": [
+    "head",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Greatmother Geyah": {
+  "cls": "",
+  "race": "orc",
+  "sex": "she",
+  "look": {
+   "skin": 10,
+   "dye": 7
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 812,
+  "_wow": {
+   "place": "Nagrand",
+   "holds": [],
+   "race": "orc",
+   "display": 17534,
+   "slots": [
+    "shirt",
+    "legs"
+   ]
+  }
+ },
+ "Jorin Deadeye": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 12,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 813,
+  "_wow": {
+   "place": "Nagrand",
+   "holds": [],
+   "race": "orc",
+   "display": 17527,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Overlord Mor'ghor": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 814,
+  "_wow": {
+   "place": "ShadowmoonValley",
+   "holds": [
+    "Monster - Axe, 2H Arcanite Reaper (Green Glow)"
+   ],
+   "race": "felorc",
+   "display": 21274,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  }
+ },
+ "Overlord Agmar": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 6,
+   "dye": 7
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 815,
+  "_wow": {
+   "place": "Dragonblight",
+   "holds": [
+    "Monster - Northrend - Hammer, 2H - Agmar's Hammer"
+   ],
+   "race": "orc",
+   "display": 23806,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  }
+ },
+ "Conqueror Krenna": {
+  "cls": "",
+  "race": "orc",
+  "sex": "she",
+  "look": {
+   "skin": 6,
+   "dye": 5
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 816,
+  "_wow": {
+   "place": "GrizzlyHills",
+   "holds": [
+    "High Warlord's Decapitator"
+   ],
+   "race": "orc",
+   "display": 24078,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Gorgonna": {
+  "cls": "",
+  "race": "orc",
+  "sex": "she",
+  "look": {
+   "skin": 7,
+   "dye": 5
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 817,
+  "_wow": {
+   "place": "GrizzlyHills",
+   "holds": [
+    "Warbringer",
+    "High Warlord's Shield Wall"
+   ],
+   "race": "orc",
+   "display": 24286,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Rexxar": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 818,
+  "_wow": {
+   "place": "BladesEdgeMountains",
+   "holds": [
+    "Monster - Axe, Horde Badass 02",
+    "Monster - Axe, Horde Badass 02"
+   ],
+   "race": "human",
+   "display": 20918,
+   "slots": []
+  }
+ },
+ "Crok Scourgebane": {
+  "cls": "",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 17,
+   "dye": 7
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 819,
+  "_wow": {
+   "place": "IcecrownGlacier",
+   "holds": [
+    "Monster - Axe, 2H Deathknight C01, Purple"
+   ],
+   "race": "orc",
+   "display": 28837,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard"
+   ]
+  }
+ }
+}

@@ -294,7 +294,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   // A Fantasy Weapons model sat straight on the hand, turned half round, matched his own sword: so inside his sword's
   // place it's that, undone by his sword's own turn.
   const fw = sword ? new THREE.Matrix4().compose(sword.position, sword.quaternion, sword.scale).invert().multiply(new THREE.Matrix4().makeRotationY(Math.PI)) : new THREE.Matrix4().makeRotationY(Math.PI);
-  hold(right, 'main', style === 'two' ? undefined : worn.main, sword, sword, style !== 'two', fw, by);
+  hold(right, 'main', style === 'two' ? undefined : worn.main, sword, sword, style !== 'two' && !f.body.userData.empty, fw, by);
   hold(twoRef?.parent ?? right, 'two', style === 'two' ? worn.two : undefined, twoRef, undefined, false, fw, by);
   hold(left, 'shield', style === 'shield' ? worn.shield : undefined, shield, shield, style === 'shield' && classOf(f, worn) !== 'dreadknight', fw, by); // (he never holds one)
   hold(offRef?.parent ?? left, 'off', style === 'dual' ? worn.off : undefined, offRef, undefined, false, fw, by);

@@ -1,0 +1,326 @@
+{
+ "Grull Hawkwind": {
+  "cls": "",
+  "race": "tauren",
+  "sex": "he",
+  "look": {
+   "skin": 6,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 820,
+  "_wow": {
+   "place": "Mulgore",
+   "holds": [
+    "Monster - Spear, Rusty"
+   ],
+   "race": "tauren",
+   "display": 3808,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Baine Bloodhoof": {
+  "cls": "",
+  "race": "tauren",
+  "sex": "he",
+  "look": {
+   "skin": 6,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 821,
+  "_wow": {
+   "place": "Mulgore",
+   "holds": [
+    "Monster - Spear, Badass"
+   ],
+   "race": "tauren",
+   "display": 3792,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "gloves"
+   ]
+  }
+ },
+ "Chief Hawkwind": {
+  "cls": "",
+  "race": "tauren",
+  "sex": "he",
+  "look": {
+   "skin": 16,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 822,
+  "_wow": {
+   "place": "Mulgore",
+   "holds": [],
+   "race": "tauren",
+   "display": 3809,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Fleet Master Seahorn": {
+  "cls": "",
+  "race": "tauren",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 823,
+  "_wow": {
+   "place": "Stranglethorn",
+   "holds": [],
+   "race": "tauren",
+   "display": 1667,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Torwa Pathfinder": {
+  "cls": "",
+  "race": "tauren",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 824,
+  "_wow": {
+   "place": "UngoroCrater",
+   "holds": [
+    "Monster - Axe, Horde Badass 02"
+   ],
+   "race": "tauren",
+   "display": 8832,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Shado 'Fitz' Farstrider": {
+  "cls": "",
+  "race": "tauren",
+  "sex": "he",
+  "look": {
+   "skin": 7,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 825,
+  "_wow": {
+   "place": "Nagrand",
+   "holds": [
+    "Monster - Claw",
+    "Monster - Claw Offhand",
+    "Monster - Gun, Tauren Scope Blade Feathered Silver Deluxe"
+   ],
+   "race": "tauren",
+   "display": 17580,
+   "slots": [
+    "head",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist"
+   ]
+  }
+ },
+ "Master Gadrin": {
+  "cls": "",
+  "race": "troll",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 826,
+  "_wow": {
+   "place": "Durotar",
+   "holds": [
+    "Monster - Staff, Green Feathered"
+   ],
+   "race": "troll",
+   "display": 4072,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  }
+ },
+ "Nimboya": {
+  "cls": "",
+  "race": "troll",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 6
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 827,
+  "_wow": {
+   "place": "Stranglethorn",
+   "holds": [
+    "Monster - Spear, Badass"
+   ],
+   "race": "troll",
+   "display": 4569,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Rokhan": {
+  "cls": "",
+  "race": "troll",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 8
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 828,
+  "_wow": {
+   "place": "Dragonblight",
+   "holds": [],
+   "race": "troll",
+   "display": 24079,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "tabard"
+   ]
+  }
+ },
+ "Drakuru": {
+  "cls": "",
+  "race": "troll",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 4
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 829,
+  "_wow": {
+   "place": "GrizzlyHills",
+   "holds": [],
+   "race": "icetroll",
+   "display": 24938,
+   "slots": [
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  }
+ },
+ "Witch Doctor Mau'ari": {
+  "cls": "",
+  "race": "troll",
+  "sex": "she",
+  "look": {
+   "skin": 2,
+   "dye": 3
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 830,
+  "_wow": {
+   "place": "Winterspring",
+   "holds": [
+    "Monster - Staff, Green Feathered"
+   ],
+   "race": "troll",
+   "display": 9774,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "legs",
+    "wrist"
+   ]
+  }
+ },
+ "Roanauk Icemist": {
+  "cls": "",
+  "race": "tauren",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 831,
+  "_wow": {
+   "place": "Dragonblight",
+   "holds": [],
+   "race": "taunka",
+   "display": 23978,
+   "slots": [
+    "chest",
+    "belt",
+    "legs"
+   ]
+  }
+ }
+}

@@ -1,0 +1,418 @@
+{
+ "Linken": {
+  "cls": "rogue",
+  "race": "gnome",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0,
+   "hair": "Bald",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather736",
+   "waist": "leather736",
+   "legs": "leather736",
+   "feet": "leather736",
+   "head": "leather736"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare"
+  },
+  "_sheet": 736,
+  "_wow": {
+   "place": "UngoroCrater",
+   "holds": [
+    "Monster - Shield, Kite Metal"
+   ],
+   "race": "gnome",
+   "display": 8012,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "_covers": "he",
+  "shield": "highguard_heater"
+ },
+ "Narain Soothfancy": {
+  "cls": "",
+  "race": "gnome",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 737,
+  "_wow": {
+   "place": "Tanaris",
+   "holds": [],
+   "race": "gnome",
+   "display": 11757,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Lotwil Veriatus": {
+  "cls": "rogue",
+  "race": "gnome",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 5,
+   "hair": "Combover",
+   "face": "Goatee"
+  },
+  "worn": {
+   "chest": "leather738",
+   "waist": "leather738",
+   "legs": "leather738",
+   "feet": "leather738",
+   "hands": "leather738"
+  },
+  "plain": {},
+  "_sheet": 738,
+  "_wow": {
+   "place": "Badlands",
+   "holds": [
+    "Monster - Item, Gizmo"
+   ],
+   "race": "gnome",
+   "display": 4896,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true
+ },
+ "Chromie": {
+  "cls": "",
+  "race": "gnome",
+  "sex": "she",
+  "look": {
+   "skin": 3,
+   "dye": 3
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 739,
+  "_wow": {
+   "place": "WesternPlaguelands",
+   "holds": [
+    "Monster - Staff, Holy Staff"
+   ],
+   "race": "gnome",
+   "display": 10008,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Fizzcrank Fullthrottle": {
+  "cls": "",
+  "race": "gnome",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 2
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 740,
+  "_wow": {
+   "place": "BoreanTundra",
+   "holds": [
+    "Monster - Dagger, Alliance PvP",
+    "Monster - Gun, Techno"
+   ],
+   "race": "gnome",
+   "display": 23264,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "cape"
+   ]
+  }
+ },
+ "Wilfred Fizzlebang": {
+  "cls": "",
+  "race": "gnome",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 4
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 741,
+  "_wow": {
+   "place": "IcecrownGlacier",
+   "holds": [
+    "Monster - Dagger, Northrend D02 Red (Red Flame)"
+   ],
+   "race": "gnome",
+   "display": 30571,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Ajeck Rouack": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 1,
+   "dye": 5,
+   "hair": "Bun",
+   "face": "Unpierced"
+  },
+  "worn": {
+   "chest": "leather742",
+   "waist": "leather742",
+   "legs": "leather742",
+   "feet": "leather742"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare"
+  },
+  "_sheet": 742,
+  "_wow": {
+   "place": "Stranglethorn",
+   "holds": [],
+   "race": "human",
+   "display": 1658,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true
+ },
+ "Sir S. J. Erlgadin": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 2,
+   "hair": "Courtier",
+   "face": "Duelist"
+  },
+  "worn": {
+   "chest": "leather743",
+   "waist": "leather743",
+   "legs": "leather743",
+   "feet": "leather743",
+   "hands": "leather743"
+  },
+  "plain": {
+   "wrists": "bare"
+  },
+  "_sheet": 743,
+  "_wow": {
+   "place": "Stranglethorn",
+   "holds": [],
+   "race": "human",
+   "display": 1659,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  },
+  "empty": true
+ },
+ "Nat Pagle": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 1,
+   "hair": "Courtier",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather744",
+   "waist": "leather744",
+   "legs": "leather744",
+   "feet": "leather744",
+   "wrists": "leather744"
+  },
+  "plain": {
+   "hands": "bare"
+  },
+  "_sheet": 744,
+  "_wow": {
+   "place": "Dustwallow",
+   "holds": [
+    "Monster - Item, Fishing Pole"
+   ],
+   "race": "human",
+   "display": 13099,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true
+ },
+ "Tabetha": {
+  "cls": "",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 0,
+   "dye": 10
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 745,
+  "_wow": {
+   "place": "Dustwallow",
+   "holds": [
+    "Monster - Item, Potion Blue",
+    "Monster - Item, Vial Purple Offhand"
+   ],
+   "race": "human",
+   "display": 5375,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "\"Swamp Eye\" Jarl": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 1,
+   "hair": "Slicked",
+   "face": "Van Dyke"
+  },
+  "worn": {
+   "chest": "leather746",
+   "waist": "leather746",
+   "legs": "leather746",
+   "feet": "leather746",
+   "hands": "leather746"
+  },
+  "plain": {
+   "shoulders": "bare",
+   "wrists": "bare"
+  },
+  "_sheet": 746,
+  "_wow": {
+   "place": "Dustwallow",
+   "holds": [
+    "Monster - Torch"
+   ],
+   "race": "human",
+   "display": 4686,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true
+ },
+ "Harrison Jones": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 8,
+   "hair": "Soldier",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather747",
+   "waist": "leather747",
+   "legs": "leather747",
+   "feet": "leather747",
+   "head": "leather747"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare"
+  },
+  "_sheet": 747,
+  "_wow": {
+   "place": "GrizzlyHills",
+   "holds": [
+    "Monster - Mace, Spiked Skull",
+    "Monster - Torch, Offhand"
+   ],
+   "race": "human",
+   "display": 22354,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "_covers": ""
+ }
+}

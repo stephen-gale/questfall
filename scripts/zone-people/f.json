@@ -1,0 +1,397 @@
+{
+ "Exarch Menelaous": {
+  "cls": "knight",
+  "race": "draenei",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0,
+   "hair": "Long",
+   "face": "Bare"
+  },
+  "worn": {
+   "chest": "plate760",
+   "wrists": "plate760",
+   "waist": "plate760",
+   "legs": "plate760",
+   "feet": "plate760"
+  },
+  "plain": {
+   "hands": "bare"
+  },
+  "_sheet": 760,
+  "_wow": {
+   "place": "AzuremystIsle",
+   "holds": [],
+   "race": "draenei",
+   "display": 16862,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true
+ },
+ "Vindicator Boros": {
+  "cls": "knight",
+  "race": "draenei",
+  "sex": "he",
+  "look": {
+   "skin": 12,
+   "dye": 1,
+   "hair": "Spiked",
+   "face": "Bare"
+  },
+  "worn": {
+   "chest": "plate761",
+   "shoulders": "plate761",
+   "head": "plate761",
+   "hands": "plate761",
+   "waist": "plate761",
+   "legs": "plate761",
+   "feet": "plate761"
+  },
+  "plain": {},
+  "_sheet": 761,
+  "_wow": {
+   "place": "BloodmystIsle",
+   "holds": [
+    "Monster - Mace2H, Draenei A02 Magenta"
+   ],
+   "race": "draenei",
+   "display": 17181,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  },
+  "empty": true,
+  "_covers": ""
+ },
+ "Exarch Onaala": {
+  "cls": "knight",
+  "race": "draenei",
+  "sex": "she",
+  "look": {
+   "skin": 5,
+   "dye": 3,
+   "hair": "Nape",
+   "horns": "Sweeping"
+  },
+  "worn": {
+   "chest": "plate762",
+   "shoulders": "plate762",
+   "hands": "plate762",
+   "waist": "plate762",
+   "legs": "plate762",
+   "feet": "plate762"
+  },
+  "plain": {},
+  "_sheet": 762,
+  "_wow": {
+   "place": "ShadowmoonValley",
+   "holds": [],
+   "race": "draenei",
+   "display": 20558,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  },
+  "empty": true
+ },
+ "Lieutenant Dawnrunner": {
+  "cls": "rogue",
+  "race": "bloodelf",
+  "sex": "she",
+  "look": {
+   "hair": "Raquel"
+  },
+  "worn": {
+   "chest": "leather763",
+   "hands": "leather763",
+   "waist": "leather763",
+   "legs": "leather763",
+   "feet": "leather763"
+  },
+  "plain": {},
+  "_sheet": 763,
+  "_wow": {
+   "place": "EversongWoods",
+   "holds": [
+    "Monster - Sword, Scimitar Badass"
+   ],
+   "race": "bloodelf",
+   "display": 15911,
+   "slots": [
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "hair": 13946042,
+  "skin": 14455928
+ },
+ "Captain Helios": {
+  "cls": "rogue",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "hair": "Falcon",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather764",
+   "shoulders": "leather764",
+   "wrists": "leather764",
+   "hands": "leather764",
+   "waist": "leather764",
+   "legs": "leather764",
+   "feet": "leather764"
+  },
+  "plain": {},
+  "_sheet": 764,
+  "_wow": {
+   "place": "Ghostlands",
+   "holds": [
+    "Monster - Sword, Green Gold Scimitar",
+    "Monster - Bow, Red"
+   ],
+   "race": "bloodelf",
+   "display": 16070,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "cape"
+   ]
+  },
+  "empty": true,
+  "hair": 12893356,
+  "skin": 13403236
+ },
+ "Arator the Redeemer": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "hair": "Long Bangs",
+   "face": "Clean"
+  },
+  "worn": {
+   "shoulders": "plate223",
+   "chest": "plate223",
+   "wrists": "plate223",
+   "hands": "plate223",
+   "waist": "plate223",
+   "legs": "plate223",
+   "feet": "plate223",
+   "head": "plate765"
+  },
+  "plain": {},
+  "_sheet": 765,
+  "_wow": {
+   "place": "Hellfire",
+   "holds": [],
+   "race": "bloodelf",
+   "display": 16624,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "hair": 14726248,
+  "skin": 14461068,
+  "_covers": ""
+ },
+ "Dark Ranger Lyana": {
+  "cls": "rogue",
+  "race": "bloodelf",
+  "sex": "she",
+  "look": {},
+  "worn": {
+   "chest": "leather766",
+   "shoulders": "leather766",
+   "head": "leather766",
+   "hands": "leather766",
+   "waist": "leather766",
+   "legs": "leather766",
+   "feet": "leather766"
+  },
+  "plain": {},
+  "_sheet": 766,
+  "_wow": {
+   "place": "HowlingFjord",
+   "holds": [
+    "Monster - Sword, Horde Sword B04 Black (Red Glow)",
+    "Monster - Sword, Scimitar Badass (Red Glow, High)",
+    "Ancient Bone Bow"
+   ],
+   "race": "bloodelf",
+   "display": 21746,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  },
+  "skin": 11844780,
+  "empty": true,
+  "hair": 1317928,
+  "_covers": "h"
+ },
+ "Baron Sliver": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "hair": "Parted Long",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "plate767",
+   "shoulders": "plate767",
+   "head": "plate767",
+   "hands": "plate767",
+   "waist": "plate767",
+   "legs": "plate767",
+   "feet": "plate767"
+  },
+  "plain": {},
+  "_sheet": 767,
+  "_wow": {
+   "place": "IcecrownGlacier",
+   "holds": [
+    "Monster - Axe, 2H Northrend B02 Blue (High Blue Glow)"
+   ],
+   "race": "bloodelf",
+   "display": 26195,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  },
+  "skin": 12107960,
+  "empty": true,
+  "hair": 12863520,
+  "_covers": ""
+ },
+ "Koltira Deathweaver": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "hair": "Falcon",
+   "face": "Soul Patch"
+  },
+  "worn": {
+   "chest": "plate768",
+   "shoulders": "plate768",
+   "head": "plate768",
+   "hands": "plate768",
+   "waist": "plate768",
+   "legs": "plate768",
+   "feet": "plate768"
+  },
+  "plain": {},
+  "_sheet": 768,
+  "_wow": {
+   "place": "ScarletEnclave",
+   "holds": [
+    "Greataxe of the Ebon Blade"
+   ],
+   "race": "bloodelf",
+   "display": 25446,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  },
+  "skin": 12107960,
+  "empty": true,
+  "hair": 13155498,
+  "_covers": ""
+ },
+ "Spymaster Thalodien": {
+  "cls": "rogue",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "hair": "Swept",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather769",
+   "hands": "leather769",
+   "waist": "leather769",
+   "legs": "leather769",
+   "feet": "leather769"
+  },
+  "plain": {},
+  "_sheet": 769,
+  "_wow": {
+   "place": "Netherstorm",
+   "holds": [],
+   "race": "bloodelf",
+   "display": 18906,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  },
+  "empty": true,
+  "hair": 13156528,
+  "skin": 14721156
+ }
+}

@@ -1,0 +1,339 @@
+{
+ "Conservator Ilthalaine": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 3,
+   "hair": "Tail",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "leather748",
+   "wrists": "leather748",
+   "waist": "leather748",
+   "legs": "leather748",
+   "feet": "leather748",
+   "two": "gnarled_staff staff"
+  },
+  "plain": {
+   "hands": "bare"
+  },
+  "_sheet": 748,
+  "_wow": {
+   "place": "Teldrassil",
+   "holds": [
+    "Monster - Staff, Basic"
+   ],
+   "race": "nightelf",
+   "display": 1285,
+   "slots": [
+    "shirt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Raene Wolfrunner": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "she",
+  "look": {
+   "skin": 8,
+   "dye": 7,
+   "hair": "Long",
+   "face": "Claws"
+  },
+  "worn": {
+   "chest": "leather749",
+   "shoulders": "leather749",
+   "wrists": "leather749",
+   "hands": "leather749",
+   "waist": "leather749",
+   "legs": "leather749",
+   "feet": "leather749"
+  },
+  "plain": {},
+  "_sheet": 749,
+  "_wow": {
+   "place": "Ashenvale",
+   "holds": [
+    "Monster - Glaive - 1 Blade Basic",
+    "Monster - Bow, White"
+   ],
+   "race": "nightelf",
+   "display": 1980,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Shandris Feathermoon": {
+  "cls": "",
+  "race": "nightelf",
+  "sex": "she",
+  "look": {
+   "skin": 6,
+   "dye": 5
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 750,
+  "_wow": {
+   "place": "Feralas",
+   "holds": [
+    "Monster - Glaive - 3 Blade"
+   ],
+   "race": "nightelf",
+   "display": 2035,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  }
+ },
+ "Rabine Saturna": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 4,
+   "hair": "Long",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather751",
+   "waist": "leather751",
+   "legs": "leather751",
+   "feet": "leather751"
+  },
+  "plain": {
+   "hands": "bare"
+  },
+  "_sheet": 751,
+  "_wow": {
+   "place": "Moonglade",
+   "holds": [],
+   "race": "nightelf",
+   "display": 11768,
+   "slots": [
+    "shirt",
+    "chest",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true
+ },
+ "Rivern Frostwind": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 4,
+   "hair": "Chonmage Long",
+   "face": "Groomed"
+  },
+  "worn": {
+   "head": "leather752",
+   "chest": "leather752",
+   "hands": "leather752",
+   "waist": "leather752",
+   "legs": "leather752",
+   "feet": "leather752",
+   "two": "gnarled_staff staff"
+  },
+  "plain": {},
+  "_sheet": 752,
+  "_wow": {
+   "place": "Winterspring",
+   "holds": [
+    "Monster - Staff, Crooked"
+   ],
+   "race": "nightelf",
+   "display": 10190,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "_covers": ""
+ },
+ "Commander Mar'alith": {
+  "cls": "",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 6,
+   "dye": 6
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 753,
+  "_wow": {
+   "place": "Silithus",
+   "holds": [
+    "Monster - Polearm, PVPAlliance_A01"
+   ],
+   "race": "nightelf",
+   "display": 15315,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  }
+ },
+ "Altruis the Sufferer": {
+  "cls": "",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 6
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 754,
+  "_wow": {
+   "place": "Nagrand",
+   "holds": [
+    "Monster - Glaive - Demonhunter Black",
+    "Monster - Glaive - Demonhunter Black Offhand"
+   ],
+   "race": "nightelf",
+   "display": 17771,
+   "slots": [
+    "head",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Loramus Thalipedes": {
+  "cls": "",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 7
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 755,
+  "_wow": {
+   "place": "Aszhara",
+   "holds": [
+    "Monster - Glaive - Demonhunter Black",
+    "Monster - Glaive - Demonhunter Black Offhand"
+   ],
+   "race": "nightelf",
+   "display": 6879,
+   "slots": [
+    "head",
+    "shoulder",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Ysiel Windsinger": {
+  "cls": "",
+  "race": "nightelf",
+  "sex": "she",
+  "look": {
+   "skin": 8,
+   "dye": 3
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 756,
+  "_wow": {
+   "place": "Zangarmarsh",
+   "holds": [
+    "Monster - Staff Green Sphere Glowing"
+   ],
+   "race": "nightelf",
+   "display": 17275,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "tabard",
+    "cape"
+   ]
+  }
+ },
+ "Arch Druid Lathorius": {
+  "cls": "",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 4
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 757,
+  "_wow": {
+   "place": "BoreanTundra",
+   "holds": [],
+   "race": "nightelf",
+   "display": 23394,
+   "slots": [
+    "shoulder",
+    "legs"
+   ]
+  }
+ },
+ "Maiev Shadowsong": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 758,
+  "_wow": {
+   "place": "ShadowmoonValley",
+   "holds": [],
+   "race": "human",
+   "display": 20628,
+   "slots": []
+  }
+ }
+}

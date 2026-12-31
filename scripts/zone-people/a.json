@@ -1,0 +1,403 @@
+{
+ "Marshal McBride": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 7,
+   "hair": "Bald",
+   "face": "Van Dyke"
+  },
+  "worn": {
+   "chest": "plate700",
+   "shoulders": "plate700",
+   "waist": "plate700",
+   "hands": "plate700",
+   "legs": "plate700",
+   "feet": "plate700",
+   "main": "worn_sword",
+   "shield": "highguard_heater"
+  },
+  "plain": {},
+  "_sheet": 700,
+  "_wow": {
+   "place": "Elwynn",
+   "holds": [
+    "Monster - Sword, Long Basic",
+    "Monster - Shield, Stormwind Guard"
+   ],
+   "race": "human",
+   "display": 1859,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Marshal Dughan": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 6,
+   "hair": "Spikes",
+   "face": "Van Dyke"
+  },
+  "worn": {
+   "chest": "plate701",
+   "shoulders": "plate701",
+   "waist": "plate701",
+   "hands": "plate701",
+   "legs": "plate701",
+   "feet": "plate701"
+  },
+  "plain": {},
+  "_sheet": 701,
+  "_wow": {
+   "place": "Elwynn",
+   "holds": [
+    "Monster - Mace, Spiked Heavy"
+   ],
+   "race": "human",
+   "display": 1985,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Gryan Stoutmantle": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 8,
+   "hair": "Samson",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "plate702",
+   "shoulders": "plate702",
+   "waist": "plate702",
+   "hands": "plate702",
+   "legs": "plate702",
+   "feet": "plate702",
+   "two": "enchanted_battlehammer mace"
+  },
+  "plain": {},
+  "_sheet": 702,
+  "_wow": {
+   "place": "Westfall",
+   "holds": [
+    "Monster - Mace2H, Ornate Metal Hammer"
+   ],
+   "race": "human",
+   "display": 1690,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Captain Gryan Stoutmantle": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 8,
+   "hair": "Samson",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "plate703",
+   "shoulders": "plate703",
+   "waist": "plate703",
+   "hands": "plate703",
+   "legs": "plate703",
+   "feet": "plate703",
+   "two": "enchanted_battlehammer mace"
+  },
+  "plain": {},
+  "_sheet": 703,
+  "_wow": {
+   "place": "GrizzlyHills",
+   "holds": [
+    "Monster - Mace2H, Ornate Metal Hammer"
+   ],
+   "race": "human",
+   "display": 23690,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  }
+ },
+ "Marshal Maxwell": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 3,
+   "hair": "Samson",
+   "face": "Van Dyke"
+  },
+  "worn": {
+   "chest": "plate704",
+   "shoulders": "plate704",
+   "waist": "plate704",
+   "hands": "plate704",
+   "legs": "plate704",
+   "feet": "plate704",
+   "main": "north_shortsword",
+   "shield": "highguard_heater"
+  },
+  "plain": {},
+  "_sheet": 704,
+  "_wow": {
+   "place": "BurningSteppes",
+   "holds": [
+    "Monster - Sword, Broadsword Silver Hilt",
+    "Monster - Shield, Stormwind Guard"
+   ],
+   "race": "human",
+   "display": 8685,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Commander Althea Ebonlocke": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 3,
+   "dye": 0,
+   "hair": "Parted Long",
+   "face": "Unpierced"
+  },
+  "worn": {
+   "chest": "leather705",
+   "shoulders": "leather705",
+   "waist": "leather705",
+   "hands": "leather705",
+   "legs": "leather705",
+   "feet": "leather705",
+   "main": "raider_scimitar"
+  },
+  "plain": {},
+  "_sheet": 705,
+  "_wow": {
+   "place": "Duskwood",
+   "holds": [
+    "Monster - Sword, Scimitar Badass"
+   ],
+   "race": "human",
+   "display": 4322,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Corporal Keeshan": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 2,
+   "hair": "Fabulous",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "plate706",
+   "waist": "plate706",
+   "hands": "plate706",
+   "legs": "plate706",
+   "feet": "plate706",
+   "wrists": "plate706",
+   "main": "blackwater_cutlass",
+   "shield": "worn_shield"
+  },
+  "plain": {},
+  "_sheet": 706,
+  "_wow": {
+   "place": "Redridge",
+   "holds": [
+    "Monster - Sword, Scimitar Basic",
+    "Monster - Shield, Small Metal Damaged"
+   ],
+   "race": "human",
+   "display": 1826,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Captain Garran Vimes": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 7,
+   "dye": 9,
+   "hair": "Fabulous",
+   "face": "Mustachioed"
+  },
+  "worn": {
+   "chest": "plate707",
+   "shoulders": "plate707",
+   "waist": "plate707",
+   "hands": "plate707",
+   "legs": "plate707",
+   "feet": "plate707"
+  },
+  "plain": {},
+  "_sheet": 707,
+  "_wow": {
+   "place": "Dustwallow",
+   "holds": [],
+   "race": "human",
+   "display": 2952,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Kalaran Windblade": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 6,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 708,
+  "_wow": {
+   "place": "SearingGorge",
+   "holds": [
+    "Monster - Sword, Scimitar Badass"
+   ],
+   "race": "human",
+   "display": 7820,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Lord Jorach Ravenholdt": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 709,
+  "_wow": {
+   "place": "Alterac",
+   "holds": [
+    "Monster - Dagger, Curvey Blue Hilt"
+   ],
+   "race": "human",
+   "display": 6572,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist"
+   ]
+  }
+ },
+ "Captain Danuvin": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 7
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 710,
+  "_wow": {
+   "place": "Westfall",
+   "holds": [
+    "Monster - Axe, Large Basic",
+    "Monster - Shield, Buckler Metal Damaged"
+   ],
+   "race": "human",
+   "display": 2372,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ }
+}

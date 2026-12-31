@@ -1,0 +1,333 @@
+{
+ "Tirion Fordring": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 832,
+  "_wow": {
+   "place": "EasternPlaguelands",
+   "holds": [
+    "Monster - Mace2H, Tirion Fordring"
+   ],
+   "race": "human",
+   "display": 9477,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Highlord Tirion Fordring": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 833,
+  "_wow": {
+   "place": "IcecrownGlacier",
+   "holds": [
+    "Ashbringer"
+   ],
+   "race": "human",
+   "display": 22209,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  }
+ },
+ "Highlord Taelan Fordring": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 4
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 834,
+  "_wow": {
+   "place": "WesternPlaguelands",
+   "holds": [
+    "Monster - Sword2H, Red White Broad"
+   ],
+   "race": "human",
+   "display": 10341,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Duke Nicholas Zverenhoff": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 835,
+  "_wow": {
+   "place": "EasternPlaguelands",
+   "holds": [
+    "Monster - Mace2H, Ornate Metal Hammer"
+   ],
+   "race": "human",
+   "display": 10468,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Lord Maxwell Tyrosus": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 6,
+   "dye": 4
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 836,
+  "_wow": {
+   "place": "EasternPlaguelands",
+   "holds": [
+    "Monster - Sword, Long Silver - Green Pommel"
+   ],
+   "race": "human",
+   "display": 10469,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Highlord Darion Mograine": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 3
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 837,
+  "_wow": {
+   "place": "ScarletEnclave",
+   "holds": [
+    "Monster - Sword2H, Corrupted Ashbringer"
+   ],
+   "race": "human",
+   "display": 25444,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  }
+ },
+ "Thassarian": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 11,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 838,
+  "_wow": {
+   "place": "BoreanTundra",
+   "holds": [
+    "Monster - Quest - Thassarian's Sword",
+    "Monster - Quest - Thassarian's Sword"
+   ],
+   "race": "human",
+   "display": 23649,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  }
+ },
+ "Stefan Vadu": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 12,
+   "dye": 12
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 839,
+  "_wow": {
+   "place": "ZulDrak",
+   "holds": [
+    "Runed Soulblade"
+   ],
+   "race": "human",
+   "display": 25500,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  }
+ },
+ "Crusader Bridenbrad": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 2
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 840,
+  "_wow": {
+   "place": "IcecrownGlacier",
+   "holds": [],
+   "race": "human",
+   "display": 27123,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  }
+ },
+ "Justicar Mariel Trueheart": {
+  "cls": "",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 3,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 841,
+  "_wow": {
+   "place": "IcecrownGlacier",
+   "holds": [
+    "Monster - Mace1H, Argent Crusade",
+    "Monster - Shield, Argent Crusade"
+   ],
+   "race": "human",
+   "display": 28894,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard"
+   ]
+  }
+ },
+ "Weldon Barov": {
+  "cls": "",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_sheet": 842,
+  "_wow": {
+   "place": "WesternPlaguelands",
+   "holds": [
+    "Monster - Sword, Short Ornate"
+   ],
+   "race": "human",
+   "display": 10457,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ }
+}
