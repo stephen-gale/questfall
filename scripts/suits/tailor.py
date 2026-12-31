@@ -552,7 +552,9 @@ if __name__ == '__main__':
     a = sys.argv[1:]; races = RACES
     if '-r' in a: i = a.index('-r'); races = a[i + 1].split(','); a = a[:i] + a[i + 2:]
     dir, out, *ask = a; os.makedirs(out, exist_ok=True)
-    for f in sorted(glob.glob(HERE + '/suits_*.py')):
+    texts = {f: open(f).read() for f in glob.glob(HERE + '/suits_*.py')}
+    for f in sorted(texts):
+        if ask and all(any(f"suit('{n}'" in t for t in texts.values()) for n in ask) and not any(f"suit('{n}'" in texts[f] for n in ask): continue   # (only the files that have what's asked for: the rest take most of a minute to read)
         try: importlib.import_module(os.path.basename(f)[:-3])
         except Exception as e: # (someone else's file may be half written: only what's asked for has to be right)
             if not ask: raise

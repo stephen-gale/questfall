@@ -9,8 +9,8 @@
 //         'helm' or 'shoulder', by itself
 //         'worn'     items on a black figure: items [[slot, display id], ...] (1 head, 3 shoulders, 5 chest, 20 robe, 6 waist, 7 legs, 8 feet, 9 wrists, 10 hands),
 //                    id its race and sex (1 a Human man, 2 woman, 3 Orc man ... : (race - 1) * 2 + 1, + 1 for a woman)
-//   part: 'whole' (the default), 'up' (head to belt), 'low' (belt to boots), or a list of them: a picture each.
-// Made as <out dir>/<name>-<part>.jpg, 2000 by 1000. What's fetched is kept in /tmp/wow-look (CACHE), so a second look is quick.
+//   part: 'whole' (the default), 'up' (head to belt), 'low' (belt to boots), 'top' (head and shoulders), or a list of them: a picture each.
+// Made as <out dir>/<name>-<part>.jpg, 2000 by 1000. What's fetched is kept in /tmp/wow-look (CACHE), so a second look is quick; a picture that's there already isn't taken again (AGAIN=1 does).
 // WoW's pictures never go into this repo. Three of these at once is as many as four cores bear.
 const fs = require('fs'), http = require('http'), path = require('path'), { execFile, execFileSync } = require('child_process');
 const { chromium } = require('module').createRequire(fs.existsSync('/opt/node22/lib/node_modules/') ? '/opt/node22/lib/node_modules/' : __filename)('playwright');
@@ -37,19 +37,22 @@ http.createServer((q, r) => {
     }
   })()).then(send);
 }).listen(+port);
+const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 (async () => {
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  let browser = await chromium.launch({ args: ARGS });
   for (const { name, what = 'npc', id, items, zoom = 1, part = 'whole' } of JSON.parse(fs.readFileSync(jobs))) {
+    if ([part].flat().every(p => fs.existsSync(path.join(out, `${name}-${p}.jpg`))) && !process.env.AGAIN) { console.log(name, 'have'); continue; }
+    if (!browser.isConnected()) browser = await chromium.launch({ args: ARGS });
     const page = await browser.newPage({ viewport: { width: 1000, height: 1000 } });
     try {
       await page.goto(`http://localhost:${port}/`);
       await page.evaluate(([type, id, items]) => { window.mv = new ZamModelViewer({ type: 2, contentPath: '/modelviewer/live/', container: $('#v'), aspect: 1, hd: true, background: '', models: { id, type }, ...(items ? { items, charCustomization: { options: [] } } : {}) }); }, [KIND[what], id, items]);
-      await page.waitForFunction(() => { try { return mv.method('isLoaded'); } catch { return false; } }, { timeout: 60000 }); await page.waitForTimeout(2000);
+      await page.waitForFunction(() => { try { return mv.method('isLoaded'); } catch { return false; } }, { timeout: 120000 }); await page.waitForTimeout(2000);
       const [far, up] = await page.evaluate(() => [mv.renderer.distance, mv.renderer.target[2]]);
       for (const p of [part].flat()) {
         const views = [];
         for (let i = 0; i < 8; i++) {
-          await page.evaluate(([a, d, z]) => { const r = mv.renderer; r.azimuth = a; r.zenith = 1.45; r.distance = d; r.target[2] = z; }, [(4.712 + i * Math.PI / 4) % (2 * Math.PI), far * (p === 'whole' ? 1 : 0.6) / zoom, up + far * (p === 'up' ? 0.115 : p === 'low' ? -0.115 : 0)]);
+          await page.evaluate(([a, d, z]) => { const r = mv.renderer; r.azimuth = a; r.zenith = 1.45; r.distance = d; r.target[2] = z; }, [(4.712 + i * Math.PI / 4) % (2 * Math.PI), far * ({ up: 0.6, low: 0.6, top: 0.46 }[p] ?? 1) / zoom, up + far * ({ up: 0.115, low: -0.115, top: 0.165 }[p] ?? 0)]);
           await page.waitForTimeout(180); views.push((await page.screenshot({ type: 'png' })).toString('base64'));
         }
         const sheet = await browser.newPage({ viewport: { width: 2000, height: 1000 } });
@@ -58,7 +61,7 @@ http.createServer((q, r) => {
       }
       console.log(name, 'ok');
     } catch (e) { console.log(name, 'FAILED', String(e).split('\n')[0].slice(0, 160)); }
-    await page.close();
+    await page.close().catch(() => {});
   }
   await browser.close(); process.exit();
 })();
