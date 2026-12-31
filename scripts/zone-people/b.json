@@ -4,8 +4,6 @@
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 1,
-   "dye": 4,
    "hair": "Barbarian",
    "face": "Goatee"
   },
@@ -13,9 +11,14 @@
    "chest": "leather712",
    "waist": "leather712",
    "legs": "leather712",
-   "feet": "leather712"
+   "feet": "leather712",
+   "main": "pitchfork spear"
   },
-  "plain": {},
+  "plain": {
+   "shoulders": 15132910,
+   "wrists": "bare",
+   "hands": "bare"
+  },
   "_sheet": 712,
   "_wow": {
    "place": "Westfall",
@@ -32,24 +35,29 @@
     "boots"
    ]
   },
-  "two": "pitchfork spear"
+  "hair": 9062918,
+  "skin": 13609604,
+  "_verdict": "10 of 10 found (long red hair with two bound tails, goatee, bib with crossed pocket, buttoned straps, open white shirt, bare forearms, belt, thigh bands, cuffed boots, pitchfork). Strays: the hair ties are magenta where WoW's are dark bands (hairdo.ts); hair a little redder; the pitchfork is Pitchfork of Madness's, heavier than a farmer's"
  },
  "Verna Furlbrow": {
   "cls": "mage",
   "race": "human",
   "sex": "she",
   "look": {
-   "skin": 1,
-   "dye": 7,
    "hair": "Bobbed",
    "face": "Unpierced"
   },
   "worn": {
    "chest": "cloth713",
    "waist": "cloth713",
-   "feet": "cloth713"
+   "feet": "cloth713",
+   "hands": "cloth713"
   },
-  "plain": {},
+  "plain": {
+   "shoulders": 5210168,
+   "wrists": "bare",
+   "legs": "bare"
+  },
   "_sheet": 713,
   "_wow": {
    "place": "Westfall",
@@ -63,15 +71,16 @@
     "boots"
    ]
   },
-  "empty": true
+  "empty": true,
+  "hair": 6965820,
+  "skin": 15056536,
+  "_verdict": "9 of 9 found (bob, collared green bodice, three silver clasps, lime sleeve bands, bare arms, lime waist, embroidered girdle, panelled skirt with violet hem, dark slippers). Strays: the bob is longer than WoW's; WoW holds nothing, but the mage figure's own red wand shows in the hand though empty (gearLook.ts)"
  },
  "Farmer Saldean": {
   "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 3,
-   "dye": 2,
    "hair": "Bald",
    "face": "Wizard"
   },
@@ -79,9 +88,14 @@
    "chest": "leather714",
    "waist": "leather714",
    "legs": "leather714",
-   "feet": "leather714"
+   "feet": "leather714",
+   "main": "pitchfork spear"
   },
-  "plain": {},
+  "plain": {
+   "shoulders": 15132910,
+   "wrists": "bare",
+   "hands": "bare"
+  },
   "_sheet": 714,
   "_wow": {
    "place": "Westfall",
@@ -98,24 +112,29 @@
     "boots"
    ]
   },
-  "two": "pitchfork spear"
+  "skin": 12029542,
+  "hair": 6039580,
+  "_verdict": "10 of 10 found (bald head, red-brown whiskers and beard, bib with crossed pocket, buttoned straps, open white shirt, bare forearms, belt, thigh bands, cuffed boots, pitchfork). Strays: his beard is longer and more pointed than WoW's; the pitchfork as Furlbrow's"
  },
  "Salma Saldean": {
   "cls": "mage",
   "race": "human",
   "sex": "she",
   "look": {
-   "skin": 1,
-   "dye": 4,
    "hair": "Straight",
    "face": "Unpierced"
   },
   "worn": {
    "chest": "cloth715",
    "waist": "cloth715",
-   "feet": "cloth715"
+   "feet": "cloth715",
+   "hands": "cloth715"
   },
-  "plain": {},
+  "plain": {
+   "shoulders": 15790316,
+   "wrists": "bare",
+   "legs": "bare"
+  },
   "_sheet": 715,
   "_wow": {
    "place": "Westfall",
@@ -131,15 +150,17 @@
     "boots"
    ]
   },
-  "empty": true
+  "empty": true,
+  "hair": 8146440,
+  "skin": 15056536,
+  "_needs": "Monster - Item, Rolling Pin: a plain wooden rolling pin with a turned handle at each end, held in one hand (from its name; not in the turn pictures)",
+  "_verdict": "8 of 9 found (auburn hair, laced brown bodice, navy buttoned shoulders, frilled white sleeves, bare arms, teal band with scalloped white edge, blue skirt with pale hem, sandals). Missing: her rolling pin (_needs). Strays: the scallops are larger than WoW's; the mage figure's own red wand shows though empty (gearLook.ts)"
  },
  "Magistrate Solomon": {
   "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 0,
-   "dye": 9,
    "hair": "Monk",
    "face": "Bearded"
   },
@@ -152,7 +173,11 @@
    "legs": "leather716",
    "feet": "leather716"
   },
-  "plain": {},
+  "plain": {
+   "shoulders": 15525594,
+   "wrists": "bare",
+   "hands": "bare"
+  },
   "_sheet": 716,
   "_wow": {
    "place": "Redridge",
@@ -170,15 +195,16 @@
    ]
   },
   "empty": true,
-  "_covers": ""
+  "_covers": "",
+  "skin": 13808013,
+  "hair": 8948368,
+  "_verdict": "11 of 11 found (grey fringe and beard, monocle, chain, short scrolled waistcoat, buttoned shirt, bracers, fingerless gloves, hooked violet sash, piped red breeches, dark knees, scrolled boots). Strays: the boots are too short on our legs for WoW's full scroll, so it is only its top; the reds are a little brighter"
  },
  "Foreman Oslow": {
   "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 3,
-   "dye": 1,
    "hair": "Monk",
    "face": "Wizard"
   },
@@ -188,7 +214,11 @@
    "legs": "leather717",
    "feet": "leather717"
   },
-  "plain": {},
+  "plain": {
+   "shoulders": "bare",
+   "wrists": "bare",
+   "hands": "bare"
+  },
   "_sheet": 717,
   "_wow": {
    "place": "Redridge",
@@ -203,24 +233,30 @@
     "boots"
    ]
   },
-  "empty": true
+  "empty": true,
+  "hair": 4470796,
+  "skin": 12029542,
+  "_verdict": "11 of 11 found (fringe and goatee, necklace, olive bib and straps, torn sleeveless shirt, bare arms, belt, flared tail, brown breeches, blue hip patch with hanging pocket, blue knee patches, buttoned gaiters). Strays: the hip patch is mostly hidden by the tail and the gaiters are shorter than WoW's"
  },
  "Abercrombie": {
   "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 3,
-   "dye": 9,
    "hair": "Scholar",
    "face": "Bearded"
   },
   "worn": {
    "chest": "cloth718",
    "waist": "cloth718",
-   "feet": "cloth718"
+   "feet": "cloth718",
+   "hands": "cloth718"
   },
-  "plain": {},
+  "plain": {
+   "shoulders": 6050928,
+   "wrists": "bare",
+   "legs": "bare"
+  },
   "_sheet": 718,
   "_wow": {
    "place": "Duskwood",
@@ -234,15 +270,16 @@
     "boots"
    ]
   },
-  "empty": true
+  "empty": true,
+  "skin": 12029542,
+  "hair": 8553610,
+  "_verdict": "9 of 9 found (balding long grey hair and beard, ragged mauve mantle, pale neckcloth, green coat, mustard front and buttons, mustard cuffs, knotted sash, suede hem, brown shoes). Strays: at the back the ends of his hair come through the mantle in specks; WoW holds nothing, but the mage figure's own red wand shows in the hand though empty (gearLook.ts)"
  },
  "Lord Ello Ebonlocke": {
   "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 3,
-   "dye": 0,
    "hair": "Courtier",
    "face": "Van Dyke"
   },
@@ -254,7 +291,11 @@
    "legs": "leather719",
    "feet": "leather719"
   },
-  "plain": {},
+  "plain": {
+   "shoulders": 15525594,
+   "wrists": "bare",
+   "hands": "bare"
+  },
   "_sheet": 719,
   "_wow": {
    "place": "Duskwood",
@@ -271,24 +312,30 @@
    ]
   },
   "empty": true,
-  "_covers": ""
+  "_covers": "",
+  "skin": 12029542,
+  "hair": 1315087,
+  "_verdict": "10 of 10 found (long black hair and beard, monocle, chain, short dark waistcoat, buttoned shirt, banded sleeves, fingerless gloves, hooked green sash, piped breeches with green knees, scrolled boots). Strays: the boots' scroll is only its top; the green is a little brighter; hair catches more light than WoW's black"
  },
  "Madame Eva": {
   "cls": "mage",
   "race": "human",
   "sex": "she",
   "look": {
-   "skin": 4,
-   "dye": 8,
    "hair": "Bun",
    "face": "Unpierced"
   },
   "worn": {
    "chest": "cloth720",
    "waist": "cloth720",
-   "feet": "cloth720"
+   "feet": "cloth720",
+   "hands": "cloth720"
   },
-  "plain": {},
+  "plain": {
+   "shoulders": 9208984,
+   "wrists": "bare",
+   "legs": "bare"
+  },
   "_sheet": 720,
   "_wow": {
    "place": "Duskwood",
@@ -303,15 +350,16 @@
     "boots"
    ]
   },
-  "empty": true
+  "empty": true,
+  "skin": 13737326,
+  "hair": 4869202,
+  "_verdict": "9 of 9 found (grey hair in a bun, lace collar, plum waistcoat with blue-green clasps, figured front, banded sleeves, lace cuffs, green belt with red stone, draped slate skirt, figured hem). Strays: the bun is smaller with a spike of hair above it; the stone looks many-sided, not a smooth oval; WoW holds nothing, but the mage figure's own red wand shows in the hand though empty (gearLook.ts)"
  },
  "Remy \"Two Times\"": {
   "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 2,
-   "dye": 8,
    "hair": "Loose",
    "face": "Duelist"
   },
@@ -322,7 +370,11 @@
    "legs": "leather721",
    "feet": "leather721"
   },
-  "plain": {},
+  "plain": {
+   "shoulders": 5010592,
+   "wrists": "bare",
+   "hands": "bare"
+  },
   "_sheet": 721,
   "_wow": {
    "place": "Elwynn",
@@ -339,24 +391,31 @@
     "wrist"
    ]
   },
-  "main": "torch_damned mace"
+  "skin": 12818543,
+  "hair": 4474444,
+  "empty": true,
+  "_needs": "Monster - Torch: a plain wooden stick, its head wrapped and burning with an ordinary orange flame (from its name; ours are both fancy raid maces: torch_damned, nexus_torch)",
+  "_verdict": "10 of 11 found (grey-black hair, moustache and chin tuft, worked collar, laced blue vest, pale sleeves, laced side, violet bracers, belt with oval buckle, breeches in great cuffs, dark boots). Missing: his torch (_needs), hand empty. Strays: hair longer than WoW's"
  },
  "Janice Felstone": {
   "cls": "mage",
   "race": "human",
   "sex": "she",
   "look": {
-   "skin": 2,
-   "dye": 9,
-   "hair": "Flipped",
+   "hair": "Simple",
    "face": "Unpierced"
   },
   "worn": {
    "chest": "cloth722",
    "waist": "cloth722",
-   "feet": "cloth722"
+   "feet": "cloth722",
+   "hands": "cloth722"
   },
-  "plain": {},
+  "plain": {
+   "shoulders": 15396082,
+   "wrists": "bare",
+   "legs": "bare"
+  },
   "_sheet": 722,
   "_wow": {
    "place": "WesternPlaguelands",
@@ -371,24 +430,30 @@
     "boots"
    ]
   },
-  "empty": true
+  "empty": true,
+  "skin": 14922895,
+  "hair": 8027268,
+  "_verdict": "9 of 9 found (grey bob, bib with crossed pocket, buttoned straps, white blouse, banded cuffs, panelled belt with steel buckle, flared tail, pinstriped skirt, brown shoes). Strays: the lower edge of her buckle is lost against the belt; hair a little longer; WoW holds nothing, but the mage figure's own red wand shows in the hand though empty (gearLook.ts)"
  },
  "Magistrate Henry Maleb": {
   "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 8,
-   "dye": 1,
    "hair": "Fabulous",
    "face": "Van Dyke"
   },
   "worn": {
    "chest": "cloth723",
    "waist": "cloth723",
-   "feet": "cloth723"
+   "feet": "cloth723",
+   "hands": "cloth723"
   },
-  "plain": {},
+  "plain": {
+   "shoulders": 6310478,
+   "wrists": "bare",
+   "legs": "bare"
+  },
   "_sheet": 723,
   "_wow": {
    "place": "Hilsbrad",
@@ -404,6 +469,10 @@
     "boots"
    ]
   },
-  "main": "theradras_scepter mace"
+  "skin": 8873027,
+  "hair": 4996620,
+  "empty": true,
+  "_needs": "Monster - Item, Scepter - Gold: a short slim sceptre all in gold (from its name; barons_, terenas_ and theradras_scepter tried or seen, none is gold)",
+  "_verdict": "9 of 10 found (long fair-brown hair and beard, high violet collar, worked lapels, banded sleeves, scaled cuffs, belt with green stone, over-robe with band of skulls, scaled apron hem, dark shoes). Missing: his gold sceptre (_needs). Strays: skin set a little lighter than WoW's index to match the picture; the collar stands wider; hair ends come through the back in specks; the mage figure's own red wand shows though empty (gearLook.ts)"
  }
 }

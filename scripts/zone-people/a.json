@@ -7,7 +7,7 @@
    "skin": 3,
    "dye": 7,
    "hair": "Bald",
-   "face": "Van Dyke"
+   "face": "Colonel"
   },
   "worn": {
    "chest": "plate700",
@@ -38,7 +38,8 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "_verdict": "9 of 9 found (bald head and goatee, lion tabard, tasset, pads, gauntlets, belt, legs, boots, sword and Stormwind shield). Strays: a faint seam round the bald scalp from the side"
  },
  "Marshal Dughan": {
   "cls": "knight",
@@ -47,8 +48,8 @@
   "look": {
    "skin": 0,
    "dye": 6,
-   "hair": "Spikes",
-   "face": "Van Dyke"
+   "hair": "Soldier",
+   "face": "Colonel"
   },
   "worn": {
    "chest": "plate701",
@@ -76,7 +77,10 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "empty": true,
+  "_needs": "a one-handed spiked iron mace (WoW: Monster - Mace, Spiked Heavy)",
+  "_verdict": "7 of 8 found (hair and beard, lion tabard, pads, gauntlets, belt, legs, boots). Missing: his spiked mace, which we have no model of, so his hand is empty"
  },
  "Gryan Stoutmantle": {
   "cls": "knight",
@@ -85,7 +89,7 @@
   "look": {
    "skin": 3,
    "dye": 8,
-   "hair": "Samson",
+   "hair": "Courtier",
    "face": "Bearded"
   },
   "worn": {
@@ -114,7 +118,8 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "_verdict": "8 of 8 found (long grey hair and beard, moulded breastplate, blue-edged pads, gauntlets, belt, legs, boots, hammer). Strays: the breastplate is paler than WoW's, the hammer's head very large for him"
  },
  "Captain Gryan Stoutmantle": {
   "cls": "knight",
@@ -123,7 +128,7 @@
   "look": {
    "skin": 3,
    "dye": 8,
-   "hair": "Samson",
+   "hair": "Courtier",
    "face": "Bearded"
   },
   "worn": {
@@ -154,16 +159,17 @@
     "tabard",
     "cape"
    ]
-  }
+  },
+  "_verdict": "10 of 10 found (hair and beard, lion's head tabard, eagle pad, draped pad with crests, cape, gauntlets, belt, legs, boots, hammer). Strays: the hammer's head is very large for him"
  },
  "Marshal Maxwell": {
   "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 4,
+   "skin": 3,
    "dye": 3,
-   "hair": "Samson",
+   "hair": "Courtier",
    "face": "Van Dyke"
   },
   "worn": {
@@ -196,7 +202,8 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "_verdict": "9 of 9 found (red hair and goatee, lion tabard, three-tiered pads, gauntlets, belt, legs, boots, sword, Stormwind shield). Strays: the lower pads reach further down the arm than WoW's"
  },
  "Commander Althea Ebonlocke": {
   "cls": "rogue",
@@ -205,7 +212,7 @@
   "look": {
    "skin": 3,
    "dye": 0,
-   "hair": "Parted Long",
+   "hair": "Loose",
    "face": "Unpierced"
   },
   "worn": {
@@ -235,10 +242,11 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "_verdict": "9 of 9 found (black hair, clawed pads, scaled chest with gold clasp, cuffed gloves, belt, scaled legs, folded boots, wine leather, scimitar). Strays: the wine is a little redder than WoW's"
  },
  "Corporal Keeshan": {
-  "cls": "knight",
+  "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
@@ -248,16 +256,19 @@
    "face": "Clean"
   },
   "worn": {
-   "chest": "plate706",
-   "waist": "plate706",
-   "hands": "plate706",
-   "legs": "plate706",
-   "feet": "plate706",
-   "wrists": "plate706",
+   "chest": "leather706",
+   "waist": "leather706",
+   "hands": "leather706",
+   "legs": "leather706",
+   "feet": "leather706",
+   "wrists": "leather706",
    "main": "blackwater_cutlass",
    "shield": "worn_shield"
   },
-  "plain": {},
+  "plain": {
+   "shoulders": "bare",
+   "hands": "bare"
+  },
   "_sheet": 706,
   "_wow": {
    "place": "Redridge",
@@ -274,14 +285,16 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "_verdict": "7 of 8 found (long red hair, bloodied chest and arm wraps, wrist wraps, plate belt, legs, boots, scimitar). Missing: his shield. No shield shows on the rogue figure (gearLook.ts holds one only on the knight's and mage's)",
+  "_needs": "a small dented round metal buckler (worn_shield, a wooden one, stands in), and shields drawn on the rogue figure"
  },
  "Captain Garran Vimes": {
   "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 7,
+   "skin": 5,
    "dye": 9,
    "hair": "Fabulous",
    "face": "Mustachioed"
@@ -310,17 +323,29 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "empty": true,
+  "_verdict": "8 of 8 found (long grey hair, drooping moustache, white tabard with Theramore's anchor, pads, gauntlets, belt, legs, boots). Holds nothing in WoW"
  },
  "Kalaran Windblade": {
-  "cls": "",
+  "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 6,
-   "dye": 0
+   "skin": 1,
+   "hair": "Soldier",
+   "dye": 5
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather708",
+   "shoulders": "leather708",
+   "waist": "leather708",
+   "hands": "leather708",
+   "legs": "leather708",
+   "feet": "leather708",
+   "main": "raider_scimitar",
+   "wrists": "leather708"
+  },
   "plain": {},
   "_sheet": 708,
   "_wow": {
@@ -340,18 +365,33 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "beard": "moustache",
+  "beardhair": 13144118,
+  "_verdict": "9 of 9 found (blond crop and moustache, spiked pads, steel gorget, feathered mail, belt, tasset, gloves, boots, scimitar). Strays: pads and chest are lighter than WoW's near-black, the boots shorter"
  },
  "Lord Jorach Ravenholdt": {
-  "cls": "",
+  "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 5,
-   "dye": 9
+   "skin": 3,
+   "dye": 9,
+   "hair": "Samson",
+   "face": "Van Dyke"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather709",
+   "waist": "leather709",
+   "legs": "leather709",
+   "feet": "leather709",
+   "wrists": "leather709",
+   "main": "deadly_kris dagger"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": 1842466
+  },
   "_sheet": 709,
   "_wow": {
    "place": "Alterac",
@@ -369,18 +409,33 @@
     "boots",
     "wrist"
    ]
-  }
+  },
+  "_verdict": "8 of 8 found (long white hair and beard, teal-fronted black coat, laced front, banded cuffs, studded belt, legs, strapped boots, wavy dagger). Strays: the hip piece ends in a straight edge like a short skirt"
  },
  "Captain Danuvin": {
-  "cls": "",
+  "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 2,
-   "dye": 7
+   "dye": 7,
+   "hair": "Soldier",
+   "face": "Van Dyke"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather710",
+   "shoulders": "leather710",
+   "waist": "leather710",
+   "hands": "leather710",
+   "legs": "leather710",
+   "feet": "leather710",
+   "main": "worn_battleaxe axe",
+   "shield": "worn_shield"
+  },
+  "plain": {
+   "shoulders": "bare",
+   "hands": "bare"
+  },
   "_sheet": 710,
   "_wow": {
    "place": "Westfall",
@@ -398,6 +453,8 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "_verdict": "9 of 10 found (cropped hair and goatee, lion tabard front and back, gold-winged pads, bare upper arms, bracers, belt, apron, legs, boots, axe). Missing: his buckler. No shield shows on the rogue figure (gearLook.ts holds one only on the knight's and mage's). Strays: the axe is double-headed and red-faced",
+  "_needs": "a small dented round metal buckler (worn_shield, a wooden one, stands in), and shields drawn on the rogue figure"
  }
 }

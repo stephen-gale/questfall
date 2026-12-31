@@ -4,8 +4,6 @@
   "race": "nightelf",
   "sex": "he",
   "look": {
-   "skin": 5,
-   "dye": 3,
    "hair": "Tail",
    "face": "Bearded"
   },
@@ -15,7 +13,7 @@
    "waist": "leather748",
    "legs": "leather748",
    "feet": "leather748",
-   "two": "gnarled_staff staff"
+   "main": "gnarled_staff staff"
   },
   "plain": {
    "hands": "bare"
@@ -33,17 +31,18 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "skin": 6975884,
+  "hair": 1347708,
+  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); his boots' red-laced shins are mostly hidden by our short boots. WoW's 'Staff, Basic' is stood in for by gnarled_staff.",
+  "_covers": ""
  },
  "Raene Wolfrunner": {
   "cls": "rogue",
   "race": "nightelf",
   "sex": "she",
   "look": {
-   "skin": 8,
-   "dye": 7,
-   "hair": "Long",
-   "face": "Claws"
+   "hair": "Long"
   },
   "worn": {
    "chest": "leather749",
@@ -73,17 +72,129 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "skin": 10774668,
+  "facial": {
+   "marks": [
+    {
+     "shape": [
+      [
+       13,
+       36
+      ],
+      [
+       17,
+       35
+      ],
+      [
+       16,
+       62
+      ]
+     ],
+     "both": true,
+     "strength": 0.92,
+     "colour": 11538456
+    },
+    {
+     "shape": [
+      [
+       21,
+       37
+      ],
+      [
+       26,
+       37
+      ],
+      [
+       23,
+       74
+      ]
+     ],
+     "both": true,
+     "strength": 0.92,
+     "colour": 11538456
+    },
+    {
+     "shape": [
+      [
+       30,
+       33
+      ],
+      [
+       35,
+       28
+      ],
+      [
+       33,
+       62
+      ]
+     ],
+     "both": true,
+     "strength": 0.92,
+     "colour": 11538456
+    },
+    {
+     "shape": [
+      [
+       19,
+       0
+      ],
+      [
+       24,
+       0
+      ],
+      [
+       21,
+       13
+      ]
+     ],
+     "both": true,
+     "strength": 0.92,
+     "colour": 11538456
+    },
+    {
+     "shape": [
+      [
+       30,
+       0
+      ],
+      [
+       34,
+       2
+      ],
+      [
+       31,
+       12
+      ]
+     ],
+     "both": true,
+     "strength": 0.92,
+     "colour": 11538456
+    }
+   ]
+  },
+  "hair": 4988048,
+  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); the straps across her bare thighs show only from the side.",
+  "_covers": "",
+  "_needs": "Glaive of the Night Elf sentinels: WoW's 'Glaive - 1 Blade Basic', one broad curved blade on a long haft (no picture of it was to hand: look it up before drawing). She also has a plain white bow; nightwatch_bow could pass",
+  "empty": true
  },
  "Shandris Feathermoon": {
-  "cls": "",
+  "cls": "rogue",
   "race": "nightelf",
   "sex": "she",
   "look": {
-   "skin": 6,
-   "dye": 5
+   "hair": "High Tail"
   },
-  "worn": {},
+  "worn": {
+   "head": "leather750",
+   "chest": "leather750",
+   "shoulders": "leather750",
+   "hands": "leather750",
+   "waist": "leather750",
+   "legs": "leather750",
+   "feet": "leather750"
+  },
   "plain": {},
   "_sheet": 750,
   "_wow": {
@@ -104,15 +215,19 @@
     "wrist",
     "gloves"
    ]
-  }
+  },
+  "_covers": "",
+  "skin": 8683680,
+  "hair": 2892944,
+  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); our eyes are bigger, so her raven's mask sits a little lower on the brow.",
+  "_needs": "Glaive of the Night Elf sentinels: WoW's 'Glaive - 3 Blade', three curved blades set round a middle grip (no picture of it was to hand: look it up before drawing)",
+  "empty": true
  },
  "Rabine Saturna": {
   "cls": "rogue",
   "race": "nightelf",
   "sex": "he",
   "look": {
-   "skin": 0,
-   "dye": 4,
    "hair": "Long",
    "face": "Clean"
   },
@@ -138,15 +253,17 @@
     "boots"
    ]
   },
-  "empty": true
+  "empty": true,
+  "skin": 8676480,
+  "hair": 10268876,
+  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); his hair stops at the shoulder blades, WoW's goes to the waist.",
+  "_covers": ""
  },
  "Rivern Frostwind": {
   "cls": "rogue",
   "race": "nightelf",
   "sex": "he",
   "look": {
-   "skin": 5,
-   "dye": 4,
    "hair": "Chonmage Long",
    "face": "Groomed"
   },
@@ -157,7 +274,7 @@
    "waist": "leather752",
    "legs": "leather752",
    "feet": "leather752",
-   "two": "gnarled_staff staff"
+   "main": "living_root staff"
   },
   "plain": {},
   "_sheet": 752,
@@ -178,17 +295,31 @@
     "gloves"
    ]
   },
-  "_covers": ""
+  "_covers": "",
+  "skin": 6055550,
+  "hair": 10268876,
+  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); his long hair is shorter than WoW's, and living_root (a crooked wooden staff) stands in for WoW's 'Staff, Crooked'."
  },
  "Commander Mar'alith": {
-  "cls": "",
+  "cls": "knight",
   "race": "nightelf",
   "sex": "he",
   "look": {
    "skin": 6,
-   "dye": 6
+   "dye": 6,
+   "hair": "Tail",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "head": "plate202",
+   "wrists": "plate202",
+   "chest": "plate202",
+   "shoulders": "plate202",
+   "hands": "plate202",
+   "waist": "plate202",
+   "legs": "plate202",
+   "feet": "plate202"
+  },
   "plain": {},
   "_sheet": 753,
   "_wow": {
@@ -208,18 +339,30 @@
     "wrist",
     "gloves"
    ]
-  }
+  },
+  "_covers": "n",
+  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted): plate202 is the set he wears in WoW. No sheet of his own (753 unused).",
+  "_needs": "WoW's 'Polearm, PVPAlliance_A01', the Alliance's honour polearm (no picture of it was to hand: look it up before drawing)",
+  "empty": true
  },
  "Altruis the Sufferer": {
-  "cls": "",
+  "cls": "rogue",
   "race": "nightelf",
   "sex": "he",
   "look": {
-   "skin": 5,
-   "dye": 6
+   "hair": "Long",
+   "face": "Clean"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "head": "leather754",
+   "chest": "leather754",
+   "waist": "leather754",
+   "legs": "leather754",
+   "feet": "leather754"
+  },
+  "plain": {
+   "hands": "bare"
+  },
   "_sheet": 754,
   "_wow": {
    "place": "Nagrand",
@@ -235,17 +378,31 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "_covers": "",
+  "skin": 6254728,
+  "hair": 3156108,
+  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted). WoW's picture shows no horns and no tattoos, so he has neither; where his bare shoulder meets his chest a seam shows.",
+  "_needs": "A pair of black Demon Hunter warglaives (WoW's 'Glaive - Demonhunter Black' and its offhand), one a hand; Loramus holds the same (no picture of them was to hand: look them up before drawing)",
+  "empty": true
  },
  "Loramus Thalipedes": {
-  "cls": "",
+  "cls": "rogue",
   "race": "nightelf",
   "sex": "he",
   "look": {
-   "skin": 2,
-   "dye": 7
+   "hair": "Tail",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "head": "leather755",
+   "chest": "leather755",
+   "shoulders": "leather755",
+   "hands": "leather755",
+   "waist": "leather755",
+   "legs": "leather755",
+   "feet": "leather755"
+  },
   "plain": {},
   "_sheet": 755,
   "_wow": {
@@ -264,18 +421,31 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "_covers": "",
+  "skin": 7627388,
+  "hair": 4988056,
+  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted). WoW's picture shows no horns, no tattoos and no glow through the linen, so he has none; the plum leaves on his kilt are fainter than WoW's and a seam shows at his bare shoulder.",
+  "_needs": "The same pair of black Demon Hunter warglaives as Altruis",
+  "empty": true
  },
  "Ysiel Windsinger": {
-  "cls": "",
+  "cls": "rogue",
   "race": "nightelf",
   "sex": "she",
   "look": {
-   "skin": 8,
-   "dye": 3
+   "hair": "High Tail"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather756",
+   "shoulders": "leather756",
+   "waist": "leather756",
+   "legs": "leather756",
+   "feet": "leather756"
+  },
+  "plain": {
+   "hands": "bare"
+  },
   "_sheet": 756,
   "_wow": {
    "place": "Zangarmarsh",
@@ -293,18 +463,112 @@
     "tabard",
     "cape"
    ]
-  }
+  },
+  "facial": {
+   "marks": [
+    {
+     "shape": [
+      [
+       18,
+       36
+      ],
+      [
+       30,
+       36
+      ],
+      [
+       35,
+       46
+      ],
+      [
+       31,
+       56
+      ],
+      [
+       21,
+       64
+      ],
+      [
+       27,
+       54
+      ],
+      [
+       24,
+       47
+      ],
+      [
+       16,
+       45
+      ]
+     ],
+     "both": true,
+     "strength": 0.9,
+     "colour": 1602636
+    },
+    {
+     "shape": [
+      [
+       13,
+       0
+      ],
+      [
+       18,
+       0
+      ],
+      [
+       15,
+       11
+      ]
+     ],
+     "both": true,
+     "strength": 0.9,
+     "colour": 1602636
+    },
+    {
+     "shape": [
+      [
+       24,
+       0
+      ],
+      [
+       29,
+       2
+      ],
+      [
+       25,
+       12
+      ]
+     ],
+     "both": true,
+     "strength": 0.9,
+     "colour": 1602636
+    }
+   ]
+  },
+  "skin": 10774668,
+  "hair": 1347708,
+  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); the leaves and branches on her shoulders stand larger than WoW's.",
+  "_covers": "",
+  "_needs": "WoW's 'Staff Green Sphere Glowing': a staff with a glowing green ball at its head (no picture of it was to hand: look it up before drawing)",
+  "empty": true
  },
  "Arch Druid Lathorius": {
-  "cls": "",
+  "cls": "rogue",
   "race": "nightelf",
   "sex": "he",
   "look": {
-   "skin": 3,
-   "dye": 4
+   "hair": "Tail",
+   "face": "Groomed"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather757",
+   "shoulders": "leather757",
+   "legs": "leather757"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare"
+  },
   "_sheet": 757,
   "_wow": {
    "place": "BoreanTundra",
@@ -315,17 +579,28 @@
     "shoulder",
     "legs"
    ]
-  }
+  },
+  "empty": true,
+  "skin": 6057084,
+  "hair": 10531020,
+  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted); the leaves and branches on his shoulders stand larger than WoW's, and a seam shows at his bare shoulder.",
+  "_covers": ""
  },
  "Maiev Shadowsong": {
-  "cls": "",
-  "race": "human",
-  "sex": "he",
-  "look": {
-   "skin": 0,
-   "dye": 0
+  "cls": "knight",
+  "race": "nightelf",
+  "sex": "she",
+  "look": {},
+  "worn": {
+   "head": "plate758",
+   "wrists": "plate758",
+   "chest": "plate758",
+   "shoulders": "plate758",
+   "hands": "plate758",
+   "waist": "plate758",
+   "legs": "plate758",
+   "feet": "plate758"
   },
-  "worn": {},
   "plain": {},
   "_sheet": 758,
   "_wow": {
@@ -334,6 +609,11 @@
    "race": "human",
    "display": 20628,
    "slots": []
-  }
+  },
+  "_covers": "hen",
+  "hairdo": null,
+  "empty": true,
+  "skin": 9202828,
+  "_verdict": "Nothing seen missing against WoW's 8 views (parts not counted), the blades at her cloak's hem and the two crescents on her shoulders among them; her cloak hangs wider open and shorter than WoW's, and her ears show until her helm's covers are registered. Her model in WoW holds nothing."
  }
 }

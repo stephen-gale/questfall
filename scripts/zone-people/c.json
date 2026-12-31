@@ -16,7 +16,9 @@
    "legs": "leather724",
    "feet": "leather724"
   },
-  "plain": {},
+  "plain": {
+   "hands": "bare"
+  },
   "_sheet": 724,
   "_wow": {
    "place": "DunMorogh",
@@ -114,7 +116,8 @@
     }
    ]
   },
-  "_verdict": ""
+  "_verdict": "11 of 11 found: russet hair, upswept moustache, beard, charcoal waistcoat laced over blue, red armholes, mauve sleeves in two bands, stave cuffs edged in gold, plum gloves, blue belt with crosses, patched mustard breeches, banded boots. Strays: the armholes' red is mostly under his sleeves.",
+  "empty": true
  },
  "Ragnar Thunderbrew": {
   "cls": "rogue",
@@ -122,8 +125,7 @@
   "sex": "he",
   "look": {
    "skin": 1,
-   "dye": 1,
-   "hair": "Long"
+   "dye": 1
   },
   "worn": {
    "chest": "leather725",
@@ -644,7 +646,58 @@
     }
    ]
   },
-  "_verdict": ""
+  "_verdict": "10 of 11 found: ginger hair, plaited beard in its gilt ferrule, ringed braids, striped green shirt, arm band, elbow patches, turned cuffs, slate breeches with loops, side lacing, turned-down boots. Missing: the tankard. Strays: the back of his hair ends at the shoulder blades, WoW's runs to a point lower.",
+  "empty": true,
+  "_needs": "Tankard (WoW display 24595): a plain eight-sided grey pewter mug, a seam down it, a square handle of the same",
+  "hairdo": {
+   "cap": [
+    42,
+    30,
+    12,
+    0,
+    -10
+   ],
+   "thick": 0.075,
+   "part": 0,
+   "hang": [
+    0,
+    0.24,
+    0.44,
+    0.5,
+    0.54
+   ],
+   "flare": 0.17,
+   "ends": 0.25,
+   "locks": [
+    {
+     "p": [
+      [
+       36,
+       46,
+       0.06
+      ],
+      [
+       64,
+       18,
+       0.09
+      ],
+      [
+       78,
+       -14,
+       0.12
+      ],
+      [
+       80,
+       -36,
+       0.24
+      ]
+     ],
+     "w": 0.09,
+     "both": true
+    }
+   ]
+  },
+  "hair": 11561002
  },
  "Chief Engineer Hinderweir VII": {
   "cls": "rogue",
@@ -657,14 +710,15 @@
   },
   "worn": {
    "chest": "leather726",
-   "wrists": "leather726",
    "waist": "leather726",
    "legs": "leather726",
    "feet": "leather726",
    "head": "leather726"
   },
   "plain": {
-   "hands": "bare"
+   "hands": "bare",
+   "shoulders": "bare",
+   "wrists": "bare"
   },
   "_sheet": 726,
   "_wow": {
@@ -858,19 +912,31 @@
     }
    ]
   },
-  "_verdict": "",
+  "_verdict": "11 of 12 found: lit goggles, grey hair, bound braids, olive shirt, stars on the sleeves, apron with its diamond, straps, riveted navy belt, pointed skirt, rust breeches with teal patches, high boots. Missing: the red hair on his forearms (bare skin shows instead).",
+  "empty": true,
   "_covers": ""
  },
  "Falstad Wildhammer": {
-  "cls": "",
+  "cls": "knight",
   "race": "dwarf",
   "sex": "he",
   "look": {
-   "skin": 17,
+   "skin": 0,
    "dye": 2
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "plate727",
+   "shoulders": "plate727",
+   "wrists": "plate727",
+   "waist": "plate727",
+   "legs": "plate727",
+   "feet": "plate727",
+   "head": "plate727"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare"
+  },
   "_sheet": 727,
   "_wow": {
    "place": "Hinterlands",
@@ -886,7 +952,655 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "facial": {
+   "shell": {
+    "lip": 0.05,
+    "join": true,
+    "chin": 15,
+    "cheeks": true,
+    "thick": 1.7,
+    "out": 0.56,
+    "hang": 0.66,
+    "point": 0.7,
+    "wide": 0.5
+   },
+   "locks": [
+    {
+     "p": [
+      [
+       0.6,
+       25.9,
+       0.035
+      ],
+      [
+       6,
+       26.5,
+       0.055
+      ],
+      [
+       12,
+       28,
+       0.055
+      ]
+     ],
+     "w": 0.08,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.8,
+     "d": 0.6
+    },
+    {
+     "p": [
+      [
+       9,
+       27.8,
+       0.06
+      ],
+      [
+       15,
+       30,
+       0.1,
+       0.01,
+       -0.048,
+       0.05
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.03,
+       -0.16,
+       0.08
+      ]
+     ],
+     "w": 0.09,
+     "both": true,
+     "tip": 0.85,
+     "d": 0.7
+    },
+    {
+     "p": [
+      [
+       17,
+       32,
+       0.1,
+       0.03,
+       -0.15,
+       0.08
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.048,
+       -0.31,
+       0.1
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.06,
+       -0.46,
+       0.11
+      ]
+     ],
+     "w": 0.082,
+     "both": true,
+     "root": 1,
+     "tip": 0.9,
+     "braid": true
+    },
+    {
+     "p": [
+      [
+       17,
+       32,
+       0.1,
+       0.06,
+       -0.45,
+       0.11
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.06,
+       -0.56,
+       0.11
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.072,
+       -0.66,
+       0.1
+      ]
+     ],
+     "w": 0.082,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       27,
+       33,
+       0.05
+      ],
+      [
+       27,
+       37,
+       0.07,
+       0.06,
+       -0.06,
+       0.024
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.12,
+       -0.12,
+       0.04
+      ]
+     ],
+     "w": 0.066,
+     "both": true,
+     "tip": 0.85,
+     "d": 0.7
+    },
+    {
+     "p": [
+      [
+       27,
+       38,
+       0.07,
+       0.12,
+       -0.12,
+       0.04
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.135,
+       -0.24,
+       0.06
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.15,
+       -0.36,
+       0.08
+      ]
+     ],
+     "w": 0.066,
+     "both": true,
+     "root": 1,
+     "tip": 0.85,
+     "d": 0.8,
+     "braid": true
+    },
+    {
+     "p": [
+      [
+       27,
+       38,
+       0.07,
+       0.15,
+       -0.35,
+       0.08
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.15,
+       -0.45,
+       0.09
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.165,
+       -0.54,
+       0.09
+      ]
+     ],
+     "w": 0.066,
+     "both": true,
+     "root": 0.85,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.02,
+       0.08
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.24,
+       0.17
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.48,
+       0.235
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.68,
+       0.26
+      ]
+     ],
+     "w": 0.135,
+     "braid": true,
+     "root": 0.9,
+     "tip": 0.75
+    },
+    {
+     "p": [
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.68,
+       0.26
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.86,
+       0.27
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -1.0,
+       0.27
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -1.1,
+       0.26
+      ]
+     ],
+     "w": 0.09,
+     "root": 1,
+     "tip": 0.05,
+     "d": 1,
+     "dye": 12092988
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      17,
+      32,
+      0.1,
+      0.06,
+      -0.44,
+      0.11
+     ],
+     "way": [
+      17,
+      32,
+      0.1,
+      0.06,
+      -0.56,
+      0.11
+     ],
+     "r": 0.078,
+     "dye": 8011808,
+     "both": true
+    },
+    {
+     "at": [
+      17,
+      32,
+      0.1,
+      0.03,
+      -0.13,
+      0.08
+     ],
+     "way": [
+      17,
+      32,
+      0.1,
+      0.04,
+      -0.24,
+      0.085
+     ],
+     "r": 0.092,
+     "dye": 12092988,
+     "both": true
+    },
+    {
+     "at": [
+      17,
+      32,
+      0.1,
+      0.03,
+      -0.22,
+      0.085
+     ],
+     "way": [
+      17,
+      32,
+      0.1,
+      0.04,
+      -0.3,
+      0.09
+     ],
+     "r": 0.086,
+     "dye": 11052188,
+     "both": true
+    },
+    {
+     "at": [
+      27,
+      38,
+      0.07,
+      0.15,
+      -0.34,
+      0.08
+     ],
+     "way": [
+      27,
+      38,
+      0.07,
+      0.15,
+      -0.46,
+      0.09
+     ],
+     "r": 0.063,
+     "dye": 8011808,
+     "both": true
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.66,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.8,
+      0.265
+     ],
+     "r": 0.105,
+     "dye": 12092988
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.73,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.9,
+      0.265
+     ],
+     "r": 0.1,
+     "dye": 11052188
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.8,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.9,
+      0.265
+     ],
+     "r": 0.115,
+     "dye": 12092988
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.88,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -1.0,
+      0.265
+     ],
+     "r": 0.135,
+     "dye": 12092988
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.95,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -1.1,
+      0.265
+     ],
+     "r": 0.115,
+     "dye": 11052188
+    }
+   ]
+  },
+  "_verdict": "11 of 12 found: silver and gold winged circlet with its nose guard, red ponytail in a gold ring, plaited beard in its ferrule, two tiers of gryphon feathers, violet band and green stone, ribbed jerkin, bracers with pyramids, blue and white sash, green clasp, gold-edged breeches, violet boots feathered at both ends. Missing: the hammer. Strays: the wings are plain triangles; the knotted arm ring is under the shoulders.",
+  "empty": true,
+  "_needs": "Ornate Metal Hammer, one-handed (WoW display 7438): a blocky gold head with a violet beast painted on its face, a gold finial above and a short gold hoof-shaped claw below; dark wood neck, grip bound in violet between gold collars",
+  "hairdo": {
+   "cap": [
+    40,
+    34,
+    8,
+    0,
+    -14
+   ],
+   "sleek": true,
+   "thick": 0.055,
+   "locks": [
+    {
+     "p": [
+      [
+       -40,
+       40,
+       0
+      ],
+      [
+       -50,
+       54,
+       0.07
+      ],
+      [
+       -110,
+       56,
+       0.07
+      ],
+      [
+       -165,
+       34,
+       0.05
+      ]
+     ],
+     "to": [
+      [
+       40,
+       40,
+       0
+      ],
+      [
+       50,
+       54,
+       0.07
+      ],
+      [
+       110,
+       56,
+       0.07
+      ],
+      [
+       165,
+       34,
+       0.05
+      ]
+     ],
+     "n": 7,
+     "w": 0.085,
+     "d": 0.36
+    },
+    {
+     "p": [
+      [
+       172,
+       30,
+       0.03
+      ],
+      [
+       166,
+       34,
+       0.24
+      ],
+      [
+       160,
+       0,
+       0.36
+      ],
+      [
+       166,
+       -30,
+       0.42
+      ],
+      [
+       170,
+       -50,
+       0.62
+      ],
+      [
+       174,
+       -60,
+       0.95
+      ]
+     ],
+     "to": [
+      [
+       188,
+       30,
+       0.03
+      ],
+      [
+       194,
+       34,
+       0.24
+      ],
+      [
+       200,
+       0,
+       0.36
+      ],
+      [
+       194,
+       -30,
+       0.42
+      ],
+      [
+       190,
+       -50,
+       0.62
+      ],
+      [
+       186,
+       -60,
+       0.95
+      ]
+     ],
+     "n": 4,
+     "w": 0.11,
+     "root": 0.4,
+     "rag": 0.1
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      180,
+      30,
+      0.06
+     ],
+     "way": [
+      180,
+      33,
+      0.25
+     ],
+     "r": 0.075,
+     "dye": 12092988
+    }
+   ]
+  },
+  "_covers": "",
+  "hair": 6564111
  },
  "Hemet Nesingwary Jr.": {
   "cls": "rogue",
@@ -894,8 +1608,7 @@
   "sex": "he",
   "look": {
    "skin": 2,
-   "dye": 9,
-   "hair": "Long"
+   "dye": 9
   },
   "worn": {
    "chest": "leather728",
@@ -903,7 +1616,8 @@
    "waist": "leather728",
    "legs": "leather728",
    "feet": "leather728",
-   "head": "leather728"
+   "head": "leather728",
+   "ranged": "compact_shotgun gun"
   },
   "plain": {
    "hands": "bare"
@@ -1103,8 +1817,57 @@
     }
    ]
   },
-  "_verdict": "",
-  "_covers": ""
+  "_verdict": "13 of 13 found: black hair, lit eyeglass, two bound braids, studded bolero, gold fastening, great green bell sleeves, banded arms, brown gloves, indigo belt with rings, oval gilt buckle, pocketed breeches, buckled boots, gun. Strays: hair catches the light greyer than WoW's black; one buckle a boot, not two.",
+  "hairdo": {
+   "cap": [
+    42,
+    30,
+    12,
+    0,
+    -10
+   ],
+   "thick": 0.075,
+   "part": 0,
+   "hang": [
+    0,
+    0.24,
+    0.44,
+    0.5,
+    0.54
+   ],
+   "flare": 0.17,
+   "ends": 0.25,
+   "locks": [
+    {
+     "p": [
+      [
+       36,
+       46,
+       0.06
+      ],
+      [
+       64,
+       18,
+       0.09
+      ],
+      [
+       78,
+       -14,
+       0.12
+      ],
+      [
+       80,
+       -36,
+       0.24
+      ]
+     ],
+     "w": 0.09,
+     "both": true
+    }
+   ]
+  },
+  "_covers": "",
+  "hair": 1052171
  },
  "Barnil Stonepot": {
   "cls": "rogue",
@@ -1112,8 +1875,7 @@
   "sex": "he",
   "look": {
    "skin": 2,
-   "dye": 1,
-   "hair": "Short"
+   "dye": 1
   },
   "worn": {
    "chest": "leather729",
@@ -1238,8 +2000,19 @@
     }
    ]
   },
-  "_covers": "h",
-  "_verdict": ""
+  "_verdict": "10 of 10 found: leather cap edged in white fur, ear flaps, ginger beard, tooled jerkin with collar and buckles before and behind, fur on the sleeves, spiked bracers, shell clasp, short breeches, bare knees, laced boots with toothed bands. Strays: the ear flaps stand a little off his cheeks; the knees are a narrow strip.",
+  "empty": true,
+  "hairdo": {
+   "cap": [
+    38,
+    32,
+    6,
+    -10,
+    -34
+   ],
+   "thick": 0.025
+  },
+  "_covers": "h"
  },
  "Hemet Nesingwary": {
   "cls": "rogue",
@@ -1256,7 +2029,8 @@
    "waist": "leather730",
    "legs": "leather730",
    "feet": "leather730",
-   "head": "leather730"
+   "head": "leather730",
+   "ranged": "explosive_shotgun gun"
   },
   "plain": {
    "hands": "bare"
@@ -1550,19 +2324,31 @@
     }
    ]
   },
-  "_verdict": "",
+  "_verdict": "12 of 13 found: bald crown, long grey hair, eyeglass, bound moustache, long beard, olive waistcoat, white sleeves banded in green, gold thread at the cuff, fingerless gloves, square buckle, gold side lacing, black buckled boots. Missing: the Bowie Knife. Strays: each boot shows one buckle for WoW's two, long hem hides the breeches below the thigh.",
+  "_needs": "Bowie Knife (WoW display 6434): a broad pale steel blade, clipped point, three saw teeth in its back near the hilt, bronze oval guard, handle in gilt-brown rings",
   "_covers": ""
  },
  "Kurdran Wildhammer": {
-  "cls": "",
+  "cls": "knight",
   "race": "dwarf",
   "sex": "he",
   "look": {
-   "skin": 17,
+   "skin": 0,
    "dye": 0
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "plate731",
+   "wrists": "plate731",
+   "hands": "plate731",
+   "waist": "plate731",
+   "legs": "plate731",
+   "feet": "plate731",
+   "shoulders": "plate731"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare"
+  },
   "_sheet": 731,
   "_wow": {
    "place": "ShadowmoonValley",
@@ -1580,7 +2366,268 @@
     "gloves",
     "cape"
    ]
-  }
+  },
+  "facial": {
+   "shell": {
+    "lip": 0.05,
+    "join": true,
+    "chin": 15,
+    "cheeks": true,
+    "thick": 1.8,
+    "out": 0.56,
+    "hang": 0.86,
+    "point": 0.35,
+    "wide": 0.95
+   },
+   "locks": [
+    {
+     "p": [
+      [
+       0.6,
+       25.9,
+       0.035
+      ],
+      [
+       6,
+       26.5,
+       0.055
+      ],
+      [
+       12,
+       28,
+       0.055
+      ]
+     ],
+     "w": 0.085,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.8,
+     "d": 0.6
+    },
+    {
+     "p": [
+      [
+       9,
+       27.8,
+       0.06
+      ],
+      [
+       15,
+       30,
+       0.1,
+       0.01,
+       -0.042,
+       0.05
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.06,
+       -0.14,
+       0.06
+      ]
+     ],
+     "w": 0.086,
+     "both": true,
+     "tip": 0.85,
+     "d": 0.7
+    },
+    {
+     "p": [
+      [
+       17,
+       32,
+       0.1,
+       0.06,
+       -0.13,
+       0.06
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.096,
+       -0.27,
+       0.08
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.12,
+       -0.4,
+       0.09
+      ]
+     ],
+     "w": 0.078,
+     "both": true,
+     "root": 1,
+     "tip": 0.9
+    },
+    {
+     "p": [
+      [
+       17,
+       32,
+       0.1,
+       0.12,
+       -0.39,
+       0.09
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.12,
+       -0.51,
+       0.09
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.144,
+       -0.62,
+       0.08
+      ]
+     ],
+     "w": 0.078,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.1
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      17,
+      32,
+      0.1,
+      0.12,
+      -0.38,
+      0.09
+     ],
+     "way": [
+      17,
+      32,
+      0.1,
+      0.12,
+      -0.5,
+      0.09
+     ],
+     "r": 0.074,
+     "dye": 8011808,
+     "both": true
+    }
+   ]
+  },
+  "_verdict": "11 of 13 found: topknot, full beard, peaked ivory plates, scrolled red caps, three fanned lames, red cloak under a fur, dark ribbed plate, fur at waist and cuffs and boots, skull belt, painted gauntlets, steel feet. Missing: his hammer, and the small blue darts tattooed on his brow (they would not lie on the skin). Strays: scrollwork simpler than WoW's.",
+  "empty": true,
+  "_needs": "Kurdran's Hammer (WoW display 42062, no picture of it on its own)",
+  "hairdo": {
+   "cap": [
+    40,
+    40,
+    4,
+    0,
+    -16
+   ],
+   "top": [
+    36,
+    36,
+    10,
+    36,
+    42
+   ],
+   "thick": 0.045,
+   "hang": [
+    0,
+    0,
+    0,
+    0.05,
+    0.08
+   ],
+   "locks": [
+    {
+     "p": [
+      [
+       174,
+       48,
+       0.03
+      ],
+      [
+       168,
+       58,
+       0.22
+      ],
+      [
+       158,
+       44,
+       0.4
+      ],
+      [
+       162,
+       16,
+       0.4
+      ],
+      [
+       168,
+       -4,
+       0.34
+      ]
+     ],
+     "to": [
+      [
+       186,
+       48,
+       0.03
+      ],
+      [
+       192,
+       58,
+       0.22
+      ],
+      [
+       202,
+       44,
+       0.4
+      ],
+      [
+       198,
+       16,
+       0.4
+      ],
+      [
+       192,
+       -4,
+       0.34
+      ]
+     ],
+     "n": 5,
+     "w": 0.11,
+     "root": 0.45,
+     "rag": 0.2
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      180,
+      48,
+      0.05
+     ],
+     "way": [
+      180,
+      53,
+      0.22
+     ],
+     "r": 0.07,
+     "dye": 8011808
+    }
+   ]
+  },
+  "hair": 8405007
  },
  "Theldurin the Lost": {
   "cls": "rogue",
@@ -1588,8 +2635,7 @@
   "sex": "he",
   "look": {
    "skin": 4,
-   "dye": 9,
-   "hair": "Long"
+   "dye": 9
   },
   "worn": {
    "chest": "leather732",
@@ -1856,18 +2902,82 @@
     }
    ]
   },
-  "_verdict": ""
+  "_verdict": "9 of 10 found: black hair, sweeping moustache, plaited and bound beard, faded overalls, charcoal sleeves, spiked bracers, shell clasp, patched knees, laced boots with sewn uppers. Missing: his crooked staff. Strays: hair catches the light greyer than WoW's black.",
+  "empty": true,
+  "_needs": "Crooked staff (WoW display 1600): a bent pole of brown wood as tall as he is, its top hooked over like a goat foot, the grip bound in teal cord",
+  "hairdo": {
+   "cap": [
+    42,
+    30,
+    12,
+    0,
+    -10
+   ],
+   "thick": 0.075,
+   "part": 0,
+   "hang": [
+    0,
+    0.24,
+    0.44,
+    0.5,
+    0.54
+   ],
+   "flare": 0.17,
+   "ends": 0.25,
+   "locks": [
+    {
+     "p": [
+      [
+       36,
+       46,
+       0.06
+      ],
+      [
+       64,
+       18,
+       0.09
+      ],
+      [
+       78,
+       -14,
+       0.12
+      ],
+      [
+       80,
+       -36,
+       0.24
+      ]
+     ],
+     "w": 0.09,
+     "both": true
+    }
+   ]
+  },
+  "hair": 1052171
  },
  "Ragged John": {
-  "cls": "",
+  "cls": "rogue",
   "race": "dwarf",
   "sex": "he",
   "look": {
    "skin": 0,
-   "dye": 4
+   "dye": 4,
+   "hair": "Braid"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather733",
+   "shoulders": "leather733",
+   "hands": "leather733",
+   "waist": "leather733",
+   "legs": "leather733",
+   "feet": "leather733",
+   "head": "leather733"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare",
+   "wrists": "bare"
+  },
   "_sheet": 733,
   "_wow": {
    "place": "BurningSteppes",
@@ -1885,18 +2995,130 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "facial": {
+   "shell": {
+    "lip": 0,
+    "chin": 15,
+    "cheeks": true,
+    "thick": 1.7,
+    "out": 0.5,
+    "hang": 0.85,
+    "point": 0.7,
+    "wide": 0.6,
+    "top": 33
+   },
+   "locks": [
+    {
+     "p": [
+      [
+       0,
+       37,
+       0.14
+      ],
+      [
+       0,
+       38,
+       0.14,
+       0,
+       -0.12,
+       0.16
+      ],
+      [
+       0,
+       38,
+       0.14,
+       0,
+       -0.26,
+       0.23
+      ]
+     ],
+     "w": 0.05,
+     "root": 0.3,
+     "tip": 0.9
+    },
+    {
+     "p": [
+      [
+       0,
+       38,
+       0.14,
+       0,
+       -0.27,
+       0.23
+      ],
+      [
+       0,
+       38,
+       0.14,
+       0,
+       -0.33,
+       0.26
+      ],
+      [
+       0,
+       38,
+       0.14,
+       0,
+       -0.42,
+       0.28
+      ]
+     ],
+     "w": 0.055,
+     "root": 0.7,
+     "tip": 0.1
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      0,
+      38,
+      0.14,
+      0,
+      -0.25,
+      0.23
+     ],
+     "way": [
+      0,
+      38,
+      0.14,
+      0,
+      -0.33,
+      0.25
+     ],
+     "r": 0.05,
+     "dye": 8011808
+    }
+   ]
+  },
+  "_verdict": "12 of 13 found: eyepatch, bald crown, bound braid behind, long russet beard, two-fold ochre shoulders with studded brown, harness, mustard shirt, belt of tools, ragged shorts, bare knees, black gauntlets, buckled boots. Missing: the Bowie Knife. Strays: the shoulders hang lower than WoW's and hide most of the bare arm; the eyepatch strap stands a little off his temples.",
+  "empty": true,
+  "_needs": "Bowie Knife (WoW display 6434): a broad pale steel blade, clipped point, three saw teeth in its back near the hilt, bronze oval guard, handle in gilt-brown rings",
+  "_covers": ""
  },
  "Mountaineer Stormpike": {
-  "cls": "",
+  "cls": "rogue",
   "race": "dwarf",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 7
+   "dye": 7,
+   "hair": "Bald"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather734",
+   "hands": "leather734",
+   "waist": "leather734",
+   "legs": "leather734",
+   "feet": "leather734",
+   "head": "leather734"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare",
+   "wrists": "bare"
+  },
   "_sheet": 734,
   "_wow": {
    "place": "LochModan",
@@ -1915,6 +3137,505 @@
     "wrist",
     "gloves"
    ]
-  }
+  },
+  "facial": {
+   "shell": {
+    "lip": 0.05,
+    "join": true,
+    "chin": 15,
+    "cheeks": true,
+    "thick": 1.7,
+    "out": 0.56,
+    "hang": 0.66,
+    "point": 0.7,
+    "wide": 0.5
+   },
+   "locks": [
+    {
+     "p": [
+      [
+       0.6,
+       25.9,
+       0.035
+      ],
+      [
+       6,
+       26.5,
+       0.055
+      ],
+      [
+       12,
+       28,
+       0.055
+      ]
+     ],
+     "w": 0.08,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.8,
+     "d": 0.6
+    },
+    {
+     "p": [
+      [
+       9,
+       27.8,
+       0.06
+      ],
+      [
+       15,
+       30,
+       0.1,
+       0.01,
+       -0.048,
+       0.05
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.03,
+       -0.16,
+       0.08
+      ]
+     ],
+     "w": 0.09,
+     "both": true,
+     "tip": 0.85,
+     "d": 0.7
+    },
+    {
+     "p": [
+      [
+       17,
+       32,
+       0.1,
+       0.03,
+       -0.15,
+       0.08
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.048,
+       -0.31,
+       0.1
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.06,
+       -0.46,
+       0.11
+      ]
+     ],
+     "w": 0.082,
+     "both": true,
+     "root": 1,
+     "tip": 0.9,
+     "braid": true
+    },
+    {
+     "p": [
+      [
+       17,
+       32,
+       0.1,
+       0.06,
+       -0.45,
+       0.11
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.06,
+       -0.56,
+       0.11
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.072,
+       -0.66,
+       0.1
+      ]
+     ],
+     "w": 0.082,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       27,
+       33,
+       0.05
+      ],
+      [
+       27,
+       37,
+       0.07,
+       0.06,
+       -0.06,
+       0.024
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.12,
+       -0.12,
+       0.04
+      ]
+     ],
+     "w": 0.066,
+     "both": true,
+     "tip": 0.85,
+     "d": 0.7
+    },
+    {
+     "p": [
+      [
+       27,
+       38,
+       0.07,
+       0.12,
+       -0.12,
+       0.04
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.135,
+       -0.24,
+       0.06
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.15,
+       -0.36,
+       0.08
+      ]
+     ],
+     "w": 0.066,
+     "both": true,
+     "root": 1,
+     "tip": 0.85,
+     "d": 0.8,
+     "braid": true
+    },
+    {
+     "p": [
+      [
+       27,
+       38,
+       0.07,
+       0.15,
+       -0.35,
+       0.08
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.15,
+       -0.45,
+       0.09
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.165,
+       -0.54,
+       0.09
+      ]
+     ],
+     "w": 0.066,
+     "both": true,
+     "root": 0.85,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.02,
+       0.08
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.24,
+       0.17
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.48,
+       0.235
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.68,
+       0.26
+      ]
+     ],
+     "w": 0.135,
+     "braid": true,
+     "root": 0.9,
+     "tip": 0.75
+    },
+    {
+     "p": [
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.68,
+       0.26
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.86,
+       0.27
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -1.0,
+       0.27
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -1.1,
+       0.26
+      ]
+     ],
+     "w": 0.09,
+     "root": 1,
+     "tip": 0.05,
+     "d": 1,
+     "dye": 12092988
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      17,
+      32,
+      0.1,
+      0.06,
+      -0.44,
+      0.11
+     ],
+     "way": [
+      17,
+      32,
+      0.1,
+      0.06,
+      -0.56,
+      0.11
+     ],
+     "r": 0.078,
+     "dye": 8011808,
+     "both": true
+    },
+    {
+     "at": [
+      17,
+      32,
+      0.1,
+      0.03,
+      -0.13,
+      0.08
+     ],
+     "way": [
+      17,
+      32,
+      0.1,
+      0.04,
+      -0.24,
+      0.085
+     ],
+     "r": 0.092,
+     "dye": 12092988,
+     "both": true
+    },
+    {
+     "at": [
+      17,
+      32,
+      0.1,
+      0.03,
+      -0.22,
+      0.085
+     ],
+     "way": [
+      17,
+      32,
+      0.1,
+      0.04,
+      -0.3,
+      0.09
+     ],
+     "r": 0.086,
+     "dye": 11052188,
+     "both": true
+    },
+    {
+     "at": [
+      27,
+      38,
+      0.07,
+      0.15,
+      -0.34,
+      0.08
+     ],
+     "way": [
+      27,
+      38,
+      0.07,
+      0.15,
+      -0.46,
+      0.09
+     ],
+     "r": 0.063,
+     "dye": 8011808,
+     "both": true
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.66,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.8,
+      0.265
+     ],
+     "r": 0.105,
+     "dye": 12092988
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.73,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.9,
+      0.265
+     ],
+     "r": 0.1,
+     "dye": 11052188
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.8,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.9,
+      0.265
+     ],
+     "r": 0.115,
+     "dye": 12092988
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.88,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -1.0,
+      0.265
+     ],
+     "r": 0.135,
+     "dye": 12092988
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.95,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -1.1,
+      0.265
+     ],
+     "r": 0.115,
+     "dye": 11052188
+    }
+   ]
+  },
+  "_verdict": "10 of 12 found: green hood with its tail, grey plaited beard in its ferrule, ringed braids, ragged mantle, cloak of gold and green, white scales on the arms, battlement cuffs and boot tops, claws on the jerkin, pale belt with crests, plated breeches over mail. Missing: hammer and shield. Strays: the green mail on his lower sleeve is under the cuffs.",
+  "empty": true,
+  "_needs": "Ornate Metal Hammer, one-handed (WoW display 7438): a blocky gold head with a violet beast painted on its face, a gold finial above and a short gold hoof-shaped claw below; dark wood neck, grip bound in violet between gold collars; and a Kite Metal shield (WoW display 1705): a plain coffin-shaped shield of dull brown-grey steel, flat top, long point, a thick double bevelled rim, a ridge down its middle",
+  "_covers": "he"
  }
 }
