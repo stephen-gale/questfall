@@ -1701,7 +1701,7 @@ export function inRangeFor(s: State, want: AbilityId): boolean {
     return d <= (id === 'scatter' ? RANGED.range : m.reach + PLAYER.radius + 0.5);
   }
   if (isRanged(s.cls)) return near(RANGED.range);
-  if (id === 'charge' && (s.cls === 'paladin' || s.cls === 'dreadknight')) return near(CHARGE.range); // (Hammer of Justice: thrown, close up too)
+  if (id === 'charge' && (s.cls === 'paladin' || s.cls === 'dreadknight') || id === 'execute' && s.cls === 'paladin') return near(CHARGE.range); // (Hammer of Justice and of Wrath: thrown, close up too)
   if (id === 'charge') return near(CHARGE.range + (WEAPON_TYPES[m.weapon].reach ? 3 : 0), CHARGE.min);
   if (id === 'thunderclap') return near(ABILITIES.thunderclap.radius);
   return near(m.reach + PLAYER.radius + 0.5);
@@ -2080,6 +2080,17 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
       const t = tgt && inReach(tgt, 0.5) && casting(tgt) ? tgt : undefined;
       if (!t || p.rage < cost) fail();
       else { attack(t); pay(s, id, cost); if (!moving) p.facing = angleOf(sub(t.pos, p.pos)); ev.push({ type: 'ability', id }); interrupt(s, t, id, ev); }
+    } else if (id === 'execute' && s.cls === 'paladin') {
+      // Hammer of Wrath: Execute's numbers, thrown (as WoW's; as far as Hammer of Justice).
+      const near = (e: Enemy) => len(sub(e.pos, p.pos)) <= CHARGE.range + ENEMIES[e.type].radius, t = tgt && near(tgt) ? tgt : pickTarget(s, CHARGE.range, aim) ?? undefined;
+      if (!t || p.rage < cost || !finishable(p, t)) fail();
+      else {
+        attack(t); pay(s, id, cost); p.gcd = gcdOf(s.cls, s.style, s.paced); p.sure = undefined;
+        if (!moving) p.facing = angleOf(sub(t.pos, p.pos));
+        p.action = { kind: 'recover', t: 0, dur: HAMMER.recover };
+        fire(s, { kind: 'hammer', mine: true, owner: 0, from: p.pos, dir: norm(sub(t.pos, p.pos)), speed: HAMMER.speed, damage: 0, ability: 'execute', target: t.id }, ev);
+        ev.push({ type: 'ability', id });
+      }
     } else {
       // Rend, Sunder Armor, Overpower, Execute: at your target (or the nearest) in reach.
       const t = tgt && inReach(tgt, 0.5) ? tgt : pickTarget(s, mm.reach + 1.5, aim) ?? undefined;
@@ -2444,7 +2455,8 @@ function castSkill(s: State, p: Player, id: SkillId, tgt: Enemy | undefined, aim
     fire(s, { kind: boltOf(s), mine: true, owner: 0, from: p.pos, dir: norm(sub(t.pos, p.pos)), speed: RANGED.arrow * 1.2, damage: 0, ability: id, target: t.id }, ev);
     ev.push({ type: 'shoot' });
     if (k.move === 'back') { const away = norm(sub(p.pos, t.pos)); p.action = { kind: 'dash', t: 0, dur: DASH.time, dir: away }; }
-  } else if (t && !k.range && !k.pet) p.action = { kind: 'ability', id: (k.damage ?? 0) >= 1.5 ? 'execute' : k.damage ? 'overpower' : 'rend', t: 0, target: t.id, hit: false, skill: id };
+  } else if (t && k.flies) fire(s, { kind: 'spell', mine: true, owner: 0, from: p.pos, dir: norm(sub(t.pos, p.pos)), speed: RANGED.arrow, damage: 0, ability: id, target: t.id }, ev);
+  else if (t && !k.range && !k.pet) p.action = { kind: 'ability', id: (k.damage ?? 0) >= 1.5 ? 'execute' : k.damage ? 'overpower' : 'rend', t: 0, target: t.id, hit: false, skill: id };
   else if (!ranged && k.radius && !t) p.action = { kind: 'clap', t: 0, hit: false, skill: id };
   else landSkill(s, id, t ?? null, at, ev);
 }
@@ -2672,6 +2684,7 @@ function updateShots(s: State, ev: GameEvent[]) {
           // Hammer of Justice: for its own target (it passes others by); lands as Charge does.
           if (sh.target !== undefined && sh.target !== e.id && s.enemies.some(o => o.id === sh.target && targetable(o))) continue;
           gone = true; aggroCamp(s, e.camp);
+          if (sh.ability === 'execute') { ev.push({ ...shotHit(sh), pos: { ...e.pos } } as GameEvent); abilityHit(s, p, e, 'execute', ev); continue; } // (Hammer of Wrath)
           ev.push({ type: 'shotHit', kind: sh.kind, pos: { ...sh.pos } });
           chargeImpact(s, p, e, ev, { ...e.pos });
           continue;

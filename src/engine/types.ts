@@ -31,7 +31,7 @@ export type PlayerAction =
 /** Anything flying: archers' bolts, skeleton mages' fireballs, and shots parried back. */
 export interface Shot {
   id: number; kind: 'spear' | 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex' | 'shadow' | 'moonfire' | 'arrow' | 'spell' | 'hammer'; // (arrow: the Archer's; spell: the casters' bolts, the same rules; hammer: the Paladin's Hammer of Justice)
-  ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'rapidfire' | 'killshot' | 'charge' | SkillId; // an Archer's ability's arrow (else Auto Shot); charge: Hammer of Justice
+  ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'rapidfire' | 'killshot' | 'charge' | 'execute' | SkillId; // an Archer's ability's arrow (else Auto Shot); charge: Hammer of Justice; execute: Hammer of Wrath
   target?: number; // (Multi-Shot's: the enemy it's for, so it passes others by)
   part?: number; early?: true; // (a channel's: this much of what the move does; early: not its last, so nothing that comes once a cast comes with it)
   fall?: number; // (Rain of Fire's: seconds till it comes down out of the sky on its target, following it; it never flies along the ground)

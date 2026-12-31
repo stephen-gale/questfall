@@ -23,7 +23,7 @@ export const SKILL_SOUNDS: Record<SkillId, Sound> = {
   earthquake: { cast: 's_quake', tick: 's_quake' },
   flashoflight: { land: 's_heal' }, divinestorm: { cast: 'p_whirlwind', land: 's_light' }, avengersshield: { cast: 's_shieldThrow', land: 'p_block' }, exorcism: { cast: 'cast_holy', land: 's_light' }, crusaderstrike: { land: 'land_holy' },
   divineshield: { land: 's_ward' }, avengingwrath: { cast: 's_wings' },
-  gravehunger: { land: 's_drain' }, defiledground: { cast: 's_curse', tick: 'land_shadow' }, boneward: { land: 's_ward' }, hoarblast: { cast: 'cast_frostbolt', land: 's_freeze' }, runebreaker: { land: 'p_crit' }, plaguebolt: { cast: 's_curse', land: 's_poison' },
+  gravehunger: { land: 's_drain' }, defiledground: { cast: 's_curse', tick: 'land_shadow' }, boneward: { land: 's_ward' }, hoarblast: { cast: 'cast_frostbolt', land: 's_freeze' }, runebreaker: { land: 'p_crit' }, plaguebolt: { shot: 'curse', land: 's_poison' },
   barrowlegion: { cast: 's_howl', tick: 'land_shadow' },
   mangle: { land: 's_bleed' }, rip: { land: 's_bleed' }, frenziedregeneration: { land: 's_regrow' }, thrash: { cast: 'p_whirlwind', land: 's_bleed' }, wildcharge: { land: 's_bleed' }, savageroar: { cast: 's_roar' }, berserk: { cast: 's_roar', tick: 'p_whirlwind' },
 };

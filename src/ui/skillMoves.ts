@@ -11,10 +11,10 @@ import { BEATS } from './moves';
 export interface Act extends Clip { time: number; turns?: number; lean?: number; slow?: true }
 const of = (clip: keyof typeof BEATS, time = 0.6, over: Partial<Act> = {}): Act => ({ clip, ...BEATS[clip], time, ...over });
 
-// A caster's: a bolt off the hand, one thrown with the whole arm, hands raised to the sky or in prayer, and a crouch that
+// A caster's: a bolt off the wand, one thrown with the whole arm, hands raised to the sky or in prayer, and a crouch that
 // bursts open (a ring of frost, a scream).
-const bolt = of('Spellcast_Shoot', 0.55, { from: 0.16, lean: 0.1 }), hurl = of('Throw', 0.6, { from: 0.56 });
-/** A spell from the empty hand, held out at its target a moment: what's struck where it stands, not thrown at. */
+const hurl = of('Throw', 0.6, { from: 0.56 });
+/** A spell from the empty hand, held out at its target a moment, whether it flies or strikes where the target stands (WoW's SpellCastDirected: Steve 2026-12-31, "put their hand out to cast, not fire their wand"). */
 const palm = of('Cast_Hand', 0.7, { from: 0.16, lean: 0.1 });
 const raise = of('Spellcast_Raise', 0.95, { from: 0.2, to: 1.5, slow: true }), burst: Act = { clip: 'Summon', from: 2.6, impact: 3.05, to: 3.7, time: 0.7 };
 // The melee classes': their style's blows, and a few of the body's own.
@@ -33,25 +33,25 @@ const MOVES: Partial<Record<AbilityId, Move>> = {
   whirlwind: s => whirl(s), fanofknives: s => whirl(s), kick, vanish: flourish, instantpoison: flourish, ambush: s => STAB[s], envenom: s => CHOP[s], gouge: s => (s === 'dual' ? STAB.shield : STAB[s]),
   shadowstep: s => STAB[s], sliceanddice: flourish, killingspree: s => whirl(s),
   // The Paladin.
-  hammerjustice: hurl, consecration: { ...CHOP.shield, time: 0.55, from: 0.4 }, holywrath: burst, rebuke: s => (s === 'shield' ? bash : punch), flashoflight: raise, divinestorm: s => whirl(s),
-  avengersshield: hurl, exorcism: hurl, crusaderstrike: s => SLASH[s], divineshield: raise, avengingwrath: burst,
+  judgement: palm, hammerjustice: hurl, hammerwrath: hurl, consecration: { ...CHOP.shield, time: 0.55, from: 0.4 }, holywrath: burst, rebuke: s => (s === 'shield' ? bash : punch), flashoflight: raise, divinestorm: s => whirl(s),
+  avengersshield: hurl, exorcism: palm, crusaderstrike: s => SLASH[s], divineshield: raise, avengingwrath: burst,
   // The Death Knight.
-  gravegrip: hurl, marrowcleave: s => SLASH[s], gravechill: burst, throttle: punch, gravehunger: s => STAB[s], defiledground: burst, boneward: raise, hoarblast: hurl, runebreaker: s => CHOP[s], plaguebolt: hurl, barrowlegion: raise,
+  gravegrip: palm, marrowcleave: s => SLASH[s], gravechill: burst, throttle: palm, gravehunger: s => STAB[s], defiledground: burst, boneward: raise, hoarblast: palm, runebreaker: s => CHOP[s], plaguebolt: palm, barrowlegion: raise,
   // The Mage.
-  frostbolt: hurl, pyroblast: hurl, nova: burst, counterspell: bolt, coneofcold: burst, manashield: raise, blizzard: raise, flamestrike: raise, presence: raise, meteor: raise, blink: bolt,
+  nova: burst, coneofcold: burst, manashield: raise, blizzard: raise, flamestrike: raise, presence: raise, meteor: raise,
   // The Priest.
-  smite: palm, holyfire: hurl, holynova: raise, psychicscream: burst, flashheal: raise, mindsear: raise, swdeath: hurl, powerinfusion: raise, halo: burst,
+  psychicscream: burst, flashheal: raise, mindsear: raise, powerinfusion: raise, halo: burst,
   // The Warlock.
-  shadowbolt: hurl, rainoffire: raise, howl: burst, drainsoul: raise, seedofcorruption: hurl, chaosbolt: hurl, soulfire: hurl, inferno: raise,
+  rainoffire: raise, howl: burst, inferno: raise,
   // The Shaman.
-  chainlightning: raise, earthbind: burst, elemastery: hurl, magmatotem: burst, healingstream: raise, lavaburst: hurl, windfury: raise, thunderstorm: burst, healingwave: raise, earthquake: burst,
+  earthbind: burst, magmatotem: burst, healingstream: raise, windfury: raise, thunderstorm: burst, healingwave: raise, earthquake: burst,
 };
 /** What a class's body does for one of its own skills. Null: its style's own swing, or (the Hunter) a shot. */
 export function actOf(cls: ClassId, id: AbilityId, style: Style): Act | null {
   const m = MOVES[id];
   if (m) return typeof m === 'function' ? m(style) : m;
   if (cls === 'archer') return HUNTER[id] ?? null;
-  if (cls === 'mage' || cls === 'priest' || cls === 'warlock' || cls === 'shaman') return bolt;
+  if (cls === 'mage' || cls === 'priest' || cls === 'warlock' || cls === 'shaman') return palm;
   return null;
 }
 /** The Hunter's: how far she leans back into a heavy shot (rad), and what isn't a shot at all: a trap set at her feet,

@@ -24,16 +24,17 @@ const FLIGHT: Partial<Record<AbilityId, Thrown>> = {
   rapidfire: f('arrow', 0xffd838, 0xfffbe0, 0.5, 8), killshot: f('arrow', 0xff3020, 0xffe0c0, 0.75, 9), aimedshot: f('arrow', 0xffa226, 0xffffff, 0.75, 9), explosiveshot: f('fire', 0xff6a10, 0xffe8a0, 0.42),
   disengage: f('arrow', 0x60c8ff, 0xf0fcff, 0.5, 7), chimerashot: f('arrow', 0x60e050, 0xf0ffd8, 0.85, 9),
   // The Mage's.
-  fireblast: f('fire', 0xff6a10, 0xfff0a0, 0.6), missiles: f('dart', 0xb060ff, 0xfaf0ff, 0.42, 6), frostbolt: f('ice', 0x48b4ff, 0xf0fcff, 0.52), ignite: f('fire', 0xff4a10, 0xffd080, 0.42),
+  missiles: f('dart', 0xb060ff, 0xfaf0ff, 0.42, 6), frostbolt: f('ice', 0x48b4ff, 0xf0fcff, 0.52),
   icelance: f('ice', 0x78d8ff, 0xffffff, 0.75, 7), pyroblast: f('fire', 0xff4a10, 0xffe8b0, 1.05), blink: f('dart', 0xc070ff, 0xfaf0ff, 0.5, 6),
   // The Priest's.
-  mindblast: f('shadow', 0x9040f0, 0xf0d8ff, 0.62), holynova: f('holy', 0xffa226, 0xffffff, 0.4, 4), swpain: f('shadow', 0x7a2ad0, 0xe0c0ff, 0.45), mindflay: f('dart', 0x8a40e0, 0xf0dcff, 0.3, 4),
-  holyfire: f('fire', 0xffb020, 0xffffe0, 0.85), devouringplague: f('shadow', 0x7a3ac0, 0xb8f070, 0.6), swdeath: f('shadow', 0xa028f0, 0xffffff, 0.75), penance: f('holy', 0xffb43c, 0xffffff, 0.5, 6),
+  mindflay: f('dart', 0x8a40e0, 0xf0dcff, 0.3, 4), penance: f('holy', 0xffb43c, 0xffffff, 0.5, 6),
   // The Warlock's.
-  shadowbolt: f('shadow', 0x8a34e8, 0xf0ccff, 0.75), deathcoil: f('shadow', 0x48c028, 0xe4ffb8, 0.68), corruption: f('shadow', 0x58a028, 0xd0ff90, 0.42), shadowburn: f('fire', 0xa030ff, 0xffd8ff, 0.68), drainsoul: f('shadow', 0x7a5aff, 0xe4dcff, 0.42),
-  immolate: f('fire', 0xff5a10, 0xffe090, 0.52), drainlife: f('dart', 0x58e038, 0xeaffd0, 0.3, 4), curseofagony: f('shadow', 0xa038d8, 0xffb8f0, 0.5), seedofcorruption: f('shadow', 0x70c828, 0xf0ffa0, 0.68), chaosbolt: f('fire', 0x50f030, 0xf4ffc8, 0.95), soulfire: f('fire', 0xff5010, 0xfff0a0, 1.15),
+  shadowbolt: f('shadow', 0x8a34e8, 0xf0ccff, 0.75), deathcoil: f('shadow', 0x48c028, 0xe4ffb8, 0.68), drainsoul: f('shadow', 0x7a5aff, 0xe4dcff, 0.42),
+  drainlife: f('dart', 0x58e038, 0xeaffd0, 0.3, 4), seedofcorruption: f('shadow', 0x70c828, 0xf0ffa0, 0.68), chaosbolt: f('fire', 0x50f030, 0xf4ffc8, 0.95), soulfire: f('fire', 0xff5010, 0xfff0a0, 1.15),
   // The Shaman's (a bolt of lightning is drawn from his hand to its mark as it's cast: only its spark goes with it).
-  lightningbolt: f('spark', 0x6aa8ff, 0xffffff, 0.42, 4), frostshock: f('ice', 0x58d4ff, 0xf4ffff, 0.6), chainlightning: f('spark', 0x80c0ff, 0xffffff, 0.34, 3), flameshock: f('fire', 0xff6010, 0xffe090, 0.52), earthshock: f('spark', 0xb8b040, 0xffffd8, 0.5, 4), elemastery: f('spark', 0x50a0ff, 0xffffff, 0.75, 5), lavaburst: f('lava', 0xff6a10, 0xffe060, 0.72, 5),
+  lightningbolt: f('spark', 0x6aa8ff, 0xffffff, 0.42, 4), elemastery: f('spark', 0x50a0ff, 0xffffff, 0.75, 5), lavaburst: f('lava', 0xff6a10, 0xffe060, 0.72, 5),
+  // The Death Knight's.
+  plaguebolt: f('shadow', 0x7ab030, 0xeaffb0, 0.75, 6),
 };
 /** The wand's or staff's bolt, by class; the Hunter's plain arrow has the faintest streak. */
 const PLAIN: Partial<Record<ClassId, Thrown>> = {
@@ -54,7 +55,9 @@ export class SkillLooks {
   stream(to: Spot, colour: number, core: number) { const mine = this.channel; this.fx.beams.add('drain', this.chest(to), this.hand, colour, core, 0.5, 0.75, 0, () => mine > 0 && this.channel === mine); }
 
   // ---- the pieces ----
-  hand = () => { const m = this.me(); return new THREE.Vector3(m.x, 1.25, m.z); };
+  /** Where the hand held out in a cast is (null: none is). */
+  held: THREE.Vector3 | null = null;
+  hand = () => { if (this.held) return this.held.clone(); const m = this.me(); return new THREE.Vector3(m.x, 1.25, m.z); };
   chest(o: Spot) { return () => { const p = o.at?.(); return new THREE.Vector3(p?.x ?? o.x, 1 * o.k, p?.z ?? o.z); }; }
   mark(shape: Shape, o: Spot, size: number, colour: number, opt: Parameters<Fx['marks']['add']>[6] & { y?: number } = {}) { this.fx.marks.add(shape, o.x, (opt.y ?? 1) * o.k, o.z, size * o.k * (opt.flat ? 1 : 1.2), colour, opt); }
   /** A blade's cut across it, at `turn`, `flip`ped to run the other way. */
@@ -103,7 +106,7 @@ export class SkillLooks {
 
   /** The light held in the hand a spell's cast from, `t` s into it, at `at`. */
   palm(id: AbilityId, t: number, at: THREE.Vector3) {
-    const c = PALM[id], life = 0.55; if (!c || t > life) return;
+    const c = PALM[id] ?? (FLIGHT[id] && [FLIGHT[id].colour, FLIGHT[id].core]), life = 0.55; if (!c || t > life) return;
     const u = t / life, a = Math.min(1, (1 - u) * 1.6);
     this.fx.marks.put('star', at.x, at.y, at.z, 0.34 + 0.16 * Math.sin(Math.PI * Math.min(1, u * 2)), c[0], c[1], 0.2 + u * 0.4, a, t * 2, 0, false, 1, 0.12); // (in the hand itself: her head hides it, when it's in the way)
   }
@@ -138,7 +141,12 @@ export class SkillLooks {
 }
 
 /** What shines in the hand of each spell cast from it: its colour and its light (WoW's Holy_Precast_Low_Hand and the like). */
-const PALM: Partial<Record<AbilityId, [number, number]>> = { smite: [0xffa226, 0xfffbe0] };
+const PALM: Partial<Record<AbilityId, [number, number]>> = {
+  smite: [0xffa226, 0xfffbe0], mindblast: [0x9040f0, 0xf0d8ff], holynova: [0xffa226, 0xffffff], swpain: [0x7a2ad0, 0xe0c0ff], holyfire: [0xffb020, 0xffffe0], silence: [0x9a50f0, 0xf0d8ff], devouringplague: [0x7a3ac0, 0xb8f070], swdeath: [0xa028f0, 0xffffff],
+  fireblast: [0xff6a10, 0xfff0a0], ignite: [0xff4a10, 0xffd080], counterspell: [0xb070ff, 0xf4e8ff], corruption: [0x58a028, 0xd0ff90], shadowburn: [0xa030ff, 0xffd8ff], immolate: [0xff5a10, 0xffe090], curseofagony: [0xa038d8, 0xffb8f0], spelllock: [0x60d030, 0xf0ffc0],
+  frostshock: [0x58d4ff, 0xf4ffff], flameshock: [0xff6010, 0xffe090], earthshock: [0xb8b040, 0xffffd8], chainlightning: [0x80c0ff, 0xffffff], windshear: [0x90d8ff, 0xffffff],
+  judgement: [0xffa226, 0xfffbe0], exorcism: [0xffb43c, 0xfffbe0], gravegrip: [0x7fa86a, 0xe4f0d0], hoarblast: [0x70ccff, 0xffffff], throttle: [0x70ccff, 0xf4ffff],
+};
 
 type Lasts = 'fire' | 'blood' | 'poison' | 'shadow' | 'curse';
 /** What each class's first damage over time looks like on whom it's on (its twin of Rend or Serpent Sting). */
@@ -156,7 +164,6 @@ const CAST: Partial<Record<AbilityId, Cast>> = {
   shadowstep: (l, _me, to) => { if (to) l.puff(to, 0x6a30c8, 0xd8b0ff, 1.3); },
   // The Death Knight's.
   gravegrip: (l, _me, to) => { if (to) { l.fx.beams.add('drain', l.chest(to), l.hand, 0x7fa86a, 0xe4f0d0, 0.45, 0.7); l.mark('void', to, 1.1, 0x7fa86a, { life: 0.4, grow: 0.3 }); } },
-  plaguebolt: (l, _me, to) => { if (to) l.fx.beams.add('ray', l.hand, l.chest(to), 0x8ab838, 0xe8ffb0, 0.3, 0.45); },
   // The Hunter's.
   rapidfire: (l, me) => l.star({ ...me, x: me.x }, 0xffd838, 0.6), killshot: (l, me) => l.star(me, 0xff4020, 0.8), aimedshot: (l, me) => l.star(me, GOLD, 0.8), chimerashot: (l, me) => l.star(me, 0x70e050, 0.9),
   disengage: (l, me) => { l.fx.smoke.puff(me.x, me.z, 0.5, 5, l.fx.rubble.dust(), { size: 0.95, out: 1.2, alpha: 0.5 }); l.mark('gust', me, 1.2, 0xc8e8f0, { y: 0.3, flat: true, life: 0.45 }); },
@@ -166,7 +173,6 @@ const CAST: Partial<Record<AbilityId, Cast>> = {
   // The Priest's.
   penance: (l, _me, to) => { if (to) for (let i = 0; i < 3; i++) l.fx.beams.add('ray', l.hand, l.chest(to), 0xffa226, WHITE, 0.24, 0.34, i * 0.12); },
   mindflay: (l, _me, to) => { if (to) l.stream(to, 0x9040f0, 0xf0d8ff); },
-  holyfire: (l, me) => l.mark('sun', me, 0.9, 0xffb020, { life: 0.4, y: 1.3 }),
   // The Warlock's.
   drainlife: (l, _me, to) => { if (to) l.stream(to, 0x48e030, 0xf0ffd8); },
   drainsoul: (l, _me, to) => { if (to) l.stream(to, 0x7050ff, 0xe8e0ff); },
@@ -175,11 +181,9 @@ const CAST: Partial<Record<AbilityId, Cast>> = {
   // The Shaman's.
   lightningbolt: (l, _me, to) => { if (to) l.bolt(l.hand, l.chest(to)); },
   chainlightning: (l, _me, _to, all) => { let from = l.hand as () => THREE.Vector3; all.forEach((o, i) => { const to = l.chest(o); l.bolt(from, to, 0x70b8ff, 0.7, i * 0.05, 0.42); from = to; }); },
-  earthshock: (l, _me, to) => { if (to) l.bolt(l.hand, l.chest(to), 0xa8b030, 0.6); },
   elemastery: (l, me, to) => { l.sky(me, 0x4a90ff, 1.1); if (to) l.bolt(l.hand, l.chest(to), 0x4a90ff, 1.15, 0.06, 0.4); },
   // The Paladin's.
   consecration: (l, me) => { l.pillar(me, 0xffa226, 3.6, 0.9, 0.5); l.mark('sun', { ...me, k: 1 }, 2, 0xffa226, { y: 0.15, flat: true, life: 0.6 }); },
-  hammerwrath: (l, me) => l.mark('sun', me, 0.8, GOLD, { life: 0.35, y: 1.3 }),
 };
 
 /** A blow of an axe or sword with weight behind it: the cut, the flash where it bites, and blood. */
@@ -293,7 +297,7 @@ const LAND: Partial<Record<AbilityId, Land>> = {
   judgement: (l, o) => { l.mark('hammer', o, 1, 0xffa226, { core: 0xfffbe0, y: 1.9, life: 0.55, vy: -1.6, turn: 0.25 }); l.mark('sun', o, 1.15, 0xffa226, { life: 0.45, delay: 0.06 }); },
   hammerjustice: (l, o) => { l.mark('hammer', o, 1.05, 0xffa226, { core: 0xfffbe0, y: 2, life: 0.8 }); l.star(o, 0xffa226, 1.3); },
   reckoning: (l, o) => { l.cut(o, 0xffa226, 1.6, -0.6); l.mark('sun', o, 1.2, 0xffa226, { life: 0.45 }); },
-  hammerwrath: (l, o) => { l.mark('hammer', o, 1.5, 0xff9c1c, { core: 0xfffbe0, y: 2.6, life: 0.5, vy: -4.2, turn: 0.35 }); l.sky(o, 0xffa226, 0.9, 0.08); l.mark('sun', o, 1.5, 0xffa226, { life: 0.5, delay: 0.14 }); l.fx.scorch(o.x, o.z, 1.4, 0xffc040); },
+  hammerwrath: (l, o) => { l.star(o, 0xffc040, 2, WHITE); l.mark('sun', o, 1.6, 0xffa226, { life: 0.5 }); l.pillar(o, 0xffa226, 5, 0.9, 0.5, 0xfffbe0); l.sparks(o, 14, 0xffe890); l.ring(o, 3, 0xffa226, 0.4, 0.25); l.fx.scorch(o.x, o.z, 1.4, 0xffc040); },
   rebuke: (l, o) => { l.star(o, 0xffb43c, 0.9); l.broken(o, 0xffa226); },
   flashoflight: (l) => { const m = l.me(); l.pillar(m, 0xffb43c, 6, 0.95, 0.6); l.mark('sun', { ...m, k: 1 }, 1.1, 0xffa226, { life: 0.5, y: 1.2 }); l.heal(m, 0xffe890); },
   divinestorm: (l, o, r) => { for (const [t, c] of [[0, 0xffa226], [2.1, 0xffb43c], [4.2, 0xffa226]] as const) l.fx.slash(new THREE.Vector3(o.x, 0, o.z), t + Math.random(), 2.4, r * 0.85, c); for (let i = 0; i < 4; i++) { const a = i / 4 * 6.28 + 0.7; l.fx.marks.add('hammer', o.x + Math.sin(a) * r * 0.55, 1.5, o.z + Math.cos(a) * r * 0.55, 0.7, 0xffa226, { core: 0xfffbe0, life: 0.55, spin: 7, turn: a, delay: i * 0.03 }); } l.ring(o, r, 0xffa226, 0.4, 0.3); l.fx.embers(o.x, o.z, r * 0.8, 10, 0xffa226); },

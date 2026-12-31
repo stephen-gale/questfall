@@ -1742,6 +1742,8 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
   at level 20, as the Warrior's.
 
 ## Mage
+
+Every caster's spell WoW gives no missile strikes its target where it stands, 0.1 s from the press (`DIRECT`, `tuning.ts`; Steve 2026-12-31); the rest fly from the free hand.
 The third class (Change character → New character → Mage), her own character as the Hunter is, and **the Hunter's twin
 move for move**: the same rules and numbers under Classic WoW's mage spells, so the two ranged classes match and both
 match the Warrior. She wears **cloth** (60% of plate's armour, as leather), fights from range with a **staff or wand**
@@ -1979,7 +1981,7 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 | Judgement of the Crusader | 14 | 0 | A passive, as Sunder Armor: every Judgement leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Reckoning | 12 | 0 | As Overpower: ready once his target dodges or parries (it goes when nothing is fighting him), 1.6 units, +25% chance to crit |
 | Holy Wrath | 26 | 20 | As Thunder Clap: 3.63 units to everything within 5 m, and they act at 55% speed for 10 s. 4 s cooldown |
-| Hammer of Wrath | 34 | 0 | As Execute: only on a target under 20% health, 3 units |
+| Hammer of Wrath | 34 | 0 | As Execute, but thrown, as far as Hammer of Justice (WoW's is thrown): only on a target under 20% health, 3 units |
 | Rebuke | 22 | 0 | As Pummel: breaks off his target's spell, 6 s without casting |
 | Flash of Light | 10 | 25 | Heals 20% of your health. 8 s cooldown |
 | Divine Storm | 18 | 25 | 2.5 units to everything within 4 m; heals 8% of your health. 6 s cooldown, 2 charges |
@@ -2023,7 +2025,7 @@ He works as the Warrior does move for move (`TWIN`), with four things of his own
 | Howling Blast | 28 | 25 | Within 10 m: 2.1 units to everything within 5 m of the target, each left with a disease: 4 ticks, 1 s apart, of 0.35 units (Death Strike and Obliterate do more for it). 6 s cooldown, 2 charges |
 | Soul Reaper | 34 | 0 | As Execute: only on a target under 20% health, 3 units |
 | Obliterate | 36 | +30 | The other big button: 1.4 units, 0.4 more for each sickness. 5 s cooldown, 2 charges |
-| Death Coil | 40 | 20 | Within 12 m: 2.4 units, then 0.4 a second for 4 s. 6 s cooldown |
+| Death Coil | 40 | 20 | A bolt flying to a target within 12 m: 2.4 units, then 0.4 a second for 4 s. 6 s cooldown |
 | Army of the Dead | 50 | 40 | 0.95 units within 5 m of him, 8 times over 3.2 s, going with him. 20 s cooldown |
 
 ## Shaman

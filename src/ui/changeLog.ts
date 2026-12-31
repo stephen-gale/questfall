@@ -7,7 +7,7 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-31', lines: [
     'Mountains, cliffs and caves in all 62 zones redrawn from WoW\'s real terrain',
     'Druids\' bear and cat are WoW\'s own; Hunters can tame any beast they slay, 32 families',
-    'Smite is light that strikes your enemy where it stands, cast from an outstretched hand',
+    'Spells are cast from an outstretched hand, and strike or fly as in WoW, Smite first',
     'Mobs attack on sight, or leave you be, as in WoW, and stand at WoW\'s sizes, bosses too',
     'Forty more WoW suits, two at every level; far fewer repeats; no gaps behind the neck',
     '1,300 mobs and 187 villains and champions have WoW\'s own bodies, colours, armour and hair',

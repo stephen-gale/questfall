@@ -33,6 +33,7 @@ export interface Skill {
   move?: 'leap' | 'step' | 'back'; // rush in, appear behind the target, or spring away from it
   fall?: true; // it falls out of the sky (SKILL_FALL s), or breaks out of the ground, on the spot the target stood
   pet?: true; // your pet does it (its bite's look, wherever it stands)
+  flies?: true; // a melee class's own bolt, flying to its target (a caster's does anyway, but for DIRECT's)
   petNext?: { n: number; bonus: number }; // your pet's next `n` bites hit this much harder
 }
 /** How many of a counted skill's `n` blows are its last: its button shakes at each (Steve 2026-12-28). */
@@ -126,7 +127,7 @@ export const SKILLS = table({
   boneward: { name: 'Bone Shield', level: 24, rage: 20, aim: 'self', guard: 0.22, cooldown: 12, line: 'Absorbs damage until broken' },
   hoarblast: { name: 'Howling Blast', level: 28, rage: 25, aim: 'target', range: 10, radius: 5, damage: 2.1, dot: { ticks: 4, every: 1, damage: 0.35 }, cooldown: 6, charges: 2, line: 'Damages your target and all enemies near it and infects them with a disease' },
   runebreaker: { name: 'Obliterate', level: 36, rage: -GIVES, aim: 'target', damage: 1.4, perDot: 0.4, cooldown: 5, charges: 2, line: 'Damages your target. Deals more for each of your diseases on it. Generates Runic Power' },
-  plaguebolt: { name: 'Death Coil', level: 40, rage: 20, aim: 'target', range: 12, damage: 2.4, dot: { ticks: 4, every: 1, damage: 0.4 }, cooldown: 6, line: 'Damages your target from range, dealing further damage over time' },
+  plaguebolt: { name: 'Death Coil', level: 40, rage: 20, aim: 'target', range: 12, flies: true, damage: 2.4, dot: { ticks: 4, every: 1, damage: 0.4 }, cooldown: 6, line: 'Damages your target from range, dealing further damage over time' },
   barrowlegion: { name: 'Army of the Dead', level: 50, rage: 40, aim: 'self', cooldown: 20, ground: { ticks: 8, every: 0.4, radius: 5, damage: 0.95, follow: true }, line: 'Summons the dead to strike nearby enemies as you move' },
 });
 export type SkillId = keyof typeof SKILLS;
