@@ -39,3 +39,4 @@ One file a class for the Warrior, Paladin and Death Knight (done, and the standa
 ## Shoulders and sleeves (2026-12-31)
 - A big shoulder plate leans with the body it's on: an Orc's turned down at the outside, a Tauren's and a Dwarf's less (`TILT`, `LET_OUT`, `laid` in `tailor.py`). Level, a pair stood up round an Orc's head like a clam. Judge a new one on an Orc man, front and back.
 - The sleeve has a place of its own on the sheet (`arm`, `SHEET`). It used to share the boot's, so a suit with both had a dark patch behind the upper arm.
+- **Behind the neck** (Steve 2026-12-31): the clothes, neck and mane under a suit are drawn in there as it's put on, for every suit at once (`BROAD`, `ROBED`, `shrugged`, `napeless`, `maneOut` in `src/ui/gearLook.ts`): Orcs', Dwarves' and Taurens' came out through the back. Mend it there, never suit by suit, and look from behind on those three.

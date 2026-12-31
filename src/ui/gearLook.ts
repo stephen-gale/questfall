@@ -473,7 +473,7 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
   f.body.getObjectByName('Mage_Head')?.traverse(o => {
     const m = o as THREE.Mesh; if (!m.isMesh) return;
     const knotted = (m.userData.knotted ??= m.geometry) as THREE.BufferGeometry;
-    m.geometry = (collar && nape) || covered('ears') ? knotless(knotted) : knotted;
+    m.geometry = race !== 'tauren' && (collar && nape || covered('ears')) ? knotless(knotted) : knotted;
   });
   const head = ['Knight_Head', 'Rogue_Head', 'Mage_Head'].map(k => f.body.getObjectByName(k) as THREE.Mesh | undefined).find(o => o?.isMesh);
   if (!head) { // (a head in several parts, as the Blood Elves')
@@ -486,6 +486,8 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
   const mask = race === 'troll' ? f.body.getObjectByName('Face') as THREE.Mesh | undefined : undefined; // (the painted face, faces.ts)
   if (mask) { const own = (mask.userData.whole ??= mask.geometry) as THREE.BufferGeometry; mask.geometry = covered('nose') && n! >= 100 ? shortNosed(own) : own; }
   if (race === 'dwarf' && covered('ears')) head.geometry = flattened(whole); // (his thick hair came through a hood's side)
+  if (race === 'orc') head.geometry = napeless(head.geometry);
+  if (race === 'tauren' && head.name !== 'Rogue_Head') head.geometry = maneOut(head.geometry, head.name === 'Mage_Head' || !collar);
 }
 
 /** The plain clothes under a suit cut close: their belt, its buckle, pouches and the book on it, and their trim are left off, where a dwarf's came out through it. */
@@ -502,12 +504,41 @@ function unbelted(f: Figure, name: string, off: boolean) {
         for (let i = g.start; i < Math.min(idx.count, g.start + g.count); i += 3) if (!BELT.has(stuff.getX(idx.getX(i)))) kept.push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
         if (whole.groups.length) bare.addGroup(from, kept.length - from, g.materialIndex);
       }
+      const by = name === 'Rogue_Body' ? undefined : BROAD[raceSkin(f).race ?? ''] ?? (name === 'Mage_Body' ? ROBED : undefined); if (by) bare.setAttribute('position', shrugged(whole, by));
       bare.setIndex(kept); bare.boundingBox = whole.boundingBox; bare.boundingSphere = whole.boundingSphere; beltless.set(whole, bare);
     }
     m.geometry = off && bare ? bare : whole;
   });
 }
 
+/** (Not under leather, whose open backs show the shirt.) Whose broad or stooping backs come out through a suit cut close, between the shoulders and at the collar: how far the clothes under it are drawn in there (`back`, `down`: of how tall the trunk is). */
+const BROAD: Partial<Record<string, readonly [back: number, down: number]>> = { dwarf: [0.14, 0.08], tauren: [0.1, 0.1] };
+/** Anyone else's under a robe, whose neck came out behind its collar. */
+const ROBED = [0.08, 0.06] as const;
+/** The trunk with its upper back drawn in, and its collar down behind. Its front, which an open neck shows, stays. */
+function shrugged(g: THREE.BufferGeometry, [back, down]: readonly [number, number]): THREE.BufferAttribute {
+  const at = g.getAttribute('position').clone() as THREE.BufferAttribute, box = new THREE.Box3().setFromBufferAttribute(at), mid = (box.min.z + box.max.z) / 2, tall = box.max.y - box.min.y, deep = mid - box.min.z;
+  for (let i = 0; i < at.count; i++) {
+    const y = (at.getY(i) - box.min.y) / tall, z = at.getZ(i), behind = THREE.MathUtils.smoothstep((mid - z) / deep, 0, 0.45);
+    at.setZ(i, z + (mid - z) * Math.min(1, back * tall / deep) * behind * THREE.MathUtils.smoothstep(y, 0.4, 0.62)); at.setY(i, at.getY(i) - down * tall * behind * THREE.MathUtils.smoothstep(y, 0.72, 0.95));
+  }
+  return at;
+}
+const napes = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>(), manes = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+/** An Orc's head with the thick back of his neck drawn in, which came out between his shoulders through a suit cut close. */
+function napeless(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  let out = napes.get(g); if (out) return out;
+  out = g.clone(); const at = g.getAttribute('position').clone() as THREE.BufferAttribute, box = new THREE.Box3().setFromBufferAttribute(at), tall = box.max.y - box.min.y, mid = box.min.z + (box.max.z - box.min.z) * 0.45;
+  for (let i = 0; i < at.count; i++) { const z = at.getZ(i), low = 1 - THREE.MathUtils.smoothstep((at.getY(i) - box.min.y) / tall, 0.18, 0.32); if (z < mid && low > 0) { at.setZ(i, z + (mid - z) * 0.85 * low); at.setX(i, at.getX(i) * (1 - 0.45 * low)); } }
+  out.setAttribute('position', at); napes.set(g, out); return out;
+}
+/** A Tauren's mane lying over the back of his collar, where the ends of its locks came out through it one by one (`robe`: a collar that stands off the neck, as robes' and plain clothes' do). */
+function maneOut(g: THREE.BufferGeometry, robe: boolean): THREE.BufferGeometry {
+  const kept = robe ? manes : napes; let out = kept.get(g); if (out) return out;
+  out = g.clone(); const at = g.getAttribute('position').clone() as THREE.BufferAttribute, box = new THREE.Box3().setFromBufferAttribute(at), tall = box.max.y - box.min.y, deep = box.max.z - box.min.z;
+  for (let i = 0; i < at.count; i++) { const z = at.getZ(i); at.setZ(i, z - tall * (robe ? 0.075 : 0.045) * (1 - THREE.MathUtils.smoothstep((z - box.min.z) / deep, 0.1, 0.26)) * (1 - THREE.MathUtils.smoothstep((at.getY(i) - box.min.y) / tall, robe ? 0.72 : 0.6, robe ? 0.84 : 0.72))); }
+  out.setAttribute('position', at); kept.set(g, out); return out;
+}
 const pressed = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 /** A head with the hair on its top, sides and back pressed close, as under a hood: whatever's behind the brow is drawn in. */
 function flattened(g: THREE.BufferGeometry): THREE.BufferGeometry {
