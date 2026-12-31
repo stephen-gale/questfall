@@ -13,7 +13,7 @@
    "waist": "plate936",
    "legs": "plate936",
    "feet": "plate936",
-   "two": "worn_spear spear"
+   "two": "rusty_spear spear"
   },
   "plain": {
    "hands": "bare",
@@ -84,7 +84,9 @@
      "dye": 14196796
     }
    ]
-  }
+  },
+  "_needs": "12857, spear: a long thin flat steel point with a small crossguard under it, an orange-brown wooden shaft, a black wound grip at the middle. Ours is rusty_spear (broader head, brown shaft).",
+  "_verdict": "13 of 13 found (red crest, gold tusks forward, laced brown braces crossing before and behind, corset, pale fur on breast and arm, beads and claws, buckle, ringed chain, russet armbands, ragged navy breeches, three-banded shins, bare feet, mottled green skin). The fur armlet is on both arms (WoW: the right only); the breeches hang square behind; dark nails hardly show on our fists."
  },
  "ukorz": {
   "cls": "knight",
@@ -137,7 +139,9 @@
    "ours": "knight_troll"
   },
   "_sheet": 937,
-  "skin": 12098672
+  "skin": 12098672,
+  "_needs": "21514, staff: a round dull-red carved head with red and blue feathers hanging under it, a dark shaft bound with red bands. Ours is green_feathered_staff (feathers in gold and blue, a green glowing head).",
+  "_verdict": "12 of 12 found (riveted steel saddles with red panels and diamonds, spikes, second plate below, red-bound scooped neck, silver breast, red girdle, swooping sleeves, filigree belt, vine-traced breeches, flared red gauntlets with olive panel and boss, red cuffs and olive shins, bare feet). His body is black in WoW's viewer: sand skin is Sandfury's, by its name. Our big fists make the gauntlets read as red mitts."
  },
  "hexx": {
   "cls": "mage",
@@ -155,7 +159,7 @@
    "feet": "cloth938",
    "shoulders": "cloth938",
    "head": "cloth938",
-   "two": "ornate_priest_staff staff"
+   "main": "ornate_priest_staff staff"
   },
   "plain": {
    "hands": "bare",
@@ -192,7 +196,9 @@
   },
   "_sheet": 938,
   "covers": "",
-  "skin": 6061132
+  "skin": 6061132,
+  "_needs": "2469, staff: a dark iron head like a spear's with a ring in it, a bone-white shaft wound with cord. Ours is ornate_priest_staff (blue and silver head).",
+  "_verdict": "13 of 13 found (plank mask, wooden faces with white-tipped feathers, laced bodice, beads and claws with violet quills, orange neck, clawed armlets, skull belt, fur-topped zigzag cuffs, half-gloves, magenta skirt with red teeth and apron, dangling triangles, barred hem, bare feet). Her carved clasp under the belt is mostly under the skirt's top; the boards stand rather larger than WoW's."
  },
  "galdarah": {
   "cls": "knight",
@@ -284,7 +290,10 @@
      "dye": 11577552
     }
    ]
-  }
+  },
+  "eyes": 13122668,
+  "_needs": "42044, The Thunderspike: a barbed head of bone and steel, a red-brown shaft wound in leather straps, a horned butt. Ours is lotrafen (dark red shaft and bands, but gold light in the head).",
+  "_verdict": "14 of 14 found (two ribbed red-framed plates a side, two spiked skulls, neck bones, gold glowing skull, ribbed breast, bone belly, carved skull and tusks behind, clawed armband, ribbed gauntlets, tooth belt, striped hips, skulls on the thighs, bone boots, red and blue feet). Three slabs a side in WoW, two in ours; the thigh skulls are half hidden by the boots; his ears aren't pink inside."
  },
  "arlokk": {
   "cls": "mage",
@@ -339,7 +348,9 @@
   },
   "_sheet": 940,
   "skin": 6193288,
-  "hair": 1381916
+  "hair": 1381916,
+  "_needs": "19555, a pair of kukris: broad curved silver blades, their hilts bone and violet. Ours are curved_blue_knife (right blade, blue hilt).",
+  "_verdict": "12 of 12 found (three wings of snakeskin and the olive plate, halter with deep neck and open back, two rows of gold bars, clawed armlets, gold-clawed bracers, belt and hourglass buckle, bare hips with gold buttons, green lattice panel and gold block, draped over-skirt, raffia, quilted back with swags of gold, bare feet). The buckle is partly under the skirt's top; the wings' ends are squarer."
  },
  "jindoo": {
   "cls": "knight",
@@ -347,7 +358,6 @@
   "sex": "he",
   "look": {
    "hair": "Tail",
-   "face": "Tusked",
    "dye": 4
   },
   "worn": {
@@ -394,14 +404,19 @@
   },
   "_sheet": 941,
   "covers": "",
-  "skin": 6063240
+  "skin": 6063240,
+  "facial": {
+   "locks": []
+  },
+  "_needs": "24489, staff: a gold crescent of two horns with a purple flame burning between them, violet bands, a black shaft. Ours is nightstaff (dark shaft with gold and violet, a purple stone).",
+  "_verdict": "13 of 13 found (plank mask, wooden faces and feathers, scalloped neck, green stone, green shoulders, clawed armlets, ringed and studded belt, violet scale breeches with green stripe, studded gauntlets, flared green boots with pearl slits, studded ankles, dark gloves, bare feet). The short dark apron and his gloves' green tips hardly show; big feet hide much of the boots in front."
  },
  "oldcrone": {
   "cls": "mage",
   "race": "troll",
   "sex": "she",
   "look": {
-   "hair": "Braids",
+   "hair": "Sheared",
    "face": "Nibblers"
   },
   "worn": {
@@ -412,7 +427,7 @@
    "feet": "cloth942",
    "shoulders": "cloth942",
    "head": "cloth130",
-   "two": "gnarled_staff staff"
+   "main": "gnarled_staff staff"
   },
   "plain": {
    "hands": "bare",
@@ -446,7 +461,9 @@
   },
   "_sheet": 942,
   "skin": 7115908,
-  "hair": 1381916
+  "hair": 1381916,
+  "_needs": "37524, a witch's broom: a big bundle of yellow-olive bristles bound at the top, a crooked wooden shaft, a red wound handle. Ours is gnarled_staff (red wooden shaft with bone knob, no bristles).",
+  "_verdict": "12 of 12 found (pointed hat with violet band, two-tier gilt wings, laced navy bodice, silver clasp, brown side panels, sheen between the shoulders, chevrons, torn white sleeves, periwinkle bracers, violet knot, nested V panels with silver sheen, scalloped and barred hem, bare feet). The hat is the Wicked Witch's Hat she drops (cloth130), its brim flatter and darker than hers; the silver is flatter than WoW's satin. Her long ears come up through the brim."
  },
  "zuljin": {
   "cls": "knight",
@@ -649,6 +666,8 @@
      "both": true
     }
    ]
-  }
+  },
+  "_needs": "47174, a double-ended glaive held at its middle: two long curved white blades edged in violet bone, a purple-wrapped grip, a glowing blue-white orb at each root. Ours is warblade (one curved blade, green light).",
+  "_verdict": "14 of 15 found (scarf over nose and breast, layered cape on the left shoulder, two tattered ends, white hair, bound forelocks, violet tattoos, corset with bands and toggles, fur roll, madder breeches with violet patches, bare hips, linen wrists, wrapped shins, grey-green hands, dark feet). Missing: the lost left arm (ours has both; the cape hides its upper half). His right eye is open, shut in WoW; the tattoos are on both arms."
  }
 }
