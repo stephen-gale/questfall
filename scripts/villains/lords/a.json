@@ -4,7 +4,17 @@
   "race": "human",
   "sex": "he",
   "look": {},
-  "worn": {},
+  "worn": {
+   "head": "plate900",
+   "shoulders": "plate900",
+   "chest": "plate900",
+   "wrists": "plate900",
+   "hands": "plate900",
+   "waist": "plate900",
+   "legs": "plate900",
+   "feet": "plate900",
+   "two": "hungering_cold sword"
+  },
   "plain": {},
   "_wow": {
    "name": "The Lich King",
@@ -29,17 +39,30 @@
    "slots": null,
    "ours": "knight"
   },
-  "_sheet": 900
+  "_sheet": 900,
+  "covers": "hen",
+  "hair": 14737632,
+  "skin": 8154236,
+  "_verdict": "16 of 16 found: crown of spikes, blue brow stone, burning eyes, ribbed jaw with the dead strip, white hair, skull shoulder, spiked dome with its collar, two skull medallions, belly skull, tabard, tattered navy cloak, skull bracers, clawed hand plates, fur greaves, skull knees, skull toes. Strays: the bracers are mostly under the shoulders; the ribbed thigh plates hardly show on our short legs; the eyes' light spills out less to the sides; the sword is a stand-in; 23,374 triangles.",
+  "_needs": "Frostmourne, display 63051: long blade lit blue with runes, the guard a dark ram's skull with its horns curling out, dark wrapped grip."
  },
  "teron": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 0,
-   "dye": 0
+   "hair": "Bald"
   },
-  "worn": {},
+  "worn": {
+   "head": "cloth901",
+   "shoulders": "cloth901",
+   "chest": "cloth901",
+   "wrists": "cloth901",
+   "hands": "cloth901",
+   "waist": "cloth901",
+   "feet": "cloth901",
+   "ranged": "brimstone_staff staff"
+  },
   "plain": {},
   "_wow": {
    "name": "Teron Gorefiend",
@@ -72,17 +95,28 @@
    ],
    "ours": "knight_deathless"
   },
-  "_sheet": 901
+  "_sheet": 901,
+  "covers": "hen",
+  "skin": 6054992,
+  "_verdict": "12 of 12 found: hood, veil and red eyes, chain ring with its spike, black-tipped peaks, slate panels, three fins, rust and blue-white breast, demon's tile, slant-cut cuffs with red light, grey hands, chained skirt with embers, purple cloak with its blue hem. Strays: the fins have more and smaller points than WoW's, so read a little like feathers; the shoulders are narrower; the staff is a stand-in; 17,846 triangles.",
+  "_needs": "Staff, display 45510: fiery red-brown, prongs closing round a red orb (now brimstone_staff, near in kind but with a gold and black haft)."
  },
  "marwyn": {
   "cls": "knight",
   "race": "human",
   "sex": "he",
-  "look": {
-   "skin": 0,
-   "dye": 1
+  "look": {},
+  "worn": {
+   "head": "plate902",
+   "shoulders": "plate902",
+   "chest": "plate902",
+   "wrists": "plate902",
+   "hands": "plate902",
+   "waist": "plate902",
+   "legs": "plate902",
+   "feet": "plate902",
+   "main": "lich_blade sword"
   },
-  "worn": {},
   "plain": {},
   "_wow": {
    "name": "Marwyn",
@@ -114,17 +148,28 @@
    ],
    "ours": "knight_deathless"
   },
-  "_sheet": 902
+  "_sheet": 902,
+  "covers": "hen",
+  "skin": 6972512,
+  "_verdict": "11 of 11 found: horned helm, amber stone in its spike, amber eyes, plum and bronze shoulders (one a face, one spiked), blue mist, hexagon skull tiles, layered breast, belt skull, gauntlet skulls, greave skulls, fur cuffs. Strays: the gauntlet and greave skulls are small; the mist stands higher than WoW's; the sword is a stand-in; 20,466 triangles.",
+  "_needs": "Sword, display 63854: broad pale icy-blue blade, dark barbed guard with cyan stones, red grip, dark smoke off it."
  },
  "trialknight": {
   "cls": "knight",
   "race": "deathless",
   "sex": "he",
-  "look": {
-   "skin": 0,
-   "dye": 0
+  "look": {},
+  "worn": {
+   "head": "plate903",
+   "shoulders": "plate903",
+   "chest": "plate903",
+   "wrists": "plate903",
+   "hands": "plate903",
+   "waist": "plate903",
+   "legs": "plate903",
+   "feet": "plate903",
+   "main": "gressil sword"
   },
-  "worn": {},
   "plain": {},
   "_wow": {
    "name": "The Black Knight",
@@ -151,17 +196,28 @@
    ],
    "ours": "knight"
   },
-  "_sheet": 903
+  "_sheet": 903,
+  "covers": "hen",
+  "_verdict": "10 of 10 found: horned helm, fanged mouth guard, red eyes, skull shoulders with ember light, horns and spikes on them, blue mist, ribbed breast, belly skull with its fire, spine down the back, skull greaves. Strays: he is far stockier than WoW's gaunt skeleton, so the gaps of bare bone hardly show; the shoulder horns are bigger; the bare clawed feet are plain dark boots; the gauntlet skulls are mostly hidden; the sword is a stand-in; 18,646 triangles.",
+  "_needs": "Armageddon, display 54560: dark purple-grey greatsword wrapped in straps, with skulls (now gressil, one-handed, with a silver blade)."
  },
  "razuvius": {
   "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 11,
-   "dye": 9
+   "hair": "Spikes",
+   "face": "Goatee"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "plate904",
+   "chest": "plate904",
+   "hands": "plate904",
+   "waist": "plate904",
+   "legs": "plate904",
+   "feet": "plate904",
+   "two": "gravelords_runeblade sword"
+  },
   "plain": {},
   "_wow": {
    "name": "Instructor Razuvious",
@@ -190,18 +246,32 @@
    ],
    "ours": "knight"
   },
-  "_sheet": 904
+  "_sheet": 904,
+  "hair": 6053992,
+  "skin": 10525340,
+  "eyes": 12642559,
+  "_verdict": "9 of 9 found: ice spikes at the neck, winged shoulders, veined breast, dark sleeves, teal cuffs, teal gloves, belt, veined legs, teal boots; the runeblade is all but his own (35839). Strays: the paint is a little less bright than WoW's; the hair reaches the nape (WoW's picture draws his head black, so his hair, beard and skin are not checked against it); the cuffs' tops are under the shoulders; the neck spikes are paler; 9,856 triangles."
  },
  "valroth": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 0,
-   "dye": 7
+   "hair": "Soldier",
+   "face": "Van Dyke"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "head": "cloth905",
+   "shoulders": "cloth905",
+   "chest": "cloth905",
+   "wrists": "cloth905",
+   "waist": "cloth905",
+   "feet": "cloth905",
+   "ranged": "nightstaff staff"
+  },
+  "plain": {
+   "hands": "bare"
+  },
   "_wow": {
    "name": "High Inquisitor Valroth",
    "display": 25842,
@@ -225,17 +295,29 @@
    ],
    "ours": "knight"
   },
-  "_sheet": 905
+  "_sheet": 905,
+  "covers": "",
+  "hair": 4993056,
+  "skin": 14197896,
+  "_verdict": "11 of 11 found: split mitre with its red stone, cream-edged shoulders with tall neck pieces and points, red capelet, silver breast with gold clasps, ringed belt, bell sleeves with gold hems, open red coat with side points, white pleated robe, gold hem of triangles, brown shoes, silver band on the arm. Strays: the pleats are more even than WoW's; WoW's picture draws his head black, so his face, hair and beard are not checked against it; the staff is a stand-in; 13,160 triangles.",
+  "_needs": "Anathema, display 31346: dark purple-blue haft, four pale blades round a green glow, a green tip (now nightstaff, whose light is cyan)."
  },
  "gorgrim": {
   "cls": "knight",
   "race": "orc",
   "sex": "he",
-  "look": {
-   "skin": 15,
-   "dye": 9
+  "look": {},
+  "worn": {
+   "head": "plate906",
+   "shoulders": "plate906",
+   "chest": "plate906",
+   "wrists": "plate906",
+   "hands": "plate906",
+   "waist": "plate906",
+   "legs": "plate906",
+   "feet": "plate906",
+   "two": "cataclysm_edge sword"
   },
-  "worn": {},
   "plain": {},
   "_wow": {
    "name": "Gorgrim Shadowcleave",
@@ -262,17 +344,31 @@
    ],
    "ours": "knight_orc"
   },
-  "_sheet": 906
+  "_sheet": 906,
+  "covers": "hen",
+  "skin": 9080496,
+  "eyes": 16752672,
+  "_verdict": "11 of 11 found: helm with its skull plate and spike, spiked chin guard, studded collars, great shoulder horns, side spikes, white mist, fur under the shoulders, breast skull with yellow eyes, belt plate, studded gauntlets, red scrollwork cloak. Strays: WoW's mist is thicker, with dark smoke in it; WoW's eyes are ambers, ours look paler; the sword is a stand-in; 21,432 triangles.",
+  "_needs": "Sword, display 53022: broad red blade with glowing runes, orange-brown spiked guard."
  },
  "saurfang": {
   "cls": "knight",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 15,
-   "dye": 5
+   "hair": "Topknot",
+   "face": "Twin Braids"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "plate907",
+   "chest": "plate907",
+   "wrists": "plate907",
+   "hands": "plate907",
+   "waist": "plate907",
+   "legs": "plate907",
+   "feet": "plate907",
+   "two": "falrics_chopper axe"
+  },
   "plain": {},
   "_wow": {
    "name": "Deathbringer Saurfang",
@@ -300,6 +396,11 @@
    ],
    "ours": "knight_orc"
   },
-  "_sheet": 907
+  "_sheet": 907,
+  "hair": 1841694,
+  "skin": 5661296,
+  "eyes": 16752672,
+  "_verdict": "9 of 9 found: plum and bronze shoulders (one a face with amber eyes, one spiked), blue mist, hexagon skull tiles, bronze-edged breast, belt skull, gauntlet skulls, knee skulls, dark boots, bronze scrolls. Strays: the gauntlet skulls are mostly under the shoulders; the boots lack WoW's fur and toe skulls; the mist stands higher; WoW's picture draws his head black but for amber eyes, so his skin, hair and beard are not checked against it; the axe is a stand-in; 14,690 triangles.",
+  "_needs": "Axe, display 63405: double-bitted, grey notched blades with orange and brown, cyan light in it, blue-wrapped haft."
  }
 }
