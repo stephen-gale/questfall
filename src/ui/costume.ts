@@ -25,6 +25,8 @@ export type Costume = Item & { costume?: readonly [shape: string, colours?: stri
 export interface Person {
   cls: 'knight' | 'rogue' | 'mage'; race: RaceId; sex: Sex;
   hair?: number; skin?: number;
+  /** What his eyes burn with, if his people's don't: a Dark Iron's red. */
+  eyes?: number;
   worn: Partial<Record<GearSlot, string>>; style?: Style;
   /** Slots with no armour in them: `bare` skin, or plain clothes in a colour of their own (clothes.ts). The sleeves are the shoulders'. */
   plain?: Partial<Record<GearSlot, Plain>>;
@@ -84,7 +86,7 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
     if (p.hairdo !== undefined) dressHair(f, p.race, p.sex === 'she', p.hairdo);
     const facial = p.facial ?? (p.face ? FACIAL[whoOf(p.race, p.sex === 'she')]?.[p.face] : undefined); if (facial) wearFacial(f, p.race, p.sex === 'she', facial);
     if (p.horns) dressHorns(f, p.race, p.sex === 'she', p.horns, p.hornColour, p.skin);
-    if (p.hair !== undefined || p.skin !== undefined) dyed(f, p);
+    if (p.hair !== undefined || p.skin !== undefined || p.eyes !== undefined) dyed(f, p);
     if (p.cut) cutHair(f, p.cut);
     if (p.hat) hatted(f, p.hat);
     if (p.beard) void wearBeard(f.body, p.beard, p.beardhair ?? p.hair).then(show); else show();
@@ -99,7 +101,7 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
   return f;
 }
 
-/** A robe cut off at the waist (`WAIST` of the way up them), its cape gone with its top. */
+/** A robe cut off at the waist (`WAIST` of the way up them), its cape gone with its top. (A copied geometry shares its notes with the one it's copied from.) */
 const WAIST = 0.36;
 function skirted(f: Figure, shape: string) {
   f.body.getObjectByName('Race_Hair')?.traverse(o => { const m = o as THREE.Mesh; if (m.userData.loose) m.geometry = m.userData.loose as THREE.BufferGeometry; }); // (long hair isn't tucked into a collar that's gone)
@@ -107,7 +109,7 @@ function skirted(f: Figure, shape: string) {
     const m = o as THREE.Mesh; if (!m.isMesh || m.geometry.userData.skirt) return;
     const g = m.geometry.clone(), P = g.getAttribute('paintP'), x = g.getIndex()!, keep: number[] = [];
     for (let i = 0; i < x.count; i += 3) { const t = [x.getX(i), x.getX(i + 1), x.getX(i + 2)]; if (t.every(v => P.getY(v) < WAIST)) keep.push(...t); }
-    g.setIndex(keep); g.userData.skirt = true; m.geometry = g;
+    g.setIndex(keep); g.userData = { ...g.userData, skirt: true }; m.geometry = g;
   });
 }
 const inShadow = (from: THREE.Material): THREE.Material => {

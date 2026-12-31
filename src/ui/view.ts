@@ -68,7 +68,7 @@ import { Companion } from './companion';
 import { blaze, burning, makeMount, mountReady, requestMount, riddenOf, sit, strideMount, type Blaze, type Steed } from './mounts';
 import type { CompanionId } from '../engine/companions';
 import { PLACE_SIZES } from './placeSizes';
-import { heightOf, shapeUnder, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, requestAhead, requestMob, letGo, runAndScrub, scrub, type Figure, type ModelKey } from './models';
+import { heightOf, madeFrom, shapeUnder, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, requestAhead, requestMob, letGo, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import { Folk, type Contact, type GiverMark } from './folk';
 import { ownGlow, QuestThings } from './questThings';
@@ -446,7 +446,7 @@ function placed(type: EnemyType, k: ModelKey): [ModelKey, number?] {
 /** The model an enemy is drawn with, and how tall if not its own height. (`rare`: a rare
  *  elite's or a named villain's name, `ownName`: its kind in colours of its own; `foe`: one of a raid's fight's, encounters.ts, who may be a champion with a body of his own.) */
 export function enemyModel(type: EnemyType, coat = 0, rare?: string, foe?: string): [ModelKey, number?] {
-  const look = !rare && !foe ? campLook(coat) : undefined; if (look) return look.who ? [personModel(look.who)] : [look.model!, look.tall];
+  const look = !rare && !foe ? campLook(coat) : undefined; if (look) return look.who ? [personModel(look.who)] : look.tall === undefined && madeFrom(look.model!).file === madeFrom((ZONE_COATS[type]?.coats[0] ?? type) as ModelKey).file ? placed(type, look.model!) : [look.model!, look.tall]; // (its own body in another coat is as tall as its place has it)
   const own = foe ? FOES[foe] : undefined;
   const one = foe && personOf(type, foe); if (one) return [personModel(one)];
   const boss = !foe && !rare && BOSS_PEOPLE[type]; if (boss) { const k = personModel(boss); return [k, (heightOf(k) ?? 1.9) * 4 / 3]; } // (a third taller than his kind)
