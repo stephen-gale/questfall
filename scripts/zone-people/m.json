@@ -1,13 +1,21 @@
 {
  "Force Commander Danath Trollbane": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 0,
-   "dye": 9
+   "dye": 9,
+   "hair": "Monk",
+   "face": "Bearded"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate844",
+   "hands": "plate844",
+   "waist": "plate844",
+   "legs": "plate844",
+   "feet": "plate844"
+  },
   "plain": {},
   "_sheet": 844,
   "_wow": {
@@ -23,17 +31,28 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "empty": true,
+  "_verdict": "matches: 11 of 11 found"
  },
  "Admiral Odesyus": {
-  "cls": "",
+  "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 4,
-   "dye": 7
+   "dye": 7,
+   "hair": "Soldier",
+   "face": "Goatee"
   },
-  "worn": {},
+  "worn": {
+   "head": "leather845",
+   "chest": "leather845",
+   "hands": "leather845",
+   "waist": "leather845",
+   "legs": "leather845",
+   "feet": "leather845"
+  },
   "plain": {},
   "_sheet": 845,
   "_wow": {
@@ -48,17 +67,29 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "empty": true,
+  "covers": "h",
+  "_verdict": "matches: 10 of 10 found; hat sits a touch wider to hold his hair"
  },
  "Jorad Mace": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 8
+   "dye": 8,
+   "hair": "Samson",
+   "face": "Van Dyke"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "plate846",
+   "chest": "plate846",
+   "hands": "plate846",
+   "waist": "plate846",
+   "legs": "plate846",
+   "feet": "plate846"
+  },
   "plain": {},
   "_sheet": 846,
   "_wow": {
@@ -75,18 +106,28 @@
     "gloves",
     "cape"
    ]
-  }
+  },
+  "empty": true,
+  "_verdict": "matches: 10 of 10 found"
  },
  "David Wayne": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 3
+   "dye": 3,
+   "hair": "Samson",
+   "face": "Clean"
   },
   "worn": {
-   "main": "basic_metal_hammer mace"
+   "main": "basic_metal_hammer mace",
+   "shoulders": "plate847",
+   "chest": "plate847",
+   "hands": "plate847",
+   "waist": "plate847",
+   "legs": "plate847",
+   "feet": "plate847"
   },
   "plain": {},
   "_sheet": 847,
@@ -108,17 +149,27 @@
     "tabard",
     "cape"
    ]
-  }
+  },
+  "_verdict": "matches: 10 of 10 found"
  },
  "Vice Admiral Keller": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 0,
-   "dye": 9
+   "dye": 9,
+   "hair": "Soldier",
+   "face": "Bearded"
   },
-  "worn": {},
+  "worn": {
+   "head": "plate848",
+   "chest": "plate848",
+   "hands": "plate848",
+   "waist": "plate848",
+   "legs": "plate848",
+   "feet": "plate848"
+  },
   "plain": {},
   "_sheet": 848,
   "_wow": {
@@ -136,19 +187,30 @@
     "tabard",
     "cape"
    ]
-  }
+  },
+  "empty": true,
+  "covers": "h",
+  "_verdict": "matches: 11 of 11 found"
  },
  "Highlord Bolvar Fordragon": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 2,
-   "dye": 2
+   "dye": 2,
+   "hair": "Samson",
+   "face": "Goatee"
   },
   "worn": {
    "main": "alliance_sword",
-   "shield": "alliance_shield"
+   "shield": "alliance_shield",
+   "chest": "plate849",
+   "hands": "plate849",
+   "waist": "plate849",
+   "legs": "plate849",
+   "feet": "plate849",
+   "shoulders": "plate703"
   },
   "plain": {},
   "_sheet": 849,
@@ -172,17 +234,28 @@
     "tabard",
     "cape"
    ]
-  }
+  },
+  "_verdict": "matches: 11 of 11 found"
  },
  "High Commander Halford Wyrmbane": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 8
+   "dye": 8,
+   "hair": "Bald",
+   "face": "Bearded"
   },
-  "worn": {},
+  "worn": {
+   "head": "plate850",
+   "shoulders": "plate850",
+   "chest": "plate850",
+   "hands": "plate850",
+   "waist": "plate850",
+   "legs": "plate850",
+   "feet": "plate850"
+  },
   "plain": {},
   "_sheet": 850,
   "_wow": {
@@ -202,17 +275,28 @@
     "tabard",
     "cape"
    ]
-  }
+  },
+  "empty": true,
+  "covers": "hen",
+  "_verdict": "matches: 12 of 12 found"
  },
  "Harold Lane": {
-  "cls": "",
+  "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 1,
-   "dye": 0
+   "dye": 0,
+   "hair": "Soldier",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather851",
+   "hands": "leather851",
+   "waist": "leather851",
+   "legs": "leather851",
+   "feet": "leather851"
+  },
   "plain": {},
   "_sheet": 851,
   "_wow": {
@@ -226,18 +310,27 @@
     "belt",
     "legs"
    ]
-  }
+  },
+  "empty": true,
+  "_verdict": "matches: 8 of 8 found"
  },
  "Sasha": {
-  "cls": "",
+  "cls": "rogue",
   "race": "human",
   "sex": "she",
   "look": {
    "skin": 0,
-   "dye": 0
+   "dye": 0,
+   "hair": "Loose",
+   "face": "Unpierced"
   },
   "worn": {
-   "ranged": "gnomish_assault_rifle gun"
+   "ranged": "gnomish_assault_rifle gun",
+   "chest": "leather852",
+   "hands": "leather852",
+   "waist": "leather852",
+   "legs": "leather852",
+   "feet": "leather852"
   },
   "plain": {},
   "_sheet": 852,
@@ -257,19 +350,27 @@
     "gloves",
     "cape"
    ]
-  }
+  },
+  "_verdict": "matches: 8 of 8 found"
  },
  "\"Silvermoon\" Harry": {
-  "cls": "",
+  "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 0,
-   "dye": 0
+   "dye": 0,
+   "hair": "Scholar",
+   "face": "Van Dyke"
   },
   "worn": {
    "main": "blood_elf_scimitar",
-   "shield": "blood_knight_shield"
+   "shield": "blood_knight_shield",
+   "head": "cloth853",
+   "chest": "cloth853",
+   "hands": "cloth853",
+   "waist": "cloth853",
+   "feet": "cloth853"
   },
   "plain": {},
   "_sheet": 853,
@@ -289,18 +390,28 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "covers": "",
+  "_verdict": "matches: 8 of 8 found"
  },
  "Shakes O'Breen": {
-  "cls": "",
+  "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 0,
-   "dye": 0
+   "skin": 4,
+   "dye": 0,
+   "hair": "Soldier",
+   "face": "Bearded"
   },
   "worn": {
-   "main": "basic_dagger dagger"
+   "main": "basic_dagger dagger",
+   "head": "leather854",
+   "chest": "leather854",
+   "hands": "leather854",
+   "waist": "leather854",
+   "legs": "leather854",
+   "feet": "leather854"
   },
   "plain": {},
   "_sheet": 854,
@@ -312,17 +423,28 @@
    "race": "human",
    "display": 11358,
    "slots": []
-  }
+  },
+  "covers": "h",
+  "_verdict": "matches: 9 of 9 found"
  },
  "Captain Hecklebury Smotts": {
-  "cls": "",
+  "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 0,
-   "dye": 0
+   "skin": 4,
+   "dye": 9,
+   "hair": "Soldier",
+   "face": "Bearded"
   },
-  "worn": {},
+  "worn": {
+   "head": "leather855",
+   "chest": "leather855",
+   "hands": "leather855",
+   "waist": "leather855",
+   "legs": "leather855",
+   "feet": "leather855"
+  },
   "plain": {},
   "_sheet": 855,
   "_wow": {
@@ -331,6 +453,9 @@
    "race": "human",
    "display": 797,
    "slots": []
-  }
+  },
+  "covers": "h",
+  "empty": true,
+  "_verdict": "matches: 11 of 11 found"
  }
 }

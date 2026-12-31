@@ -1,0 +1,243 @@
+# WoW's well-known people out in the zones, and where each stands (docs/zone-people.md): who | per cent of WoW's own zone map | which way (WoW's, radians) | the place.
+# A spot after an = is in our own map's cells (Feathermoon Stronghold stands on the shore here, not on its island). Turned into the game's lists by make.py; how each looks: a.json to m.json (dressed on the players' own figures) and n.json (bodies of their own).
+
+[alterac]
+Lord Jorach Ravenholdt | 86.0,78.9 | 3.12 | Ravenholdt Manor
+[arathi]
+Shakes O'Breen | 32.3,81.4 | 2.67 | Faldir's Cove
+[azuremyst]
+Admiral Odesyus | 47.0,70.2 | 4.38 | Odesyus' Landing
+Exarch Menelaous | 47.1,50.6 | 1.08 | Azure Watch
+[badlands]
+Lotwil Veriatus | 25.9,44.9 | 3.02 | The Dustbowl
+Theldurin the Lost | 51.4,76.9 | 5.68 | Agmond's End
+[barrens]
+Gazlowe | 62.7,36.2 | 3.21 | Ratchet
+Mankrik | 52.0,31.6 | 4.43 | The Crossroads
+Sergra Darkthorn | 52.2,31.0 | 0.73 | The Crossroads
+Thork | 51.5,30.9 | 5.67 | The Crossroads
+[bladesedge]
+Baron Sablemane | 53.3,41.2 | 1.59 | Circle of Blood
+Leoroxx | 75.3,60.9 | 3.26 | Mok'Nathal Village
+Rexxar | 51.8,58.3 | 2.28 | Thunderlord Stronghold
+[blastedlands]
+Kum'isha the Collector | 52.0,35.6 | 2.79 | Rise of the Defiler
+[bloodmyst]
+Vindicator Boros | 55.4,55.3 | 4.68 | Blood Watch
+[borean]
+Arch Druid Lathorius | 57.1,44.3 | 0.16 | D.E.H.T.A. Encampment
+Fizzcrank Fullthrottle | 57.0,18.7 | 3.72 | Fizzcrank Airstrip
+Garrosh Hellscream | 41.3,53.6 | 3.82 | Warsong Hold
+High Overlord Saurfang | 41.4,53.7 | 4.12 | Warsong Hold
+King Mrgl-Mrgl | 43.5,14.0 | 4.92 | Winterfin Retreat
+Thassarian | 84.8,41.7 | 1.71 | The Wailing Ziggurat
+[cove]
+Archmage Xylem | 29.2,40.2 | 0.35 | Bear's Head
+Duke Hydraxis | 79.3,73.7 | 4.98 | Bay of Storms
+Loramus Thalipedes | 60.8,66.4 | 1.90 | Bay of Storms
+[crater]
+Linken | 44.7,8.1 | 3.94 | Marshal's Refuge
+Torwa Pathfinder | 71.6,76.0 | 1.36 | Un'Goro Crater
+[crystalsong]
+Zidormi | 22.2,39.6 | 5.43 | Violet Stand
+[darkshore]
+Onu | 43.6,76.3 | 1.75 | Grove of the Ancients
+[deadwind]
+Archmage Alturus | 47.3,75.2 | 1.92 | Karazhan
+[desert]
+Anachronos | 64.2,51.4 | 1.88 | Caverns of Time
+Marin Noggenfogger | 51.8,28.7 | 0.87 | Gadgetzan
+Narain Soothfancy | 65.2,18.6 | 5.34 | Steamwheedle Port
+[desolace]
+Rokaro | 25.7,70.1 | 2.09 | Shadowprey Village
+[dragonblight]
+Alexstrasza the Life-Binder | 59.8,54.7 | 0.10 | The Dragon Wastes
+Chromie | 60.0,54.5 | 0.91 | The Dragon Wastes
+High Commander Halford Wyrmbane | 78.5,48.3 | 2.40 | Wintergarde Keep
+Highlord Bolvar Fordragon | 37.8,23.4 | 5.57 | Fordragon Hold
+Kalecgos | 59.6,54.3 | 4.76 | The Dragon Wastes
+Kilix the Unraveler | 26.2,50.8 | 0.07 | Dragonblight
+Koltira Deathweaver | 37.1,46.6 | 6.25 | Agmar's Hammer
+Krasus | 59.8,54.7 | 0.23 | The Dragon Wastes
+Lord Itharius | 59.6,54.4 | 5.17 | The Dragon Wastes
+Nalice | 60.1,54.2 | 1.73 | The Dragon Wastes
+Nozdormu | 72.1,39.1 | 1.73 | Bronze Dragonshrine
+Overlord Agmar | 38.2,46.3 | 1.57 | Agmar's Hammer
+Roanauk Icemist | 36.3,45.4 | 3.51 | Agmar's Hammer
+Rokhan | 47.2,33.0 | 5.52 | Dragon's Fall
+Saurfang the Younger | 40.7,18.1 | 2.06 | Kor'kron Vanguard
+Ysera | 63.8,73.6 | 0.35 | Emerald Dragonshrine
+[dunmorogh]
+Ragnar Thunderbrew | 46.8,52.4 | 2.44 | Kharanos
+Sten Stoutarm | 29.9,71.9 | 3.00 | Coldridge Valley
+[durotar]
+Gornek | 42.1,68.3 | 4.15 | Valley of Trials
+Master Gadrin | 55.9,74.7 | 0.26 | Sen'jin Village
+[dustwallow]
+Archmage Tervosh | 66.4,49.3 | 0.96 | Theramore Isle
+Captain Garran Vimes | 68.2,48.6 | 1.15 | Theramore Isle
+Lady Jaina Proudmoore | 66.3,49.0 | 1.16 | Theramore Isle
+Nat Pagle | 58.8,60.2 | 5.04 | Nat's Landing
+"Swamp Eye" Jarl | 55.4,26.3 | 2.29 | Swamplight Manor
+Tabetha | 46.1,57.1 | 2.13 | Tabetha's Farm
+[enclave]
+Highlord Darion Mograine | 48.9,29.7 | 3.67 | Plaguelands: The Scarlet Enclave
+Koltira Deathweaver | 49.8,32.8 | 2.62 | Death's Breach
+Thassarian | 56.3,80.2 | 5.48 | New Avalon
+The Lich King | 53.6,36.9 | 3.86 | Death's Breach
+[epl]
+Duke Nicholas Zverenhoff | 75.7,53.9 | 0.59 | Light's Hope Chapel
+Leonid Barthalomew the Revered | 75.9,52.0 | 2.72 | Light's Hope Chapel
+Lord Maxwell Tyrosus | 76.0,52.1 | 2.11 | Light's Hope Chapel
+Nathanos Blightcaller | 23.0,68.2 | 5.01 | The Marris Stead
+Pamela Redpath | 32.5,83.6 | 0.04 | Darrowshire
+Tirion Fordring | 4.7,38.4 | 6.04 | Thondroril River
+[eversong]
+Lieutenant Dawnrunner | 60.3,62.8 | 2.41 | Farstrider Retreat
+[forest]
+Shandris Feathermoon | =30,105 | 5.62 | Feathermoon Stronghold
+[ghostlands]
+Captain Helios | 72.4,29.6 | 2.75 | Lake Elrendar
+High Executor Mavren | 44.8,32.4 | 4.85 | Tranquillien
+[grizzly]
+Captain Gryan Stoutmantle | 59.4,26.0 | 1.62 | Westfall Brigade Encampment
+Conqueror Krenna | 20.7,64.2 | 4.28 | Conquest Hold
+Drakuru | 16.4,47.8 | 2.90 | Granite Springs
+Gorgonna | 20.9,64.0 | 2.81 | Conquest Hold
+Harrison Jones | 69.5,17.5 | 2.37 | Boulder Hills
+Sasha | 57.5,41.3 | 3.26 | White Pine Trading Post
+[haunted]
+Abercrombie | 28.1,31.5 | 2.02 | Raven Hill Cemetery
+Commander Althea Ebonlocke | 73.5,46.8 | 4.71 | Darkshire
+Lord Ello Ebonlocke | 71.9,46.4 | 3.23 | Darkshire
+Madame Eva | 75.8,45.3 | 0.15 | Darkshire
+[hellfire]
+Arator the Redeemer | 56.6,66.7 | 5.24 | Honor Hold
+Force Commander Danath Trollbane | 56.6,66.7 | 0.56 | Honor Hold
+Nazgrel | 55.0,36.0 | 3.80 | Thrallmar
+[hillsbrad]
+Apothecary Lydon | 61.4,19.1 | 0.19 | Tarren Mill
+High Executor Darthalia | 62.3,20.5 | 2.50 | Tarren Mill
+Magistrate Henry Maleb | 48.1,59.1 | 3.53 | Southshore
+[hinterlands]
+Falstad Wildhammer | 11.8,46.8 | 4.15 | Aerie Peak
+[howlingfjord]
+Dark Ranger Lyana | 78.7,37.1 | 3.96 | Bleeding Vale
+High Executor Anselm | 78.6,31.2 | 1.56 | Vengeance Landing
+Orfus of Kamagua | 40.2,60.3 | 4.68 | The Ancient Lift
+"Silvermoon" Harry | 35.1,80.9 | 4.78 | Scalawag Point
+Vice Admiral Keller | 60.5,61.1 | 5.63 | Valgarde
+[icecrown]
+Baron Sliver | 42.8,24.9 | 3.56 | The Shadow Vault
+Crok Scourgebane | 73.8,20.1 | 0.79 | Argent Tournament Grounds
+Crusader Bridenbrad | 79.8,30.8 | 2.36 | Silent Vigil
+Eadric the Pure | 70.0,23.4 | 1.50 | Argent Tournament Grounds
+Highlord Tirion Fordring | 87.5,75.8 | 1.71 | The Argent Vanguard
+Justicar Mariel Trueheart | 69.7,22.9 | 5.27 | Argent Tournament Grounds
+Wilfred Fizzlebang | 76.5,21.4 | 1.57 | Argent Tournament Grounds
+[jungle]
+Ajeck Rouack | 35.6,10.6 | 5.31 | Nesingwary's Expedition
+Barnil Stonepot | 35.7,10.5 | 2.86 | Nesingwary's Expedition
+Baron Revilgaz | 27.2,76.9 | 2.34 | Booty Bay
+Captain Hecklebury Smotts | 26.7,73.6 | 4.17 | Booty Bay
+Fleet Master Seahorn | 27.2,77.0 | 0.51 | Booty Bay
+Hemet Nesingwary Jr. | 35.7,10.8 | 0.07 | Nesingwary's Expedition
+Nimboya | 32.2,27.7 | 3.19 | Grom'gol Base Camp
+Sir S. J. Erlgadin | 35.6,10.5 | 4.59 | Nesingwary's Expedition
+[lochmodan]
+Chief Engineer Hinderweir VII | 46.0,13.6 | 2.83 | Stonewrought Dam
+Mountaineer Stormpike | 24.8,18.4 | 3.68 | Algaz Station
+[moonglade]
+Keeper Remulos | 36.2,41.8 | 3.91 | Shrine of Remulos
+Rabine Saturna | 51.7,45.1 | 0.02 | Nighthaven
+[moonwood]
+Raene Wolfrunner | 36.6,49.6 | 2.09 | Astranaar
+[mulgore]
+Baine Bloodhoof | 47.5,60.2 | 3.91 | Bloodhoof Village
+Chief Hawkwind | 44.2,76.1 | 4.35 | Camp Narache
+Grull Hawkwind | 44.9,77.1 | 3.18 | Camp Narache
+[nagrand]
+Altruis the Sufferer | 27.3,43.1 | 0.84 | Nagrand
+Garrosh | 55.4,37.6 | 5.55 | Garadar
+Greatmother Geyah | 56.7,34.3 | 2.64 | Garadar
+Harold Lane | 71.4,40.6 | 2.30 | Nesingwary Safari
+Hemet Nesingwary | 71.5,40.8 | 6.23 | Nesingwary Safari
+Jorin Deadeye | 55.6,37.6 | 0.37 | Garadar
+Lantresor of the Blade | 73.8,62.6 | 4.80 | Burning Blade Ruins
+Saurfang the Younger | 32.4,36.0 | 2.27 | Mag'hari Procession
+Shado 'Fitz' Farstrider | 71.6,40.5 | 1.94 | Nesingwary Safari
+[netherstorm]
+Commander Ameer | 59.5,32.4 | 1.10 | Protectorate Watch Post
+Jorad Mace | 71.3,35.1 | 3.35 | Celestial Ridge
+Rocket-Chief Fuselage | 32.7,65.0 | 0.26 | Area 52
+Spymaster Thalodien | 32.0,64.1 | 3.62 | Area 52
+[peaks]
+Cyrus Therepentous | 95.1,31.6 | 1.71 | Slither Rock
+Marshal Maxwell | 84.7,69.0 | 4.38 | Morgan's Vigil
+Ragged John | 65.0,23.8 | 1.50 | Flame Crest
+[plague]
+Chromie | 39.5,66.8 | 3.19 | Ruins of Andorhal
+Highlord Taelan Fordring | 42.0,14.8 | 4.26 | Hearthglen
+Janice Felstone | 38.4,54.1 | 2.43 | Felstone Field
+Weldon Barov | 43.5,83.7 | 4.21 | Chillwind Camp
+[plains]
+Marshal Dughan | 42.1,65.9 | 4.59 | Goldshire
+Marshal McBride | 48.9,41.6 | 2.04 | Northshire Valley
+Remy "Two Times" | 42.1,67.3 | 6.23 | Goldshire
+[redridge]
+Corporal Keeshan | 28.4,12.6 | 2.97 | Redridge Canyons
+Foreman Oslow | 32.1,48.6 | 5.25 | Lakeshire
+Magistrate Solomon | 30.0,44.5 | 1.57 | Lakeshire
+[searinggorge]
+Kalaran Windblade | 39.1,39.0 | 2.97 | Searing Gorge
+[shadowmoon]
+Akama | 58.1,48.2 | 2.64 | Warden's Cage
+Earthmender Torlok | 42.2,45.1 | 4.94 | The Altar of Damnation
+Exarch Onaala | 61.2,29.2 | 6.13 | Altar of Sha'tar
+Kurdran Wildhammer | 35.8,57.7 | 2.39 | Wildhammer Stronghold
+Maiev Shadowsong | 58.2,47.7 | 4.68 | Warden's Cage
+Oronok Torn-heart | 54.0,23.5 | 0.67 | Oronok's Farm
+Overlord Mor'ghor | 66.3,85.6 | 2.37 | Dragonmaw Base Camp
+[sholazar]
+Avatar of Freya | 64.6,48.6 | 5.52 | Rainspeaker Rapids
+Hemet Nesingwary | 27.1,58.6 | 3.25 | Nesingwary Base Camp
+[silithus]
+Commander Mar'alith | 49.2,34.2 | 0.34 | Cenarion Hold
+Highlord Demitrian | 21.7,8.6 | 4.10 | Ravaged Twilight Camp
+[silverpine]
+Dalar Dawnweaver | 44.2,39.8 | 1.31 | The Sepulcher
+High Executor Hadrec | 43.4,40.9 | 1.48 | The Sepulcher
+[snow]
+Haleh | 54.5,51.2 | 5.15 | Mazthoril
+Rivern Frostwind | 49.9,9.8 | 1.62 | Frostsaber Rock
+Umi Rumplesnicker | 60.9,37.6 | 2.22 | Everlook
+Witch Doctor Mau'ari | 61.9,38.3 | 1.85 | Everlook
+[stormpeaks]
+King Jokkum | 65.4,60.1 | 1.50 | Dun Niffelem
+Lok'lira the Crone | 42.8,68.9 | 4.97 | The Storm Peaks
+Ricket | 40.9,85.3 | 3.18 | K3
+Thorim | 33.4,57.9 | 3.02 | Temple of Storms
+[swamp]
+Fallen Hero of the Horde | 34.3,66.1 | 6.20 | Swamp of Sorrows
+[teldrassil]
+Conservator Ilthalaine | 58.7,44.3 | 2.64 | Shadowglen
+[terokkar]
+David Wayne | 77.6,38.7 | 2.13 | Wayne's Refuge
+Nexus-Prince Haramad | 39.4,58.5 | 4.73 | The Shadow Stair
+[tirisfal]
+Alexi Barov | 83.1,71.6 | 5.85 | The Bulwark
+Executor Zygand | 60.6,51.8 | 1.94 | Brill
+Gunther Arcanus | 68.2,41.9 | 2.39 | Gunther's Retreat
+Shadow Priest Sarvis | 30.8,66.2 | 4.61 | Deathknell
+[westfall]
+Captain Danuvin | 56.4,47.6 | 1.50 | Sentinel Hill
+Farmer Furlbrow | 60.0,19.4 | 4.64 | The Jansen Stead
+Farmer Saldean | 56.0,31.2 | 2.44 | Saldean's Farm
+Gryan Stoutmantle | 56.3,47.5 | 1.95 | Sentinel Hill
+Salma Saldean | 56.4,30.5 | 2.43 | Saldean's Farm
+Verna Furlbrow | 59.9,19.4 | 4.78 | The Jansen Stead
+[zangarmarsh]
+Ysiel Windsinger | 78.4,62.0 | 0.19 | Cenarion Refuge
+[zuldrak]
+Eitrigg | 40.8,66.6 | 1.56 | The Argent Stand
+Stefan Vadu | 14.1,73.8 | 5.36 | Ebon Watch

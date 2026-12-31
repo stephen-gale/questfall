@@ -71,6 +71,7 @@ import { PLACE_SIZES } from './placeSizes';
 import { heightOf, madeFrom, shapeUnder, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, requestAhead, requestMob, letGo, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import { Folk, type Contact, type GiverMark } from './folk';
+import { peopleModels, ZonePeople } from './zonePeople';
 import { ownGlow, QuestThings } from './questThings';
 import { Chests } from './chests';
 import { GatherNodes } from './gatherNodes';
@@ -954,6 +955,7 @@ export class View {
   readonly weather: Weather; private prints: Prints;
   world: WorldView;
   private folk: Folk;
+  private wellKnown: ZonePeople;
   readonly rift: Portal;
   private things: QuestThings;
   private chests: Chests;
@@ -1087,7 +1089,7 @@ export class View {
     this.world = new WorldView(this.scene, seed);
     this.worldSeed = seed;
     this.folk = new Folk(this.scene);
-    this.folk.reset(zone(seed));
+    this.folk.reset(zone(seed)); this.wellKnown = new ZonePeople(this.scene); this.wellKnown.reset(seed);
     this.rift = new Portal(this.scene);
     this.things = new QuestThings(this.scene, this.glowTex);
     for (const k of THROWN) void propGroup(k).catch(() => {}); // (fetched now, so the first thrown isn't late)
@@ -1445,7 +1447,7 @@ export class View {
   prepare(s: State) {
     const p = s.player.pos, near = s.enemies.filter(e => e.state !== 'dead' && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 30);
     const mobs = Promise.all(near.map(e => requestMob(enemyModel(shapeOf(e), coatOf(e), ownName(e), e.foe)[0])));
-    return Promise.all([this.world.whenReady(p.x, p.z), this.folk.loaded, Promise.race([mobs, new Promise(r => setTimeout(r, 4000))]), Promise.race([critterShapes(), new Promise(r => setTimeout(r, 4000))])]).then(() => { this.fx.warm(this.renderer); this.warmer.now(); }); // (4 s at most: on a poor line he goes in, and they appear as they come)
+    return Promise.all([this.world.whenReady(p.x, p.z), this.folk.loaded, Promise.race([Promise.all([mobs, this.wellKnown.whenReady(p)]), new Promise(r => setTimeout(r, 4000))]), Promise.race([critterShapes(), new Promise(r => setTimeout(r, 4000))])]).then(() => { this.fx.warm(this.renderer); this.warmer.now(); }); // (4 s at most: on a poor line he goes in, and they appear as they come)
   }
 
   /** What stands right round him in, or `most` ms gone by: a poor phone goes in with the last of it still coming. */
@@ -1478,7 +1480,7 @@ export class View {
     if (this.stocked.seed !== seed) this.stocked = { seed, here, last: this.stocked.here };
     setTimeout(() => {
       if (this.worldSeed !== seed) return;
-      letGo([...here, ...this.stocked.last, ...this.ahead ? mobModels(zone(this.ahead.seed)) : [], ...s.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), ownName(e), e.foe)[0])]);
+      letGo([...here, ...peopleModels(seed), ...this.stocked.last, ...this.ahead ? mobModels(zone(this.ahead.seed)) : [], ...s.enemies.map(e => enemyModel(shapeOf(e), coatOf(e), ownName(e), e.foe)[0])]);
       letGoProps(new Set([...this.world.kinds, ...this.ahead?.world?.kinds ?? [], ...this.nodes.kinds, ...THROWN, 'chest']));
     }, 3000); // (once what's on the screen has settled)
   }
@@ -1497,7 +1499,7 @@ export class View {
       else this.ahead?.world?.dispose();
       this.ahead = null;
       this.worldSeed = s.worldSeed;
-      this.folk.reset(zone(s.worldSeed));
+      this.folk.reset(zone(s.worldSeed)); this.wellKnown.reset(s.worldSeed);
     }
     for (const v of this.enemies.values()) this.removeEnemy(v);
     this.enemies.clear(); this.fx.ripples.clear(); this.prints.clear();
@@ -1763,7 +1765,7 @@ export class View {
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
     this.grip!.after(cur.style === 'two' && !this.form && !p1.mounted && cur.phase === 'fight' && this.sheath!.drawn && BOTH.test((this.player.upper ?? this.player.current)?.getClip().name ?? ''), dt);
     this.you.at.x = px; this.you.at.z = pz; this.you.mounted = !!p1.mounted; this.you.level = cur.level;
-    this.you.rain = this.weather.raining(cur.worldSeed); this.folk.update(dt, this.you, this.time);
+    this.you.rain = this.weather.raining(cur.worldSeed); this.folk.update(dt, this.you, this.time); this.wellKnown.update(dt, this.you.at);
     this.things.sync(cur, this.time);
     this.chests.sync(cur, this.time, dt);
     this.nodes.sync(cur, this.time, dt);
@@ -1897,7 +1899,7 @@ export class View {
       if (on && !was && v.animDt > 0) { v.fig.mixer.update(v.animDt); v.animDt = 0; }
     }
     for (const b of this.bodies) this.eye.figure(b.fig.root, b.fig.reach * b.fig.body.userData.grown);
-    this.folk.cull(this.eye);
+    this.folk.cull(this.eye); this.wellKnown.cull(this.eye);
     this.seek(dt);
   }
 

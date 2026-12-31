@@ -8,7 +8,10 @@ import { BOSS_ARMS } from '../engine/bossLoot';
 import { ARMOUR_SLOTS, type ClassId, type ItemKind, type SetTier } from '../engine/loot';
 import { FOE_CLOTHES } from './foeClothes';
 import { VILLAIN_PEOPLE } from './villainPeople';
+import { ZONE_LOOKS } from './zonePeopleLooks';
+import type { Person } from './costume';
 import { HELMS, PIECE, SET_SHEETS, SKINS, setSheet } from './armourSkins';
+const ZONE_DRESSED = Object.fromEntries(Object.entries(ZONE_LOOKS).filter((e): e is [string, Person] => !('model' in e[1])));
 const rows = (f: string) => (readFileSync(f, 'utf8') as string).split('\n').filter(l => l && l[0] !== '#').map(l => l.split(' | '));
 /** The few with no picture but an icon, or Blizzard's painting: looked at by eye, and never to be added to. */
 const ICONS = 'bastion_purity blood_knight_shield bone_knuckles cell_keepers_claws citadel_door creepjacker fallenroot_bow pierces_pistol prophet_spine rimebane stonekeeper_spire'.split(' ');
@@ -61,14 +64,14 @@ it("draws the classes' own sets after WoW's own models", () => {
   }
   expect(wrong).toEqual([]);
 });
-it("draws the villains', champions' and crews' own clothes after WoW's own models", () => {
+it("draws the villains', champions', crews' and well-known people's own clothes after WoW's own models", () => {
   const from = new Map(rows('scripts/suits/pictures.txt').filter(r => r[1].startsWith('people ')).map(r => [r[1].slice(7), r[4]])), files = new Set(readdirSync('public/models/wear') as string[]), wrong = new Set<string>(), worn = new Set<string>();
-  for (const [name, p] of Object.entries({ ...VILLAIN_PEOPLE, ...FOE_CLOTHES })) for (const [slot, what] of Object.entries({ ...p.worn, ...(p.cape && { cape: p.cape }) })) {
-    const sheet = /^(plate|leather|cloth)[3-6]\d\d\b/.exec(what)?.[0]; if (!sheet) continue;
+  for (const [name, p] of [VILLAIN_PEOPLE, FOE_CLOTHES, ZONE_DRESSED].flatMap(l => Object.entries(l as Record<string, Person>))) for (const [slot, what] of Object.entries({ ...p.worn, ...(p.cape && { cape: p.cape }) })) {
+    const sheet = /^(plate|leather|cloth)[3-8]\d\d\b/.exec(what)?.[0]; if (!sheet) continue;
     worn.add(sheet);
     if (!/^(npc|worn) \d+$/.test(from.get(sheet) ?? '')) wrong.add(`${sheet} (${name}): no picture recorded in scripts/suits/pictures.txt`);
     if (!files.has(`${sheet}${p.race === 'human' ? '' : `_${p.race}`}.glb`)) wrong.add(`${sheet} isn't cut for ${name}, ${p.race}`);
-    else if (slot === 'head' && HELMS[sheet] === undefined && (readFileSync(`public/models/wear/${sheet}${p.race === 'human' ? '' : `_${p.race}`}.glb`, 'latin1') as string).includes(`"${sheet}_head"`)) wrong.add(`${sheet} (${name}): what it covers isn't in HELMS`);
+    else if (slot === 'head' && HELMS[sheet] === undefined && p.covers === undefined && (readFileSync(`public/models/wear/${sheet}${p.race === 'human' ? '' : `_${p.race}`}.glb`, 'latin1') as string).includes(`"${sheet}_head"`)) wrong.add(`${sheet} (${name}): what it covers isn't in HELMS`);
   }
   expect([...wrong]).toEqual([]);
   expect([...from.keys()].filter(s => !worn.has(s)), 'a picture for clothes nobody wears').toEqual([]);
