@@ -1,13 +1,61 @@
 # The bosses' own mail, sheets 0 to 5 (cloth150 to cloth155: mail is hung on the mage's body).
 from bossmail import *
+# ── What the helms and shoulders below share (after WoW's own models, turned right round) ──
+from suits_set_warrior import edge, scr, BL, SP, dish, flat, fp, R_, leaf
+from suits_set_paladin import tilt, around
+HD_ = dict(slot='head', on='head')
+def HN(path, r, m, **k): horn(path, r, m, **{**HD_, 'sides': 7, **k})
+def ledge(pts, a=14, p=4): return tilt(pts, a, p)
+def SH_(path, r, m, a=14, p=4, **k): SP(tilt([path], a, p)[0], r, m, **k)   # a horn on a shoulder, leant in with its plates
+def gab(out, *q):
+    """A row over the shoulder with a ridge: (up, forward) from the ridge down to its foot, the same before and behind (a third number: how far its foot stands out)."""
+    f = lambda s, w: f'{out+(w[2] if len(w) > 2 else 0):.3f},{w[0]:.3f},{s*w[1]:.3f}'
+    return ' '.join([f(1, w) for w in q[::-1]] + [f(-1, w) for w in q[1:]])
+def vault(z, w, low, top, n=7, sq=0.7, dz=0.0):
+    """A row over a head from its left to its right: a snout's, a visor's."""
+    return ' '.join(f'{w*math.sin(a):.3f},{low+(top-low)*max(math.cos(a),0)**sq:.3f},{z-dz*abs(math.sin(a))**2:.3f}' for a in np.linspace(-math.pi / 2, math.pi / 2, n))
+def tuft(x, y, w, h, m, t=5, lean=0, k=0.0): P(f'~{x-w},{y}! {x+w},{y}! {x+w*0.8+lean*0.5:.1f},{y+h*0.5:.1f} {x+lean},{y+h}! {x-w*0.75+lean*0.4:.1f},{y+h*0.55:.1f}', m, t=t, b=3, pat=('fur', 7)); I(f'~{x+w*0.15:.1f},{y+2} {x+lean*0.8:.1f},{y+h*0.8:.1f}', 0.9, D(m, 1.45))
+def tufts(x0, x1, y, w, h, m, t=5, seed=1, lean=0):
+    g = np.random.default_rng(seed); n = max(1, round((x1 - x0) / (w * 1.5)))
+    for i in range(n): x = x0 + (i + 0.5) * (x1 - x0) / n; tuft(x, y + g.uniform(-2, 3), w * g.uniform(0.85, 1.15), h * g.uniform(0.75, 1.15), D(m, g.uniform(0.75, 1.2)), t + i % 2, lean * (1 if x > 0 else -1) + g.uniform(-2, 2))
+def wearing(x0, y0, x1, y1, m, seed=1, n=18): scr(x0, y0, x1, y1, m, n, seed, 4.5); [S(f'~{x0+(x1-x0)*a:.0f},{y0+(y1-y0)*b:.0f} {x0+(x1-x0)*(a+0.12):.0f},{y0+(y1-y0)*(b+0.10):.0f} {x0+(x1-x0)*(a+0.2):.0f},{y0+(y1-y0)*(b+0.06):.0f}', 6, 0.35, 0.35) for a, b in ((0.1, 0.2), (0.45, 0.55), (0.7, 0.25), (0.25, 0.75))]
+def circlet(m, e, lt, cs):
+    """A band over the brow in two metals, peaked in the middle, a short broad nose guard, a flat wing standing up at each temple, a long cheek piece swept forward to a point; the crown and the nape bare (of the Lifegiver, Bloodstained Coif)."""
+    with helm(off=0.03, snug=0.004):
+        P2('~0,66! 50,86 104,94! 160,96 304,98! 304,120! 160,120 104,122! 60,124 0,124!', e, t=4, b=4); P2('~0,86! 48,98 106,104! 106,124! 60,128 26,132 0,134!', m, t=6, b=5); [S2(q, 5, 0.5, 0.5) for q in ('~0,97 46,107 100,112',)]; I2('~0,87 48,99 106,105', 1.8, D(e, 0.5)); I2('~0,68 50,88 104,96 200,99 300,100', 1.6, D(e, 1.45)); I2('~0,108 48,115 100,118', 2.2, lt); I2('~110,109 200,109 304,109', 2, D(e, 0.55)); I2('~26,130 60,127 106,123', 1.6, D(m, 0.45)); scr(-100, 92, 90, 122, m, 18, 3, 6); scr(120, 98, 290, 118, e, 12, 4, 6); scr(-290, 98, -120, 118, e, 12, 5, 6)
+        P('~-20,122! 0,116 20,122! 16,156 10,182! 0,188 -10,182! -16,156', m, t=8, b=6, dome=True); Z('~-6,126 5,126 4,174 -4,174', 1.5, 4); I('~-18,125 -14,156 -9,180 0,185 9,180 14,156 18,125', 1.5, D(m, 0.5))
+        P2('~82,106! 126,106! 128,156 114,210 74,266! 62,256! 88,200 96,154!', m, t=6, b=5); [S2(q, 6, 0.5, 0.5) for q in ('~114,120 116,158 100,208 78,244', '~94,136 96,164 86,200')]; I2('~84,108 97,154 89,200 63,254 74,264 114,210 128,156 125,108', 1.8, D(m, 0.5)); I2('~121,112 123,154 110,204', 1.8, lt); P2('~80,96! 130,96! 126,134! 106,146! 86,130!', e, t=8, b=5); O2(105, 116, 4, D(e, 1.35), set=D(e, 0.4))
+    HN('0.42,1.68,0.08 0.475,1.84,0.05 0.46,2.02,0.01 0.42,2.30,-0.05', [0.03, 0.066, 0.045, 0.003], BL(e), sides=4, rings=7, flat=2.0); HN('0.43,1.72,0.0 0.50,1.86,-0.05 0.485,2.0,-0.09 0.45,2.18,-0.14', [0.02, 0.045, 0.032, 0.003], cs, sides=4, rings=6, flat=2.0)   # (the wings: a leaf of each metal)
+def F_dint(x, y): I(f'{x-1.5},{y-2} {x+1.5},{y+2}', 1.6, 'black:26241e'); I(f'{x-0.4},{y-2.6} {x+2.6},{y+1.4}', 0.7, 'silver:e8e4d8')
+def roofed(m, e, dk, grooves=(36,), olive=None):
+    """Two smooth plates pitched like a roof over the shoulder: a great one from the neck to past the arm, its outer edge turned under, a second let in below it (Windshrieker, Barrage)."""
+    with form(*ledge([gab(0.50, (1.12, 0), (1.05, 0.15), (0.88, 0.24)), gab(0.63, (1.05, 0), (0.98, 0.15), (0.80, 0.24)), gab(0.67, (0.90, 0), (0.84, 0.145), (0.72, 0.22))]), thick=0.035, hard=True):
+        P('~-50,0! 50,0! 50,66! 30,80! -30,80! -50,66!', D(m, 1.05), t=5, b=6); Z('~-20,14 20,14 20,50 -20,50', 1.35, 8); edge('~-50,58 -30,68 30,68 50,58', 4, e); wearing(-44, 8, 40, 60, m, 7); P('~-50,66! -30,74 30,74 50,66! 30,80! -30,80!', dk, t=4, b=2)
+    with form(*ledge([gab(0.17, (1.42, 0), (1.29, 0.16), (1.02, 0.25)), gab(0.36, (1.41, 0), (1.27, 0.19), (0.98, 0.29)), gab(0.52, (1.31, 0), (1.17, 0.20), (0.91, 0.30)), gab(0.655, (1.16, 0), (1.02, 0.19), (0.83, 0.28)), gab(0.67, (1.09, 0), (0.955, 0.185), (0.78, 0.27))]), thick=0.04, hard=True):
+        P('~-50,0! 50,0! 50,80! -50,80!', m, t=5, b=6); P(f'~-50,0! 50,0! 50,{grooves[0]}! -50,{grooves[0]}!', olive or D(m, 0.9), t=5.2, b=3); [Z(q, k, 7) for q, k in (('~-18,6 18,6 18,30 -18,30', 1.25), ('~-20,42 20,42 20,56 -20,56', 1.4), ('~-50,2 -40,2 -40,78 -50,78', 0.68), ('~40,2 50,2 50,78 40,78', 0.68))]
+        [(edge(f'~-50,{y} 0,{y} 50,{y}', 2.6, e if olive else D(dk, 1.2)), S(f'-50,{y+5} 50,{y+5}', 7, 0.5, 0.2)) for y in grooves]; edge('~-50,61 0,61 50,61', 3.6, e); P('-50,64 50,64 50,80 -50,80', dk, t=5, b=2); I('-50,69 50,69', 1.4, D(dk, 1.6)); edge('-50,2 50,2', 3, e); edge('-49,0 -49,64', 2.4, D(e, 0.85)); edge('49,0 49,64', 2.4, D(e, 0.85)); wearing(-46, 6, 40, 34, m, 3, 16); wearing(-46, 38, 40, 60, m, 5, 16)
+        [F_dint(s * 38, 14) for s in (1, -1)] if olive else [O(s * 45, y, 1.7, e, set=dk) for s in (1, -1) for y in (8, 15, 30, 38, 51, 57)]
+def lamed(m, e, stud, lo, n=2, tooth=None):
+    """A round cap and two bent plates under it, each edged and riveted, over the shoulder and down the arm."""
+    for i in range(n, 0, -1):
+        d = 0.07 * i
+        with form(*ledge([ar(0.44 + d * 0.5, 1.28 - d * 0.95, 1.0 - d * 0.7, 0.245), ar(0.55 + d * 0.5, 1.20 - d, 0.95 - d * 0.7, 0.25), ar(0.60 + d * 0.5, 1.05 - d, 0.88 - d * 0.7, 0.225)]), thick=0.03):
+            P('~-50,0! 50,0! 50,66! 0,80 -50,66!', lo if i % 2 else m, t=5, b=5); Z('~-16,20 16,20 16,50 -16,50', 1.35, 8); edge('~-50,63 0,75 50,63', 4.5, e); wearing(-44, 10, 40, 56, lo if i % 2 else m, 4 + i); [O(x, 58 - abs(x) * 0.13, 2.8, stud) for x in (-38, -19, 0, 19, 38)]
+    with form(*ledge([ar(0.18, 1.38, 1.05, 0.225, sq=0.8), ar(0.32, 1.40, 1.02, 0.27, sq=0.72), ar(0.47, 1.32, 0.98, 0.275, sq=0.72), ar(0.61, 1.14, 0.94, 0.235, sq=0.8)]), thick=0.035):
+        P('~-50,0! 50,0! 50,70! 0,80 -50,70!', m, t=5, b=6); Z('~-20,16 20,16 20,46 -20,46', 1.35, 9); edge('~-50,66 0,75 50,66', 5, e); edge('-50,3 50,3', 4, e); edge('-48,2 -48,66', 3, e); edge('48,2 48,66', 3, e); wearing(-42, 10, 38, 60, m, 9, 30)
+        yield_ = [O(x, 65 - abs(x) * 0.15, 3.2, stud) for x in (-36, -18, 0, 18, 36)]; tooth() if tooth else None
 
 with suit('cloth150', 'mage'):
     PK, PKG, PKW = 'steel:5f5c55', 'gold:b19a6a', 'silver:d6d3c4'
-    with helm(off=0.035, snug=0.006):   # Polished Skullcap: riveted halves, a ridge over the crown
-        X('head', -4, 104, PK, t=3, b=4); X('head', 92, 108, PKG, t=6, b=4); studs('head', 100, 28, 3.4, PKW); [P(q, PKG, t=5, b=3) for q in ('~-8,-4! 8,-4! 9,94! -9,94!',)]; [O(0, y, 3, PKW) for y in (20, 44, 68)]; [ln(q, 3, 'steel:3c3a34') for q in ('~70,94 60,50 30,10', '~-70,94 -60,50 -30,10')]; Z('~14,20 50,20 60,80 20,80', 1.35, 9)
-    SF, SFB = 'leather:352518', 'copper:a1753a'
-    with pd(SF, SFB, 2, 3.4, 'leather:483828', long=0.34, wide=0.38): [O(x, 48 - abs(x) * 0.2, 3.4, SFB) for x in (-34, -12, 12, 34)]; P('~-14,8! 0,0 14,8! 10,26 0,36! -10,26', 'steel:4c4038', t=7, b=4, dome=True)   # Shadowfang Pauldrons: a wolf's teeth over the arm
-    [horn(f'0.44,1.30,{z} 0.56,1.28,{z*1.4} 0.64,1.14,{z*1.6}', [0.045, 0.036, 0.003], 'bone:b8a880', slot='shoulders', on='upperarm.l') for z in (0.12, 0.0, -0.12)]
+    with helm(off=0.035, snug=0.006):   # Polished Skullcap: riveted quarters of worn steel, a strap over each seam, a studded brim
+        X('head', -4, 106, PK, t=3, b=4); [Z2(q, 1.3, 10) for q in ('~18,26 56,24 60,80 24,82', '~100,40 136,40 136,84 100,84', '~176,40 210,40 210,84 176,84')]; [S2(q, 7, 0.4, 0.4) for q in ('~16,40 40,56 66,54', '~96,30 116,60 112,86', '~170,40 200,64 226,60', '~250,34 266,60 262,84')]; [scr(x, 14, x + 60, 88, PK, 12, x + 400) for x in range(-290, 290, 72)]
+        for x in (0, 147, 294, -147, -294): P(f'~{x-9},-4! {x+9},-4! {x+10},96! {x-10},96!', PKG, t=6, b=3); I(f'{x-7},0 {x-7},94', 1.3, D(PKG, 1.4)); I(f'{x+7.5},0 {x+7.5},94', 1.3, D(PKG, 0.5)); [O(x, y, 3, PKW, set=D(PKG, 0.5)) for y in (24, 46, 68)]
+        rim('head', 90, 109, PKG, 7); I('-294,95 294,95', 1.6, D(PKG, 0.5)); studs('head', 101, 28, 3.6, PKW, set=D(PKG, 0.45)); O(0, 80, 6, PKW, set=D(PKG, 0.5))
+    SF, SFB = 'leather:4a3426', 'copper:a1753a'
+    def fangs_():
+        P('~-12,4! 0,0 12,4! 9,40 0,62! -9,40', D(SF, 0.62), t=8, b=5, dome=True); I('~-10,6 -7,38 0,58 7,38 10,6', 1.6, SFB); [I(f'-4,{y} 4,{y+3}', 1.2, 'bone:b8a880') for y in (12, 20, 28, 36)]; [stitch(f'~{s*24},6 {s*28},30 {s*24},58', 'bone:a89870', 5, 0.9) for s in (1, -1)]; [S(q, 6, 0.4, 0.35) for q in ('~-42,20 -34,34 -40,50', '~42,20 34,34 40,50')]   # (a stitched ridge of thicker hide)
+    lamed(SF, SFB, 'gold:c89c58', D(SF, 0.8), 1, fangs_)   # Shadowfang Pauldrons: dark hide under a wolf's head, his teeth set in its edge
+    [SH_(f'{0.60-abs(z)*0.3:.3f},{1.10-abs(z)*0.5:.3f},{z} {0.68-abs(z)*0.25:.3f},{1.03-abs(z)*0.5:.3f},{z*1.08:.3f} {0.68-abs(z)*0.25:.3f},{0.86-abs(z)*0.5:.3f},{z*1.12:.3f}', [0.042, 0.036, 0.003], 'bone:c8b890', sides=6, rings=6) for z in (0.20, 0.10, 0.0, -0.10, -0.20)]
     LA, LAC, LAW = 'leather:302114', 'leather:a8977c', 'steel:cbc4bd'
     with ch(LA, LAC, LA, LA):   # Lead Apron
         P('~-46,14! -30,-4! 30,-4! 46,14! 62,60 66,126! -66,126! -62,60', 'steel:6c6660', t=5, b=5); I('~-45,15 -30,-3 30,-3 45,15 60,60 64,126', 3, LAC); [I(f'~-60,{y} 0,{y+4} 60,{y}', 2, 'steel:443e38') for y in (44, 84)]; [O(x, y, 3.4, LAW) for x in (-50, -25, 0, 25, 50) for y in (52, 92)]; [S(q, 9) for q in ('~-30,20 -20,34 -34,42', '~20,60 34,72 24,80', '~-20,98 0,108 24,100')]; [P(f'{s*30-6},-4 {s*30+6},-4 {s*32+6},22 {s*32-6},22', LAC, t=7, b=3) for s in (1, -1)]; [O(s * 32, 16, 3, LAW) for s in (1, -1)]
@@ -22,11 +70,20 @@ with suit('cloth150', 'mage'):
 
 with suit('cloth151', 'mage'):
     HE, HEF = 'steel:4c4c54', 'horn:8c6058'
-    with helm(bulge=lambda x, y: 0.05 * np.exp(-(x / 26) ** 2 - ((y - 190) / 50) ** 2) + CAP(0.04, 0)(x, y)):   # Horns of Eranikus: a pointed cap over a long steel mask, the eyes between
-        X('head', -4, 84, 'steel:646468', t=2, b=4); P2('~100,80! 304,80! 304,240! 200,240 110,220!', HE, t=2, b=3); P2('~0,96! 40,110 96,102! 100,78! 40,84 0,72!', 'leather:4c3c3c', t=6, b=4); P('~-104,176! -60,166 -14,176! 0,150! 14,176! 60,166 104,176! 100,230 40,270 0,296! -40,270 -100,230', HE, t=6, b=6); P('~-10,150! 0,146 10,150! 14,220 0,290! -14,220', 'leather:6c5050', t=8, b=4); [P2(q, 'leather:5c4444', t=7, b=3) for q in ('~14,176! 60,168 96,176! 60,186 20,192!',)]; P2('~96,110! 106,110! 106,240! 92,240!', HE, t=5, b=3); Z('~20,196 50,192 44,250 14,270', 1.3, 10); [ln(q, 2.4, 'steel:8c8c90') for q in ('~60,60 30,20 0,0', '~-60,60 -30,20 0,0')]
-    horn('0,2.06,-0.02 0,2.20,-0.08 0,2.30,-0.16', [0.14, 0.08, 0.004], 'steel:646468', both=False); horn('0.32,1.90,0.02 0.50,1.98,0.0 0.72,1.88,0.0 0.84,1.70,0.02', [0.06, 0.10, 0.08, 0.004], HEF, flat=0.4, sides=6)
-    RP, RPB, RPW = 'steel:3e343e', 'steel:626a98', 'silver:b2b5cb'
-    with pd(RP, RPW, 2, 3.4, RPB, long=0.34, wide=0.39): [O(x, 20 + abs(x) * 0.1, 4, RPW) for x in (-30, 0, 30)]; [ln(q, 3, RPB) for q in ('~-40,40 0,50 40,40',)]   # Revelosh's Pauldrons
+    HE, HEB, HEH = 'steel:7c808a', 'leather:5c4240', 'bone:b88c78'
+    with helm(off=0.035, bulge=lambda x, y: 0.085 * np.exp(-(x / 30) ** 2) * np.clip((y - 120) / 40, 0, 1) * np.clip((215 - y) / 30, 0, 1) + 0.02 * np.exp(-((y - 226) / 30) ** 2)):   # Horns of Eranikus: a closed mask of steel in dark hide, its two halves running down to a keen point, a peak jutting over the eyes
+        X('head', -4, 152, HE, t=2, b=2); P2('~0,146! 100,138! 304,120! 304,236! 210,236 140,226! 100,240 50,264 0,276!', HE, t=2, b=3); [S2(q, 7, 0.3, 0.3) for q in ('~70,176 86,196 82,224', '~150,120 166,160 160,206', '~230,60 222,120 234,190')]; Z2('~230,90 300,90 300,200 240,200', 0.75, 12); [scr(x, 30, x + 80, 200, HE, 14, x + 500) for x in (110, 200, -190, -280)]
+        P2('~0,150! 30,146 72,132! 104,124! 120,148! 104,174! 82,182 50,180 24,176! 14,210! 0,210!', HEB, t=6, b=4); P2('~8,160! 40,154 76,142! 94,148! 80,168! 44,173 8,172!', 'black:08080a', t=7, b=1); P2('~4,146! 40,140 78,126! 90,134! 42,152 6,160!', D(HE, 1.25), t=9, b=3)
+        P2('~304,212! 220,212 166,196! 140,190 100,222 50,248 0,258! 0,276! 50,264 100,242 140,216 170,226! 220,238 304,238!', HEB, t=6, b=4); I2('~304,213 220,213 166,197 140,191', 1.8, D(HE, 1.5)); I2('~304,234 220,234 170,222', 1.6, D(HEB, 0.5)); ln('~304,62 220,58 190,84 150,72 120,40', 3, D(HE, 1.4)); ln('~188,86 194,140 168,192', 3, D(HE, 0.55))
+    with form(*[' '.join(f'{x*w:.3f},{u:.3f},{z:.3f}' for x, z in ((-0.43, 0.02), (-0.385, 0.32), (-0.20, 0.54), (0, f), (0.20, 0.54), (0.385, 0.32), (0.43, 0.02))) for u, w, f in ((1.585, 1.08, 0.60), (1.36, 1.10, 0.665), (1.10, 1.04, 0.665), (0.80, 0.96, 0.63))], both=False, thick=0.03, **HD_):   # (the mask below the eyes, a keel down its middle)
+        P('~-50,0! -10,3 0,0! 10,3 50,0! 50,24! 0,80! -50,24!', HE, t=5, b=5); [Z(q, 1.3, 6) for q in ('~10,8 32,8 26,38 10,50', '~-10,8 -32,8 -26,38 -10,50')]; [S2(q, 6, 0.32, 0.35) for q in ('~18,8 24,26 16,46', '~36,8 38,20 32,34')]; scr(8, 6, 36, 44, HE, 18, 4, 7, 1.2); scr(-36, 6, -8, 44, HE, 18, 5, 7, 1.9)
+        P2('~0,2! 14,4! 13,12! 7,16 7,40! 12,46! 5,54! 0,62!', HEB, t=7, b=3); I2('~14,5 13,13 7,17 7,40 12,46 5,55', 1.6, 'black:121014'); P2('~50,13! 0,64! 0,80! 50,25!', HEB, t=6, b=3); I2('50,13 0,64', 1.8, D(HE, 1.5)); I('0,2 0,78', 1.4, D(HEB, 1.7)); P2('~0,0! 5,0! 6,60 0,74!', HEB, t=8, b=3); I2('5,2 6,58', 1.4, 'black:121014'); scr(-40, 24, 36, 60, HEB, 8, 9, 5)
+    with form(' '.join(f'{x},{u},{z}' for x, u, z in ((-0.41, 1.98, 0.02), (-0.37, 2.07, 0.10), (-0.20, 2.15, 0.13), (0, 2.20, 0.15), (0.20, 2.15, 0.13), (0.37, 2.07, 0.10), (0.41, 1.98, 0.02))), ' '.join(f'{x},{u},{z}' for x, u, z in ((-0.43, 1.90, 0.12), (-0.38, 1.95, 0.30), (-0.20, 2.00, 0.43), (0, 2.03, 0.49), (0.20, 2.00, 0.43), (0.38, 1.95, 0.30), (0.43, 1.90, 0.12))), ' '.join(f'{x},{u},{z}' for x, u, z in ((-0.43, 1.79, 0.16), (-0.38, 1.79, 0.40), (-0.20, 1.73, 0.56), (0, 1.68, 0.65), (0.20, 1.73, 0.56), (0.38, 1.79, 0.40), (0.43, 1.79, 0.16))), both=False, thick=0.045, step=(9, 9), **HD_):
+        P('~-50,0! 50,0! 50,80! -50,80!', D(HE, 1.12), t=5, b=6); Z('~-26,14 26,14 24,46 -24,46', 1.35, 9); [S2(q, 7, 0.3, 0.35) for q in ('~10,18 22,34 18,54', '~34,14 40,36 36,56')]; I('0,2 0,60', 2, D(HE, 1.6)); scr(-46, 6, 42, 58, HE, 26, 8, 6); P('-50,65 50,65 50,80 -50,80', D(HEB, 1.2), t=7, b=4); I('-50,63 50,63', 2.6, 'black:16181c'); I('-50,69 50,69', 1.6, D(HEB, 1.8)); edge('-50,2 50,2', 4, D(HE, 1.3))
+    HN('0.34,1.93,0.02 0.52,1.98,0.05 0.72,1.92,0.14 0.88,1.70,0.26', [0.125, 0.12, 0.085, 0.004], BL('bone:a4806c'), sides=8, rings=9, flat=0.75)
+    RP, RPB, RPW = 'steel:5c5468', 'steel:7078a8', 'silver:c4c8dc'
+    def bar_(): [I(q, 5.4, D(RP, 0.35)) for q in ('~-34,46 -20,26 0,20 20,26 34,46',)]; [I(q, 3, RPB) for q in ('~-34,46 -20,26 0,20 20,26 34,46',)]; P('~0,24! 8,36 0,52! -8,36', RPB, t=9, b=4); I('0,28 0,48', 1.4, RPW)
+    lamed(RP, RPW, RPW, RPB, 2, bar_)   # Revelosh's Pauldrons: dark steel in bright rims over plates of blue
     DA, DAK, DAL = 'steel:4c6470', 'leather:302420', 'steel:7c94a0'
     with ch(DA, DAL, 'steel:34464f', DA):   # Deathchill Armor: riveted ice-blue plate under chains
         X('torso', -4, 126, 'steel:34464f', t=2.2, b=1, pat=('mail', 8, 'black')); P('~-50,14! 0,8 50,14! 56,52 0,58 -56,52', DA, t=6, b=6, dome=True); [P(f'~{-56-i},{y}! 0,{y+5} {56+i},{y}! {56+i},{y+20}! 0,{y+25} {-56-i},{y+20}!', DA, t=7 - i * 0.5, b=4) for i, y in enumerate((52, 72, 92))]; [ln(f'~-54,{y} 0,{y+5} 54,{y}', 2, DAL) for y in (54, 74, 94)]; [O(x, 63 + 4 - abs(x) * 0.08, 2.8, DAL) for x in (-44, -22, 0, 22, 44)]; X('torso', 116, 126, DAK, t=8, b=3); studs('torso', 121, 20, 2.4, DAL); [P(f'~{x-8},{26}! {x+8},{26}! {x},{42}!', 'steel:3c505c', t=8, b=2) for x in (0,)]; P('~-44,-4! 44,-4! 38,10 0,14 -38,10', DAK, t=8, b=3)
@@ -42,11 +99,24 @@ with suit('cloth151', 'mage'):
 
 with suit('cloth152', 'mage'):
     OC, OCB, OCO = 'steel:393333', 'bone:a08c80', 'glow:ce490e'
-    with helm(bulge=CAP(0.05, 10)):   # Ogre Highlord's Casque: a riveted bucket with tusks
-        X('head', -4, 118, OC, t=3, b=5); P2('~100,100! 304,100! 304,236! 200,236 110,214!', OC, t=3, b=3); X('head', 100, 120, OCB, t=7, b=4); studs('head', 110, 24, 3.6, 'steel:5c5450'); P2('~64,118! 104,118! 106,222 80,246! 66,200', OC, t=5, b=5); I2('~66,120 68,200 80,242', 3, OCB); P('~-9,-4! 9,-4! 10,106! -10,106!', OCB, t=6, b=3); P('~0,40! 10,60 0,82! -10,60', OCO, t=9, b=2); Z('~20,20 50,20 60,90 24,90', 1.4, 9)
-    horn('0.32,1.94,0.06 0.52,1.96,0.10 0.64,2.12,0.12 0.62,2.34,0.10', [0.10, 0.09, 0.06, 0.004], 'horn:a08c80'); horn('0.30,1.64,0.20 0.34,1.60,0.34 0.30,1.72,0.42', [0.04, 0.04, 0.004], 'horn:c0b0a0')
-    DW, DWL = 'leather:5c2c14', 'copper:7c4418'
-    with pads(at=(0.18, 1.32, 0), start=16, end=-70, long=0.35, wide=0.40): P('~-50,-6! 0,-10 50,-6! 52,40! 0,48 -52,40!', DW, t=6, b=6, pat=SCM(9)); P('~-48,42! 0,50 48,42! 52,70 30,94! 0,86 -30,94! -52,70', D(DW, 0.8), t=5, b=5, pat=SCM(9)); [P(f'~{x-5},{4}! {x+5},{4}! {x+5},{86}! {x-5},{86}!', DWL, t=8, b=3) for x in (-38, 38)]; [ln(f'~{x-8},{y} {x+8},{y+2}', 3, 'bone:b09464') for x in (-38, 38) for y in (14, 24, 60, 70)]; pl('~-18,52! 18,52! 14,72 0,80! -14,72', DWL, 'copper:b07838', 8, 3)   # Denwatcher's Shoulders
+    OC, OCB = 'steel:5c5450', 'bone:b8a08c'
+    with helm(bulge=CAP(0.04, 10)):   # Ogre Highlord's Casque: a riveted bucket of dark plates strapped in bone, a coal in its brow, tusks at the cheeks
+        X('head', -4, 118, OC, t=3, b=5); P2('~100,100! 304,100! 304,238! 200,238 110,216!', OC, t=3, b=3); [S2(q, 11, 0.45, 0.4) for q in ('~40,30 70,60 60,92', '~140,30 160,80 150,150', '~200,120 220,170 206,216', '~250,40 270,100 262,190')]; [Z2(q, 1.3, 10) for q in ('~20,30 56,30 60,84 24,84', '~170,110 220,110 220,200 170,200')]; [scr(x, 20, x + 80, 210, OC, 16, x + 500) for x in (110, 200, -190, -280)]; scr(-90, 14, 80, 90, OC, 24, 6)
+        [(P2(f'~{x-8},-4! {x+8},-4! {x+9},104! {x+8},{y}! {x-8},{y}! {x-9},104!', D(OCB, 0.8), t=6, b=3), I2(f'{x-6},2 {x-6},{y-4}', 1.4, D(OCB, 1.35)), [O2(x, v, 3, 'steel:8c847c', set='black:1c1614') for v in range(40, y - 4, 34) if abs(v - 108) > 12]) for x, y in ((146, 226), (222, 232), (296, 234))]
+        X('head', 98, 120, OCB, t=8, b=4); [I(f'-294,{y} 294,{y}', 1.8, D(OCB, k)) for y, k in ((101, 1.35), (117, 0.45))]; studs('head', 109, 24, 4, 'steel:8c847c', set='black:1c1614'); [S(f'{x},100 {x+3},118', 3, 0.5, 0.3) for x in range(-280, 280, 37)]; edge('304,232 200,232 112,210', 5, OCB); edge('-304,232 -200,232 -112,210', 5, OCB)
+        P2('~64,118! 104,118! 108,222 80,254! 64,204', D(OC, 1.15), t=6, b=6); S2('~74,134 80,180 88,220', 8, 0.45, 0.45); edge('~66,120 68,200 80,250', 5, OCB); edge('~-66,120 -68,200 -80,250', 5, OCB); [O2(92, y, 3.4, 'steel:8c847c', set='black:1c1614') for y in (138, 174, 208)]
+        P('~-10,-4! 10,-4! 12,112! 0,134! -12,112!', OCB, t=9, b=5); [S(f'~-10,{y} 0,{y+4} 10,{y}', 3, 0.5, 0.3) for y in (12, 88)]; P('~0,34! 15,60 0,88! -15,60', D(OCB, 0.45), t=10, b=2); P('~0,40! 10,60 0,81! -10,60', 'glow:e0601c', t=12, b=4, dome=True); O2(0, 104, 0.1, OCB)
+    halo('0,2.0,0.34', 0.10, 'ff7020', slot='head', on='head', both=False, alpha=0.55)
+    for x0, k in ((0.36, 1.0),): HN('0.35,1.93,0.06 0.40,1.94,0.065', [0.125, 0.118], 'steel:6c6058', sides=9, rings=3); HN('0.34,1.93,0.06 0.54,1.95,0.10 0.67,2.10,0.12 0.64,2.38,0.10', [0.095, 0.09, 0.062, 0.004], 'horn:b09c8c', sides=8, rings=10)
+    HN('0.36,1.46,0.22 0.41,1.44,0.36 0.38,1.51,0.44 0.34,1.60,0.46', [0.045, 0.048, 0.032, 0.003], 'bone:d0c0a4', rings=7)
+    DW, DWL, DWT = 'copper:803c2c', 'leather:7c4824', 'bone:c8c090'
+    def strap_(q, w=9): w = w * 0.62; I(q, w + 2, D(DWL, 0.3)); T(q, w * 0.5, DWL); I(q, 1.1, D(DWL, 1.4))
+    def laces_(*at): [[I(f'{x-3.6*c+s*i*2.2:.1f},{y-3.6*s-c*i*2.2:.1f} {x+3.6*c+s*i*2.2:.1f},{y+3.6*s-c*i*2.2:.1f}', 1.3, DWT) for i in (-0.8, 0.8)] for x, y, a in at for c, s in ((math.cos(math.radians(a)), math.sin(math.radians(a))),)]
+    with form(*ledge([gab(0.50, (1.16, 0), (1.14, 0.13), (1.06, 0.215)), gab(0.62, (1.09, 0), (1.07, 0.13), (0.99, 0.215)), gab(0.665, (0.93, 0), (0.95, 0.13), (0.93, 0.20))]), thick=0.04):   # Denwatcher's Shoulders: boxes of rust-red scales framed in hide and bound with bone, square across the top, running to a point before and behind; a plate more on the arm
+        P('~-50,0! 50,0! 50,64! 0,82! -50,64!', DW, t=5, b=4, pat=SCM(6)); strap_('-50,60 0,76 50,60', 12); [strap_(f'{x},0 {x*0.95},66', 10) for x in (-45, 45)]; strap_('0,0 0,74', 9); laces_((-45, 24, 0), (45, 24, 0), (0, 34, 0), (-24, 67, 72), (24, 67, 108))
+    with form(*ledge([gab(0.17, (1.31, 0), (1.31, 0.15), (1.16, 0.24, 0.03), (0.98, 0.24, 0.13)), gab(0.32, (1.34, 0), (1.33, 0.17), (1.16, 0.28), (0.89, 0.27, 0.06)), gab(0.48, (1.34, 0), (1.33, 0.17), (1.16, 0.28), (0.89, 0.27, -0.03)), gab(0.63, (1.34, 0), (1.32, 0.16), (1.16, 0.25, -0.02), (1.00, 0.24, -0.13)), gab(0.64, (1.23, 0), (1.22, 0.16), (1.10, 0.24, -0.02), (0.99, 0.23, -0.12))]), thick=0.045, step=(8, 9)):
+        P('~-50,18! -46,0! 46,0! 50,18! 50,80! -50,80!', DW, t=5, b=4, pat=SCM(5)); Z('~-14,10 14,10 14,54 -14,54', 1.3, 8); [Z(q, 0.7, 6) for q in ('~-50,10 -40,10 -40,80 -50,80', '~50,10 40,10 40,80 50,80')]; strap_('-50,5 50,5', 14); strap_('-50,61 50,61', 13); strap_('-50,76 50,76', 10); [strap_(f'{s*x},4 {s*x},78', 9) for s in (1, -1) for x in (30, 47)]
+        laces_(*[(s * x, y, a) for s in (1, -1) for x, y, a in ((30, 18, 0), (30, 44, 0), (39, 5, 90), (39, 61, 90), (47, 34, 0), (15, 61, 90), (15, 5, 90), (47, 70, 0))]); scr(-46, 1, 40, 9, DWL, 12, 2)
     EC, ECG = 'steel:7c1c34', 'gold:b08420'
     with ch(EC, ECG, EC, EC):   # Energized Chestplate: glossy red muscle about a burning stone
         P2('~2,18! 40,10 78,16! 80,40 50,56! 2,50!', 'steel:942444', t=5, b=8, dome=True); [Z2(q, 1.5, 8) for q in ('~20,20 60,18 56,34 24,34',)]; [ln(q, 5, ECG) for q in ('~0,54 40,58 84,40', '~34,-4 30,6 0,14', '~28,64 40,90 34,124')]; ln('~-34,0 0,14 34,0', 5, ECG); O(0, 86, 30, ECG, ry=33); O(0, 86, 21, 'copper:7c2414', ry=24); P('~0,64! 15,76 15,96 0,108! -15,96 -15,76', 'glow:e85420', t=12, b=3, dome=True); X('torso', 118, 126, ECG, t=5, b=3)
@@ -59,8 +129,8 @@ with suit('cloth152', 'mage'):
     skirted('leather:28301a', 'leather:20261a', 'leather:384424', 'leather:1a1e12', 'leather:3c3024')   # Seafury Boots
 
 with suit('cloth153', 'mage'):
-    winghelm('steel:7c9c84', 'silver:a8c0ac', 'steel:4c5c4c')   # Helm of the Lifegiver
-    banded('silver:8c8c8c', 'silver:b8b8b8', 'steel:4c4c4c')   # Windshrieker Pauldrons
+    circlet('steel:8cb07c', 'steel:7c9c9c', 'silver:d0e4c8', 'steel:a8c89c')   # Helm of the Lifegiver
+    roofed('silver:b0b0aa', 'silver:dcd8cc', 'steel:5c5850', (36,), 'silver:9c9e90')   # Windshrieker Pauldrons
     BS, BSG, BSB = 'leather:381e17', 'gold:978c4a', 'bone:8f7b5c'
     with ch(BS, BSG, BS, BS):   # Breastplate of Serenity
         X('torso', 50, 126, BS, t=2.2, b=1, pat=SCM(10)); P2('~2,10! 40,2 72,12! 70,40 36,54! 2,48!', BSG, t=6, b=7, dome=True); I2('~3,48 36,53 70,40 72,13', 2.4, D(BSG, 1.4)); pl('~0,44! 12,60 0,84! -12,60', BSB, BSG, 8, 4); P2('~14,62! 50,58! 60,72 40,80 16,76!', BSB, t=5, b=4); P2('~14,82! 46,82! 52,96 34,102 14,96!', BSB, t=5, b=4); X('torso', 114, 126, BSG, t=5, b=3); [O(x, 29, 3.4, 'gem:4c9c60', set=BSB) for x in (-36, 36)]
@@ -74,8 +144,8 @@ with suit('cloth153', 'mage'):
     skirted('cloth:7c1814', 'leather:6c3420', 'leather:4c4c34', 'cloth:5c1010', 'cloth:a82018')   # Bloodstained Greaves
 
 with suit('cloth154', 'mage'):
-    winghelm('cloth:841820', 'steel:8c7c80', 'cloth:4c0c10')   # Bloodstained Coif
-    banded('gold:9c7018', 'gold:c89c40', 'copper:5c3c10')   # Barrage Shoulders
+    circlet('steel:9c1c20', 'steel:7c6470', 'steel:d89080', 'steel:9c1c20')   # Bloodstained Coif
+    roofed('gold:b8841c', 'gold:e0b850', 'copper:6c4814', (24, 45))   # Barrage Shoulders
     CC, CCB, CCS = 'leather:4c3a2d', 'bone:c0b49b', 'steel:a7a1a2'
     with ch(CC, CCB, CC, CC):   # Cult's Chestguard: bones laced over dark hide
         [P2(f'~2,{y}! 30,{y-4} {56-i*2},{y-10}! {58-i*2},{y-2}! 30,{y+6} 2,{y+9}!', CCB, t=5, b=4) for i, y in enumerate((36, 54, 72, 90))]; P('~-7,20! 7,20! 8,104! -8,104!', D(CCB, 0.85), t=7, b=4); [I(f'-7,{y} 7,{y}', 2, 'leather:2c2018') for y in (44, 62, 80, 96)]; pl('~-16,8! 16,8! 14,24 0,34! -14,24', CCS, None, 8, 4, dome=True); [O(s * 6, 18, 3, 'black:140c0c') for s in (1, -1)]; X('torso', 112, 126, CCS, t=4, b=3); [I2(q, 4, 'leather:2c2018') for q in ('~60,-4 66,30 70,110',)]; [O2(66 + i, y, 2.4, CCS) for i, y in enumerate((20, 50, 80))]
@@ -90,11 +160,29 @@ with suit('cloth154', 'mage'):
 
 with suit('cloth155', 'mage'):
     FUR = 'leather:2c241e'
-    with helm(off=0.05, bulge=lambda x, y: 0.10 * np.exp(-(x / 34) ** 2 - ((y - 130) / 40) ** 2) + CAP(0.04, 0)(x, y)):   # Mok'Nathal Beast-Mask
-        X('head', -4, 130, FUR, t=2, b=3, pat=('fur', 9)); P2('~96,110! 304,110! 304,270! 190,276 100,262! 78,210', FUR, t=2, b=3, pat=('fur', 10)); P2('~0,160! 40,166 84,150! 100,120! 90,60 0,50!', 'leather:3c3028', t=4, b=6, dome=True); P('~-26,90! 0,80 26,90! 30,150 18,168! -18,168! -30,150', 'leather:44382e', t=8, b=7, dome=True); P('~-12,142! 12,142! 8,156 0,160! -8,156', 'black:14100e', t=10, b=3); [P(f'~{s*22},116! {s*48},100 {s*74},100! {s*58},116 {s*34},122!', 'black:0c0a08', t=7, b=2) for s in (1, -1)]; [P(f'~{s*28},114! {s*48},104 {s*66},104! {s*54},113 {s*38},118!', 'glow:f0e018', t=9, b=1) for s in (1, -1)]; [ln(q, 5, 'leather:544638') for q in ('~20,94 46,86 80,90', '~-20,94 -46,86 -80,90')]; zig(266, 18, FUR, 10, -190, -70, 14, t=5, pat=('fur', 8)); zig(266, 18, FUR, 10, 70, 190, 14, t=5, pat=('fur', 8)); P2('~74,160! 100,160! 100,262! 78,270! 66,210', FUR, t=5, b=5, pat=('fur', 8))
-    horn('0.26,2.02,0.02 0.40,2.12,0.0 0.58,2.20,-0.04', [0.11, 0.08, 0.003], FUR, sides=5, flat=0.5)
-    with pads(at=(0.18, 1.31, 0), start=20, end=-60, long=0.36, wide=0.40): P('~-50,-6! 0,-12 50,-6! 52,40! 0,50 -52,40!', 'gold:9c7418', t=7, b=6, dome=True); [ln(f'~{x},-8 {x*1.02},42', 3, 'copper:5c3c10') for x in (-26, 0, 26)]; [ln(q, 3, 'gold:d8b048') for q in ('~-50,-5 0,-11 50,-5', '~-52,39 0,49 52,39')]   # Mantle of the Desert's Fury
-    [horn(q, [0.09, 0.085, 0.003], m, slot='shoulders', on='upperarm.l', sides=5, flat=0.4) for q, m in (('0.40,1.36,0.0 0.60,1.42,0.0 0.80,1.44,0.0', 'gold:9c7418'), ('0.44,1.28,0.08 0.60,1.26,0.09 0.76,1.22,0.09', 'gold:8c6414'), ('0.44,1.28,-0.08 0.60,1.26,-0.10 0.76,1.22,-0.11', 'gold:8c6414'), ('0.42,1.22,0.0 0.54,1.14,0.0 0.66,1.02,0.0', 'copper:8c5c14'))]; horn('0.20,1.36,0.0 0.22,1.52,0.0 0.28,1.64,0.0', [0.14, 0.10, 0.02], 'gold:a87c20', slot='shoulders', on='upperarm.l', sides=5, flat=0.4)
+    FUR = 'leather:54483e'
+    with helm(off=0.045, bulge=CAP(0.03, 0)):   # Mok'Nathal Beast-Mask: a wolf's whole pelt, his muzzle over the wearer's brow, burning yellow eyes, his mane down the back and in two long locks before the ears
+        X('head', -4, 134, FUR, t=2, b=3, pat=('fur', 9)); P2('~92,110! 304,110! 304,270! 190,276 92,266! 72,214', D(FUR, 0.7), t=2, b=3, pat=('fur', 10)); P2('~0,164! 40,166 90,158! 100,120! 90,60 0,50!', FUR, t=3, b=6, pat=('fur', 6))
+        P2('~14,112! 34,98 78,92! 96,108! 84,132 50,140 20,134!', D(FUR, 0.45), t=5, b=3); P2('~30,124! 46,112 70,107! 62,120 46,126!', 'glow:e8dc18', t=8, b=1); P2('~18,104! 50,90 88,82! 92,96! 54,104 24,118!', D(FUR, 1.2), t=11, b=5); [ln(q, 4, D(FUR, 0.6)) for q in ('~16,92 40,78 74,72', '~10,70 30,56 60,52')]; [tuft(s * x, y, 9, 26, D(FUR, 1.15), 7, s * 6) for s in (1, -1) for x, y in ((66, 134), (82, 126))]
+        [tufts(-200, 200, y, 13, 34, D(FUR, k), 4 + i, 20 + i, 3) for i, (y, k) in enumerate(((16, 1.0),))]; [tufts(a, b, y, 14, 36, D(FUR, k), 4, 30 + y, 4) for y, k in ((190, 0.75), (150, 0.95), (110, 0.85), (72, 1.05)) for a, b in ((104, 292), (-292, -104))]
+    with form(*[' '.join(f'{x*w:.3f},{u + d * (1 - abs(x)) :.3f},{z - k * abs(x) ** 2:.3f}' for x in (-1, -0.7, -0.35, 0, 0.35, 0.7, 1)) for w, u, d, z, k in ((0.20, 1.88, 0.16, 0.40, 0.06), (0.17, 1.80, 0.17, 0.53, 0.12), (0.145, 1.72, 0.17, 0.62, 0.16), (0.12, 1.65, 0.13, 0.66, 0.16), (0.09, 1.62, 0.06, 0.62, 0.10))], both=False, thick=0.04, **HD_):   # (the muzzle)
+        P('~-50,0! 50,0! 50,80! -50,80!', D(FUR, 1.1), t=5, b=8, pat=('fur', 5)); [S2(q, 6, 0.5, 0.4) for q in ('~18,6 24,30 34,50', '~30,24 40,40 46,60')]; Z('~-10,2 10,2 8,46 -8,46', 1.35, 5); P('~-26,50! 0,44 26,50! 20,64 6,70! -6,70! -20,64', 'black:1c1614', t=11, b=5, dome=True); P2('~8,55! 18,54 16,62!', 'black:060505', t=13, b=1); I('~-14,50 0,47 14,50', 1.6, 'steel:6c6460'); I('0,68 0,80', 2, 'black:100c0a'); P2('~46,70! 30,72 10,74! 10,80! 46,80!', D(FUR, 0.6), t=7, b=3)
+    halo('0.19,1.79,0.46', 0.15, 'f0f020', slot='head', on='head', alpha=0.85)
+    HN('0.24,1.98,0.02 0.42,2.08,-0.02 0.60,2.13,-0.08 0.80,2.17,-0.16', [0.15, 0.125, 0.07, 0.003], FUR, sides=6, rings=7, flat=0.5); HN('0.32,2.01,0.055 0.44,2.07,0.03 0.68,2.14,-0.09', [0.07, 0.085, 0.003], 'black:221a16', sides=5, rings=6, flat=0.4)
+    with form('0.33,1.76,0.36 0.41,1.78,0.20 0.45,1.78,0.02 0.44,1.76,-0.14', '0.35,1.56,0.37 0.43,1.56,0.22 0.48,1.55,0.02 0.47,1.53,-0.16', '0.34,1.34,0.38 0.42,1.33,0.24 0.48,1.32,0.03 0.48,1.32,-0.16', '0.30,1.08,0.38 0.37,1.08,0.27 0.45,1.10,0.05 0.47,1.12,-0.14', thick=0.03, **HD_):   # (a lock before each ear, down on to the breast)
+        P('~-50,0! 50,0! 50,34! -14,40! -50,52!', D(FUR, 0.8), t=4, b=4, pat=('fur', 8)); [tuft(x, y, w, h, D(FUR, k), t, 4) for x, y, w, h, k, t in ((40, 20, 11, 36, 0.7, 5), (22, 24, 12, 42, 0.85, 5), (-4, 28, 12, 42, 0.75, 5), (-22, 34, 12, 46, 0.9, 6), (-39, 30, 11, 48, 1.05, 6), (34, 4, 13, 32, 1.0, 7), (10, 8, 13, 36, 0.95, 7), (-14, 6, 13, 42, 1.15, 8), (-38, 2, 12, 40, 0.9, 8))]
+    with form(*[' '.join(f'{r*math.sin(a):.3f},{u},{-0.02-z*math.cos(a):.3f}' for a in np.linspace(1.35, -1.35, 7)) for u, r, z in ((2.06, 0.26, 0.22), (1.94, 0.40, 0.36), (1.66, 0.45, 0.43), (1.38, 0.43, 0.42), (1.08, 0.38, 0.37))], both=False, thick=0.03, **HD_):   # (the mane)
+        P('-50,0 50,0 50,40 -50,40', D(FUR, 0.65), t=4, b=3, pat=('fur', 8)); tufts(-49, 49, 32, 6.5, 44, D(FUR, 0.75), 4, 3); tufts(-49, 49, 18, 6.5, 34, D(FUR, 1.0), 6, 4); tufts(-49, 49, 2, 6.5, 32, D(FUR, 0.85), 8, 5)
+    GLD, GLK, GLH = 'gold:b88820', 'copper:6c4010', 'gold:f0c860'
+    def petal(rows, point=False, seed=1, inner=True):   # Mantle of the Desert's Fury: great gilded petals pitched like roofs, one under another, each with a deep lip and beads along its root
+        with form(*ledge(rows), thick=0.045, hard=True):
+            P('~-50,0! 50,0! 50,80! -50,80!', GLD, t=5, b=6); Z('~-24,20 24,20 24,64 -24,64', 1.35, 9); [Z(q, 0.62, 6) for q in ('~-50,0 -42,0 -42,80 -50,80', '~50,0 42,0 42,80 50,80')]; P('-50,0 50,0 50,9 -50,9', D(GLK, 1.2), t=4, b=2)
+            [(I(q, 3, D(GLK, 0.9)), I(q.replace('46', '49').replace('30', '33').replace('26', '29'), 1.3, GLH)) for q in (('~-50,30 -24,40 0,46 24,40 50,30',) if point else ('~-50,46 -24,36 0,30 24,36 50,46',))]; wearing(-40, 14, 34, 66, GLD, seed, 18); [O(s * 46, y, 1.8, GLH, set=GLK) for s in (1, -1) for y in (14, 22, 30, 38, 52, 60)]
+            edge('-50,74 50,74', 6, D(GLD, 0.75), 1.9); I('-50,68 50,68', 1.4, GLK); edge('-48.5,8 -48.5,78', 2.6, D(GLD, 0.8)); edge('48.5,8 48.5,78', 2.6, D(GLD, 0.8))
+    petal([gab(0.46, (1.20, 0), (1.12, 0.14), (1.00, 0.22)), gab(0.64, (1.17, 0), (1.08, 0.155), (0.94, 0.235, -0.02)), gab(0.71, (0.98, 0), (0.95, 0.14), (0.87, 0.21, -0.04)), gab(0.72, (0.74, 0), (0.80, 0.10), (0.84, 0.15, -0.03))], True, 3)
+    petal([gab(0.30, (1.28, 0), (1.18, 0.15), (0.99, 0.24)), gab(0.57, (1.31, 0), (1.22, 0.17, -0.02), (0.99, 0.28, -0.10)), gab(0.86, (1.22, 0), (1.13, 0.165, -0.11), (0.97, 0.27, -0.34))], False, 2)
+    petal([gab(0.17, (1.38, 0), (1.27, 0.15), (1.06, 0.25)), gab(0.46, (1.41, 0), (1.31, 0.18, -0.03), (1.07, 0.295, -0.13)), gab(0.84, (1.42, 0), (1.31, 0.17, -0.12), (1.10, 0.28, -0.40))], False, 1)
+    with form(*ledge(['0.24,1.10,0.24 0.215,1.33,0.17 0.21,1.42,0.0 0.215,1.33,-0.17 0.24,1.10,-0.24', '0.17,1.16,0.25 0.145,1.40,0.17 0.14,1.48,0.0 0.145,1.40,-0.17 0.17,1.16,-0.25']), thick=0.03, hard=True): P('-50,0 50,0 50,80 -50,80', D(GLD, 1.1), t=5, b=5); edge('-50,72 50,72', 7, GLH); wearing(-44, 8, 40, 60, GLD, 8)   # (a collar standing by the neck)
     HM, HMS, HMG = 'leather:2c221e', 'steel:6c6c64', 'glow:30e060'
     with ch(HM, HMS, HM, HM):   # Heinous Mail Chestguard
         zig(6, 16, 'cloth:1c5c20', 10, -40, 40, 8, t=6, pat=('fur', 7)); P2('~34,16! 74,4! 80,20 46,36!', 'leather:3c302a', t=6, b=4); [O2(x, y, 3, HMS) for x, y in ((44, 24), (68, 14))]; P2('~12,38! 44,34 80,30! 78,54 40,60! 14,64!', HMS, t=5, b=5); P('~-30,40! 0,32 30,40! 34,58 18,74! -18,74! -34,58', HMS, t=8, b=6, dome=True); P('~-16,48! 0,42 16,48! 14,60 0,66! -14,60', HMG, t=11, b=3); zig(76, 12, HMS, 9, -28, 28, 6, t=6, b=2); X('torso', 80, 104, HM, t=2.5, b=2, pat=('mail', 8, 'black')); [I2(f'{x},84 {x},104', 2, 'steel:4c4440') for x in (44, 58, 72)]; X('torso', 108, 126, 'leather:3c302a', t=6, b=4); P('~-20,108! 20,108! 24,118 16,128! -16,128! -24,118', HMS, t=8, b=4); P('-9,113 9,113 9,122 -9,122', 'black:14100e', t=9, b=1)
