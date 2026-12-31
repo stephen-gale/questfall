@@ -6,6 +6,7 @@
 // him unarmoured: bare-headed, a wool shirt (no cape), wool trousers, bare hands and leather boots (clothes.ts); empty
 // hands show the knight's own sword and round shield.
 import { underHelm } from './hairdo';
+import { drape } from './drape';
 import { figureHeights, keepPaint, paintFigure } from './paint';
 import { asset } from './asset';
 import { clothe, cutClothes, stuffOf } from './clothes';
@@ -262,7 +263,8 @@ const BELT = new Set(['trim', 'leather', 'metal', 'boots'].map(stuffOf));
 /** The suits cut from cloth of their own (scripts/suits/): from which number on, by kind. Under them are the plain clothes, as in WoW. */
 const TAILORED = { plate: 20, leather: 20, cloth: 30 };
 /** Dress the knight (or the Archer) in what's worn, holding the weapons of `style`. */
-export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style, cls?: ClassId) {
+export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style, cls?: ClassId) { putOn(f, worn, style, cls); if (!f.body.userData.partly) drape(f); }
+function putOn(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style, cls?: ClassId) {
   if (cls) f.body.userData.cls = cls;
   f.body.userData.wearing = { worn, style }; // (whose class sets to show: the Champion's class and the epics are each class's own)
   if (f.body.getObjectByName('Rogue_Body')) { dressArcher(f, worn, style); return; }

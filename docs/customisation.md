@@ -6,6 +6,8 @@ Steve 2026-12-28: "Get the real customisation options from wow"; "I don't want y
 
 **Where things are.** Hair and horns `src/ui/hairStyles.ts` (one row a style; the kit that makes them is `hairdo.ts`), faces `facialStyles.ts` (kit `facial.ts`), colours `lookColours.ts`, the rows on the screen `lookRows` in `main.ts`. A closed helm hides the style and shows the hair it was fitted over, in the chosen colour (`underHelm`).
 
+**Nothing hangs through what's worn** (Steve 2026-12-31: "Fix hair, tendrils etc clipping through for starting characters especially"). A style is made for a bare head; `drape` (`src/ui/drape.ts`), at the end of every dressing, measures how far the clothes or armour stand out and lays each lock, braid, beard and tendril over them, a whole lock at a time. Below the collar they go with the chest, not the head, so running and nodding don't pull them through. The kits say which points are a lock, a sheet or a tie (`strands`): a new way of making hair must too, or it's left as made. See it on the move with `CLIP=Running_A AT=0.2 node scripts/hair.cjs`.
+
 **A new race, or a new style.** First its name from WoW's list and its picture; no picture, no build. Then its row, and its name below (`customise.test.ts` fails otherwise). Look at it with `node scripts/hair.cjs`, front, three-quarter and behind, large, beside the picture, and under a helm, a hood and a mask. A colour is given as WoW has it: `asLit` makes it look so in our light. The pictures are Blizzard's, so they are never in this repo.
 
 ## Every choice
