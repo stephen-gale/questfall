@@ -1,13 +1,22 @@
 {
  "Shadow Priest Sarvis": {
-  "cls": "",
+  "cls": "mage",
   "race": "deathless",
   "sex": "he",
   "look": {
    "skin": 4,
-   "dye": 8
+   "dye": 8,
+   "hair": "Scholar",
+   "face": "Strapped Drooler"
   },
-  "worn": {},
+  "worn": {
+   "chest": "cloth784",
+   "waist": "cloth784",
+   "feet": "cloth784",
+   "wrists": "cloth784",
+   "hands": "cloth784",
+   "main": "trindlehaven staff"
+  },
   "plain": {},
   "_sheet": 784,
   "_wow": {
@@ -23,17 +32,28 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "_verdict": "15 of 15 found (hair, crossed straps, green tongue, red shirt and collar, lavender placket, torn cuffs, ringed blue sash, clawed apron with its pearl, side panels, two lavender hems, staff). Strays: his red is a little brighter than WoW's; no ribs through his sides, as our bodies have none"
  },
  "Gunther Arcanus": {
-  "cls": "",
+  "cls": "mage",
   "race": "deathless",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 0
+   "dye": 0,
+   "hair": "Bald",
+   "face": "Toothy"
   },
-  "worn": {},
+  "worn": {
+   "chest": "cloth785",
+   "waist": "cloth785",
+   "feet": "cloth785",
+   "hands": "cloth785",
+   "head": "cloth785",
+   "wrists": "cloth785",
+   "main": "torch mace"
+  },
   "plain": {},
   "_sheet": 785,
   "_wow": {
@@ -51,17 +71,30 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "covers": "h",
+  "_verdict": "14 of 14 found (black hat, toothy jaw, black coat with brown bands edged in violet, quilted breast, red half sleeves, white-topped red cuffs, fingerless gloves, ringed sash, orange skirt with its four worked tabs, zigzag hem, torch). Strays: his collar stands a little higher than WoW's; no ribs through his sides"
  },
  "Executor Zygand": {
-  "cls": "",
+  "cls": "knight",
   "race": "deathless",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 9
+   "dye": 9,
+   "hair": "Shaggy",
+   "face": "Cheeky Slackjaw"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate786",
+   "shoulders": "plate786",
+   "waist": "plate786",
+   "hands": "plate786",
+   "legs": "plate786",
+   "feet": "plate786",
+   "head": "plate786",
+   "main": "large_hatchet axe"
+  },
   "plain": {},
   "_sheet": 786,
   "_wow": {
@@ -80,17 +113,30 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "covers": "",
+  "hair": 2760744,
+  "_verdict": "15 of 15 found (violet circlet, screaming jaw, three-bladed steel shoulders, tabard and mask before and behind, cloak with her mask, scales banded in black, wrapped gloves, buckle, purple boots). Strays: the mask is taller and narrower than WoW's, and his hair hides its brow on the cloak; no ribs"
  },
  "High Executor Mavren": {
-  "cls": "",
+  "cls": "knight",
   "race": "deathless",
   "sex": "he",
   "look": {
    "skin": 4,
-   "dye": 9
+   "dye": 9,
+   "hair": "Topknot",
+   "face": "Rotting"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate787",
+   "shoulders": "plate787",
+   "waist": "plate787",
+   "hands": "plate787",
+   "legs": "plate787",
+   "feet": "plate787",
+   "two": "black_hilt_greatsword"
+  },
   "plain": {},
   "_sheet": 787,
   "_wow": {
@@ -109,17 +155,28 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "_verdict": "13 of 13 found (topknot, graved shoulders with their horn, plum hide in ragged pale plate, scales and petals, banded gauntlets, green belt with its clasp, purple boots, greatsword). Strays: the knotwork on the shoulders is freer than WoW's; no ribs"
  },
  "High Executor Hadrec": {
-  "cls": "",
+  "cls": "knight",
   "race": "deathless",
   "sex": "he",
   "look": {
    "skin": 2,
-   "dye": 2
+   "dye": 2,
+   "hair": "Spiked",
+   "face": "Strapped"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate788",
+   "shoulders": "plate788",
+   "waist": "plate788",
+   "hands": "plate788",
+   "legs": "plate788",
+   "feet": "plate788",
+   "main": "foremans_reaver axe"
+  },
   "plain": {},
   "_sheet": 788,
   "_wow": {
@@ -138,17 +195,28 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "_verdict": "14 of 14 found (spiked hair, crossed straps, doubled shoulders and their thorns, plum and pale plate, white belt with four links, scales and petals, gauntlets, purple boots, axe). Strays: the knotwork on the shoulders is freer than WoW's; no ribs"
  },
  "Dalar Dawnweaver": {
-  "cls": "",
+  "cls": "mage",
   "race": "deathless",
   "sex": "he",
   "look": {
    "skin": 4,
-   "dye": 0
+   "dye": 0,
+   "hair": "Bald",
+   "face": "Intact"
   },
-  "worn": {},
+  "worn": {
+   "chest": "cloth789",
+   "feet": "cloth789",
+   "hands": "cloth789",
+   "head": "cloth789",
+   "wrists": "cloth789",
+   "waist": "cloth789",
+   "main": "crooked_staff staff"
+  },
   "plain": {},
   "_sheet": 789,
   "_wow": {
@@ -167,17 +235,28 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "covers": "h",
+  "_verdict": "14 of 14 found (purple hat with its gold band, black collar worked in verdigris, clasp, scaled tongue, worked sleeves and cuffs, purple hands, pale front panel over a verdigris hem, dark overskirt with its worked band, crooked staff). Strays: the overskirt is a shade darker than WoW's; no ribs"
  },
  "High Executor Darthalia": {
-  "cls": "",
+  "cls": "knight",
   "race": "deathless",
   "sex": "she",
   "look": {
    "skin": 4,
-   "dye": 0
+   "dye": 0,
+   "face": "Rotting"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate790",
+   "waist": "plate790",
+   "hands": "plate790",
+   "legs": "plate790",
+   "feet": "plate790",
+   "head": "plate790",
+   "main": "foremans_reaver axe"
+  },
   "plain": {},
   "_sheet": 790,
   "_wow": {
@@ -197,17 +276,31 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "hairdo": null,
+  "covers": "he",
+  "_verdict": "14 of 14 found (tucked violet hood, tabard and mask before and behind, grey shirt, scales, wrapped gloves, tails, dark hose, bare green feet, axe). Strays: only a sliver of the pale shins and of the buckle shows, our shins and waist being so short; the mask is narrower than WoW's"
  },
  "Apothecary Lydon": {
-  "cls": "",
+  "cls": "mage",
   "race": "deathless",
   "sex": "he",
   "look": {
    "skin": 2,
-   "dye": 1
+   "dye": 1,
+   "hair": "Long",
+   "face": "Rotting"
   },
-  "worn": {},
+  "worn": {
+   "chest": "cloth791",
+   "shoulders": "cloth791",
+   "waist": "cloth791",
+   "feet": "cloth791",
+   "hands": "cloth791",
+   "wrists": "cloth791",
+   "main": "blue_potion mace",
+   "off": "yellow_vial mace"
+  },
   "plain": {},
   "_sheet": 791,
   "_wow": {
@@ -224,17 +317,29 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "hair": 6040664,
+  "_verdict": "16 of 16 found (purple hair, stone-set guards over violet domes, bib with its green stone, buckle, apron panel, belled cuffs, black gloves, banded hem, Banshee Queen's cloak, potion and vial). Strays: his domes are bigger beside him than WoW's; his hair hides the brow of the mask on the cloak; no ribs"
  },
  "Alexi Barov": {
-  "cls": "",
+  "cls": "rogue",
   "race": "deathless",
   "sex": "he",
   "look": {
    "skin": 0,
-   "dye": 5
+   "dye": 5,
+   "hair": "Long",
+   "face": "Intact"
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather792",
+   "waist": "leather792",
+   "hands": "leather792",
+   "legs": "leather792",
+   "feet": "leather792",
+   "head": "leather792",
+   "main": "jeweled_dagger dagger"
+  },
   "plain": {},
   "_sheet": 792,
   "_wow": {
@@ -252,17 +357,29 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "covers": "",
+  "_verdict": "14 of 14 found (green hair, monocle, black waistcoat with its buttons and banded back, frilled shirt, gold chains, torn cuffs, black half gloves, worked belt, piped breeches, turned boots, dagger). Strays: the scrolls up his boots are mostly lost, our shins being so short; no ribs"
  },
  "Leonid Barthalomew the Revered": {
-  "cls": "",
+  "cls": "knight",
   "race": "deathless",
   "sex": "he",
   "look": {
    "skin": 0,
-   "dye": 4
+   "dye": 4,
+   "hair": "Topknot",
+   "face": "Cheeky"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate793",
+   "shoulders": "plate793",
+   "waist": "plate793",
+   "hands": "plate793",
+   "legs": "plate793",
+   "feet": "plate793",
+   "two": "single_bladed_axe axe"
+  },
   "plain": {},
   "_sheet": 793,
   "_wow": {
@@ -282,17 +399,31 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "_verdict": "14 of 14 found (topknot, two-tiered riveted shoulders, Argent Dawn tabard with its sun before and behind, navy scarf, scales, plated gauntlets, riveted belt, tails, flared greaves, two-handed axe). Strays: his spine covers half the sun on his back, as in WoW; no ribs"
  },
  "Nathanos Blightcaller": {
-  "cls": "",
+  "cls": "rogue",
   "race": "deathless",
   "sex": "he",
   "look": {
    "skin": 0,
-   "dye": 0
+   "dye": 0,
+   "hair": "Bald",
+   "face": "Intact"
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather794",
+   "shoulders": "leather794",
+   "waist": "leather794",
+   "hands": "leather794",
+   "legs": "leather794",
+   "feet": "leather794",
+   "head": "leather794",
+   "wrists": "leather794",
+   "main": "foremans_reaver axe",
+   "off": "foremans_reaver axe"
+  },
   "plain": {},
   "_sheet": 794,
   "_wow": {
@@ -314,17 +445,31 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "covers": "he",
+  "_ranged": "black_bow bow",
+  "_verdict": "14 of 14 found (ochre hood on black with two lit eyes, green shoulders in copper, white plate, ridged back, plumes at waist, wrists and ankles, tooled cuffs, laced breeches with their green panels, both axes). Strays: his bones and claws are bone-coloured where WoW's are black (shared code: src/ui/barebones.ts); no bow on his back"
  },
  "High Executor Anselm": {
-  "cls": "",
+  "cls": "knight",
   "race": "deathless",
   "sex": "he",
   "look": {
    "skin": 4,
-   "dye": 9
+   "dye": 9,
+   "hair": "Monk",
+   "face": "Strapped"
   },
-  "worn": {},
+  "worn": {
+   "head": "plate795",
+   "chest": "plate795",
+   "waist": "plate795",
+   "feet": "plate795",
+   "two": "severance axe",
+   "shoulders": "plate207",
+   "hands": "plate207",
+   "legs": "plate207"
+  },
   "plain": {},
   "_sheet": 795,
   "_wow": {
@@ -345,6 +490,9 @@
     "wrist",
     "gloves"
    ]
-  }
+  },
+  "covers": "",
+  "_ranged": "rhokdelar bow",
+  "_verdict": "13 of 13 found (bronze jaw and its horns, straps, burning Destroyer shoulders, gauntlets and leggings, lava breast with its skull, green belt and gold buckle, belled greaves, Severance). Strays: from the front his greaves show mostly dark foot, little of the orange knee; no bow on his back"
  }
 }

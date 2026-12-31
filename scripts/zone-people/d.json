@@ -15,7 +15,7 @@
    "legs": "leather736",
    "feet": "leather736",
    "head": "leather736",
-   "shield": "collection_shield"
+   "shield": "kite_shield"
   },
   "plain": {
    "hands": "bare",
@@ -40,7 +40,6 @@
    ]
   },
   "_verdict": "11 of 11 found: hood drawn to a peak, turned edge, laced tunic with its hem to a point, russet sleeves gilt at the cuff, leaf belt with diamond buckle, pale breeches, boots with olive falls. Strays: the falls sit low on the short gnome leg and read darker; our face is younger than his.",
-  "_needs": "The shield held is only the nearest: WoW gives a plain metal kite shield (Monster - Shield, Kite Metal): long, pointed at the foot, bare steel, no device. Ours is a plain steel plate rimmed in blue.",
   "covers": "he"
  },
  "Narain Soothfancy": {
@@ -97,7 +96,8 @@
    "waist": "leather738",
    "legs": "leather738",
    "feet": "leather738",
-   "hands": "leather738"
+   "hands": "leather738",
+   "main": "gizmo mace"
   },
   "plain": {
    "shoulders": 10796228
@@ -119,9 +119,7 @@
     "gloves"
    ]
   },
-  "_verdict": "12 of 13 found: rust waistcoat edged in olive, crossed stitches, pockets, pinstriped shirt, navy patches, studded belt, jeans, fingerless gloves, buttoned gaiters, brown shoes, combed-over red hair, whiskers and goatee. Strays: the torn knees and most of the pockets are hidden by the hips on so short a leg.",
-  "empty": true,
-  "_needs": "Monster - Item, Gizmo: a small hand-held brass contraption of cogs and pipes; no picture of it was to hand and we have nothing like it."
+  "_verdict": "12 of 13 found: rust waistcoat edged in olive, crossed stitches, pockets, pinstriped shirt, navy patches, studded belt, jeans, fingerless gloves, buttoned gaiters, brown shoes, combed-over red hair, whiskers and goatee. Strays: the torn knees and most of the pockets are hidden by the hips on so short a leg."
  },
  "Chromie": {
   "cls": "mage",
@@ -136,7 +134,8 @@
    "waist": "cloth739",
    "feet": "cloth739",
    "head": "cloth739",
-   "shoulders": "cloth739"
+   "shoulders": "cloth739",
+   "main": "holy_staff staff"
   },
   "plain": {
    "hands": "bare",
@@ -160,10 +159,8 @@
    ]
   },
   "_verdict": "13 of 13 found: two great wound buns, fringe, gold breastplate, green stone, wing shoulders in scallops, white robe, bell cuffs, dark bands edged in gold, two ribbons down the skirt, gold tabs on the belt. Strays: breastplate is flatter and its bare strip of white at the waist is hidden; earrings are plain hoops; our face is softer.",
-  "empty": true,
   "hair": 12158248,
   "skin": 14196860,
-  "_needs": "Monster - Staff, Holy Staff: a tall staff; no picture of it was to hand, so none was guessed (ironstaff, pale shaft with a gold star and blue stone, is a stopgap to look at beside it).",
   "covers": ""
  },
  "Fizzcrank Fullthrottle": {
@@ -183,7 +180,8 @@
    "feet": "plate740",
    "shoulders": "plate740",
    "wrists": "plate740",
-   "hands": "plate740"
+   "hands": "plate740",
+   "main": "grand_marshals_dirk dagger"
   },
   "plain": {},
   "_sheet": 740,
@@ -208,8 +206,7 @@
    ]
   },
   "_verdict": "12 of 12 found: rust lames chipped pale, glowing breast, slate belt, blade shoulders bound with twigs, lame cuffs, brown gloves, legs in lames, falls to the boots, crimson cloak bordered in gold drops, wild grey hair, whiskers, goatee. Strays: the shoulder blades are more leaf-like than WoW's, the boots' orange hem hardly shows.",
-  "empty": true,
-  "_needs": "Two: Monster - Dagger, Alliance PvP (the Alliance's honour dagger) and Monster - Gun, Techno (a gnomish gun). No picture of either was to hand and none of ours is known to be it."
+  "_ranged": "techno_rifle gun"
  },
  "Wilfred Fizzlebang": {
   "cls": "mage",
@@ -226,7 +223,8 @@
    "waist": "cloth741",
    "feet": "cloth741",
    "shoulders": "cloth741",
-   "hands": "cloth741"
+   "hands": "cloth741",
+   "main": "felfire_dirk dagger"
   },
   "plain": {},
   "_sheet": 741,
@@ -249,9 +247,7 @@
     "tabard"
    ]
   },
-  "_verdict": "13 of 13 found: blue tabard, golden face on its shield before and behind, gilt braid, dark green skirts slit with navy, leather sash, banded sleeves, bone-tipped gloves, raven-feather shoulders, wooden wings, spiked bronze guards, violet light, wild grey hair, handlebar moustache and chin tuft. Strays: the wings are thinner and more splintered than WoW's broad ones, and hang lower.",
-  "empty": true,
-  "_needs": "Monster - Dagger, Northrend D02 Red (Red Flame): a Northrend dagger burning red; none of ours burns."
+  "_verdict": "13 of 13 found: blue tabard, golden face on its shield before and behind, gilt braid, dark green skirts slit with navy, leather sash, banded sleeves, bone-tipped gloves, raven-feather shoulders, wooden wings, spiked bronze guards, violet light, wild grey hair, handlebar moustache and chin tuft. Strays: the wings are thinner and more splintered than WoW's broad ones, and hang lower."
  },
  "Ajeck Rouack": {
   "cls": "rogue",
@@ -344,7 +340,8 @@
    "waist": "leather744",
    "legs": "leather744",
    "feet": "leather744",
-   "wrists": "leather744"
+   "wrists": "leather744",
+   "main": "fishing_pole spear"
   },
   "plain": {
    "hands": "bare",
@@ -367,9 +364,7 @@
     "gloves"
    ]
   },
-  "_verdict": "11 of 11 found: green bib and brace with its lozenge, straps buttoned before and forked behind, white shirt, hairy chest, strapped cuffs, carved belt, green breeches, belled falls, brown boots, long brown hair. Strays: a rim of shirt shows below the cuffs; hair a shade paler.",
-  "empty": true,
-  "_needs": "A fishing pole: long, bare wood, a reel and line. fish_terminator is a staff, not a pole. He should not be without one: it is what he is known for."
+  "_verdict": "11 of 11 found: green bib and brace with its lozenge, straps buttoned before and forked behind, white shirt, hairy chest, strapped cuffs, carved belt, green breeches, belled falls, brown boots, long brown hair. Strays: a rim of shirt shows below the cuffs; hair a shade paler."
  },
  "Tabetha": {
   "cls": "mage",
@@ -386,7 +381,9 @@
    "waist": "cloth745",
    "feet": "cloth745",
    "head": "cloth745",
-   "shoulders": "cloth745"
+   "shoulders": "cloth745",
+   "main": "blue_potion dagger",
+   "off": "purple_vial dagger"
   },
   "plain": {
    "hands": "bare",
@@ -412,8 +409,6 @@
    ]
   },
   "_verdict": "12 of 12 found: dusky hood with its peak, furred yoke, cream shirt, buttoned rust front, ring girdle with a blue stone, rust panel, frayed rust hem, rust cuffs, horned shoulders, brown shoes. Strays: her olive is a little darker and more striped.",
-  "empty": true,
-  "_needs": "Two bottles: a round blue potion in one hand and a slim purple vial in the other.",
   "covers": "he"
  },
  "\"Swamp Eye\" Jarl": {
@@ -429,7 +424,8 @@
    "waist": "leather746",
    "legs": "leather746",
    "feet": "leather746",
-   "hands": "leather746"
+   "hands": "leather746",
+   "main": "torch mace"
   },
   "plain": {
    "shoulders": "bare",
@@ -453,10 +449,8 @@
    ]
   },
   "_verdict": "12 of 12 found: drab vest, cream shirt open in a deep collar, laces, torn white armholes, ragged hem, belt of teeth, green breeches, stitched brown and violet patches, fingerless gloves, folded laced boots, long hair, beard. Strays: the gloves run a little up the wrist.",
-  "empty": true,
   "hair": 5390367,
-  "skin": 12421731,
-  "_needs": "A burning torch: a plain wooden brand, its head wrapped and alight (torch_damned and nexus_torch are violet magical ones)."
+  "skin": 12421731
  },
  "Harrison Jones": {
   "cls": "rogue",
@@ -473,7 +467,9 @@
    "waist": "leather747",
    "legs": "leather747",
    "feet": "leather747",
-   "head": "leather747"
+   "head": "leather747",
+   "main": "spiked_heavy_mace mace",
+   "off": "torch mace"
   },
   "plain": {
    "hands": "bare",
@@ -499,8 +495,6 @@
    ]
   },
   "_verdict": "13 of 13 found: broad hat with buckled band, white shirt full at the cuff and gilt, tan waistcoat frogged in gold, collar, pockets, black belt of silver teeth, breeches laced down the side, patched knees, black buckled boots, dark cropped hair. Strays: the hat's brim is flatter than WoW's, which lifts at the sides.",
-  "_needs": "Two: a spiked mace with a skull for its head, and a burning torch in his other hand, a plain wooden brand.",
-  "empty": true,
   "covers": ""
  }
 }

@@ -57,7 +57,8 @@
    "waist": "plate701",
    "hands": "plate701",
    "legs": "plate701",
-   "feet": "plate701"
+   "feet": "plate701",
+   "main": "spiked_heavy_mace mace"
   },
   "plain": {},
   "_sheet": 701,
@@ -78,8 +79,6 @@
     "tabard"
    ]
   },
-  "empty": true,
-  "_needs": "a one-handed spiked iron mace (WoW: Monster - Mace, Spiked Heavy)",
   "_verdict": "7 of 8 found (hair and beard, lion tabard, pads, gauntlets, belt, legs, boots). Missing: his spiked mace, which we have no model of, so his hand is empty"
  },
  "Gryan Stoutmantle": {
@@ -262,8 +261,8 @@
    "legs": "leather706",
    "feet": "leather706",
    "wrists": "leather706",
-   "main": "blackwater_cutlass",
-   "shield": "worn_shield"
+   "main": "basic_scimitar",
+   "shield": "small_metal_shield"
   },
   "plain": {
    "shoulders": "bare",
@@ -286,8 +285,7 @@
     "gloves"
    ]
   },
-  "_verdict": "7 of 8 found (long red hair, bloodied chest and arm wraps, wrist wraps, plate belt, legs, boots, scimitar). Missing: his shield. No shield shows on the rogue figure (gearLook.ts holds one only on the knight's and mage's)",
-  "_needs": "a small dented round metal buckler (worn_shield, a wooden one, stands in), and shields drawn on the rogue figure"
+  "_verdict": "7 of 8 found (long red hair, bloodied chest and arm wraps, wrist wraps, plate belt, legs, boots, scimitar). Missing: his shield. No shield shows on the rogue figure (gearLook.ts holds one only on the knight's and mage's)"
  },
  "Captain Garran Vimes": {
   "cls": "knight",
@@ -429,8 +427,8 @@
    "hands": "leather710",
    "legs": "leather710",
    "feet": "leather710",
-   "main": "worn_battleaxe axe",
-   "shield": "worn_shield"
+   "main": "large_hatchet axe",
+   "shield": "metal_buckler"
   },
   "plain": {
    "shoulders": "bare",
@@ -454,7 +452,6 @@
     "gloves"
    ]
   },
-  "_verdict": "9 of 10 found (cropped hair and goatee, lion tabard front and back, gold-winged pads, bare upper arms, bracers, belt, apron, legs, boots, axe). Missing: his buckler. No shield shows on the rogue figure (gearLook.ts holds one only on the knight's and mage's). Strays: the axe is double-headed and red-faced",
-  "_needs": "a small dented round metal buckler (worn_shield, a wooden one, stands in), and shields drawn on the rogue figure"
+  "_verdict": "9 of 10 found (cropped hair and goatee, lion tabard front and back, gold-winged pads, bare upper arms, bracers, belt, apron, legs, boots, axe). Missing: his buckler. No shield shows on the rogue figure (gearLook.ts holds one only on the knight's and mage's). Strays: the axe is double-headed and red-faced"
  }
 }

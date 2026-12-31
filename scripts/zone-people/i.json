@@ -1,14 +1,24 @@
 {
  "Gornek": {
-  "cls": "",
+  "cls": "rogue",
   "race": "orc",
   "sex": "he",
   "look": {
    "skin": 7,
-   "dye": 1
+   "hair": "Chonmage",
+   "face": "Thick Braid"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather796",
+   "waist": "leather796",
+   "legs": "leather796",
+   "feet": "leather796",
+   "hands": "leather796",
+   "main": "stone_axe axe"
+  },
+  "plain": {
+   "wrists": "bare"
+  },
   "_sheet": 796,
   "_wow": {
    "place": "Durotar",
@@ -22,18 +32,32 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "beardout": 0.12,
+  "hair": 4988944,
+  "_verdict": "8 of 11 found (topknot, braided beard, torn hide tunic, fur-edged V, bare arms, ochre breeches, fur below the knee, brown boots). Missing: long tail to the topknot, steel clasp on the beard, brown band at the knee. Strays: orange hair ties; the tunic shows as a flap at the front of the shoulder; breeches hang square behind; axe wanting."
  },
  "Mankrik": {
-  "cls": "",
+  "cls": "rogue",
   "race": "orc",
   "sex": "he",
   "look": {
    "skin": 1,
-   "dye": 1
+   "hair": "Chonmage",
+   "face": "Groomed Beard"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather797",
+   "waist": "leather797",
+   "legs": "leather797",
+   "feet": "leather797",
+   "hands": "leather797",
+   "main": "horde_jagged_sword",
+   "shield": "small_metal_shield"
+  },
+  "plain": {
+   "wrists": "bare"
+  },
   "_sheet": 797,
   "_wow": {
    "place": "Barrens",
@@ -49,17 +73,27 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "hair": 4726799,
+  "_verdict": "10 of 10 found (topknot, red beard, braces, steel studs, arm bands, ribbed waistband, steel buckle, brown breeches, buckled boots, wooden shield). Strays: skin a little yellower and duller than WoW's; a seam where chest meets arm; shield near, not the same; sword wanting."
  },
  "Sergra Darkthorn": {
-  "cls": "",
+  "cls": "rogue",
   "race": "orc",
   "sex": "she",
   "look": {
-   "skin": 4,
-   "dye": 5
+   "hair": "Mane",
+   "face": "Full Earrings"
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather798",
+   "wrists": "leather798",
+   "waist": "leather798",
+   "legs": "leather798",
+   "feet": "leather798",
+   "hands": "leather798",
+   "main": "black_war_axe axe"
+  },
   "plain": {},
   "_sheet": 798,
   "_wow": {
@@ -76,17 +110,29 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "hair": 526348,
+  "skin": 9208880,
+  "_verdict": "11 of 11 found (long black hair, gold earrings, green top, pyramid studs, beaded arm bands, violet bracers with feathers, studded belt, green legs with gold studs, knee pieces, violet anklets, bare feet). Strays: hair browner than WoW's black; tusks bigger (our face); hips hang as a short skirt; axe wanting."
  },
  "Thork": {
-  "cls": "",
+  "cls": "rogue",
   "race": "orc",
   "sex": "he",
   "look": {
    "skin": 7,
-   "dye": 2
+   "hair": "Chonmage",
+   "face": "Thick Braid"
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather799",
+   "wrists": "leather799",
+   "waist": "leather799",
+   "legs": "leather799",
+   "feet": "leather799",
+   "hands": "leather799",
+   "main": "horde_broadsword"
+  },
   "plain": {},
   "_sheet": 799,
   "_wow": {
@@ -103,17 +149,28 @@
     "boots",
     "wrist"
    ]
-  }
+  },
+  "beardout": 0.12,
+  "hair": 6033952,
+  "_verdict": "11 of 13 found (topknot, braided beard, red braces, rows of teeth front and back, toothed arm bands, red and brown bracers, belt, dark laced breeches, bronze knee caps, toothed boot tops, red boots with bare toes). Missing: long tail to the topknot, steel clasp on the beard. Strays: orange hair ties; a seam where chest meets arm; sword wanting."
  },
  "Fallen Hero of the Horde": {
-  "cls": "",
+  "cls": "rogue",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 3,
-   "dye": 5
+   "hair": "Chonmage",
+   "face": "Chop Braids"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "leather800",
+   "chest": "leather800",
+   "hands": "leather800",
+   "waist": "leather800",
+   "legs": "leather800",
+   "feet": "leather800",
+   "two": "gnoll_warclub mace"
+  },
   "plain": {},
   "_sheet": 800,
   "_wow": {
@@ -132,17 +189,31 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "skin": 7632940,
+  "hair": 1315862,
+  "beardout": 0.08,
+  "_verdict": "12 of 12 found (topknot, black chop braids, three-layered violet pads edged in silver, studded pad collar, gold-trimmed harness, violet back panel, linked belt, violet and black legs with gold straps, fur knee cuffs, fur boots, violet gloves with dark fingers, spiked maul). Strays: pads hide most of the fur arm bands from the front; the maul looks very big on him, its size not checked against WoW's."
  },
  "Rokaro": {
-  "cls": "",
+  "cls": "rogue",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 12,
-   "dye": 0
+   "hair": "Bald",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "head": "leather801",
+   "shoulders": "leather801",
+   "chest": "leather801",
+   "hands": "leather801",
+   "waist": "leather801",
+   "legs": "leather801",
+   "feet": "leather801",
+   "main": "scarlet_kris dagger",
+   "off": "green_kris dagger"
+  },
   "plain": {},
   "_sheet": 801,
   "_wow": {
@@ -163,17 +234,30 @@
     "wrist",
     "gloves"
    ]
-  }
+  },
+  "skin": 5783604,
+  "hair": 2102288,
+  "covers": "he",
+  "_verdict": "11 of 11 found (dark wolf mask, ears and ruff, ochre hide pads edged in white fur, the left bigger, bone spikes, embroidered open jerkin, arm straps, studded black belt and buckle, rust loincloth, fur-cuffed gloves, fur-cuffed boots, red kris). Strays: the fur edge of the pads reads as pleats front and back; his own tusks show under the mask; green kris wanting."
  },
  "Nazgrel": {
-  "cls": "",
+  "cls": "rogue",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 3,
-   "dye": 1
+   "hair": "Tail",
+   "face": "Thick Braid"
   },
-  "worn": {},
+  "worn": {
+   "head": "leather802",
+   "chest": "leather802",
+   "wrists": "leather802",
+   "hands": "leather802",
+   "waist": "leather802",
+   "legs": "leather802",
+   "feet": "leather802",
+   "main": "massive_spiked_axe axe"
+  },
   "plain": {},
   "_sheet": 802,
   "_wow": {
@@ -192,17 +276,31 @@
     "wrist",
     "tabard"
    ]
-  }
+  },
+  "skin": 6845488,
+  "hair": 4988944,
+  "beardout": 0.12,
+  "covers": "e",
+  "_verdict": "11 of 12 found (pale wolf mask, braided beard, red and slate tabard, flame on front and back, tan sleeves with claw lacing, banded bracers, green studded belt, tabard tails, dark trousers, green knee cuffs, boots). Missing: steel clasp on the beard. Strays: mask's eyes more orange than WoW's; his long braid is mostly sunk in his back; axe wanting."
  },
  "Oronok Torn-heart": {
-  "cls": "",
+  "cls": "rogue",
   "race": "orc",
   "sex": "he",
   "look": {
    "skin": 6,
-   "dye": 7
+   "hair": "Braided",
+   "face": "Thick Braid"
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather803",
+   "wrists": "leather803",
+   "hands": "leather803",
+   "waist": "leather803",
+   "legs": "leather803",
+   "feet": "leather803",
+   "main": "silver_feathered_staff staff"
+  },
   "plain": {},
   "_sheet": 803,
   "_wow": {
@@ -218,17 +316,27 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "hair": 11052172,
+  "beardout": 0.12,
+  "_verdict": "9 of 10 found (white side braids, braided beard, torn grey jerkin with stitched split, bare back above the belt, arm straps, linen forearm wraps, belt with steel loops, patched breeches, bare feet). Missing: violet feather charm on the beard. Strays: orange hair ties; skin greener and less blue than WoW's; jerkin browner; staff wanting."
  },
  "Earthmender Torlok": {
-  "cls": "",
+  "cls": "mage",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 5,
-   "dye": 4
+   "hair": "Braided",
+   "face": "Chop Braids"
   },
-  "worn": {},
+  "worn": {
+   "chest": "cloth804",
+   "wrists": "cloth804",
+   "hands": "cloth804",
+   "waist": "cloth804",
+   "feet": "cloth804",
+   "main": "crooked_green_staff staff"
+  },
   "plain": {},
   "_sheet": 804,
   "_wow": {
@@ -244,17 +352,28 @@
     "legs",
     "wrist"
    ]
-  }
+  },
+  "skin": 9206830,
+  "hair": 3413100,
+  "beardout": 0.15,
+  "_verdict": "11 of 12 found (violet braids, rose and blue collar with its red V behind, eye emblem, brown hide back, zigzag arm bands with fangs, rose bracers with red stones, belt of rings, mauve wrap with stitched net behind, hide and bone panel, fur hem, bare feet). Missing: green eyes. Strays: the wrap opens wider in front than WoW's, so less mauve is seen; collar stands stiff behind his neck; hair bluer; staff wanting."
  },
  "Lantresor of the Blade": {
-  "cls": "",
+  "cls": "mage",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 11,
-   "dye": 7
+   "hair": "Braided",
+   "face": "Thick Braid"
   },
-  "worn": {},
+  "worn": {
+   "chest": "cloth805",
+   "wrists": "cloth805",
+   "hands": "cloth805",
+   "waist": "cloth805",
+   "feet": "cloth805",
+   "main": "doomsaw spear"
+  },
   "plain": {},
   "_sheet": 805,
   "_wow": {
@@ -269,17 +388,30 @@
     "boots",
     "wrist"
    ]
-  }
+  },
+  "skin": 7368794,
+  "hair": 11052172,
+  "beardout": 0.12,
+  "_verdict": "9 of 10 found (white side braids, braided beard, bare muscled chest and back, navy strapped bracers, red sash, navy skirt, pale-edged lapels, strapped hem, bare feet). Missing: spiked charm on the beard. Strays: skin browner than WoW's grey-olive; upper back stands stiff behind his neck; orange hair ties; blade wanting."
  },
  "Leoroxx": {
-  "cls": "",
+  "cls": "rogue",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 12,
-   "dye": 6
+   "hair": "Chonmage",
+   "face": "Chop Braids"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "leather806",
+   "chest": "leather806",
+   "wrists": "leather806",
+   "hands": "leather806",
+   "waist": "leather806",
+   "legs": "leather806",
+   "feet": "leather806",
+   "main": "red_war_axe axe"
+  },
   "plain": {},
   "_sheet": 806,
   "_wow": {
@@ -297,6 +429,10 @@
     "wrist",
     "gloves"
    ]
-  }
+  },
+  "skin": 6176304,
+  "hair": 4212796,
+  "beardout": 0.08,
+  "_verdict": "11 of 12 found (dark green topknot and chop braids, great hide mantles edged in gold, yellow bosses, hung claws, beads and teeth, harness, chain belt, slate loincloth, fur-edged red bracers, fur-edged gaiters, bare feet). Missing: strap round the thigh (hidden by the hips). Strays: mantles paler and fuller than WoW's and hide his head from the side; claws stand a little off the edge; axe wanting."
  }
 }

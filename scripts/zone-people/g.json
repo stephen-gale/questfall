@@ -1,14 +1,25 @@
 {
  "Krasus": {
-  "cls": "",
+  "cls": "mage",
   "race": "bloodelf",
   "sex": "he",
   "look": {
    "skin": 15,
-   "dye": 1
+   "dye": 1,
+   "hair": "Slicked",
+   "face": "Clean"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "cloth772",
+   "waist": "cloth772",
+   "feet": "cloth772",
+   "shoulders": "cloth772",
+   "wrists": "cloth772",
+   "main": "widows_remorse sword"
+  },
+  "plain": {
+   "hands": "bare"
+  },
   "_sheet": 772,
   "_wow": {
    "place": "Dragonblight",
@@ -26,18 +37,32 @@
     "wrist",
     "cape"
    ]
-  }
+  },
+  "hair": 14209216,
+  "eyes": 3721464,
+  "skin": 15519666,
+  "_verdict": "18 of 18 found: red shell shoulders, pewter scrolls on them, coals under them, red smoke, black tunic, leather let in along jagged gilt seams, collar tabs, belt buckle, short sleeves, wrist wraps, grey hip panel, star apron, piped hem, cloak in its gilt borders, its red yoke, its green stone, long white hair, sword. Strays: the shells reach further down the arm than WoW's."
  },
  "Haleh": {
-  "cls": "",
+  "cls": "mage",
   "race": "bloodelf",
   "sex": "she",
   "look": {
    "skin": 14,
-   "dye": 0
+   "dye": 0,
+   "hair": "High Tail"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "cloth773",
+   "waist": "cloth773",
+   "head": "cloth773",
+   "main": "ornate_priest_staff staff"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "feet": "bare"
+  },
   "_sheet": 773,
   "_wow": {
    "place": "Winterspring",
@@ -51,17 +76,30 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "hair": 14722112,
+  "eyes": 3721464,
+  "skin": 15517348,
+  "covers": "",
+  "_verdict": "15 of 16 found: teal bodice, violet front, three clasps, cowl behind, violet collar, sleeve strips and clasps, dark cuffs in slate, two-tone belt, draped overskirt, violet edges, dark pleats before and behind, squared hem, high ponytail and its tie, bare feet, staff. Missing: hoop earring. Strays: the slate edging is lighter."
  },
  "Alexstrasza the Life-Binder": {
-  "cls": "",
-  "race": "human",
-  "sex": "he",
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "she",
   "look": {
-   "skin": 0,
-   "dye": 0
+   "hair": "Parted Long"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate774",
+   "shoulders": "plate774",
+   "head": "plate774",
+   "wrists": "plate774",
+   "hands": "plate774",
+   "waist": "plate774",
+   "legs": "plate774",
+   "feet": "plate774"
+  },
   "plain": {},
   "_sheet": 774,
   "_wow": {
@@ -70,17 +108,30 @@
    "race": "human",
    "display": 28227,
    "slots": []
-  }
+  },
+  "covers": "",
+  "empty": true,
+  "hair": 8130582,
+  "eyes": 16757800,
+  "skin": 12090456,
+  "_verdict": "27 of 27 found: pointed crown, great horns with gold bands and tips, chains and hanging stones, small back horns, plait bound in gold, choker, leaf shoulders, white feathers, red cups in gold, zigzag band, scaled front plate, chevrons below it, hip belts, bare hips and thighs, banded sleeves, spiked gauntlets with rose stones, gold knuckles, ribbed tassets, front banner, two back banners, two shoulder ribbons, dragon's tail, stockings and bands, winged knees with stones, red greaves, scaled calves, clawed feet. Strays: shoulder hooks thicker and the stockings mostly hidden, our legs being short; a Blood Elf's ears are longer than hers."
  },
  "Kalecgos": {
-  "cls": "",
-  "race": "human",
+  "cls": "knight",
+  "race": "bloodelf",
   "sex": "he",
   "look": {
-   "skin": 0,
-   "dye": 0
+   "hair": "Feathered Part",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate775",
+   "wrists": "plate775",
+   "hands": "plate775",
+   "waist": "plate775",
+   "legs": "plate775",
+   "feet": "plate775"
+  },
   "plain": {},
   "_sheet": 775,
   "_wow": {
@@ -89,17 +140,31 @@
    "race": "human",
    "display": 31103,
    "slots": []
-  }
+  },
+  "empty": true,
+  "hair": 2639056,
+  "eyes": 4765951,
+  "skin": 14198404,
+  "_verdict": "19 of 19 found: winged collar, winged shoulder points, waistcoat with arcane lines, harness before and behind, laced throat, breast crystal, full sleeves, studded arm bands, pointed bracers with stones, fingerless gloves, belt and great stone, small belt stones, open coat with arcane circles, silver hem, brown breeches, falls with round runes, laced boots, curled toes, blue hair. Strays: his hair hangs longer at the front than WoW's chin length (no such cut in ours); a Blood Elf's ears are longer than his."
  },
  "Baron Sablemane": {
-  "cls": "",
+  "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 9,
-   "dye": 0
+   "dye": 0,
+   "hair": "Courtier",
+   "face": "Duelist"
   },
-  "worn": {},
+  "worn": {
+   "chest": "cloth776",
+   "waist": "cloth776",
+   "feet": "cloth776",
+   "hands": "cloth776",
+   "shoulders": "cloth776",
+   "main": "crystalfire_staff staff"
+  },
   "plain": {},
   "_sheet": 776,
   "_wow": {
@@ -118,17 +183,28 @@
     "gloves",
     "cape"
    ]
-  }
+  },
+  "hair": 1579034,
+  "skin": 7620654,
+  "_verdict": "20 of 21 found: great viper maws, smaller heads fore and aft, fel fire and glow, red bases in lavender, collar fins, orange slashed tunic, runed front, cravat, slit orange sleeves, flared runed cuffs, engraved wrist rings, orange fingerless gloves, runed belt and clasp, runed skirt panel, demon skull, orange and maroon swirls, steel hem, orange shoes with steel toes, brown cloak and its red yoke, moustache and beard. Missing: staff. Strays: his sleeves show little under the shoulders; the hem's engraving is simpler."
  },
  "Nalice": {
-  "cls": "",
+  "cls": "mage",
   "race": "human",
   "sex": "she",
   "look": {
    "skin": 0,
-   "dye": 0
+   "dye": 0,
+   "hair": "Bangs"
   },
-  "worn": {},
+  "worn": {
+   "chest": "cloth777",
+   "waist": "cloth777",
+   "feet": "cloth777",
+   "hands": "cloth777",
+   "shoulders": "cloth777",
+   "head": "cloth777"
+  },
   "plain": {},
   "_sheet": 777,
   "_wow": {
@@ -147,17 +223,29 @@
     "wrist",
     "gloves"
    ]
-  }
+  },
+  "covers": "",
+  "empty": true,
+  "hair": 789003,
+  "_verdict": "18 of 18 found: brow gem, thorned leaf shoulders, scalloped steel collar, hide bodice, steel lames, red back and its yoke, red and steel arm bands, gauntlets with amber, fur cuffs, lamed belt, blue fur at the hips, amber fangs, amber drops, red front skirt panel, laced slate edges, looped back panel, ribbed hem, black fringe. Strays: the shoulder leaves stand a little further out than WoW's."
  },
  "Lord Itharius": {
-  "cls": "",
+  "cls": "mage",
   "race": "bloodelf",
   "sex": "he",
   "look": {
    "skin": 13,
-   "dye": 0
+   "dye": 0,
+   "hair": "Falcon",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "chest": "cloth778",
+   "waist": "cloth778",
+   "feet": "cloth778",
+   "hands": "cloth778",
+   "shoulders": "cloth778"
+  },
   "plain": {},
   "_sheet": 778,
   "_wow": {
@@ -173,18 +261,32 @@
     "gloves",
     "cape"
    ]
-  }
+  },
+  "empty": true,
+  "hair": 14722120,
+  "eyes": 3721464,
+  "skin": 15517864,
+  "_verdict": "21 of 21 found: owl masks, wooden wings, teeth and beads, trailing feathers, antler tracery on green, breast skull, scaled sleeves, rope belt and drops, beaked skull, rope rings, horseshoe and lime gem, fingerless gloves with bone swirl, green apron in brown, crossed bones, knot, studded hem, grey fur sides and disc, green feathers, feathered cloak, four peacock's eyes, bright fringe. Strays: the greens are brighter than WoW's dark ones; the wings are fuller."
  },
  "Zidormi": {
-  "cls": "",
+  "cls": "mage",
   "race": "human",
   "sex": "she",
   "look": {
    "skin": 7,
-   "dye": 0
+   "dye": 0,
+   "hair": "Flirty"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "cloth779",
+   "feet": "cloth779",
+   "shoulders": "cloth779",
+   "head": "cloth779"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare"
+  },
   "_sheet": 779,
   "_wow": {
    "place": "CrystalsongForest",
@@ -198,17 +300,30 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "covers": "",
+  "empty": true,
+  "hair": 2103832,
+  "skin": 11827280,
+  "_verdict": "14 of 14 found: ring of light, gold shoulders with crystals, black choker and pendant, silver bodice, slate bands, bare midriff, bare back, gold chevrons at the waist, white sleeves, flared banded cuffs, white skirt, emblems at the bands' ends, black and gold hem, tan shoes. Strays: the bob is a little longer; the thorns of her shoulders are bigger."
  },
  "Archmage Xylem": {
-  "cls": "",
+  "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 0
+   "dye": 0,
+   "hair": "Courtier",
+   "face": "Bearded"
   },
-  "worn": {},
+  "worn": {
+   "chest": "cloth780",
+   "waist": "cloth780",
+   "feet": "cloth780",
+   "hands": "cloth780",
+   "shoulders": "cloth780"
+  },
   "plain": {},
   "_sheet": 780,
   "_wow": {
@@ -225,17 +340,30 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "empty": true,
+  "hair": 1841692,
+  "skin": 13673082,
+  "_verdict": "13 of 13 found: bone-grey blades, green fire in them, black coat, white stock, slate sleeves, striped cuffs, ribbed gloves, scrolled belt, cut-away overskirt, silver piping, pleated underskirt, banded pale hem, long hair and beard. Strays: the blades stand a little further out than WoW's."
  },
  "Highlord Demitrian": {
-  "cls": "",
+  "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 9,
-   "dye": 8
+   "dye": 8,
+   "hair": "Courtier",
+   "face": "Van Dyke"
   },
-  "worn": {},
+  "worn": {
+   "chest": "cloth781",
+   "waist": "cloth781",
+   "feet": "cloth781",
+   "hands": "cloth781",
+   "shoulders": "cloth781",
+   "head": "cloth781"
+  },
   "plain": {},
   "_sheet": 781,
   "_wow": {
@@ -253,18 +381,34 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "covers": "",
+  "empty": true,
+  "hair": 5526614,
+  "skin": 7620654,
+  "_verdict": "14 of 14 found: pale crests with red inlay, circlet, gold neck cloth, violet yoke with scrolls, ribbed bodice, red sleeves, blue striped cuffs, gold gloves, studded gold belt, red skirt, violet-edged bands and emblems, blue wavy hem, brown shoes, grey hair and beard. Strays: his shoulder crests are larger."
  },
  "Archmage Alturus": {
-  "cls": "",
+  "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 8
+   "dye": 8,
+   "hair": "Courtier",
+   "face": "Goatee"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "cloth782",
+   "waist": "cloth782",
+   "feet": "cloth782",
+   "shoulders": "cloth782",
+   "main": "hale_magefire staff"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare"
+  },
   "_sheet": 782,
   "_wow": {
    "place": "DeadwindPass",
@@ -281,17 +425,29 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "hair": 5919824,
+  "skin": 13673082,
+  "_verdict": "14 of 15 found: crystals in gilt thorns, violet cape, grey breast, gold middle band, violet sleeves, patterned gold cuffs, scrolled belt, cut-away coat in gold, pale pleated skirt, patterned gold hem, brown shoes, bare hands, long hair, goatee. Missing: staff. Strays: the top crystal is longer than WoW's."
  },
  "Archmage Tervosh": {
-  "cls": "",
+  "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 2,
-   "dye": 0
+   "dye": 0,
+   "hair": "Rogue",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "chest": "cloth783",
+   "waist": "cloth783",
+   "feet": "cloth783",
+   "hands": "cloth783",
+   "shoulders": "cloth783",
+   "main": "glamour_rod staff"
+  },
   "plain": {},
   "_sheet": 783,
   "_wow": {
@@ -308,6 +464,8 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "hair": 1579036,
+  "_verdict": "15 of 16 found: gilt-edged shoulders, standing collar, amber coat fading to red, toggles down the front, white pleated front, black knotted sash, black sleeves, scrolled cuffs, brown gloves, laces down the back, split coat tail, black skirt, scrolled edges and hem, brown shoes, tied-back hair. Missing: staff. Strays: the tail of his hair hangs longer."
  }
 }

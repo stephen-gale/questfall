@@ -1215,6 +1215,9 @@ const TOWNSFOLK = { human: ['man', 'worker', 'cook', 'elder', 'guard', 'goodwife
 const CITYFOLK = [...readFileSync('src/engine/cityPeople.ts', 'utf8').matchAll(/look: '(\w+)'/g)].map(m => m[1]);
 for (const k of CITYFOLK) MODELS[`folk_${k}`] = { src: `${process.env.MOBS ?? 'mobs'}/cityfolk/folk_${k}.glb`, clips: k === 'jonathan_human' ? ['Idle'] : ['Idle', 'Walking_A'] };
 MODELS.folk_geras_naaru = { src: `${process.env.MOBS ?? 'mobs'}/cityfolk/folk_geras_naaru.glb`, clips: ['Idle'] };
+// WoW's famous people of the zones who aren't of a race players can be (scripts/blender/zonefolk.py; who they are: scripts/zone-people/n.json): mobs/zp_<name>/zp_<name>.glb, only to stand about. Each cut to about 6,000 triangles: the share kept.
+const ZONEFOLK = { gazlowe: 0.52, revilgaz: 0.62, noggenfogger: 0.28, fuselage: 0.52, ricket: 0.52, umi: 0.7, akama: 0.35, kumisha: 0.3, remulos: 0.27, orfus: 0.5, mrglmrgl: 0.46, haramad: 0.56, loklira: 0.4, pamela: 0.68, thorim: 0.2, freya: 0.27, onu: 0.45 };
+for (const [k, share] of Object.entries(ZONEFOLK)) MODELS[`zp_${k}`] = { src: mob(`zp_${k}`), clips: ['Idle', { orfus: 'Run', onu: 'Running_A' }[k] ?? 'Walking_A'], ...(share < 1 ? { simplify: share } : {}) };
 MODELS.folk_guard_broken = { src: mob('broken'), clips: ['Idle', 'Walking_A'] }; // (Telaar's watchers)
 // The rare elites' bodies (scripts/blender/rares.py): each built as the mob it's of, with its clips. Only rarehyena is
 // in the game of that file's (rareogre, rareogrelord and rareogresage are oldhides.py's, rareyetiram yeti.py's, rarevrykulqueen vrykul.py's, raregoblinminer and raregoblincaptain goblin.py's); the rest are kept aside (docs/rares.md). The second lot, all in the game, are new models

@@ -1,13 +1,23 @@
 {
  "Grull Hawkwind": {
-  "cls": "",
+  "cls": "rogue",
   "race": "tauren",
   "sex": "he",
   "look": {
    "skin": 6,
-   "dye": 1
+   "dye": 1,
+   "horns": "Bull",
+   "horn": 1
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather820",
+   "wrists": "leather820",
+   "hands": "leather820",
+   "waist": "leather820",
+   "legs": "leather820",
+   "feet": "leather820",
+   "two": "rusty_spear spear"
+  },
   "plain": {},
   "_sheet": 820,
   "_wow": {
@@ -24,17 +34,204 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "hair": 3811362,
+  "facial": {
+   "rings": [
+    {
+     "on": [
+      0,
+      27,
+      0.02,
+      0,
+      -0.045,
+      0
+     ],
+     "r": 0.07,
+     "dye": 12945978,
+     "fine": 0.16
+    }
+   ],
+   "locks": [
+    {
+     "p": [
+      [
+       24,
+       33,
+       0
+      ],
+      [
+       23,
+       36,
+       0.09,
+       0.05,
+       -0.08,
+       0.04
+      ],
+      [
+       22,
+       37,
+       0.1,
+       0.06,
+       -0.36,
+       0.1
+      ]
+     ],
+     "w": 0.075,
+     "both": true,
+     "braid": true,
+     "root": 1,
+     "tip": 0.8
+    },
+    {
+     "p": [
+      [
+       22,
+       37,
+       0.1,
+       0.06,
+       -0.35,
+       0.1
+      ],
+      [
+       22,
+       37,
+       0.1,
+       0.07,
+       -0.46,
+       0.11
+      ],
+      [
+       22,
+       37,
+       0.1,
+       0.08,
+       -0.62,
+       0.11
+      ]
+     ],
+     "w": 0.075,
+     "both": true,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       8,
+       37,
+       0
+      ],
+      [
+       8,
+       39,
+       0.05,
+       0,
+       -0.04,
+       0.04
+      ],
+      [
+       6,
+       39,
+       0.05,
+       0,
+       -0.13,
+       0.06
+      ]
+     ],
+     "to": [
+      [
+       1,
+       37,
+       0
+      ],
+      [
+       1,
+       39,
+       0.05,
+       0,
+       -0.05,
+       0.05
+      ],
+      [
+       1,
+       39,
+       0.05,
+       0,
+       -0.18,
+       0.07
+      ]
+     ],
+     "n": 3,
+     "w": 0.055,
+     "both": true,
+     "rag": 0.2
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      22,
+      37,
+      0.1,
+      0.06,
+      -0.33,
+      0.1
+     ],
+     "way": [
+      22,
+      37,
+      0.1,
+      0.07,
+      -0.47,
+      0.11
+     ],
+     "r": 0.066,
+     "dye": 13081187,
+     "both": true
+    },
+    {
+     "at": [
+      22,
+      37,
+      0.1,
+      0.06,
+      -0.39,
+      0.1
+     ],
+     "way": [
+      22,
+      37,
+      0.1,
+      0.07,
+      -0.53,
+      0.11
+     ],
+     "r": 0.066,
+     "dye": 13081187,
+     "both": true
+    }
+   ]
+  },
+  "_verdict": "11 of 11 found (green laced vest edged yellow, cross-stitched belt and armbands, olive breeches with green hems, tan boots, pale-tipped hooves, long horns, nose ring, tied side plaits, chin beard, rusty spear). Horns a brighter tan and set higher than WoW's; our bodies' mitten fists, short arms and one-piece feet stand for fingers, forearms and split hooves or toes; the mane hangs in thick locks, not a ragged crest."
  },
  "Baine Bloodhoof": {
-  "cls": "",
+  "cls": "rogue",
   "race": "tauren",
   "sex": "he",
   "look": {
    "skin": 6,
-   "dye": 0
+   "dye": 0,
+   "face": "Braid"
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather821",
+   "hands": "leather821",
+   "waist": "leather821",
+   "legs": "leather821",
+   "feet": "leather821",
+   "head": "leather821",
+   "two": "gilded_war_spear spear"
+  },
   "plain": {},
   "_sheet": 821,
   "_wow": {
@@ -51,17 +248,65 @@
     "legs",
     "gloves"
    ]
-  }
+  },
+  "covers": "",
+  "horns": {
+   "locks": [
+    {
+     "p": [
+      [
+       0.25,
+       0.4,
+       0.14
+      ],
+      [
+       0.42,
+       0.4,
+       0.18
+      ],
+      [
+       0.53,
+       0.44,
+       0.26
+      ],
+      [
+       0.57,
+       0.52,
+       0.36
+      ]
+     ],
+     "w": 0.095,
+     "d": 1,
+     "root": 1,
+     "tip": 0.04,
+     "horn": true,
+     "clear": true,
+     "both": true
+    }
+   ]
+  },
+  "hornColour": 0,
+  "_verdict": "10 of 11 found (hide vest with fur edge, studded straps and belt, fur sleeves, wrapped cuffs, violet loincloth, thigh straps, indigo shin cuffs, green headband with turquoise plate and feathers, tied beard, spear). Not known: WoW's viewer draws his hide and mane pure black (its texture is missing), so the brown hide, dark mane and short dark horns are a guess; our bodies' mitten fists, short arms and one-piece feet stand for fingers, forearms and split hooves or toes; the mane hangs in thick locks, not a ragged crest."
  },
  "Chief Hawkwind": {
-  "cls": "",
+  "cls": "rogue",
   "race": "tauren",
   "sex": "he",
   "look": {
    "skin": 16,
-   "dye": 0
+   "dye": 0,
+   "horns": "Gorefest",
+   "face": "Clean",
+   "horn": 0
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather822",
+   "hands": "leather822",
+   "waist": "leather822",
+   "legs": "leather822",
+   "feet": "leather822",
+   "head": "leather822"
+  },
   "plain": {},
   "_sheet": 822,
   "_wow": {
@@ -77,17 +322,30 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "empty": true,
+  "covers": "",
+  "hair": 4338734,
+  "_verdict": "10 of 10 found (russet hide edged gold, laced pale chest, banded sleeves, long striped gauntlets, studded gold patches, gold buckle, shin bands, red headband with gold plate and feathers, black curling horns, pale muzzle). The bicep band is mostly hidden by the gauntlets on our short arm; our bodies' mitten fists, short arms and one-piece feet stand for fingers, forearms and split hooves or toes; the mane hangs in thick locks, not a ragged crest."
  },
  "Fleet Master Seahorn": {
-  "cls": "",
+  "cls": "rogue",
   "race": "tauren",
   "sex": "he",
   "look": {
    "skin": 4,
-   "dye": 1
+   "dye": 1,
+   "horns": "Longhorn",
+   "horn": 1
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather823",
+   "hands": "leather823",
+   "waist": "leather823",
+   "legs": "leather823",
+   "feet": "leather823",
+   "head": "leather823"
+  },
   "plain": {},
   "_sheet": 823,
   "_wow": {
@@ -102,17 +360,322 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "empty": true,
+  "covers": "",
+  "hair": 6050872,
+  "facial": {
+   "locks": [
+    {
+     "p": [
+      [
+       29,
+       31,
+       0
+      ],
+      [
+       28,
+       34,
+       0.05
+      ],
+      [
+       28,
+       35,
+       0.05,
+       0.06,
+       -0.15,
+       0
+      ]
+     ],
+     "to": [
+      [
+       23,
+       34,
+       0
+      ],
+      [
+       23,
+       36,
+       0.05
+      ],
+      [
+       23,
+       37,
+       0.05,
+       0.03,
+       -0.14,
+       0
+      ]
+     ],
+     "n": 3,
+     "w": 0.055,
+     "both": true,
+     "rag": 0.2
+    },
+    {
+     "p": [
+      [
+       0,
+       37.5,
+       0.02
+      ],
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.2,
+       0.05
+      ],
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.52,
+       0.09
+      ]
+     ],
+     "w": 0.085,
+     "braid": true,
+     "root": 1,
+     "tip": 0.75
+    },
+    {
+     "p": [
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.51,
+       0.09
+      ],
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.62,
+       0.1
+      ],
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.76,
+       0.1
+      ]
+     ],
+     "w": 0.08,
+     "tip": 0.1
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.16,
+      0.05
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.3,
+      0.055
+     ],
+     "r": 0.082,
+     "dye": 12590104
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.20500000000000002,
+      0.055
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.345,
+      0.06
+     ],
+     "r": 0.0805,
+     "dye": 9179152
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.25,
+      0.060000000000000005
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.39,
+      0.065
+     ],
+     "r": 0.079,
+     "dye": 12590104
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.29500000000000004,
+      0.065
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.435,
+      0.07
+     ],
+     "r": 0.0775,
+     "dye": 9179152
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.33999999999999997,
+      0.07
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.48,
+      0.075
+     ],
+     "r": 0.076,
+     "dye": 12590104
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.385,
+      0.07500000000000001
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.5249999999999999,
+      0.08
+     ],
+     "r": 0.07450000000000001,
+     "dye": 9179152
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.43000000000000005,
+      0.08
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.5700000000000001,
+      0.08499999999999999
+     ],
+     "r": 0.07300000000000001,
+     "dye": 12590104
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.475,
+      0.085
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.615,
+      0.09
+     ],
+     "r": 0.07150000000000001,
+     "dye": 9179152
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.52,
+      0.09
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.6599999999999999,
+      0.095
+     ],
+     "r": 0.07,
+     "dye": 12590104
+    }
+   ]
+  },
+  "beardout": 0.06,
+  "_verdict": "10 of 10 found (hat with skull and bones and white trim, long horns through it, white shirt laced at the neck, gold-banded cuffs, belt, yellow breeches buttoned at the side, black and white boots, shaggy mane, red-wrapped beard, bare hands). Horns a brighter tan; our bodies' mitten fists, short arms and one-piece feet stand for fingers, forearms and split hooves or toes; the mane hangs in thick locks, not a ragged crest."
  },
  "Torwa Pathfinder": {
-  "cls": "",
+  "cls": "rogue",
   "race": "tauren",
   "sex": "he",
   "look": {
    "skin": 4,
-   "dye": 1
+   "dye": 1,
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather824",
+   "hands": "leather824",
+   "waist": "leather824",
+   "legs": "leather824",
+   "feet": "leather824",
+   "shoulders": "leather824",
+   "main": "rexxars_axe axe"
+  },
   "plain": {},
   "_sheet": 824,
   "_wow": {
@@ -131,18 +694,68 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "hair": 7103048,
+  "horns": {
+   "locks": [
+    {
+     "p": [
+      [
+       0.27,
+       0.48,
+       0.2
+      ],
+      [
+       0.52,
+       0.5,
+       0.24
+      ],
+      [
+       0.76,
+       0.46,
+       0.34
+      ],
+      [
+       0.92,
+       0.38,
+       0.46
+      ]
+     ],
+     "w": 0.115,
+     "d": 1,
+     "root": 1,
+     "tip": 0.04,
+     "horn": true,
+     "clear": true,
+     "both": true
+    }
+   ]
+  },
+  "hornColour": 1,
+  "_verdict": "10 of 10 found (two olive studded plates a shoulder, orange harness, studded black and green hide, belt of steel discs, framed studded breeches, teal and red cuffs, red knee flaps, teal shins, brown horns, jagged axe). The plates hide most of the teal of the cuffs; horns a brighter tan; our bodies' mitten fists, short arms and one-piece feet stand for fingers, forearms and split hooves or toes; the mane hangs in thick locks, not a ragged crest."
  },
  "Shado 'Fitz' Farstrider": {
-  "cls": "",
+  "cls": "rogue",
   "race": "tauren",
   "sex": "he",
   "look": {
    "skin": 7,
    "dye": 0
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather825",
+   "wrists": "leather825",
+   "hands": "leather825",
+   "waist": "leather825",
+   "legs": "leather825",
+   "feet": "leather825",
+   "head": "leather825",
+   "main": "slicing_claw fist",
+   "off": "slicing_claw fist"
+  },
+  "plain": {
+   "chest": "bare"
+  },
   "_sheet": 825,
   "_wow": {
    "place": "Nagrand",
@@ -161,18 +774,364 @@
     "boots",
     "wrist"
    ]
-  }
+  },
+  "facial": {
+   "locks": [
+    {
+     "p": [
+      [
+       29,
+       31,
+       0
+      ],
+      [
+       28,
+       34,
+       0.05
+      ],
+      [
+       28,
+       35,
+       0.05,
+       0.06,
+       -0.15,
+       0
+      ]
+     ],
+     "to": [
+      [
+       23,
+       34,
+       0
+      ],
+      [
+       23,
+       36,
+       0.05
+      ],
+      [
+       23,
+       37,
+       0.05,
+       0.03,
+       -0.14,
+       0
+      ]
+     ],
+     "n": 3,
+     "w": 0.055,
+     "both": true,
+     "rag": 0.2
+    },
+    {
+     "p": [
+      [
+       0,
+       37.5,
+       0.02
+      ],
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.2,
+       0.05
+      ],
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.52,
+       0.09
+      ]
+     ],
+     "w": 0.085,
+     "braid": true,
+     "root": 1,
+     "tip": 0.75
+    },
+    {
+     "p": [
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.51,
+       0.09
+      ],
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.62,
+       0.1
+      ],
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.76,
+       0.1
+      ]
+     ],
+     "w": 0.08,
+     "tip": 0.1
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.16,
+      0.05
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.3,
+      0.055
+     ],
+     "r": 0.082,
+     "dye": 12590104
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.20500000000000002,
+      0.055
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.345,
+      0.06
+     ],
+     "r": 0.0805,
+     "dye": 9179152
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.25,
+      0.060000000000000005
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.39,
+      0.065
+     ],
+     "r": 0.079,
+     "dye": 12590104
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.29500000000000004,
+      0.065
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.435,
+      0.07
+     ],
+     "r": 0.0775,
+     "dye": 9179152
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.33999999999999997,
+      0.07
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.48,
+      0.075
+     ],
+     "r": 0.076,
+     "dye": 12590104
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.385,
+      0.07500000000000001
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.5249999999999999,
+      0.08
+     ],
+     "r": 0.07450000000000001,
+     "dye": 9179152
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.43000000000000005,
+      0.08
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.5700000000000001,
+      0.08499999999999999
+     ],
+     "r": 0.07300000000000001,
+     "dye": 12590104
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.475,
+      0.085
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.615,
+      0.09
+     ],
+     "r": 0.07150000000000001,
+     "dye": 9179152
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.52,
+      0.09
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.6599999999999999,
+      0.095
+     ],
+     "r": 0.07,
+     "dye": 12590104
+    }
+   ]
+  },
+  "horns": {
+   "locks": [
+    {
+     "p": [
+      [
+       0.27,
+       0.5,
+       0.2
+      ],
+      [
+       0.55,
+       0.52,
+       0.18
+      ],
+      [
+       0.8,
+       0.42,
+       0.24
+      ],
+      [
+       0.9,
+       0.26,
+       0.36
+      ]
+     ],
+     "w": 0.12,
+     "d": 1,
+     "root": 1,
+     "tip": 0.04,
+     "horn": true,
+     "clear": true,
+     "both": true
+    }
+   ]
+  },
+  "hornColour": 0,
+  "hair": 3417118,
+  "covers": "h",
+  "beardout": 0.06,
+  "_ranged": "arcanite_rifle gun",
+  "_verdict": "11 of 11 found (beast's mask with burning eyes and ragged crest, black horns, bare pale chest, claws strung on the arms, indigo cuffs on wrists and shins, studded belt, plated breeches with glowing knees, red-wrapped beard, pair of claws, his gun in _ranged). The mask is wider and its eyes larger than WoW's; the gun is Arcanite Rifle's model, the same shape, not checked in his hands; our bodies' mitten fists, short arms and one-piece feet stand for fingers, forearms and split hooves or toes; the mane hangs in thick locks, not a ragged crest."
  },
  "Master Gadrin": {
-  "cls": "",
+  "cls": "rogue",
   "race": "troll",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 1
+   "dye": 1,
+   "hair": "Bald"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather826",
+   "wrists": "leather826",
+   "hands": "leather826",
+   "waist": "leather826",
+   "legs": "leather826",
+   "feet": "leather826",
+   "head": "leather826",
+   "two": "green_feathered_staff staff"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare"
+  },
   "_sheet": 826,
   "_wow": {
    "place": "Durotar",
@@ -190,18 +1149,654 @@
     "wrist",
     "gloves"
    ]
-  }
+  },
+  "covers": "",
+  "hair": 11540496,
+  "skin": 7632056,
+  "facial": {
+   "locks": [
+    {
+     "p": [
+      [
+       8,
+       27.4,
+       -0.02
+      ],
+      [
+       13,
+       27.6,
+       0.06,
+       0.05,
+       -0.05,
+       0.07
+      ],
+      [
+       14,
+       27,
+       0.06,
+       0.1,
+       -0.05,
+       0.2
+      ],
+      [
+       14,
+       26,
+       0.06,
+       0.1,
+       0.02,
+       0.3
+      ]
+     ],
+     "w": 0.05,
+     "horn": true,
+     "d": 1,
+     "root": 1,
+     "tip": 0.05,
+     "both": true
+    }
+   ],
+   "wraps": [
+    {
+     "p": [
+      [
+       -11,
+       54,
+       -0.01
+      ],
+      [
+       -11,
+       62.1,
+       0.1426
+      ],
+      [
+       -12.100000000000001,
+       72,
+       0.2852
+      ]
+     ],
+     "to": [
+      [
+       11,
+       54,
+       -0.01
+      ],
+      [
+       11,
+       62.1,
+       0.1426
+      ],
+      [
+       12.100000000000001,
+       72,
+       0.2852
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       -4.4,
+       49,
+       0.02
+      ],
+      [
+       -6.6,
+       66,
+       0.31942400000000004
+      ]
+     ],
+     "to": [
+      [
+       4.4,
+       49,
+       0.02
+      ],
+      [
+       6.6,
+       66,
+       0.31942400000000004
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       -11,
+       66,
+       -0.01
+      ],
+      [
+       -11,
+       74.1,
+       0.18400000000000002
+      ],
+      [
+       -12.100000000000001,
+       84,
+       0.36800000000000005
+      ]
+     ],
+     "to": [
+      [
+       11,
+       66,
+       -0.01
+      ],
+      [
+       11,
+       74.1,
+       0.18400000000000002
+      ],
+      [
+       12.100000000000001,
+       84,
+       0.36800000000000005
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       -4.4,
+       61,
+       0.02
+      ],
+      [
+       -6.6,
+       78,
+       0.4121600000000001
+      ]
+     ],
+     "to": [
+      [
+       4.4,
+       61,
+       0.02
+      ],
+      [
+       6.6,
+       78,
+       0.4121600000000001
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       -11,
+       80,
+       -0.01
+      ],
+      [
+       -11,
+       88,
+       0.2185
+      ],
+      [
+       192.1,
+       82,
+       0.437
+      ]
+     ],
+     "to": [
+      [
+       11,
+       80,
+       -0.01
+      ],
+      [
+       11,
+       88,
+       0.2185
+      ],
+      [
+       167.9,
+       82,
+       0.437
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       -4.4,
+       75,
+       0.02
+      ],
+      [
+       173.4,
+       76,
+       0.48944000000000004
+      ]
+     ],
+     "to": [
+      [
+       4.4,
+       75,
+       0.02
+      ],
+      [
+       186.6,
+       76,
+       0.48944000000000004
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       169,
+       80,
+       -0.01
+      ],
+      [
+       169,
+       73.7,
+       0.23
+      ],
+      [
+       167.9,
+       66,
+       0.46
+      ]
+     ],
+     "to": [
+      [
+       191,
+       80,
+       -0.01
+      ],
+      [
+       191,
+       73.7,
+       0.23
+      ],
+      [
+       192.1,
+       66,
+       0.46
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       175.6,
+       75,
+       0.02
+      ],
+      [
+       173.4,
+       60,
+       0.5152000000000001
+      ]
+     ],
+     "to": [
+      [
+       184.4,
+       75,
+       0.02
+      ],
+      [
+       186.6,
+       60,
+       0.5152000000000001
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       169,
+       66,
+       -0.01
+      ],
+      [
+       169,
+       59.7,
+       0.23
+      ],
+      [
+       167.9,
+       52,
+       0.46
+      ]
+     ],
+     "to": [
+      [
+       191,
+       66,
+       -0.01
+      ],
+      [
+       191,
+       59.7,
+       0.23
+      ],
+      [
+       192.1,
+       52,
+       0.46
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       175.6,
+       61,
+       0.02
+      ],
+      [
+       173.4,
+       46,
+       0.5152000000000001
+      ]
+     ],
+     "to": [
+      [
+       184.4,
+       61,
+       0.02
+      ],
+      [
+       186.6,
+       46,
+       0.5152000000000001
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       169,
+       52,
+       -0.01
+      ],
+      [
+       169,
+       45.7,
+       0.2185
+      ],
+      [
+       167.9,
+       38,
+       0.437
+      ]
+     ],
+     "to": [
+      [
+       191,
+       52,
+       -0.01
+      ],
+      [
+       191,
+       45.7,
+       0.2185
+      ],
+      [
+       192.1,
+       38,
+       0.437
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       175.6,
+       47,
+       0.02
+      ],
+      [
+       173.4,
+       32,
+       0.48944000000000004
+      ]
+     ],
+     "to": [
+      [
+       184.4,
+       47,
+       0.02
+      ],
+      [
+       186.6,
+       32,
+       0.48944000000000004
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       169,
+       38,
+       -0.01
+      ],
+      [
+       169,
+       30.8,
+       0.1955
+      ],
+      [
+       167.9,
+       22,
+       0.391
+      ]
+     ],
+     "to": [
+      [
+       191,
+       38,
+       -0.01
+      ],
+      [
+       191,
+       30.8,
+       0.1955
+      ],
+      [
+       192.1,
+       22,
+       0.391
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       175.6,
+       33,
+       0.02
+      ],
+      [
+       173.4,
+       16,
+       0.43792000000000003
+      ]
+     ],
+     "to": [
+      [
+       184.4,
+       33,
+       0.02
+      ],
+      [
+       186.6,
+       16,
+       0.43792000000000003
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       169,
+       24,
+       -0.01
+      ],
+      [
+       169,
+       15.0,
+       0.161
+      ],
+      [
+       167.9,
+       4,
+       0.322
+      ]
+     ],
+     "to": [
+      [
+       191,
+       24,
+       -0.01
+      ],
+      [
+       191,
+       15.0,
+       0.161
+      ],
+      [
+       192.1,
+       4,
+       0.322
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       175.6,
+       19,
+       0.02
+      ],
+      [
+       173.4,
+       -2,
+       0.36064
+      ]
+     ],
+     "to": [
+      [
+       184.4,
+       19,
+       0.02
+      ],
+      [
+       186.6,
+       -2,
+       0.36064
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    }
+   ]
+  },
+  "_verdict": "10 of 10 found (split white mask with a skull at its foot and red marks, red crest, tusks, red vest with set straps and claws, clawed armbands, feathered indigo cuffs, dark half-gloves, brown breeches, feathered shin cuffs, green feathered staff). The mask stands flatter to the face; our mitten fists and one-piece feet stand for fingers and toes; ears longer than WoW's."
  },
  "Nimboya": {
-  "cls": "",
+  "cls": "rogue",
   "race": "troll",
   "sex": "he",
   "look": {
    "skin": 1,
-   "dye": 6
+   "dye": 6,
+   "hair": "Bald"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather827",
+   "hands": "leather827",
+   "waist": "leather827",
+   "legs": "leather827",
+   "feet": "leather827",
+   "two": "gilded_war_spear spear"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare"
+  },
   "_sheet": 827,
   "_wow": {
    "place": "Stranglethorn",
@@ -218,18 +1813,703 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "hair": 679028,
+  "facial": {
+   "locks": [
+    {
+     "p": [
+      [
+       8,
+       27.4,
+       -0.02
+      ],
+      [
+       11,
+       28,
+       0.06,
+       0.04,
+       -0.05,
+       0.08
+      ],
+      [
+       11,
+       28,
+       0.06,
+       0.07,
+       -0.06,
+       0.24
+      ],
+      [
+       11,
+       28,
+       0.06,
+       0.08,
+       0.02,
+       0.4
+      ]
+     ],
+     "w": 0.055,
+     "horn": true,
+     "d": 1,
+     "root": 1,
+     "tip": 0.05,
+     "both": true
+    }
+   ],
+   "wraps": [
+    {
+     "p": [
+      [
+       -11,
+       54,
+       -0.01
+      ],
+      [
+       -11,
+       62.1,
+       0.1426
+      ],
+      [
+       -12.100000000000001,
+       72,
+       0.2852
+      ]
+     ],
+     "to": [
+      [
+       11,
+       54,
+       -0.01
+      ],
+      [
+       11,
+       62.1,
+       0.1426
+      ],
+      [
+       12.100000000000001,
+       72,
+       0.2852
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       -4.4,
+       49,
+       0.02
+      ],
+      [
+       -6.6,
+       66,
+       0.31942400000000004
+      ]
+     ],
+     "to": [
+      [
+       4.4,
+       49,
+       0.02
+      ],
+      [
+       6.6,
+       66,
+       0.31942400000000004
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       -11,
+       66,
+       -0.01
+      ],
+      [
+       -11,
+       74.1,
+       0.18400000000000002
+      ],
+      [
+       -12.100000000000001,
+       84,
+       0.36800000000000005
+      ]
+     ],
+     "to": [
+      [
+       11,
+       66,
+       -0.01
+      ],
+      [
+       11,
+       74.1,
+       0.18400000000000002
+      ],
+      [
+       12.100000000000001,
+       84,
+       0.36800000000000005
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       -4.4,
+       61,
+       0.02
+      ],
+      [
+       -6.6,
+       78,
+       0.4121600000000001
+      ]
+     ],
+     "to": [
+      [
+       4.4,
+       61,
+       0.02
+      ],
+      [
+       6.6,
+       78,
+       0.4121600000000001
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       -11,
+       80,
+       -0.01
+      ],
+      [
+       -11,
+       88,
+       0.2185
+      ],
+      [
+       192.1,
+       82,
+       0.437
+      ]
+     ],
+     "to": [
+      [
+       11,
+       80,
+       -0.01
+      ],
+      [
+       11,
+       88,
+       0.2185
+      ],
+      [
+       167.9,
+       82,
+       0.437
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       -4.4,
+       75,
+       0.02
+      ],
+      [
+       173.4,
+       76,
+       0.48944000000000004
+      ]
+     ],
+     "to": [
+      [
+       4.4,
+       75,
+       0.02
+      ],
+      [
+       186.6,
+       76,
+       0.48944000000000004
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       169,
+       80,
+       -0.01
+      ],
+      [
+       169,
+       73.7,
+       0.23
+      ],
+      [
+       167.9,
+       66,
+       0.46
+      ]
+     ],
+     "to": [
+      [
+       191,
+       80,
+       -0.01
+      ],
+      [
+       191,
+       73.7,
+       0.23
+      ],
+      [
+       192.1,
+       66,
+       0.46
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       175.6,
+       75,
+       0.02
+      ],
+      [
+       173.4,
+       60,
+       0.5152000000000001
+      ]
+     ],
+     "to": [
+      [
+       184.4,
+       75,
+       0.02
+      ],
+      [
+       186.6,
+       60,
+       0.5152000000000001
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       169,
+       66,
+       -0.01
+      ],
+      [
+       169,
+       59.7,
+       0.23
+      ],
+      [
+       167.9,
+       52,
+       0.46
+      ]
+     ],
+     "to": [
+      [
+       191,
+       66,
+       -0.01
+      ],
+      [
+       191,
+       59.7,
+       0.23
+      ],
+      [
+       192.1,
+       52,
+       0.46
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       175.6,
+       61,
+       0.02
+      ],
+      [
+       173.4,
+       46,
+       0.5152000000000001
+      ]
+     ],
+     "to": [
+      [
+       184.4,
+       61,
+       0.02
+      ],
+      [
+       186.6,
+       46,
+       0.5152000000000001
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       169,
+       52,
+       -0.01
+      ],
+      [
+       169,
+       45.7,
+       0.2185
+      ],
+      [
+       167.9,
+       38,
+       0.437
+      ]
+     ],
+     "to": [
+      [
+       191,
+       52,
+       -0.01
+      ],
+      [
+       191,
+       45.7,
+       0.2185
+      ],
+      [
+       192.1,
+       38,
+       0.437
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       175.6,
+       47,
+       0.02
+      ],
+      [
+       173.4,
+       32,
+       0.48944000000000004
+      ]
+     ],
+     "to": [
+      [
+       184.4,
+       47,
+       0.02
+      ],
+      [
+       186.6,
+       32,
+       0.48944000000000004
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       169,
+       38,
+       -0.01
+      ],
+      [
+       169,
+       30.8,
+       0.1955
+      ],
+      [
+       167.9,
+       22,
+       0.391
+      ]
+     ],
+     "to": [
+      [
+       191,
+       38,
+       -0.01
+      ],
+      [
+       191,
+       30.8,
+       0.1955
+      ],
+      [
+       192.1,
+       22,
+       0.391
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       175.6,
+       33,
+       0.02
+      ],
+      [
+       173.4,
+       16,
+       0.43792000000000003
+      ]
+     ],
+     "to": [
+      [
+       184.4,
+       33,
+       0.02
+      ],
+      [
+       186.6,
+       16,
+       0.43792000000000003
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       169,
+       24,
+       -0.01
+      ],
+      [
+       169,
+       15.0,
+       0.161
+      ],
+      [
+       167.9,
+       4,
+       0.322
+      ]
+     ],
+     "to": [
+      [
+       191,
+       24,
+       -0.01
+      ],
+      [
+       191,
+       15.0,
+       0.161
+      ],
+      [
+       192.1,
+       4,
+       0.322
+      ]
+     ],
+     "n": 3,
+     "w": 0.075,
+     "d": 0.55,
+     "tip": 0.12,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       175.6,
+       19,
+       0.02
+      ],
+      [
+       173.4,
+       -2,
+       0.36064
+      ]
+     ],
+     "to": [
+      [
+       184.4,
+       19,
+       0.02
+      ],
+      [
+       186.6,
+       -2,
+       0.36064
+      ]
+     ],
+     "n": 3,
+     "w": 0.04125,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       62,
+       34,
+       0.0
+      ],
+      [
+       62,
+       8,
+       0.05
+      ],
+      [
+       56,
+       -26,
+       0.1
+      ],
+      [
+       50,
+       -40,
+       0.2
+      ]
+     ],
+     "to": [
+      [
+       82,
+       34,
+       0.0
+      ],
+      [
+       78,
+       6,
+       0.06
+      ],
+      [
+       74,
+       -26,
+       0.14
+      ],
+      [
+       68,
+       -40,
+       0.24
+      ]
+     ],
+     "n": 3,
+     "w": 0.06,
+     "both": true,
+     "rag": 0.35
+    }
+   ]
+  },
+  "_verdict": "10 of 10 found (ochre yoke with yellow keys and sky blue, black studded hide, belt, fur sleeves, wrapped cuffs, studded breeches, fur leggings, blue crest and sideburns, forward tusks, spear). The sleeves' bare fur mostly hidden by the cuffs on our short arm; our mitten fists and one-piece feet stand for fingers and toes; ears longer than WoW's."
  },
  "Rokhan": {
-  "cls": "",
+  "cls": "rogue",
   "race": "troll",
   "sex": "he",
   "look": {
    "skin": 2,
-   "dye": 8
+   "dye": 8,
+   "hair": "Topknot"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather828",
+   "wrists": "leather828",
+   "hands": "leather828",
+   "waist": "leather828",
+   "legs": "leather828",
+   "feet": "leather828",
+   "shoulders": "leather828"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare"
+  },
   "_sheet": 828,
   "_wow": {
    "place": "Dragonblight",
@@ -245,18 +2525,83 @@
     "wrist",
     "tabard"
    ]
-  }
+  },
+  "empty": true,
+  "hair": 5535868,
+  "facial": {
+   "locks": [
+    {
+     "p": [
+      [
+       8,
+       27.2,
+       -0.03
+      ],
+      [
+       11,
+       28,
+       0.07,
+       0.04,
+       -0.09,
+       0.08
+      ],
+      [
+       11,
+       28,
+       0.07,
+       0.09,
+       -0.17,
+       0.26
+      ],
+      [
+       11,
+       28,
+       0.07,
+       0.13,
+       -0.17,
+       0.48
+      ],
+      [
+       11,
+       28,
+       0.07,
+       0.13,
+       -0.07,
+       0.66
+      ]
+     ],
+     "w": 0.068,
+     "horn": true,
+     "d": 1,
+     "root": 1,
+     "tip": 0.05,
+     "both": true
+    }
+   ]
+  },
+  "_verdict": "10 of 10 found (Horde tabard back and front with its tails, burning drum shoulders with bound bones, horns, skull and hide fringe, silver-scrolled bracers, ringed belt with wolf buckles, slashed breeches, bark-brown boots, topknot, great forward tusks). The tabard's mark in front is smaller and half under the tusks; the topknot stands up where WoW's leans back; our mitten fists and one-piece feet stand for fingers and toes; ears longer than WoW's."
  },
  "Drakuru": {
-  "cls": "",
+  "cls": "rogue",
   "race": "troll",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 4
+   "dye": 4,
+   "hair": "Bald"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather829",
+   "hands": "leather829",
+   "waist": "leather829",
+   "legs": "leather829",
+   "feet": "leather829"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare"
+  },
   "_sheet": 829,
   "_wow": {
    "place": "GrizzlyHills",
@@ -271,18 +2616,820 @@
     "wrist",
     "gloves"
    ]
-  }
+  },
+  "empty": true,
+  "hair": 10786012,
+  "skin": 1864852,
+  "eyes": 13122700,
+  "facial": {
+   "locks": [
+    {
+     "p": [
+      [
+       8,
+       27.6,
+       -0.02
+      ],
+      [
+       10,
+       27.6,
+       0.03,
+       0.03,
+       -0.02,
+       0.04
+      ],
+      [
+       10,
+       27,
+       0.03,
+       0.045,
+       0.03,
+       0.05
+      ],
+      [
+       10,
+       26,
+       0.03,
+       0.04,
+       0.085,
+       0.04
+      ]
+     ],
+     "w": 0.026,
+     "horn": true,
+     "d": 1,
+     "root": 1,
+     "tip": 0.05,
+     "both": true
+    }
+   ],
+   "wraps": [
+    {
+     "p": [
+      [
+       -16,
+       54,
+       -0.01
+      ],
+      [
+       -16,
+       62.1,
+       0.1736
+      ],
+      [
+       -24.0,
+       72,
+       0.3472
+      ]
+     ],
+     "to": [
+      [
+       16,
+       54,
+       -0.01
+      ],
+      [
+       16,
+       62.1,
+       0.1736
+      ],
+      [
+       24.0,
+       72,
+       0.3472
+      ]
+     ],
+     "n": 4,
+     "w": 0.115,
+     "d": 0.55,
+     "tip": 0.35,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       -6.4,
+       49,
+       0.02
+      ],
+      [
+       -9.6,
+       66,
+       0.38886400000000004
+      ]
+     ],
+     "to": [
+      [
+       6.4,
+       49,
+       0.02
+      ],
+      [
+       9.6,
+       66,
+       0.38886400000000004
+      ]
+     ],
+     "n": 3,
+     "w": 0.052250000000000005,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       -16,
+       66,
+       -0.01
+      ],
+      [
+       -16,
+       74.1,
+       0.22400000000000003
+      ],
+      [
+       -24.0,
+       84,
+       0.44800000000000006
+      ]
+     ],
+     "to": [
+      [
+       16,
+       66,
+       -0.01
+      ],
+      [
+       16,
+       74.1,
+       0.22400000000000003
+      ],
+      [
+       24.0,
+       84,
+       0.44800000000000006
+      ]
+     ],
+     "n": 4,
+     "w": 0.115,
+     "d": 0.55,
+     "tip": 0.35,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       -6.4,
+       61,
+       0.02
+      ],
+      [
+       -9.6,
+       78,
+       0.5017600000000001
+      ]
+     ],
+     "to": [
+      [
+       6.4,
+       61,
+       0.02
+      ],
+      [
+       9.6,
+       78,
+       0.5017600000000001
+      ]
+     ],
+     "n": 3,
+     "w": 0.052250000000000005,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       -16,
+       80,
+       -0.01
+      ],
+      [
+       -16,
+       88,
+       0.266
+      ],
+      [
+       204.0,
+       82,
+       0.532
+      ]
+     ],
+     "to": [
+      [
+       16,
+       80,
+       -0.01
+      ],
+      [
+       16,
+       88,
+       0.266
+      ],
+      [
+       156.0,
+       82,
+       0.532
+      ]
+     ],
+     "n": 4,
+     "w": 0.115,
+     "d": 0.55,
+     "tip": 0.35,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       -6.4,
+       75,
+       0.02
+      ],
+      [
+       170.4,
+       76,
+       0.59584
+      ]
+     ],
+     "to": [
+      [
+       6.4,
+       75,
+       0.02
+      ],
+      [
+       189.6,
+       76,
+       0.59584
+      ]
+     ],
+     "n": 3,
+     "w": 0.052250000000000005,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       164,
+       80,
+       -0.01
+      ],
+      [
+       164,
+       73.7,
+       0.28
+      ],
+      [
+       156.0,
+       66,
+       0.56
+      ]
+     ],
+     "to": [
+      [
+       196,
+       80,
+       -0.01
+      ],
+      [
+       196,
+       73.7,
+       0.28
+      ],
+      [
+       204.0,
+       66,
+       0.56
+      ]
+     ],
+     "n": 4,
+     "w": 0.115,
+     "d": 0.55,
+     "tip": 0.35,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       173.6,
+       75,
+       0.02
+      ],
+      [
+       170.4,
+       60,
+       0.6272000000000001
+      ]
+     ],
+     "to": [
+      [
+       186.4,
+       75,
+       0.02
+      ],
+      [
+       189.6,
+       60,
+       0.6272000000000001
+      ]
+     ],
+     "n": 3,
+     "w": 0.052250000000000005,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       164,
+       66,
+       -0.01
+      ],
+      [
+       164,
+       59.7,
+       0.28
+      ],
+      [
+       156.0,
+       52,
+       0.56
+      ]
+     ],
+     "to": [
+      [
+       196,
+       66,
+       -0.01
+      ],
+      [
+       196,
+       59.7,
+       0.28
+      ],
+      [
+       204.0,
+       52,
+       0.56
+      ]
+     ],
+     "n": 4,
+     "w": 0.115,
+     "d": 0.55,
+     "tip": 0.35,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       173.6,
+       61,
+       0.02
+      ],
+      [
+       170.4,
+       46,
+       0.6272000000000001
+      ]
+     ],
+     "to": [
+      [
+       186.4,
+       61,
+       0.02
+      ],
+      [
+       189.6,
+       46,
+       0.6272000000000001
+      ]
+     ],
+     "n": 3,
+     "w": 0.052250000000000005,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       164,
+       52,
+       -0.01
+      ],
+      [
+       164,
+       45.7,
+       0.266
+      ],
+      [
+       156.0,
+       38,
+       0.532
+      ]
+     ],
+     "to": [
+      [
+       196,
+       52,
+       -0.01
+      ],
+      [
+       196,
+       45.7,
+       0.266
+      ],
+      [
+       204.0,
+       38,
+       0.532
+      ]
+     ],
+     "n": 4,
+     "w": 0.115,
+     "d": 0.55,
+     "tip": 0.35,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       173.6,
+       47,
+       0.02
+      ],
+      [
+       170.4,
+       32,
+       0.59584
+      ]
+     ],
+     "to": [
+      [
+       186.4,
+       47,
+       0.02
+      ],
+      [
+       189.6,
+       32,
+       0.59584
+      ]
+     ],
+     "n": 3,
+     "w": 0.052250000000000005,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       164,
+       38,
+       -0.01
+      ],
+      [
+       164,
+       30.8,
+       0.23800000000000002
+      ],
+      [
+       156.0,
+       22,
+       0.47600000000000003
+      ]
+     ],
+     "to": [
+      [
+       196,
+       38,
+       -0.01
+      ],
+      [
+       196,
+       30.8,
+       0.23800000000000002
+      ],
+      [
+       204.0,
+       22,
+       0.47600000000000003
+      ]
+     ],
+     "n": 4,
+     "w": 0.115,
+     "d": 0.55,
+     "tip": 0.35,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       173.6,
+       33,
+       0.02
+      ],
+      [
+       170.4,
+       16,
+       0.53312
+      ]
+     ],
+     "to": [
+      [
+       186.4,
+       33,
+       0.02
+      ],
+      [
+       189.6,
+       16,
+       0.53312
+      ]
+     ],
+     "n": 3,
+     "w": 0.052250000000000005,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       164,
+       24,
+       -0.01
+      ],
+      [
+       164,
+       15.0,
+       0.196
+      ],
+      [
+       156.0,
+       4,
+       0.392
+      ]
+     ],
+     "to": [
+      [
+       196,
+       24,
+       -0.01
+      ],
+      [
+       196,
+       15.0,
+       0.196
+      ],
+      [
+       204.0,
+       4,
+       0.392
+      ]
+     ],
+     "n": 4,
+     "w": 0.115,
+     "d": 0.55,
+     "tip": 0.35,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       173.6,
+       19,
+       0.02
+      ],
+      [
+       170.4,
+       -2,
+       0.43904000000000004
+      ]
+     ],
+     "to": [
+      [
+       186.4,
+       19,
+       0.02
+      ],
+      [
+       189.6,
+       -2,
+       0.43904000000000004
+      ]
+     ],
+     "n": 3,
+     "w": 0.052250000000000005,
+     "d": 0.6,
+     "tip": 0.03,
+     "rag": 0.35
+    },
+    {
+     "p": [
+      [
+       60,
+       34,
+       0.0
+      ],
+      [
+       62,
+       6,
+       0.07
+      ],
+      [
+       56,
+       -26,
+       0.14
+      ],
+      [
+       48,
+       -46,
+       0.3
+      ]
+     ],
+     "to": [
+      [
+       78,
+       34,
+       0.0
+      ],
+      [
+       74,
+       6,
+       0.08
+      ],
+      [
+       66,
+       -28,
+       0.18
+      ],
+      [
+       56,
+       -46,
+       0.34
+      ]
+     ],
+     "n": 3,
+     "w": 0.065,
+     "both": true,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       146,
+       18,
+       0.02
+      ],
+      [
+       146,
+       6,
+       0.18
+      ],
+      [
+       146,
+       -16,
+       0.3
+      ],
+      [
+       146,
+       -30,
+       0.42
+      ]
+     ],
+     "w": 0.055,
+     "braid": true,
+     "root": 1,
+     "tip": 0.7
+    },
+    {
+     "p": [
+      [
+       170,
+       18,
+       0.02
+      ],
+      [
+       170,
+       6,
+       0.18
+      ],
+      [
+       170,
+       -16,
+       0.3
+      ],
+      [
+       170,
+       -30,
+       0.42
+      ]
+     ],
+     "w": 0.055,
+     "braid": true,
+     "root": 1,
+     "tip": 0.7
+    },
+    {
+     "p": [
+      [
+       194,
+       18,
+       0.02
+      ],
+      [
+       194,
+       6,
+       0.18
+      ],
+      [
+       194,
+       -16,
+       0.3
+      ],
+      [
+       194,
+       -30,
+       0.42
+      ]
+     ],
+     "w": 0.055,
+     "braid": true,
+     "root": 1,
+     "tip": 0.7
+    },
+    {
+     "p": [
+      [
+       218,
+       18,
+       0.02
+      ],
+      [
+       218,
+       6,
+       0.18
+      ],
+      [
+       218,
+       -16,
+       0.3
+      ],
+      [
+       218,
+       -30,
+       0.42
+      ]
+     ],
+     "w": 0.055,
+     "braid": true,
+     "root": 1,
+     "tip": 0.7
+    }
+   ]
+  },
+  "_verdict": "10 of 10 found (deep blue skin, buckled harness and armbands, cracked-hide cuffs, belt and boots between rolls of fur, orange plates, padded thighs, dark gloves with bare blue fingertips, lavender mane, side locks, back braids, small tusks). WoW's own ice Troll body is broader and hunched: ours is the ordinary Troll's; his mane is more spiked than WoW's rounded one; our mitten fists and one-piece feet stand for fingers and toes; ears longer than WoW's."
  },
  "Witch Doctor Mau'ari": {
-  "cls": "",
+  "cls": "mage",
   "race": "troll",
   "sex": "she",
   "look": {
    "skin": 2,
-   "dye": 3
+   "dye": 3,
+   "hair": "Braids"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "cloth830",
+   "wrists": "cloth830",
+   "hands": "cloth830",
+   "waist": "cloth830",
+   "feet": "cloth830",
+   "head": "cloth830",
+   "shoulders": "cloth830",
+   "main": "green_feathered_staff staff"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare"
+  },
   "_sheet": 830,
   "_wow": {
    "place": "Winterspring",
@@ -298,18 +3445,150 @@
     "legs",
     "wrist"
    ]
-  }
+  },
+  "covers": "",
+  "hair": 8015376,
+  "facial": {
+   "locks": [
+    {
+     "p": [
+      [
+       7,
+       28.6,
+       -0.01
+      ],
+      [
+       8,
+       28.6,
+       0.03,
+       0.005,
+       0,
+       0.01
+      ],
+      [
+       8,
+       28.2,
+       0.035,
+       0.01,
+       0.04,
+       0.01
+      ]
+     ],
+     "w": 0.02,
+     "horn": true,
+     "d": 1,
+     "root": 1,
+     "tip": 0.05,
+     "both": true
+    }
+   ],
+   "wraps": [
+    {
+     "p": [
+      [
+       0,
+       58,
+       0.0
+      ],
+      [
+       0,
+       76,
+       0.05
+      ],
+      [
+       180,
+       82,
+       0.08
+      ],
+      [
+       180,
+       56,
+       0.1
+      ],
+      [
+       180,
+       26,
+       0.1
+      ],
+      [
+       180,
+       0,
+       0.1
+      ],
+      [
+       180,
+       -22,
+       0.16
+      ]
+     ],
+     "w": 0.135,
+     "d": 0.7,
+     "braid": true,
+     "root": 0.7,
+     "tip": 0.8
+    },
+    {
+     "p": [
+      [
+       164,
+       -16,
+       0.12
+      ],
+      [
+       166,
+       -36,
+       0.28
+      ],
+      [
+       168,
+       -52,
+       0.62
+      ]
+     ],
+     "to": [
+      [
+       196,
+       -16,
+       0.12
+      ],
+      [
+       194,
+       -36,
+       0.28
+      ],
+      [
+       192,
+       -52,
+       0.62
+      ]
+     ],
+     "n": 6,
+     "w": 0.075,
+     "rag": 0.3
+    }
+   ],
+   "ties": []
+  },
+  "_verdict": "10 of 10 found (split white mask, narrow robe open at the sides, lime scrolls, gold edges, toothed buckle, wooden faces with blue feathers on the shoulders, clawed armbands, indigo cuffs, plait over the crown to a tail, two front plaits, green feathered staff). Her hoop earrings left off; the robe is wider at the hem than WoW's and the hair a little redder; our mitten fists and one-piece feet stand for fingers and toes; ears longer than WoW's."
  },
  "Roanauk Icemist": {
-  "cls": "",
+  "cls": "rogue",
   "race": "tauren",
   "sex": "he",
   "look": {
-   "skin": 2,
+   "skin": 5,
    "dye": 0
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather831",
+   "hands": "leather831",
+   "waist": "leather831",
+   "legs": "leather831",
+   "feet": "leather831"
+  },
+  "plain": {
+   "chest": "bare"
+  },
   "_sheet": 831,
   "_wow": {
    "place": "Dragonblight",
@@ -321,6 +3600,209 @@
     "belt",
     "legs"
    ]
-  }
+  },
+  "empty": true,
+  "hair": 8156240,
+  "facial": {
+   "locks": [
+    {
+     "p": [
+      [
+       29,
+       33,
+       0
+      ],
+      [
+       27,
+       37,
+       0.05,
+       0.01,
+       -0.06,
+       0
+      ],
+      [
+       27,
+       38,
+       0.05,
+       0.05,
+       -0.22,
+       0.02
+      ]
+     ],
+     "to": [
+      [
+       3,
+       37,
+       0
+      ],
+      [
+       3,
+       39,
+       0.05,
+       0,
+       -0.1,
+       0.04
+      ],
+      [
+       3,
+       39,
+       0.05,
+       0.01,
+       -0.3,
+       0.08
+      ]
+     ],
+     "n": 7,
+     "w": 0.062,
+     "both": true,
+     "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       0,
+       37.5,
+       0.02
+      ],
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.2,
+       0.05
+      ],
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.52,
+       0.09
+      ]
+     ],
+     "w": 0.085,
+     "braid": true,
+     "root": 1,
+     "tip": 0.75
+    },
+    {
+     "p": [
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.51,
+       0.09
+      ],
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.62,
+       0.1
+      ],
+      [
+       0,
+       39,
+       0.05,
+       0,
+       -0.76,
+       0.1
+      ]
+     ],
+     "w": 0.08,
+     "tip": 0.1
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.5,
+      0.09
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.64,
+      0.1
+     ],
+     "r": 0.068,
+     "dye": 14210244
+    },
+    {
+     "at": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.56,
+      0.09
+     ],
+     "way": [
+      0,
+      39,
+      0.05,
+      0,
+      -0.7,
+      0.1
+     ],
+     "r": 0.068,
+     "dye": 14210244
+    }
+   ]
+  },
+  "horns": {
+   "locks": [
+    {
+     "p": [
+      [
+       0.25,
+       0.5,
+       0.12
+      ],
+      [
+       0.4,
+       0.5,
+       0.14
+      ],
+      [
+       0.51,
+       0.58,
+       0.17
+      ],
+      [
+       0.52,
+       0.7,
+       0.2
+      ],
+      [
+       0.45,
+       0.8,
+       0.25
+      ]
+     ],
+     "w": 0.115,
+     "d": 1,
+     "root": 1,
+     "tip": 0.04,
+     "horn": true,
+     "clear": true,
+     "both": true
+    }
+   ]
+  },
+  "hornColour": 0,
+  "eyes": 15767600,
+  "beardout": 0.1,
+  "_verdict": "9 of 9 found (pale shaggy hide, olive mane, short dark upturned horns, burning eyes, tied beard, blue tattoos on chest, back and arms, dark breeches with torn knees and buckled fang belt, wrapped shins, red-brown hooves). WoW's Taunka has a head of its own, with a white brow and narrow muzzle, and a hump: ours is the Tauren's; our bodies' mitten fists, short arms and one-piece feet stand for fingers, forearms and split hooves or toes; the mane hangs in thick locks, not a ragged crest."
  }
 }

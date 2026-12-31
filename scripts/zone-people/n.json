@@ -1,0 +1,184 @@
+{
+ "Gazlowe": {
+  "model": "zp_gazlowe",
+  "coat": null,
+  "tall": 1.5,
+  "clip": "Idle",
+  "_verdict": "Built on the players' own Goblin figure; every part of WoW's eight views found."
+ },
+ "Baron Revilgaz": {
+  "model": "zp_revilgaz",
+  "coat": null,
+  "tall": 1.5,
+  "clip": "Idle",
+  "_verdict": "Built on the players' own Goblin figure; every part found."
+ },
+ "Marin Noggenfogger": {
+  "model": "zp_noggenfogger",
+  "coat": null,
+  "tall": 1.5,
+  "clip": "Idle",
+  "_verdict": "Built on the players' own Goblin figure; every part found. 8,900 triangles, over the 6,000 asked."
+ },
+ "Rocket-Chief Fuselage": {
+  "model": "zp_fuselage",
+  "coat": null,
+  "tall": 1.5,
+  "clip": "Idle",
+  "_verdict": "Built on the players' own Goblin figure; every part found."
+ },
+ "Ricket": {
+  "model": "zp_ricket",
+  "coat": null,
+  "tall": 1.5,
+  "clip": "Idle",
+  "_verdict": "Built on the players' own Goblin figure; the eyeglass glows but its violet beam is left out (light is never modelled solid). A roll of hair at the nape WoW's lacks, over the figure's knot."
+ },
+ "Umi Rumplesnicker": {
+  "model": "zp_umi",
+  "coat": null,
+  "tall": 1.5,
+  "clip": "Idle",
+  "_verdict": "Built on the players' own Goblin figure; every part found. A roll of hair at the nape WoW's lacks."
+ },
+ "Keeper Remulos": {
+  "model": "zp_remulos",
+  "coat": null,
+  "tall": 3.5,
+  "clip": "Idle",
+  "_verdict": "Built on the game's keeper (celebras), dressed as his picture."
+ },
+ "Nexus-Prince Haramad": {
+  "model": "zp_haramad",
+  "coat": null,
+  "tall": 2.4,
+  "clip": "Idle",
+  "_verdict": "Built on the game's Ethereal, in his own wrappings and robe."
+ },
+ "Commander Ameer": {
+  "model": "zp_haramad",
+  "coat": "zp-ameer",
+  "tall": 2.4,
+  "clip": "Idle",
+  "_verdict": "Haramad's model in his own colours, as WoW's is."
+ },
+ "Akama": {
+  "model": "zp_akama",
+  "coat": null,
+  "tall": 2.37,
+  "clip": "Idle",
+  "_verdict": "The game's Akama without what his picture lacks, bronze toned down. 8,200 triangles."
+ },
+ "King Mrgl-Mrgl": {
+  "model": "zp_mrglmrgl",
+  "coat": null,
+  "tall": 1.8,
+  "clip": "Idle",
+  "_verdict": "Built on the game's Murloc."
+ },
+ "Orfus of Kamagua": {
+  "model": "zp_orfus",
+  "coat": null,
+  "tall": 2.5,
+  "clip": "Idle",
+  "_verdict": "Built on the game's Tuskarr. Has Run, not Walking_A."
+ },
+ "Cyrus Therepentous": {
+  "model": "dragonspawn_black",
+  "coat": null,
+  "tall": 2.7,
+  "clip": "Idle",
+  "_verdict": "The game's black dragonspawn as it is; it holds a thin sword, WoW's picture nothing."
+ },
+ "Kum'isha the Collector": {
+  "model": "zp_kumisha",
+  "coat": null,
+  "tall": 2.4,
+  "clip": "Idle",
+  "_verdict": "Built on the game's Lost One."
+ },
+ "Pamela Redpath": {
+  "model": "zp_pamela",
+  "coat": null,
+  "tall": 1.25,
+  "clip": "Idle",
+  "_verdict": "Built on the players' Human figure at a child's height. The race's grown face, no freckles; a roll of hair at the nape WoW's lacks. 8,100 triangles."
+ },
+ "Kilix the Unraveler": {
+  "model": "nerubian",
+  "coat": "zp-kilix",
+  "tall": 2.9,
+  "clip": "Idle",
+  "_verdict": "The game's nerubian in his colours."
+ },
+ "Lok'lira the Crone": {
+  "model": "zp_loklira",
+  "coat": null,
+  "tall": 2.7,
+  "clip": "Idle",
+  "_verdict": "Built on the game's vrykul woman."
+ },
+ "King Jokkum": {
+  "model": "frostgiant",
+  "coat": "zp-jokkum",
+  "tall": 5.4,
+  "clip": "Idle",
+  "_verdict": "The game's frost giant in his colours; it carries an ice club and lacks his shields and chains."
+ },
+ "Thorim": {
+  "model": "zp_thorim",
+  "coat": null,
+  "tall": 6.6,
+  "clip": "Idle",
+  "_verdict": "The game's Thorim, changed to his picture. 10,200 triangles."
+ },
+ "Avatar of Freya": {
+  "model": "zp_freya",
+  "coat": null,
+  "tall": 5.6,
+  "clip": "Idle",
+  "_verdict": "The game's Freya, changed to her picture."
+ },
+ "The Lich King": {
+  "model": "lichking",
+  "coat": null,
+  "tall": 3.85,
+  "clip": "Idle",
+  "_verdict": "The game's Lich King as he is; crown a little taller than WoW's."
+ },
+ "Duke Hydraxis": {
+  "model": "waterelemental",
+  "coat": "zp-hydraxis",
+  "tall": 2.5,
+  "clip": "Idle",
+  "_verdict": "The game's water elemental in his colours; the shape is the game's own."
+ },
+ "Ysera": {
+  "model": "valithria",
+  "coat": "zp-ysera",
+  "tall": 7.2,
+  "clip": "Idle",
+  "_verdict": "The game's great green dragon in her colours; no crown, wings not see-through."
+ },
+ "Nozdormu": {
+  "model": "wyrm",
+  "coat": "zp-nozdormu",
+  "tall": 3.9,
+  "clip": "Idle",
+  "_verdict": "The game's wyrm in bronze."
+ },
+ "Anachronos": {
+  "model": "wyrm",
+  "coat": "zp-anachronos",
+  "tall": 3.9,
+  "clip": "Idle",
+  "_verdict": "The game's wyrm in his own bronze."
+ },
+ "Onu": {
+  "model": "zp_onu",
+  "coat": null,
+  "tall": 4.2,
+  "clip": "Idle",
+  "_verdict": "Built on the game's ancient (tendris): orange leaves, lanterns, lit eyes. Has Running_A, not Walking_A; wood smoother than WoW's planks."
+ }
+}

@@ -1,13 +1,23 @@
 {
  "Garrosh": {
-  "cls": "",
+  "cls": "knight",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 12,
-   "dye": 1
+   "dye": 1,
+   "hair": "Topknot",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "plate808",
+   "chest": "plate808",
+   "hands": "plate808",
+   "waist": "plate808",
+   "legs": "plate808",
+   "feet": "plate808",
+   "main": "groms_axe axe",
+   "off": "groms_axe axe"
+  },
   "plain": {},
   "_sheet": 808,
   "_wow": {
@@ -28,17 +38,30 @@
     "gloves",
     "cape"
    ]
-  }
+  },
+  "skin": 8278584,
+  "hair": 5909524,
+  "_verdict": "12 of 12 found (topknot, tusked rimmed shoulders, plum jerkin, horn barb, bare arms and belly, gloves, belt, breeches, boots, striped cloak, two axes). Strays: the shoulders hide his bare arms from the front"
  },
  "Garrosh Hellscream": {
-  "cls": "",
+  "cls": "knight",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 12,
-   "dye": 1
+   "dye": 1,
+   "hair": "Topknot",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "plate809",
+   "chest": "plate809",
+   "hands": "plate809",
+   "waist": "plate809",
+   "legs": "plate809",
+   "feet": "plate809",
+   "main": "groms_axe axe",
+   "off": "groms_axe axe"
+  },
   "plain": {},
   "_sheet": 809,
   "_wow": {
@@ -60,17 +83,31 @@
     "tabard",
     "cape"
    ]
-  }
+  },
+  "skin": 8278584,
+  "hair": 5909524,
+  "_verdict": "12 of 12 found (topknot, maroon arched shoulders, tusks, spikes, blue light, fur, Horde tabard, belt, gloves, leg plates with ice, cloak, two axes). Strays: the shoulders hide his bare arms from the front"
  },
  "High Overlord Saurfang": {
-  "cls": "",
+  "cls": "knight",
   "race": "orc",
   "sex": "he",
   "look": {
    "skin": 8,
-   "dye": 7
+   "dye": 7,
+   "hair": "Long",
+   "face": "Chop Braids"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "plate810",
+   "chest": "plate810",
+   "hands": "plate810",
+   "waist": "plate810",
+   "legs": "plate810",
+   "feet": "plate810",
+   "wrists": "plate810",
+   "two": "high_warlords_battle_axe axe"
+  },
   "plain": {},
   "_sheet": 810,
   "_wow": {
@@ -91,18 +128,30 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "beardout": 0.1,
+  "_verdict": "11 of 11 found. Strays: WoW's viewer shows his head black, so his hair and braids are the family's in white, not checked against a picture; the walls by the neck are rounder than WoW's"
  },
  "Saurfang the Younger": {
-  "cls": "",
+  "cls": "rogue",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 12,
-   "dye": 5
+   "dye": 5,
+   "hair": "Long",
+   "face": "Chop Braids"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "leather811",
+   "hands": "leather811",
+   "waist": "leather811",
+   "legs": "leather811",
+   "feet": "leather811",
+   "two": "runeglass_reaper axe"
+  },
+  "plain": {
+   "shoulders": "bare"
+  },
   "_sheet": 811,
   "_wow": {
    "place": "Nagrand",
@@ -119,18 +168,28 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "skin": 8803896,
+  "hair": 1841692,
+  "beardout": 0.1,
+  "_verdict": "9 of 9 found. Strays: braids reach the breast, WoW's the belt; the ivory thigh plates are mostly hidden by the boots' tops"
  },
  "Greatmother Geyah": {
-  "cls": "",
+  "cls": "mage",
   "race": "orc",
   "sex": "she",
   "look": {
-   "skin": 10,
-   "dye": 7
+   "dye": 7,
+   "hair": "Mane",
+   "face": "Full Earrings"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "cloth812"
+  },
+  "plain": {
+   "feet": "bare",
+   "hands": "bare"
+  },
   "_sheet": 812,
   "_wow": {
    "place": "Nagrand",
@@ -141,18 +200,31 @@
     "shirt",
     "legs"
    ]
-  }
+  },
+  "skin": 8145460,
+  "hair": 12104860,
+  "empty": true,
+  "_verdict": "8 of 8 found. Strays: at the nape the gown lies over her hair, not under it"
  },
  "Jorin Deadeye": {
-  "cls": "",
+  "cls": "mage",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 12,
-   "dye": 1
+   "dye": 1,
+   "hair": "Topknot",
+   "face": "Twin Braids"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "head": "cloth813",
+   "shoulders": "cloth813",
+   "chest": "cloth813",
+   "waist": "cloth813",
+   "feet": "cloth813"
+  },
+  "plain": {
+   "hands": "bare"
+  },
   "_sheet": 813,
   "_wow": {
    "place": "Nagrand",
@@ -167,17 +239,32 @@
     "legs",
     "boots"
    ]
-  }
+  },
+  "skin": 8278584,
+  "hair": 5909524,
+  "covers": "",
+  "empty": true,
+  "_verdict": "10 of 10 found. Strays: braids shorter than WoW's; the shoulders are rounder, without the flared corners"
  },
  "Overlord Mor'ghor": {
-  "cls": "",
+  "cls": "knight",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 0,
-   "dye": 0
+   "dye": 0,
+   "hair": "Bald",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "plate814",
+   "chest": "plate814",
+   "hands": "plate814",
+   "waist": "plate814",
+   "legs": "plate814",
+   "feet": "plate814",
+   "wrists": "plate814",
+   "two": "runeglass_reaper axe"
+  },
   "plain": {},
   "_sheet": 814,
   "_wow": {
@@ -197,17 +284,31 @@
     "tabard",
     "cape"
    ]
-  }
+  },
+  "skin": 11547680,
+  "eyes": 16728192,
+  "_verdict": "11 of 11 found (red skin, spikes down the spine, long tusks, burning eyes, tabard's green eyes, cloak). Strays: the axe lacks WoW's green glow"
  },
  "Overlord Agmar": {
-  "cls": "",
+  "cls": "knight",
   "race": "orc",
   "sex": "he",
   "look": {
    "skin": 6,
-   "dye": 7
+   "dye": 7,
+   "hair": "Bald",
+   "face": "Twin Braids"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "plate815",
+   "chest": "plate815",
+   "hands": "plate815",
+   "waist": "plate815",
+   "legs": "plate815",
+   "feet": "plate815",
+   "head": "plate815",
+   "two": "agmars_hammer mace"
+  },
   "plain": {},
   "_sheet": 815,
   "_wow": {
@@ -228,17 +329,31 @@
     "tabard",
     "cape"
    ]
-  }
+  },
+  "covers": "hn",
+  "_verdict": "12 of 12 found. Strays: eyes show greenish in the helm's holes, WoW's are dark; the beard is shorter"
  },
  "Conqueror Krenna": {
-  "cls": "",
+  "cls": "knight",
   "race": "orc",
   "sex": "she",
   "look": {
    "skin": 6,
-   "dye": 5
+   "dye": 5,
+   "hair": "Crest",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "plate816",
+   "chest": "plate816",
+   "hands": "plate816",
+   "waist": "plate816",
+   "legs": "plate816",
+   "feet": "plate816",
+   "wrists": "plate816",
+   "head": "plate816",
+   "two": "high_warlords_battle_axe axe"
+  },
   "plain": {},
   "_sheet": 816,
   "_wow": {
@@ -258,17 +373,31 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "covers": "",
+  "_verdict": "10 of 10 found. Strays: her axe is Saurfang's of the same family (no picture of High Warlord's Decapitator was found); the walls by the neck are rounder than WoW's"
  },
  "Gorgonna": {
-  "cls": "",
+  "cls": "knight",
   "race": "orc",
   "sex": "she",
   "look": {
    "skin": 7,
-   "dye": 5
+   "dye": 5,
+   "hair": "Tail",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "plate817",
+   "chest": "plate817",
+   "hands": "plate817",
+   "waist": "plate817",
+   "legs": "plate817",
+   "feet": "plate817",
+   "wrists": "plate817",
+   "main": "warbringer axe",
+   "shield": "high_warlords_shield_wall"
+  },
   "plain": {},
   "_sheet": 817,
   "_wow": {
@@ -290,18 +419,32 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "_verdict": "11 of 11 found. Strays: her tail is a braid from the nape, WoW's a loose one from the crown"
  },
  "Rexxar": {
-  "cls": "",
-  "race": "human",
+  "cls": "rogue",
+  "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 0,
-   "dye": 0
+   "hair": "Long",
+   "face": "Clean"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "shoulders": "leather818",
+   "chest": "leather818",
+   "hands": "leather818",
+   "waist": "leather818",
+   "legs": "leather818",
+   "feet": "leather818",
+   "head": "leather818",
+   "main": "rexxars_axe axe",
+   "off": "rexxars_axe axe"
+  },
+  "plain": {
+   "shoulders": "bare",
+   "wrists": "bare"
+  },
   "_sheet": 818,
   "_wow": {
    "place": "BladesEdgeMountains",
@@ -312,17 +455,31 @@
    "race": "human",
    "display": 20918,
    "slots": []
-  }
+  },
+  "skin": 12092460,
+  "hair": 1315866,
+  "eyes": 16777215,
+  "covers": "e",
+  "_verdict": "13 of 13 found. Strays: on the Orc's figure, so shorter in the leg: the bare thighs hardly show between skirt and boots, and the tusks are the Orc's"
  },
  "Crok Scourgebane": {
-  "cls": "",
+  "cls": "knight",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 17,
-   "dye": 7
+   "dye": 7,
+   "hair": "Long",
+   "face": "Groomed Beard"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "plate819",
+   "chest": "plate819",
+   "hands": "plate819",
+   "waist": "plate819",
+   "legs": "plate819",
+   "feet": "plate819",
+   "two": "ebon_blade_greataxe_purple axe"
+  },
   "plain": {},
   "_sheet": 819,
   "_wow": {
@@ -343,6 +500,10 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "skin": 8154224,
+  "hair": 13157532,
+  "eyes": 5820671,
+  "_verdict": "12 of 12 found. Strays: his beard is a single long point, WoW's fuller"
  }
 }

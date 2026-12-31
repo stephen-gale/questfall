@@ -762,3 +762,76 @@ zhardoom | Zhar'doom, Greatstaff of the Devourer | model 45161
 zinrokh | Zin'rokh, Destroyer of Worlds | model 32603
 zods_bow | Zod's Repeating Longbow | model 65744
 zulian_slicer | Zulian Slicer | model 32356
+demonhunter_glaive | Monster - Glaive - Demonhunter Black | model 22672
+three_bladed_glaive | Monster - Glaive - 3 Blade | model 8377
+ebon_blade_greataxe | Greataxe of the Ebon Blade | model 50966
+ebon_blade_greataxe_purple | Monster - Axe, 2H Deathknight C01, Purple | model 58347
+high_warlords_battle_axe | Monster - Axe, 2H Horde PvP | model 34133
+northrend_greataxe | Monster - Axe, 2H Northrend B02 Blue (High Blue Glow) | model 52564
+rexxars_axe | Monster - Axe, Horde Badass 02 | model 19550
+large_hatchet | Monster - Axe, Large Basic | model 7426
+groms_axe | Monster - Axe, 1h Grom's | near 19126
+black_war_axe | Monster - Axe, 2H Horde Black War Axe | model 29408
+red_war_axe | Monster - Axe, 2H Horde Red War Axe | model 30791
+massive_spiked_axe | Monster - Axe, 2H Horde Massive Spiked | model 25410
+single_bladed_axe | Monster - Axe, 2H Single Bladed /w Pick | model 3797
+stone_axe | Monster - Axe, Stone Basic | model 7429
+bowie_knife | Monster - Dagger, Bowie Knife | model 6434
+curved_blue_knife | Monster - Dagger, Curvey Blue Hilt | model 6469
+grand_marshals_dirk | Monster - Dagger, Alliance PvP | model 34105
+felfire_dirk | Monster - Dagger, Northrend D02 Red (Red Flame) | model 55062
+basic_dagger | Monster - Dagger Basic | model 7434
+green_kris | Monster - Dagger, Exotic B01 Green | model 29276
+jeweled_dagger | Monster - Dagger, Jeweled Hilt | model 6454
+black_bow | Monster - Bow, Black | model 6231
+white_bow | Monster - Bow, White | model 23639
+red_bow | Monster - Bow, Red | model 6232
+rhokdelar | Monster - Bow, Hunter Epic | model 34102
+ashbringer | Ashbringer | model 23875
+gnomish_assault_rifle | Gnomish Assault Rifle | model 41603
+techno_rifle | Monster - Gun, Techno | model 31210
+high_warlords_shield_wall | High Warlord's Shield Wall | model 31746
+fishing_pole | Monster - Item, Fishing Pole | model 7453
+gizmo | Monster - Item, Gizmo | model 5569
+blue_potion | Monster - Item, Potion Blue | model 7465
+purple_vial | Monster - Item, Vial Purple Offhand | model 6535
+yellow_vial | Monster - Item, Vial Yellow Offhand | model 6536
+metal_tankard | Monster - Item, Tankard Metal | model 24595
+torch | Monster - Torch | model 12236
+gold_scepter | Monster - Item, Scepter - Gold | model 23174
+basic_metal_hammer | Monster - Mace, Basic Metal Hammer | model 7439
+ornate_metal_hammer | Monster - Mace, Ornate Metal Hammer | model 7438
+spiked_heavy_mace | Monster - Mace, Spiked Heavy | model 7477
+argent_crusade_mace | Monster - Mace1H, Argent Crusade | model 52645
+magenta_hammer | Monster - Mace2H, Draenei A02 Magenta | model 36712
+tirions_hammer | Monster - Mace2H, Tirion Fordring | model 24919
+agmars_hammer | Monster - Northrend - Hammer, 2H - Agmar's Hammer | model 49030
+kurdrans_hammer | Monster - Mace, Kurdran's Hammer | shot
+alliance_polearm | Monster - Polearm, PVPAlliance_A01 | model 32837
+alliance_shield | Monster - Shield, Alliance PVP | model 34127
+stormwind_guard_shield | Monster - Shield, Stormwind Guard | model 2080
+kite_shield | Monster - Shield, Kite Metal | model 1705
+metal_buckler | Monster - Shield, Buckler Metal Damaged | model 1757
+small_metal_shield | Monster - Shield, Small Metal Damaged | model 1755
+gilded_war_spear | Monster - Spear, Badass | model 7480
+rusty_spear | Monster - Spear, Rusty | model 7481
+green_sphere_staff | Monster - Staff Green Sphere Glowing | model 24473
+basic_staff | Monster - Staff, Basic | model 10654
+crooked_staff | Monster - Staff, Crooked | model 1600
+crooked_green_staff | Monster - Staff, Crooked Green | model 22395
+silver_feathered_staff | Monster - Staff, Feathered Silver | model 24016
+green_feathered_staff | Monster - Staff, Green Feathered | model 22391
+holy_staff | Monster - Staff, Holy Staff | model 22802
+ornate_priest_staff | Monster - Staff, Ornate Priest Staff | model 1926
+alliance_sword | Monster - Sword, 1H Alliance PvP | model 34128
+blood_elf_scimitar | Monster - Sword, 1H Blood Elf A02 Red | model 33304
+green_broadsword | Monster - Sword, Broadsword Silver Hilt | model 7526
+green_gold_scimitar | Monster - Sword, Green Gold Scimitar | model 23574
+horde_jagged_sword | Monster - Sword, Horde Jagged Bloody | model 20502
+basic_longsword | Monster - Sword, Long Basic | model 7483
+green_pommel_longsword | Monster - Sword, Long Silver - Green Pommel | model 23692
+basic_scimitar | Monster - Sword, Scimitar Basic | model 7485
+ornate_shortsword | Monster - Sword, Short Ornate | model 7486
+black_hilt_greatsword | Monster - Sword2H, Black Metal Hilt | model 5176
+horde_broadsword | Monster - Sword2H, Horde Broad | model 21193
+warbringer | Warbringer | model 40914

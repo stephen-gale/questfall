@@ -128,7 +128,8 @@
    "chest": "cloth715",
    "waist": "cloth715",
    "feet": "cloth715",
-   "hands": "cloth715"
+   "hands": "cloth715",
+   "main": "cooks_mallet mace"
   },
   "plain": {
    "shoulders": 15790316,
@@ -150,10 +151,8 @@
     "boots"
    ]
   },
-  "empty": true,
   "hair": 8146440,
   "skin": 15056536,
-  "_needs": "Monster - Item, Rolling Pin: a plain wooden rolling pin with a turned handle at each end, held in one hand (from its name; not in the turn pictures)",
   "_verdict": "8 of 9 found (auburn hair, laced brown bodice, navy buttoned shoulders, frilled white sleeves, bare arms, teal band with scalloped white edge, blue skirt with pale hem, sandals). Missing: her rolling pin (_needs). Strays: the scallops are larger than WoW's; the mage figure's own red wand shows though empty (gearLook.ts)"
  },
  "Magistrate Solomon": {
@@ -368,7 +367,8 @@
    "wrists": "leather721",
    "waist": "leather721",
    "legs": "leather721",
-   "feet": "leather721"
+   "feet": "leather721",
+   "main": "torch mace"
   },
   "plain": {
    "shoulders": 5010592,
@@ -393,8 +393,6 @@
   },
   "skin": 12818543,
   "hair": 4474444,
-  "empty": true,
-  "_needs": "Monster - Torch: a plain wooden stick, its head wrapped and burning with an ordinary orange flame (from its name; ours are both fancy raid maces: torch_damned, nexus_torch)",
   "_verdict": "10 of 11 found (grey-black hair, moustache and chin tuft, worked collar, laced blue vest, pale sleeves, laced side, violet bracers, belt with oval buckle, breeches in great cuffs, dark boots). Missing: his torch (_needs), hand empty. Strays: hair longer than WoW's"
  },
  "Janice Felstone": {
@@ -447,7 +445,8 @@
    "chest": "cloth723",
    "waist": "cloth723",
    "feet": "cloth723",
-   "hands": "cloth723"
+   "hands": "cloth723",
+   "main": "gold_scepter mace"
   },
   "plain": {
    "shoulders": 6310478,
@@ -471,8 +470,6 @@
   },
   "skin": 8873027,
   "hair": 4996620,
-  "empty": true,
-  "_needs": "Monster - Item, Scepter - Gold: a short slim sceptre all in gold (from its name; barons_, terenas_ and theradras_scepter tried or seen, none is gold)",
   "_verdict": "9 of 10 found (long fair-brown hair and beard, high violet collar, worked lapels, banded sleeves, scaled cuffs, belt with green stone, over-robe with band of skulls, scaled apron hem, dark shoes). Missing: his gold sceptre (_needs). Strays: skin set a little lighter than WoW's index to match the picture; the collar stands wider; hair ends come through the back in specks; the mage figure's own red wand shows though empty (gearLook.ts)"
  }
 }

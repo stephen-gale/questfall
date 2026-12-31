@@ -1,13 +1,24 @@
 {
  "Tirion Fordring": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 0,
-   "dye": 9
+   "dye": 9,
+   "hair": "Bald",
+   "face": "Bearded"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate832",
+   "shoulders": "plate832",
+   "head": "plate832",
+   "hands": "plate832",
+   "waist": "plate832",
+   "legs": "plate832",
+   "feet": "plate832",
+   "main": "tirions_hammer mace"
+  },
   "plain": {},
   "_sheet": 832,
   "_wow": {
@@ -27,17 +38,29 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "covers": "he",
+  "_verdict": "13 of 14 found (ochre hood, grey beard, worn breastplate and its gold scrolls, hide shoulders, olive sleeves, rust gauntlets and buckles, black belt, patched ochre trousers, banded boots). Strays: the hood stands wide and shows his bald brow, and a sliver of head shows high at the back of it."
  },
  "Highlord Tirion Fordring": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 0,
-   "dye": 9
+   "dye": 9,
+   "hair": "Courtier",
+   "face": "Bearded"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate833",
+   "shoulders": "plate833",
+   "hands": "plate833",
+   "waist": "plate833",
+   "legs": "plate833",
+   "feet": "plate833",
+   "main": "ashbringer"
+  },
   "plain": {},
   "_sheet": 833,
   "_wow": {
@@ -58,17 +81,28 @@
     "tabard",
     "cape"
    ]
-  }
+  },
+  "_verdict": "16 of 17 found (long grey hair and beard, gold frames by the ears, burning panes, the ridge on the left and the book on the right, lames, glowing pentagon on the wrists, Crusade tabard edged in gold, gemmed belt, purple and gold leg plate, royal cloak with its motif and hem). Strays: the lames are plainer and paler than WoW's gold-lipped ones, and on our short arms they hide half the purple forearm."
  },
  "Highlord Taelan Fordring": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 4,
-   "dye": 4
+   "dye": 4,
+   "hair": "Courtier",
+   "face": "Van Dyke"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate834",
+   "shoulders": "plate834",
+   "head": "plate834",
+   "hands": "plate834",
+   "waist": "plate834",
+   "legs": "plate834",
+   "feet": "plate834",
+   "main": "demonshear"
+  },
   "plain": {},
   "_sheet": 834,
   "_wow": {
@@ -88,17 +122,29 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "covers": "",
+  "skin": 13409400,
+  "_verdict": "12 of 13 found (bone circlet, auburn hair and goatee, white and red tabard, red lames and flanges, gold cuffs and wrist shields, red sash, gold-topped boots). Strays: the scarlet flame is simplified in a red round, and the flames up his boots are mostly lost on the short leg."
  },
  "Duke Nicholas Zverenhoff": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 3,
-   "dye": 0
+   "hair": "Courtier",
+   "face": "Van Dyke"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate835",
+   "shoulders": "plate835",
+   "head": "plate835",
+   "hands": "plate835",
+   "waist": "plate835",
+   "legs": "plate835",
+   "feet": "plate835",
+   "two": "enchanted_battlehammer mace"
+  },
   "plain": {},
   "_sheet": 835,
   "_wow": {
@@ -118,17 +164,30 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "covers": "",
+  "hair": 657934,
+  "skin": 12882026,
+  "_verdict": "13 of 13 found (steel circlet, black hair and goatee, Argent Dawn tabard, grey shoulders with gold drops, white plate over mail, tooled cuffs, red sash with the big buckle, knee plates, fur-topped boots). Strays: his gloves and boots come out a shade browner."
  },
  "Lord Maxwell Tyrosus": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 6,
-   "dye": 4
+   "hair": "Peasant",
+   "face": "Chops"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate836",
+   "shoulders": "plate836",
+   "head": "plate836",
+   "hands": "plate836",
+   "waist": "plate836",
+   "legs": "plate836",
+   "feet": "plate836",
+   "main": "green_pommel_longsword"
+  },
   "plain": {},
   "_sheet": 836,
   "_wow": {
@@ -148,17 +207,32 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "covers": "",
+  "skin": 13671028,
+  "hair": 10508316,
+  "_verdict": "12 of 12 found (eyepatch and strap, cropped red hair and whiskers, Argent Dawn tabard, hide shoulders bound in silver, green wool, belt of buckles, buckled gauntlets and boots). Strays: his hair is a little redder than WoW's."
  },
  "Highlord Darion Mograine": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 1,
-   "dye": 3
+   "dye": 3,
+   "hair": "Bald",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate837",
+   "shoulders": "plate837",
+   "head": "plate837",
+   "hands": "plate837",
+   "waist": "plate837",
+   "legs": "plate837",
+   "feet": "plate837",
+   "two": "corrupted_ashbringer"
+  },
   "plain": {},
   "_sheet": 837,
   "_wow": {
@@ -178,17 +252,30 @@
     "gloves",
     "cape"
    ]
-  }
+  },
+  "covers": "hen",
+  "eyes": 5290239,
+  "_verdict": "17 of 18 found (horned skull helm with cold eyes and the violet glow in its mouth, skulled shoulders with burning jaws, torn guards, hooked horns, spiked lames, the skull on the belly, on each forearm and each knee, chained leg plate, cloak of green, teal and blue in bone tracery). Strays: the glow in the helm's mouth is brighter and rounder than WoW's."
  },
  "Thassarian": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 11,
-   "dye": 9
+   "hair": "Courtier",
+   "face": "Bearded"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate838",
+   "shoulders": "plate838",
+   "head": "plate838",
+   "hands": "plate838",
+   "waist": "plate838",
+   "legs": "plate838",
+   "feet": "plate838",
+   "main": "endbringer",
+   "off": "endbringer"
+  },
   "plain": {},
   "_sheet": 838,
   "_wow": {
@@ -210,17 +297,30 @@
     "gloves",
     "cape"
    ]
-  }
+  },
+  "covers": "",
+  "skin": 13155504,
+  "hair": 11578540,
+  "eyes": 11567312,
+  "_verdict": "14 of 15 found (white hair and beard, violet paint round the eyes, ribs over black, spiked shoulders in brass and leather straps, skull belt, white-banded gauntlets, fur-topped boots, purple cloak with the studded border). Strays: thighs plainer than WoW's, two of its five spikes a side left off."
  },
  "Stefan Vadu": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 12,
-   "dye": 12
+   "hair": "Loose",
+   "face": "Van Dyke"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate839",
+   "shoulders": "plate839",
+   "hands": "plate839",
+   "waist": "plate839",
+   "legs": "plate839",
+   "feet": "plate839",
+   "two": "runed_soulblade"
+  },
   "plain": {},
   "_sheet": 839,
   "_wow": {
@@ -240,17 +340,30 @@
     "tabard",
     "cape"
    ]
-  }
+  },
+  "eyes": 6353136,
+  "skin": 12891288,
+  "hair": 10262700,
+  "_verdict": "16 of 16 found (silver hair and moustache, glowing eyes, navy shoulders in studded steel, dead faces at shoulder, belt, wrist and knee, wine tabard with blue runes, cloak with its teal and blue yoke and stones). Strays: the wrist faces are half under the shoulder's fringe."
  },
  "Crusader Bridenbrad": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 1,
-   "dye": 2
+   "dye": 2,
+   "hair": "Rogue",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate840",
+   "shoulders": "plate840",
+   "hands": "plate840",
+   "waist": "plate840",
+   "legs": "plate840",
+   "feet": "plate840"
+  },
   "plain": {},
   "_sheet": 840,
   "_wow": {
@@ -268,17 +381,28 @@
     "tabard",
     "cape"
    ]
-  }
+  },
+  "empty": true,
+  "_verdict": "14 of 14 found (red-brown tail of hair, clean chin, great round riveted shoulders, brown-banded pale plate, Crusade tabard, fanged belt, cloak with the orange and purple yoke and the stone). Strays: nothing big; the shoulders' brown scrollwork is simpler."
  },
  "Justicar Mariel Trueheart": {
-  "cls": "",
+  "cls": "knight",
   "race": "human",
   "sex": "she",
   "look": {
    "skin": 3,
-   "dye": 1
+   "hair": "Parted Short"
   },
-  "worn": {},
+  "worn": {
+   "chest": "plate841",
+   "shoulders": "plate841",
+   "hands": "plate841",
+   "waist": "plate841",
+   "legs": "plate841",
+   "feet": "plate841",
+   "main": "argent_crusade_mace mace",
+   "shield": "argent_defender"
+  },
   "plain": {},
   "_sheet": 841,
   "_wow": {
@@ -300,17 +424,29 @@
     "gloves",
     "tabard"
    ]
-  }
+  },
+  "hair": 6557726,
+  "_verdict": "14 of 15 found (dark red parted hair with her left ear showing, lilac and gold shoulders with shards of crystal alight, bare upper arms, rubies at belt, hip, cuff and boot, Crusade tabard with the empty disc behind). Strays: hair a little brighter than WoW's."
  },
  "Weldon Barov": {
-  "cls": "",
+  "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 0,
-   "dye": 0
+   "hair": "Loose",
+   "face": "Duelist"
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather842",
+   "head": "leather842",
+   "hands": "leather842",
+   "waist": "leather842",
+   "legs": "leather842",
+   "feet": "leather842",
+   "wrists": "leather842",
+   "main": "ornate_shortsword"
+  },
   "plain": {},
   "_sheet": 842,
   "_wow": {
@@ -328,6 +464,9 @@
     "boots",
     "gloves"
    ]
-  }
+  },
+  "covers": "",
+  "hair": 657934,
+  "_verdict": "12 of 13 found (black hair, moustache and chin tuft, monocle, violet and blue waistcoat edged in gold, gold chains, white shirt darkening to the cuffs, fingerless gloves, patterned sash, gold-seamed breeches, scrolled boots). Strays: hair longer than WoW's chin length, and the boots' front scrolls are half lost on the short leg."
  }
 }

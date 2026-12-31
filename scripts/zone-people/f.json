@@ -52,7 +52,8 @@
    "hands": "plate761",
    "waist": "plate761",
    "legs": "plate761",
-   "feet": "plate761"
+   "feet": "plate761",
+   "main": "magenta_hammer mace"
   },
   "plain": {},
   "_sheet": 761,
@@ -73,9 +74,7 @@
     "cape"
    ]
   },
-  "empty": true,
   "skin": 7628980,
-  "_needs": "Two-handed Draenei mace, WoW Mace_2H_Draenei_A_02 Magenta (display 36712): a head of three broad swept fins like folded wings round a pointed spike, dull violet-pink metal with darker scored lines, a violet-wrapped haft, a faceted pointed pommel; no glow. (Hammer of the Naaru is a different shape.)",
   "_verdict": "15 of 19 found, his mace is missing (_needs): the strip of bare midriff over the belt isn't shown (our waist is too short), his bare upper arms show only from behind under the shoulders; feet are our Draenei body's own (violet, squat, no fetlock) not WoW's dark hooves; no orange ring on the tail.",
   "covers": ""
  },
@@ -196,7 +195,7 @@
   },
   "hair": 12893356,
   "skin": 13403236,
-  "_ranged": "searing_bow bow",
+  "_ranged": "red_bow bow",
   "_verdict": "15 of 17 found, his scimitar WoW's own shape (Sabre_B_03): its hilt is grey steel where WoW's is green and gold; the diamonds at his knees are mostly inside the boot tops; his red bow (searing_bow) is left out, as it would take the sword's place in his hand. His shoulders stand a little wide."
  },
  "Arator the Redeemer": {
@@ -300,7 +299,8 @@
    "hands": "plate767",
    "waist": "plate767",
    "legs": "plate767",
-   "feet": "plate767"
+   "feet": "plate767",
+   "main": "northrend_greataxe axe"
   },
   "plain": {},
   "_sheet": 767,
@@ -324,9 +324,7 @@
    ]
   },
   "skin": 12107960,
-  "empty": true,
   "hair": 11024916,
-  "_needs": "Two-handed Northrend axe, WoW Axe_2H_Northrend_B_02 Blue (display 52564): a double-bitted head, two broad crescents of worked bronze with blue-steel edges, a round teal boss with a skull-like face in the middle, a bronze-bound haft with a blue collar, a faceted blue pommel; a strong blue glow over the blades.",
   "_verdict": "18 of 19 found, the axe is missing (_needs): his spikes stand out further than WoW's, and the steel by his neck is plainer. Blue eyes are painted over the green.",
   "eyes": 5818623,
   "covers": ""
@@ -346,7 +344,8 @@
    "hands": "plate768",
    "waist": "plate768",
    "legs": "plate768",
-   "feet": "plate768"
+   "feet": "plate768",
+   "main": "ebon_blade_greataxe axe"
   },
   "plain": {},
   "_sheet": 768,
@@ -369,9 +368,7 @@
    ]
   },
   "skin": 12107960,
-  "empty": true,
   "hair": 13155498,
-  "_needs": "Greataxe of the Ebon Blade, WoW Axe_2H_Deathknight_C_01 Blue (display 50966): a single ragged pale-steel blade stained red with a long hooked beard, bone-like spikes fanned from its back and two tall ones over the head, a curving haft wrapped in blue-black and red leather, a hooked spiked pommel.",
   "_verdict": "16 of 17 found, the axe is missing (_needs): the guards by his ears stand taller than WoW's. Blue eyes are painted over the green.",
   "eyes": 5818623,
   "covers": ""

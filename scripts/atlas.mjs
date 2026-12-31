@@ -1,7 +1,7 @@
 // A mob's painted atlas out of its GLB, to recolour (scripts/guardian_tints.py):
 //   node scripts/atlas.mjs <out dir> <mob> [<mob> ...]    writes <out dir>/<mob>.webp
 //   node scripts/atlas.mjs <out dir> <mob>:<bone>,<bone>    and <mob>.part.json: the atlas's triangles on those bones (a coat's `part`)
-//   node scripts/atlas.mjs <out dir> <mob>@    and <mob>.place.bin, .place.json: where on the body each speck of the atlas lies (scripts/rares/patterns.py)
+//   node scripts/atlas.mjs <out dir> <mob>@    and <mob>.place.bin, .place.json: where on the body each speck of the atlas lies (scripts/rares/patterns.py); @3 maps it three times as fine
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
@@ -12,10 +12,10 @@ await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
 mkdirSync(out, { recursive: true });
 for (const arg of mobs) {
-  const [m, bones] = arg.replace(/@$/, '').split(':');
+  const [m, bones] = arg.replace(/@\d*$/, '').split(':');
   const doc = await io.read(`public/models/${m}.glb`), tex = doc.getRoot().listMaterials().filter(x => !/_(kit|mane)$/.test(x.getName())).map(x => x.getBaseColorTexture()).find(Boolean);
   if (tex) writeFileSync(`${out}/${m}.webp`, tex.getImage()); else console.warn(`${m}: no atlas`);
-  if (arg.endsWith('@')) place(doc, m, tex);
+  const fine = arg.match(/@(\d*)$/); if (fine) place(doc, m, tex, +fine[1] || 1);
   if (!bones) continue;
   const on = bones.split(','), tris = [];
   for (const n of doc.getRoot().listNodes()) {
@@ -30,8 +30,8 @@ for (const arg of mobs) {
 }
 
 /** For each speck of the atlas: its place and which way it faces on the body as it was modelled (y up, z before it, m), and the bone it hangs on most. */
-function place(doc, m, tex) {
-  const [w, h] = tex.getSize(), at = new Float32Array(w * h * 6), bone = new Int16Array(w * h).fill(-1), names = [];
+function place(doc, m, tex, fine) {
+  const [w, h] = tex.getSize().map(x => x * fine), at = new Float32Array(w * h * 6), bone = new Int16Array(w * h).fill(-1), names = [];
   const times = (M, v, k) => [0, 1, 2].map(r => M[r] * v[0] + M[4 + r] * v[1] + M[8 + r] * v[2] + M[12 + r] * k), mul = (A, B) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = A[r] * B[c * 4] + A[4 + r] * B[c * 4 + 1] + A[8 + r] * B[c * 4 + 2] + A[12 + r] * B[c * 4 + 3]; return o; };
   for (const n of doc.getRoot().listNodes()) {
     const skin = n.getSkin(); if (!skin || !n.getMesh()) continue;
