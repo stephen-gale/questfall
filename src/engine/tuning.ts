@@ -1812,7 +1812,7 @@ export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; h
   netherray: { name: 'Nether Ray', model: 'netherray', height: 1.4, radius: 0.55, hp: 0.95, damage: 0.95, speed: 1.1, taken: 1, does: { breaks: true, caster: 1.25 }, trait: 'Its bites hit casters harder and interrupt spells' }, // (Nether Shock)
   serpent: { name: 'Serpent', model: 'snake', height: 1.2, radius: 0.45, hp: 0.85, damage: 0.9, speed: 1, taken: 1, ranged: 8, shot: 'hex', does: { poisons: 0.12 }, trait: 'Spits poison from range' }, // (Poison Spit)
   moth: { name: 'Moth', model: 'moth', height: 1.5, radius: 0.45, hp: 0.95, damage: 0.9, speed: 1.1, taken: 1, does: { heals: 0.006 }, trait: 'Its bites heal you' }, // (Serenity Dust)
-  wasp: { name: 'Wasp', model: 'silithidwasp', height: 1.5, radius: 0.5, hp: 0.9, damage: 0.9, speed: 1.2, taken: 1, does: { soften: 0.03 }, trait: 'Enemies it stings take 3% more damage' }, // (Sting)
+  wasp: { name: 'Wasp', model: 'sapphirewasp', height: 1.5, radius: 0.5, hp: 0.9, damage: 0.9, speed: 1.2, taken: 1, does: { soften: 0.03 }, trait: 'Enemies it stings take 3% more damage' }, // (Sting)
   // The exotic ones: Beast Mastery's in WoW, whose last talent is learnt at 60.
   chimaera: { name: 'Chimaera', model: 'chimaera', height: 1.7, radius: 0.6, hp: 1, damage: 1, speed: 1.05, taken: 1, does: { all: 0.25, slows: 2, wide: true }, trait: 'Its frost hits and slows every enemy nearby', exotic: true, level: 60 }, // (Froststorm Breath)
   devilsaur: { name: 'Devilsaur', model: 'trex', height: 1.9, radius: 0.65, hp: 1.1, damage: 1.1, speed: 1, taken: 1, does: { ramp: { by: 0.05, most: 6 } }, trait: 'Bites the same enemy harder each time', exotic: true, level: 60 }, // (Monstrous Bite)

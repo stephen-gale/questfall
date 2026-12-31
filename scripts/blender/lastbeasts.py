@@ -8,7 +8,7 @@
 #             great green eyes, two hooked fore legs, a ribbed black waist bent down to a big glowing bulb.
 #
 #   python scripts/blender/lastbeasts.py x <out dir> <form>
-import sys, os
+import bpy, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _me = sys.argv[-2:]
 from outdens import *
@@ -116,4 +116,7 @@ def firefly():
     flyer(o, [('wing', 1, 0), ('tip', 0.35, 0.12), ('low', 0.9, 0.2)], ['tail_0', 'tail_1', 'tail_2'], tamp=4, idle_flap=20, run_flap=26, idle_beats=8, run_beats=4, fall=0.95, lunge=0.4, bob=0.06, tail_ax=X_, wing_fall=36)
 
 
-FORMS[sys.argv[-1]]()
+# (the clips are keyed before the export: finish() writes the file, so it waits for them; each named as its kind's: the scarab's, the wasp's)
+done = []; fin = N.finish; N.finish = lambda *a, **k: done.append((a, k)); FORM = sys.argv[-1]; FORMS[FORM]()
+for a, b in {'swarmer': (('Bite', 'Slash'),), 'firefly': (('Idle', 'Stinger_Fly'), ('Bite', 'Stinger_Attack'), ('Hit', 'Stinger_Hit'), ('Death', 'Stinger_Death'))}[FORM]: bpy.data.actions[a].name = b
+[fin(*a, **k) for a, k in done]

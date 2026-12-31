@@ -63,7 +63,7 @@ These stand in our zones as another beast than WoW's, so they aren't in the list
 | Alystros the Verdant Keeper | Dragonblight | a great green bird, as the Emerald Skytalons | a dragon |
 | Vekniss Guardian | Temple of Ahn'Qiraj | a silithid | a qiraji guard |
 
-And these can be tamed, but only as the beast ours is drawn as, not the one it is in WoW: Duskhowl Prowler (a wolf there, a cat here), Ridgespine Stalker (a spider; a warp stalker), Bonestripper Buzzard (a buzzard; a windroc). A mob WoW draws on another body in one place (`src/ui/drawnAs.ts`) is tamed as that body.
+And these can be tamed, but only as the beast ours is drawn as, not the one it is in WoW: Ridgespine Stalker (a spider; a warp stalker), Bonestripper Buzzard (a buzzard; a windroc). A mob WoW draws on another body in one place (`src/ui/drawnAs.ts`) is tamed as that body.
 
 ## Looks WoW has that we have no body for
 
@@ -71,7 +71,6 @@ By WoW's own model files, over every beast a Hunter can tame (`https://wow.zamim
 
 | Family | WoW's body | Who wears it |
 |---|---|---|
-| Wolf | the saber worg of Northrend | Fanggore Worg, Tundra Wolf, Bloodthirsty Tundra Wolf, Savage Worg, Frostworg, Sentry Worg, Sinewy Wolf (ours are the old wolf and worg) |
 | Wolf | the undead hound | Vargul Blighthound |
 | Raptor | Outland's raptor | Bladespire, Scythetooth |
 | Carrion Bird | Northrend's condor | Carrion Condor, Dragonbone Condor, Dreadtalon |

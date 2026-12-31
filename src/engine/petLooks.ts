@@ -51,9 +51,9 @@ const BEASTS: Partial<Record<PetFamily, Beasts>> = {
   tallstrider: { coats: [['strider', 'strider', 'Foreststrider'], ['strider', 'strider_timber', 'Timberstrider']], named: ['Strider Clutchmother', 'Mazzranache'] },
   turtle: { coats: [['turtle', 'turtle', 'Oasis Snapjaw'], ['turtle', 'turtle_snapper', 'Lake Snapper'], ['turtle', 'turtle_sand', 'Sand Turtle']], named: ['Cranky Benj', 'Ironback', 'Gammerita', 'Scalebeard'], bosses: [['kresh', 'Kresh'], ['ghamoora', 'Ghamoo-ra']] },
   warpstalker: { coats: [['warpstalker', 'warpstalker', 'Warp Stalker'], ['warpstalker', 'warpchaser', 'Warp Chaser']] },
-  wasp: { coats: [['silithidwasp', 'silithidwasp', 'Umbraglow Stinger'], ['sapphirewasp', 'sapphirewasp', 'Sapphire Hive Drone']], named: ['Blacksting'] },
+  wasp: { coats: [['silithidwasp', 'firefly', 'Umbraglow Stinger'], ['sapphirewasp', 'sapphirewasp', 'Sapphire Hive Drone']], named: ['Blacksting'] },
   windserpent: { coats: [['windserpent', 'windserpent', 'Greater Thunderhawk'], ['skycoil', 'skycoil', 'Thunderhawk Cloudscraper'], ['windserpent', 'quetzscion', "Scion of Quetz'lun"], ['windserpent', 'cobaltserpent', 'Cobalt Serpent'], ['windserpent', 'scalewingserpent', 'Scalewing Serpent']], named: ['Azzere the Skyblade', 'Hayoc', 'Arash-ethis'], bosses: [['arikara', 'Arikara']] },
-  wolf: { coats: [['wolf', 'wolf', 'Gray Forest Wolf'], ['canyonwolf', 'canyonwolf', 'Prairie Wolf'], ['worg', 'worg', 'Mottled Worg'], ['warhound', 'warhound', 'Rabid Warhound'], ['wolf', 'youngblackravager', 'Young Black Ravager'], ['wolf', 'starvingdirewolf', 'Starving Dire Wolf'], ['wolf', 'rabidlongtooth', 'Rabid Longtooth'], ['wolf', 'bloodmauldirewolf', 'Bloodmaul Dire Wolf']],
+  wolf: { coats: [['wolf', 'wolf', 'Gray Forest Wolf'], ['canyonwolf', 'canyonwolf', 'Prairie Wolf'], ['worg', 'worg', 'Mottled Worg'], ['warhound', 'warhound', 'Rabid Warhound'], ['worg', 'saberworg', 'Tundra Wolf'], ['worg', 'fanggoreworg', 'Fanggore Worg'], ['worg', 'frostworg', 'Frostworg'], ['wolf', 'youngblackravager', 'Young Black Ravager'], ['wolf', 'starvingdirewolf', 'Starving Dire Wolf'], ['wolf', 'rabidlongtooth', 'Rabid Longtooth'], ['wolf', 'bloodmauldirewolf', 'Bloodmaul Dire Wolf']],
     named: ['Timber', 'Lupos', 'Gorefang', 'Barnabus', 'Old Cliff Jumper', 'Mist Howler', 'Snarler', 'Deathmaw', 'Death Howl', 'Ironjaw', 'Rema', 'Varg', 'Bjomolf'] },
   worm: { coats: [['borer', 'borer', 'Dredge Worm'], ['borer', 'borer_red', 'Earthborer'], ['borer', 'borer_teal', 'Murk Worm'], ['jormungar', 'jormungar', 'Roaming Jormungar']], named: ['Oozeworm', 'Grubthor'] },
 };
@@ -67,6 +67,9 @@ export const PET_LOOKS: PetLook[] = (Object.entries(BEASTS) as [PetFamily, Beast
   ...(b.bosses ?? []).map(([type, name]): PetLook => ({ id: type, family, name, type, boss: true })),
 ]);
 const BY_ID = new Map(PET_LOOKS.map(l => [l.id, l]));
+/** A beast given a body of its own since it was tamed: what it was called before, for characters who have it. */
+const ONCE_AS: Record<string, string> = { silithidwasp: 'firefly' };
+for (const [was, now] of Object.entries(ONCE_AS)) BY_ID.set(was, BY_ID.get(now)!);
 export const petLook = (id: string | null | undefined): PetLook | undefined => (id ? BY_ID.get(id) : undefined);
 export const looksOf = (f: PetFamily) => PET_LOOKS.filter(l => l.family === f);
 
@@ -84,7 +87,7 @@ export const lookSlain = (model: string, name: string) => { const l = BY_ID.get(
 
 /** What's been slain, as the stats have it. */
 export interface Slain { beasts?: Record<string, number>; kills?: Record<string, number>; rares?: Record<string, number>; villains?: Record<string, number> }
-export const lookUnlocked = (l: PetLook, s: Slain) => !!(l.model ? s.beasts?.[l.id] : s.kills?.[l.id] || s.rares?.[l.name] || s.villains?.[l.name]);
+export const lookUnlocked = (l: PetLook, s: Slain) => !!(l.model ? s.beasts?.[l.id] || Object.entries(ONCE_AS).some(([was, now]) => now === l.id && s.beasts?.[was]) : s.kills?.[l.id] || s.rares?.[l.name] || s.villains?.[l.name]);
 
 /** Kills counted by kind alone, till each beast's own were (2026-12-30): the kind's plainest look, or its family's for kinds with none here that could be tamed then. */
 const ONCE: Partial<Record<EnemyType, string>> = { silvermane: 'wolf', plagueboar: 'boar', warboar: 'boar', spiderlurker: 'lurker_lime', dragonhawk: 'dragonhawk_crazed', eagle: 'eagle_imperial' };
