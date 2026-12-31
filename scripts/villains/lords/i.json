@@ -1,0 +1,592 @@
+{
+ "venoxis": {
+  "cls": "mage",
+  "race": "troll",
+  "sex": "he",
+  "look": {
+   "hair": "Topknot",
+   "face": "Tusked",
+   "dye": 4
+  },
+  "skin": 6982284,
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
+  "worn": {
+   "shoulders": "cloth990",
+   "chest": "cloth990",
+   "wrists": "cloth990",
+   "hands": "cloth990",
+   "waist": "cloth990",
+   "feet": "cloth990",
+   "main": "green_kris dagger"
+  },
+  "_wow": {
+   "name": "High Priest Venoxis",
+   "display": 15217,
+   "holds": [
+    [
+     [
+      "Monster - Mace, Standard Serpent Green",
+      11958
+     ],
+     [
+      "Monster - Wand, Horde A01 Green",
+      32382
+     ]
+    ]
+   ],
+   "hair": 4,
+   "face": 10,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "wrist"
+   ],
+   "ours": "knight_x"
+  },
+  "_sheet": 990,
+  "_verdict": "12 of 12 found (green topknot, bone-rimmed snake plates with green leaf and studs, bone spars, mint and orange toothed collar before and behind, striped armlets, banded cuffs, toothed belt, orange point before, orange row and beads behind, olive skirt darkening to raffia, bare hands and feet). His armlets sit half under the plates; the beard is one of our Trolls' tusked faces without his thin goatee.",
+  "_needs": "11958, mace: a green serpent wound about a haft; and 32382, a wand, in the other hand. Ours is green_kris."
+ },
+ "marlii": {
+  "cls": "mage",
+  "race": "troll",
+  "sex": "she",
+  "look": {
+   "hair": "Sheared",
+   "face": "Short",
+   "dye": 6
+  },
+  "skin": 6982284,
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
+  "covers": "h",
+  "worn": {
+   "head": "cloth991",
+   "shoulders": "cloth991",
+   "chest": "cloth991",
+   "hands": "cloth991",
+   "waist": "cloth991",
+   "feet": "cloth991",
+   "main": "gahzrilla_fang dagger"
+  },
+  "_wow": {
+   "name": "High Priestess Mar'li",
+   "display": 15220,
+   "holds": [
+    [
+     [
+      "Monster - Dagger, Fang Hook Curve Dark",
+      32397
+     ]
+    ]
+   ],
+   "hair": 0,
+   "face": 1,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "gloves"
+   ],
+   "ours": "knight_x"
+  },
+  "_sheet": 991,
+  "_verdict": "13 of 13 found (violet hood and veil, six teal-tipped violet leaves on scaled caps, maroon halter with yellow bands, violet strip before and behind, bandaged waist, belt and buckle, furred arm, olive cuffs with silver lozenges, violet gloves with olive fingers, slit skirt, totem banner before and behind, gilt hem, bare feet). The leaves are broader than WoW's.",
+  "_needs": "32397, dagger: a dark hooked fang bound in violet. Ours is gahzrilla_fang (white)."
+ },
+ "thekall": {
+  "cls": "mage",
+  "race": "troll",
+  "sex": "he",
+  "look": {
+   "hair": "Mohawk",
+   "face": "Upturned",
+   "dye": 1
+  },
+  "hair": 10492948,
+  "skin": 6982284,
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
+  "worn": {
+   "shoulders": "cloth992",
+   "chest": "cloth992",
+   "wrists": "cloth992",
+   "hands": "cloth992",
+   "waist": "cloth992",
+   "feet": "cloth992",
+   "two": "red_war_axe axe"
+  },
+  "_wow": {
+   "name": "High Priest Thekal",
+   "display": 15216,
+   "holds": [
+    [
+     [
+      "Monster - Axe, 2H War - Red",
+      3243
+     ]
+    ]
+   ],
+   "hair": 3,
+   "face": 5,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist"
+   ],
+   "ours": "knight_x"
+  },
+  "_sheet": 992,
+  "_verdict": "13 of 13 found (red mohawk, ribbed brown fan shoulders in gold with a fin, open breast, stone at the heart, orange strip down breast and back, scrolls, clawed armlets, red toothed cuffs with a stone, belt with stone, gold-lined skirt with orange front and golden gores, squared back panel, bare feet). The fans hang lower over the arm than WoW's; no red sideburns."
+ },
+ "jeklikk": {
+  "cls": "mage",
+  "race": "troll",
+  "sex": "she",
+  "look": {
+   "hair": "Braids",
+   "face": "Short",
+   "dye": 8
+  },
+  "hair": 1319980,
+  "skin": 4356218,
+  "eyes": 16732208,
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
+  "worn": {
+   "shoulders": "cloth993",
+   "chest": "cloth993",
+   "wrists": "cloth993",
+   "hands": "cloth993",
+   "waist": "cloth993",
+   "feet": "cloth993",
+   "ranged": "silver_feathered_staff staff"
+  },
+  "_wow": {
+   "name": "High Priestess Jeklik",
+   "display": 15219,
+   "holds": [
+    [
+     [
+      "Monster - Staff, Feathered Invert - Glow Black High",
+      24480
+     ]
+    ]
+   ],
+   "hair": 1,
+   "face": 3,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist"
+   ],
+   "ours": "knight_x"
+  },
+  "_sheet": 993,
+  "_verdict": "12 of 12 found (dark parted hair, silver-ribbed bat's fans, torn sea-green bodice laced in red, silver teeth at the neck, spray of blades behind, stained silk back, sea-green sleeves, slate cuffs in silver, plated belt, silk skirt under dripping green, chevrons, blue water bands). Our Troll women's hair of that style has two long plaits.",
+  "_needs": "24480, staff: silver with feathers. Ours is silver_feathered_staff, near enough."
+ },
+ "hazzarah": {
+  "cls": "mage",
+  "race": "troll",
+  "sex": "he",
+  "look": {
+   "hair": "Braids",
+   "face": "Gougers",
+   "dye": 1
+  },
+  "hair": 11546648,
+  "skin": 6982284,
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
+  "worn": {
+   "shoulders": "cloth994",
+   "chest": "cloth994",
+   "hands": "cloth994",
+   "waist": "cloth994",
+   "feet": "cloth994",
+   "main": "nexus_scepter mace"
+  },
+  "_wow": {
+   "name": "Hazza'rah",
+   "display": 15267,
+   "holds": [
+    [
+     [
+      "Monster - Mace, Green Scepter",
+      21362
+     ],
+     [
+      "Monster - Item, Orb - Lava Offhand",
+      23173
+     ]
+    ]
+   ],
+   "hair": 1,
+   "face": 5,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "gloves"
+   ],
+   "ours": "knight_x"
+  },
+  "_sheet": 994,
+  "_verdict": "14 of 14 found (red plaits, beasts' skulls with hanging tusks and horns, violet plates rimmed in bone, blue vest with white fangs, rust hide laced in moss, banded back, brown armlets, red belt, stone cuffs rimmed in gold, green stones, red gloves, bark skirt with green sparks, red panels in curling orange, three-tiered back). Our big fists hide most of the stone cuff.",
+  "_needs": "21362, sceptre: green; and 23173, a ball of lava in the other hand. Ours is nexus_scepter (green with violet)."
+ },
+ "renatakki": {
+  "cls": "rogue",
+  "race": "troll",
+  "sex": "he",
+  "look": {
+   "hair": "Mohawk",
+   "face": "Mammoth",
+   "dye": 7
+  },
+  "hair": 2376844,
+  "skin": 6982284,
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
+  "worn": {
+   "shoulders": "leather995",
+   "chest": "leather995",
+   "hands": "leather995",
+   "waist": "leather995",
+   "legs": "leather995",
+   "feet": "leather995",
+   "main": "witchblade dagger",
+   "off": "witchblade dagger"
+  },
+  "_wow": {
+   "name": "Renataki",
+   "display": 15268,
+   "holds": [
+    [
+     [
+      "Monster - Dagger, Ornate Spikey Base Red",
+      6451
+     ],
+     [
+      "Monster - Dagger, Ornate Spikey Base Red",
+      6451
+     ]
+    ]
+   ],
+   "hair": 2,
+   "face": 6,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight_x"
+  },
+  "_sheet": 995,
+  "_verdict": "13 of 13 found (blue mohawk, two riveted crimson plates a side with gold lozenges, three horns, studded black vest with straps and buckle, teal belt, orange hip, golden fringe before and behind, studded breeches, silver bands, flared blood-red and slate cuffs, black gloves, greaves with red wedge, bare feet). His thighs are nearly all under fringe and greaves on our short legs."
+ },
+ "zalazane": {
+  "cls": "mage",
+  "race": "troll",
+  "sex": "he",
+  "look": {
+   "hair": "Bald",
+   "face": "Upturned",
+   "dye": 8
+  },
+  "skin": 6982284,
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
+  "covers": "h",
+  "worn": {
+   "chest": "cloth996",
+   "wrists": "cloth996",
+   "hands": "cloth996",
+   "waist": "cloth996",
+   "feet": "cloth996",
+   "head": "cloth938",
+   "shoulders": "cloth938",
+   "main": "wand_allistarj wand"
+  },
+  "_wow": {
+   "name": "Zalazane",
+   "display": 4078,
+   "holds": [
+    [
+     [
+      "Monster - Item, Skull",
+      7469
+     ]
+    ]
+   ],
+   "hair": 5,
+   "face": 7,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight_x"
+  },
+  "_sheet": 996,
+  "_verdict": "11 of 11 found (plank mask, wooden faces with feathers, both cloth938's; red war paint torn off at the arm, braces crossing behind, bead and claw necklace, broad olive belt, red cuffs with black triangles, dusky skirt with pale hem, corded banner in flame before and behind, torn tongue and studs behind, bare feet). WoW's boards lie flatter over the arm.",
+  "_needs": "7469: a horned skull on a short haft. Ours is wand_allistarj."
+ },
+ "keleseth": {
+  "cls": "rogue",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {},
+  "covers": "hn",
+  "hair": 3947608,
+  "skin": 8162464,
+  "eyes": 15784056,
+  "worn": {
+   "head": "leather997",
+   "shoulders": "leather997",
+   "chest": "leather997",
+   "wrists": "leather997",
+   "hands": "leather997",
+   "waist": "leather997",
+   "legs": "leather997",
+   "feet": "leather997",
+   "two": "stoneflower staff"
+  },
+  "_wow": {
+   "name": "Prince Keleseth",
+   "display": 30857,
+   "holds": [
+    [
+     [
+      "NPC Equip 50225",
+      63807
+     ]
+    ]
+   ],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_x"
+  },
+  "_sheet": 997,
+  "plain": {},
+  "_verdict": "Valanar's clothes in ember and rust: 13 of 13 found (three-pointed collar with stones, crooked horns, violet hair, toothed mask, hooked lames, throat and belt stones, bandaged arms, leaved waist, rust drapes, banner of stones, black skirt, ragged cloak). The rust drapes are redder and narrower than WoW's.",
+  "_needs": "63807, staff: dark, a thorned claw round a violet ball. Ours is stoneflower."
+ },
+ "taldaram": {
+  "cls": "rogue",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {},
+  "covers": "hn",
+  "hair": 3947608,
+  "skin": 8162464,
+  "eyes": 15784056,
+  "worn": {
+   "head": "leather997",
+   "shoulders": "leather997",
+   "chest": "leather997",
+   "wrists": "leather997",
+   "hands": "leather997",
+   "waist": "leather997",
+   "legs": "leather997",
+   "feet": "leather997",
+   "main": "bludstone mace"
+  },
+  "_wow": {
+   "name": "Prince Taldaram",
+   "display": 30856,
+   "holds": [
+    [
+     [
+      "NPC Equip 52042",
+      64994
+     ]
+    ]
+   ],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_x"
+  },
+  "_sheet": 997,
+  "plain": {},
+  "_verdict": "As Keleseth: WoW dresses them alike.",
+  "_needs": "64994, mace: a spiked head glowing red. Ours is bludstone."
+ },
+ "kaelthass": {
+  "cls": "mage",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "hair": "Parted Long",
+   "face": "Clean"
+  },
+  "hair": 15259816,
+  "eyes": 8454016,
+  "empty": true,
+  "worn": {
+   "shoulders": "cloth998",
+   "chest": "cloth998",
+   "wrists": "cloth998",
+   "hands": "cloth998",
+   "waist": "cloth998",
+   "feet": "cloth998"
+  },
+  "_wow": {
+   "name": "Kael'thas Sunstrider",
+   "display": 20023,
+   "holds": [],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_x"
+  },
+  "_sheet": 998,
+  "plain": {},
+  "_verdict": "14 of 14 found (long pale hair with front locks, green eyes, red shell splitting into green-gold antlers, two long spikes, three fel fires, leaf shoulders ribbed in gold, great cloak in double gold line, gold discs, throat stone, filigree robe with dark panels, two long green stones, gilt cuffs with stone, red gloves, scrolled back hem). The shoulders' points are shorter than WoW's."
+ },
+ "blackknight": {
+  "cls": "knight",
+  "race": "deathless",
+  "sex": "he",
+  "look": {},
+  "worn": {
+   "head": "plate903",
+   "shoulders": "plate903",
+   "chest": "plate903",
+   "wrists": "plate903",
+   "hands": "plate903",
+   "waist": "plate903",
+   "legs": "plate903",
+   "feet": "plate903",
+   "main": "gressil sword"
+  },
+  "plain": {},
+  "_sheet": 903,
+  "covers": "hen",
+  "_verdict": "The same man in the same plate as the trial's Black Knight (WoW's display 29837 for both): his sheet, plate903.",
+  "_needs": "54560, Armageddon, a two-handed sword. Ours is gressil.",
+  "_wow": {
+   "name": "The Black Knight",
+   "display": 29837,
+   "holds": [
+    [
+     [
+      "Armageddon",
+      54560
+     ]
+    ]
+   ],
+   "hair": 0,
+   "face": 0,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ],
+   "ours": "knight_x"
+  }
+ },
+ "gothikk": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "hair": "Bald",
+   "face": "Clean"
+  },
+  "hair": 13152384,
+  "skin": 11570256,
+  "eyes": 8438015,
+  "covers": "h",
+  "empty": true,
+  "worn": {
+   "head": "cloth999",
+   "shoulders": "cloth999",
+   "chest": "cloth999",
+   "wrists": "cloth999",
+   "waist": "cloth999",
+   "feet": "cloth999"
+  },
+  "plain": {
+   "hands": "bare"
+  },
+  "_wow": {
+   "name": "Gothik the Harvester",
+   "display": 16279,
+   "holds": [],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_x"
+  },
+  "_sheet": 999,
+  "_verdict": "14 of 14 found (goat's skull with ringed horns, beard to the belt, forked carved collar, thorns, upturned silver-rimmed fins, blue capes, ash robe, bell sleeves with skulls and lightning, skull belt before and behind, three tiers of blue petals, blue strip with three skulls on chains, black underskirt, slate hem, bare gold hands). The sleeves' skulls face outwards, so they hardly show from before."
+ }
+}
