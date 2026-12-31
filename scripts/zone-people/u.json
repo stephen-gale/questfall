@@ -6,8 +6,7 @@
   "look": {
    "skin": 0,
    "dye": 3,
-   "hair": "Bald",
-   "face": "Duelist"
+   "hair": "Bald"
   },
   "worn": {
    "chest": "leather918",
@@ -39,7 +38,45 @@
    ]
   },
   "empty": true,
-  "covers": "he"
+  "covers": "he",
+  "facial": {
+   "shell": [
+    {
+     "lip": 0.06,
+     "thick": 1.1
+    },
+    {
+     "chin": 6,
+     "top": 35,
+     "hang": 0.0,
+     "point": 0.4
+    }
+   ],
+   "locks": [
+    {
+     "p": [
+      [
+       0,
+       32.6,
+       0.005
+      ],
+      [
+       0,
+       34,
+       0.014
+      ],
+      [
+       0,
+       36.5,
+       0.016
+      ]
+     ],
+     "w": 0.02,
+     "tip": 1
+    }
+   ]
+  },
+  "_verdict": "14 of 14 found (ochre hood, moustache and chin tuft, green shoulders framed in copper, white engraved plate, plumes under it, orange laced back, green-banded sleeves, bell cuffs with bone eyelets, feathered gloves, belt with a pearl boss, green codpiece and sides edged in copper, strapped brown thighs, belled knees, feathered boots). Strays: the shoulders stand wider and the hood sits rounder than WoW's; the plate's engraving is faint; the green waistband is mostly under the belt."
  },
  "Stalvan Mistmantle": {
   "cls": "rogue",
@@ -48,8 +85,7 @@
   "look": {
    "skin": 2,
    "dye": 3,
-   "hair": "Peasant",
-   "face": "Wizard"
+   "hair": "Peasant"
   },
   "worn": {
    "chest": "leather919",
@@ -95,7 +131,8 @@
      "burns": 33
     }
    ]
-  }
+  },
+  "_verdict": "11 of 11 found (red hair, beard and sideburns, eyeglass, white collar, black tie, blue waistcoat laced in cord, white sleeves, laced blue armbands, brown belt with a brass oval, olive-brown breeches, boots with grey falls). Strays: the beard hangs over most of the tie; the eyeglass is wired to the ear where WoW's only sits in the eye; the boots are browner."
  },
  "Don Carlos": {
   "cls": "rogue",
@@ -104,15 +141,15 @@
   "look": {
    "skin": 6,
    "dye": 0,
-   "hair": "Loose",
-   "face": "Duelist"
+   "hair": "Loose"
   },
   "worn": {
    "chest": "leather920",
    "waist": "leather920",
    "legs": "leather920",
    "feet": "leather920",
-   "head": "leather920"
+   "head": "leather920",
+   "main": "defias_rapier"
   },
   "plain": {
    "hands": "bare",
@@ -139,10 +176,48 @@
     "boots"
    ]
   },
-  "empty": true,
   "covers": "",
-  "hair": 1315343,
-  "skin": 12093274
+  "hair": 657932,
+  "skin": 12093274,
+  "_ranged": "wolfslayer gun",
+  "facial": {
+   "shell": [
+    {
+     "lip": 0.06,
+     "thick": 1.1
+    },
+    {
+     "chin": 6,
+     "top": 35,
+     "hang": 0.0,
+     "point": 0.4
+    }
+   ],
+   "locks": [
+    {
+     "p": [
+      [
+       0,
+       32.6,
+       0.005
+      ],
+      [
+       0,
+       34,
+       0.014
+      ],
+      [
+       0,
+       36.5,
+       0.016
+      ]
+     ],
+     "w": 0.02,
+     "tip": 1
+    }
+   ]
+  },
+  "_verdict": "12 of 12 found (sombrero, long black hair, moustache and chin tuft, standing white collar, plum bolero with silver studs, cream shirt, worked black sleeves, white cuffs, red sash, black trousers with the embroidered seam, black shoes, Defias Rapier). Strays: the brim's underside is darker than WoW's grey, the hair browner in the light, the seam's scrolls brighter; the Wolfslayer Sniper Rifle is not drawn while he holds the rapier."
  },
  "Raleigh the True": {
   "cls": "knight",
@@ -150,9 +225,7 @@
   "sex": "he",
   "look": {
    "skin": 2,
-   "dye": 2,
-   "hair": "Courtier",
-   "face": "Goatee"
+   "dye": 2
   },
   "worn": {
    "chest": "plate921",
@@ -181,7 +254,7 @@
    ]
   },
   "empty": true,
-  "hair": 9192480,
+  "hair": 7618591,
   "skin": 13804144,
   "facial": {
    "shell": [
@@ -216,7 +289,8 @@
    ],
    "flare": 0.03,
    "ends": 0.12
-  }
+  },
+  "_verdict": "11 of 11 found (long auburn hair, chin beard and sideburns, Silver Hand tabard front and back, faceted shoulders rimmed in blue steel, plate arms, mail at the joints, plain cuffs, gauntlets, belt of three bosses, plate legs, plate boots). Strays: the tabard's tail ends at the thigh where WoW's reaches the knee, and stands out a little at the nape."
  },
  "Jonathan Revah": {
   "cls": "mage",
@@ -224,9 +298,7 @@
   "sex": "he",
   "look": {
    "skin": 0,
-   "dye": 8,
-   "hair": "Monk",
-   "face": "Goatee"
+   "dye": 8
   },
   "worn": {
    "chest": "cloth922",
@@ -269,7 +341,25 @@
      "burns": 34
     }
    ]
-  }
+  },
+  "hairdo": {
+   "cap": [
+    70,
+    58,
+    10,
+    -8,
+    -30
+   ],
+   "top": [
+    66,
+    54,
+    60,
+    56,
+    52
+   ],
+   "thick": 0.045
+  },
+  "_verdict": "10 of 10 found (brown cap, dark hair, chin beard and sideburns, black coat edged in silver, pale blue silk front with its chevrons, black shoulder caps, wide blue sleeves, silver vines at waist and cuff, vine hem, dark shoes). Strays: the coat stands out in a hump behind the neck, the vines are plainer curls, the black is a little brown."
  },
  "Phin Odelic": {
   "cls": "mage",
@@ -278,8 +368,7 @@
   "look": {
    "skin": 2,
    "dye": 6,
-   "hair": "Bald",
-   "face": "Bearded"
+   "hair": "Bald"
   },
   "worn": {
    "chest": "cloth923",
@@ -321,7 +410,8 @@
     "hang": 0.02,
     "thick": 0.55
    }
-  }
+  },
+  "_verdict": "12 of 12 found (violet pointed hat, its gold band, close beard, Kirin Tor tabard with the eye, indigo sleeves, worked gold cuffs, steel-knuckled fingerless gloves, belt with a gold buckle, gold tongue, overskirt edged in gold, purple skirt, banded gold hem). Strays: the scalp is bare where WoW's is shaved stubble, the brim is darker beneath, the tabard stands out in a hump behind the neck."
  },
  "Captain Sanders": {
   "cls": "rogue",
@@ -339,7 +429,7 @@
    "legs": "leather924",
    "feet": "leather924",
    "head": "leather924",
-   "main": "metal_tankard mace"
+   "main": "dirty_tankard mace"
   },
   "plain": {
    "hands": "bare",
@@ -366,7 +456,8 @@
    ]
   },
   "covers": "h",
-  "hair": 3942420
+  "hair": 3942420,
+  "_verdict": "11 of 11 found (cocked hat with skull and bones, short dark hair, moustache and goatee, open red collar, hairy chest laced across, full red sleeves banded in gold, blue and gold belt, silver buckle, olive breeches, white-bound black boots, dirty tankard). Strays: the hat's peak is taller, the breeches more yellow, the boots browner than WoW's."
  },
  "Hal McAllister": {
   "cls": "rogue",
@@ -375,8 +466,7 @@
   "look": {
    "skin": 6,
    "dye": 3,
-   "hair": "Bald",
-   "face": "Colonel"
+   "hair": "Bald"
   },
   "worn": {
    "chest": "leather925",
@@ -409,7 +499,22 @@
   },
   "empty": true,
   "covers": "",
-  "skin": 11566168
+  "skin": 11566168,
+  "facial": {
+   "shell": [
+    {
+     "lip": 0.07,
+     "thick": 1.3
+    },
+    {
+     "chin": 5,
+     "top": 34.5,
+     "hang": 0.0,
+     "point": 0.2
+    }
+   ]
+  },
+  "_verdict": "12 of 12 found (straw hat, its green band, shaved head, red moustache and tuft, russet waistcoat with pockets and olive hem, pale shirt laced at the neck, ochre short sleeves, hairy forearms, fingerless gloves, belt with a bronze triangle, ragged green breeches with a pale band, bare feet). Strays: the gloves reach further up the wrist, the hat's band is brighter, the toes hardly show."
  },
  "Barkeep Kelly": {
   "cls": "rogue",
@@ -418,8 +523,7 @@
   "look": {
    "skin": 0,
    "dye": 3,
-   "hair": "Spikes",
-   "face": "Van Dyke"
+   "hair": "Spikes"
   },
   "worn": {
    "chest": "leather926",
@@ -447,7 +551,18 @@
     "boots"
    ]
   },
-  "empty": true
+  "empty": true,
+  "facial": {
+   "shell": {
+    "lip": 0.05,
+    "join": true,
+    "chin": 13,
+    "hang": 0.03,
+    "point": 0.4,
+    "thick": 1.2
+   }
+  },
+  "_verdict": "11 of 11 found (red hair on end, full goatee, red waistcoat with knotted cords and pockets, white shirt, neck cord, full sleeves, corded cuffs, studded red belt with blue tabs, dark breeches laced at the side, red and blue knee bands, red boots with grey feet). Strays: the hair has tufts by the ears WoW's lacks, the red is brighter, red runs along the sides of the feet."
  },
  "Pit Announcer": {
   "cls": "rogue",
@@ -485,6 +600,7 @@
    ]
   },
   "empty": true,
-  "hair": 6967360
+  "hair": 6967360,
+  "_verdict": "9 of 9 found (shoulder-length brown hair, blue shirt pale at the shoulders, turned collar, red lacing, pale placket, laced cuffs, belt with a triangle, brown breeches, boots with navy falls). Strays: the breeches are lighter at the knee, the hair hangs a little stiffer than WoW's."
  }
 }

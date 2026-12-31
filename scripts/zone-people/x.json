@@ -36,7 +36,7 @@
     "gloves"
    ]
   },
-  "hair": 9976836,
+  "hair": 9849354,
   "covers": "",
   "empty": true,
   "beardout": 0.05,
@@ -417,7 +417,8 @@
      "dye": 6040084
     }
    ]
-  }
+  },
+  "_verdict": "16 of 16 found: pinched hat with its green gold-scrolled band and cream underside, bald head, rust beard in two ringed braids and a little middle plait, plum waistcoat edged in ochre, shirt laced beneath, ochre harness crossed behind, sleeves worked in gold, olive cuffs rolled dark and studded, green-grey buckled belt, stitched suede breeches, ochre knees, strapped shins, green on the shoe. Strays: the brim's underside is in shadow from in front, where WoW's is bright; knees and shin straps are squeezed short in front by his short legs; the braids hang close enough to hide part of the buckle."
  },
  "Brigg Smallshanks": {
   "cls": "rogue",
@@ -426,7 +427,7 @@
   "look": {
    "skin": 3,
    "dye": 7,
-   "hair": "Short Tail"
+   "hair": "Laurel Wreath"
   },
   "worn": {
    "chest": "leather950",
@@ -434,7 +435,7 @@
    "legs": "leather950",
    "feet": "leather950",
    "head": "leather950",
-   "main": "metal_tankard mace"
+   "main": "dirty_tankard mace"
   },
   "plain": {
    "hands": "bare",
@@ -638,7 +639,8 @@
      "both": true
     }
    ]
-  }
+  },
+  "_verdict": "13 of 13 found: skull eyepatch and its strap, grey hair behind a bald brow, long tail in two gold rings, grey beard with two plaits in brown ties, open neck with lacing, indigo shirt, gathered sleeves with a gold band and frill, red sash, charcoal breeches, turned-down black boot tops, their white band, grey ankles, tankard. Strays: his crown is barer behind than WoW's; the white band is broad at the heel; the tail stops short of his sash."
  },
  "High Explorer Dellorah": {
   "cls": "rogue",
@@ -678,7 +680,8 @@
   },
   "hair": 6956032,
   "covers": "",
-  "empty": true
+  "empty": true,
+  "_verdict": "15 of 15 found: glowing goggles in brass, red hair with braids, laced fleece, fleece yoke behind, quilted hide, green straps and bands, laced teal front, ribbed teal sleeves, elbow patches, furred shoulder caps, green belt set with steel lozenges, brown hips edged with fur, green boot tops, their fur hem, brown boots. Strays: hair pinker than WoW's auburn; the quilted thighs scarcely show, her legs are so short; boot laces left out."
  },
  "Archmage Rhydian": {
   "cls": "mage",
@@ -696,7 +699,8 @@
    "waist": "cloth952",
    "feet": "cloth952",
    "shoulders": "cloth952",
-   "legs": "cloth952"
+   "legs": "cloth952",
+   "main": "sunwell_crescent_staff staff"
   },
   "plain": {},
   "_sheet": 952,
@@ -723,8 +727,8 @@
     "cape"
    ]
   },
-  "_needs": "Monster - Staff, Sunwell D02 Purple (display 49096): a tall staff with a purple glowing head",
-  "empty": true
+  "empty": true,
+  "_verdict": "14 of 14 found: blonde side-parted ponytail, domes of violet light, red winged collars, gold splinters, violet and gold tabard with the eye, its two ends, dark sleeves, bracers and gloves, steel-edged sash, red-brown hips and leggings, tall red boots with grey tops and lit splinters, cloak in violet, brown and cream with a blue crystal, crescent staff. Strays: the shoulders are the Mage set's own and wide on her; WoW's staff glows purple, ours shows its cyan stones."
  },
  "Archmage Pentarus": {
   "cls": "mage",
@@ -762,7 +766,8 @@
     "boots"
    ]
   },
-  "empty": true
+  "empty": true,
+  "_verdict": "13 of 13 found: bald head, ginger goatee, steel breastplate, belly plates over dark hide, side straps, blue insets, steel collar and violet panel behind, tall violet shoulder flaps edged in steel, blue band and fringe, hanging blue drops, magenta sleeves with gold-striped cuffs, scrolled belt, magenta robe with four slate stoles and a gold hem over brown shoes. Strays: the flaps stand higher by his head than WoW's; the collar behind looks softer than plate."
  },
  "Weslex Quickwrench": {
   "cls": "rogue",
@@ -778,7 +783,8 @@
    "chest": "leather954",
    "waist": "leather954",
    "legs": "leather954",
-   "feet": "leather954"
+   "feet": "leather954",
+   "main": "work_wrench mace"
   },
   "plain": {
    "hands": "bare",
@@ -805,7 +811,7 @@
    ]
   },
   "empty": true,
-  "_needs": "Monster - Work Wrench (display 44548): a plain steel open-ended spanner about as long as his forearm"
+  "_verdict": "12 of 12 found: parted brown hair, moustache, white shirt, lacing, blue overalls darkening downwards, lozenge on the bib, ochre braces with brass studs, their back clips, brown belt with a steel triangle, thigh straps, red-brown boots with dark tops, wrench. Strays: scowls where WoW's looks mild; the dark boot tops show mostly from behind."
  },
  "Barrett Ramsey": {
   "cls": "knight",
@@ -846,7 +852,8 @@
    ]
   },
   "empty": true,
-  "hair": 7618604
+  "hair": 7618604,
+  "_verdict": "15 of 15 found: red-brown hair and goatee, studded bronze shoulder lames, upright cheek plates, fur fringe, gold medallions before and behind, Argent tabard and its ends, dark red sleeves, forearm guards with a gold cross, red gloves, great belt, its red and gold lion boss, side discs, plated legs, red-set kneecaps, pale cloak with a fur hem. Strays: the lion is a simple face; the forearms' cross is half under the shoulders; kneecaps smaller than WoW's. His hair lies longer over the cloak than WoW's and half covers the medallions behind."
  },
  "Archmage Koreln": {
   "cls": "mage",
@@ -890,7 +897,8 @@
    ]
   },
   "covers": "hen",
-  "empty": true
+  "empty": true,
+  "_verdict": "14 of 14 found: steel-browed hood with a dark face, crest and floating eye, side splinters, barred red back of the hood, domes of violet light, red collars, gold splinters, violet tabard with the eye, bracers and rune gloves, sash, red hip band with splinters, dark skirt, its steel medallion and red lit hem, blue and gold cloak with blue stones. Strays: the hood hides the top of the tabard's eye; the cloak's scrolls are plainer; 15,800 triangles."
  },
  "Archmage Elandra": {
   "cls": "mage",
@@ -934,7 +942,8 @@
   },
   "covers": "hen",
   "empty": true,
-  "hair": 1841176
+  "hair": 1841176,
+  "_verdict": "15 of 15 found: all of Koreln's fourteen and her dark wound bun behind the crest. Strays: the bun is stepped where WoW's is smooth; a little dark hair shows under the hood behind; the hood hides the top of the tabard's eye; 16,100 triangles."
  },
  "Martin Victus": {
   "cls": "rogue",
@@ -971,6 +980,7 @@
    ]
   },
   "empty": true,
-  "hair": 1579036
+  "hair": 1579036,
+  "_verdict": "11 of 11 found: short black hair, full beard, bare shoulders and arms, grey-green bandages with skin between, bare midriff, violet bracers with stones and beadwork, black and tan waist rolls, dark plum trousers, stitched knee patches, brown calf wrappings, bare feet. Strays: the bandages reach straighter across than WoW's; knee patches larger; feet have no toes, as everyone's."
  }
 }

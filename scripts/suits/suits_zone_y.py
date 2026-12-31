@@ -51,7 +51,7 @@ def over(name, slot, where):
     p = [p for p in _t.SUITS[name].pieces if not isinstance(p, dict) and p.slot == slot and p.where == where][-1]; was = _t.NOW[0], G.ME[0]; _t.NOW[0], G.ME[0] = _t.SUITS[name], p.arm; G.SYM[0] = 0; yield; _t.NOW[0], G.ME[0] = was
 def NAP(body):
     """What hangs from a helm or hood over the back of the neck."""
-    with form(nap(2.02, 0.40, 0.47, 112, n=9), nap(1.78, 0.44, 0.52, 110, n=9), nap(1.56, 0.43, 0.50, 108, n=9), nap(1.34, 0.40, 0.45, 106, n=9), slot='head', on='head', both=False, thick=0.02, step=(12, 12)): body()
+    with form(nap(2.06, 0.33, 0.38, 112, n=9), nap(1.84, 0.42, 0.485, 110, n=9), nap(1.58, 0.43, 0.50, 108, n=9), nap(1.34, 0.40, 0.45, 106, n=9), slot='head', on='head', both=False, thick=0.02, step=(12, 12)): body()
 
 # ── The Argent Crusade's tabard, and the captains' cloak ───────────────────────────────────────────────────────────────────────
 def crusade(C='satin:8c9cc8', DK='383a4c', gold='gold:d8963c', disc='e8b050', hollow=True):
@@ -91,7 +91,7 @@ def skullface(x, y, s, m='silver:c8ccc8'):
     for k in (1, -1): O(x + k * 5 * s, y - 1 * s, 3.2 * s, 'black:0c0c0e', ry=3 * s)
     P(f'{x},{y+2*s} {x+1.8*s},{y+6*s} {x-1.8*s},{y+6*s}', 'black:0c0c0e', t=12, b=0.6); [I(f'{x+a*s},{y+8*s} {x+a*s},{y+13*s}', 0.9 * s, 'black:1c1c1c') for a in (-3.6, -1.2, 1.2, 3.6)]
 with suit('cloth959', 'mage'):   # the plague's brewer: a black and white Crusade tabard on slate rags, a black robe worked in grey-green, belt of iron links
-    SL, BK, GN, PUR = c_('34383e'), c_('0f1016'), c_('7c8c84'), c_('4c3068')
+    SL, BK, GN, PUR = c_('34383e'), c_('0a0e18'), c_('7c8c84'), c_('4c3068')
     with chest(): X('torso', -4, 126, SL, t=2); [S2(q, 8) for q in ('~84,30 100,56 92,90', '~96,20 108,50 100,80')]; crusade(C='satin:c4c0dc', DK='34303e', gold='satin:98949c', disc='f0c868')
     with collar(lean=0.02, root=6): P('~-200,-9! 0,-4 200,-9! 200,8! 0,12 -200,8!', c_('403c48'), t=4, b=3); I('~-200,-8 0,-3 200,-8', 1.8, 'satin:8c8890'); [S(q, 5) for q in ('~-60,-2 0,4 60,-2',)]
     with gown():   # (torn off above the bare elbow, violet lining showing)
@@ -173,7 +173,7 @@ def ember(h, s, v, k, w):   # (black and violet, every plate's edge alight like 
     if k == 'cloth': return (262, 0.30, v * 0.42)
     if v > 0.55: return (262, 0.22, v * 0.55)
     return (262, min(0.4, s + 0.05), v * 0.52)
-dyed('leather210', 'leather964', ember, drop=('head',), k=0.62)
+dyed('leather210', 'leather964', ember, drop=('head',), k=0.76)
 tabarded('leather964')
 EM = lambda q, w=4: (I(q, w + 3, 'black:140c14'), I(q, w, 'glow:c84c14'), I(q, w * 0.62, 'glow:f8a040'), I(q, w * 0.25, 'glow:fff0c8'))
 with over('leather964', 'feet', 'boot'):   # (a dead man's face down each shin, and the fire in its seams)
@@ -192,7 +192,10 @@ def forge_(h, s, v, k, w):   # (the green to rust, its lines to fire, the steel 
 dyed('plate212', 'plate965', forge_, drop=('feet',), k=0.86)
 import suits_zone_k as tau
 with more('plate965'):
-    for q in ((nap(2.06, 0.20, 0.20, 60), nap(1.86, 0.36, 0.42, 82, dip=0.03), nap(1.60, 0.42, 0.52, 88, dip=0.05), nap(1.24, 0.40, 0.56, 98, dip=0.12)), (nap(2.16, 0.14, 0.16, 40), nap(2.02, 0.30, 0.36, 70), nap(1.80, 0.40, 0.50, 84, dip=0.03), nap(1.52, 0.42, 0.56, 94, dip=0.06))): mane(q, 'leather:1a1a22', 11, 3, len(q[0]) % 7)
+    MANE = 'leather:0e0e18'
+    mane((nap(2.10, 0.16, 0.18, 60), nap(1.90, 0.36, 0.42, 82), nap(1.60, 0.44, 0.56, 90), nap(1.16, 0.44, 0.68, 110), nap(0.86, 0.34, 0.74, 128)), MANE, 9, 3, 2)
+    mane((nap(2.16, 0.12, 0.14, 40), nap(2.02, 0.32, 0.38, 70), nap(1.76, 0.44, 0.56, 84), nap(1.36, 0.48, 0.68, 98)), MANE, 9, 3, 5)
+    [horn(f'{x*0.4:.2f},2.06,{z} {x*0.8:.2f},2.24,{z-0.06:.2f} {x*1.7:.2f},2.36,{z-0.16:.2f}', [0.07, 0.05, 0.002], MANE, slot='head', on='head', both=False, sides=5, rings=2) for x, z in ((-0.20, 0.0), (-0.07, 0.06), (0.09, 0.05), (0.21, -0.02), (0.02, -0.16))]
     with boots(off=0.022, flare=[(50, 0.03), (64, 0.022), (82, 0.012), (96, 0), (155, 0)]):   # an iron guard on the shin with fire in it, rust cloth behind, over his own hooves
         tau.hooves('leather:1c1818', 'bone:a89c84'); R_ = 'cloth:642414'; P('~-69,50! 69,50! 69,92! 60,86! 50,94! 42,88! 33,95 18,104 0,122! -18,104 -33,95! -42,88! -50,94! -60,86! -69,92!', R_, t=4, b=3); [S(f'~{x},62 {x+2},76 {x},90', 6, 0.45, 0.45) for x in (-62, -52, -42, 42, 52, 62)]
         IR = 'steel:5c5450'; P('~-69,48! 69,48! 69,58! 30,62! 34,74 16,96! 0,112! -16,96! -34,74 -30,62! -69,58!', IR, t=7, b=4); edge('~-69,49.5 0,46 69,49.5', 4, 'steel:948a80'); scr(-60, 50, 60, 58, IR, 16, 3, 5); FI = lambda q: (I(q, 5, 'black:281008'), I(q, 3, 'glow:e07010'), I(q, 1.2, 'glow:ffc850')); P('~-24,62! 24,62! 22,74 0,98! -22,74', 'steel:702c14', t=8, b=3); [FI(q) for q in ('~-24,62 24,62 22,74 0,98 -22,74 -24,62', '~-14,68 0,76 14,68', '~-9,78 0,86 9,78')]; [pl(f'{x},52 {x+4},56 {x},60 {x-4},56', 'silver:98949c', None, 10, 2) for x in (-54, -42, 42, 54)]
@@ -208,7 +211,7 @@ def hearth(h, s, v, k, w):   # (the green cloth to crimson and violet, the gold 
     if k in ('copper', 'leather'): return (6, s * 0.9, v * 0.8)
 dyed('plate232', 'plate966', hearth, k=0.80)
 with more('plate966'):
-    def cap_(): P(FULL, c_('6c6070'), t=4, b=3); [S(q, 6, 0.3, 0.4) for q in ('~-40,10 0,18 40,10', '~-30,30 0,34 30,30')]; P('~-50,34! 0,38 50,34! 50,83! -50,83!', c_('74182a'), t=6, b=3); [el(q, 2.4, 'copper:b0683c') for q in ('~-50,36 0,40 50,36', '-50,80 50,80')]; [I(f'{x-4},66 {x-4},52 {x+3},52 {x+3},66', 2, c_('e08c7c')) for x in range(-40, 48, 16)]
+    def cap_(): P(FULL, c_('584c5c'), t=4, b=3); [S(q, 6, 0.3, 0.4) for q in ('~-40,10 0,18 40,10', '~-30,30 0,34 30,30')]; P('~-50,34! 0,38 50,34! 50,83! -50,83!', c_('74182a'), t=6, b=3); [el(q, 2.4, 'copper:b0683c') for q in ('~-50,36 0,40 50,36', '-50,80 50,80')]; [I(f'{x-4},66 {x-4},52 {x+3},52 {x+3},66', 2, c_('e08c7c')) for x in range(-40, 48, 16)]
     NAP(cap_)
 
 # ── Scott the Merciful ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -276,6 +279,9 @@ def ranger(n, hooded):
         cape(LONG if hooded else HAIRED, dusk)
 ranger('leather969', False)
 ranger('leather970', True)
+with more('leather970'):   # (her hood stands out behind and hangs in folds to the shoulders)
+    with form(nap(2.10, 0.30, 0.34, 116, n=9), nap(1.98, 0.42, 0.52, 112, n=9), nap(1.78, 0.48, 0.66, 108, n=9), nap(1.54, 0.50, 0.71, 104, n=9), nap(1.28, 0.46, 0.60, 100, n=9), slot='head', on='head', both=False, thick=0.02, step=(12, 12)):
+        P(FULL, c_('22344c'), t=4, b=3, to=c_('121e2e'), way='v'); [S(q, 9, 0.5, 0.6) for q in ('~-44,20 -20,44 -26,80', '~44,20 20,44 26,80', '~-10,8 -4,40 -10,82', '~12,10 8,44 14,82', '~-40,58 0,68 40,58')]; Z('~-16,14 16,14 14,44 -14,44', 1.35, 12); I('~-50,81 0,82 50,81', 2.4, c_('0c141e'))
 
 # ── Gorkun Ironskull ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def linen(y0, y1, n, m, seed=1, x0=0, x1=204):

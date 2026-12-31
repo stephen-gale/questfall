@@ -14,7 +14,8 @@
    "hands": "cloth886",
    "waist": "cloth886",
    "feet": "cloth886",
-   "main": "crooked_staff staff"
+   "main": "crooked_staff staff",
+   "legs": "cloth886"
   },
   "plain": {},
   "_sheet": 886,
@@ -438,9 +439,59 @@
      "w": 0.075,
      "both": true,
      "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       -60,
+       70,
+       0.03
+      ],
+      [
+       -120,
+       72,
+       0.08
+      ],
+      [
+       -160,
+       48,
+       0.1
+      ],
+      [
+       -168,
+       16,
+       0.16
+      ]
+     ],
+     "to": [
+      [
+       60,
+       70,
+       0.03
+      ],
+      [
+       120,
+       72,
+       0.08
+      ],
+      [
+       160,
+       48,
+       0.1
+      ],
+      [
+       168,
+       16,
+       0.16
+      ]
+     ],
+     "n": 7,
+     "w": 0.1,
+     "rag": 0.2
     }
    ]
-  }
+  },
+  "_verdict": "11 of 12 found: grey vest edged white, buckled straps, chest hair, spotted orange-to-cream arms, long grey cuffs with claws and green ends, fawn skirt with buckled cords, fur trim, hooves, dark mane, red-bound beard braid, staff. Strays: the tooled belt shows only behind (his skirt covers it in front); ears paler than WoW's; horns stand higher; mane shorter than WoW's, with a small bare patch behind; his tail is short and has no tuft."
  },
  "Vorrel Sengutz": {
   "cls": "rogue",
@@ -524,7 +575,8 @@
      "tip": 0.2
     }
    ]
-  }
+  },
+  "_verdict": "11 of 11 found: bald holed head, hanging green tongue, red waistcoat with silver crosses, blue-green front, ribs through it, spine and shoulder bones, torn sleeves of skin, wraps, brown torn breeches, bare knees, bound feet with claws. Strays: the boots' gold bands show mostly behind; the waistcoat is a little brighter."
  },
  "Oro Eyegouge": {
   "cls": "mage",
@@ -537,7 +589,9 @@
    "chest": "cloth888",
    "hands": "cloth888",
    "waist": "cloth888",
-   "feet": "cloth888"
+   "feet": "cloth888",
+   "main": "ornate_warlock_staff staff",
+   "legs": "cloth888"
   },
   "plain": {},
   "_sheet": 888,
@@ -565,7 +619,6 @@
   "hair": 4725778,
   "covers": "",
   "beardout": 0.1,
-  "_needs": "a warlock's ornate staff (display 2469)",
   "facial": {
    "shell": {
     "chin": 15,
@@ -812,7 +865,8 @@
      "rag": 0.3
     }
    ]
-  }
+  },
+  "_verdict": "12 of 12 found: eyepatch, short beard, two ringed braids, star-shaped shoulders edged gold, brown and gold chest, red panel front and back, torn red sleeves, cream wraps, russet gloves, belt and buckle, skirt with red triangles, staff. Strays: the shoulders are larger and hang lower in front, hiding most of the red sleeves; the gold zigzags at his sides are thinner."
  },
  "Commander Gor'shak": {
   "cls": "rogue",
@@ -1051,7 +1105,8 @@
     }
    ]
   },
-  "skin": 8156722
+  "skin": 8156722,
+  "_verdict": "9 of 10 found: red mohawk, long red beard, white fur straps, hide cups, brown hide back, fur waist, ragged loincloth, banded cuffs in fur, fur boots with bare toes. Missing: the ring on his beard. Strays: an edge shows where arm meets shoulder; the back of the hide stands off his neck; the green diamonds read as a zigzag band; the fur boots show a brown rim above the white fur; the beard swings out from his chest seen from the side."
  },
  "Zanza the Restless": {
   "cls": "mage",
@@ -1064,7 +1119,8 @@
    "chest": "cloth890",
    "hands": "cloth890",
    "waist": "cloth890",
-   "feet": "cloth890"
+   "feet": "cloth890",
+   "legs": "cloth890"
   },
   "plain": {},
   "_sheet": 890,
@@ -1282,7 +1338,8 @@
      "soft": 1.5
     }
    ]
-  }
+  },
+  "_verdict": "9 of 10 found: bald head, dark upturned tusks, yellow eyes, stripes on chest, ribs and arms, olive lower back, midnight streaked skirt torn over green, pale front panel, teal stone, loop of ivory plates. Missing: stripes on hands and feet to speak of. Strays: face stripes are only small marks on the brow; ears thinner (every Troll's); a seam shows where arm meets shoulder."
  },
  "Weeder Greenthumb": {
   "cls": "rogue",
@@ -1435,9 +1492,59 @@
      "w": 0.075,
      "both": true,
      "rag": 0.3
+    },
+    {
+     "p": [
+      [
+       -60,
+       70,
+       0.03
+      ],
+      [
+       -120,
+       72,
+       0.08
+      ],
+      [
+       -160,
+       48,
+       0.1
+      ],
+      [
+       -168,
+       16,
+       0.16
+      ]
+     ],
+     "to": [
+      [
+       60,
+       70,
+       0.03
+      ],
+      [
+       120,
+       72,
+       0.08
+      ],
+      [
+       160,
+       48,
+       0.1
+      ],
+      [
+       168,
+       16,
+       0.16
+      ]
+     ],
+     "n": 7,
+     "w": 0.1,
+     "rag": 0.2
     }
    ]
-  }
+  },
+  "_verdict": "13 of 13 found: ring, three bound beard braids, silver brow with dark stone, white feathers, plank shoulders with eyes, blue feathers, ochre studded tunic, blue and violet cuffs, blue belt, apron front and back, pale knees, hooves, cloak in strips. Strays: the cloak is two strips with the mane between, shorter than WoW's; the hind eye of each plank is half under the feathers; the blue feathers stand higher; his tail has no tuft; the cuffs' violet stones are mostly hidden by the planks."
  },
  "Spy To'gun": {
   "cls": "mage",
@@ -1450,7 +1557,8 @@
    "chest": "cloth892",
    "hands": "cloth892",
    "waist": "cloth892",
-   "feet": "cloth892"
+   "feet": "cloth892",
+   "legs": "cloth892"
   },
   "plain": {},
   "_sheet": 892,
@@ -1513,7 +1621,7 @@
        0.24
       ]
      ],
-     "w": 0.055,
+     "w": 0.075,
      "d": 1,
      "root": 1,
      "tip": 0.95
@@ -1554,7 +1662,7 @@
       ]
      ],
      "n": 7,
-     "w": 0.04,
+     "w": 0.055,
      "rag": 0.2
     },
     {
@@ -1593,7 +1701,7 @@
       ]
      ],
      "n": 3,
-     "w": 0.05,
+     "w": 0.07,
      "rag": 0.2
     },
     {
@@ -1649,7 +1757,7 @@
       80,
       0.4
      ],
-     "r": 0.06,
+     "r": 0.08,
      "dye": 6041624
     },
     {
@@ -1663,7 +1771,7 @@
       80,
       0.4
      ],
-     "r": 0.06,
+     "r": 0.08,
      "dye": 6041624
     },
     {
@@ -1677,7 +1785,7 @@
       80,
       0.4
      ],
-     "r": 0.06,
+     "r": 0.08,
      "dye": 6041624
     },
     {
@@ -1691,11 +1799,12 @@
       80,
       0.4
      ],
-     "r": 0.06,
+     "r": 0.08,
      "dye": 6041624
     }
    ]
-  }
+  },
+  "_verdict": "9 of 10 found: bound topknot, loose hair at the sides and nape, bare chest and arms, green belt behind, gold buckle, three skulls in diamonds on olive, skulls at the sides, blue pleats behind, red heels with claws. Missing: his stubble hardly shows. Strays: his bare back stands up like a collar behind his neck; an edge shows where arm meets shoulder; the front of the belt is narrow and its buckle partly under his belly; the copper lines are thinner and pinker than WoW's; hair browner than violet."
  },
  "Tanzar": {
   "cls": "rogue",
@@ -2097,15 +2206,14 @@
      "tip": 0.15
     }
    ]
-  }
+  },
+  "_verdict": "10 of 10 found: swept blue crest, sideburns, orange tusks, furry vest with ruffled cream edge, cream yoke behind, olive hem, red breeches, gold straps and white rings, banded cut-off gloves, bare feet. Strays: the breeches' straps are small on our short legs; tusks thicker; a seam shows at the shoulder."
  },
  "Kraz": {
   "cls": "rogue",
   "race": "orc",
   "sex": "he",
-  "look": {
-   "face": "Cropped Beard"
-  },
+  "look": {},
   "worn": {
    "chest": "leather894",
    "wrists": "leather894",
@@ -2132,7 +2240,7 @@
   },
   "skin": 7897658,
   "hair": 4737098,
-  "beardout": 0.08,
+  "beardout": 0,
   "empty": true,
   "hairdo": {
    "locks": [
@@ -2335,7 +2443,70 @@
      "d": 0.55
     }
    ]
-  }
+  },
+  "facial": {
+   "shell": {
+    "chin": 15,
+    "top": 35.5,
+    "cheeks": true,
+    "hang": 0.03,
+    "thick": 1.1
+   },
+   "locks": [
+    {
+     "p": [
+      [
+       -9,
+       37,
+       0.03
+      ],
+      [
+       -8,
+       38.5,
+       0.06,
+       0,
+       -0.08,
+       0.02
+      ],
+      [
+       -4,
+       38.5,
+       0.06,
+       0,
+       -0.2,
+       0.03
+      ]
+     ],
+     "to": [
+      [
+       9,
+       37,
+       0.03
+      ],
+      [
+       8,
+       38.5,
+       0.06,
+       0,
+       -0.08,
+       0.02
+      ],
+      [
+       4,
+       38.5,
+       0.06,
+       0,
+       -0.2,
+       0.03
+      ]
+     ],
+     "n": 6,
+     "w": 0.05,
+     "rag": 0.25
+    }
+   ]
+  },
+  "_verdict": "9 of 11 found: grey-black mohawk, short beard, rust vest laced at the foot, blue-grey armholes, cross-stitched belt, two-banded cuffs, olive breeches laced at the thigh, torn over green, wrapped boots with bare toes. Missing: the earring, bare knees (the boots reach the breeches on our short legs). Strays: the back of the vest stands off his neck; the ankle buckle is at the outside and misshapen; the beard juts forward; the blue-grey waistband is mostly under the belt."
  },
  "Zungam": {
   "cls": "rogue",
@@ -2428,7 +2599,8 @@
      "dye": 13150344
     }
    ]
-  }
+  },
+  "_verdict": "10 of 10 found: bald head, great ivory tusks, stitched braces, brown waist with gold flowers, beads and claws at the neck, bead and claw armbands, indigo and gold cuffs, purple-grey loincloth, thigh straps, feathered shin cuffs. Strays: an edge shows where arm meets shoulder; the neck claws are small and crowded; the belt's chain hardly shows; the shin cuffs are lower and plain in front."
  },
  "Deathstalker Adamant": {
   "cls": "rogue",
@@ -2471,6 +2643,7 @@
    ]
   },
   "hair": 5905452,
-  "skin": 12105908
+  "skin": 12368560,
+  "_verdict": "11 of 11 found: red strands, holed brow, plum vest, black straps with violet buckles, ribs, spine and shoulder bones, short sleeves, silver belt with gold studs, purple banded breeches, toothed cuffs and boots, longsword. Strays: the back of his head is creamier than his lilac face, a line showing between; the boots' teeth show mostly behind and at the sides; the strands stand up more than they hang."
  }
 }
