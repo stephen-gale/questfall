@@ -211,12 +211,18 @@ export class CharStage {
     // top, so the smaller races stand smaller. `px`: how many pixels a metre is, where they stand.
     this.size = { w, h, foot: b.bottom - all.top - this.under, top: Math.max(0, b.top - all.top) + 34 }; this.frame();
   };
+  /** How tall whoever's seen close to is, and how high their head: one height, not where it is as they breathe, so what's behind them keeps still. */
+  private aim = { tall: 2, up: 1.4 }; private want = this.aim; private readonly heads = new Map<ModelKey, { tall: number; up: number }>();
+  private headOf(f: Figure) {
+    let h = this.heads.get(f.key); if (!h) { f.root.updateMatrixWorld(true); this.heads.set(f.key, h = { tall: f.tall, up: f.body.getObjectByName('head')?.getWorldPosition(new THREE.Vector3()).y ?? f.tall * 0.7 }); }
+    return h;
+  }
   private frame() {
     if (!this.size) return;
     const { w, h, foot, top } = this.size;
     let px = Math.min(w / STAGE.show, (foot - top) / (STAGE.tall + STAGE.foot)); let y = foot - STAGE.foot * px;
     if (this.near > 0 && this.fig) { // (their head in the middle of it)
-      const e = this.near * this.near * (3 - 2 * this.near), tall = this.fig.tall, to = Math.min(w / (tall * STAGE.head[0]), (foot - top) / (tall * STAGE.head[1])), up = this.fig.body.getObjectByName('head')?.getWorldPosition(new THREE.Vector3()).y ?? tall * 0.7;
+      const e = this.near * this.near * (3 - 2 * this.near), { tall, up } = this.aim, to = Math.min(w / (tall * STAGE.head[0]), (foot - top) / (tall * STAGE.head[1]));
       const was = px; px = was * (to / was) ** e; y += ((foot + top) / 2 + (up + tall * STAGE.head[2]) * px - y) * e;
     }
     const [eye, back] = STAGE.eye, near = this.camera.near, k = near / back, left = -w / 2 / px, up = y / px, down = (y - h) / px;
@@ -258,15 +264,24 @@ export class CharStage {
   /** Put a character on the dais (the last one fades out as they fade in), with their class's colour on the ring, and
    *  their pet, if they have one out, beside them (once its model is in). */
   show(key: ModelKey, worn: Partial<Record<GearSlot, Item>>, style: Style, colour: string, race: RaceId, cls?: ClassId, pet?: { model: ModelKey; height: number; idle: string }, companion?: CompanionId, look?: Look) {
+    const f = groom(makeFigure(key), look), turn = ++this.asked, coming = f.body.getObjectByName('Face')?.userData.coming as Promise<unknown> | undefined;
+    // (A face still being fetched is waited for, a moment at most, the last one standing there till then.)
+    if (coming && this.fig) { void Promise.race([coming.catch(() => {}), new Promise(done => setTimeout(done, 1500))]).then(() => { if (!this.gone && this.asked === turn) this.put(f, worn, style, colour, race, cls, pet, companion, look); }); return; }
+    this.put(f, worn, style, colour, race, cls, pet, companion, look);
+  }
+  private asked = 0;
+  private put(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: Style, colour: string, race: RaceId, cls?: ClassId, pet?: { model: ModelKey; height: number; idle: string }, companion?: CompanionId, look?: Look) {
     if (this.old) { this.scene.remove(this.old.root); this.pets.delete(this.old); this.companions.delete(this.old); this.old = null; }
-    if (this.fig?.key === key && look) { this.scene.remove(this.fig.root); this.pets.delete(this.fig); this.companions.delete(this.fig); this.fig = null; } // (the same one with another look: swapped at once)
+    const was = this.fig, clip = was?.current?.getClip().name;
+    if (was?.key === f.key && look) { this.scene.remove(was.root); this.pets.delete(was); this.companions.delete(was); this.fig = null; } // (the same one with another look: swapped at once)
     this.old = this.fig;
-    const f = groom(makeFigure(key), look);
     f.redressed = () => { if (!this.gone && this.fig === f) this.setOpacity(f, this.fadeT / STAGE.fade); };
     dress(f, worn, style, cls);
     if (!this.old && style === 'two') this.turn = STAGE.turnTwo; // (faced so that what they hold is in view)
     f.root.rotation.y = this.turn;
     loop(f, style === 'two' && f.actions['2H_Melee_Idle'] ? '2H_Melee_Idle' : f.actions.Idle_Combat ? 'Idle_Combat' : 'Idle', 0); // (a two-hander held ready, as in the world: not through the dais)
+    const grip = new Grip(f.body); this.grips.set(f, grip); f.mixer.update(0); this.want = this.headOf(f); if (!was || !this.near) this.aim = this.want;
+    if (was && f.current && f.current.getClip().name === clip) { f.current.time = was.current!.time; const held = this.grips.get(was); if (held) grip.as(held); f.mixer.update(0); } // (breathing on from where the last one was: from the start of it, they jolted at every choice)
     this.scene.add(f.root);
     this.fig = f; this.fadeT = this.old ? 0 : STAGE.fade;
     this.setOpacity(f, this.old ? 0 : 1);
@@ -307,7 +322,11 @@ export class CharStage {
   private tick = () => {
     const now = performance.now(), dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
     if (!this.dragging && Math.abs(this.spin) > 0.01) { this.turn += this.spin * dt; this.spin *= Math.pow(STAGE.slow, dt); }
-    if (this.near !== this.nearer) { const d = dt / STAGE.zoom; this.near = this.near < this.nearer ? Math.min(1, this.near + d) : Math.max(0, this.near - d); this.frame(); } else if (this.near) this.frame();
+    if (this.aim !== this.want) { // (from one figure's height to another's, man to woman)
+      const k = 1 - Math.exp(-dt * 9), { tall, up } = this.aim, to = this.want; this.aim = Math.abs(to.up - up) + Math.abs(to.tall - tall) < 0.002 ? to : { tall: tall + (to.tall - tall) * k, up: up + (to.up - up) * k };
+      if (this.near) this.frame();
+    }
+    if (this.near !== this.nearer) { const d = dt / STAGE.zoom; this.near = this.near < this.nearer ? Math.min(1, this.near + d) : Math.max(0, this.near - d); this.frame(); }
     if (this.fadeT < STAGE.fade) {
       this.fadeT = Math.min(STAGE.fade, this.fadeT + dt);
       const k = this.fadeT / STAGE.fade;

@@ -58,6 +58,8 @@ export class Grip {
   }
   /** The clip's own pose given back (a held one isn't written again by the mixer). */
   before() { if (this.on) this.arm.forEach((o, i) => o.quaternion.copy(this.held[i])); this.on = false; }
+  /** As firmly held as another's already is (the same character made again). */
+  as(o: Grip) { this.k = o.k; }
   /** `on`: whether both hands are wanted on it now. */
   after(on: boolean, dt: number) {
     const { right, slot, arm: [upper, lower, hand] } = this, w = right?.getObjectByName('wielded-two')?.children[0]; // (the thing itself, its grip at its own nought and its length up its Y)
