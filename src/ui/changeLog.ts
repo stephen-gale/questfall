@@ -10,7 +10,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Tier sets and class emblems reworked; last bosses\' set pieces by chance, tokens always',
     'Diablo mode to try in Settings: 4x the mobs, 4x quest counts, attacks you step out of',
     'Rares hidden till near; villains on maps; total completion; reputation shown per boss',
-    'Each people\'s own towns, on WoW\'s spots; 52 villages with every house; 24 more places',
+    'Each people\'s own towns, on WoW\'s spots; 52 whole villages; 230 more places, camps, caves',
     'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
     'Death Knights from level 1; 30 abilities changed; WoW\'s global cooldown; Drop for items',
   ] },

@@ -60,12 +60,12 @@
 146.3,11.5 Veridian Point | dragon_skeleton
 @borean
 59.4,56.1 Beryl Point | vh_beryl
-93.6,95.4 Farshire Lighthouse | lighthouse pt_nhstable@9,3
+93.6,95.4 Farshire Lighthouse | vh_nhlight pt_nhstable@9,3
 104.5,21.9 North Point Station | vh_pumpstation
 104.1,39.6 South Point Station | vh_pumpstation
 94.5,26.4 West Point Station | vh_pumpstation
 82.1,32.7 Kaw's Roost | vh_kawdeck
-60.9,9.3 Ruins of Eldra'nath | marble_ruins
+60.9,9.3 Ruins of Eldra'nath | vh_eldranath
 141.3,57.4 The Wailing Ziggurat | vh_wailing
 52.2,77.3 Warsong Farms Outpost | vh_warfarm
 49.1,76.8 Torp's Farm | vh_pigburst
@@ -116,20 +116,20 @@
 108.3,33.4 ~an Amani hut | vh_amani
 @grizzly
 122.9,63.1 Duskhowl Den | vh_slabden
-111.2,76 Ashwood Post | vh_trapcabin
-63.5,82.7 Aspen Grove Post | vh_trapcabin
+111.2,76 Ashwood Post | vh_traptower
+63.5,82.7 Aspen Grove Post | vh_traptower
 49.5,94.7 Blackriver Logging Camp | pt_orchut pt_logpile@7,2
 164.4,35.9 Shadowfang Tower | vh_forsakentower
 38.9,41.6 Bonesnap's Camp | vh_bonesnap
-66.4,101.9 Forest's Edge Post | vh_traptower
+66.4,101.9 Forest's Edge Post | vh_traptower vh_trapcabin@7,2
 130.4,103 The Forgotten Overlook | vh_frozenlook
 138.8,48.5 Harkor's Camp | vh_harkor
-91.4,48.5 Heartwood Trading Post | vh_traplodge
+91.4,48.5 Heartwood Trading Post | vh_traptower vh_traplodge@-9,1
 145,71.4 Prospector's Point | vh_prospector
-21.8,89.8 Ruins of Drak'Zin | troll_ruin
-150.7,53.4 Ruins of Tethys | troll_terrace
-106.9,61.5 White Pine Trading Post | vh_traplodge
-24.7,55 Zim'bo's Hideout | pt_trolhut
+21.8,89.8 Ruins of Drak'Zin | vh_jaderuin
+150.7,53.4 Ruins of Tethys | vh_jadestairs vh_jaderuin@-10,2
+106.9,61.5 White Pine Trading Post | vh_traptower
+24.7,55 Zim'bo's Hideout | vh_trollhut2
 104.9,32.7 ~a trappers' lodge and cabins | vh_traplodge vh_trapcabin@9,2 vh_trapcabin@-9,3
 39.3,75.6 ~a trappers' tower | vh_traptower
 27.4,107.9 ~a logging machine | vh_logger
@@ -169,13 +169,13 @@
 130.4,24.4 Quel'Delar's Rest | vh_queldelar
 131.9,32.3 Silent Vigil | vh_dragonshrine
 @jungle
-68.6,30.9 Tkashi Ruins | troll_ruin
+68.6,30.9 Tkashi Ruins | vh_trollwalls
 83.4,149.6 Jaguero Isle | =sw_palm_3*2.4 =sw_palm_3*2.1@5,2 =sw_palm_3*2.6@-5,1 =sw_palm_3*2.2@1,-5 =sw_palm_3*2@-2,6
 122.6,67.7 ~a gnome's hut | gn_hut
 77.1,64.3 ~a Troll's hut | pt_trolhut
 @moonwood
 93.9,83.7 Greenpaw Village | furbolg_logs
-50.9,38.3 Ruins of Ordil'Aran | marble_ruins
+50.9,38.3 Ruins of Ordil'Aran | vh_eldranath
 70.1,95.4 Talondeep Path | vh_slabcave
 131.4,57.7 Xavian | satyrhold_nazzivian
 42.4,24.9 ~a tall Night Elf house | pt_nehouse

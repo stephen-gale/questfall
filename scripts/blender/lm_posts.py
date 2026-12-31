@@ -621,5 +621,132 @@ def nozzlerust(k):
     pack(-2.1, 0.8); pack(-0.9, 0.9); pack(1.4, 0.4, 1, 20); pack(1.6, -0.4, 1, 12); [k.ball(0.2, (1.1, y, 0.5), scale=(1.8, 1, 1), paint=EMBER, sub=1) for y in (0.3, -0.5)]; k.box((0.9, 0.6, 0.7), (-1.3, -1.4, 0), paint=PSTEEL, bevel=0.08); k.cyl(0.2, 0.2, 0.5, (-1.3, -1.4, 0.7), n=8, paint=RD); [k.tube([(x, 0.4, 0.3), (x * 0.95, -0.5, 0.12), (-1.3, -1.1, 0.4)], 0.07, FKWOOD, n=5) for x in (-2.1, -0.9)]; [k.box((0.5, 0.36, 0.3), (x, y, 0), rot=(0, 0, t), paint=GN) for x, y, t in ((-2.4, -1.4, 14), (-0.4, -1.9, -20))]; m = k.mark(); cloth(k, [[(-1 + 0.5 * i, -0.7, 1.9 - 0.15 * (i % 2)) for i in range(5)], [(-1 + 0.5 * i, 0.2, 1.75) for i in range(5)], [(-1 + 0.5 * i, 0.9, 1.3 + 0.1 * (i % 2)) for i in range(5)]], P('#3a6a9c', '#5c90c4', 0.75, 0.3)); [k.tube([(a, b, 0), (a, b, h)], 0.06, OLDWOOD, n=5) for a in (-1, 1) for b, h in ((-0.7, 1.95), (0.9, 1.35))]; k.crate(0, 0.2, 0.6, 9); k.group(m, rot=(0, 0, -16)); k.group(m, loc=(2.6, 1.9, 0))
 GSTEELN = P('#6a6e74', '#92969c', 0.65, 0.3)
 def ogrecamp(k): m = k.mark(); k.lathe([(1.7, 0), (1.8, 0.6), (1.3, 1.3), (0.4, 1.6)], (0, 0, 0), 12, CANV, wob=lambda i, a, z: (a * (1.0 if i % 2 else 0.95), z)); [k.tube([(c * 2.0, s * 2.0, 0), (c * 1.75, s * 1.75, 0.9), (c * 0.4, s * 0.4, 1.8)], 0.07, OLDWOOD, n=5) for c, s in ring(6, 1)]; k.prism([(-0.55, 0), (0.55, 0), (0.45, 1.2), (-0.45, 1.2)], -1.85, -1.4, VOID); k.group(m, loc=(0.5, 1.0, 0)); k.fire(1.7, -1.8, 1.3); k.skull(-1.7, -1.3, 0, 0.3, 30); [k.rock(0.4, (x, y, 0), paint=P('#a05a3a', '#c07a54')) for x, y in ((3.0, -1.0), (0.4, -2.4))]; k.torch(-2.0, 0.6, 1.6); ribcage(k, -1.1, -2.2, 10, 0.9)
-for n_, f_, *s_ in (('slabcave', slabcave), ('slabcavesnow', lambda k: slabcave(k, SLABS)), ('slabden', slabden), ('ambercave', ambercave), ('goodden', goodden), ('snowcave', snowcave), ('gladetree', gladetree), ('skulltunnel', skulltunnel), ('skullbridge', skullbridge), ('forsakentower', forsakentower, Stone('#6c6678', '#5e586a', '#7a7488', '#8c869a', '#4e485a', '#343040')), ('harkor', harkor), ('prospector', prospector), ('shindigger', shindigger), ('dunmandarr', dunmandarr), ('lakeside', lakeside), ('spearborn', spearborn), ('natslanding', natslanding), ('frozenlook', frozenlook), ('zepcrash', zepcrash), ('titandoor', titandoor, ZIDOL), ('torseg', torseg), ('argentwreck', argentwreck, ZST), ('nozzlerust', nozzlerust), ('ogrecamp', ogrecamp)): add(n_, f_, *s_)
+LHSTONE, LHSTONE2, LHSTONE3, LHDARK = P('#8a8478', '#aaa496', 0.65, 0.35), P('#9a9488', '#b8b2a4', 0.65, 0.35), P('#7c766c', '#9c968a', 0.65, 0.35), P('#4e483e', '#6c6456', 0.6, 0.4)
+EMARB, EMARB2, EMARB3, EFLAG = P('#8c9496', '#b0b8ba', 0.65, 0.35), P('#7a8284', '#9ea6a8', 0.65, 0.35), P('#a2aaac', '#c6cecf', 0.7, 0.3), P('#4a4850', '#66646e', 0.65, 0.35)
+def nhlight(k):
+    """Farshire Lighthouse: a tapering tower of weathered blocks on a dark crag, ribs up its sides, a rusty iron gallery, a narrower storey over it, a lantern of leaded amber panes under a slate cap, the keeper's shingled cottage against its foot."""
+    ST, DK = [LHSTONE, LHSTONE2, LHSTONE3], LHDARK; RUST, AMB = P('#5e4232', '#805c44', 0.6, 0.35), Paint('#ffd878', dark=1.0, glow=('#ffd060', 1.4))
+    for i in range(9): a = (i / 9 - 0.03) * math.tau; i in (6, 7) or k.rock(1.5, (math.cos(a) * 2.5, 0.6 + math.sin(a) * 2.4, 0), scale=(1.2, 1.0, 0.6), paint=NROCK)
+    def course(z, r, h, n, o):
+        for i in range(n): a = (i + o) / n * math.tau; k.box((r * math.tau / n * 0.97, 0.5, h * 0.96), (math.cos(a) * (r - 0.2), 0.6 + math.sin(a) * (r - 0.2), z), rot=(0, 0, math.degrees(a) + 90), paint=ST[(i * 7 + round(z * 3)) % 3], jitter=0.03)
+    k.cyl(2.35, 2.2, 0.7, (0, 0.6, 0.2), n=12, paint=DK); k.cyl(1.9, 1.3, 6.4, (0, 0.6, 0.8), n=12, paint=DK)
+    for j in range(9): course(0.85 + j * 0.7, 2.12 - j * 0.075, 0.7, 12, 0.5 * (j % 2))
+    for i in range(4): a = (i + 0.5) / 4 * math.tau; beam(k, (math.cos(a) * 2.2, 0.6 + math.sin(a) * 2.2, 0.7), (math.cos(a) * 1.52, 0.6 + math.sin(a) * 1.52, 7.1), 0.32, ST[1])
+    k.cyl(1.7, 2.1, 0.35, (0, 0.6, 7.1), n=12, paint=RUST); k.cyl(2.15, 2.15, 0.12, (0, 0.6, 7.45), n=12, paint=RUST); [k.box((0.1, 0.1, 0.6), (c * 2.02, 0.6 + s * 2.02, 7.5), paint=RUST) for c, s in ring(14, 1)]; k.tube([(c * 2.02, 0.6 + s * 2.02, 8.08) for c, s in ring(14, 1)] + [(2.02, 0.6, 8.08)], 0.06, RUST, n=4)
+    k.cyl(1.05, 0.9, 1.8, (0, 0.6, 7.5), n=10, paint=DK)
+    for j in range(3): course(7.55 + j * 0.62, 1.22 - j * 0.06, 0.62, 9, 0.5 * (j % 2))
+    k.cyl(1.05, 1.15, 0.2, (0, 0.6, 9.4), n=8, paint=RUST); k.cyl(0.88, 1.0, 1.3, (0, 0.6, 9.6), n=8, paint=AMB); [beam(k, (math.cos(a) * 0.9, 0.6 + math.sin(a) * 0.9, 9.6), (math.cos(a) * 1.03, 0.6 + math.sin(a) * 1.03, 10.9), 0.1, RUST) for a in [i / 8 * math.tau for i in range(8)]]
+    [k.tube([(c * r, 0.6 + s * r, z) for c, s in ring(8, 1)] + [(r, 0.6, z)], 0.045, RUST, n=4) for r, z in ((0.93, 10.0), (0.98, 10.45))]; k.lathe([(1.25, 10.88), (1.2, 11.0), (0.55, 11.4), (0.1, 11.6)], (0, 0.6, 0), 8, HAYR); k.ball(0.13, (0, 0.6, 11.7), paint=RUST, sub=1)
+    # (The cottage, its shingles in rows, its door and lit window.)
+    k.box((2.5, 2.2, 1.9), (-0.5, -1.7, 0), paint=OLDWOOD); [k.box((0.2, 0.2, 2.0), (-0.5 + sx * 1.25, -1.7 + sy * 1.1, 0), paint=FKWOOD) for sx in (-1, 1) for sy in (-1, 1)]; [k.box((2.52, 0.05, 0.05), (-0.5, -2.82, 0.4 + 0.38 * j), paint=FKWOOD) for j in range(4)]
+    for j in range(4): q = 1 - j * 0.23; k.cyl(2.25 * q, 1.75 * q, 0.46, (-0.5, -1.7, 1.85 + j * 0.42), rot=(0, 0, 45), n=4, paint=HAYR if j % 2 else HAYR2)
+    k.box((0.85, 0.14, 1.45), (0.0, -2.84, 0), paint=FKWOOD); [k.box((0.05, 0.05, 1.4), (-0.25 + 0.25 * i, -2.93, 0), paint=OLDWOOD) for i in range(3)]; k.box((0.7, 0.1, 0.65), (-1.15, -2.84, 0.75), paint=FKWOOD); k.box((0.52, 0.08, 0.48), (-1.15, -2.9, 0.83), paint=AMB); k.pots([(1.3, -2.7, 0.3), (1.75, -2.3, 0.24)])
+HAYR, HAYR2 = P('#6e6250', '#8e806a', 0.65, 0.35), P('#7c6e58', '#9c8c72', 0.65, 0.35)
+def eldranath(k):
+    """Ruins of Eldra'nath: the Night Elves' little temple of grey marble on a wide step, columns round it, a pitched roof with one corner gone, a broken gateway beside it, dark flags running down to a paved platform with its steps cracked off."""
+    M, M2, M3, FL = EMARB, EMARB2, EMARB3, EFLAG
+    def col(x, y, h, whole=1, z=0.55):
+        k.box((0.62, 0.62, 0.16), (x, y, z), paint=M2); k.lathe([(0.27, 0), (0.24, 0.1), (0.24, h * 0.5), (0.21, h)], (x, y, z + 0.16), 8, M3, wob=lambda i, a, q: (a * (1 if i % 2 else 0.9), q)); 
+        if whole: k.box((0.62, 0.62, 0.2), (x, y, z + 0.16 + h), paint=M)
+    k.box((6.0, 4.6, 0.28), (0.6, 2.0, 0), paint=M2, jitter=0.04); k.box((5.2, 3.8, 0.28), (0.6, 2.0, 0.27), paint=M, jitter=0.03); [k.box((1.0, 0.92, 0.05), (-1.4 + 1.02 * i, 0.55 + 0.95 * j, 0.54), paint=(M, M3, M2)[(i * 2 + j) % 3], jitter=0.02) for i in range(5) for j in range(4)]
+    for x, y in ((-1.4, 0.4), (2.6, 0.4), (-1.4, 3.6), (2.6, 3.6), (-0.1, 0.4), (1.3, 0.4), (-1.4, 2.0), (2.6, 2.0)): col(x, y, 2.1)
+    k.box((3.0, 0.3, 1.9), (0.6, 3.6, 0.6), paint=M2, jitter=0.03); [k.box((4.8, 0.5, 0.34), (0.6, y, 2.98), paint=M) for y in (0.4, 3.6)]; [k.box((0.5, 3.4, 0.34), (x, 2.0, 2.98), paint=M) for x in (-1.4, 2.6)]; [k.box((0.3, 0.06, 0.2), (-1.4 + 0.5 * i, 0.12, 3.04), paint=M3) for i in range(9)]
+    k.prism([(-1.95, 3.3), (3.15, 3.3), (0.6, 4.6)], 0.25, 0.5, M3); k.prism([(-1.95, 3.3), (3.15, 3.3), (0.6, 4.6)], 3.45, 3.7, M3)
+    for s in (-1, 1):
+        for j in range(5):
+            for i in range(5):
+                if s == 1 and i == 0 and j < 2 or s == 1 and i == 1 and j == 0: continue
+                t = j / 5; k.box((0.62, 0.78, 0.1), (0.6 + s * (2.5 - 2.5 * t), 0.35 + 0.82 * i, 3.34 + 1.28 * t), rot=(0, s * 27, 0), paint=(M2, M, M2, M3, M)[(i * 2 + j * 3) % 5], jitter=0.03)
+    k.box((0.4, 3.9, 0.18), (0.6, 2.0, 4.58), paint=M3); [k.rock(0.3, (x, y, 0.05), paint=M) for x, y in ((3.9, 0.1), (3.5, -0.6), (4.3, 0.8))]
+    # (The gateway beside it, its lintel slipped.)
+    col(-4.2, 2.6, 2.5, z=0.1); col(-3.0, 2.6, 1.5, 0, 0.1); k.box((1.7, 0.5, 0.34), (-3.75, 2.6, 2.7), rot=(0, 9, 0), paint=M); k.box((0.5, 0.5, 0.7), (-2.6, 1.7, 0.1), rot=(70, 0, 30), paint=M3)
+    # (The flags, then the platform.)
+    for j in range(7): [k.box((0.55, 0.5, 0.05), (0.3 + i * 0.6 - 0.25 * j + 0.2 * (j % 2), -0.65 - j * 0.42, 0.0), rot=(0, 0, k.r.uniform(-14, 14)), paint=FL, jitter=0.05) for i in range(2) if (i + j * 3) % 7]
+    m = k.mark(); k.box((3.2, 2.3, 0.42), (0, 0, 0), paint=M2, jitter=0.05); k.box((3.4, 2.5, 0.12), (0, 0, 0.4), paint=M3, jitter=0.03); [k.box((0.76, 0.72, 0.05), (-1.15 + 0.78 * i, -0.75 + 0.75 * j, 0.5), paint=(M, M2, M)[(i + j * 2) % 3], jitter=0.02) for i in range(4) for j in range(3)]; [k.box((1.5 - 0.2 * j, 0.42, 0.36 - 0.13 * j), (0.1 * j, -1.4 - 0.38 * j, 0), paint=M, jitter=0.05) for j in range(2)]; k.rock(0.34, (-1.7, 1.2, 0.3), paint=M3); k.group(m, rot=(0, 0, 14)); k.group(m, loc=(-2.4, -3.3, 0)); [k.rock(q, (x, y, 0), scale=(0.6, 0.6, 1.9), paint=NROCK) for x, y, q in ((-4.9, -2.2, 0.55), (-5.3, -2.6, 0.4))]
+TPLK, TPLK2, TRED, TLEAF, TLEAF2, TTUSK, TSTRAW, TTEAL = P('#6e4a30', '#946a48', 0.65, 0.35), P('#7e583a', '#a47a54', 0.65, 0.35), P('#9c3420', '#c85436', 0.7, 0.3), P('#3e5a24', '#5e8038', 0.65, 0.35), P('#4c6c2a', '#74963e', 0.7, 0.3), P('#d8ccb0', '#f4ecd6', 0.75, 0.25), P('#b89038', '#dcb858', 0.7, 0.3), P('#3c8c90', '#64b8b8', 0.7, 0.3)
+def trollhut2(k):
+    """Zim'bo's Hideout, a forest troll's house of two storeys: a round plank deck on red-bound stumps, broken stairs up to it, a boarded wall under a deep skirt of leaves, two great tusks bound in red crossed over its door, a gallery railed with bones and teal cord,
+    a leafy cap over that with two carved red masks back to back on it, white tusks and plumes of straw, and skulls on stakes by the way in."""
+    for i in range(14): a = i / 14 * math.tau; k.box((1.62, 2.7, 0.17), (math.cos(a) * 2.45, 0.6 + math.sin(a) * 2.45, 1.0 + 0.025 * (i % 2)), rot=(0, 0, math.degrees(a) + 90), paint=TPLK2 if i % 2 else TPLK, jitter=0.05)
+    for i in range(7): a = (i + 0.5) / 7 * math.tau - math.pi / 2; x, y = math.cos(a) * 3.35, 0.6 + math.sin(a) * 3.35; k.cyl(0.32, 0.26, 1.35, (x, y, 0), n=8, paint=TPLK); [k.cyl(0.35, 0.35, 0.12, (x, y, z), n=8, paint=TRED) for z in (0.25, 0.5, 0.75)]; k.rock(0.3, (x, y, 1.3), scale=(1, 1, 0.5), paint=TPLK2)
+    for i in range(20): a = i / 20 * math.tau; (abs(math.sin(a) + 1) < 0.12) or k.box((0.72, 0.16, 1.7), (math.cos(a) * 2.2, 0.6 + math.sin(a) * 2.2, 1.12), rot=(0, 0, math.degrees(a) + 90), paint=(TPLK, TPLK2)[i % 2], jitter=0.04)
+    k.cyl(2.1, 2.1, 1.6, (0, 0.6, 1.1), n=14, paint=P('#3a2a20', '#4e3a2c', 0.8, 0.3)); k.box((1.1, 0.3, 1.5), (0, -1.55, 1.15), paint=VOID)
+    def leaves(z, r0, r1, h, n, rows):
+        k.lathe([(r0 * 0.96, z), (r0 * 0.9, z + h * 0.35), (r1, z + h)], (0, 0.6, 0), 16, TLEAF)
+        for j in range(rows):
+            t = j / rows; r = r0 + (r1 - r0) * t; zz = z + h * t
+            for i in range(n - 2 * j):
+                a = (i + 0.5 * (j % 2)) / (n - 2 * j) * math.tau; c, q = math.cos(a), math.sin(a); w = r * math.tau / (n - 2 * j) * 0.62; L = h / rows * 1.5; o = (r1 - r0) / h
+                A = (c * r * 1.05, 0.6 + q * r * 1.05, zz - 0.22 - 0.07 * (i % 3)); B = (c * (r + o * L), 0.6 + q * (r + o * L), zz + L)
+                k.fin([A, tuple((A[u] + B[u]) / 2 + (0.1 * c, 0.1 * q, 0.06)[u] for u in range(3)), B], [0.05, w, w * 0.7], [0.04, 0.09, 0.05], TLEAF2 if (i + j) % 2 else TLEAF, side=(-q, c, 0), n=1)
+    leaves(2.35, 3.0, 1.9, 1.5, 22, 3)
+    for i in range(16): a = i / 16 * math.tau; k.box((1.0, 0.8, 0.13), (math.cos(a) * 2.25, 0.6 + math.sin(a) * 2.25, 3.82), rot=(0, 0, math.degrees(a) + 90), paint=TPLK2 if i % 2 else TPLK, jitter=0.04)
+    k.cyl(2.0, 2.0, 0.1, (0, 0.6, 3.82), n=14, paint=TPLK); P2 = [(math.cos(i / 16 * math.tau) * 2.45, 0.6 + math.sin(i / 16 * math.tau) * 2.45) for i in range(17)]
+    for i in range(16): x, y = P2[i]; k.tube([(x, y, 3.9), (x * 1.02, y + (y - 0.6) * 0.02, 4.5)], [0.08, 0.07], TTUSK, n=5); [k.ball(0.12, (x * 1.02, y + (y - 0.6) * 0.02, z), scale=(1.3, 1, 0.8), paint=TTUSK, sub=1) for z in (3.96, 4.55)]
+    [k.tube([(P2[i][0] * 1.02, P2[i][1] + (P2[i][1] - 0.6) * 0.02, z), ((P2[i][0] + P2[i + 1][0]) / 2, (P2[i][1] + P2[i + 1][1]) / 2, z - 0.14), (P2[i + 1][0] * 1.02, P2[i + 1][1] + (P2[i + 1][1] - 0.6) * 0.02, z)], 0.035, TTEAL, n=4) for i in range(16) for z in (4.18, 4.42)]
+    k.cyl(1.25, 1.15, 0.75, (0, 0.6, 3.9), n=12, paint=TPLK); leaves(4.55, 1.75, 0.45, 1.5, 14, 3); k.lathe([(0.5, 5.9), (0.42, 6.5), (0.1, 6.9)], (0, 0.6, 0), 9, TLEAF2)
+    # (The masks, one each way, their brows, eyes, noses and tusks.)
+    for s in (-1, 1):
+        m = k.mark(); k.box((0.5, 0.95, 1.5), (0.85, 0, 5.05), paint=TRED, taper=0.75); k.box((0.3, 1.0, 0.24), (1.13, 0, 6.0), paint=P('#7a2416', '#a03c28', 0.7, 0.3)); k.box((0.42, 0.24, 0.7), (1.18, 0, 5.35), paint=TRED); [k.ball(0.11, (1.12, q * 0.28, 5.8), paint=TTEAL, sub=1) for q in (-1, 1)]; k.box((0.3, 0.7, 0.2), (1.15, 0, 5.13), paint=VOID)
+        [k.tube([(1.08, q * 0.32, 5.15), (1.58, q * 0.5, 5.25), (1.8, q * 0.5, 5.65)], [0.11, 0.09, 0.02], TTUSK, n=6) for q in (-1, 1)]; k.lathe([(0.12, 6.45), (0.22, 6.7), (0.08, 7.2), (0.02, 7.5)], (0.83, 0, 0.05), 7, TSTRAW); k.group(m, rot=(0, 0, 0 if s > 0 else 180)); k.group(m, loc=(0, 0.6, 0))
+    # (The tusks over the door, the poles leaning on the roof, the stairs, the skulls.)
+    for s in (-1, 1):
+        k.cyl(0.3, 0.26, 0.95, (s * 0.98, -2.1, 1.1), n=8, paint=TPLK2); [k.cyl(0.33, 0.33, 0.12, (s * 0.98, -2.1, z), n=8, paint=TRED) for z in (1.2, 1.5, 1.8)]; k.tube([(s * 1.0, -2.1, 1.95), (s * 0.95, -2.3, 2.7), (s * 0.5, -2.42, 3.4), (s * -0.12, -2.4, 3.85)], [0.23, 0.2, 0.13, 0.02], TTUSK, n=7)
+        k.tube([(s * 0.9, -2.2, 2.1), (s * -0.5, -2.35, 3.0)], 0.08, TRED, n=5)
+        for a in (-0.15, 0.6, 1.2): c, q = math.cos(a) * s, math.sin(a); k.tube([(c * 3.25, 0.6 + q * 3.25, 2.1), (c * 2.35, 0.6 + q * 2.35, 4.0)], [0.05, 0.1], TPLK2, n=5); k.cyl(0.14, 0.14, 0.2, (c * 2.62, 0.6 + q * 2.62, 3.35), n=6, paint=TRED)
+        k.tube([(s * 1.5, -4.1, 0), (s * 1.55, -4.15, 1.6)], [0.09, 0.07], TPLK2, n=5); k.ball(0.2, (s * 1.55, -4.2, 1.72), scale=(0.9, 1.05, 0.95), paint=TTUSK, sub=2); [k.ball(0.055, (s * 1.55 + e * 0.08, -4.39, 1.75), paint=VOID, sub=1) for e in (-1, 1)]; k.box((0.17, 0.08, 0.1), (s * 1.55, -4.34, 1.52), paint=TTUSK); k.lathe([(0.1, 1.85), (0.2, 2.0), (0.02, 2.3)], (s * 1.55, -4.15, 0), 6, FKPUR)
+    for j in range(4): k.box((1.25 - 0.06 * (j % 2), 0.34, 0.1), (0.05 * (j % 2), -3.55 - 0.32 * j, 0.88 - 0.24 * j), rot=(0, 0, (-3, 4, -2, 5)[j]), paint=TPLK2 if j % 2 else TPLK, jitter=0.05)
+    [k.tube([(s * 0.42, -3.4, 0.95), (s * 0.42, -4.7, 0.05)], 0.06, TPLK, n=5) for s in (-1, 1)]; k.pots([(2.9, -2.6, 0.34), (3.4, -2.2, 0.28)])
+JSTONE, JSTONE2, JSTONE3 = P('#666e78', '#8a929c', 0.65, 0.35), P('#747c86', '#98a0aa', 0.65, 0.35), P('#5a626c', '#7e8690', 0.65, 0.35); JST = [JSTONE, JSTONE2, JSTONE3]; JADE, JADE2 = P('#1e5c54', '#2e7a6e', 0.7, 0.3), P('#3e9484', '#62bca8', 0.7, 0.3)
+def jwall(k, x, y, z, w, d, h, turn=0, front=1):
+    """A block of the Drakkari's masonry: rows of cut stone, leaning corner posts and an overhanging lintel, both banded with jade in their square key pattern."""
+    m = k.mark(); k.box((w * 0.94, d * 0.9, h), (0, 0, 0), paint=JST[2]); rows = max(2, round(h / 0.55))
+    for j in range(rows):
+        n = max(2, round(w / 0.8)); hh = h / rows
+        for i in range(n): 
+            o = (i + 0.5 * (j % 2)) / n
+            if o > 0.97: continue
+            k.box((w / n * 0.93, 0.16, hh * 0.9), (-w / 2 + w * (o + 0.5 / n) if o + 0.5 / n < 0.98 else w / 2 - w / n * 0.4, -d / 2, hh * (j + 0.05)), paint=JST[(i * 2 + j) % 3], jitter=0.03)
+    for s in (-1, 1): k.box((0.42, d + 0.5, h * 1.0), (s * w * 0.5, 0, 0), rot=(0, 0, 0), paint=JST[1], taper=0.8); k.box((0.26, 0.08, h * 0.92), (s * w * 0.5, -d / 2 - 0.24, 0), rot=(6, 0, 0), paint=JADE); [k.box((0.15, 0.08, 0.1), (s * w * 0.5 + 0.03 * (-1) ** j, -d / 2 - 0.28 + 0.045 * j, 0.15 + j * 0.3), paint=JADE2) for j in range(int(h / 0.33))]
+    k.box((w + 0.8, d + 0.7, 0.32), (0, 0, h), paint=JADE); k.box((w + 1.0, d + 0.9, 0.2), (0, 0, h + 0.3), paint=JST[1], jitter=0.05); N = int((w + 0.6) / 0.36)
+    for i in range(N): xx = -(w + 0.6) / 2 + 0.36 * (i + 0.5); k.box((0.25, 0.08, 0.05), (xx, -d / 2 - 0.37, h + 0.21), paint=JADE2); k.box((0.06, 0.08, 0.16), (xx - 0.1, -d / 2 - 0.37, h + 0.06), paint=JADE2); k.box((0.15, 0.08, 0.05), (xx + 0.02, -d / 2 - 0.37, h + 0.06), paint=JADE2)
+    k.group(m, rot=(0, 0, turn)); k.group(m, loc=(x, y, z))
+def rubble(k, pts): [k.box((q, q * 0.8, q * 0.7), (x, y, 0), rot=(0, 0, t), paint=JST[int(abs(t)) % 3], jitter=0.07) for x, y, q, t in pts]
+MOSS = P('#5c6e34', '#7c9048', 0.7, 0.3)
+def jaderuin(k):
+    """The Drakkari's broken terraces (Drak'Zin): a low wall of grey blocks banded in jade on shallow steps, its top smashed and one tall stump left, a second storey standing behind with its dark window, moss in the joints."""
+    [k.box((7.2 - 0.5 * j, 5.8 - 0.5 * j, 0.2), (0, 0.4, 0.19 * j), paint=JST[(j + 1) % 3], jitter=0.05) for j in range(3)]; jwall(k, 0.3, -0.9, 0.55, 4.2, 1.5, 1.55); jwall(k, 0.6, 1.9, 0.55, 4.6, 1.6, 1.9); jwall(k, 1.0, 2.1, 2.95, 2.6, 1.2, 1.15)
+    k.box((0.7, 0.4, 0.8), (1.0, 1.45, 3.05), paint=VOID); [k.box((0.9 - 0.12 * j, 0.95 - 0.1 * j, 0.62), (-1.7 + 0.05 * j, -0.75, 2.6 + 0.6 * j), rot=(0, 0, 9 * j), paint=JST[j % 3], jitter=0.06) for j in range(3)]; [k.box((q, 0.7, 0.5), (x, -0.7, z), rot=(0, 0, t), paint=JST[i % 3], jitter=0.06) for i, (x, z, q, t) in enumerate(((0.7, 2.6, 0.8, 4), (1.5, 2.6, 0.8, -6), (2.2, 2.6, 0.7, 8), (1.6, 3.08, 0.8, 10), (2.3, 3.05, 0.6, -5)))]
+    [k.rock(0.55, (x, 2.1, 4.65), scale=(1, 1, 0.8), paint=JST[i]) for i, x in enumerate((0.2, 1.5))]; k.box((1.0, 0.9, 0.7), (-2.5, 2.0, 2.95), rot=(0, 0, 12), paint=JST[0], jitter=0.07)
+    rubble(k, [(-3.4, -2.6, 0.55, 20), (-2.6, -3.1, 0.4, -14), (3.6, -2.4, 0.6, 33), (3.9, 0.8, 0.45, 8), (-4.0, 0.6, 0.5, 41)]); [k.rock(0.22, (x, y, z), scale=(1.5, 1, 0.3), paint=MOSS) for x, y, z in ((-1.4, -2.0, 0.58), (1.8, -2.1, 0.58), (2.6, -0.4, 2.62), (-0.4, 1.0, 2.98), (3.0, 1.2, 0.6))]
+def jadestairs(k):
+    """Ruins of Tethys: pieces of the same terraces lying about where they fell, a flight of steps going up to nothing with its landing, a corner of wall tipped over, a stump with its jade band broken, red briar grown through them."""
+    [k.box((1.9, 0.34, 0.2 + 0.2 * j), (-1.6, -1.3 + 0.32 * j, 0), paint=JST[j % 3], jitter=0.03) for j in range(8)]; [k.box((0.3, 2.9, 0.32), (-1.6 + s * 1.1, 0.0, 0.85), rot=(32, 0, 0), paint=JADE) for s in (-1, 1)]; jwall(k, -1.6, 1.9, 0, 2.6, 1.2, 1.5); [k.box((0.8, 0.7, 0.55), (x, 2.0, 2.0), rot=(0, 0, t), paint=JST[i], jitter=0.07) for i, (x, t) in enumerate(((-2.5, 8), (-1.0, -12)))]
+    m = k.mark(); jwall(k, 0, 0, 0, 2.4, 1.0, 1.3); k.group(m, rot=(10, -17, -24)); k.group(m, loc=(2.5, 0.5, -0.05)); m = k.mark(); [k.box((3.0, 0.4, 0.2), (0, 0.36 * j, 0.18 * j), paint=JST[j % 3], jitter=0.04) for j in range(3)]; k.group(m, rot=(0, -8, -24)); k.group(m, loc=(2.1, -1.3, 0))
+    k.box((1.0, 1.0, 1.1), (3.6, 3.0, 0), rot=(0, 0, 16), paint=JST[0], jitter=0.07); k.box((1.15, 1.15, 0.26), (3.6, 3.0, 1.05), rot=(4, 0, 16), paint=JADE, jitter=0.04)
+    BR = P('#6a2e22', '#904636', 0.65, 0.35); [k.tube([(x + math.cos(a) * 0.1, y + math.sin(a) * 0.1, z), (x + math.cos(a) * 0.3, y + math.sin(a) * 0.3, z + 0.45), (x + math.cos(a) * 0.7, y + math.sin(a) * 0.6, z + 0.6 + 0.12 * (i % 3))], [0.07, 0.05, 0.015], BR, n=4) for x, y, z in ((2.2, 0.6, 1.4), (-2.3, 1.7, 1.9), (3.6, 3.0, 1.1)) for i, a in enumerate([q / 6 * math.tau for q in range(6)])]
+    rubble(k, [(0.4, -2.4, 0.5, 20), (-3.4, -0.6, 0.55, -14), (0.6, 2.6, 0.6, 33), (3.9, -1.6, 0.4, 8), (-3.0, -2.2, 0.35, 41)]); [k.rock(0.22, (x, y, z), scale=(1.5, 1, 0.3), paint=MOSS) for x, y, z in ((-1.0, -0.2, 1.0), (1.4, -1.4, 0.2), (-0.6, 1.6, 2.02))]
+TKSTONE, TKSTONE2, TKSTONE3 = P('#8a7448', '#b09a68', 0.65, 0.35), P('#7a6640', '#9e8a5c', 0.65, 0.35), P('#6a5838', '#8c7850', 0.65, 0.35)
+def trollwalls(k):
+    """Tkashi Ruins: a square court of the Gurubashi's tawny brick walls, a pier at every corner and midway, each with a carved face panel and a domed, banded cap, one stretch fallen in, moss and fallen blocks inside."""
+    T = [TKSTONE, TKSTONE2, TKSTONE3]
+    def wall(x0, y0, x1, y1, h=1.45):
+        L = math.dist((x0, y0), (x1, y1)); a = math.degrees(math.atan2(y1 - y0, x1 - x0)); m = k.mark(); k.box((L, 0.42, h), (0, 0, 0), paint=TKSTONE3); N = max(2, round(L / 0.62))
+        for j in range(4):
+            for i in range(N): [k.box((L / N * 0.93, 0.1, h / 4 * 0.88), (-L / 2 + L / N * (i + 0.5) + (0.12 if j % 2 else -0.02), s * 0.24, h / 4 * (j + 0.05)), paint=T[(i * 2 + j + (s > 0)) % 3], jitter=0.025) for s in (-1, 1)]
+        k.box((L, 0.66, 0.2), (0, 0, h), paint=TKSTONE2, jitter=0.03); k.box((L, 0.5, 0.1), (0, 0, h + 0.19), paint=TKSTONE); k.group(m, rot=(0, 0, a)); k.group(m, loc=((x0 + x1) / 2, (y0 + y1) / 2, 0))
+    def pier(x, y, t=0, broke=0):
+        m = k.mark(); k.box((1.15, 1.15, 0.3), (0, 0, 0), paint=TKSTONE3, jitter=0.03); k.box((0.95, 0.95, 1.6), (0, 0, 0.28), paint=TKSTONE2, jitter=0.02)
+        for r in range(4):
+            q = k.mark(); k.box((0.66, 0.08, 1.15), (0, -0.5, 0.48), paint=TKSTONE3); k.box((0.5, 0.12, 0.16), (0, -0.54, 1.32), paint=TKSTONE); [k.ball(0.09, (s * 0.15, -0.54, 1.18), scale=(1, 0.6, 1), paint=TKSTONE, sub=1) for s in (-1, 1)]; k.box((0.13, 0.16, 0.34), (0, -0.54, 0.95), paint=TKSTONE); k.box((0.46, 0.12, 0.13), (0, -0.54, 0.72), paint=TKSTONE); [k.box((0.08, 0.13, 0.1), (s * 0.14, -0.55, 0.62), paint=TTUSK) for s in (-1, 1)]; k.group(q, rot=(0, 0, 90 * r))
+        if not broke:
+            k.box((1.3, 1.3, 0.2), (0, 0, 1.86), paint=TKSTONE, jitter=0.02); k.lathe([(0.62, 2.05), (0.66, 2.25), (0.6, 2.55), (0.42, 2.82), (0.14, 2.95)], (0, 0, 0), 12, TKSTONE2); [k.ring(rr, z, 0.06, n=12, paint=TKSTONE) for rr, z in ((0.68, 2.2), (0.63, 2.5), (0.45, 2.8))]
+            [k.box((0.1, 0.1, 0.24), (math.cos(i / 8 * math.tau) * 0.64, math.sin(i / 8 * math.tau) * 0.64, 2.24), rot=(0, 0, i * 45), paint=TKSTONE3) for i in range(8)]
+        else: [k.box((0.5, 0.45, 0.35), (sx * 0.2, sy * 0.2, 1.85), rot=(0, 0, 20 * sx), paint=T[i], jitter=0.08) for i, (sx, sy) in enumerate(((-1, 1), (1, -1)))]
+        k.group(m, rot=(0, 0, t)); k.group(m, loc=(x, y, 0))
+    A = 3.9; k.box((2 * A, 1.9 * A, 0.05), (0, 0.2, 0), paint=TKSTONE3, jitter=0.03); [k.box((0.95, 0.9, 0.05), (-3.0 + 1.0 * i, -2.7 + 0.95 * j, 0.04), rot=(0, 0, k.r.uniform(-4, 4)), paint=T[(i + j * 2) % 3], jitter=0.05) for i in range(7) for j in range(7) if (i * 3 + j * 5) % 7 > 1]
+    wall(-A, A, 0, A); wall(0, A, A, A); wall(-A, A, -A, 0); wall(-A, 0, -A, -A); wall(A, A, A, 0); wall(A, -1.4, A, -A, 0.95); wall(-A, -A, -1.5, -A, 1.2); wall(2.0, -A, A, -A, 1.2)
+    for x, y, b in ((-A, A, 0), (0, A, 0), (A, A, 0), (-A, 0, 0), (A, 0, 1), (-A, -A, 0), (A, -A, 0), (-1.5, -A, 0), (2.0, -A, 1)): pier(x, y, 0, b)
+    [k.box((q, q * 0.8, q * 0.7), (x, y, 0.03), rot=(0, 0, t), paint=T[i % 3], jitter=0.07) for i, (x, y, q, t) in enumerate(((3.2, -0.9, 0.55, 20), (4.5, -0.8, 0.5, 60), (1.9, -3.0, 0.45, -14), (2.9, -4.6, 0.4, 33), (-2.6, 2.6, 0.5, 8)))]; [k.rock(0.24, (x, y, z), scale=(1.6, 1, 0.3), paint=MOSS) for x, y, z in ((-2.2, A, 1.75), (2.5, A, 1.75), (-A, 1.8, 1.75), (A, 2.3, 1.75), (0.6, 0.4, 0.1), (-2.6, -1.7, 0.1))]
+for n_, f_, *s_ in (('trollwalls', trollwalls), ('trollhut2', trollhut2), ('jaderuin', jaderuin), ('jadestairs', jadestairs), ('nhlight', nhlight), ('eldranath', eldranath), ('slabcave', slabcave), ('slabcavesnow', lambda k: slabcave(k, SLABS)), ('slabden', slabden), ('ambercave', ambercave), ('goodden', goodden), ('snowcave', snowcave), ('gladetree', gladetree), ('skulltunnel', skulltunnel), ('skullbridge', skullbridge), ('forsakentower', forsakentower, Stone('#6c6678', '#5e586a', '#7a7488', '#8c869a', '#4e485a', '#343040')), ('harkor', harkor), ('prospector', prospector), ('shindigger', shindigger), ('dunmandarr', dunmandarr), ('lakeside', lakeside), ('spearborn', spearborn), ('natslanding', natslanding), ('frozenlook', frozenlook), ('zepcrash', zepcrash), ('titandoor', titandoor, ZIDOL), ('torseg', torseg), ('argentwreck', argentwreck, ZST), ('nozzlerust', nozzlerust), ('ogrecamp', ogrecamp)): add(n_, f_, *s_)
 if __name__ == '__main__': print(' '.join(ALL)) if WANT == ['?'] else [f().export(OUT) for n, f in ALL.items() if not WANT or n in WANT]
