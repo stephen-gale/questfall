@@ -167,7 +167,7 @@ with suit('cloth164', 'mage'):
 
 with suit('cloth165', 'mage'):
     # Iron-Studded Mantle: a hood of riveted iron over each shoulder with a green-eyed skull looking out of it, a bar down its face and a tusk below that, a barbed ridge standing over it, a boss at each side with rags of bone under it
-    KY[0] = 0.88; IW, IS, ISP, ISG, ISB = 'leather:4c3c34', 'steel:5c645c', BL('b:747c6c'), 'glow:80e010', 'bone:727a60'
+    A_ = 8; KY[0] = 0.88; IW, IS, ISP, ISG, ISB = 'leather:4c3c34', 'steel:5c645c', BL('b:747c6c'), 'glow:80e010', 'bone:727a60'
     with form(*tilt([ar(0.24, 1.60, 1.10, 0.22, 0.0, sq=0.9), ar(0.40, 1.62, 1.05, 0.29, 0.0, sq=0.85), ar(0.55, 1.62, 1.02, 0.31, 0.0, sq=0.8), ar(0.72, 1.55, 1.02, 0.285, 0.03, sq=0.75)], A_), thick=0.024, rise=0.6):   # the hood, slats over the dark
         P('-50,0! 50,0! 50,80! -50,80!', 'black:141812', t=3, b=2); P('-50,14! 50,14! 50,28! -50,28!', IS, t=4, b=4); scr(-48, 14, 48, 28, IS, 20, 4)
         for x in (-40, -20, 0, 20, 40): P(f'{x-8},-2! {x+8},-2! {x+7},60! {x},70! {x-7},60!', IW, t=6, b=4); I(f'{x-5},4 {x-4.4},57 {x},64 {x+4.4},57 {x+5},4', 1.6, D(IW, 0.4)); I(f'{x-6.6},2 {x-5.6},58', 1.4, D(IW, 1.8)); [knob(x, y, 2.6, IS, 0.6) for y in (10, 52)]; [S(q, 4, 0.4, 0.4) for q in (f'~{x-2},14 {x+1},30 {x-1},46',)]
@@ -186,7 +186,7 @@ with suit('cloth165', 'mage'):
         with form(*tilt([' '.join(f'{0.27+0.13*x:.3f},{1.22+u:.3f},{z*(0.325-0.012*(x*x+(u/0.13)**2)):.3f}' for x in np.linspace(-1, 1, 5)) for u in np.linspace(0.13, -0.13, 5)], A_), thick=0.0, rise=0.1): O(0, 40, 48, IS, ry=38, n=8); O(0, 40, 38, D(IS, 0.45), ry=30); O(0, 40, 34, D(IS, 1.2), ry=27); O(0, 40, 22, D(IS, 0.6), ry=17.5); O(0, 40, 16, D(IS, 1.4), ry=13); [knob(43 * math.cos(a), 40 + 34 * math.sin(a), 2.6, 'silver:a0a8a0') for a in np.arange(0.39, 6.6, 0.785)]
         with form(*tilt(air(0.15, 0.42, 1.12, 0.80, z * 0.285, n=4, m=3)), thick=0.014): P('-50,0! 50,0! 46,50! 36,40! 30,74! 20,46! 10,64! 2,42! -8,80! -20,50! -30,70! -40,44! -50,60!', ISB, t=4, b=3); [S(q, 6, 0.5, 0.4) for q in ('~-30,2 -28,50', '~0,2 2,40', '~26,2 28,50')]; [P(f'{x-3},{y}! {x+3},{y}! {x+2},{y+9}! {x-2},{y+9}!', 'black:14140c', t=5, b=1) for x, y in ((-14, 30), (18, 24))]
     [fl(q, h, w, '3c8ca0', 0.5) for q, h, w in (('0.44,1.62,0.05', 0.50, 0.22), ('0.60,1.58,-0.10', 0.42, 0.2), ('0.66,1.50,0.18', 0.36, 0.18))]
-    KY[0] = 1.0
+    A_ = 13; KY[0] = 1.0
     lasher('leather:26232a', 'bone:7c7464', 'glow:e8b020')   # Chestguard of the Lasher
     with br('leather:2b1c15', 'bone:a58a64', y=(66, 110), w=5): [P(f'~{x-7},100! {x},76 {x+7},100!', 'bone:a58a64', t=5, b=3) for x in (22, 37, 52, -22, -36, -50)]; ln('-73,84 73,84', 3, 'cloth:587b82')   # Wristguards of the Predator
     with gl('leather:2e170f', 'gold:b4973d', 'leather:2e170f', 'leather:1c0e0a', GDRUM, y=54): [O(x, 80, 6, 'copper:8f6329', set='gold:b4973d') for x in (37, 0, 72, -36, -72)]; [P(f'~{x-6},118! {x},110 {x+6},118! {x+4},128! {x-4},128!', 'gold:b4973d', t=6, b=4) for x in (18, 37, 56)]   # Fists of Mukoa
