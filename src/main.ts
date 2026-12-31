@@ -41,7 +41,7 @@ import { mountIcon } from './ui/mounts';
 import { armKey, bossItem, standIns, tierItem } from './engine/bossLoot';
 import { leaversOf } from './engine/setDrops';
 import { rareId, ZONE_RARES } from './engine/rares';
-import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, canTrain, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellJunk, junkOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
+import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, newAt, canTrain, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellJunk, junkOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
 import { money } from './ui/money';
 import { itemIcon as iconOf, slotIcon } from './ui/itemIcons';
 import { ICON_AUTHORS, gameIcon } from './ui/gameIcons';
@@ -374,8 +374,8 @@ async function start() {
       ...(giverGlyph() && atQuests(state) ? [{ ...giversAt(), kind: 'giver' as const, ...giverGlyph()! }] : []),
       // Someone out by a landmark with a quest for you, or yours to hand in: their own mark.
       ...state.givers.flatMap((g, k) => awayAt(g) && giverHere(state, k) && g.status !== 'turned' ? [{ ...giverAt(state, k), kind: 'giver' as const, glyph: g.status === 'offer' ? '!' : '?', colour: g.status === 'taken' ? '#a8a8a8' : '#ffd200' }] : []),
-      // (In the city, with a talent point to spend: the barracks or archery range, in orange, where they're learnt.)
-      ...(trainer() && freePoints() > 0 ? [{ x: trainer()!.x, z: trainer()!.z, name: hall().name, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+' }] : []),
+      // (In the city, your class's building in orange, whenever it glows: Steve 2026-12-31. Past the mini map's window, at its edge.)
+      ...(trainer() && trainWorthIt() ? [{ x: trainer()!.x, z: trainer()!.z, name: hall().name, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+', edge: true }] : []),
       ...(stoneInUse() ? [{ ...stoneInUse()!, name: 'Meeting Stone', kind: 'giver' as const, colour: '#5cb8ff', glyph: '◆' }] : []), // (the Meeting Stone)
       ...(state.rift?.on && state.rift.home ? [{ ...state.rift.home, kind: 'giver' as const, colour: '#7fc4ff', glyph: '◆' }] : []), // (in one, done: the portal home)
       ...(boardFirst() ? [] : [{ ...z.flight.at, name: 'Flight master', kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }]), // (the flight master: green till you've learnt his flight path)
@@ -846,7 +846,7 @@ async function start() {
   /** A new character who hasn't opened their first bounty board, there to be opened: till they do, the flight master's off, his wing hidden
    *  (Steve 2026-12-26: "the gold wings may draw new players"). */
   const boardFirst = () => boardCalls(state) && !getStats().quests && !profile.hints?.includes('board') && !state.givers.some(g => g.status === 'taken' || g.status === 'done');
-  const usedBuilding = (id: 'wardrobe' | 'map' | 'move' | 'board' | 'cool' | 'short' | 'run') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
+  const usedBuilding = (id: 'city' | 'wardrobe' | 'map' | 'move' | 'board' | 'cool' | 'short' | 'run') => { if (!profile.hints?.includes(id)) { profile.hints = [...profile.hints ?? [], id]; saveProfile(profile); } };
   // What a building does when it's used (tapped, or the big button pressed beside it).
   const useTrainer = () => {
     // (Sent here by Goldshire's Marshal: the quest handed in first, then the trainer's screen.)
@@ -1032,6 +1032,7 @@ async function start() {
   const skillWay = () => { const t = performance.now(); if (t - skillAt > 250) { skillAt = t; skillWayNow = saying === 'board' || saying === 'handIn' ? wayToBoard(state) : wayToTrainer(state); } return skillWayNow; };
   const guide = (dt: number) => {
     const here = hereKind(state), town = here === 'town', p = state.player, taken = state.givers.filter(g => g.status === 'taken');
+    if (town) usedBuilding('city');
     if (due === 'home' && town) did('home');
     if (due === 'train' && town && !firstSkill()) did('train');
     if (!town && taken.some(g => g.where === here && g.have > 0)) did('arrow');
@@ -1045,7 +1046,7 @@ async function start() {
     if (movedFor > 0 && ghosting() && (movedFor >= HINT.moved || fresh && (away || byBoard()))) { did('move'); usedBuilding('move'); }
     const was = due;
     due = quiet ? null : hintDue({ town, ghost: state.phase === 'ghost', moving: movedFor > 0, fighting: fighting(), bigReady: !whyNot(BIG),
-      offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!arrowWay && taken.some(g => g.where === here), skill: firstSkill(), gear: !!profile.upgrade, first, map, away, fresh, unmoved: ghosting() }, done);
+      offers: boardCalls(state), handIn: bountiesReady(state), arrow: qArrowOn() && !state.rift?.on && !!arrowWay && taken.some(g => g.where === here), skill: firstSkill() && (town || homeOf(state) === 'town'), gear: !!profile.upgrade, first, map, away, fresh, unmoved: ghosting() }, done);
     dueFor = due === was ? dueFor + dt : 0;
     const say = !(told && !quiet) && due && dueFor >= (due === 'big' ? HINT.fight : due === 'move' ? HINT.first : due === 'board' && first || due === 'map' || fresh && (due === 'back' || due === 'handIn') ? 0 : HINT.wait) ? due : null;
     if (told && !quiet && (told.left -= dt) <= 0) told = null;
@@ -2357,10 +2358,12 @@ async function start() {
    *  first), what's still above your level (red) and what you know already (grey). Kept while the game's open. */
   const trainFilter = { avail: true, unavail: true, known: false };
   let trainFilterOpen = false;
-  /** Whether the trainer has anything for you: an ability (or riding) your level's up to and you can afford, or a talent point to spend. */
   /** One of a new character's first skills (to level 6) is waiting, and there's the money for it: the Hearthstone glows till it's bought (Steve
    *  2026-12-23: a third move within minutes). */
   const firstSkill = () => !!state.bounty && newMove(state) && toTrain({ ...profile, level: state.level }).some(id => !profile.trained?.includes(id) && trainPrice(id) <= (profile.gold ?? 0));
+  /** Whether they've been to their city, so its buildings mean something (Steve 2026-12-31: named before that, they confuse). (`trainerAt`: been before that was kept.) */
+  const knowsCity = () => !!profile.hints?.includes('city') || state.trainerAt !== undefined;
+  /** Whether the trainer has anything for you: an ability (or riding) your level's up to and you can afford, or a talent point to spend. */
   const trainWorthIt = () => freePoints() > 0 || canTrain(profile);
   /** What your trainer has for you, as the flight master's list says it under your capital (Steve 2026-12-27); nothing, ''. */
   const learnLine = () => {
@@ -3191,7 +3194,7 @@ async function start() {
             if (e.type === 'levelUp') {
               // The ding (ding.ts): its number struck as the light lands, a golden flash over the screen and a moment of slow motion.
               const point = pointsAt(e.level) > pointsAt(e.level - 1); // (a point every level from TALENT_LEVEL)
-              showBanner(String(e.level), point ? 'Talent point gained' : firstSkill() ? `New skill at the ${hall().name}` : '', undefined, 'level'); levelUntil = performance.now() + TURN.level;
+              showBanner(String(e.level), point ? 'Talent point gained' : knowsCity() && newAt(profile.cls, e.level) && firstSkill() ? `New skill at the ${hall().name}` : '', undefined, 'level'); levelUntil = performance.now() + TURN.level;
               document.body.classList.remove('ding', 'landing'); void document.body.offsetWidth; document.body.classList.add('ding', 'landing');
               slowmo = Math.max(slowmo, 0.75); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));
@@ -3342,7 +3345,7 @@ async function start() {
     { const n = nodeNear(state), use = !!n && questDef(state, n.quest).kind === 'use' && !state.enemies.some(e => e.state === 'dead' && (e.loot?.length || e.items?.length) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) <= CORPSE.reach);
       if (lootBtn.dataset.use !== String(use)) { lootBtn.dataset.use = String(use); if (use) lootBtn.replaceChildren(useCv); else lootBtn.innerHTML = bagImg(profile.bags ?? 0); lootBtn.classList.toggle('use', use); lootBtn.setAttribute('aria-label', use ? 'Use' : 'Loot'); } }
     hearthBtn.classList.toggle('casting', p.hearthT > 0);
-    hearthBtn.classList.toggle('call', p.hearthT <= 0 && hereKind(state) !== 'town' && firstSkill() && !state.enemies.some(e => e.state === 'chase' || e.state === 'windup'));
+    hearthBtn.classList.toggle('call', p.hearthT <= 0 && hereKind(state) !== 'town' && firstSkill() && homeOf(state) === 'town' && !state.enemies.some(e => e.state === 'chase' || e.state === 'windup'));
     // Auto-run stops on falling, and on landing somewhere new (a flight, the Hearthstone).
     if (controls.autoRun && (state.phase === 'dead' || state.worldSeed !== autoRunSeed)) controls.setAutoRun(false);
     autoRunSeed = state.worldSeed;

@@ -23,6 +23,8 @@ export const bagSize = (p: Profile) => BAG.base + BAG.bags.slice(0, p.bags ?? 0)
 export const nextBag = (p: Profile) => BAG.bags[p.bags ?? 0];
 /** The abilities this character's level allows that are still to be trained (MONEY.train), lowest first. */
 export const toTrain = (p: Profile): AbilityId[] => TRAINED(p.cls).filter(id => ABILITIES[id].level > 1 && ABILITIES[id].level <= p.level && !p.trained?.includes(id)).sort((a, b) => ABILITIES[a].level - ABILITIES[b].level);
+/** Whether a class has a move first learnt at this very level (one left untrained from before isn't new: Steve 2026-12-31). */
+export const newAt = (cls: ClassId, level: number) => level > 1 && TRAINED(cls).some(id => ABILITIES[id].level === level);
 /** What training an ability (rank 1) or one of its ranks costs, in copper: what a new ability of that rank's level does. */
 export const trainPrice = (id: AbilityId, rank = 1) => MONEY.train(rankLevels(id)[rank - 1] ?? ABILITIES[id].level);
 /** The rank of an ability held (0: not learnt yet; its rank 1 is learning it). */
@@ -67,7 +69,7 @@ export interface Profile {
   trainerCard?: boolean; // the card saying abilities are learnt at the class's trainer has been shown (level 2)
   tree1?: boolean; // its talents are of its class's one tree (2026-12-26)
   talentCard?: boolean; // the card explaining talents has been shown (with the first talent point, at level 10)
-  hints?: string[]; // buildings used once, so no longer glowing ('wardrobe': the blacksmith, with a set look to show), and hints said once ('move', 'board', 'map', 'cool', 'short', 'run')
+  hints?: string[]; // buildings used once, so no longer glowing ('wardrobe': the blacksmith, with a set look to show), their city once seen ('city'), and hints said once ('move', 'board', 'map', 'cool', 'short', 'run')
   stoneLast?: string; // the last dungeon or raid gone into there (Step.id): it opens on it
   loreSeen?: string[]; // what could be read when the Lore Library was last looked in: it lights up for more
   stoneOpen?: number; // how much of the road was open when the Meeting Stone was last looked at: it glows for more
