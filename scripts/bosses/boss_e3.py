@@ -71,7 +71,7 @@ def fth(c):
 
 @boss('ossiriann')
 def ossirian():
-    m=Mould('ossiriann',like='anubisath',tris=2050,res=135);m.grain=2.5;s=m.skin;m.hold('upperarm.*',(0,0,-6));m.hold('hand.*',(0,0,8));m.shift({'upperarm.*':(.08,.08,0),'head':(0,.04,.12)})
+    m=Mould('ossiriann',like='anubisath',tris=1650,res=135);m.grain=2.5;s=m.skin;m.hold('upperarm.*',(0,0,-6));m.hold('hand.*',(0,0,8));m.shift({'upperarm.*':(.08,.08,0),'head':(0,.04,.12)})
     s(.028,1,'body')
     m.ell('chest','blue',(0,1.82,.0),(.42,.26,.23));m.ell('chest','blue',(.18,1.84,.1),(.2,.15,.13),both=True);m.ell('chest','blue',(0,1.6,.02),(.31,.24,.2));m.cap('spine','blue',(0,1.5,.02),(0,1.25,.0),.24,.24);m.ell('hips','blue',(0,1.05,0),(.28,.18,.2))
     m.ell('upperarm.*','blue',(.52,1.92,.03),(.2,.18,.18));m.cap('upperarm.*','blue',(.55,1.89,.03),(.86,1.89,.02),.145,.11);m.cap('lowerarm.*','blue',(.86,1.89,.02),(1.02,1.89,.03),.11,.135);m.cap('lowerarm.*','blue',(1.02,1.89,.03),(1.3,1.89,.04),.135,.08)

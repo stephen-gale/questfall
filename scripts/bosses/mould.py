@@ -156,18 +156,21 @@ class Mould(petkit.Pet):
         s.groups=[g for g in s.groups if g['l']];super().build(out,only,quick)
     def _glb(s,out,meshes,rep,names):
         from PIL import Image
-        os.makedirs(out,exist_ok=True);buf=bytearray();views=[];acc=[]
+        os.makedirs(out,exist_ok=True);buf=bytearray();views=[];acc=[];had={}
         def png(a):b=io.BytesIO();Image.fromarray(a).save(b,'PNG');return b.getvalue()
         for c in names[1:]:Image.fromarray(rep[c]).save(f'{out}/m-{c}.png')
         def put(a,t,comp,typ,mm=False):
             while len(buf)%4:buf.append(0)
-            a=np.ascontiguousarray(a,t);b=a.tobytes();views.append(dict(buffer=0,byteOffset=len(buf),byteLength=len(b)));buf.extend(b);q=dict(bufferView=len(views)-1,componentType=comp,count=len(a),type=typ)
+            a=np.ascontiguousarray(a,t);b=a.tobytes();k=(b,typ,comp,mm)
+            if k in had:return had[k]  # (many moves share their times)
+            had[k]=len(acc);views.append(dict(buffer=0,byteOffset=len(buf),byteLength=len(b)));buf.extend(b);q=dict(bufferView=len(views)-1,componentType=comp,count=len(a),type=typ)
             if mm:q.update(min=a.reshape(len(a),-1).min(0).tolist(),max=a.reshape(len(a),-1).max(0).tolist())
             acc.append(q);return len(acc)-1
         N=s.G.g['nodes'];order=list(s.at);nb=len(s.bones);B=[];nodes=[];T0=[]
         for i,(n,p,q) in enumerate(s.bones):
             M=np.eye(4)
             if i<len(order):M[:3,:3]=s.rest[i][:3,:3]
+            elif q>=0:M[:3,:3]=B[q][:3,:3]/np.linalg.norm(B[q][:3,:3],axis=0)  # (one of its own lies as its parent does)
             M[:3,3]=p;B.append(M);L=np.linalg.inv(B[q])@M if q>=0 else M;T0.append(L[:3,3]);x=dict(name=n,translation=L[:3,3].tolist())
             if i<len(order):x.update({k:N[order[i]][k] for k in('rotation','scale') if k in N[order[i]]})
             c=[k for k,b in enumerate(s.bones) if b[2]==i]
@@ -200,7 +203,7 @@ class Mould(petkit.Pet):
             for j in{h[0] for h in s.holds}-seen:
                 if H(j):add(np.array([0,ends]),turned(j,np.array([nodes[j].get('rotation',[0,0,0,1])]*2,float)),j,'rotation')
             for j,turn,times,lag,c in s.sways:
-                if c is None or a['name'] in c:t=np.linspace(0,ends,25);z=0 if a['name'].startswith(('Death','UAL_Death')) else 1;k=np.sin(t/ends*2*PI*times-lag);add(t,np.array([quat(eul(turn*x)) for x in(k if z else k*np.linspace(1,0,25))]),j,'rotation')
+                if c is None or a['name'] in c:t=np.linspace(0,ends,25);z=0 if a['name'].startswith(('Death','UAL_Death')) else 1;k=np.sin(t/ends*2*PI*times-lag);Rj=B[j][:3,:3]/np.linalg.norm(B[j][:3,:3],axis=0);add(t,np.array([quat(Rj.T@eul(turn*x)@Rj) for x in(k if z else k*np.linspace(1,0,25))]),j,'rotation')
             an.append(dict(name=a['name'],samplers=sa,channels=ch))
         im=png(rep[names[0]])
         while len(buf)%4:buf.append(0)

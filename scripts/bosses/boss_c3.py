@@ -32,10 +32,11 @@ def eredar(name,like,arch=False,axe=False,tones=(),lift=0.):
     shell(m,'lowerarm.*','guard',E+(-.24*L,.05,0),W+(.12*L,.0,0),w*.16,w*.2,mid=w*.4,up=(0,1,0),span=(-78,78),step=(8,4),thick=.04,rim=lambda t:.8+.2*(1-abs(t-.5)*2));spike(m,'lowerarm.*','trim',E+(.04,w*.3,0),E+(-.32*L,w*.52,0),w*.085)
     for z in(1,-1):spike(m,'lowerarm.*','trim',E+(.1*L,w*.2,z*w*.27),E+(-.16*L,w*.3,z*w*.42),w*.06)
     # the skirt: a leather kilt, tassets, chains of rings
-    shell(m,'hips','kilt',(0,hy+.17*u,0),(0,hy-.3*u,.01),l.x+w*.2,l.x+w*.56,mid=l.x+w*.46,flat=.8,step=(16,3),thick=.03,rim=lambda t:.92+.08*np.cos(t*PI*6));ring(m,'hips','kilt',(0,hy+.17*u,0),l.x+w*.21,(l.x+w*.21)*.8,.035,seg=14)
+    kw=1.13
+    shell(m,'hips','kilt',(0,hy+.17*u,0),(0,hy-.3*u,.01),(l.x+w*.2)*kw,(l.x+w*.56)*kw,mid=(l.x+w*.46)*kw*(1+(kw-1)*.6),flat=.8,step=(16,3),thick=.03,rim=lambda t:.92+.08*np.cos(t*PI*6));ring(m,'hips','kilt',(0,hy+.17*u,0),l.x+w*.21,(l.x+w*.21)*.8,.035,seg=14)
     for a in(28,62,98,140):
         for sg in(1,-1):
-            t=np.radians(a)*sg;c=V(np.sin(t)*(l.x+w*.53),hy-.04*u,np.cos(t)*(l.x+w*.53)*.82);b=w*(.13 if a<100 else .1);Lg=u*(.5 if a==62 else .4);m.plate('hips','tass',[(-b,.0),(b,.0),(b*1.25,-Lg*.6),(b*.5,-Lg*.8),(b*.2,-Lg),(-b*.4,-Lg*.82),(-b*1.25,-Lg*.66)],c,(4,np.degrees(t),sg*8),thick=.03,bevel=.4)
+            t=np.radians(a)*sg;c=V(np.sin(t)*(l.x+w*.53)*kw,hy-.04*u,np.cos(t)*(l.x+w*.53)*.82*kw);b=w*(.13 if a<100 else .1);Lg=u*(.5 if a==62 else .4);m.plate('hips','tass',[(-b,.0),(b,.0),(b*1.25,-Lg*.6),(b*.5,-Lg*.8),(b*.2,-Lg),(-b*.4,-Lg*.82),(-b*1.25,-Lg*.66)],c,(4,np.degrees(t),sg*8),thick=.03,bevel=.4)
             o=V(np.sin(t),0,np.cos(t));ringlet(m,c+o*.02+V(0,.1*u,0),o,.045,.013);ringlet(m,c+o*.045+V(w*.14*sg*np.cos(t),-.05*u,-w*.14*np.sin(t)*sg),o,.036,.01)
     if arch:
         z=(l.x+w*.52)*.82;m.plate('hips','mask',[(0,.22),(.07,.17),(.17,.24),(.16,.1),(.12,-.02),(.06,-.14),(0,-.18),(-.06,-.14),(-.12,-.02),(-.16,.1),(-.17,.24),(-.07,.17)],(0,hy+.08*u,z),(-4,0,0),thick=.07,bow=.05)
@@ -81,9 +82,9 @@ def _one(m,sg,f,*a,**k):
     m.groups[-1]['l'][s:]=[q for q in m.groups[-1]['l'][s:] if q['x']==sg]
 def fingers_side(m,sg):_one(m,sg,fingers,'skin','claw',k=1.05,long=1.05,cl=.6)
 def fist_side(m,sg):_one(m,sg,fist,'skin',k=1.05)
-ARCH=dict(skin='565d7c',dk='181b32',lt='9aa2bc',plate='4a2c12',pd='140a04',face2='4a2a14',trim='8c6630',scroll='a8743a',brass='7a5626',kilt='4a2c12',hoof='1c2250',hd='080a22',eye='6cae18')
-MALC=dict(skin='544c68',dk='191428',lt='968fa8',plate='443a32',pd='100c10',face2='30223f',trim='7e6e62',scroll='8a7c70',brass='7a5424',kilt='4a2e12',hoof='241a44',hd='0c081e',eye='6cae18')
-JARX=dict(skin='761c10',dk='260504',lt='b05034',plate='3a342c',pd='0e0a08',face2='4a1412',trim='746c62',scroll='7c7468',brass='7a5424',kilt='3a2c18',hoof='3a0c08',hd='140404',eye='7ab018')
+ARCH=dict(skin='565d7c',dk='181b32',lt='9aa2bc',plate='4a2c12',pd='140a04',face2='4a2a14',trim='8c6630',scroll='a8743a',brass='7a5626',kilt='3c2612',hoof='1c2250',hd='080a22',eye='6cae18')
+MALC=dict(skin='544c68',dk='191428',lt='968fa8',plate='3a322c',pd='100c10',face2='2c2038',trim='625650',scroll='6a5e56',brass='6a4a22',kilt='3a2612',hoof='241a44',hd='0c081e',eye='6cae18')
+JARX=dict(skin='6e2316',dk='240806',lt='a85a40',plate='401612',pd='0e0808',face2='4a1412',trim='544c44',scroll='5c5048',brass='7a5424',kilt='3a2c18',hoof='3a0c08',hd='140404',eye='7ab018')
 @boss('archimonde')
 def archimonde():return eredar('archimonde','archimonde',arch=True,tones=[('archimonde',ARCH)])
 @boss('malchezzar')

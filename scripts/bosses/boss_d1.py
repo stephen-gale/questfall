@@ -134,6 +134,9 @@ def grow(m,at,k,skins=('head',),bone='head'):
     for h in m.hard:
         if h['part'] in((bone,) if isinstance(bone,str) else bone):h['v']=at+(h['v']-at)*k
 def small(c,at,k):return C(**{**c.__dict__,'P':V(*at)+(c.P-V(*at))/k})
+def grad(a,b,lo=.1,hi=.8):
+    """horn: one colour at its root, another at its tip, streaked along"""
+    a,b=rgb(a),rgb(b);return lambda c:mix(a[None],b[None],sm(lo,hi,c.uv[:,1]+.25*(fbm(c.P/c.S*V(30,8,30))-.5)))*(.85+.3*fbm(c.P/c.S*40))[:,None]
 ABOM={'hips':(0,.8,0),'spine':(0,1.04,0),'chest':(0,1.5,0),'head':(0,1.96,.2),'upperarm.*':(.66,1.7,.0),'lowerarm.*':(1.13,1.7,0),'wrist.*':(1.68,1.7,.02),'hand.*':(1.8,1.7,.03),'handslot.*':(2.04,1.63,.02),'upperleg.*':(.4,.86,0),'lowerleg.*':(.42,.46,.02),'foot.*':(.42,.15,-.02),'toes.*':(.42,.04,.14)}
 def abom(name,like,C):
     m=Mould(name,like=like,tris=4300,tex=1024,res=120);pose(m,ABOM);m.grain=2.6

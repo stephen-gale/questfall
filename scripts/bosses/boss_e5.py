@@ -30,7 +30,7 @@ def lordskin(q,kind):
     return f
 @boss('anubarak','anubrekhan','anubarakk')
 def cryptlord():
-    m=Mould('anubarak',tris=1500,res=110);m.grain=3.4;s=m.skin
+    m=Mould('anubarak',tris=1400,res=110);m.grain=3.4;s=m.skin
     s(.05,1,'body')
     # a low hull, and the trunk that rears up and leans forward off its front
     m.ell('Body','bodyp',(0,.95,-.15),(.62,.5,.72));m.ell('Abdomen','bodyp',(0,.95,-1.0),(.66,.44,.62));m.ell('Body','bodyp',(0,1.5,.15),(.56,.6,.5));m.ell('Body','bodyp',(0,2.1,.16),(.55,.6,.46),(12,0,0));m.ell('Body','bodyp',(0,2.65,.28),(.62,.42,.46),(20,0,0));m.ell('Body','bodyp',(.42,2.62,.36),(.3,.3,.3),both=True)
@@ -54,7 +54,7 @@ def cryptlord():
     # arms: shoulder to elbow, wrapped cuff, then a long serrated scythe to the ground
     s(.03,.6,'arms');m.cap('FrontLeg.*','limb',(.6,2.55,.55),(.84,1.98,1.0),.2,.17);m.ell('FrontLeg2.*','bodyp',(.85,1.93,1.04),(.2,.2,.2))
     m.tube('FrontLeg2.*','limb',[(.87,2.02,1.0),(.74,1.55,1.16),(.62,1.2,1.28)],[.16,.23,.16],n=7,smooth=2);m.tube('FrontLeg2.*','cloth',[(.70,1.46,1.18),(.64,1.28,1.25)],[.2,.185],n=7,smooth=1)
-    m.tube('FrontLeg3.*','scythe',[(.64,1.3,1.24),(.52,.95,1.36),(.46,.6,1.5),(.62,.28,1.72),(.98,.03,1.98)],[.14,.2,.18,.13,.004],n=6,flat=.45,up=(.8,0,-.6),smooth=2)
+    m.tube('FrontLeg3.*','scythe',[(.64,1.3,1.24),(.52,.95,1.36),(.46,.6,1.5),(.62,.28,1.72),(.98,.03,1.98)],[.14,.2,.18,.13,.004],n=5,flat=.45,up=(.8,0,-.6),smooth=2)
     for p,d in(((.42,.75,1.36),(-.2,-.05,-.12)),((.4,.56,1.42),(-.21,-.08,-.1)),((.46,.38,1.52),(-.17,-.15,-.09)),((.6,.24,1.62),(-.06,-.18,-.1)),((.76,.16,1.72),(.0,-.16,-.12)),((.66,.4,1.8),(.04,.14,.1)),((.8,.24,1.9),(.06,.13,.08))):
         p=V(*p);m.tube('FrontLeg3.*','hornp',[p-V(*d)*.3,p+V(*d)*.3,p+V(*d)],[.06,.045,.003],n=4,smooth=1,both=True)
     # legs: a ribbed thigh to a horned knee, a great tapered shin, its cuff, and a dark hoof
@@ -69,7 +69,7 @@ def cryptlord():
     B_='Body'
     s(.02,.8,'face');m.ell(B_,'facep',H,(.24,.27,.26));m.ell(B_,'facep',H+(.15,-.02,.12),(.1,.12,.12),both=True);m.cap(B_,'facep',H+(0,-.12,.18),H+(0,-.24,.26),.11,.08);m.ball(B_,'eye',H+(.105,.02,.245),(.062,.03,.03),look=(.4,-.1,1),both=True,n=9)
     m.sheet(B_,'shell',[[H+(-.3,.1,.02),H+(-.16,.28,.14),H+(0,.34,.18),H+(.16,.28,.14),H+(.3,.1,.02)],[H+(-.3,.02,.18),H+(-.16,.12,.34),H+(0,.12,.42),H+(.16,.12,.34),H+(.3,.02,.18)]],step=(8,3),thick=.05,rim=lambda u:.8+.2*abs(np.cos(u*PI*2)))
-    m.tube(B_,'hornp',[H+(0,.2,.2),H+(0,.16,.58),H+(0,.22,.92),H+(0,.5,1.14),H+(0,.92,1.2),H+(0,1.26,1.12)],[.17,.14,.115,.09,.055,.004],n=7,smooth=2);m.tube(B_,'hornp',[H+(0,.1,.6),H+(0,-.05,.74),H+(0,-.1,.9)],[.06,.045,.003],n=5,smooth=1);m.tube(B_,'hornp',[H+(.1,.17,.36),H+(.22,.24,.5),H+(.24,.4,.62)],[.06,.045,.003],n=5,smooth=1,both=True)
+    m.tube(B_,'hornp',[H+(0,.2,.2),H+(0,.16,.58),H+(0,.22,.92),H+(0,.5,1.14),H+(0,.92,1.2),H+(0,1.26,1.12)],[.17,.14,.115,.09,.055,.004],n=6,smooth=2);m.tube(B_,'hornp',[H+(0,.1,.6),H+(0,-.05,.74),H+(0,-.1,.9)],[.06,.045,.003],n=5,smooth=1);m.tube(B_,'hornp',[H+(.1,.17,.36),H+(.22,.24,.5),H+(.24,.4,.62)],[.06,.045,.003],n=5,smooth=1,both=True)
     m.tube(B_,'trimh',[H+(0,-.16,.28),H+(0,-.34,.34),H+(0,-.52,.3)],[.09,.075,.03],n=6,smooth=2);m.tube(B_,'hornp',[H+(.12,-.16,.24),H+(.2,-.3,.34),H+(.08,-.42,.42)],[.055,.05,.003],n=5,smooth=2,both=True)
     m.sheet(B_,'cowl2',[[H+(.25,.12,-.05),H+(.4,.06,-.1)],[H+(.28,-.4,.0),H+(.44,-.44,-.04)],[H+(.3,-.95,.05),H+(.42,-.98,.02)]],step=(2,5),thick=.04,both=True)
     for w,Q in LORD.items():

@@ -12,7 +12,7 @@ def figure(m,sex='f',mats=None,b=1.,legs=True,hands=True,neck=True,res=None):
     if hands:hand(m,P('hand'),W,r*.62,f)
     if legs:
         L,K,F=A('upperleg.l'),A('lowerleg.l'),A('foot.l');q=w*(.42 if f else .46)*b;m.run('upperleg.*',P('upperleg'),[L+V(.01,0,0),L+(K-L)*.45+V(.015,0,.01),K],[q*1.05,q*.9,q*.64]);m.run('lowerleg.*',P('lowerleg'),[K,K+(F-K)*.35-V(0,0,.02),F],[q*.64,q*.72,q*.42])
-        m.cap('foot.*',P('foot'),F+V(0,-.05,-.01),F+V(.01,-.09,.14),q*.42,q*.4);m.ell('toes.*',P('foot'),(F[0]+.01,.045,F[2]+.2),(q*.42,.045,q*.5))
+        m.cap('foot.*',P('foot'),F+V(0,-.05,-.01),F+V(.01,-.09,.14),q*.42,q*.4);m.ell('toes.*',P('foot'),(F[0]+.01,.045 if F[1]<.35 else F[1]-.09,F[2]+.2),(q*.42,.045,q*.5))
 def hand(m,p,W,r,f=True,curl=.6,b='hand.*',n=4):
     """a closed-ish hand: palm, fingers bent over, a thumb"""
     W=V(*W);l=r*2.6;m.ell(b,p,W+V(l*.55,0,0),(l*.62,r*.5,r*.95))

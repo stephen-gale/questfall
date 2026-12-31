@@ -102,7 +102,7 @@ def bonem():
 
 @boss('rajax')
 def rajaxx():
-    m=Mould('rajax',like='qirajiwarrior',tris=1250,res=130);m.grain=2.7;s=m.skin;m.shift({'head':(0,.05,.1)});m.hold('upperarm.*',(0,0,2));m.hold('lowerarm.*',(0,6,-6))
+    m=Mould('rajax',like='qirajiwarrior',tris=1000,res=130);m.grain=2.7;s=m.skin;m.shift({'head':(0,.05,.1)});m.hold('upperarm.*',(0,0,2));m.hold('lowerarm.*',(0,6,-6))
     s(.04,1,'body')
     m.ell('chest','plate',(0,1.82,.02),(.46,.34,.3));m.ell('spine','plate',(0,1.5,.03),(.31,.28,.24));m.ell('hips','plate',(0,1.24,0),(.33,.2,.24));m.ell('chest','plate',(0,2.05,.0),(.42,.24,.28))
     m.ell('chest','plate',(.55,2.14,-.02),(.44,.15,.24),(0,0,12),both=True)
@@ -135,14 +135,14 @@ def rajaxx():
     # the head, set low in its cowl: a beaked face between three horns
     H=V(0,2.26,.3);s(.02,.45,'head');m.ell('head','face',H,(.17,.18,.2));m.ell('head','face',H+(.08,.03,.12),(.07,.06,.09),both=True);m.cap('head','face',H+(0,-.04,.12),H+(0,-.14,.28),.1,.05);m.ell('head','cowl',(0,2.36,.06),(.25,.23,.26));m.tube('head','spk',[(0,2.44,.0),(0,2.62,-.04),(0,2.98,-.16)],[.17,.115,.004],n=6,smooth=1)
     m.tube('head','spk',[H+(0,.14,.12),H+(0,.32,.22),H+(0,.5,.22),H+(0,.66,.12)],[.075,.06,.04,.004],n=6,smooth=2)
-    m.ball('head','eye',H+(.075,.04,.1),(.035,.022,.03),look=(.45,.15,.9),both=True,n=7,sit=.4)
+    m.ball('head','eye',H+(.075,.04,.1),(.035,.022,.03),look=(.45,.15,.9),both=True,n=6,sit=.4)
     for x,y0,z1,x1 in((.13,-.02,.46,.22),(.075,-.1,.52,.1)):m.tube('head','mand',[H+(x,y0,.1),H+(x1,y0-.02,.28),H+(x1*.85,y0-.14,z1),H+(x1*.4,y0-.18,z1+.1)],[.05,.05,.034,.003],n=5,smooth=2,both=True)
     # his gorget: a hollow, shining V under the chin
     m.sheet('chest','gorget',[[(x*1.1,2.3,.36+.0*(1-abs(x)*4)) for x in(-.25,-.12,0,.12,.25)],[(x*1.0,2.1-.05*(1-abs(x)*4),.44+.07*(1-abs(x)*4)) for x in(-.25,-.12,0,.12,.25)],[(x*.2,1.8,.58) for x in(-.25,-.12,0,.12,.25)]],step=(8,5),thick=.04)
     # arms: a band, a jointed vambrace, and the great pincers
     for x in(.92,.98):m.tube('upperarm.*','rim',[(x,1.97+.15*np.cos(a),.07+.15*np.sin(a)) for a in np.linspace(0,2*PI,9)],.028,n=4,smooth=1)
-    m.tube('lowerarm.*','plate2',[(1.04,1.98,.07),(1.12,1.98,.07),(1.24,1.98,.07),(1.34,1.97,.08)],[.15,.2,.18,.12],n=7,smooth=2);m.tube('lowerarm.*','plate2',[(1.28,1.975,.08),(1.4,1.975,.08),(1.52,1.97,.08)],[.17,.18,.11],n=7,smooth=2)
-    m.tube('hand.*','rim',[(1.5,1.97,.08),(1.62,1.97,.08),(1.72,1.97,.08)],[.12,.16,.12],n=7,smooth=2)
+    m.tube('lowerarm.*','plate2',[(1.04,1.98,.07),(1.12,1.98,.07),(1.24,1.98,.07),(1.34,1.97,.08)],[.15,.2,.18,.12],n=6,smooth=2);m.tube('lowerarm.*','plate2',[(1.28,1.975,.08),(1.4,1.975,.08),(1.52,1.97,.08)],[.17,.18,.11],n=6,smooth=2)
+    m.tube('hand.*','rim',[(1.5,1.97,.08),(1.62,1.97,.08),(1.72,1.97,.08)],[.12,.16,.12],n=6,smooth=2)
     for q in(1,-1):
         m.tube('hand.*','pincer',[(1.62,1.97,.08+q*.05),(1.78,1.96,.08+q*.24),(2.02,1.94,.08+q*.31),(2.3,1.91,.08+q*.22),(2.64,1.88,.08+q*.02)],[.1,.135,.15,.11,.004],n=6,flat=.5,up=(0,1,0),smooth=1)
         for t,z in((1.9,.21),(2.06,.215),(2.22,.16),(2.36,.1)):m.tube('hand.*','pincer',[(t,1.94,.08+q*(z+.03)),(t+.07,1.93,.08+q*(z-.11))],[.06,.003],n=4,smooth=1)

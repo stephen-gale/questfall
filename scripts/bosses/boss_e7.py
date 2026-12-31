@@ -18,7 +18,7 @@ def worm(name,q):
         for j in range(n):
             o=p-t*.36*(j/n-.35)+up*h*.8
             for x in(-.09,.09):
-                L=(.3+.13*((i*7+j*3+(x>0))%4))*(.75+.3*min(1.4,max(0,p[1]-1)))*q['cr']**.5;d=nrm(up*1.-t*.55*(1 if p[2]<-.2 else .75)+V(x*3.2,0,0));T(b,'quill',[o+V(x,0,0),o+V(x,0,0)+d*L*.45,o+V(x,0,0)+d*L],[.06,.052,.002],n=3)
+                L=(.3+.13*((i*7+j*3+(x>0))%4))*(.75+.3*min(1.4,max(0,p[1]-1)))*q['cr']**.5;d=nrm(up*1.-t*.55*(1 if p[2]<-.2 else .75)+V(x*3.2,0,0));T(b,'quill',[o+V(x,0,0),o+V(x,0,0)+d*L*.45,o+V(x,0,0)+d*L],[.07,.062,.002],n=3)
     # the head: a wedge under a scaled hood, horned plates at its cheeks, a horned upper lip and a jutting underjaw
     H=V(0,3.05,.55);s(.02,.75,'head');m.ell('head','body',H+(0,.02,-.02),(.42,.34,.46));m.cap('head','body',H+(0,.06,.2),H+(0,.0,.72),.29,.17);m.ell('jaw','lip',H+(0,-.24,.25),(.27,.12,.42),(6,0,0))
     m.ell('head','pit',H+(0,-.14,.42),(.22,.08,.36),cut=True)
@@ -39,9 +39,9 @@ def worm(name,q):
     def body(c):
         P=c.P;ln,h=frame(P);n=fbm(P*4,3);k=ln*2.6;r_=abs(k-np.floor(k)-.5)*2;fine=fbm(np.stack([ln*3,P[:,0]*16,h*10],-1),2);o=mix(bd[None],b_[None]*1.1,sm(1,.35,r_)*(.4+.8*fine));o=mix(o,(b_*1.4+.03)[None],sm(.45,.55,r_)*sm(.7,.6,r_)*.5)
         w=.12*np.sin(k*PI*2);side=sm(-.42,-.3,h+w);o=mix(o,sd_[None]*(.55+.9*n)[:,None],side);o=mix(o,(sd_*.35)[None],sm(.05,.015,abs(h+w+.36)));o=mix(o,(sd_*1.7+.03)[None],sm(.05,.02,abs(h+w+.27))*.6)
-        sc=cells(np.stack([ln*7,P[:,0]*8,h*5],-1));back=sm(.32,.44,h+w*.8);o=mix(o,mix(bk[None]*.45,bk[None]*1.6,sm(.03,.22,sc)*(.5+.7*n)),back);return mix(o,(sd_*.3)[None],sm(.05,.015,abs(h+w*.8-.36)))
+        sc=cells(np.stack([ln*7,P[:,0]*11,h*7],-1)*V(1.4,1,1));back=sm(.32,.44,h+w*.8);o=mix(o,mix(bk[None]*.6,bk[None]*1.5,sm(.0,.3,sc)*(.35+.9*n)),back);return mix(o,(sd_*.3)[None],sm(.05,.015,abs(h+w*.8-.36)))
     horn=lambda c:mix(rgb(q['cd'])[None],rgb(q['c'])[None],sm(.0,.65,c.uv[:,1]+.35*(fbm(np.stack([c.uv[:,0]*9,c.uv[:,1]*3,c.uv[:,0]*0],-1),2)-.5)+.12*c.N[:,1]))*(1-.35*sm(.6,1,abs(c.uv[:,0]*2-1)))[:,None]
-    m.coat(name,body=body,hood=lambda c:mix(bk[None]*.45,bk[None]*1.5,sm(.03,.22,cells(c.P*8))*(.5+.8*fbm(c.P*4))),lip=skinned(q['lip'],'240c0c',q['b'],k=.3),pit=flat('200608'),horn=horn,quill=ramp((0,q['fd']),(.45,q['f']),(1,'d8dcf0' if name=='dreadscale' else 'dcd8a0'),by='v'),tooth=bone('d8d0b0','6c5030'),eye=ember(q['ey']))
+    m.coat(name,body=body,hood=lambda c:mix(bk[None]*.6,bk[None]*1.5,sm(.0,.3,cells(c.P*8))*(.5+.8*fbm(c.P*4))),lip=skinned(q['lip'],'240c0c',q['b'],k=.3),pit=flat('200608'),horn=horn,quill=ramp((0,q['fd']),(.45,q['f']),(1,'d8dcf0' if name=='dreadscale' else 'dcd8a0'),by='v'),tooth=bone('d8d0b0','6c5030'),eye=ember(q['ey']))
     m.kind(eye='glow');m.fine(head=1.9);return m
 for n_,q_ in WORM.items():boss(n_)(lambda n=n_,q=q_:worm(n,q))
 @boss('ourro')
@@ -51,10 +51,10 @@ def ouro():
     C=[('hips',(0,.0,-.05),.78,.72),('seg_0',(0,.75,-.0),.72,.68),('seg_0',(0,1.35,.06),.66,.62),('seg_1',(0,1.85,.02),.58,.54),('seg_1',(0,2.25,-.08),.5,.47),('seg_2',(0,2.6,-.12),.45,.42),('seg_2',(0,2.95,-.06),.42,.4)]
     for (b,p,w,h),(_,p2,w2,h2) in zip(C,C[1:]):
         for t in(0,.5):c=V(*p)*(1-t)+V(*p2)*t;m.ell(b,'body',c,(w*(1-t)+w2*t,.34,h*(1-t)+h2*t))
-    def ringp(b,y0,y1,w,d,z,pr,a0,a1,n,dip,out=.1):
+    def ringp(b,y0,y1,w,d,z,pr,a0,a1,n,dip,out=.2):
         A=np.radians(np.linspace(a0,a1,n));m.sheet(b,pr,[[(np.sin(a)*w*(1+out*t),y0+(y1-y0)*t-(dip*max(0,1-abs(((np.degrees(a)+180)%360-180)/70 if a0>-91 and a1<200 and pr=='plateo' else ((np.degrees(a)-180)/80)))**1.2 if t>.4 else 0)*t,z+np.cos(a)*d*(1+out*t)) for a in A] for t in(0,.5,1)],step=(10,3),thick=.05)
     for b,y0,y1,w,d,z in(('hips',.78,-.12,.76,.74,-.02),('seg_0',1.42,.62,.7,.68,.03),('seg_0',1.9,1.22,.61,.6,.05),('seg_1',2.3,1.72,.54,.52,-.02),('seg_1',2.64,2.12,.47,.47,-.08),('seg_2',2.92,2.46,.43,.44,-.08)):
-        ringp(b,y0,y1,w,d,z,'plateo',-82,82,9,.26 if y0<2 else .16);ringp(b,y0+.12,y1+.06,w*1.05,d*1.08,z,'platev',78,282,11,.1,.13)
+        ringp(b,y0,y1,w,d,z,'plateo',-82,82,9,.26 if y0<2 else .16);ringp(b,y0+.12,y1+.06,w*1.05,d*1.08,z,'platev',78,282,11,.14,.2)
     H=V(0,3.28,.22);s(.02,.8,'head');m.ell('head','red',H,(.5,.36,.48));m.cap('head','red',H+(0,.06,.25),H+(0,-.05,.72),.3,.17);m.ell('head','red',H+(.2,-.02,.3),(.2,.18,.24),both=True);m.ell('jaw','red',H+(0,-.27,.28),(.26,.12,.36));m.ell('head','pit',H+(0,-.17,.48),(.22,.07,.34),cut=True)
     # the crown of plates sweeping back, notched, its keel and brow
     m.sheet('head','crown',[[(np.sin(a)*w,H[1]+y+np.cos(a)*h*.9-.12,H[2]+z-(.2*abs(np.sin(a)))) for a in np.radians(np.linspace(-112,112,11))] for w,h,y,z in((.2,.22,.08,.62),(.42,.34,.12,.28),(.56,.44,.14,-.1),(.66,.52,.14,-.5))],step=(16,6),thick=.06,rim=lambda u:.82+.18*abs(np.cos(u*PI*4)))
