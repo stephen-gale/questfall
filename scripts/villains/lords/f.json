@@ -17,7 +17,9 @@
    "feet": "plate960",
    "two": "ravager axe"
   },
-  "plain": {},
+  "plain": {
+   "chest": "bare"
+  },
   "_wow": {
    "name": "Herod",
    "display": 2041,
@@ -49,7 +51,8 @@
    "ours": "knight"
   },
   "_sheet": 960,
-  "covers": "hen"
+  "covers": "hen",
+  "_verdict": "13 of 13 found: droop-horned helm and gilt cross, red bolero with its gold clasp, bare chest, belly plates, triple-rolled belt, brass mail at the fork, ringed cuffs, chevroned fingers, the one shoulder with three bone spikes and its neck fin, boots with ring and tongue, garter bands behind the knee. Strays: thigh and knee plates mostly hidden by our short legs; his eyes show through a wider slit than WoW's"
  },
  "whitemane": {
   "cls": "rogue",
@@ -98,7 +101,8 @@
   },
   "_sheet": 961,
   "covers": "t",
-  "_needs": "Benediction, display 31347: a gold staff, its head a square cross of gold prongs about a great red gem, a smaller jewelled collar under it, red bands on the shaft, a soft holy glow"
+  "_needs": "Benediction, display 31347: a gold staff, its head a square cross of gold prongs about a great red gem, a smaller jewelled collar under it, red bands on the shaft, a soft holy glow",
+  "_verdict": "13 of 13 found: cleft mitre, white hair, scarlet bodice, eyeleted corset, flame panel, both aprons, bare hips, yellow garters, buckled straps, wrapped gloves and hose, winged silver shoulders, high collar. Strays: the shin's gold tracery is squeezed on our short boot; shoulder wings are plainer than WoW's fretwork; the staff has a blue gem, not a red one"
  },
  "doane": {
   "cls": "mage",
@@ -116,7 +120,7 @@
    "hands": "cloth962",
    "waist": "cloth962",
    "feet": "cloth962",
-   "two": "green_sphere_staff staff"
+   "main": "green_sphere_staff staff"
   },
   "plain": {},
   "_wow": {
@@ -144,7 +148,8 @@
    "ours": "knight"
   },
   "_sheet": 962,
-  "_needs": "the Ornate Mage Staff, display 1927: a thin grey steel shaft with violet collars, a pointed green crystal in a four-pronged violet claw at its head, a small green point at its foot"
+  "_needs": "the Ornate Mage Staff, display 1927: a thin grey steel shaft with violet collars, a pointed green crystal in a four-pronged violet claw at its head, a small green point at its foot",
+  "_verdict": "12 of 12 found: bald head and red beard, night collar, brooch, pale shirt, edged brown stoles, orange sleeves, chevron cuffs, scrolled belt, orange skirt, lappets with their worked ends, banded hem, two-tier lilac shoulders. Strays: the staff has a round head, not a crystal"
  },
  "thredd": {
   "cls": "knight",
@@ -197,7 +202,8 @@
   },
   "_sheet": 963,
   "covers": "n",
-  "_needs": "main hand, the Badass Scimitar, display 7420: a long pale curved blade, broadest near its tip with a hooked notch in its back, a steel cross guard with knobbed ends, a black grip with steel diamonds and a round pommel"
+  "_needs": "main hand, the Badass Scimitar, display 7420: a long pale curved blade, broadest near its tip with a hooked notch in its back, a steel cross guard with knobbed ends, a black grip with steel diamonds and a round pommel",
+  "_verdict": "12 of 12 found: red mask and its point, cracked green shoulders in studded rims, ribbed jerkin, side buckles, banded gauntlets, black fingers, studded belt, laced red breeches, patched knees, studded boots. Strays: the red below the knee is hidden by our boots; white beads on his plaits come with the hairstyle"
  },
  "vancleeve": {
   "cls": "knight",
@@ -249,7 +255,8 @@
   },
   "_sheet": 964,
   "covers": "n",
-  "_needs": "main hand, the Badass Scimitar, display 7420 (as Bazil Thredd's); off hand, the Falchion, display 7419: a broad plain blade widening to a clipped tip, a small brass guard, a plain brown hilt"
+  "_needs": "main hand, the Badass Scimitar, display 7420 (as Bazil Thredd's); off hand, the Falchion, display 7419: a broad plain blade widening to a clipped tip, a small brass guard, a plain brown hilt",
+  "_verdict": "13 of 13 found: red mask, peaked brass shoulders with their scrollwork, scaled front and brass ladders, crossed back, scrolled sleeves, bell cuffs, brass belt, laid-over breeches, over-knee boots, ankle straps. Strays: the sleeves' bands are mostly under the shoulders"
  },
  "arugal": {
   "cls": "mage",
@@ -266,7 +273,7 @@
    "hands": "cloth965",
    "waist": "cloth965",
    "feet": "cloth965",
-   "two": "green_sphere_staff staff"
+   "main": "green_sphere_staff staff"
   },
   "plain": {},
   "_wow": {
@@ -300,7 +307,8 @@
   },
   "_sheet": 965,
   "covers": "hen",
-  "_needs": "Arugal's staff: black iron, a spiked black ring about a bright yellow-green glowing orb, display 11259"
+  "_needs": "Arugal's staff: black iron, a spiked black ring about a bright yellow-green glowing orb, display 11259",
+  "_verdict": "14 of 14 found: silver crown with its violet stone, tall horns and small ones, cheek pieces, hood, veil, thorned shoulders lit with fel, tall spines, fur-hemmed mantle, clasped ladder, olive band, bell sleeves, linked belt, split overskirt, pleated skirt and white hem. Strays: the mantle's hem is mostly under the shoulders; the staff isn't his own"
  },
  "caliph": {
   "cls": "rogue",
@@ -351,7 +359,8 @@
    "ours": "knight"
   },
   "_sheet": 966,
-  "_needs": "a wavy cream-green kris with a winged gold-green guard, its grip ringed in green, display 7433 (both hands)"
+  "_needs": "a wavy cream-green kris with a winged gold-green guard, its grip ringed in green, display 7433 (both hands)",
+  "_verdict": "13 of 13 found: spotted hide collar, gilt skull, rippled mail, laced front, hooks and buckles, mustard sleeves with yellow bands and lacing, domed gauntlets open inside, carved belt and horned clasp, seamed breeches, yellow knees, turned boots with studs. Strays: his bare elbow is hidden by the cuff; silver domes on the cuff run together a little; the krisses are green, not cream"
  },
  "nathanos": {
   "cls": "rogue",
@@ -360,7 +369,8 @@
   "look": {
    "skin": 0,
    "dye": 0,
-   "face": "Strapped"
+   "face": "Rot-Kissed",
+   "hair": "Bald"
   },
   "worn": {
    "head": "leather967",
@@ -370,9 +380,8 @@
    "waist": "leather967",
    "legs": "leather967",
    "feet": "leather967",
-   "main": "black_war_axe axe",
-   "off": "black_war_axe axe",
-   "ranged": "black_bow bow"
+   "main": "heavy_mithril_axe axe",
+   "off": "heavy_mithril_axe axe"
   },
   "plain": {},
   "_wow": {
@@ -411,6 +420,7 @@
   "_sheet": 967,
   "eyes": 16769120,
   "covers": "hn",
-  "_needs": "a cleaver-bladed axe with three long prongs, a brass-bound red-brown haft and a steel cap, display 7427 (both hands)"
+  "_needs": "a cleaver-bladed axe with three long prongs, a brass-bound red-brown haft and a steel cap, display 7427 (both hands)",
+  "_verdict": "14 of 14 found: brown hood and its fall, rotted jaw, yellow eyes, copper-bound green shoulders, engraved white breastplate, fur midriff, hide-banded back, green sash, stone-clasped belt, four studs behind, crossed straps, bare elbows and knees, tooled drums, furred clawed hands and feet. Strays: he stands upright where WoW's Undead stoops; the boots' tooled drum shows from the side and behind, hardly in front; his bow is left out (display 6231 is ours, black_bow) since a bow takes the axes' place in his hands"
  }
 }
