@@ -11,12 +11,12 @@ import { sunk, wetAt } from './terrain';
 
 /** How a companion is drawn: whose model, how tall (m), its clips for standing and going, how quick its feet go at a
  *  trot; `head`: how much bigger its head is than the grown one's (young things have big heads); `up`: a flier's height off
- *  the ground, m; `fangless`: the big cat without its sabre fangs, for a house cat. */
-export interface CompanionLook { model: ModelKey; tall: number; idle: string; run: string; pace: number; head?: number; up?: number; fangless?: true }
+ *  the ground, m; `shade: 0`: made of light, so it casts none. */
+export interface CompanionLook { model: ModelKey; tall: number; idle: string; run: string; pace: number; head?: number; up?: number; shade?: 0 }
 const BEAST = { idle: 'Idle', run: 'Gallop', pace: 1 }, TROT = { idle: 'Idle', run: 'Run', pace: 1.4 }, FOLK = { idle: 'Idle', run: 'Running_A', pace: 1.4 }, FLIER = { idle: 'Idle', run: 'Fly', pace: 1.2 };
 const WHELP = { ...TROT, tall: 0.95, head: 1.25 }, HATCHLING = { ...TROT, tall: 0.95 };
 export const COMPANION_LOOK: Record<CompanionId, CompanionLook> = {
-  bombaycat: { model: 'panther', fangless: true, tall: 0.62, head: 1.35, ...BEAST },
+  bombaycat: { model: 'pet_bombaycat', ...TROT, tall: 0.6 },
   treefrog: { model: 'frog', tall: 0.45, idle: 'Frog_Idle', run: 'Frog_Jump', pace: 1.4 },
   crimsonsnake: { model: 'pet_crimsonsnake', tall: 0.4, idle: 'Adder_Idle', run: 'Adder_Slither', pace: 1.4 },
   dunmoroghcub: { model: 'pet_dunmoroghcub', tall: 0.7, head: 1.35, ...BEAST },
@@ -46,7 +46,7 @@ export const COMPANION_LOOK: Record<CompanionId, CompanionLook> = {
   sewerrat: { model: 'rat', tall: 0.45, idle: 'Rat_Idle', run: 'Rat_Run', pace: 1.3 },
   strandcrawler: { model: 'pet_strandcrawler', tall: 0.4, idle: 'Idle', run: 'Run', pace: 1.5 },
   crawdad: { model: 'makrura', tall: 0.7, head: 1.15, ...FOLK },
-  toothy: { model: 'baby_toothy', tall: 0.5, ...TROT },
+  toothy: { model: 'pet_toothy', ...TROT, tall: 0.36 },
   cobra: { model: 'pet_cobra', tall: 0.95, idle: 'Serpent_Idle', run: 'Serpent_Slither', pace: 1.4 },
   frostling: { model: 'iceelemental', tall: 0.85, head: 1.15, ...FOLK },
   protowhelp: { model: 'pet_protowhelp', tall: 0.9, head: 1.3, ...TROT },
@@ -56,11 +56,132 @@ export const COMPANION_LOOK: Record<CompanionId, CompanionLook> = {
   blizzardbear: { model: 'baby_cub', tall: 0.8, idle: 'Sit', run: 'Gallop', pace: 1 },
   bananas: { model: 'baby_bananas', tall: 0.85, idle: 'Knuckles', run: 'Running_A', pace: 1.4 },
   windridercub: { model: 'pet_windridercub', tall: 0.9, head: 1.3, ...TROT },
-  goldenpig: { model: 'baby_pig', tall: 0.65, ...BEAST },
+  goldenpig: { model: 'pet_goldenpig', ...TROT, tall: 0.65 },
   corehound: { model: 'baby_corepup', tall: 0.75, ...BEAST },
   spectraltiger: { model: 'pet_spectraltiger', tall: 0.65, head: 1.35, ...BEAST },
   frosty: { model: 'baby_frosty', ...TROT, tall: 1.15 },
   netherwhelp: { model: 'netherwhelp', ...WHELP },
+  // (bodies of their own, each after WoW's model: scripts/companions/)
+  silvertabby: { model: 'comp_cat', ...TROT, tall: 0.6 },
+  orangetabby: { model: 'pet_orangetabby', ...TROT, tall: 0.6 },
+  blacktabby: { model: 'pet_blacktabby', ...TROT, tall: 0.6 },
+  whitekitten: { model: 'pet_whitekitten', ...TROT, tall: 0.52 },
+  cornishrex: { model: 'pet_cornishrex', ...TROT, tall: 0.6 },
+  siamese: { model: 'pet_siamese', ...TROT, tall: 0.6 },
+  calicocat: { model: 'pet_calicocat', ...TROT, tall: 0.6 },
+  jadetiger: { model: 'comp_tigercub', ...TROT, tall: 0.5 },
+  onyxpanther: { model: 'pet_onyxpanther', ...TROT, tall: 0.5 },
+  zipaotiger: { model: 'pet_zipaotiger', ...TROT, tall: 0.5 },
+  pandacub: { model: 'comp_panda', ...TROT, tall: 0.65 },
+  poley: { model: 'pet_poley', ...TROT, tall: 0.65 },
+  perkypug: { model: 'comp_pug', ...TROT, tall: 0.65 },
+  brownrabbit: { model: 'comp_rabbit', ...TROT, tall: 0.55 },
+  snowshoerabbit: { model: 'pet_snowshoerabbit', ...TROT, tall: 0.55 },
+  springrabbit: { model: 'pet_springrabbit', ...TROT, tall: 0.55 },
+  prairiedog: { model: 'comp_prairiedog', ...TROT, tall: 0.6 },
+  stinker: { model: 'comp_skunk', ...TROT, tall: 0.75 },
+  wolpertinger: { model: 'comp_wolpertinger', ...TROT, tall: 0.75 },
+  elwynnlamb: { model: 'comp_lamb', ...TROT, tall: 0.8 },
+  littlefawn: { model: 'comp_fawn', ...TROT, tall: 1 },
+  reindeer: { model: 'comp_reindeer', ...TROT, tall: 1.15 },
+  mrwiggles: { model: 'comp_pig', ...TROT, tall: 0.65 },
+  silverpig: { model: 'pet_silverpig', ...TROT, tall: 0.65 },
+  lucky: { model: 'pet_lucky', ...TROT, tall: 0.65 },
+  peanut: { model: 'comp_elephant', ...TROT, tall: 0.85 },
+  pachyderm: { model: 'pet_pachyderm', ...TROT, tall: 0.85 },
+  zergling: { model: 'comp_zergling', ...TROT, tall: 0.75 },
+  hawkowl: { model: 'comp_hawkowl', ...TROT, tall: 0.8, up: 0.45 },
+  westfallchicken: { model: 'comp_chicken', ...TROT, tall: 0.65 },
+  anconachicken: { model: 'pet_anconachicken', ...TROT, tall: 0.65 },
+  plumpturkey: { model: 'comp_turkey', ...TROT, tall: 0.7 },
+  egbert: { model: 'comp_egbert', ...TROT, tall: 0.7 },
+  pengu: { model: 'comp_penguin', ...TROT, tall: 0.65 },
+  mrchilly: { model: 'pet_mrchilly', ...TROT, tall: 0.65 },
+  greenwingmacaw: { model: 'pet_greenwingmacaw', ...TROT, tall: 0.55, up: 0.75 },
+  hyacinthmacaw: { model: 'comp_parrot', ...TROT, tall: 0.55, up: 0.75 },
+  bloodparrot: { model: 'pet_bloodparrot', ...TROT, tall: 0.55, up: 0.75 },
+  cockatiel: { model: 'pet_cockatiel', ...TROT, tall: 0.5, up: 0.75 },
+  senegal: { model: 'pet_senegal', ...TROT, tall: 0.5, up: 0.75 },
+  miniwing: { model: 'pet_miniwing', ...TROT, tall: 0.55, up: 0.75 },
+  tickbird: { model: 'comp_tickbird', ...TROT, tall: 0.6, up: 0.5 },
+  whitetickbird: { model: 'pet_whitetickbird', ...TROT, tall: 0.6, up: 0.5 },
+  goldendragonhawk: { model: 'pet_goldendragonhawk', ...TROT, tall: 0.9, up: 0.35 },
+  reddragonhawk: { model: 'pet_reddragonhawk', ...TROT, tall: 0.9, up: 0.35 },
+  silverdragonhawk: { model: 'pet_silverdragonhawk', ...TROT, tall: 0.9, up: 0.35 },
+  bluedragonhawk: { model: 'comp_dragonhawk', ...TROT, tall: 0.9, up: 0.35 },
+  phoenix: { model: 'comp_phoenix', ...TROT, tall: 0.85, up: 0.4 },
+  bluemoth: { model: 'comp_moth', ...TROT, tall: 0.5, up: 0.6 },
+  whitemoth: { model: 'pet_whitemoth', ...TROT, tall: 0.5, up: 0.6 },
+  yellowmoth: { model: 'pet_yellowmoth', ...TROT, tall: 0.5, up: 0.6 },
+  redmoth: { model: 'pet_redmoth', ...TROT, tall: 0.5, up: 0.6 },
+  firefly: { model: 'comp_firefly', ...TROT, tall: 0.5, up: 0.6 },
+  vampiricbatling: { model: 'comp_batling', ...TROT, tall: 0.6, up: 0.5 },
+  sporebat: { model: 'comp_sporebat', ...TROT, tall: 0.9, up: 0.45 },
+  netherray: { model: 'comp_netherray', ...TROT, tall: 0.6, up: 0.6 },
+  onyxianwhelpling: { model: 'comp_onyxian', ...TROT, tall: 0.9, up: 0.5 },
+  tinygreendragon: { model: 'comp_easterndragon', ...TROT, tall: 0.9, up: 0.35 },
+  tinyreddragon: { model: 'pet_tinyreddragon', ...TROT, tall: 0.9, up: 0.35 },
+  essence: { model: 'pet_essence', ...TROT, tall: 0.9, up: 0.35 },
+  spirit: { model: 'pet_spirit', ...TROT, tall: 0.9, up: 0.35 },
+  celestialdragon: { model: 'comp_celestial', ...TROT, tall: 0.9, up: 0.4 },
+  manawyrmling: { model: 'comp_wyrm', ...TROT, tall: 0.4, up: 0.6 },
+  shimmeringwyrmling: { model: 'pet_shimmeringwyrmling', ...TROT, tall: 0.4, up: 0.6 },
+  obsidian: { model: 'pet_obsidian', ...HATCHLING },
+  blackkingsnake: { model: 'comp_snake', ...TROT, tall: 0.35 },
+  brownsnake: { model: 'pet_brownsnake', ...TROT, tall: 0.35 },
+  albinosnake: { model: 'pet_albinosnake', ...TROT, tall: 0.35 },
+  chuck: { model: 'comp_croc', ...TROT, tall: 0.36 },
+  muckbreath: { model: 'pet_muckbreath', ...TROT, tall: 0.36 },
+  snarly: { model: 'pet_snarly', ...TROT, tall: 0.36 },
+  speedy: { model: 'comp_speedy', ...TROT, tall: 0.5 },
+  woodfrog: { model: 'comp_frog', ...TROT, tall: 0.4 },
+  jubling: { model: 'pet_jubling', ...TROT, tall: 0.4 },
+  mojo: { model: 'pet_mojo', ...TROT, tall: 0.4 },
+  whiskers: { model: 'comp_whiskers', ...TROT, tall: 0.6 },
+  cockroach: { model: 'comp_cockroach', ...TROT, tall: 0.22 },
+  terky: { model: 'comp_murloc', ...TROT, tall: 0.7 },
+  gurky: { model: 'pet_gurky', ...TROT, tall: 0.7 },
+  lurky: { model: 'pet_lurky', ...TROT, tall: 0.7 },
+  murkimus: { model: 'comp_murkimus', ...TROT, tall: 0.75 },
+  grunty: { model: 'comp_grunty', ...TROT, tall: 0.75 },
+  oraclehatchling: { model: 'comp_oracle', ...TROT, tall: 0.75 },
+  wolvarpup: { model: 'comp_wolvar', ...TROT, tall: 0.8 },
+  argentsquire: { model: 'comp_squire', ...TROT, tall: 1 },
+  argentgruntling: { model: 'comp_gruntling', ...TROT, tall: 1 },
+  fatherwinter: { model: 'comp_helper', ...TROT, tall: 0.9 },
+  winterslittle: { model: 'comp_helperf', ...TROT, tall: 0.9 },
+  pandarenmonk: { model: 'comp_pandaren', ...TROT, tall: 0.95 },
+  soultrader: { model: 'comp_soultrader', ...TROT, tall: 1 },
+  peddlefeet: { model: 'comp_peddlefeet', ...TROT, tall: 0.8, up: 0.4 },
+  minidiablo: { model: 'comp_diablo', ...TROT, tall: 0.9 },
+  minityrael: { model: 'comp_tyrael', ...TROT, tall: 1, up: 0.25 },
+  willy: { model: 'comp_willy', ...TROT, tall: 0.75, up: 0.5 },
+  lilkt: { model: 'comp_lich', ...TROT, tall: 0.9, up: 0.15 },
+  lichling: { model: 'pet_lichling', ...TROT, tall: 0.9, up: 0.15 },
+  marionette: { model: 'comp_marionette', ...TROT, tall: 1 },
+  ghostlyskull: { model: 'comp_skull', ...TROT, tall: 0.8, up: 0.4 },
+  senjinfetish: { model: 'comp_fetish', ...TROT, tall: 0.8, up: 0.3 },
+  broom: { model: 'comp_broom', ...TROT, tall: 1 },
+  dragonkite: { model: 'comp_dragonkite', ...TROT, tall: 0.4, up: 0.8 },
+  tuskarrkite: { model: 'comp_tuskarrkite', ...TROT, tall: 1.1, up: 0.4 },
+  lashling: { model: 'comp_lashling', ...TROT, tall: 0.85 },
+  squashling: { model: 'comp_squashling', ...TROT, tall: 0.95 },
+  wasteling: { model: 'comp_wasteling', ...TROT, tall: 0.4 },
+  tinysnowman: { model: 'comp_tinysnowman', ...TROT, tall: 0.8 },
+  familiar: { model: 'comp_familiar', ...TROT, tall: 0.95 },
+  scorchling: { model: 'comp_scorchling', ...TROT, tall: 0.95 },
+  spiritofsummer: { model: 'comp_summer', ...TROT, tall: 0.55, up: 0.6, shade: 0 },
+  mechchicken: { model: 'comp_mechchicken', ...TROT, tall: 0.75 },
+  rocketchicken: { model: 'comp_rocketchicken', ...TROT, tall: 0.75 },
+  mechsquirrel: { model: 'comp_mechsquirrel', ...TROT, tall: 0.6 },
+  walkingbomb: { model: 'comp_walkingbomb', ...TROT, tall: 0.75 },
+  lifeliketoad: { model: 'pet_lifeliketoad', ...TROT, tall: 0.4 },
+  mechyeti: { model: 'comp_mechyeti', ...TROT, tall: 0.9 },
+  rocketbot: { model: 'comp_rocketbot', ...TROT, tall: 0.8 },
+  bluerocketbot: { model: 'pet_bluerocketbot', ...TROT, tall: 0.8 },
+  warbot: { model: 'comp_warbot', ...TROT, tall: 0.8 },
+  lilxt: { model: 'comp_xt', ...TROT, tall: 0.8 },
+  minithor: { model: 'comp_thor', ...TROT, tall: 0.85 },
 };
 /** Its picture, for the Collections screen and the market (scripts/companion_icons.py). */
 export const companionIcon = (id: CompanionId) => `<img class="paint" src="${asset(`companions/${id}.webp`)}" alt="" draggable="false">`;
@@ -69,12 +190,6 @@ export const companionIcon = (id: CompanionId) => `<img class="paint" src="${ass
 export function companionFigure(id: CompanionId): { fig: Figure; after: () => void } {
   const L = COMPANION_LOOK[id], fig = makeFigure(L.model, L.tall), heads: [THREE.Object3D, THREE.Vector3][] = [];
   if (L.head) fig.body.traverse(o => { if ((o as THREE.Bone).isBone && /^head$/i.test(o.name)) heads.push([o, o.scale.clone().multiplyScalar(L.head!)]); });
-  if (L.fangless) fig.body.traverse(o => { // (the fangs hang at the front of the big cat's claws-and-teeth mesh: x, y, z in its own space)
-    const m = o as THREE.Mesh; if (!m.isMesh || !m.name.startsWith('bigcat_bits')) return;
-    const g = m.geometry = m.geometry.clone(), at = g.getAttribute('position'), ix = g.index!, keep: number[] = [];
-    for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i), y = at.getY(a), z = at.getZ(a); if (!(y > 0 && y < 0.31 && z > 0.6 && z < 0.85)) keep.push(a, ix.getX(i + 1), ix.getX(i + 2)); }
-    g.setIndex(keep);
-  });
   return { fig, after: () => { for (const [o, k] of heads) o.scale.copy(k); } }; // (set again each frame: some clips key it)
 }
 
@@ -105,7 +220,7 @@ export class Companion {
       const m = COMPANION_LOOK[id].model;
       if (!ready(m)) { void request([m]); return; }
       const { fig, after } = companionFigure(id);
-      this.one = { id, fig, after, shadow: this.blob(COMPANION_LOOK[id].tall * 0.42) };
+      this.one = { id, fig, after, shadow: this.blob(COMPANION_LOOK[id].tall * 0.42 * (COMPANION_LOOK[id].shade ?? 1)) };
       this.scene.add(fig.root);
     }
     const o = this.one, L = COMPANION_LOOK[id], shown = !p.flight && s.phase !== 'ghost'; // (left behind in the air, and by a ghost)

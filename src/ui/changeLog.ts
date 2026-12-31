@@ -10,9 +10,9 @@ export const CHANGE_LOG: LogDay[] = [
     'Hunters\' pets look like the beast tamed: any you slay, rares too, in all 32 families',
     'Mobs attack on sight, or leave you be, as in WoW, and stand at sizes closer to WoW\'s',
     'Forty more of WoW\'s armour suits to find, two at every level; what you hold drops far less',
-    '374 mobs in 107 zones and dungeons have WoW\'s own body, coat or clothes; 15 are new',
+    '374 mobs and 187 villains, champions and crew have WoW\'s own bodies, armour and hair',
     '208 more of WoW\'s small places: lone houses, camps, towers, ruins, cave mouths, islands',
-    '187 villains, Trial champions and gunship crew in WoW\'s own armour, hair and cloaks',
+    'Every companion WoW has: 120 more to find, from Perky Pug to Mini Diablo, 165 in all',
   ] },
   { day: '2026-12-30', lines: [
     'Levels from 10 take twice as long; dungeons open at their level, cleared till you reset',

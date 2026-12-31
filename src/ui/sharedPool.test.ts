@@ -1,4 +1,5 @@
 // What each character has found (sharedPool.ts), its own; and all of it shared, when that's on (SHARED).
+import { COMPANION_IDS } from '../engine/companions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addCompanion, addMount, buyMount, buyRiding, loadProfile, lookKey, ownMounts, ownPets, parseProfile, saveProfile } from './profile';
 import { applyBundle, localBundle, parseBundle } from './cloud';
@@ -143,7 +144,7 @@ describe('the account without a deleted character', () => {
     s.trackTime(5); s.saveStats();
     // Every count of the account's, as if they'd never been.
     const line = (st: typeof a) => accountLine(characters().map(r => ({ profile: parseProfile(r.character), stats: parseStats(r.stats) })), st);
-    expect(line(a)).toMatchObject({ companions: [1, 45], mounts: [0, 264], rares: [1, expect.any(Number)], sets: [0, expect.any(Number)] });
+    expect(line(a)).toMatchObject({ companions: [1, COMPANION_IDS.length], mounts: [0, 264], rares: [1, expect.any(Number)], sets: [0, expect.any(Number)] });
  expect((await open()).a.timePlayed).toBe(180);
   });
 });
