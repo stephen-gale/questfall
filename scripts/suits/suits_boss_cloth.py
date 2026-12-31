@@ -1,9 +1,82 @@
 # The bosses' own cloth, sheets 100 to 105.
 from bosshide import *
+from suits_set_warrior import edge, scr, flat, fp, dish, leaf, ringed
+from suits_set_paladin import tilt, around, air, curl
+from suits_set_mage_a import cells
+# ── Helms and shoulders after WoW's models from every side ──
+UPR = dict(slot='shoulders', on='pad'); ONH = dict(slot='head', on='head', both=False)
+def roof(ro, ru, to, tu, tz, k=1.1, bow=0.03, back=1.0, n=9):
+    """A row for a shoulder like a saddle: its ridge at ro out, ru up, falling before and behind to points at to, tu, tz; bow: how far it bellies on the way."""
+    g = lambda t: (abs(t) ** k, math.sin(math.pi * abs(t)) * bow, (1 if t > 0 else -1)); r = []
+    for t in np.linspace(1, -1, n): a, b, q = g(t); r.append(f'{ro+(to-ro)*a+b:.3f},{ru+(tu-ru)*a+b:.3f},{tz*abs(t)**0.9*q*(back if q < 0 else 1):.3f}')
+    return ' '.join(r)
+def low(rows): return [' '.join((lambda x, y, z: f'{x:.3f},{(0.95+(y-0.95)*0.72 if y > 0.95 else y):.3f},{z}')(*(float(v) for v in q.split(','))) for q in r.split()) for r in rows]   # (a shoulder sits higher on ours than on WoW's man: its height over the arm drawn in)
+def sf(*rows, a=9, p=10, **k): return form(*tilt(low(rows), a, p), **{**UPR, 'thick': 0.03, **k})
+def sh(path, r, m, a=9, p=10, **k): horn(tilt(low([path]), a, p)[0], r, m, **{**UPR, 'sides': 7, **k})
+def at_(q, a=9, p=10): return tilt(low([q]), a, p)[0]   # (a point by a shoulder, for a light)
+def full(m, t=4, b=5, **k): P('-50,-3 50,-3 50,83 -50,83', m, t=t, b=b, **k)
+def stone(at, w, h, m, set, deep=0.05, hot=None, **k):
+    """A great cut or round stone standing off a brow in its setting."""
+    with form(*dish([float(q) for q in at.split(',')], w, h, deep), **{**ONH, 'thick': 0.02, **k}): P('~-46,40! -34,10 0,2 34,10 46,40! 34,70 0,78 -34,70', set, t=5, b=4); I('~-42,40 -31,13 0,6 31,13 42,40 31,67 0,74 -31,67 -42,40', 2, D(set, 1.6)); P('~-34,40! -25,18 0,11 25,18 34,40! 25,62 0,69 -25,62', m, t=9, b=9, dome=True); Z('~-22,22 0,16 8,30 -14,38', 1.6, 3); Z('~-20,56 20,56 10,68 -10,68', 1.35, 3)
+def feather(lo, hi, w, m, tip, z=0.36, back=0.06, n=11):
+    """A tall feather standing at the brow: a pale quill, barbs parted along its edges."""
+    R = [' '.join(f'{x:.3f},{hi+(lo-hi)*t:.3f},{z-back*(1-t)**2+0.03*math.cos(x/w*1.5):.3f}' for x in (-w, -w / 2, 0, w / 2, w)) for t in (0, 0.25, 0.5, 0.75, 1)]; pr = lambda t: 50 * min(1, (t * 3.2) ** 0.6) * (1 - 0.72 * max(0, t - 0.55) / 0.45); L = [(0, -3)]
+    for i in range(n): t0, t1 = i / n, (i + 1) / n; L += [(pr(t0 + 0.6 / n), 80 * (t0 + 0.45 / n)), (pr(t1) * 0.95, 80 * t1 - 0.5), (pr(t1) * 0.62, 80 * t1 - 3.0)]
+    with form(*R, **ONH, thick=0.014, step=(12, 9)):
+        P(' '.join(f'{x:.1f},{y:.1f}' for x, y in L + [(3, 82), (-3, 82)] + [(-x, y) for x, y in L[:0:-1]]), m, t=5, b=4); Z('~-30,-2 30,-2 40,26 -40,26', 1.25, 6); Z('~-30,52 30,52 20,80 -20,80', 0.8, 6)
+        for i in range(n * 2): y = 80 * (i + 1.2) / (n * 2); q = pr(y / 80); I2(f'~2,{y+5:.1f} {q*0.5:.1f},{y+1.5:.1f} {q*0.96:.1f},{y-3:.1f}', 1.0, D(m, 0.62) if i % 2 else tip)
+        I('~0,2 1,40 0,82', 3.6, D(m, 0.5)); I('~0,2 1,40 0,82', 2, tip)
+def wound(m, inner, fm, ft, gm, gs):
+    """The two turbans (Spellweaver's, the Zulian Headdress): cloth crossed over at the brow, wound down over the ears and the nape, a stone where it crosses and one feather."""
+    with helm(off=0.03, bulge=lambda x, y: 0.03 + 0.06 * np.exp(-((y - 70) / 50) ** 2) + 0.03 * np.exp(-(x / 60) ** 2 - ((y - 66) / 30) ** 2) + 0.010 * np.sin((y + np.abs(x) * 0.10) / 11) * (y > 12) - 0.035 * np.clip((y - 140) / 50, 0, 1)):
+        P('~-104,76! 0,68 104,76! 106,132! 60,123 0,120 -60,123 -106,132!', inner, t=2, b=2); [S(q, 5, 0.45, 0.45) for q in ('~-90,108 0,98 90,108', '~-90,120 0,109 90,120')]
+        P2('~0,80! 26,88 56,104 82,132 99,176! 110,190! 134,184! 200,194 304,196! 304,-4! 0,-4!', m, t=7, b=7)
+        g = np.random.default_rng(4)
+        for i, (y0, y1, y2) in enumerate(((72, 154, 172), (62, 128, 142), (50, 98, 112), (38, 68, 80), (22, 40, 48))): w = g.uniform(7, 13); S2(f'~{6+i*3},{y0} 50,{y0+(y1-y0)*0.28:.0f} 96,{y0+(y1-y0)*0.72:.0f} 140,{y1} 220,{y2-4} 300,{y2}', w, 0.34, 0.5); S2(f'~{30+i*4},{y0+8} 80,{y0+(y1-y0)*0.6+4:.0f} 130,{y1-14}', 4, 0.3, 0.4); S2(f'~150,{y1-14} 210,{y2-20} 280,{y2-14}', 4, 0.3, 0.4)
+        Z2('~94,130 120,124 126,190 100,190', 0.72, 6); Z2('~10,0 90,0 140,40 60,40', 1.2, 10); I2('~98,176 82,133 56,105 26,89 0,81', 1.6, D(m, 1.5))
+    stone('0,1.95,0.485', 0.105, 0.235, gm, gs, 0.055); feather(2.04, 2.62, 0.15, fm, ft, z=0.46, back=0.20)
+def swept(rm, pn, dk, fil):
+    """Doan's mantle and the Blackwing Cabal's: a saddle that turns up by the neck and at its outer lip, a filigreed panel in a dark band; a smaller one below it, its lip turned up higher."""
+    rl = lambda q, w=5: (I2(q, w * 1.7, D(rm, 0.35)), I2(q, w, rm), I2(q, w * 0.35, D(rm, 1.6)))
+    with sf(roof(0.60, 1.30, 0.44, 0.98, 0.22), roof(0.72, 1.28, 0.52, 0.98, 0.235), roof(0.80, 1.36, 0.58, 1.02, 0.235), roof(0.87, 1.55, 0.63, 1.08, 0.22)):
+        full(rm); P('~0,20! 30,20 42,22! 43,60! 26,58 0,46! -26,58 -43,60! -42,22! -30,20', dk, t=5, b=2); P('~0,24! 28,24 38,26! 39,55! 25,52 0,38! -25,52 -39,55! -38,26! -28,24', pn, t=4, b=3); [ln(q, 1.8, fil) for q in ('~36,30 28,34 32,42 24,46', '~22,28 16,34 22,40 12,38', '~28,34 20,36')]; rl('~0,49 26,62 47,64', 3); Z2('~4,54 30,66 46,68 46,76 4,70', 1.3, 4); scr(-46, 60, 46, 80, rm, 16, 4)
+    with sf(roof(0.365, 1.66, 0.25, 0.94, 0.245), roof(0.42, 1.50, 0.28, 0.92, 0.265), roof(0.53, 1.40, 0.35, 0.92, 0.275), roof(0.64, 1.40, 0.43, 0.93, 0.27), roof(0.72, 1.53, 0.50, 1.0, 0.255)):
+        full(rm, 5, 6); Z('~-30,-2 30,-2 30,12 -30,12', 1.3, 5); Z('~-46,20 46,20 44,26 -44,26', 0.65, 3)
+        P('~0,18! 20,22 43,20! 44,62! 22,60 0,55! -22,60 -44,62! -43,20! -20,22', dk, t=6, b=2); P('~0,26! 18,28 35,26! 37,56! 20,54 0,49! -20,54 -37,56! -35,26! -18,28', pn, t=5, b=3); I('~0,26 18,28 35,26 37,56 20,54 0,49 -20,54 -37,56 -35,26 -18,28', 1.6, fil, closed=True)
+        [I2(f'9,{27+0} 9,51', 1.6, fil) if i == 0 else I2('13,27 13,52', 1.2, D(fil, 0.7)) for i in (0, 1)]; [ln(q, 1.7, fil, 1.4) for q in ('~14,45 20,48 25,43 21,38 17,41', '~21,38 26,31 32,33 31,40 27,38', '~31,40 34,46 29,52 26,48', '~14,45 8,41 10,33 16,31 18,35', '~8,41 2,44', '~25,43 31,40', '~20,48 21,53', '~10,33 4,30')]
+        rl('~50,70 24,68 0,62 0,62', 2.6); rl('~49,16 22,18 0,14 0,14', 2); scr(-48, 0, 48, 14, rm, 14, 2); scr(-48, 68, 48, 80, rm, 14, 3); [S2(q, 6, 0.4, 0.45) for q in ('~10,2 18,8 22,16', '~34,2 36,10 42,16', '~30,66 34,74', '~46,24 46,58')]
+def lf(a, b, w, out, m, e=None, **k): leaf(at_(a), at_(b), w, out, m, e, **k)
+def gilt(vi, si, go, w=3.0):
+    """Phrenic Power's plates and Maz'Nadir's: violet before and behind, silver over the ridge and along the lip, a gold zigzag between."""
+    rl = lambda q, w=w: (I2(q, w * 1.8, D(go, 0.4)), I2(q, w, go), I2(q, w * 0.4, D(go, 1.5)))
+    full(go, 5, 6); P('~-44,14! 0,14 44,14! 45,70! 0,71 -45,70!', si, t=4, b=3); P2('~16,16! 44,14! 45,56! 10,57! 19,40! 13,30!', vi, t=4, b=3); [S2(q, 9, 0.35, 0.5) for q in ('~22,20 30,34 28,52', '~38,18 40,34 38,50', '~4,18 8,28 4,40')]; Z2('~24,20 38,20 38,38 26,40', 1.25, 6)
+    rl('19,15 12,30 0,24 0,24'); rl('12,30 20,40 9,57'); rl('9,57 45,56', w * 1.1); rl('9,57 0,50 0,50', w); [S2(q, 5, 0.4, 0.4) for q in ('~10,61 16,68', '~24,60 28,69', '~38,60 40,69')]; I2('~44,15 45,69', 1.4, D(go, 0.4)); I2('~0,13 44,13', 1.4, D(go, 0.4)); I2('~0,72 45,71', 1.4, D(go, 0.4)); I2('~0,4 48,4', 1.6, D(go, 1.5)); I2('~48,2 48,78', 1.4, D(go, 1.4)); scr(-48, 0, 48, 13, go, 14, 5); scr(-48, 71, 48, 80, go, 12, 6); scr(-12, 14, 12, 66, si, 14, 8)
+def shroud(cl, st, cr, fu):
+    """Mantle of the Locusts and of the Extensive Mind: a riveted steel dome under a shroud torn to strips, each weighted with a crystal; a band of blue light round its foot, fur below it, and before and behind a steel plate hung on a chain."""
+    R = (roof(0.45, 1.52, 0.33, 1.02, 0.25, bow=0.05), roof(0.62, 1.44, 0.46, 0.94, 0.285, bow=0.05), roof(0.79, 1.27, 0.61, 0.88, 0.29, bow=0.05), roof(0.91, 1.04, 0.75, 0.83, 0.255, bow=0.05)); up = lambda k: [' '.join('{:.3f},{:.3f},{:.3f}'.format(0.45 + (float(x) - 0.45) * k, 0.9 + (float(y) - 0.9) * k, float(z) * k) for x, y, z in (q.split(',') for q in r.split())) for r in R]
+    with sf(roof(0.86, 1.06, 0.69, 0.85, 0.24, bow=0.05), roof(0.92, 0.93, 0.79, 0.74, 0.25, bow=0.05), step=(20, 30)): L = ' '.join(f'{x},{84 if i % 2 else 60}!' for i, x in enumerate(range(50, -51, -4))); P('-50,0! 50,0! ' + L, fu, t=4, b=2, pat=('fur', 7)); [S(f'~{x},6 {x+1},40 {x-1},70', 4, 0.45, 0.6) for x in range(-46, 50, 8)]
+    with sf(*R, step=(13, 16)):
+        full(st, 5, 5); Z('-50,36 50,36 50,42 -50,42', 0.6, 2); [(I(f'~-50,{y} 0,{y} 50,{y}', 2.4, D(st, 0.4)), I(f'~-50,{y+2} 0,{y+2} 50,{y+2}', 1.2, D(st, 1.5))) for y in (40, 58)]; [O2(x, y, 2.0, D(st, 1.5)) for x in (8, 24, 40) for y in (49, 30)]; scr(-48, 2, 48, 60, st, 40, 3)
+        P('-50,61! 50,61! 50,74! -50,74!', D(cr, 0.6), t=4, b=2); P('-50,63! 50,63! 50,72! -50,72!', cr, t=5, b=5); [I(f'~{x},62 {x+3},67 {x-1},73', 1.4, D(cr, 0.45)) for x in range(-46, 48, 7)]; [I(f'~{x},63 {x+2},68', 1.2, D(cr, 1.7)) for x in range(-43, 48, 11)]; P('-50,74! 50,74! 50,83! -50,83!', st, t=7, b=4); I('-50,76 50,76', 1.2, D(st, 1.6))
+    with sf(*up(1.045), thick=0.018, step=(16, 14)):
+        P('~-50,0! 50,0! 50,18! 44,26 30,22! 0,26! -30,22! -44,26 -50,18!', cl, t=5, b=4); [S2(q, 6, 0.4, 0.55) for q in ('~4,2 10,12 20,20', '~18,1 26,10 40,18', '~34,1 40,8 48,12', '~2,14 8,20 14,24')]; P2('~0,18! 10,20! 0,27!', D(st, 1.2), t=7, b=3)
+        for x0, x1, y0, y1 in ((38, 44, 16, 62), (26, 33, 18, 60), (14, 21, 20, 58)):
+            P2(f'~{x0-3},{y0-4}! {x0+8},{y0-4}! {x1+4},{(y0+y1)/2-4} {x1+4},{y1-6}! {x1-4},{y1-6}! {x1-5},{(y0+y1)/2-2}', cl, t=5 + (x0 % 3) * 0.4, b=4); S2(f'~{x0+3},{y0} {x1+1},{(y0+y1)/2} {x1},{y1-8}', 4, 0.5, 0.6); S2(f'~{x0-1},{y0+2} {x1-3},{(y0+y1)/2}', 2.6, 0.45, 0.4)
+            P2(f'{x1-5},{y1-7} {x1+5},{y1-7} {x1+3.4},{y1+3} {x1},{y1+8} {x1-3.4},{y1+3}', D(st, 1.4), t=9, b=2.5); P2(f'{x1-1.6},{y1-5} {x1+2.6},{y1-1} {x1},{y1+5} {x1-3},{y1-1}', cr, t=10, b=2)
+        for y in (30, 42): P(f'~-18,{y+11}! -9,{y+3} 0,{y}! 9,{y+3} 18,{y+11}! 9,{y+9} 0,{y+7}! -9,{y+9}', D(cl, 0.9), t=5, b=3); P(f'~-10,{y-1}! 0,{y-6} 10,{y-1}! 5,{y+3} 0,{y+1}! -5,{y+3}', D(st, 1.25), t=6, b=2.5)
+    with sf(roof(0.375, 1.80, 0.29, 1.02, 0.262), roof(0.405, 1.70, 0.31, 1.0, 0.282), roof(0.46, 1.56, 0.35, 1.0, 0.29)): full(D(st, 1.3), 6, 6); I('~-50,14 0,14 50,14', 1.8, D(st, 0.45)); I('~-50,6 0,6 50,6', 1.6, D(st, 1.9)); P('~-20,-3! 20,-3! 16,83! -16,83!', cl, t=8, b=4); [S(q, 5, 0.4, 0.5) for q in ('~-9,0 -7,40 -9,80', '~7,0 9,40 6,80')]; [O2(x, 40, 2.4, D(st, 1.7)) for x in (28, 42)]; scr(-48, 0, 48, 80, D(st, 1.3), 24, 4)
+    for s in (1, -1):
+        rw = lambda o0, o1, u0, u1, z, n=5: [' '.join(f'{o0+(o1-o0)*t:.3f},{u0+(u1-u0)*v:.3f},{s*(z+0.02*math.sin(math.pi*t)):.3f}' for t in np.linspace(0, 1, n)) for v in (0, 0.5, 1)]
+        with sf(*rw(0.22, 0.47, 0.98, 0.66, 0.285), step=(30, 30)): P('-46,4! 46,4! ' + ' '.join(f'{x},{y}!' for x, y in ((40, 24), (48, 36), (38, 46), (44, 60), (30, 62), (28, 78), (14, 70), (4, 82), (-8, 70), (-20, 80), (-26, 64), (-42, 66), (-36, 48), (-50, 38), (-40, 26))), fu, t=4, b=2, pat=('fur', 7)); [S(q, 4, 0.5, 0.5) for q in ('~10,30 16,56 14,70', '~-14,30 -20,52 -24,70', '~24,20 38,30', '~-24,20 -38,34')]
+        with sf(*rw(0.25, 0.44, 1.0, 0.72, 0.31)): P('-10,0! 14,0! 40,18! 44,60! 8,80! -40,64! -44,26!', D(st, 1.25), t=6, b=5); I('-10,4 13,4 36,21 40,58 8,75 -36,61 -40,28 -10,4', 1.8, D(st, 1.8)); [(O(x, y, 5, D(st, 0.5)), O(x, y, 4, D(st, 1.7))) for x, y in ((0, 24), (4, 58), (-22, 44))]; scr(-38, 10, 38, 66, D(st, 1.25), 16, 5)
+        for i in range(3): u = 1.13 - i * 0.05; sh(' '.join(f'{0.345+0.028*math.cos(a)*(1 if i%2 else 0.3)+i*0.004:.3f},{u+0.034*math.sin(a):.3f},{s*(0.305+0.028*math.cos(a)*(0.2 if i%2 else 1)):.3f}' for a in np.linspace(0, 6.28, 7)), [0.010, 0.010], D(st, 1.5), sides=3, rings=7)
+    [halo(at_(f'{x},{u},{z}'), r, '2038c0', alpha=0.28) for x, u, z, r in ((0.86, 1.36, 0.14, 0.24), (0.80, 1.5, -0.10, 0.26), (0.95, 1.2, -0.05, 0.22))]; [halo(at_(f'0.90,0.93,{z}'), 0.13, '30d0f0', alpha=0.28) for z in (0.15, 0, -0.15)]
 
 with suit('cloth100', 'mage'):
-    with helm(off=0.028, snug=0.008): X('head', 82, 112, 'cloth:a09870', t=4, b=4); [S(q, 7, 0.4, 0.45) for q in ('~-294,92 -80,88 0,94 80,88 294,92', '~-294,102 -80,104 0,100 80,104 294,102')]; O(0, 96, 18, 'gem:1c8c3c', set='bone:c8c09c', ry=15)   # Eye of Theradras
-    winged('cloth:7c1418', 'steel:8c606c', 'leather:70407c')   # Mantle of Doan
+    with helm(off=0.012):   # Eye of Theradras: a folded band of pale cloth low on the brow, a great round green stone in it
+        P2('~0,86! 60,88 140,92 304,98! 304,128! 140,124 60,121 0,121!', 'cloth:b4a67c', t=6, b=5); [S2(q, 6, 0.5, 0.5) for q in ('~0,96 60,98 140,101 294,107', '~20,108 60,107 140,112 294,117', '~26,115 90,114 200,122')]; Z2('~0,87 140,93 294,99 294,104 140,98 0,92', 1.25, 2); [S2(q, 5, 0.4, 0.4) for q in ('~22,92 40,104 70,118', '~22,116 44,104 80,92')]
+    stone('0,1.845,0.43', 0.10, 0.16, 'gem:149038', 'bone:a89c70', 0.05)
+    swept('steel:7c4c98', 'cloth:a01412', 'leather:2a2014', 'cloth:b4588c')   # Mantle of Doan
     DS, DG = 'cloth:2c2430', 'gold:a8701c'
     with ch(DS, DG, DS, DS):   # Death Speaker Robes: gold cowl, flamed bands
         [S2(q, 9) for q in ('~8,40 40,46 80,40', '~14,56 50,60 84,52', '~40,20 60,36 86,24')]; P('~-70,-6! -20,-6! 0,14 20,-6! 70,-6! 50,20 0,40! -50,20', DG, t=6, b=4); [S(q, 7) for q in ('~-50,4 0,24 50,4', '~-40,14 0,32 40,14')]; X('torso', 70, 78, DG, t=5, b=2.5); zig(78, 12, DG, 22, h=4, t=4); [X('torso', y, y + 4, DG, t=5, b=1.5) for y in (98, 114)]
@@ -19,9 +92,12 @@ with suit('cloth100', 'mage'):
     with bt('leather:201820', None, None, [(56, 0.02), (90, 0.004), (150, 0)], (56, 64), 'black:0c0a0c'): X('boot', 56, 68, 'leather:28202c', t=4, b=3); X('boot', 72, 90, 'leather:4c2c1c', t=3, b=2); X('boot', 77, 85, 'leather:201820', t=4, b=2); P('-5,68 5,68 5,108 -5,108', 'leather:2c2028', t=5, b=2); lace(0, 70, 106, 9, 'copper:a86c3c', 5, 1.6); toe('leather:241c24', 134, 3)   # Kayser's Boots of Precision
 
 with suit('cloth101', 'mage'):
-    turban('cloth:3c40a8', 'cloth:7c241c', 'cloth:c03820', 'gem:a86c1c')   # Spellweaver's Turban
-    with pd('leather:14141c', 'steel:5c5c68', 1, 2.6, 'leather:1c1c26', long=0.33, wide=0.38, start=16, end=-40): [ln(q, 2, 'steel:44444e') for q in ('~0,0 0,58', '~-24,4 -20,50', '~24,4 20,50')]   # Flameseer Mantle: black points
-    blade('-0.17,1.24 0.17,1.24 0.12,1.46 0.02,1.62 -0.06,1.46', 'leather:16161e', slot='shoulders', on='upperarm.l', both=True, x=0.20, thick=0.02); [horn(f'0.44,{y},{z} 0.58,{y+0.02},{z*1.2} 0.74,{y+k},{z*1.3}', [0.09, 0.06, 0.003], 'leather:1a1a22', slot='shoulders', on='upperarm.l', flat=0.35, sides=5) for y, z, k in ((1.30, 0.08, 0.06), (1.30, -0.08, 0.06), (1.22, 0.0, -0.06))]
+    wound('cloth:3440b0', 'cloth:8c2420', 'cloth:d03c1c', 'cloth:e8a878', 'gem:b87c1c', 'gold:c08c38')   # Spellweaver's Turban
+    BKS, GRE = 'steel:0a0d16', 'steel:66718a'   # Flameseer Mantle: black plates that all spring from one point before and one behind, each edged in a cut bevel of grey steel, the last a long point out past the arm
+    def bev(y0, y1, up=1): P(f'~-50,{y0}! 0,{y0} 50,{y0}! 50,{y1}! 0,{y1} -50,{y1}!', GRE, t=8, b=5); m_ = (y0 + y1) / 2; I(f'~-50,{m_} 0,{m_} 50,{m_}', 1.6, D(GRE, 1.55)); Z(f'~-50,{m_ if up else y0} 50,{m_ if up else y0} 50,{y1 if up else m_} -50,{y1 if up else m_}', 0.62, 1.5); scr(-46, y0, 46, y1, GRE, 16, int(y0) + 3)
+    with sf(roof(0.52, 1.27, 0.35, 0.96, 0.225), roof(0.66, 1.24, 0.38, 0.94, 0.24), roof(0.78, 1.20, 0.40, 0.92, 0.25), roof(0.93, 1.17, 0.42, 0.90, 0.255), step=(9, 9)): full(BKS); bev(50, 82, 0); [S2(q, 7, 0.5, 1.2) for q in ('~2,14 20,20 44,40', '~2,34 20,38 46,48')]; I2('~0,48 20,48 50,48', 2, 'black:08090c')
+    with sf(roof(0.42, 1.38, 0.32, 0.97, 0.235), roof(0.54, 1.34, 0.35, 0.95, 0.25), roof(0.64, 1.33, 0.37, 0.93, 0.262), roof(0.76, 1.38, 0.39, 0.91, 0.265), step=(9, 9)): full(BKS); bev(56, 82); [S2(q, 7, 0.5, 1.2) for q in ('~2,10 20,20 44,44', '~2,30 20,36 46,50')]; I2('~0,54 20,54 50,54', 2, 'black:08090c')
+    with sf(roof(0.365, 1.60, 0.29, 1.0, 0.24), roof(0.41, 1.48, 0.32, 0.96, 0.262), roof(0.47, 1.40, 0.35, 0.93, 0.272), step=(9, 9)): full(GRE, 6, 6); I('~-50,34 0,34 50,34', 2, D(GRE, 1.6)); Z('~-50,38 50,38 50,80 -50,80', 0.55, 3); S2('~2,12 20,18 46,16', 6, 0.35, 0.4); scr(-46, 2, 46, 34, GRE, 20, 9)
     FA, FO, FP = 'cloth:37302b', 'gold:b2a66c', 'cloth:b3b3a9'
     with ch(FA, FO, FA, FA):   # Farraki Ceremonial Robes: sand gold on umber, a priest's bib of beads
         P('~-54,-4! 54,-4! 44,30 0,58! -44,30', FP, t=5, b=3); [ln(f'~{-w},{y} 0,{y+20} {w},{y}', 3.4, m) for w, y, m in ((50, 2, FO), (44, 14, 'cloth:8c4c2c'), (36, 26, FO))]; O(0, 40, 6, 'gem:2c8c94', set=FO); [S2(q, 9) for q in ('~20,60 40,66 80,56', '~16,80 40,84 80,76')]; X('torso', 92, 100, FO, t=5, b=2.5); zz('torso', 107, 4, FO, 18, 2)
@@ -38,8 +114,8 @@ with suit('cloth101', 'mage'):
         X('boot', 32, 48, 'leather:1c1012', t=4, b=3); [S(f'~-60,{y} 0,{y+4} 60,{y}', 8) for y in (56, 64)]; P('~-14,104! -17,84 0,62! 17,84 14,104! 8,104! 9,86 0,76! -9,86 -8,104!', 'gold:7c5c1c', t=6, b=2, pat=('scales', 5)); ln('~0,82 0,102', 3, 'gold:7c5c1c'); P2('~30,70! 60,74! 60,80! 32,76!', 'leather:1c1012', t=5, b=2); X('boot', 102, 107, 'leather:2c1410', t=5, b=2); [ln(q, 2.6, 'leather:2c0c0a') for q in ('~-44,120 0,112 44,120', '~0,112 0,134')]; toe('leather:3c1410', 138, 3)
 
 with suit('cloth102', 'mage'):
-    turban('cloth:b01c1c', 'cloth:5c1010', 'cloth:b8b4a4', 'gem:5c2ca0')   # Zulian Headdress
-    winged('leather:1c1a1c', 'steel:6c6c74', 'steel:646470')   # Mantle of the Blackwing Cabal
+    wound('cloth:bc1c18', 'cloth:b8ac88', 'cloth:c4bea4', 'cloth:f4f0dc', 'gem:4c20a8', 'silver:a8a4b8')   # Zulian Headdress
+    swept('steel:767b86', 'steel:3a3f44', 'leather:2c241c', 'silver:9aa49c')   # Mantle of the Blackwing Cabal
     WG, WC, WB_ = 'cloth:3c7c1c', 'bone:d8ccb0', 'cloth:7c4c14'
     with ch(WB_, 'gold:c89c3c', WG, WB_):   # Embrace of the Wind Serpent
         P2('~16,-4! 104,-4! 104,60 60,70 20,40!', WG, t=4, b=2, pat=('drake', 14, 14)); P2('~2,20! 40,50 36,96! 2,100!', 'leather:4c2410', t=3, b=2); P('-20,28 20,28 18,40 -18,40', WC, t=5, b=2.5); [I(f'-19,{y} 19,{y}', 1.8, 'gold:a87c2c') for y in (34, 62, 80)]; [I2(q, 5, WC) for q in ('~14,-4 24,40 14,70 10,100',)]; [I2(q, 2, 'gold:c89c3c') for q in ('~19,-4 29,40 19,70 15,100',)]; P2('~66,34! 90,24! 88,70! 60,72!', WB_, t=5, b=3); X('torso', 98, 126, WC, t=6, b=3); [I(f'~-200,{y} 0,{y+3} 200,{y}', 2, 'gold:a87c2c') for y in (104, 111, 118)]
@@ -54,12 +130,23 @@ with suit('cloth102', 'mage'):
     with boots(): X('boot', 92, 156, 'cloth:5c90b8', t=1.5, b=2); [S(q, 7) for q in ('~-30,100 0,108 30,100', '~-30,112 0,118 30,112')]; P('~-50,134! -20,126 0,116 20,126 50,134! 50,144! 16,136 0,128 -16,136 -50,144!', 'cloth:141c6c', t=5, b=3); X('boot', 148, 156, 'cloth:14205c', t=6, b=3); P2('~40,120! 66,116! 66,150! 48,150!', 'cloth:141c6c', t=4, b=3)   # Shimmering Geta
 
 with suit('cloth103', 'mage'):
-    hood('cloth:5c0c0c', 'cloth:8c2420', 'cloth:b89890', 'cloth:7c1010')   # Demonfang Ritual Helm: a horned beast's skull over a red cowl
-    with helm(off=0.05, bulge=lambda x, y: 0.04 * np.exp(-(x / 60) ** 2 - ((y - 96) / 26) ** 2) + CAP(0.02, 20)(x, y)):
-        P('~-120,30! -60,10 0,4 60,10 120,30! 116,96! 70,112 40,128! 0,140 -40,128! -70,112 -116,96!', 'bone:b8ac94', t=4, b=6, dome=True); [P(f'~{s*20},86! {s*50},62 {s*84},66! {s*74},92 {s*36},102!', 'black:140c08', t=5, b=2) for s in (1, -1)]; [P(f'~{s*30},88! {s*54},72 {s*76},72! {s*64},88 {s*40},95!', 'glow:f07818', t=6, b=1) for s in (1, -1)]; [P(f'~{s*4},112! {s*14},106 {s*10},126!', 'black:140c08', t=6, b=1) for s in (1, -1)]; [S(q, 8, 0.5, 0.4) for q in ('~-60,40 0,30 60,40', '~-30,60 0,70 30,60')]; I('~0,8 -4,40 2,70', 2, 'bone:6c5c48')
-        [P(f'~{s*46},120! {s*60},116! {s*62},170 {s*44},216! {s*48},170', 'bone:d8ccb0', t=9, b=3) for s in (1, -1)]
-    horn('0.30,1.92,0.06 0.50,2.02,0.04 0.62,2.18,0.02 0.60,2.38,0.02 0.50,2.52,0.04', [0.10, 0.09, 0.075, 0.055, 0.02], 'horn:8c7c68', rings=9); [horn(f'{x},{y},0.16 {x*1.1},{y+0.12},0.13 {x*1.05},{y+0.24},0.10', [0.05, 0.035, 0.003], 'glow:4ce83c', sides=5) for x, y in ((0.12, 2.02), (0.22, 1.98))]
-    petals('cloth:4c2c94', 'steel:646468', 'gold:c89828')   # Mantle of Maz'Nadir
+    RC, BO = 'cloth:7c0c0c', 'bone:cabf9c'   # Demonfang Ritual Helm: a horned beast's skull pulled down over a red cowl, its fangs before the wearer's face, green fire over its eyes
+    with helm(off=0.03, bulge=lambda x, y: 0.05 * np.clip((y - 180) / 70, 0, 1) + NOSE(x, y), thick=0.02):
+        P2('~46,96! 304,96! 304,248! 200,250 110,266! 40,284 0,300! 0,276! 34,244 54,190!', RC, t=3, b=4); [S2(q, 11, 0.45, 0.5) for q in ('~70,120 80,180 50,262', '~100,120 120,190 100,262', '~150,120 160,190 150,262', '~210,120 206,190 214,262', '~260,120 270,190 256,262')]
+        P('~-54,166! -20,160 0,156 20,160 54,166! 54,196 34,238 0,268! -34,238 -54,196', D(RC, 0.8), t=2, b=3); [S2(q, 7, 0.45, 0.4) for q in ('~2,166 20,186 44,176', '~2,190 20,208 46,200', '~2,214 16,228 34,222')]; P2('~0,186! 10,200 0,230!', D(RC, 0.45), t=3, b=2); [I2(q, w, m) for w, m in ((8, D(RC, 0.5)), (5, 'cloth:c81c18'), (3, 'cloth:e0d8d4')) for q in ('~48,104 58,150 56,192 36,240 0,276',)]; I('0,268 0,296', 3, 'cloth:e0d8d4')
+    with helm(off=0.05, thick=0.05, bulge=lambda x, y: 0.02 + 0.15 * np.exp(-(x / 62) ** 4 - ((y - 116) / 38) ** 4) + 0.05 * np.exp(-((np.abs(x) - 34) / 20) ** 2 - ((y - 74) / 12) ** 2) + 0.03 * np.exp(-((np.abs(x) - 26) / 14) ** 2 - ((y - 128) / 10) ** 2)):
+        P2('~0,-4! 304,-4! 304,134! 260,140 200,130 150,140! 120,130 96,138! 74,134 56,144! 30,136 14,142! 0,138!', BO, t=5, b=7, dome=True); Z('~-60,20 60,20 50,48 -50,48', 1.25, 8); [S2(q, 7, 0.4, 0.45) for q in ('~70,60 110,90 120,120', '~90,30 150,60 170,120', '~200,30 220,80 210,126', '~260,40 270,90 260,130', '~10,14 16,34 8,54')]; [I2(q, 1.4, D(BO, 0.5)) for q in ('~120,30 128,50 122,70 134,90', '~180,70 190,84 184,104', '~240,40 232,60 244,76', '~90,100 104,108 100,122')]; scr(-280, 0, 280, 120, BO, 60, 5)
+        P2('~8,100! 20,82 44,75 64,84! 62,102 44,114 22,114!', D(BO, 0.28), t=6, b=2); P2('~13,101! 30,90 58,87! 54,102 36,110 21,109!', 'glow:f04c10', t=7, b=1); P2('~23,102! 38,94 51,93! 46,102 33,106!', 'glow:ffe040', t=8, b=1); P2('~3,92! 14,77 40,66 68,75! 64,82 40,76 20,86!', D(BO, 1.15), t=12, b=5); P2('~0,104! 8,120! 3,126! 0,118!', 'black:140c0a', t=6, b=1); S2('~10,130 24,122 50,124', 5, 0.5, 0.5); S2('~14,138 36,134 60,136', 4, 0.5, 0.4)
+    [horn(p, r, BO, on='head', sides=8, rings=9) for p, r in (('0.13,1.80,0.50 0.155,1.66,0.565 0.15,1.52,0.56 0.125,1.39,0.50', [0.045, 0.048, 0.034, 0.003]), ('0.24,1.78,0.40 0.255,1.70,0.42 0.25,1.62,0.41', [0.03, 0.024, 0.003]))]
+    [horn(p, r, BO, both=False, sides=5, rings=3) for p, r in (('0,2.10,-0.18 0,2.20,-0.24', [0.06, 0.004]), ('0,2.0,-0.36 0,2.05,-0.47', [0.06, 0.004]), ('0,1.86,-0.42 0,1.86,-0.53', [0.055, 0.004]))]; horn('0.13,1.96,-0.38 0.15,1.98,-0.47', [0.045, 0.004], BO, sides=5, rings=3)
+    horn('0.27,1.93,0.02 0.42,1.96,0.0 0.53,2.04,-0.02', [0.12, 0.115, 0.105], 'bone:a49672', sides=8, rings=4)
+    ringed('0.51,2.02,-0.02 0.585,2.20,-0.05 0.585,2.44,-0.09 0.52,2.66,-0.10 0.42,2.86,-0.06', [0.095, 0.085, 0.066, 0.042, 0.003], 'horn:8c7460', 'horn:a4907c', n=9, t0=0.05, t1=0.8, w=0.03, up=0.006, slot='head', on='head', sides=8, rings=11)
+    [(flame(f'{x},{2.06+dy},0.36', h, w, c, slot='head', on='head', alpha=al), halo(f'{x},2.06,0.38', 0.11, '40ff30', slot='head', on='head', alpha=0.35)) for x, dy, h, w, c, al in ((0.17, 0, 0.26, 0.13, '28c820', 0.8), (0.20, 0.02, 0.18, 0.09, '80ff50', 0.8))]; halo('0.13,1.92,0.53', 0.09, 'ffa020', slot='head', on='head', alpha=0.4)
+    VI, SI, GO = 'cloth:6424a4', 'steel:8a8e98', 'gold:d09a20'   # Mantle of Maz'Nadir: a broad plate pointed below and turned up at the lip, gold-edged petals in silver and violet fanned under it
+    def pt(c): P('-39,-3! 39,-3! 39,62! 30,72! -30,72! -39,62!', c, t=8, b=4); S('0,2 0,68', 8, 0.4, 0.5); Z('~-36,4 -8,4 -8,60 -36,60', 1.25, 5); I2('45,0 45,76', 1.6, D(GO, 1.6))
+    for lay, zs, ou_ in ((0, (0.24, 0.12, 0.0, -0.12, -0.24), 0.95), (1, (0.18, 0.06, -0.06, -0.18), 0.93)):
+        for z in zs: c = VI if (abs(z) in (0.12, 0.18)) else SI; lf(f'{0.60-abs(z)*0.3},{1.14+lay*0.12-abs(z)*0.5},{z*0.9}', f'{ou_-abs(z)*0.7},{1.13+lay*0.16-abs(z)*0.6},{z*1.45}', 0.088, f'0.4,1,{z*2}', GO, None, prof=(0.85, 1.0, 0.8, 0.04), nicks=0, paint=lambda c=c: pt(c))
+    with sf(roof(0.37, 1.56, 0.29, 1.12, 0.245), roof(0.46, 1.46, 0.34, 0.98, 0.265), roof(0.58, 1.45, 0.45, 0.90, 0.285), roof(0.69, 1.52, 0.56, 1.02, 0.275), roof(0.77, 1.72, 0.64, 1.16, 0.25)): gilt(VI, SI, GO)
     AW, AP, AGD = 'cloth:c0bcc0', 'cloth:7c2c94', 'gold:c8a048'
     with ch(AP, AGD, AW, AP):   # Alanna's Embrace
         P2('~0,18! 30,34 60,40 104,30! 104,-4! 0,-4!', AW, t=4, b=5); [S2(q, 9, 0.35, 0.3) for q in ('~20,16 50,24 86,10',)]; [ln(q, 3, AGD) for q in ('~-60,2 0,24 60,2', '~-50,-2 0,14 50,-2')]; P('~0,18! 8,26 0,40! -8,26', 'gem:3ca82c', t=9, b=3); P('~-5,42! 5,42! 4,66! -4,66!', AGD, t=7, b=2); pl('~-40,72! -16,66 0,56 16,66 40,72! 44,96! 0,106 -44,96!', AGD, D(AGD, 1.3), 6, 4, 2.6); [ln(q, 2.4, 'gold:7c5c20') for q in ('~-30,78 -14,84 0,72 14,84 30,78', '~-30,92 0,98 30,92')]; gem(0, 62, 4, 'gem:3ca82c', AGD, 5); [ln(f'~-200,{y} 0,{y+4} 200,{y}', 2.6, AGD) for y in (106, 114)]
@@ -74,8 +161,15 @@ with suit('cloth103', 'mage'):
     with bt('cloth:182c84', None, None, WIDE, (34, 38), 'leather:5c3414'): X('boot', 34, 62, 'cloth:1c3090', t=4, b=4); P('~-66,38! -30,50 0,42 30,50 66,38! 66,52! 30,60 0,50 -30,60 -66,52!', 'cloth:4c2c94', t=6, b=4); X('boot', 58, 70, 'leather:6c4420', t=7, b=3); [O(x, 64, 3, 'steel:b0a898') for x in range(-55, 60, 22)]; X('boot', 70, 100, 'cloth:143c50', t=3, b=2); [S(f'~-40,{y} 0,{y+4} 40,{y}', 7) for y in (78, 88)]; P('~-40,102! 0,96 40,102! 36,116 0,122! -36,116', 'cloth:4c2890', t=5, b=3); toe('leather:5c3818', 140, 4)   # Betrayer's Boots
 
 with suit('cloth104', 'mage'):
-    [horn(f'{0.35*math.sin(a):.3f},2.14,{0.35*math.cos(a)+0.02:.3f} {0.35*math.sin(a+0.4):.3f},2.14,{0.35*math.cos(a+0.4)+0.02:.3f}', [0.05, 0.05], 'steel:3c5054' if k % 2 else 'steel:4c3c50', both=False, sides=5) for k, a in enumerate(np.arange(0, 6.28, 0.3491))]; horn('0,2.03,0.38 0,2.17,0.42 0,2.33,0.38', [0.01, 0.085, 0.004], 'gem:e02c58', both=False, sides=6); horn('0,1.99,0.35 0,2.16,0.37 0,2.39,0.34', [0.01, 0.12, 0.004], 'steel:b090a0', both=False, sides=6, flat=0.4); [horn(f'{x},{y0},{z} {x*1.12},{y0-0.04*s},{z} {x},{y0-0.16*s},{z}', [0.03, 0.055, 0.003], 'glow:c030e8', sides=5) for x, z in ((0.28, 0.22), (0.35, -0.10)) for y0, s in ((2.12, 1), (2.18, -1))]   # Headdress of the High Potentate: a ring that floats over the head
-    petals('cloth:5830a4', 'steel:646468', 'gold:c08c1c')   # Mantle of Phrenic Power
+    RS, TL, VG = 'steel:6c6470', 'steel:245054', 'c040ff'   # Headdress of the High Potentate: a ring of steel that floats over the head, a pointed red stone at its front, red and violet light burning under it
+    with form(around(2.345, 0.31, 0.31, 0.02, n=17), around(2.285, 0.365, 0.365, 0.02, n=17), around(2.21, 0.34, 0.34, 0.02, n=17), **ONH, thick=0.045, step=(6, 26)):
+        full(RS, 5, 5); [(P(f'{s*7},8! {s*19},6! {s*19},72! {s*7},74!', D(TL, 0.45), t=6, b=2), P(f'{s*8.5},14! {s*17.5},12! {s*17.5},64! {s*8.5},66!', TL, t=7, b=4), I(f'~{s*9},36 {s*13},30 {s*17},38', 1.4, D(TL, 1.7)), [P(f'{s*x-1.5},-3! {s*x+1.5},-3! {s*x+1.5},83! {s*x-1.5},83!', D(RS, 1.4), t=8, b=3) for x in (20.5, 33, 46)], [S(f'~{s*x},10 {s*x+1},40 {s*x},70', 4, 0.4, 0.4) for x in (26, 39)]) for s in (1, -1)]; I('-50,5 50,5', 2, D(RS, 1.7)); I('-50,75 50,75', 2, D(RS, 0.5)); I('-50,40 50,40', 1, D(RS, 0.6)); scr(-50, 0, 50, 80, RS, 40, 2)
+    with form('-0.11,2.32,0.37 0,2.50,0.40 0.11,2.32,0.37', '-0.15,2.28,0.38 0,2.29,0.48 0.15,2.28,0.38', '-0.10,2.23,0.37 0,2.09,0.40 0.10,2.23,0.37', **ONH, thick=0.03, hard=True): full('steel:a894a4', 5, 5); I2('~2,2 46,38 2,78', 2.4, 'steel:e0ccdc'); P('0,12! 24,38! 0,68! -24,38!', 'black:300814', t=6, b=1); P('0,17! 19,38! 0,62! -19,38!', 'gem:e01c48', t=9, b=6); P('0,22! 10,36! 0,40! -10,36!', 'glow:ff90a8', t=10, b=2)
+    halo('0,2.15,0.46', 0.20, 'ff3028', slot='head', on='head', both=False, alpha=0.6); halo('0,2.29,0.49', 0.13, 'ff5070', slot='head', on='head', both=False, alpha=0.45); flame('0,2.38,0.38', 0.28, 0.12, 'ff4060', slot='head', on='head', both=False, alpha=0.4)
+    [(halo(f'{x},2.18,{z}', 0.15, VG, slot='head', on='head', alpha=0.7), halo(f'{x},2.18,{z}', 0.07, 'ffc0ff', slot='head', on='head', alpha=0.7), flame(f'{x},2.28,{z}', 0.26, 0.10, VG, slot='head', on='head', alpha=0.4)) for x, z in ((0.33, 0.14), (0.22, -0.28))]
+    VI, SI, GO = 'cloth:5c22a0', 'steel:868a94', 'gold:cc9420'   # Mantle of Phrenic Power: two broad plates one under the other, each folded over the shoulder to a peak at its lip
+    with sf(roof(0.62, 1.26, 0.46, 0.92, 0.245), roof(0.72, 1.24, 0.54, 0.86, 0.262), roof(0.83, 1.26, 0.66, 0.84, 0.262), roof(0.93, 1.40, 0.77, 0.90, 0.235)): gilt(VI, SI, GO, 3.4)
+    with sf(roof(0.365, 1.60, 0.26, 1.0, 0.245), roof(0.44, 1.48, 0.31, 0.92, 0.275), roof(0.60, 1.42, 0.43, 0.88, 0.29), roof(0.75, 1.55, 0.57, 0.95, 0.27)): gilt(VI, SI, GO)
     FRR = 'cloth:5c0808'
     with ch(FRR, LC2, FRR, FRR):   # Flowing Ritual Robes
         P2('~0,4! 50,-6! 40,30 10,60 0,80!', 'cloth:480808', t=4, b=3); I2('~50,-6 41,30 11,60 2,82', 5, LC); P('0,14 5,22 14,20 9,29 14,38 5,36 0,45 -5,36 -14,38 -9,29 -14,20 -5,22', 'gold:d8b060', t=9, b=3); lace(0, 48, 76, 7, 'gold:c8a868', 3, 1.8); [S2(q, 9) for q in ('~20,60 50,70 84,58', '~20,84 50,90 80,80', '~60,14 74,30 90,26')]; P('~-24,96! 0,84 24,96! 20,120 0,126! -20,120', LC, t=6, b=3); [ring(x, 106, 5, LC2, 1.8) for x in (-9, 9)]; [I2(q, 4, LC) for q in ('~24,96 50,104 84,98',)]
@@ -91,9 +185,18 @@ with suit('cloth104', 'mage'):
     with bt('leather:733f39', 'leather:4c332c', 'leather:4c332c', LOW, (66, 74)): zig(74, 9, 'leather:4c332c', 14, -66, 66, 4, t=4); [P(f'~0,{y-5}! 5,{y} 0,{y+5}! -5,{y}', 'crystal:00b8d5', t=6, b=2) for y in (90, 102, 114)]; [ln(q, 2.4, 'cloth:00a0bc') for q in ('~-40,120 0,126 40,120',)]; toe('leather:5c342e', 134, 3); [I(f'{x},{140} {x},154', 1.6, 'leather:4c332c') for x in (-18, 0, 18)]   # Windscale Moccasins
 
 with suit('cloth105', 'mage'):
-    hood('cloth:3c3048', 'bone:8c8864', 'bone:c8c498')   # Collar of Cho'gall: a bony frame, forked at the crown
-    [horn(q, r, 'bone:a8a478', flat=0.5, sides=6) for q, r in (('0.26,1.92,0.22 0.40,2.12,0.20 0.50,2.36,0.16', [0.07, 0.075, 0.10]), ('0.38,2.10,0.20 0.54,2.08,0.18 0.66,2.12,0.16', [0.05, 0.05, 0.065]), ('0.34,1.86,0.18 0.50,1.84,0.16 0.60,1.90,0.14', [0.05, 0.05, 0.06]))]; [horn(q, r, 'cloth:544460', flat=0.6, sides=6) for q, r in (('0.28,1.95,0.25 0.40,2.12,0.23 0.48,2.32,0.19', [0.03, 0.05, 0.06]),)]
-    locust('cloth:3c2c4c', 'silver:8c88a0', 'crystal:40a8e0', 'cloth:241c30')   # Mantle of the Locusts
+    CG, CP, CB = 'gold:b0a248', 'cloth:5c4458', 'bone:ae9c88'   # Collar of Cho'gall: a pointed cowl of dark cloth standing round the head, its gilt lip running down to two lapels, and behind it a great plate of cobbled bone forked like antlers
+    a_ = [(0.10, 1.13, 0.40), (0.27, 1.24, 0.36), (0.42, 1.44, 0.24), (0.475, 1.70, 0.12), (0.44, 1.97, 0.03), (0.29, 2.20, -0.02), (0.0, 2.38, -0.03)]; b_ = [(0.10, 1.16, -0.46), (0.22, 1.32, -0.47), (0.32, 1.60, -0.47), (0.42, 1.86, -0.47), (0.42, 2.0, -0.47), (0.28, 2.1, -0.47), (0.0, 2.16, -0.47)]
+    cow = lambda t: ' '.join(f'{s*(p[0]+(q[0]-p[0])*t+(0.07*math.sin(math.pi*t) if p[0] else 0)):.3f},{p[1]+(q[1]-p[1])*t:.3f},{p[2]+(q[2]-p[2])*t:.3f}' for s, L in ((-1, list(zip(a_, b_))), (1, list(zip(a_, b_))[-2::-1])) for p, q in L)
+    with form(cow(0), cow(0.25), cow(0.6), cow(1), **ONH, thick=0.03):
+        P('-52,-4! 52,-4! 52,84! -52,84!', CP, t=4, b=2); [S(f'~{x},12 {x*0.98:.1f},44 {x*0.96:.1f},80', 5, 0.4, 0.55) for x in range(-34, 36, 5)]; Z('~-20,2 20,2 14,40 -14,40', 1.3, 8)
+    lip = lambda L: ' '.join(f'{x:.3f},{y:.3f},{z:.3f}' for x, y, z in [(-x, y, z) for x, y, z in L] + L[-2::-1]); L0, L1 = [(0.11, 1.12, 0.43), (0.26, 1.33, 0.40), (0.365, 1.55, 0.29), (0.40, 1.80, 0.18), (0.36, 2.03, 0.10), (0.21, 2.21, 0.05), (0.0, 2.33, 0.04)], [(0.33, 1.06, 0.40), (0.47, 1.26, 0.35), (0.49, 1.52, 0.24), (0.485, 1.78, 0.12), (0.435, 2.03, 0.04), (0.265, 2.25, -0.01), (0.0, 2.42, -0.02)]
+    with form(lip(L0), lip([tuple((p + q) / 2 + (0.02 if k == 2 else 0) for k, (p, q) in enumerate(zip(u, v))) for u, v in zip(L0, L1)]), lip(L1), **ONH, thick=0.03, step=(6, 16)):
+        full(CG, 6, 6); [cells(q, CB, D(CP, 0.7), 5, 5 + i, t=9, long=4) for i, q in enumerate(('-48,16 -33,20 -26,36 -33,60 -48,64', '48,16 33,20 26,36 33,60 48,64'))]; I('-50,8 50,8', 2.4, D(CG, 1.6)); I('-50,72 50,72', 2.4, D(CG, 1.5)); I('~-26,40 0,44 26,40', 2, D(CG, 0.45)); scr(-30, 4, 30, 76, CG, 24, 3)
+    BP = fp(-0.8, 0.8, 2.72, 1.05); ou = '0,1.10! 0.20,1.32 0.33,1.66 0.40,1.90 0.55,1.95! 0.70,2.02! 0.74,2.18! 0.62,2.13 0.53,2.16 0.50,2.26 0.55,2.34! 0.72,2.40! 0.62,2.66! 0.36,2.50! 0.33,2.36 0,2.12!'; mi = lambda q: ' '.join((lambda a, b: ('-' + a if a[0] != '-' and float(a) else a.lstrip('-')) + ',' + b)(*p.split(',')) for p in q.split()[::-1]); allo = ou + ' ' + ' '.join(mi(ou).split()[1:-1])
+    with form(*(' '.join(f'{x:.3f},{u:.3f},{-0.50+0.06*abs(x)/0.8:.3f}' for x in np.linspace(-0.8, 0.8, 9)) for u in np.linspace(2.72, 1.05, 4)), **ONH, thick=0.045, step=(9, 9)):
+        P(BP(allo), CG, t=6, b=6); inn = ' '.join((lambda x, u: f'{x*0.86:.3f},{1.95+(u-1.95)*0.93-0.01:.3f}')(*(float(v) for v in p.rstrip('!').split(','))) + '!' * p.endswith('!') for p in allo.split()); cells(BP(inn), CB, D(CP, 0.8), 6.5, 7, t=8, long=1.6); q = BP('0,1.20 0,2.08'); I(q, 6, D(CG, 0.4)); I(q, 3.6, CG); I(q, 1.2, D(CG, 1.6)); q = BP(allo + ' 0,1.10'); I(q, 1.4, D(CG, 1.6))
+    shroud('cloth:54386c', 'steel:6e6c86', 'crystal:20a0d0', 'cloth:2c2030')   # Mantle of the Locusts
     CW, CY, CR_ = 'cloth:c8c8a0', 'cloth:c8981c', 'cloth:a83c0c'
     with ch(CW, CY, CW, CY):   # Crystal Webbed Robe
         P2('~50,-4! 104,-4! 104,24! 64,30 50,14', CY, t=5, b=4); P2('~0,50! 26,-4! 44,-4! 30,40 0,86!', CY, t=5, b=3); [ln(q, 3, CR_) for q in ('~26,-4 14,30 0,52', '~44,24 40,60 14,96', '~64,34 60,70 50,100', '~84,30 80,70 84,100')]; P2('~60,40! 88,34! 86,110! 62,110!', CY, t=4, b=3); X('torso', 96, 126, 'cloth:b0641c', t=5, b=3); [S(q, 7) for q in ('~-80,104 0,108 80,104', '~-80,114 0,118 80,114')]

@@ -1,10 +1,31 @@
 # The bosses' own cloth, sheets 106 to 111.
 from bosshide import *
+from suits_set_warrior import edge, scr, flat, fp, dish, leaf, ringed
+from suits_set_paladin import tilt, around, air, curl
+from suits_set_mage_a import cells
+from suits_boss_cloth import roof, sf, sh, at_, full, stone, lf, shroud, UPR, ONH
+# ── Helms and shoulders after WoW's models from every side ──
+HL = dict(slot='head', on='head')
+OPEN = ((0, 74), (44, 84), (82, 104), (100, 150), (98, 204), (70, 268))   # (the edge of a cowl's opening)
+def cowl(m, band, w=22, off=0.03, peak=0.05, foot=0.05, folds=0.45, top=0.03, under=None):
+    """A pointed cowl hung to the collar bone, its opening in a broad band of another stuff. Returned: the band's inner and outer edge."""
+    o = [(x + w * k, y - w * q) for (x, y), k, q in zip(OPEN, (0, 0.45, 0.9, 1.05, 1.1, 1.3), (1.15, 1.05, 0.55, 0.05, -0.05, 0))]; j = lambda L: ' '.join(f'{x:.1f},{y:.1f}' for x, y in L)
+    P2(f'~0,{74-w*0.5:.0f}! {j(o[1:-1])} {o[-1][0]:.0f},268! 150,262 200,258 304,256! 304,-4! 0,-4!', m, t=3, b=3); [S2(q, 11, folds * 0.8, folds) for q in ('~20,8 70,30 130,120', '~70,4 130,40 170,130', '~140,120 160,180 150,258', '~190,90 206,170 196,256', '~250,70 262,160 250,254', '~120,200 128,230 120,262')]; [Z2(q, 1.2, 10) for q in ('~150,40 200,40 210,130 170,140', '~20,0 90,0 100,50 30,40')]
+    if under: P2('~64,196! 92,206 80,240 60,292! 40,296! 58,250', under, t=1.5, b=2)
+    P2(f'~0,74! {j(OPEN[1:-1])} 70,268! {o[-1][0]:.0f},268! {j(o[1:-1][::-1])} 0,{74-w*1.15:.0f}!', band, t=7, b=4); return o
+COWLB = lambda peak=0.05, foot=0.05, back=0.05: (lambda x, y: peak * np.exp(-(x / 40) ** 2 - ((y - 40) / 34) ** 2) + 0.02 * np.exp(-((y - 20) / 40) ** 2) + foot * np.clip((y - 175) / 80, 0, 1) ** 1.3 + back * np.exp(-((y - 60) / 60) ** 2 - ((np.abs(x) - 294) / 90) ** 2))
+def onband(o, t):
+    """A point halfway across a cowl's band, t along it (0 its peak, 1 its foot), and which way it runs."""
+    q = np.array([((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(OPEN, o)]); d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))]); f = lambda u: np.array([np.interp(u * d[-1], d, q[:, i]) for i in (0, 1)]); p, v = f(t), f(min(1, t + 0.03)) - f(max(0, t - 0.03)); return p, v / np.hypot(*v)
 
 with suit('cloth106', 'mage'):
-    hood('cloth:5c0c10', 'steel:747078', 'steel:a8a4ac')   # Cowl of the Grand Engineer: plates of grey and amber down a red cowl
-    with helm(off=0.05, bulge=HOODB): [P2(q, 'copper:8c4418', t=4, b=3) for q in ('62,60 84,72 78,90 58,78', '112,130 124,146 116,166 104,150', '108,192 118,206 106,226 96,212')]; P('~-24,24! 24,24! 34,60 0,84 -34,60', 'steel:747078', t=4, b=3); P('0,36 12,50 0,66 -12,50', 'copper:8c4418', t=6, b=2)
-    locust('cloth:14441c', 'silver:8c8c84', 'crystal:40d8d0', 'cloth:2c2824')   # Mantle of the Extensive Mind
+    with helm(off=0.03, bulge=COWLB(0.05, 0.10), thick=0.02):   # Cowl of the Grand Engineer: a red cowl, copper lozenges down its lip between two edges of steel, a scroll of steel each side and the lip carried on round the nape
+        CO, ST_ = 'copper:9c5420', 'steel:7c7884'; o = cowl('cloth:8c100c', D(ST_, 0.4), 28, under='cloth:7c0c0c'); n = 9; nm = lambda v: np.array([-v[1], v[0]])
+        for i in range(n): p, v = onband(o, (i + 0.55) / n); u, w_ = nm(v), 9.5; P2(' '.join(f'{a:.1f},{b:.1f}!' for a, b in (p + v * 11 * c + u * w_ * e for c, e in ((-0.75, -0.7), (-0.2, -1), (0.75, -0.8), (0.9, 0.2), (0.4, 1), (-0.7, 0.9), (-0.9, 0.1)))), D(CO, 0.8 + 0.25 * (i % 3) / 2), t=9, b=4); q = p + v * 2; Z2(f'~{q[0]-4:.0f},{q[1]-4:.0f} {q[0]+4:.0f},{q[1]-4:.0f} {q[0]+4:.0f},{q[1]+3:.0f} {q[0]-4:.0f},{q[1]+3:.0f}', 1.45, 2)
+        j = lambda L: '~' + ' '.join(f'{x:.1f},{y:.1f}' for x, y in L); [(I2(q, 8, D(ST_, 0.4)), I2(q, 5.5, ST_), I2(q, 1.6, D(ST_, 1.6))) for q in (j([(0, 77)] + [(x + 3, y - 1) for x, y in OPEN[1:]]), j([(0, 45)] + [(x - 3, y + 1) for x, y in o[1:]]))]
+        [(I2(q, 7, D(ST_, 0.4)), I2(q, 4.6, ST_), I2(q, 1.3, D(ST_, 1.6))) for q in ('~124,150 150,128 158,92 142,66 122,74 126,96 140,96', '~146,106 176,96 184,68 168,52 156,62', '~152,120 172,122 180,136')]
+        P2('~304,214! 200,216 134,226! 134,246! 200,240 304,238!', CO, t=6, b=4); [(I2(q, 7, D(ST_, 0.4)), I2(q, 5, ST_), I2(q, 1.4, D(ST_, 1.6))) for q in ('~304,212 200,214 134,224', '~304,242 200,244 134,250')]; [I2(f'{x},216 {x+4},240', 3, D(ST_, 0.6)) for x in range(160, 296, 26)]
+    shroud('cloth:1c6428', 'steel:7c7668', 'crystal:20b8b0', 'cloth:4c423c')   # Mantle of the Extensive Mind
     SY, SYG, SYW = 'cloth:686570', 'gold:987f4c', 'cloth:cecbc4'
     with ch(SY, SYG, SY, SY):   # Sympathy: grey silk, a pale stole crossed at the heart
         [P(q, SYW, t=5 + i, b=3) for i, q in enumerate(('~-64,-4! -40,-4! 10,60 30,100! 8,104! -16,70', '~64,-4! 40,-4! -10,60 -30,100! -8,104! 16,70'))]; [I2(q, 2.4, SYG) for q in ('~62,-2 16,70 -4,102', '~42,-2 -8,60 -28,100')]; O(0, 62, 8, 'gem:a87cc0', set=SYG); [S2(q, 9) for q in ('~40,60 60,66 84,54', '~34,86 60,92 84,80', '~60,16 74,34 92,24')]; X('torso', 110, 126, SYG, t=5, b=3)
@@ -20,11 +41,26 @@ with suit('cloth106', 'mage'):
     with bt('cloth:373224', 'cloth:989172', 'gold:a28e08', CUFF): [ln(q, 3, 'gold:a28e08') for q in ('~-20,64 -8,84 -18,104', '~20,64 8,84 18,104')]; [O(0, y, 3, 'gold:c8b02c') for y in (68, 82, 96)]; toe('cloth:28241a', 134, 3); I('~-46,137 0,130 46,137', 2, 'cloth:989172')   # Sullen Cloth Boots
 
 with suit('cloth107', 'mage'):
-    hood('cloth:6c7850', 'bone:c8c09c', 'gold:b8a860', None, 'glow:ffe890')   # Crown of the Sun
-    [horn(f'{x},{y-0.12},{z} {x},{y},{z} {x},{y+0.12},{z}', [0.004, 0.05, 0.004], 'glow:ffd878', sides=4) for x, y, z in ((0.42, 2.32, 0.10),)]; [horn(f'{0.42-0.10},2.32,0.10 0.42,2.32,0.10 0.52,2.32,0.10', [0.003, 0.03, 0.003], 'glow:ffd878', sides=4)]
-    with pd('leather:241c2c', 'cloth:5c4c94', 1, 3.4, 'leather:1c1624', long=0.36, wide=0.38, start=16, end=-20): [ln(q, 2.6, 'cloth:6c5ca8') for q in ('~0,-2 -6,20 4,40 -4,60', '~-4,18 -26,30 -34,50', '~2,38 24,24 40,30', '~4,40 20,54')]   # Thuzadin Mantle
-    [horn(q, r, 'leather:4c4074', slot='shoulders', on='upperarm.l', sides=5, flat=0.5) for q, r in (('0.42,1.34,0.0 0.60,1.38,0.0 0.74,1.52,0.0', [0.08, 0.06, 0.003]), ('0.46,1.24,0.10 0.62,1.22,0.12 0.78,1.24,0.13', [0.06, 0.045, 0.003]), ('0.46,1.24,-0.10 0.62,1.22,-0.12 0.78,1.24,-0.13', [0.06, 0.045, 0.003]))]
-    GV, GL_, GP = 'cloth:4c1058', 'cloth:b058b8', 'cloth:e0b0d8'
+    with helm(off=0.035, bulge=COWLB(0.075, 0.10, 0.07), thick=0.02):   # Crown of the Sun: a tall cowl of pale leaf green, runes sewn along its cream lip, eyes alight within, three stars and their sparks wheeling over it
+        LG, CR = 'cloth:8c9a68', 'bone:dccfa4'; o = cowl(LG, CR, 23, folds=0.32, under='cloth:5c6a30'); [S2(q, 6, 0.25, 0.4) for q in ('~40,30 110,70 150,170', '~100,10 170,70 190,170', '~280,30 290,130 276,240')]
+        for i in range(17):
+            p, v = onband(o, (i + 0.6) / 17.4); u = np.array([-v[1], v[0]]); f = lambda *L: '~' + ' '.join(f'{a:.1f},{b:.1f}' for a, b in (p + v * c + u * e for c, e in L)); I2(f((-3.4, -5), (-3.4, 3.4), (0, 5), (3, 3.4), (3, -5)) if i % 3 else f((-3, -4), (0, 4), (3, -4)), 1.9, 'cloth:a4582c')
+        j = lambda L: '~' + ' '.join(f'{x:.1f},{y:.1f}' for x, y in L); [(I2(q, 4.6, D(CR, 0.5)), I2(q, 2.8, D(CR, 1.12))) for q in (j([(0, 76)] + [(x + 2, y - 1) for x, y in OPEN[1:]]), j([(0, 50)] + [(x - 2, y + 1) for x, y in o[1:]]))]; P2('0,56! 6,62! 0,68!', 'gold:b87828', t=9, b=2)
+        [P2(f'~{x-7},250! {x+7},248! {x+2},{270+(x%3)*4}!', LG, t=3, b=2) for x in range(130, 300, 13)]
+    [halo(f'{x},1.665,0.40', r_, c, alpha=a, **HL) for x in (0.115,) for r_, c, a in ((0.10, 'fff0b0', 0.55), (0.035, 'ffffff', 0.9))]
+    def star(x, y, z, k, both=True):
+        w = dict(HL, both=both); halo(f'{x},{y},{z}', 0.17 * k, 'ffd060', alpha=0.55, **w); halo(f'{x},{y},{z}', 0.065 * k, 'ffffff', alpha=0.95, **w)
+        for a in range(4): q, l = a * math.pi / 2 + math.pi / 4, (0.24 if a % 2 else 0.18) * k; ray(f'{x},{y},{z}', f'{x+math.cos(q)*l:.3f},{y+math.sin(q)*l:.3f},{z}', 0.018 * k, 'fff0c0', tip=0.1, alpha=0.95, **w)
+    star(0, 2.66, 0.30, 1.0, False); star(0.50, 2.38, 0.20, 0.72); [star(x, y, z, k) for x, y, z, k in ((0.62, 2.10, 0.08, 0.36), (0.56, 1.86, -0.04, 0.26), (0.28, 2.56, 0.26, 0.30))]
+    BR_, VV = 'leather:3c2e34', 'cloth:7460b8'   # Thuzadin Mantle: dark hide overgrown with a web of violet veins, its lip drawn up to a point over the ridge; a second skirt below it runs out to a point before and behind
+    vein = lambda *q, w=2.2: [(I2(p, [w * 1.4, w * 2.2, w * 1.2], D(VV, 0.28)), I2(p, [w * 0.7, w * 1.3, w * 0.5], VV), I2(p, [w * 0.2, w * 0.45, w * 0.2], D(VV, 1.7))) for p in q]
+    hidey = lambda q: (P2(q, D(BR_, 1.55), t=7, b=7, dome=True))
+    with sf(roof(0.60, 1.30, 0.44, 0.96, 0.25), roof(0.76, 1.22, 0.66, 0.92, 0.33), roof(0.92, 1.10, 0.90, 0.90, 0.40, bow=0.0)):
+        P('~-50,0! 50,0! 50,80! 38,72 28,79! 14,71 0,76! -14,71 -28,79! -38,72 -50,80!', BR_, t=5, b=4); [hidey(q) for q in ('~4,20 14,16 20,30 10,40', '~24,18 36,16 40,30 28,34', '~10,50 22,44 26,60 14,66', '~32,44 42,42 44,60 34,62')]
+        vein('~0,14 20,12 48,20', '~2,46 14,42 24,38 34,38 48,34', '~2,70 14,68 28,74 38,68 49,78', '~6,14 2,30 8,44 4,70', '~20,13 23,28 21,40 28,56 26,72', '~36,16 42,30 36,40 44,56 42,72', '~8,44 16,56 14,68', w=2.0); P('~-6,60! 0,44 6,60! 0,72!', 'bone:a890b8', t=10, b=4)
+    with sf(roof(0.375, 1.50, 0.27, 1.02, 0.26), roof(0.47, 1.42, 0.35, 0.92, 0.29), roof(0.60, 1.36, 0.50, 0.92, 0.30), roof(0.73, 1.46, 0.66, 0.98, 0.29), roof(0.83, 1.70, 0.76, 1.08, 0.27)):
+        P('~-50,0! 50,0! 50,60 44,82! 0,84! -44,82! -50,60', BR_, t=5, b=5); P('-50,-3! 50,-3! 50,11! -50,11!', 'steel:3a343c', t=8, b=4); [I(f'{x},0 {x+2},10', 1.2, 'steel:78707c') for x in range(-46, 48, 9)]; [hidey(q) for q in ('~12,18 26,16 28,32 14,34', '~34,18 44,18 45,34 34,34', '~16,42 28,40 30,54 20,56', '~36,42 45,42 44,58 36,58', '~22,62 34,62 32,72 22,72')]; Z('~-10,14 10,14 8,44 -8,44', 1.3, 6)
+        vein('~46,2 40,14 26,13 12,16 9,30 12,40 24,37 33,37 48,38', '~30,13 31,26 33,37 31,48 33,58 46,62', '~12,40 14,54 20,59 33,58', '~20,59 18,68 8,78 0,70', '~33,58 36,68 30,79', '~46,22 40,28 46,38 40,50 46,62', '~12,40 4,52 0,58', w=2.3); vein('~0,81 22,80 44,79', w=1.6); [S2(q, 4, 0.4, 0.5) for q in ('~2,62 6,70 4,78', '~3,20 4,34')]
     with ch(GV, GL_, GV, GV):   # Robe of the Great Dark Beyond: light breaking through violet
         P2('~56,-4! 104,-4! 104,40! 80,30', 'cloth:a868a8', t=4, b=4); [ln(q, 3, GL_) for q in ('~4,18 30,8 52,-4', '~40,0 50,40 20,80', '~64,10 66,60 36,110', '~84,34 78,80 60,120', '~4,72 20,80 10,120')]; pl('~-26,28! 0,40 26,28! 22,52 0,76! -22,52', GL_, GP, 7, 4, 3); P('~-9,44! 0,50 9,44! 6,58 0,68! -6,58', 'glow:ffd0f8', t=9, b=2); [P2(f'~{x},{y}! {x+9},{y+3} {x+4},{y+16}!', GL_, t=6, b=2) for x, y in ((40, 60), (28, 92), (60, 88))]
     with sleeves(): X('arm', -4, 44, GV, t=2); P('~4,-4! 70,-4! 64,16 37,28! 10,16', GP, t=4, b=5); [ln(q, 3, GL_) for q in ('~-73,20 0,30 37,34 73,20', '~-73,34 37,44 73,34')]; rim('arm', 42, 48, GP, 4)
@@ -40,13 +76,30 @@ with suit('cloth107', 'mage'):
         X('boot', 30, 38, 'cloth:3c1820', t=6, b=3); X('boot', 40, 58, 'cloth:1c3038', t=3, b=2); [ln(q, 3, 'cloth:7c1c44') for q in ('~-40,60 -16,66 0,58 16,66 40,60', '~-46,60 -40,90 -30,100', '~46,60 40,90 30,100')]; [P(f'~{s*4},100! {s*4},78 {s*20},66! {s*26},84 {s*22},100!', 'steel:84788c', t=5, b=3) for s in (1, -1)]; [I(f'~{s*x},74 {s*(x-3)},98', 1.6, 'steel:c0b8c4') for x in (10, 16, 22) for s in (1, -1)]; P('~0,36! 3,50 8,58 3,66 0,84! -3,66 -8,58 -3,50', 'glow:38f0c0', t=8, b=1); P('~-18,104! 18,104! 14,130 -14,130', 'cloth:1c2428', t=5, b=2); toe('leather:3c1c20', 134, 3)
 
 with suit('cloth108', 'mage'):
-    hood('cloth:5c1028', 'cloth:4c0c20', 'cloth:9cb82c')   # Cowl of the Illidari High Lord: fel tracery on crimson, ram's horns and a crest
-    with helm(off=0.05, bulge=HOODB): [ln(q, 5, 'cloth:8cac24') for q in ('~0,20 -14,44 0,70 14,44 0,20', '~-60,90 -34,60 -14,44', '~60,90 34,60 14,44', '~-70,96 0,84 70,96')]; O(0, 56, 9, 'gem:60c020', set='cloth:a8c040', ry=13); ln('~-60,214 0,226 60,214', 4, 'cloth:8cac24')
-    horn('0,2.08,0.10 0,2.32,0.08 0,2.62,0.04', [0.06, 0.07, 0.05], 'horn:8c5434', both=False, sides=5, flat=0.6); horn('0.32,1.78,0.10 0.52,1.76,0.10 0.62,1.96,0.10 0.52,2.24,0.08 0.36,2.44,0.06', [0.05, 0.08, 0.08, 0.06, 0.003], 'horn:a86c4c', rings=9); horn('0.52,1.78,0.10 0.68,1.72,0.10 0.76,1.74,0.10', [0.06, 0.04, 0.003], 'horn:a86c4c'); horn('0.24,2.00,0.06 0.28,2.22,0.04 0.22,2.44,0.02', [0.05, 0.05, 0.003], 'horn:8c5434')
-    SK, SKT = 'cloth:4c84ac', 'crystal:78b4c8'
-    with pads(at=(0.18, 1.30, 0), start=12, end=-30, long=0.36, wide=0.40): P('~-50,0 0,-4 50,0! 52,84! -52,84!', SK, t=5, b=4); [pl(q, SKT, None, 8, 3) for q in ('~-52,-6 0,-10 52,-6! 52,8! 0,4 -52,8!', '-52,74 52,74 52,86 -52,86')]; [ln(q, 2.4, 'steel:28485c') for q in ('-36,20 -18,20 -18,30 -4,30', '36,20 18,20 18,30 4,30', '-36,56 -20,56 -20,46', '36,56 20,56 20,46')]; P('0,28 9,42 0,56 -9,42', 'silver:e0ecf0', t=8, b=3)   # Pauldrons of Sufferance: blue plates and long bands down the front
-    blade('-0.18,1.22 0.20,1.22 0.20,1.40 0.10,1.46 -0.14,1.44', SKT, slot='shoulders', on='chest', both=True, x=0.20, thick=0.04) if 0 else None; horn('0.23,1.26,0.23 0.24,1.02,0.27 0.25,0.76,0.26 0.27,0.58,0.24', [0.10, 0.10, 0.095, 0.02], SK, slot='shoulders', on='chest', flat=0.22, sides=8, rings=9); horn('0.245,0.86,0.292 0.245,0.80,0.300 0.247,0.72,0.292', [0.004, 0.04, 0.004], 'silver:e0ecf0', slot='shoulders', on='chest', sides=4)
-    ES, EG, EV_ = 'cloth:421e66', 'steel:85848e', 'cloth:8b85c3'
+    VC, FG, WO = 'cloth:7c1034', 'cloth:88b024', 'horn:a87c58'   # Cowl of the Illidari High Lord: crimson, fel green branching over its peak round a green stone, ribs of bone across the cheeks, and a crown of five great horns growing out of a root behind the head
+    with helm(off=0.035, thick=0.02, bulge=lambda x, y: COWLB(0.03, 0.03, 0.02)(x, y) + 0.07 * np.exp(-(x / 44) ** 2 - ((y - 92) / 24) ** 2)):
+        P2('~0,104! 26,98 60,92! 92,112 98,150 92,206! 66,232 0,240! 0,284! 60,280 120,266 200,258 304,256! 304,-4! 0,-4!', VC, t=3, b=4); [S2(q, 10, 0.42, 0.5) for q in ('~30,10 80,40 130,120', '~90,10 140,50 170,140', '~130,120 142,190 120,256', '~180,100 196,180 180,254', '~240,80 250,170 236,250', '~20,250 60,244 100,214')]
+        fel = lambda *Q, w=4: [(I2(q, [w * 0.9, w * 2.2, w * 1.2], D(FG, 0.3)), I2(q, [w * 0.5, w * 1.4, w * 0.4], FG), I2(q, [w * 0.1, w * 0.5, w * 0.1], 'cloth:dcf070')) for q in Q]
+        fel('~0,104 26,97 60,91 92,111 99,150 94,206 68,232 0,241', w=5); fel('~60,91 40,72 22,60 0,66', '~22,60 16,40 0,26', '~40,72 58,56 74,30', '~58,56 84,60 110,52', '~16,40 34,26 44,8', '~92,111 116,104 138,84', '~116,104 132,120 150,120', '~99,150 118,160 126,184', '~94,206 112,214 124,236', '~30,240 40,256 32,272', '~66,234 84,250 80,266', '~0,26 0,2', w=3.6); [O2(x, y, 5, FG) for x, y in ((104, 128), (100, 186))]; P2('~96,150! 116,156 118,178! 104,184 98,172', D(FG, 0.75), t=7, b=4)
+        P2('~46,252! 20,244 0,252! 0,264! 22,258 44,268!', 'bone:b89878', t=10, b=4)
+    stone('0,1.93,0.475', 0.085, 0.19, 'gem:48a818', 'cloth:88b024', 0.05)
+    [horn(f'{0.36},{y+0.03},{0.20} {0.30},{y+0.012},{0.34} {0.185},{y-0.01},{0.425}', [0.045, 0.04, 0.003], 'bone:b48c6c', flat=0.55, sides=6, rings=6, **HL) for y in (1.60, 1.525, 1.45)]; [halo(f'0.125,1.655,0.39', q, c, alpha=a, **HL) for q, c, a in ((0.10, 'ffb020', 0.6), (0.04, 'fff4c0', 0.9))]
+    BK_ = 'horn:7c5440'
+    with form(*(' '.join(f'{r*math.sin(q):.3f},{u-0.10*abs(math.sin(q))**2*k:.3f},{r*1.05*math.cos(q)-0.04:.3f}' for q in np.radians(np.linspace(80, 280, 15))) for u, r, k in ((1.84, 0.56, -0.6), (1.62, 0.50, 0.0), (1.36, 0.40, 0.4), (1.18, 0.30, -0.6))), **ONH, thick=0.05, step=(8, 12)):
+        P('-50,26! -42,4! -34,22! -25,2! -16,20! 0,-2! 16,20! 25,2! 34,22! 42,4! 50,26! 48,50 30,62 0,84! -30,62 -48,50', BK_, t=5, b=7); [S(f'~{x},{8+abs(x)%7} {x*0.85:.0f},40 {x*0.5:.0f},76', 3.5, 0.5, 0.6) for x in range(-45, 47, 6)]; [I(f'~{x},24 {x*0.8:.0f},50', 1.1, D(BK_, 1.7)) for x in range(-42, 44, 9)]
+    for p, r_, bo in (('0.44,1.62,-0.06 0.62,1.78,-0.08 0.665,2.00,-0.07 0.58,2.22,-0.03 0.36,2.40,0.02', [0.10, 0.125, 0.10, 0.068, 0.003], True), ('0.26,1.66,-0.48 0.40,1.86,-0.60 0.41,2.10,-0.58 0.33,2.30,-0.48 0.20,2.44,-0.34', [0.10, 0.115, 0.09, 0.06, 0.003], True), ('0,1.70,-0.54 0,1.98,-0.70 0,2.28,-0.62 0,2.52,-0.36 0,2.70,0.02', [0.13, 0.15, 0.125, 0.085, 0.003], False)):
+        horn(p, r_, WO, sides=8, rings=11, flat=0.62 if bo else 0.7, **{**HL, 'both': bo})
+    [horn(p, [0.07, 0.05, 0.003], WO, sides=6, rings=4, flat=0.6, **HL) for p in ('0.60,1.76,-0.08 0.72,1.745,-0.09 0.80,1.68,-0.10', '0.38,1.84,-0.60 0.50,1.83,-0.70 0.57,1.77,-0.76')]
+    SB, TE = 'cloth:3c74b0', 'cloth:5cb0ac'   # Pauldrons of Sufferance: a yoke of blue silk in a thick sea-green hem, a key pattern along it, a white stone before and behind; from the front tab a long pointed ribbon hangs with a stone of its own
+    hem = lambda q, w=8, f=I: (f(q, w * 1.35, D(TE, 0.4)), f(q, w, TE), f(q, w * 0.35, D(TE, 1.45)))
+    def lozenge(x, y, r): [P(' '.join(f'{x+a*r*k:.1f},{y+b*r*k*1.25:.1f}!' for a, b in ((0, -1), (0.8, -0.5), (0.8, 0.5), (0, 1), (-0.8, 0.5), (-0.8, -0.5))), m, t=t, b=b_) for k, m, t, b_ in ((1.5, D(TE, 0.35), 7, 1), (1.35, D(TE, 1.15), 8, 3), (0.95, D(SB, 0.4), 8, 1), (0.8, 'crystal:c8d8e4', 11, 4))]
+    keyl = lambda q: (I2(q, 3.4, D(SB, 1.5)), I2(q, 1.9, D(SB, 0.35)))
+    with sf(roof(0.375, 1.58, 0.25, 0.90, 0.265, bow=0.05), roof(0.50, 1.47, 0.36, 0.87, 0.295, bow=0.05), roof(0.70, 1.46, 0.56, 0.88, 0.30, bow=0.05), roof(0.89, 1.36, 0.78, 0.92, 0.27, bow=0.05)):
+        sq = '~-50,-2! 50,-2! 50,41! 36,45 28,56 26,83! -26,83! -28,56 -36,45 -50,41!'; P(sq, SB, t=5, b=5); Z('~-22,8 22,8 20,66 -20,66', 1.35, 8); Z2('~40,6 50,6 50,40 40,40', 0.75, 5); [S2(q, 6, 0.3, 0.4) for q in ('~8,10 10,40 6,74', '~22,14 26,30 40,36')]
+        [keyl(q) for q in ('0,14 10,14 10,20 5,20 5,17', '14,14 24,14 24,21 18,21 18,17', '28,14 38,14 38,21 32,21 32,17', '4,58 4,68 11,68 11,62 8,62', '15,58 15,68 22,68 22,62 19,62', '6,44 16,44 16,51 10,51 10,47')]
+        hem('~-50,3 0,3 50,3', 9); hem('~-49,0 -49,42', 6); hem('~49,0 49,42', 6); hem('~50,40 36,44 27,56 25,78', 7, I2); hem('~-26,79 0,79 26,79', 9); [lozenge(s * 38, 27, 6.4) for s in (1, -1)]
+    with form('0.19,0.96,0.285 0.29,0.96,0.31 0.40,0.96,0.285', '0.18,0.74,0.325 0.29,0.74,0.345 0.41,0.74,0.325', '0.17,0.50,0.345 0.29,0.50,0.365 0.43,0.50,0.345', '0.16,0.24,0.36 0.29,0.24,0.385 0.44,0.24,0.36', slot='shoulders', on='chest', thick=0.015, step=(14, 12)):
+        P('-48,-3! 48,-3! 50,58! -44,83!', SB, t=4, b=4); Z('~-14,2 14,2 10,50 -10,50', 1.4, 8); hem('-46,-3 -45,78 48,56 46,-3', 9); [I(q, 3, D(SB, 0.4)) for q in ('0,2 0,36',)]; [(I(q, 3.6, D(SB, 0.4)), I(q, 2, D(SB, 1.5))) for q in ('~-8,6 8,10 -8,15 8,20', '~8,6 -8,10 8,15 -8,20', '0,20 0,34')]; lozenge(-2, 48, 11)
     with ch(ES, EV_, ES, ES):   # Robe of the Elder Scribes: runes down a silver band
         P('-16,-4 16,-4 16,126 -16,126', EG, t=5, b=2.5); [I2(q, 2.4, EV_) for q in ('17,-4 17,126',)]; [ln(q, 2.2, 'cloth:2c1448') for q in ('-6,14 6,14 0,24 0,34', '-6,42 0,50 6,42', '0,50 0,60', '-6,68 6,68', '0,64 0,82', '-6,90 6,98', '6,90 -6,98')]; [S2(q, 9) for q in ('~24,30 50,36 84,24', '~24,60 54,66 84,52', '~24,90 54,94 84,82')]; [ln(q, 3, EV_) for q in ('~60,-4 50,30 74,60 60,120', '~-60,-4 -50,30 -74,60 -60,120')]
     with gown(flare=[(0, 0.014), (50, 0.012), (100, 0.09), (115, 0.10)], thick=0.012): X('gown', -4, 113, ES, t=2); [S(q, 9) for q in ('~10,16 40,26 66,14', '~10,60 26,76 20,94')]; X('gown', 96, 114, EG, t=4, b=3); [I(f'-73,{y} 73,{y}', 2.4, EV_) for y in (96, 112)]; [ln(f'{x-4},101 {x+4},101 {x},108', 1.8, 'cloth:2c1448') for x in range(-60, 73, 22)]
