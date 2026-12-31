@@ -3,9 +3,25 @@
   "cls": "knight",
   "race": "troll",
   "sex": "he",
-  "look": {},
-  "worn": {},
-  "plain": {},
+  "look": {
+   "hair": "Crest"
+  },
+  "worn": {
+   "chest": "plate936",
+   "wrists": "plate936",
+   "hands": "plate936",
+   "waist": "plate936",
+   "legs": "plate936",
+   "feet": "plate936",
+   "two": "worn_spear spear"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
   "_wow": {
    "name": "Chieftain Zul'Marosh",
    "display": 16426,
@@ -22,18 +38,79 @@
    "slots": null,
    "ours": "knight_troll"
   },
-  "_sheet": 936
+  "_sheet": 936,
+  "skin": 8171096,
+  "hair": 12061716,
+  "facial": {
+   "locks": [
+    {
+     "p": [
+      [
+       8,
+       27.2,
+       -0.03
+      ],
+      [
+       12,
+       27.4,
+       0.05,
+       0.05,
+       -0.03,
+       0.08
+      ],
+      [
+       12,
+       27,
+       0.06,
+       0.09,
+       -0.12,
+       0.24
+      ],
+      [
+       12,
+       26,
+       0.06,
+       0.1,
+       -0.24,
+       0.44
+      ]
+     ],
+     "w": 0.052,
+     "horn": true,
+     "d": 1,
+     "root": 1,
+     "tip": 0.02,
+     "both": true,
+     "dye": 14196796
+    }
+   ]
+  }
  },
  "ukorz": {
   "cls": "knight",
   "race": "troll",
   "sex": "he",
   "look": {
-   "skin": 10,
+   "hair": "Bald",
+   "face": "Upturned",
    "dye": 1
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "plate937",
+   "hands": "plate937",
+   "waist": "plate937",
+   "legs": "plate937",
+   "feet": "plate937",
+   "shoulders": "plate937",
+   "two": "green_feathered_staff staff"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
   "_wow": {
    "name": "Chief Ukorz Sandscalp",
    "display": 6439,
@@ -59,18 +136,34 @@
    ],
    "ours": "knight_troll"
   },
-  "_sheet": 937
+  "_sheet": 937,
+  "skin": 12098672
  },
  "hexx": {
   "cls": "mage",
   "race": "troll",
   "sex": "she",
   "look": {
-   "skin": 13,
+   "hair": "Mota",
+   "face": "Short",
    "dye": 4
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "cloth938",
+   "hands": "cloth938",
+   "waist": "cloth938",
+   "feet": "cloth938",
+   "shoulders": "cloth938",
+   "head": "cloth938",
+   "two": "ornate_priest_staff staff"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
   "_wow": {
    "name": "Vile Priestess Hexx",
    "display": 7121,
@@ -97,18 +190,33 @@
    ],
    "ours": "mage_troll"
   },
-  "_sheet": 938
+  "_sheet": 938,
+  "covers": "",
+  "skin": 6061132
  },
  "galdarah": {
   "cls": "knight",
   "race": "troll",
   "sex": "he",
   "look": {
-   "skin": 0,
-   "dye": 0
+   "hair": "Bald"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "plate939",
+   "hands": "plate939",
+   "waist": "plate939",
+   "legs": "plate939",
+   "feet": "plate939",
+   "shoulders": "plate939",
+   "two": "lotrafen spear"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
   "_wow": {
    "name": "Gal'darah",
    "display": 27061,
@@ -131,18 +239,78 @@
    ],
    "ours": "knight_troll"
   },
-  "_sheet": 939
+  "_sheet": 939,
+  "skin": 2917568,
+  "facial": {
+   "locks": [
+    {
+     "p": [
+      [
+       8,
+       27.4,
+       -0.02
+      ],
+      [
+       12,
+       27.6,
+       0.05,
+       0.03,
+       -0.02,
+       0.05
+      ],
+      [
+       12,
+       27,
+       0.05,
+       0.06,
+       0.03,
+       0.1
+      ],
+      [
+       12,
+       26,
+       0.05,
+       0.05,
+       0.12,
+       0.1
+      ]
+     ],
+     "w": 0.04,
+     "horn": true,
+     "d": 1,
+     "root": 1,
+     "tip": 0.05,
+     "both": true,
+     "dye": 11577552
+    }
+   ]
+  }
  },
  "arlokk": {
   "cls": "mage",
   "race": "troll",
   "sex": "she",
   "look": {
-   "skin": 1,
-   "dye": 7
+   "hair": "Sheared",
+   "face": "Short"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "cloth940",
+   "wrists": "cloth940",
+   "hands": "cloth940",
+   "waist": "cloth940",
+   "feet": "cloth940",
+   "shoulders": "cloth940",
+   "main": "curved_blue_knife dagger",
+   "off": "curved_blue_knife dagger"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
   "_wow": {
    "name": "High Priestess Arlokk",
    "display": 15218,
@@ -169,18 +337,36 @@
    ],
    "ours": "mage_troll"
   },
-  "_sheet": 940
+  "_sheet": 940,
+  "skin": 6193288,
+  "hair": 1381916
  },
  "jindoo": {
   "cls": "knight",
   "race": "troll",
   "sex": "he",
   "look": {
-   "skin": 1,
+   "hair": "Tail",
+   "face": "Tusked",
    "dye": 4
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "plate941",
+   "hands": "plate941",
+   "waist": "plate941",
+   "legs": "plate941",
+   "feet": "plate941",
+   "shoulders": "plate941",
+   "head": "plate941",
+   "two": "nightstaff staff"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
   "_wow": {
    "name": "Jin'do the Hexxer",
    "display": 11311,
@@ -206,18 +392,35 @@
    ],
    "ours": "knight_troll"
   },
-  "_sheet": 941
+  "_sheet": 941,
+  "covers": "",
+  "skin": 6063240
  },
  "oldcrone": {
   "cls": "mage",
   "race": "troll",
   "sex": "she",
   "look": {
-   "skin": 2,
-   "dye": 7
+   "hair": "Braids",
+   "face": "Nibblers"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "cloth942",
+   "wrists": "cloth942",
+   "hands": "cloth942",
+   "waist": "cloth942",
+   "feet": "cloth942",
+   "shoulders": "cloth942",
+   "head": "cloth130",
+   "two": "gnarled_staff staff"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
   "_wow": {
    "name": "The Crone",
    "display": 17550,
@@ -241,15 +444,35 @@
    ],
    "ours": "mage"
   },
-  "_sheet": 942
+  "_sheet": 942,
+  "skin": 7115908,
+  "hair": 1381916
  },
  "zuljin": {
   "cls": "knight",
   "race": "troll",
   "sex": "he",
-  "look": {},
-  "worn": {},
-  "plain": {},
+  "look": {
+   "hair": "Tail"
+  },
+  "worn": {
+   "chest": "plate943",
+   "wrists": "plate943",
+   "hands": "plate943",
+   "waist": "plate943",
+   "legs": "plate943",
+   "feet": "plate943",
+   "shoulders": "plate943",
+   "head": "plate943",
+   "main": "warblade warglaive"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare",
+   "chest": "bare",
+   "legs": "bare",
+   "shoulders": "bare"
+  },
   "_wow": {
    "name": "Zul'jin",
    "display": 21899,
@@ -266,6 +489,166 @@
    "slots": null,
    "ours": "knight_troll"
   },
-  "_sheet": 943
+  "_sheet": 943,
+  "covers": "n",
+  "skin": 6069320,
+  "hair": 15262940,
+  "facial": {
+   "locks": [
+    {
+     "p": [
+      [
+       27,
+       12,
+       0
+      ],
+      [
+       27,
+       14,
+       0.05,
+       0.05,
+       -0.08,
+       0.06
+      ],
+      [
+       27,
+       16,
+       0.07,
+       0.1,
+       -0.4,
+       0.14
+      ],
+      [
+       27,
+       16,
+       0.07,
+       0.1,
+       -0.8,
+       0.16
+      ]
+     ],
+     "w": 0.05,
+     "both": true,
+     "tip": 0.9
+    },
+    {
+     "p": [
+      [
+       27,
+       16,
+       0.07,
+       0.1,
+       -0.78,
+       0.16
+      ],
+      [
+       27,
+       16,
+       0.07,
+       0.1,
+       -0.9,
+       0.16
+      ],
+      [
+       27,
+       16,
+       0.07,
+       0.1,
+       -1.02,
+       0.16
+      ]
+     ],
+     "w": 0.05,
+     "both": true,
+     "tip": 0.1
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      27,
+      16,
+      0.07,
+      0.1,
+      -0.66,
+      0.16
+     ],
+     "way": [
+      27,
+      16,
+      0.07,
+      0.1,
+      -0.8,
+      0.16
+     ],
+     "r": 0.046,
+     "dye": 8135716,
+     "both": true
+    },
+    {
+     "at": [
+      27,
+      16,
+      0.07,
+      0.1,
+      -0.7,
+      0.16
+     ],
+     "way": [
+      27,
+      16,
+      0.07,
+      0.1,
+      -0.84,
+      0.16
+     ],
+     "r": 0.046,
+     "dye": 12100728,
+     "both": true
+    },
+    {
+     "at": [
+      27,
+      16,
+      0.07,
+      0.1,
+      -0.74,
+      0.16
+     ],
+     "way": [
+      27,
+      16,
+      0.07,
+      0.1,
+      -0.88,
+      0.16
+     ],
+     "r": 0.046,
+     "dye": 12100728,
+     "both": true
+    },
+    {
+     "at": [
+      27,
+      16,
+      0.07,
+      0.1,
+      -0.78,
+      0.16
+     ],
+     "way": [
+      27,
+      16,
+      0.07,
+      0.1,
+      -0.92,
+      0.16
+     ],
+     "r": 0.046,
+     "dye": 8135716,
+     "both": true
+    }
+   ]
+  }
  }
 }
