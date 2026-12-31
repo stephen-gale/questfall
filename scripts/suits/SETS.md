@@ -35,3 +35,7 @@ One file a class for the Warrior, Paladin and Death Knight (done, and the standa
 - Under about 22,000 triangles a set. Run no other browsers or renders, no test suites.
 - After each tier passes: `git commit -q -m "<Class> Tier N after WoW's model, all sides" -- scripts/suits/<your file>` (retry if git is locked), so nothing is lost if the work is cut off. No pushes.
 - Report: a line a set, what was changed, what still strays and why, and which helms cover hair (h), ears (e), nose and mouth (n).
+
+## Shoulders and sleeves (2026-12-31)
+- A big shoulder plate leans with the body it's on: an Orc's turned down at the outside, a Tauren's and a Dwarf's less (`TILT`, `LET_OUT`, `laid` in `tailor.py`). Level, a pair stood up round an Orc's head like a clam. Judge a new one on an Orc man, front and back.
+- The sleeve has a place of its own on the sheet (`arm`, `SHEET`). It used to share the boot's, so a suit with both had a dark patch behind the upper arm.

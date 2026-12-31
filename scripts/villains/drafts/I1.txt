@@ -1,6 +1,0 @@
-Gorgrim Shadowcleave | knight orc he skin=8a8eb0 | all plate500; two ebon_greatsword
-Liandra Suncaller | knight bloodelf she | all plate502; feet plate501; main lights_justice mace; shield argent_defender shield
-Malithas Brightblade | knight bloodelf he | all plate502; two justicebringer axe
-Narrhok Steelbreaker | knight tauren he hair=6c6850 skin=a8a49a face=Double_Braids | all plate501; two worldcarver axe
-Thrakgar | mage orc he hair=20204c face=Thick_Braid | all cloth500; main lights_justice mace; shield eagle_shield shield
-Broln Stouthorn | mage tauren he hair=2c1a12 skin=4c3224 face=Braid | all cloth500; main slavedriver mace; off slavedriver mace

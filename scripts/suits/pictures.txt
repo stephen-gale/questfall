@@ -2098,3 +2098,6 @@ plate | people plate543 | all | Muradin Bronzebeard | npc 30582
 plate | people plate544 | all | Skybreaker Marine | npc 30598
 plate | people plate545 | all | Skybreaker Sergeant | npc 30608
 leather | people leather522 | all | Birana Stormhoof, Erin Misthoof | worn 61201
+plate | people plate550 | chest | Tyrius Duskblade, Velanaa, Baelnor Lightbearer, Shocuul: their cloak | npc 29765
+leather | people leather550 | chest | Alyssia Moonstalker, Irieth Shadowstep and the two Druids: their cloak | npc 29765
+cloth | people cloth550 | chest | Noozle Whizzlestick, Anthar Forgemender, Brienna Nightfell, Saamul, Shaabad, Serissa Grimdabbler: their cloak | npc 29765

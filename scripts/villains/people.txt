@@ -1,11 +1,12 @@
-# The clothes of the named villains who are of a playable people (docs/villains.md, Their clothes): WoW's own, from its pictures, put together
-# from shapes the players' armour already has, each in three colours of its own (its main one, its second and its trim; none: as it comes).
-# make.py turns this into src/ui/villainPeople.ts.
+# The clothes of the named villains who are of a playable people (docs/villains.md, Their clothes): each drawn after WoW's own model of them
+# (sheets 300 up, scripts/suits/suits_people_*.py); an older shape may be worn too, in three colours (its main one, its second and its trim).
+# people.py makes src/ui/villainPeople.ts of this.
 #
-#   Name | knight|rogue|mage people he|she [hair=rrggbb] [skin=rrggbb] [cut=long|bald|balding|thinning] [beard=..., beards.ts] [beardhair=rrggbb] [face=Rotting_Drooler, facialStyles.ts] | slot shape [colours]; ... 
+#   Name | knight|rogue|mage people he|she [hair=rrggbb] [skin=rrggbb] [hairdo=Courtier, one of their people's, hairStyles.ts, _ for a space] [cut=long|bald|balding|thinning] [beard=..., beards.ts] [beardhair=rrggbb] [face=Rotting_Drooler, facialStyles.ts] | slot shape [colours]; ... 
 #
 # Slots: head shoulders chest wrists hands waist legs feet; `suit` is all but head and shoulders, `all` the lot, a later one goes over an earlier;
-# `-slot` leaves it bare; `crop rrggbb` on the chest is a short top over a bare waist, `skirt` a robe's shape from the waist down under it,
+# `-slot` leaves it bare; `under slot bare|rrggbb`: skin or plain cloth beneath what's worn there; `crop rrggbb` on the chest is a short top over a bare waist, `skirt` a robe's shape from the waist down under it,
+# [horns=Lyre] [hornColour=0 dark|1 brown|2 pale] a Tauren's, [paint=rrggbb] war paint on his head, [cape=plate550] a cloak alone over a set without one.
 # `hat mitre|crown|cap|cocked` a tall hat in two colours (hats.ts). `cut` is his hair's: long, bald, balding (none on
 # top) or thinning (that, and long at the sides). Shapes: plate0 to 13, leather0 to 15, cloth0 to 28 (13 to 17 and 23 to 28 are mail), any class's set by its tier
 # (`warlock7`), or a boss's own piece (public/models/tiers). In the hand: main, off, two, ranged, shield: a weapon's name (public/models/props/gw_*) and its kind.
@@ -25,7 +26,7 @@ Stalvan Mistmantle | rogue deathless he hair=1a1716 face=Rotting_Drooler hairdo=
 Morbent Fel | mage human he hair=1c1614 beard=goatee beardhair=5c5c60 | chest cloth361; hands cloth361; feet cloth361; head cloth361
 Morganth | mage human he hair=1c1614 beard=droop hairdo=Slicked | chest cloth363; waist cloth363; hands cloth363; feet cloth363; shoulders cloth363
 Tharil'zun | knight orc he hair=30284c | all plate440; two arced_war_axe axe
-Balgaras the Foul | mage dwarf he hair=1a1630 skin=6a5a4c | chest cloth364; waist cloth364; head cloth364; wrists bare; hands bare; feet bare
+Balgaras the Foul | mage dwarf he hair=1a1630 skin=6a5a4c face=Full | chest cloth364; waist cloth364; head cloth364; wrists bare; hands bare; feet bare
 Valdred Moray | rogue human he hair=5c3018 beard=jaw beardhair=7a2c1c hairdo=Monk | suit leather302; wrists bare; hands bare; main cross_dagger dagger; shoulders plain e8e8f2
 Dalin Forgewright | rogue human he hair=4a4848 hairdo=Slicked | suit leather304; main merc_sword; shoulders bare
 Athrikus Narassin | mage nightelf he hair=d8d8e4 skin=846272 beard=long hairdo=Mane | chest cloth367; hands cloth367; feet cloth367; shoulders cloth367
@@ -36,7 +37,7 @@ Ilkrud Magthrull | mage orc he hair=3c1c50 skin=5c9c3c beard=full hairdo=Mohawk 
 Taneel Darkwood | mage nightelf he hair=1c7c54 skin=946878 beard=full hairdo=Short_Tail | chest cloth370; waist cloth370; hands cloth370; feet cloth370; shoulders bare; wrists bare
 Uthil Mooncall | rogue nightelf he hair=2c8c3c skin=a07c8c beard=full hairdo=Tail | chest leather460; shoulders leather460; waist leather460; legs leather460; feet leather460; hands leather460; wrists leather460; main merc_sword
 Mavoris Cloudsbreak | rogue nightelf he hair=2c8cac beard=chin hairdo=Chonmage_Long | chest leather461; shoulders leather461; waist leather461; legs leather461; feet leather461; hands leather461; wrists leather461; main merc_sword
-Prospector Khazgorm | knight dwarf he hair=b86820 hairdo=Bald | chest plate320; wrists plate320; hands plate320; waist plate320; legs plate320; feet plate320; head plate320; shoulders crop 7c6450; two foremans_reaver axe
+Prospector Khazgorm | knight dwarf he hair=b86820 hairdo=Bald face=Full | chest plate320; wrists plate320; hands plate320; waist plate320; legs plate320; feet plate320; head plate320; shoulders crop 7c6450; two foremans_reaver axe
 Captain Fairmount | knight human she hair=a8a8b0 | all plate444; main merc_sword
 Sarilus Foulborne | mage deathless he hair=1a1716 skin=98aca0 face=Rotting_Slackjaw hairdo=Wild | chest cloth362; shoulders cloth367 4c3438 7868b4; hands bare; feet bare
 Ambassador Malcin | mage deathless he hair=8c8478 face=Toothy hairdo=Wild | suit cloth391; shoulders cloth391; feet bare; under shoulders bare; under hands bare; under wrists bare; -legs
@@ -62,7 +63,7 @@ Kegan Darkmar | rogue deathless he hair=2c2434 face=Toothy skin=8caa9e hairdo=Wi
 Baron Vardus | rogue human he hair=7c2c1c beard=goatee hairdo=Scholar | chest leather326; hands leather326; waist leather326; legs leather326; feet leather326; shoulders plain e4e6f0; main barovian_sword; wrists bare
 Nagaz | knight orc he hair=17120f face=Chop_Braids hairdo=Topknot | head plate460; chest bare; shoulders bare; waist plate460; legs plate460; feet bare; wrists plate460; hands bare; main heavy_mithril_axe axe
 Lord Aliden Perenolde | knight human he hair=9c9ca0 cut=long beard=full | all plate441; main barovian_sword
-Nancy Vishas | mage human she hair=2c2a28 skin=8c6040 hairdo=Bobbed | suit cloth340; -legs; hands bare; shoulders bare
+Nancy Vishas | mage human she hair=2c2a28 skin=8c6040 hairdo=Waved_Bob | suit cloth340; -legs; hands bare; shoulders bare
 Colonel Kurzen | knight human he hair=3c2c1c | all plate442; two espadon
 Ana'thek the Cruel | knight troll he hair=6a9c98 skin=6a9c98 hairdo=Bald | head plate461; chest bare; shoulders bare; waist plate461; legs plate461; feet bare; hands plate461; wrists plate461; main jagged_bone_fist; shield planked_shield
 Gan'zulah | knight troll he hair=c01c14 skin=6a9c98 face=Warpaint_Gougers hairdo=Crest | chest bare; shoulders bare; waist plate462; legs plate462; feet bare; wrists plate462; hands bare; main jagged_bone_fist; shield planked_shield
@@ -77,7 +78,7 @@ Overseer Maltorius | mage dwarf he hair=6c2c10 skin=5c524c face=Short | all clot
 Lady Sevine | mage orc she hair=5c1c24 skin=5c6c2c hairdo=Boar_Tails | suit cloth384; shoulders cloth384; hands cloth381 a01c34; under chest bare; under shoulders bare; -legs
 Cavalier Durgen | knight human he hair=17120f skin=c89872 hairdo=Peasant | suit plate342; feet plate340; shoulders plate342; main merc_sword
 Huntsman Radley | knight human she hair=5c2420 hairdo=Loose | suit plate343; -wrists; head plate343; shoulders plate343; main merc_sword
-Mercutio Filthgorger | mage dwarf he hair=4c4c4e beard=long skin=cc8250 hairdo=Receding | chest cloth323; hands cloth323; waist cloth323; legs cloth323; feet cloth323; wrists bare; shoulders crop 566a54
+Mercutio Filthgorger | mage dwarf he hair=4c4c4e face=Pointed skin=cc8250 hairdo=Receding | chest cloth323; hands cloth323; waist cloth323; legs cloth323; feet cloth323; wrists bare; shoulders crop 566a54
 Twilight Keeper Exeter | knight human he hair=4c2416 | all plate380; -wrists; two barovian_sword
 Twilight Keeper Mayna | mage human she hair=3c1c14 cut=bald | suit cloth385; head cloth385; shoulders cloth385; hands bare; under chest bare; -legs
 Vyral the Vile | knight human he skin=8c5c3c | all plate381; head cloth240; -wrists; under shoulders bare; two barovian_sword
@@ -87,12 +88,12 @@ Magus Rimtori | mage bloodelf she hair=544c74 hairdo=Parted_Short | suit cloth38
 Arch Mage Xintor | mage human he hair=6c3c1c beard=goatee hairdo=Fabulous | suit cloth388; shoulders cloth388; hands bare; wrists bare; -legs
 Lieutenant Commander Thalvos | knight dwarf he hair=8c8c88 skin=c08860 cut=balding face=Short | all plate443; two arced_war_axe axe
 Lisaile Fireweaver | mage bloodelf she hair=343454 skin=c89478 hairdo=Full | chest cloth360; waist cloth360; feet cloth360; hands bare
-Giselda the Crone | mage orc she hair=a8a48c skin=54604c hairdo=Long | suit cloth240; shoulders cloth385; under shoulders bare; -legs
+Giselda the Crone | mage orc she hair=a8a48c skin=54604c hairdo=Flipped | suit cloth240; shoulders cloth385; under shoulders bare; -legs
 Captain Arathyn | knight bloodelf he hair=d8a030 hairdo=Tail | chest plate406; shoulders bare; wrists plate406; hands plate406; waist plate406; legs plate406; feet plate406; main barovian_sword; off barovian_sword
 Battle-Mage Dathric | mage human he hair=5c2c14 hairdo=Loose | suit cloth389; shoulders cloth389; hands bare; wrists bare; -legs
 Spellbinder Maryana | mage bloodelf she hair=d8d4c0 skin=b87c58 hairdo=Raquel | chest bare; shoulders bare; feet bare; hands bare; wrists cloth400; legs cloth400
 Summoner Kanthin | mage bloodelf he hair=d8c068 hairdo=Long_Bangs | chest cloth402; waist cloth402; feet cloth402; hands bare
-Spellreaver Marathelle | mage bloodelf she hair=c8642c hairdo=Full | chest bare; shoulders bare; feet bare; head cloth401; wrists cloth401; legs cloth401; waist cloth401; hands cloth401
+Spellreaver Marathelle | mage bloodelf she hair=c8642c hairdo=Parted_Short | chest bare; shoulders bare; feet bare; head cloth401; wrists cloth401; legs cloth401; waist cloth401; hands cloth401
 Rhonsus | rogue human he hair=54585c skin=bc8862 | head leather310; suit leather310; wrists bare; two harvester_souls polearm; shoulders bare
 Ruul the Darkener | knight bloodelf he hair=c85c20 hairdo=Mane | suit plate400; shoulders plate400; head plate400; two arced_war_axe axe
 Val'zareq the Conqueror | knight bloodelf he hair=8c4a1c hairdo=Tail | chest plate407; shoulders bare; wrists plate407; hands plate407; waist plate407; legs plate407; feet plate407; two espadon
@@ -110,13 +111,13 @@ Harold Lane | rogue human he hair=1c1614 hairdo=Peasant | chest leather329; wris
 Vanthryn the Merciless | knight bloodelf he hair=2c2444 skin=b0c8b8 hairdo=Parted_Long | all plate420; -head; chest plate205; waist plate205; wrists bare; two ebon_greatsword
 Luthion the Vile | knight bloodelf he hair=2c2444 skin=b0c8b8 hairdo=Spiked | all plate420; -head; chest plate205; waist plate205; wrists bare; two ebon_greatsword
 Inquisitor Caleras | mage human he hair=b8b8bc skin=aca098 beard=goatee hairdo=Slicked | all cloth423; -head; -wrists
-Kaw the Mammoth Destroyer | knight tauren he hair=121214 skin=2e2e34 | all plate448; -head; hands bare; feet bare; two headsmans_cleaver axe
+Kaw the Mammoth Destroyer | knight tauren he hair=121214 skin=2e2e34 horns=Charger | all plate448; -head; hands bare; feet bare; two headsmans_cleaver axe
 Necro Overlord Mezhen | mage human he hair=c8b890 skin=c8b8a8 cut=long beard=full | all cloth420; -wrists; hands bare
 Necrolord Horus | mage human he hair=c8b070 skin=c0a068 cut=long beard=full | all cloth421; -wrists; hands bare
 Necrolord X'avius | mage human he hair=c8b890 skin=c8b8a8 cut=long beard=full | all cloth420; -wrists; hands bare
 Necrolord Amarion | mage human he hair=c8c0b4 skin=c0b8a0 cut=long beard=full | all cloth422; -wrists; hands bare
 Rothin the Decaying | mage human he hair=1c1614 skin=c8b8b4 | all cloth425; hands bare; -wrists
-Squeeg Idolhunter | mage dwarf he hair=702410 hairdo=Bald | chest cloth322; wrists cloth322; hands cloth322; waist cloth322; legs cloth322; feet cloth322; head cloth322; shoulders cloth322
+Squeeg Idolhunter | mage dwarf he hair=702410 hairdo=Bald face=Braided_Mustache | chest cloth322; wrists cloth322; hands cloth322; waist cloth322; legs cloth322; feet cloth322; head cloth322; shoulders cloth322
 High Cultist Zangus | mage orc he hair=a8a494 skin=5c5c4c beard=belt hairdo=Chonmage | all cloth245; -head
 Torturer LeCraft | knight human he hair=5c3018 beard=goatee | suit plate344; wrists bare; head plate344; shoulders plate344; two arced_war_axe axe
 Blacksmith Goodman | knight human he hair=8c6c44 hairdo=Peasant | suit plate345; wrists bare; shoulders bare; main crowd_pummeler mace
@@ -157,4 +158,4 @@ Netharel | rogue nightelf he hair=8cacd0 skin=7c5c8c beard=moustache hairdo=Chon
 Theras | rogue nightelf he hair=1c7c4c skin=7c84a0 hairdo=Tail | head leather462; chest leather462; waist leather462; legs leather462; feet leather462; wrists leather462; hands bare; main warblade; off warblade
 Alandien | rogue nightelf she hair=1c7c4c skin=9ca4b8 face=Claws hairdo=Braided_Tail | head leather464; chest leather464; waist leather464; legs leather464; feet leather464; shoulders leather464; hands leather206; main warblade; off warblade
 Varedis | rogue bloodelf he hair=d8a030 skin=c87850 hairdo=Mane | head leather463; chest leather463; waist leather463; legs leather463; feet leather463; wrists leather463; hands bare; main warblade; off warblade
-Grundig Darkcloud | knight tauren he hair=1c1614 skin=2c2c30 face=Braid | chest plate482; shoulders bare; hands bare; feet bare; legs bare; wrists plate482; waist plate482; two headsmans_cleaver axe
+Grundig Darkcloud | knight tauren he hair=1c1614 skin=2c2c30 horns=Lyre hornColour=0 paint=b02414 face=Braid | chest plate482; shoulders bare; hands bare; feet bare; legs bare; wrists plate482; waist plate482; two headsmans_cleaver axe

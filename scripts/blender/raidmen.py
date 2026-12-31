@@ -1,5 +1,5 @@
 # Wushoolay of the Edge of Madness (Steve, 2026-12-28: gap 3 of "What Questfall is still missing from WoW") as a model of his own, for his clips
-# alone: he's drawn dressed on the players' figure (`BOSS_PEOPLE`, src/ui/foePeople.ts; crews.py). Census: docs/raid-encounters.md.
+# alone: he's drawn dressed on the players' figure (`BOSS_PEOPLE`, src/ui/foePeople.ts; scripts/suits/suits_people_j.py). Census: docs/raid-encounters.md.
 #
 #   HEROES=<models branch>/mobs python scripts/blender/raidmen.py - <out dir> <form>
 import sys, os

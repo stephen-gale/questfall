@@ -1,20 +1,20 @@
 # Who's dressed how in the raids' fights that aren't one boss (docs/raid-encounters.md): the Trial of the Crusader's champions, the
 # Alliance's in the players' own Tier 9 and the Horde's in theirs (suits_people_i1.py, i2), the gunships' crews (suits_people_j.py) and Wushoolay.
 # Written as people.txt is (its head says how). people.py makes src/ui/foeClothes.ts of it.
-Tyrius Duskblade | knight human he | all plate251; two ebon_greatsword
-Kavina Grovesong | rogue nightelf she | all leather231; ranged nibelung staff
-Melador Valestrider | rogue nightelf he | all leather231; ranged intensity staff
-Alyssia Moonstalker | rogue nightelf she | all leather251; ranged silver_ranger_bow bow
-Noozle Whizzlestick | mage gnome he | all cloth211; ranged nibelung staff
-Velanaa | knight draenei she | all plate231; main lights_justice mace; shield argent_defender shield
-Baelnor Lightbearer | knight human he | all plate231; two justicebringer axe
-Anthar Forgemender | mage dwarf he | all cloth231; ranged intensity staff
-Brienna Nightfell | mage human she | all cloth231; ranged staff_restraint staff
-Irieth Shadowstep | rogue human she | all leather211; main heartpierce dagger; off heartpierce dagger
-Saamul | mage draenei he | all cloth271; main lights_justice mace; shield eagle_shield shield
-Shaabad | mage draenei he | all cloth271; main slavedriver mace; off slavedriver mace
-Serissa Grimdabbler | mage gnome she | all cloth251; ranged nibelung staff
-Shocuul | knight draenei he | all plate211; two kingsfall
+Tyrius Duskblade | knight human he cape=plate550 | all plate251; two ebon_greatsword
+Kavina Grovesong | rogue nightelf she cape=leather550 | all leather231; ranged nibelung staff
+Melador Valestrider | rogue nightelf he cape=leather550 | all leather231; ranged intensity staff
+Alyssia Moonstalker | rogue nightelf she cape=leather550 | all leather251; ranged silver_ranger_bow bow
+Noozle Whizzlestick | mage gnome he cape=cloth550 | all cloth211; ranged nibelung staff
+Velanaa | knight draenei she cape=plate550 | all plate231; main lights_justice mace; shield argent_defender shield
+Baelnor Lightbearer | knight human he cape=plate550 | all plate231; two justicebringer axe
+Anthar Forgemender | mage dwarf he cape=cloth550 | all cloth231; ranged intensity staff
+Brienna Nightfell | mage human she cape=cloth550 | all cloth231; ranged staff_restraint staff
+Irieth Shadowstep | rogue human she cape=leather550 | all leather211; main heartpierce dagger; off heartpierce dagger
+Saamul | mage draenei he cape=cloth550 | all cloth271; main lights_justice mace; shield eagle_shield shield
+Shaabad | mage draenei he cape=cloth550 | all cloth271; main slavedriver mace; off slavedriver mace
+Serissa Grimdabbler | mage gnome she cape=cloth550 | all cloth251; ranged nibelung staff
+Shocuul | knight draenei he cape=plate550 | all plate211; two kingsfall
 Gorgrim Shadowcleave | knight orc he skin=8a8eb0 | all plate500; two ebon_greatsword
 Liandra Suncaller | knight bloodelf she | all plate502; feet plate501; main lights_justice mace; shield argent_defender shield
 Malithas Brightblade | knight bloodelf he | all plate502; two justicebringer axe
@@ -25,10 +25,10 @@ Ginselle Blightslinger | mage deathless she hair=4a1c50 | all cloth520; ranged n
 Caiphus the Stern | mage deathless he face=Strapped hairdo=Bald | all cloth523; ranged intensity staff
 Vivienne Blackwhisper | mage deathless she hair=3c5c1c | all cloth521; ranged staff_restraint staff
 Harkzog | mage orc he hairdo=Bald | all cloth522; ranged nibelung staff
-Maz'dinah | rogue troll she | all leather520; feet bare; main heartpierce dagger; off heartpierce dagger
+Maz'dinah | rogue troll she skin=8c84b8 | all leather520; feet bare; main heartpierce dagger; off heartpierce dagger
 Birana Stormhoof | rogue tauren she hair=3c2418 | all leather522; feet bare; ranged nibelung staff
 Erin Misthoof | rogue tauren she hair=5a4030 skin=8a6a50 | all leather522; feet bare; ranged intensity staff
-Ruj'kah | rogue troll she | all leather521; feet bare; ranged sunfury_bow bow
+Ruj'kah | rogue troll she skin=8c84b8 | all leather521; feet bare; ranged sunfury_bow bow
 High Overlord Saurfang | knight orc he hair=d4d0c8 beard=braid hairdo=Braided | all plate540; -head; two twin_battleaxe axe
 Kor'kron Reaver | knight orc he hair=2c2454 beard=long hairdo=Topknot | all plate541; main warsong_axe axe; off warsong_axe axe
 Kor'kron Sergeant | knight tauren he hair=1c1614 cut=long | all plate501; -head; chest plate542; two arced_war_axe axe

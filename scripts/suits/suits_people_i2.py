@@ -36,10 +36,10 @@ def crest(x, y, s, m, dark=None, t=9):
 def medal(x, y, r, m, ground, st, hot=None, t=8, n=8):
     """A round plate of dark enamel in a steel ring, the Horde's sign on it."""
     O(x, y, r * 1.36, D(st, 0.35), t=t - 1, n=n); O(x, y, r * 1.28, st, t=t, n=n); O(x, y, r * 0.98, D(ground, 0.45), t=t + 1, n=20); O(x, y, r * 0.86, ground, t=t + 1.5, n=20, lift=0.4); crest(x, y, r * 0.072, m, D(ground, 0.4), t=t + 3); O(x - r * 0.05, y - r * 0.1, r * 0.14, hot or D(m, 1.5), t=t + 5, n=8)
-def cape(rows, lean=0, R='cloth:a81a12', G_='gold:c8984c', DK='leather:3a2016', hot='glow:ff7010', yoke=True):
+def cape(rows, lean=0, R='cloth:a81a12', G_='gold:c8984c', DK='leather:3a2016', hot='glow:ff7010', yoke=True, em=('leather:7c4c30', 'f0d080', 'c02c08', 'ffb040', 'd03808', '3c0e08')):
     """The Horde's cloak: red, its hem and edges bound in gold, scrolls of gold over it about an ember at the top. rows: (out, up, back) down it, in two sheets so it's painted fine."""
     c_, z_ = math.cos(math.radians(lean)), math.sin(math.radians(lean)); y0, d0 = rows[0][1:]; rows = [(o, y0 + (u - y0) * c_ + (d - d0) * z_, d0 + (d - d0) * c_ - (u - y0) * z_) for o, u, d in rows]
-    E_ = lambda q: I(q, 1.2, 'leather:7c4c30'); n = len(rows) // 2; hi = 'gold:f0d080'; tp = lambda w: [w * k for k in (0.5, 0.95, 1.15, 1.0, 0.6)]; g_ = lambda q, w=2.6: (I(q, w + 1.3, 'black:3c0e08'), I(q, tp(w), G_), I(q, tp(w * 0.34), hi)); 
+    E_ = lambda q: I(q, 1.2, em[0]); n = len(rows) // 2; hi = 'gold:' + em[1]; tp = lambda w: [w * k for k in (0.5, 0.95, 1.15, 1.0, 0.6)]; g_ = lambda q, w=2.6: (I(q, w + 1.3, 'black:' + em[5]), I(q, tp(w), G_), I(q, tp(w * 0.34), hi)); 
     def g2(q, w=2.6): [g_(x, w) for x in two(q)]
     for half in (0, 1):
         rs = rows[half * n:half * n + n + 1]; sh_ = lambda q: ' '.join(('~' if p[0] == '~' else '') + (lambda a, b: f'{a},{float(b.rstrip("!"))-80*half:.1f}' + '!' * b.endswith('!'))(*p.lstrip('~').split(',')) for p in q.split())
@@ -50,8 +50,8 @@ def cape(rows, lean=0, R='cloth:a81a12', G_='gold:c8984c', DK='leather:3a2016', 
             P(sh_('-50,-3! 50,-3! 46,8! 30,22! 14,34 0,40! -14,34 -30,22! -46,8!'), DK, t=4, b=3); [L2(q, 1.5) for q in ('~4,30 14,24 24,18 32,8 24,4 18,10', '~38,14 44,6 38,2', '~44,84 42,94 45,104 42,112')]; [E_(sh_(q)) for q in two('~8,8 16,14 10,22', '~30,14 24,22 14,28')]
             [L2(q, w) for q, w in (('~48,-2 47,60 48,162', 2.6), ('~46,8 41,40 39,80 41,112 46,132', 2), ('~0,40 14,34 30,22 42,8', 2), ('~39,72 37,54 30,38 31,28 38,27 38,35 34,37', 2.4), ('~2,42 10,52 10,64 2,76', 2.4), ('~10,60 18,66 21,74', 1.8), ('~14,46 24,44 28,34', 1.6), ('~0,77 8,78 16,86 25,83 29,73', 3.6), ('~24,83 19,78 14,80', 2), ('~21,86 12,96 2,104 -10,112', 2), ('~25,100 28,114 19,130 2,146', 4), ('~11,108 17,113 14,120 9,116', 1.7), ('~22,126 32,119 39,125 36,134 28,131', 2.6), ('~28,132 25,144 13,148 10,140 16,137', 2.4), ('~37,133 45,144 43,156 33,157 31,149 37,147', 2.8), ('~23,144 26,152 34,158', 1.8), ('~2,148 6,154 15,152 21,157', 1.8), ('~9,124 5,132 6,138', 1.5))]
             [P(sh_(q), G_, t=8, b=2) for q in two('~33,88! 26,99 15,97! 14,103! 23,108 29,102!')]; P(sh_('~0,151! 10,136 25,124! 9,130 0,138! -9,130 -25,124! -10,136'), G_, t=8, b=2.5); P(sh_('0,102! 6,118! 2,116! 2.2,130! -2.2,130! -2,116! -6,118!'), hi, t=8, b=2); P(sh_('~-50,157! 0,152 50,157! 50,160! -50,160!'), G_, t=7, b=2)
-            for q, k in (('~0,46 9,60 0,78 -9,60', 1), ('~0,49 6.4,60 0,74 -6.4,60', 0), ('~0,51 3.6,58 0,66 -3.6,58', 2)): P(sh_(q), ['glow:c02c08', G_, 'glow:ffb040'][k], t=8 + k, b=2) if k != 1 else P(sh_(q), G_, t=7, b=2)
-            [(P(sh_(f'~0,{y-5} 5,{y} 0,{y+5} -5,{y}'), 'glow:d03808', t=8, b=2), P(sh_(f'~0,{y-2.6} 2.4,{y} 0,{y+2} -2.4,{y}'), hot, t=9, b=1)) for y in (10, 28)]
+            for q, k in (('~0,46 9,60 0,78 -9,60', 1), ('~0,49 6.4,60 0,74 -6.4,60', 0), ('~0,51 3.6,58 0,66 -3.6,58', 2)): P(sh_(q), ['glow:' + em[2], G_, 'glow:' + em[3]][k], t=8 + k, b=2) if k != 1 else P(sh_(q), G_, t=7, b=2)
+            [(P(sh_(f'~0,{y-5} 5,{y} 0,{y+5} -5,{y}'), 'glow:' + em[4], t=8, b=2), P(sh_(f'~0,{y-2.6} 2.4,{y} 0,{y+2} -2.4,{y}'), hot, t=9, b=1)) for y in (10, 28)]
 
 
 def horde(n, HD, IN, ST, LE, TR, EM, GR, FU, UN, PA, CL, NK, RIM=None, hot='ff3818', smoke='a01010', male=False, HO=None, coat=None, cz=0.0, lean=8, sq_=(0.6, 0.85, 0.94), nail=None, HK='leather:3c3434', ln=1.09):
