@@ -51,7 +51,6 @@ def deconstructor(K=0.84):
 
 with suit('plate117', 'knight'):
     mantle('steel:2c4a7c', 'gold:a48a58', 'cloth:1c58d0', 'steel:2c2c3c', 'steel:2a2430', 'blued:6c675c', 'blued:b08848', 'blued:8a4c28', 'leather:4a3018', 'x:2060ff', 'steel:22305c')   # Focusing Energy Epaulets
-    #--
     RR, RC = 'cloth:28206c', 'copper:a07054'
     with ch(RR, RC, 'cloth:241c5c', 'leather:2c1a24'):   # Rot-Resistant Breastplate: copper claws hooked into violet hide
         P2('~2,14! 40,18 74,8! 84,40 64,70 2,86!', 'cloth:322880', t=5, b=6, dome=True); [ln(q, 3.6, RC) for q in ('~2,24 14,36 10,58 4,66', '~4,20 28,26 40,18', '~66,16 74,34 62,58 40,72')]; [P(f'~{s*2},22! {s*20},34 {s*22},56 {s*10},74! {s*12},54 {s*4},42', 'copper:a87c60', t=9, b=3) for s in (1, -1)]; P('~-6,14! 6,14! 4,46 0,60! -4,46', 'copper:c09878', t=10, b=3); [P2(q, 'glow:e09028', t=8, b=1.5) for q in ('48,34 54,42 48,52 42,42',)]
@@ -87,7 +86,6 @@ with suit('plate118', 'knight'):
     with drum('.60,1.545,0', LX, ((.205, -.03), (.225, .0), (.19, .035), (.135, .045)), thick=.03, step=(12, 14)): whole(RI); E3('-50,30 50,30', 4, D(RI, 1.2), 1.8); [I(f'{x},0 {x},80', 2, D(RI, .5)) for x in np.arange(-50, 51, 12.5)]; E3('-50,77 50,77', 6, D(RI, .55)); scr(-48, 4, 48, 70, RI, 24, 15)
     with drum('.60,1.545,0', LX, ((.145, .036), (.10, .055), (.015, .06)), thick=.02, step=(12, 27)): whole(RL); P('-50,58! 50,58! 50,83! -50,83!', 'glow:ff9c20', t=6, b=8); P('-50,72! 50,72! 50,83! -50,83!', 'glow:ffd870', t=6, b=5)
     wl('.64,1.60,0', .23, 'x:ff8010', alpha=.65); wl('.60,1.44,0', .22, 'x:ffa020', alpha=.45); [wfl(f'{x},1.58,{z}', h, w, 'x:ff9018', lean=f'.02,0,{z:.2f}', alpha=a) for x, z, h, w, a in ((.66, 0, .36, .13, .8), (.62, .05, .24, .10, .55), (.63, -.05, .26, .10, .55))]
-    #--
     SS, SG = 'leather:3b4032', 'gold:c08822'
     with ch(SS, SG, 'leather:3b4032', 'leather:2a2e24'):   # Chestplate of Septic Stitches: green plates sewn together
         P2('~3,10! 44,2 78,12! 84,42 56,60 3,64!', 'steel:4e5542', t=6, b=6, dome=True); P2('~3,70! 58,66! 60,92 48,120! 3,122!', 'steel:464c3a', t=5, b=5); [(I(q, 3, 'black:14160e'), stitch(q, 'cloth:ccaf62', 6, 1.8)) for q in ('0,10 0,122', '~-70,66 0,68 70,66', '~14,14 34,34 30,58', '~-16,74 -34,92 -26,118')]; [I(f'{-6},{y} 6,{y+2}', 2, 'cloth:ccaf62') for y in range(14, 122, 9)]; [I(f'{x},62 {x+2},73', 2, 'cloth:ccaf62') for x in range(-60, 64, 11)]; [O2(x, y, 3, SG) for x, y in ((66, 18), (52, 74), (46, 112))]
@@ -104,7 +102,6 @@ with suit('plate118', 'knight'):
 with suit('plate119', 'knight'):
     # Shoulderplates of the Deconstructor: a ram's head in tan gold looks out from each shoulder, blue light in its eyes, its horns curled close before and behind; two riveted yokes by the neck, blue plank shields at its feet, straps hanging from them; under its jaw an iron grate barred with blue light, white vapour going up from it
     deconstructor()
-    #--
     with br('copper:73523d', 'copper:b05638'):   # Bitter Cold Armguards: icicles from the upper band
         [P(f'~{x-6},70! {x+6},70! {x},{88 + 6*(i%2)}!', 'crystal:d3e4ec', t=6, b=2) for i, x in enumerate(range(-68, 73, 13))]
     with gl('leather:1c1c1c', None, 'steel:2c2e30', 'black:0a0a0a', GDRUM, y=59):   # Festering Fingerguards: a gold knot on black
