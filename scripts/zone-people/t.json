@@ -1,0 +1,413 @@
+{
+ "Thrall@young": {
+  "cls": "rogue",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "dye": 0,
+   "hair": "Braided",
+   "face": "Cropped Beard"
+  },
+  "worn": {
+   "chest": "leather908",
+   "waist": "leather908",
+   "legs": "leather908",
+   "feet": "leather908",
+   "hands": "leather908"
+  },
+  "plain": {},
+  "_sheet": 908,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "orc",
+   "display": 17292,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "skin": 4885036,
+  "hair": 2366536,
+  "_verdict": "12 of 12 found (braids, beard, bare arms, fur on the shoulders, fur-edged armbands, stitched hide jerkin, pendant, gold-edged belt, fur breeches, hide legs, ragged hems, bare feet). Strays: his fur lies in broader points and a shade browner than WoW's; our Braided style loops at the temples and has a crest; the hide flares less at the knee; the skin is brighter."
+ },
+ "Taretha": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 2,
+   "dye": 5,
+   "hair": "Parted Long",
+   "face": "Earrings"
+  },
+  "worn": {
+   "chest": "cloth909",
+   "waist": "cloth909",
+   "feet": "cloth909"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 14737368
+  },
+  "_sheet": 909,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 18276,
+   "slots": [
+    "shirt",
+    "chest",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "skin": 15513744,
+  "hair": 11566104,
+  "_verdict": "10 of 10 found (parted hair, earrings, open collar, laced breast, placket, gathered sleeves, cuffs with their lacing, bow belt, striped skirt, shoes). Strays: hair longer than hers, hoops larger, the skirt wider at the foot."
+ },
+ "Kel'Thuzad": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 8,
+   "hair": "Loose",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "cloth910",
+   "waist": "cloth910",
+   "feet": "cloth910",
+   "shoulders": "cloth910"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 9051304
+  },
+  "_sheet": 910,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19548,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "tabard"
+   ]
+  },
+  "empty": true,
+  "skin": 13145196,
+  "hair": 2894894,
+  "_verdict": "11 of 11 found (loose hair, high collar with its green stone, horned plates, the Kirin Tor's eye, gold side bands, banded sleeves, worked cuffs, three-buckled belt, cut-away overskirt, white pleats, worked hem). Strays: hair longer and browner, the chin hides the stone, the horns curve more and show more lilac."
+ },
+ "Helcular": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 9,
+   "hair": "Bald",
+   "face": "Goatee"
+  },
+  "worn": {
+   "chest": "cloth911",
+   "waist": "cloth911",
+   "feet": "cloth911",
+   "head": "cloth911"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 3679260
+  },
+  "_sheet": 911,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19551,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "covers": "he",
+  "skin": 13673082,
+  "hair": 9738404,
+  "_verdict": "10 of 10 found (peaked hood, grey goatee, brown robe, red front edged in gold, chevrons, red sleeves, dark cuffs, vines at waist and wrist and hem, red foot of the hem, black shoes). Strays: the hood is rounder, its peak a small separate point; the red panel is wider and less orange low down."
+ },
+ "Commander Mograine": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 3,
+   "hair": "Courtier",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "plate912",
+   "shoulders": "plate912",
+   "hands": "plate912",
+   "waist": "plate912",
+   "legs": "plate912",
+   "feet": "plate912"
+  },
+  "plain": {},
+  "_sheet": 912,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19543,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  },
+  "empty": true,
+  "hair": 6568464,
+  "_verdict": "13 of 13 found (auburn hair and beard, tabard and eagle, neck guard, blue lames, gold-banded white sleeves, blue gauntlets with scrolls, white vambrace, tooled belt and buckle, tabard's ends, gold-banded thighs, blue bells, white shins with gold behind, grey toes). Strays: the lower lames sit bunched under the top one and hide most of the gauntlet's scrolls; the shin plates are mostly hidden by our big feet."
+ },
+ "Tirion Fordring@young": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 8,
+   "hair": "Courtier",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "plate913",
+   "shoulders": "plate913",
+   "hands": "plate913",
+   "waist": "plate913",
+   "legs": "plate913",
+   "feet": "plate913"
+  },
+  "plain": {},
+  "_sheet": 913,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19547,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "hair": 4737612,
+  "_verdict": "13 of 13 found (grey hair and beard, moulded breastplate, ochre collar, gold scrolls at the ribs, bone shoulders, steel lame beneath, brown sleeves, studded steel cuffs, ochre fingerless gloves, belt and clasp, ochre breeches, steel thighs, ochre boot tops on steel boots). Strays: the hips hang as a short skirt over the thighs and hide their gold band; the gloves' folds are heavy; the shoulders browner and rounder."
+ },
+ "Isillien": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 3,
+   "hair": "Peasant",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "cloth914",
+   "waist": "cloth914",
+   "feet": "cloth914",
+   "shoulders": "cloth914"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 14673644
+  },
+  "_sheet": 914,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19544,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "tabard"
+   ]
+  },
+  "empty": true,
+  "skin": 13145196,
+  "hair": 6436878,
+  "_verdict": "11 of 11 found (short auburn hair, high dark collar and green stone, tabard and eagle, two blue lames, gold-edged cap, violet sleeves, chevroned cuffs, filigree belt, green stoles with worked ends, waved hem, slippers). Strays: the chin hides the stone, the slippers' gold toes scarcely show, the stoles' end pattern is squarer."
+ },
+ "Abbendis": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 3,
+   "dye": 3,
+   "hair": "Straight",
+   "face": "Unpierced"
+  },
+  "worn": {
+   "chest": "plate915",
+   "shoulders": "plate915",
+   "hands": "plate915",
+   "waist": "plate915",
+   "legs": "plate915",
+   "feet": "plate915"
+  },
+  "plain": {},
+  "_sheet": 915,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19545,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  },
+  "empty": true,
+  "hair": 8669196,
+  "_verdict": "12 of 12 found (red hair, mail collar, tabard and eagle, neck guard, pointed blue lames, banded sleeves, lilac and midnight gauntlets with gold boss, studded belt with three ovals, tabard's ends, lilac thighs, blue boot tops, lilac greaves). Strays: hair longer than hers, the mail collar is under the chin, the gold boss mostly under the lames, the folds of the tabard's ends heavier."
+ },
+ "Fairbanks": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 8,
+   "hair": "Monk",
+   "face": "Goatee"
+  },
+  "worn": {
+   "chest": "cloth916",
+   "waist": "cloth916",
+   "feet": "cloth916"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 14673644
+  },
+  "_sheet": 916,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19546,
+   "slots": [
+    "head",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "tabard"
+   ]
+  },
+  "empty": true,
+  "skin": 13673082,
+  "hair": 5262406,
+  "_verdict": "10 of 10 found (bald crown, sideboards and goatee, tabard and eagle, teal sleeves, gold and silver bands, worked wide cuffs, looped belt, red stone, cut-away coat over white, worked hem). Strays: the stone is oval, not round; our Monk hair has a small forelock."
+ },
+ "Arcanist Doan": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 4,
+   "hair": "Monk",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "cloth917",
+   "waist": "cloth917",
+   "feet": "cloth917",
+   "shoulders": "cloth917"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 14673644
+  },
+  "_sheet": 917,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19550,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "tabard"
+   ]
+  },
+  "empty": true,
+  "skin": 13145196,
+  "hair": 10119700,
+  "_verdict": "11 of 11 found (bald crown, ginger hair and beard, violet collar and stone, tabard and eagle, black, gold and blue shoulders in two tiers, wide chevroned cuffs, filigree belt, green stoles, waved hem, slippers, gold guard at the neck). Strays: the beard hides the stone, the shoulders' gold is yellower and the dark cap under them scarcely shows."
+ }
+}

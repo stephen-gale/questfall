@@ -1,0 +1,142 @@
+{
+ "Willix the Importer": {
+  "model": "zp_willix",
+  "coat": null,
+  "tall": 1.5,
+  "clip": "Idle",
+  "_verdict": "Built on the players' own Goblin figure; every part found; irises, pupils and glints whole in the game's file."
+ },
+ "Kernobee": {
+  "model": "zp_kernobee",
+  "coat": null,
+  "tall": 1.5,
+  "clip": "Idle",
+  "_verdict": "Built on the players' own Goblin figure; every part found; irises, pupils and glints whole in the game's file."
+ },
+ "Weegli Blastfuse": {
+  "model": "zp_weegli",
+  "coat": null,
+  "tall": 1.5,
+  "clip": "Idle",
+  "_verdict": "Built on the players' own Goblin figure; every part found; irises, pupils and glints whole in the game's file."
+ },
+ "Bijou": {
+  "model": "zp_bijou",
+  "coat": null,
+  "tall": 1.5,
+  "clip": "Idle",
+  "_verdict": "Built on the players' own Goblin figure; every part found; irises, pupils and glints whole in the game's file."
+ },
+ "Awbee": {
+  "model": "whelp",
+  "coat": "zp-awbee",
+  "tall": 1.5,
+  "clip": "Idle",
+  "_verdict": "The whelp's own body in his colours (coat zp-awbee): cobalt back, white belly, teal wings fading to white, black horns and claws, yellow eyes. A small blue nick under the jaw, and the white inside the legs has a slightly ragged edge."
+ },
+ "Mistress Nagmara": {
+  "model": "zp_nagmara",
+  "coat": null,
+  "tall": 2.6,
+  "clip": "Idle",
+  "_verdict": "On the Succubus's body: black-violet hair, blue-black corset and briefs edged in gold, banded bracers, red flames up the thighs over scaled purple shins, spurs, holed purple wings, barbed tail, coiled whip. Her wings stand out level where WoW's sweep back, and her red is a little stronger."
+ },
+ "Old Ironbark": {
+  "model": "zp_ironbark",
+  "coat": null,
+  "tall": 4.2,
+  "clip": "Idle",
+  "_verdict": "On Tendris's body: tusks of bound wood, moss beard and ruff, two four-square carved pillars, boughs at the shoulders, vines, stone faces round the ankles. His trunk is one smooth body with painted bark, where WoW's is split into planks; the stone faces are plainer than WoW's, and the pillars' carving is simpler."
+ },
+ "Knot Thimblejack": {
+  "model": "zp_knot",
+  "coat": null,
+  "tall": 1.5,
+  "clip": "Idle",
+  "_verdict": "Built on the players' own Goblin figure; every part found; irises, pupils and glints whole in the game's file."
+ },
+ "Ythyar": {
+  "model": "zp_ythyar",
+  "coat": null,
+  "tall": 2.4,
+  "clip": "Idle",
+  "_verdict": "On the Ethereal's body: light between the wrappings, high collar and one-shouldered mantle in purple scrolled with gold, edged in copper, bracers and greaves with their points, a red sash fading to plum before and behind, loose ends. The scrolls run as a net rather than WoW's drawn curls; the cloud of dark squares round him is left out."
+ },
+ "Seer Olum": {
+  "model": "zp_olum",
+  "coat": null,
+  "tall": 2.37,
+  "clip": "Idle",
+  "_verdict": "On the Broken's body, as Akama: crystal domes on the shoulders in bronze, garnets, red and brown banded kilt with its fur hem, chains, banded feelers. The chains hang a little lower than WoW's."
+ },
+ "Lakka": {
+  "model": "zp_lakka",
+  "coat": null,
+  "tall": 2.36,
+  "clip": "Idle",
+  "_verdict": "On the Arakkoa caster's body: gold ruff tipped magenta, pink beak, plum robe with pale lines at the hem, cape edged in orange over a striped shawl and a ragged under-cape, fire-coloured tail, orange hands, roses. Her sleeves are cuffed in orange, which WoW's aren't, and the shawls are not holed."
+ },
+ "Taelan@young": {
+  "model": "zp_taelan",
+  "coat": null,
+  "tall": 1.25,
+  "clip": "Idle",
+  "_verdict": "On the players' Human figure at a child's height: laced shirt, blue waistcoat piped in tan with its buttons and half belt, brown striped shorts, buckled belt, socks, laced shoes, Tirion's hammer. The game's grown painted face goes over the head, as on Pamela: a child by size and clothes only."
+ },
+ "Sally Whitemane": {
+  "model": "zp_sally",
+  "coat": null,
+  "tall": 1.25,
+  "clip": "Idle",
+  "_verdict": "On the players' woman's figure at a child's height: two plaits in pink bows, white blouse with puffed sleeves and tied collar, pink pinafore with its buttons, stitched ribbon and cord, white socks, strapped shoes. Her skirt is shorter than WoW's for the figure's short legs. The game's grown painted face goes over the head, as on Pamela: a child by size and clothes only."
+ },
+ "Renault Mograine": {
+  "model": "zp_renault",
+  "coat": null,
+  "tall": 1.25,
+  "clip": "Idle",
+  "_verdict": "On the players' Human figure at a child's height, after WoW's older boy: blue cap marked with white, blue waistcoat, laced white shirt, brown shorts, plain big shoes. The game's grown painted face goes over the head, as on Pamela: a child by size and clothes only."
+ },
+ "Little Jimmy Vishas": {
+  "model": "zp_vishas",
+  "coat": null,
+  "tall": 1.25,
+  "clip": "Idle",
+  "_verdict": "The same clothes in his own colours: green waistcoat piped in gold, tan sleeves, cream shorts, black belt and shoes, black hair, dark skin. The game's grown painted face goes over the head, as on Pamela: a child by size and clothes only."
+ },
+ "Herod the Bully": {
+  "model": "zp_herod",
+  "coat": null,
+  "tall": 1.25,
+  "clip": "Idle",
+  "_verdict": "Taelan's clothes and hair, as WoW's: laced shirt, blue waistcoat, brown striped shorts, buckled belt, socks, laced shoes; no hammer. The game's grown painted face goes over the head, as on Pamela: a child by size and clothes only."
+ },
+ "Seer Kanai": {
+  "model": "zp_kanai",
+  "coat": null,
+  "tall": 2.37,
+  "clip": "Idle",
+  "_verdict": "On the Broken's body: rune-worked hood, toothed dark tunic, shoulders and drums of rock split by fire, gold buckle, great teeth round the hem, his taped staff. The kilt is shorter in the leg than WoW's, and a little bare brow shows at the hood's peak."
+ },
+ "Okuno": {
+  "model": "zp_okuno",
+  "coat": null,
+  "tall": 2.37,
+  "clip": "Idle",
+  "_verdict": "On the Broken's body: bare chest, drums split by violet light, belt of olive scales, purple kilt with the eye under its fur yoke, rust panel and chains behind, his taped staff. The yoke's point is shallower than WoW's, so that the eye shows."
+ },
+ "Goran Steelbreaker": {
+  "model": "zp_goran",
+  "coat": null,
+  "tall": 1.75,
+  "clip": "Idle",
+  "_verdict": "A body of his own: cobbled sandstone, black beard with light in his mouth, dark stone breeches, cuffs and greaves with blue crystals, the Pacifier in his hand and the rifle on his back. His legs are shorter than WoW's. The ordinary Earthen (`earthen`) is an older, plain grey build that WoW's isn't, so he isn't on it."
+ },
+ "Demolisher Engineer Blastwrench": {
+  "model": "zp_blastwrench",
+  "coat": null,
+  "tall": 1.5,
+  "clip": "Idle",
+  "_verdict": "Built on the players' own Goblin figure; every part found; irises, pupils and glints whole in the game's file."
+ }
+}

@@ -2569,3 +2569,120 @@ leather | people leather852 | all | Sasha | npc 24705
 cloth | people cloth853 | all | "Silvermoon" Harry | npc 22525
 leather | people leather854 | all | Shakes O'Breen | npc 11358
 leather | people leather855 | all | Captain Hecklebury Smotts | npc 797
+cloth | people cloth856 | all | Sorcerer Ashcrombe | npc 2005
+cloth | people cloth857 | all | Belnistrasz | npc 7851
+leather | people leather858 | all | Henry Stern | npc 8029
+plate | people plate859 | all | Sergeant Bly | npc 6433
+leather | people leather860 | all | Raven | npc 6435
+leather | people leather861 | all | Marshal Windsor | npc 8707
+plate | people plate862 | all | Aurius | npc 10217
+cloth | people cloth863 | all | Kandrostrasz | npc 15481
+leather | people leather864 | all | Master Craftsman Omarion | npc 16129
+leather | people leather865 | all | Baelog | npc 5710
+leather | people leather866 | all | Eric "The Swift" | npc 5708
+leather | people leather867 | all | Olaf | npc 5709
+leather | people leather868 | all | Blastmaster Emi Shortfuse | npc 7138
+leather | people leather869 | all | Tink Sprocketwhistle | npc 9027
+leather | people leather870 | all | Murta Grimgut | npc 6438
+leather | people leather871 | all | Kharan Mighthammer | npc 8708
+leather | people leather872 | all | Lokhtos Darkbargainer | npc 14666
+leather | people leather873 | all | Private Rocknot | npc 8654
+leather | people leather874 | all | Princess Moira Bronzebeard | npc 8705
+leather | people leather875 | all | Naralex | npc 4216
+leather | people leather876 | all | Heralath Fallowbrook | npc 2596
+leather | people leather877 | all | Argent Guard Thaelrid | npc 4946
+leather | people leather878 | all | Andorgos | npc 15480
+leather | people leather879 | all | Vethsera | npc 15482
+leather | people leather880 | all | Falrin Treeshaper | npc 15996
+leather | people leather881 | all | Lorekeeper Lydros | npc 14407
+leather | people leather882 | all | Shen'dralar Ancient | npc 14393
+leather | people leather883 | all | Archmage Tarsis Kir-Moldir | npc 16158
+leather | people leather884 | all | Naturalist Bite | npc 17301
+leather | people leather885 | all | Earthbinder Rayge | npc 17295
+cloth | people cloth886 | all | Disciple of Naralex | npc 1941
+leather | people leather887 | all | Vorrel Sengutz | npc 2046
+cloth | people cloth888 | all | Oro Eyegouge | npc 6432
+leather | people leather889 | all | Commander Gor'shak | npc 8703
+cloth | people cloth890 | all | Zanza the Restless | npc 15144
+leather | people leather891 | all | Weeder Greenthumb | npc 17300
+cloth | people cloth892 | all | Spy To'gun | npc 18280
+leather | people leather893 | all | Tanzar | npc 21767
+leather | people leather894 | all | Kraz | npc 22002
+leather | people leather895 | all | Zungam | npc 21893
+cloth | people cloth896 | all | Medivh | npc 18718
+leather | people leather897 | all | Berthold | npc 16042
+leather | people leather898 | all | Barnes | npc 16616
+leather | people leather899 | all | Koren | npc 16165
+cloth | people cloth900 | all | Gradav | npc 16618
+cloth | people cloth901 | all | Kamsis | npc 16627
+cloth | people cloth902 | all | Wravien | npc 16620
+leather | people leather903 | all | Hastings | npc 16166
+leather | people leather904 | all | Calliard | npc 16048
+leather | people leather905 | all | Sebastian | npc 16617
+plate | people plate906 | all | Bennett | npc 16453
+leather | people leather907 | all | Ebonlocke | npc 16615
+leather | people leather908 | all | Thrall@young | npc 17292
+cloth | people cloth909 | all | Taretha | npc 18276
+cloth | people cloth910 | all | Kel'Thuzad | npc 19548
+cloth | people cloth911 | all | Helcular | npc 19551
+plate | people plate912 | all | Commander Mograine | npc 19543
+plate | people plate913 | all | Tirion Fordring@young | npc 19547
+cloth | people cloth914 | all | Isillien | npc 19544
+plate | people plate915 | all | Abbendis | npc 19545
+cloth | people cloth916 | all | Fairbanks | npc 19546
+cloth | people cloth917 | all | Arcanist Doan | npc 19550
+leather | people leather918 | all | Nathanos Marris | npc 19552
+leather | people leather919 | all | Stalvan Mistmantle | npc 19553
+leather | people leather920 | all | Don Carlos | npc 25124
+plate | people plate921 | all | Raleigh the True | npc 19568
+cloth | people cloth922 | all | Jonathan Revah | npc 19561
+cloth | people cloth923 | all | Phin Odelic | npc 19560
+leather | people leather924 | all | Captain Sanders | npc 19549
+leather | people leather925 | all | Hal McAllister | npc 19541
+leather | people leather926 | all | Barkeep Kelly | npc 19565
+leather | people leather927 | all | Pit Announcer | npc 11898
+leather | people leather928 | all | Michael Belfast | npc 27139
+leather | people leather929 | all | Fras Siabi | npc 27110
+leather | people leather930 | all | Postmaster Malown | npc 27104
+leather | people leather931 | all | Hearthsinger Forresten | npc 27109
+leather | people leather932 | all | Magistrate Barthilas | npc 27425
+leather | people leather933 | all | Joseph Redpath | npc 27124
+cloth | people cloth934 | all | Marlene Redpath | npc 27119
+leather | people leather935 | all | Carlin Redpath | npc 27118
+plate | people plate936 | all | Arthas | npc 24949
+plate | people plate937 | all | Uther the Lightbringer | npc 23889
+plate | people plate938 | all | Sa'at | npc 19411
+leather | people leather939 | all | Harkor | npc 21970
+cloth | people cloth940 | all | Ashli | npc 21972
+cloth | people cloth941 | all | Anveena | npc 23503
+cloth | people cloth942 | all | Tyrith | npc 22586
+cloth | people cloth943 | all | Belgaristrasz | npc 24759
+cloth | people cloth944 | all | Eternos | npc 24746
+cloth | people cloth945 | all | Verdisa | npc 24742
+cloth | people cloth946 | all | Lieutenant Sinclari | npc 27214
+leather | people leather947 | all | Sanctum Guardian Xerestrasza | npc 31962
+cloth | people cloth948 | all | Millhouse Manastorm | npc 19942
+leather | people leather949 | all | Brann Bronzebeard | npc 26353
+leather | people leather950 | all | Brigg Smallshanks | npc 27375
+leather | people leather951 | all | High Explorer Dellorah | npc 28826
+cloth | people cloth952 | all | Archmage Rhydian | npc 27212
+cloth | people cloth953 | all | Archmage Pentarus | npc 25166
+leather | people leather954 | all | Weslex Quickwrench | npc 25029
+plate | people plate955 | all | Barrett Ramsey | npc 29888
+cloth | people cloth956 | all | Archmage Koreln | npc 30685
+cloth | people cloth957 | all | Archmage Elandra | npc 30684
+leather | people leather958 | all | Martin Victus | npc 30696
+cloth | people cloth959 | all | Alchemist Finklestein | npc 25934
+plate | people plate960 | all | Ormus the Penitent | npc 31039
+cloth | people cloth961 | all | Captain Arnath | npc 30907
+plate | people plate962 | all | Captain Brandon | npc 30908
+plate | people plate963 | all | Captain Grondel | npc 30909
+leather | people leather964 | all | Captain Rupert | npc 30910
+plate | people plate965 | all | Crusader Grimtong | npc 31112
+plate | people plate966 | all | Crusader Halford | npc 30716
+cloth | people cloth967 | all | Scott the Merciful | npc 31117
+leather | people leather968 | all | Goodman the "Closer" | npc 1525
+leather | people leather969 | all | Dark Ranger Loralen | npc 30687
+leather | people leather970 | all | Dark Ranger Kalira | npc 30686
+leather | people leather971 | all | Gorkun Ironskull | npc 30697
+leather | people leather972 | all | Deathstalker Adamant | npc 2006

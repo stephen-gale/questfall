@@ -1,0 +1,475 @@
+{
+ "Naralex": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 4,
+   "hair": "Long",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather875",
+   "waist": "leather875",
+   "legs": "leather875",
+   "feet": "leather875",
+   "hands": "leather875"
+  },
+  "plain": {},
+  "_sheet": 875,
+  "_wow": {
+   "place": "wailingcaverns",
+   "holds": [],
+   "items": [],
+   "race": "nightelf",
+   "display": 4216,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "covers": "",
+  "empty": true,
+  "skin": 6056064,
+  "hair": 10268892,
+  "_verdict": "14 of 14 found: green shell with cream edging, side lacing, arm plates, banded flared gauntlets, studded belt, leaf-figured skirt, quilting, white fur foot, shoes. Strays: back hair is shorter than WoW's waist-long fall (the style's length); the skirt's leaves are neater than WoW's"
+ },
+ "Heralath Fallowbrook": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 5,
+   "hair": "Long",
+   "face": "Goatee"
+  },
+  "worn": {
+   "chest": "leather876",
+   "waist": "leather876",
+   "legs": "leather876",
+   "feet": "leather876"
+  },
+  "plain": {
+   "hands": "bare"
+  },
+  "_sheet": 876,
+  "_wow": {
+   "place": "razorfenkraul",
+   "holds": [],
+   "items": [],
+   "race": "nightelf",
+   "display": 2596,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "legs",
+    "boots"
+   ]
+  },
+  "covers": "",
+  "empty": true,
+  "skin": 8031906,
+  "hair": 1336448,
+  "_verdict": "11 of 11 found: bloodied bandages on chest and both arms, bare midriff, laced breeches with loops and button, banded boots, shoes, goatee. Strays: back hair shorter than WoW's; the green tongue of the shoe is left out, and the bands show from the side and behind but only the oxblood one in front"
+ },
+ "Argent Guard Thaelrid": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 4,
+   "hair": "Short Tail",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather877",
+   "waist": "leather877",
+   "legs": "leather877",
+   "feet": "leather877",
+   "wrists": "leather877",
+   "main": "gilded_war_spear spear"
+  },
+  "plain": {
+   "hands": "bare"
+  },
+  "_sheet": 877,
+  "_wow": {
+   "place": "blackfathom",
+   "holds": [
+    "Monster - Spear, Badass"
+   ],
+   "items": [
+    7480
+   ],
+   "race": "nightelf",
+   "display": 4946,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "tabard"
+   ]
+  },
+  "covers": "",
+  "skin": 6190726,
+  "hair": 10268892,
+  "_verdict": "14 of 14 found: riveted mauve cuirass, clasps, olive collar and arm bands, white sleeves, bone-masked bracers, studded belt, grey skirt with pale panel and chevrons, worked hem, shoes; WoW's own spear. Strays: back hair shorter, its tie is magenta (the shared style's), the cuirass's rivets are fainter"
+ },
+ "Andorgos": {
+  "cls": "rogue",
+  "race": "gnome",
+  "sex": "she",
+  "look": {
+   "skin": 0,
+   "dye": 6,
+   "hair": "Tower",
+   "face": "Unpierced"
+  },
+  "worn": {
+   "chest": "leather878",
+   "waist": "leather878",
+   "legs": "leather878",
+   "feet": "leather878",
+   "hands": "leather878",
+   "shoulders": "leather878",
+   "main": "orb_violet mace"
+  },
+  "plain": {},
+  "_sheet": 878,
+  "_wow": {
+   "place": "ahntemple",
+   "holds": [
+    "Monster - Item, Orb - Lava"
+   ],
+   "items": [
+    23173
+   ],
+   "race": "gnome",
+   "display": 15480,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "covers": "",
+  "hair": 6060208,
+  "skin": 13672576,
+  "_verdict": "13 of 13 found: gilt neck, lacing, banded bodice, oval buckle and side rings, violet-blue skirt with sky hem, blue flared cuffs, teal gloves, double black shoulders edged in steel. Strays: WoW's cat-green eyes and dark brows are our plain green eyes and blue brows; no red cord up the hair; shoulder veins are finer and more even; the orb is ours (orb_violet), a near likeness of WoW's fiery one, display 23173, not a copy"
+ },
+ "Vethsera": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "she",
+  "look": {
+   "skin": 6,
+   "dye": 1,
+   "hair": "High Tail",
+   "face": "No Tattoo"
+  },
+  "worn": {
+   "chest": "leather879",
+   "waist": "leather879",
+   "legs": "leather879",
+   "feet": "leather879",
+   "wrists": "leather879",
+   "main": "jeweled_blue_staff staff"
+  },
+  "plain": {
+   "hands": "bare"
+  },
+  "_sheet": 879,
+  "_wow": {
+   "place": "ahntemple",
+   "holds": [
+    "Monster - Staff, Ornate Jeweled Staff - Blue High Blue Glow"
+   ],
+   "items": [
+    30516
+   ],
+   "race": "nightelf",
+   "display": 15482,
+   "slots": [
+    "shirt",
+    "legs",
+    "boots",
+    "wrist"
+   ]
+  },
+  "covers": "",
+  "skin": 12885140,
+  "hair": 816208,
+  "_verdict": "12 of 12 found: moss halter, studded edging, russet midriff split over skin, crossed straps behind, high collar, chevron bracers, green skirt, russet panel and ragged hem, sandals. Strays: skin is peachier than WoW's pink, eyes white where WoW's are blue-white, the tail stands higher with a magenta tie, the hem is more regular; staff lacking (_needs)"
+ },
+ "Falrin Treeshaper": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 2,
+   "hair": "Windswept",
+   "face": "Goatee"
+  },
+  "worn": {
+   "chest": "leather880",
+   "waist": "leather880",
+   "legs": "leather880",
+   "feet": "leather880",
+   "hands": "leather880",
+   "main": "blue_book mace"
+  },
+  "plain": {},
+  "_sheet": 880,
+  "_wow": {
+   "place": "diremaulwest",
+   "holds": [
+    "Monster - Item, Book - Blue"
+   ],
+   "items": [
+    23177
+   ],
+   "race": "nightelf",
+   "display": 15996,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "covers": "",
+  "skin": 7107716,
+  "hair": 814160,
+  "_verdict": "14 of 14 found: waistcoat, orange facing with chain, rose shirt, side lacing, cream sleeves with frills, gilt-edged fingerless gloves, hooked belt, violet skirt, four stoles with gold ends, scalloped gold hem, green shoes. Strays: beard is a thin goatee where WoW's covers the chin (the fuller one was far too big); sleeves a little blotchy; book lacking (_needs)"
+ },
+ "Lorekeeper Lydros": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 7,
+   "hair": "Long",
+   "face": "Groomed"
+  },
+  "worn": {
+   "chest": "leather881",
+   "waist": "leather881",
+   "legs": "leather881",
+   "feet": "leather881",
+   "hands": "leather881",
+   "head": "leather881",
+   "main": "brown_book mace"
+  },
+  "plain": {},
+  "_sheet": 881,
+  "_wow": {
+   "place": "diremaulwest",
+   "holds": [
+    "Monster - Item, Book - Brown"
+   ],
+   "items": [
+    23171
+   ],
+   "race": "nightelf",
+   "display": 14407,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "covers": "",
+  "skin": 6846602,
+  "hair": 4983944,
+  "_verdict": "14 of 14 found: red coat with lapels, tails rounding behind, tied rose shirt, violet belt with gilt hooks, rose skirt, pink cuffs, gilt-edged fingerless gloves, strapped sandals, moustache and beard, three embers (lit, with a see-through glow). Strays: back hair shorter; the front locks dip under the lapels; the embers stand still; book lacking (_needs)"
+ },
+ "Shen'dralar Ancient": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "she",
+  "look": {
+   "skin": 5,
+   "dye": 6,
+   "hair": "Short Tail",
+   "face": "No Tattoo"
+  },
+  "worn": {
+   "chest": "leather882",
+   "waist": "leather882",
+   "legs": "leather882",
+   "feet": "leather882",
+   "hands": "leather882",
+   "head": "leather882"
+  },
+  "plain": {},
+  "_sheet": 882,
+  "_wow": {
+   "place": "diremaulwest",
+   "holds": [],
+   "items": [],
+   "race": "nightelf",
+   "display": 14393,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  },
+  "covers": "",
+  "empty": true,
+  "skin": 10788024,
+  "hair": 9215180,
+  "_verdict": "17 of 17 found: circlet with green stone, ear feathers, choker, leaf mantle before and behind, torn cap sleeves, wine bodice with grey front, fur belt, lime gauntlets with silver diamonds, leaf-figured magenta skirt, teal quilting, fur foot, sandals. WoW's viewer draws her solid, not see-through, in all eight views, and so is ours. Strays: the side tail is thinner than WoW's; the skirt's leaves are smaller; eyes are white where WoW's are pale blue"
+ },
+ "Archmage Tarsis Kir-Moldir": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 4,
+   "hair": "Long",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "leather883",
+   "waist": "leather883",
+   "legs": "leather883",
+   "feet": "leather883",
+   "hands": "leather883"
+  },
+  "plain": {},
+  "_sheet": 883,
+  "_wow": {
+   "place": "naxxramas",
+   "holds": [],
+   "items": [],
+   "race": "nightelf",
+   "display": 16158,
+   "slots": [
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  },
+  "covers": "",
+  "empty": true,
+  "skin": 6056056,
+  "hair": 11581640,
+  "_verdict": "16 of 16 found: cyan shoulders, horned head of light, banded sleeves, flared cyan-rimmed gauntlets with stones, runed belt with round stone, jewelled front column, swags, pointed drapes behind, runed hem, long hair, beard. Strays: more violet and less blue than WoW's skirt, with fewer bands; no moustache; back hair shorter; the hair is whiter"
+ },
+ "Naturalist Bite": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 4,
+   "hair": "Tail",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "leather884",
+   "waist": "leather884",
+   "legs": "leather884",
+   "feet": "leather884",
+   "wrists": "leather884"
+  },
+  "plain": {
+   "hands": "bare"
+  },
+  "_sheet": 884,
+  "_wow": {
+   "place": "slavepens",
+   "holds": [],
+   "items": [],
+   "race": "nightelf",
+   "display": 17301,
+   "slots": [
+    "legs",
+    "wrist"
+   ]
+  },
+  "covers": "",
+  "empty": true,
+  "skin": 7362682,
+  "hair": 11845852,
+  "_verdict": "9 of 9 found: bare torso, linen cuffs with toggles, rust sash, olive breeches, stitched green patches, brown gaiters, bare feet, high tail, beard. Strays: the edge of the shoulder pieces shows as a faint line on bare skin, front and back; beard longer and more pointed; no moustache; the tail is thinner and its tie magenta"
+ },
+ "Earthbinder Rayge": {
+  "cls": "rogue",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 1,
+   "hair": "Long",
+   "face": "Groomed"
+  },
+  "worn": {
+   "chest": "leather885",
+   "waist": "leather885",
+   "legs": "leather885",
+   "feet": "leather885",
+   "hands": "leather885",
+   "shoulders": "leather885",
+   "main": "slicing_claw fist"
+  },
+  "plain": {},
+  "_sheet": 885,
+  "_wow": {
+   "place": "underbog",
+   "holds": [
+    "Monster - Claw"
+   ],
+   "items": [
+    7430
+   ],
+   "race": "nightelf",
+   "display": 17295,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  },
+  "covers": "",
+  "skin": 6320780,
+  "hair": 554044,
+  "_verdict": "17 of 17 found: ringed dark hide, double shoulders with gilt ring, ringed armband, olive and blue banded gauntlets, laced gloves, quilted breeches, slate tongues before and behind, buckled boots, grey cape with red diamond border, moustache and beard, two-pronged claw. Strays: the armband is mostly hidden by the shoulder on our short arms; the cape flares more and lies over the back hair, where WoW's hair falls over it; breeches more golden"
+ }
+}

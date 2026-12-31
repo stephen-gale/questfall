@@ -7,7 +7,7 @@
  *  kin.test.ts holds each to its body's bones, and to the version of it that it was built from (kin.json): change a body, and
  *  the test names everyone to be built again (scripts/kin.mjs). */
 export const WEARS: Record<string, string[]> = {
-  knight: ['mastrogonde', 'enslavedservant', 'forgottenpeasant', 'cursedmarine', 'cursedpaladin', 'cursedjusticar', 'condemnedmonk', 'condemnedcleric', 'condemnedacolyte', 'corpseman', 'servitor', 'guardsman', 'tormentedofficer', 'spectralcoat', 'spectralgent', 'ghostlycharcoal', 'ghostlyorange', 'residentspiky', 'residentlong', 'deckhand', 'kirinvar', 'wyrmculthewer', 'tirisfalfarmer', 'deserter', 'dalaranworker', 'apothecary', 'falconer', 'dalronn', 'urom', 'eadric', 'alerius', 'bronjahm', 'zalaphil', 'spellscribe', 'azshir', 'deathsworn', 'forresten', 'minerjohnson', 'krastinov', 'alexei', 'willey', 'malor', 'galford', 'maleki', 'vishas', 'loksey', 'mograine', 'silverlaine', 'springvale', 'lorgusjett', 'dextren', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'valroth', 'guardhuman', 'bowhuman', 'arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit', 'lieutenantdrake', 'skarloc'],
+  knight: ['zp_taelan', 'zp_herod', 'zp_vishas', 'zp_renault', 'mastrogonde', 'enslavedservant', 'forgottenpeasant', 'cursedmarine', 'cursedpaladin', 'cursedjusticar', 'condemnedmonk', 'condemnedcleric', 'condemnedacolyte', 'corpseman', 'servitor', 'guardsman', 'tormentedofficer', 'spectralcoat', 'spectralgent', 'ghostlycharcoal', 'ghostlyorange', 'residentspiky', 'residentlong', 'deckhand', 'kirinvar', 'wyrmculthewer', 'tirisfalfarmer', 'deserter', 'dalaranworker', 'apothecary', 'falconer', 'dalronn', 'urom', 'eadric', 'alerius', 'bronjahm', 'zalaphil', 'spellscribe', 'azshir', 'deathsworn', 'forresten', 'minerjohnson', 'krastinov', 'alexei', 'willey', 'malor', 'galford', 'maleki', 'vishas', 'loksey', 'mograine', 'silverlaine', 'springvale', 'lorgusjett', 'dextren', 'fleetdefender', 'scarletinfantry', 'scarletmarksman', 'scarletminer', 'scarletpeasant', 'valroth', 'guardhuman', 'bowhuman', 'arugal', 'bandit', 'banditmage', 'buccaneer', 'caliph', 'crusader', 'cultzealot', 'doane', 'durnholde', 'footpad', 'herod', 'inquisitor', 'lichking', 'naxcult', 'nothh', 'phantomman', 'razuvius', 'romullo', 'shadearan', 'thredd', 'trialknight', 'vancleeve', 'woodbandit', 'lieutenantdrake', 'skarloc'],
   knight_bloodelf: ['convertedelf', 'lorthander', 'guardhighelf', 'bloodelf', 'bloodknight', 'champpaladin', 'demonhunter', 'gathios', 'kaelthas', 'leotheras', 'pathaleon', 'sanguinar', 'tactician', 'telonicus', 'thaladred', 'valanar', 'veras', 'zerevor', 'darkhan', 'selin', 'freywinn'],
   knight_deathless: ['marauderman', 'cursedsailor', 'fairbanks', 'scourgedfootman', 'unyieldingfootman', 'technician', 'visceri', 'falric', 'marduk', 'guarddeathless', 'gravewarden', 'deathknight', 'deathstalker', 'duskdoomsayer', 'gandling', 'heigann', 'helculer', 'marwyn', 'moroess', 'nathanos', 'plaguebrewer', 'putricide', 'teron'],
   knight_draenei: ['colosos', 'jurim', 'auchenai', 'maladaar'],
@@ -17,8 +17,8 @@ export const WEARS: Record<string, string[]> = {
   knight_orc: ['kolurg', 'mokra', 'mekthorg', 'gorosh', 'zigris', 'goraluk', 'rend', 'jergosh', 'kelris', 'targorr', 'guardorc', 'shamanorc', 'blackhande', 'champwarlock', 'felorc', 'felorccaster', 'gathilzog', 'gorgrim', 'gurtogg', 'kargath', 'kelidan', 'nekrosk', 'orc', 'orccaster', 'overlord', 'pactenforcer', 'saurfang', 'gargolmar', 'nethekurse', 'porung', 'vorpil'],
   knight_tauren: ['runok', 'loregrain', 'smite', 'guardtauren', 'shamantauren', 'naxxcaptain', 'champwarrior', 'tauren', 'taurencaster'],
   knight_troll: ['servantdrakuru', 'convertedtroll', 'moorabi', 'zultore', 'wushoolay', 'veyzhak', 'zekkis', 'dustwraith', 'voone', 'antusul', 'theka', 'zumrah', 'nekrum', 'sezzziz', 'jammalan', 'akilzon', 'zulmarosh', 'champrogue', 'drakkari', 'drakkarioracle', 'foresttroll', 'foresttrollaxe', 'foresttrollhexer', 'galdarah', 'halazzi', 'icetroll', 'icetrollhexer', 'janalai', 'jindoo', 'malacrass', 'mosscannibal', 'mossflayer', 'nalorakk', 'sandtroll', 'troll', 'trollaxe', 'trollhexer', 'ukorz', 'zuljin'],
-  knight_goblin: ['zp_gazlowe', 'zp_ricket', 'zp_umi', 'zp_revilgaz', 'zp_noggenfogger', 'zp_fuselage', 'ribbly', 'plugger', 'greenskin'],
-  mage: ['zp_pamela', 'writhingmage', 'corpsewoman', 'servitress', 'spectralblouse', 'spectralblond', 'ghostlyblack', 'ghostlyindigo', 'residentauburn', 'residentdark', 'felcorrupter', 'telestra', 'paletress', 'jandice', 'illucia', 'gerstahn', 'scarletmedic', 'magus', 'argentpriest', 'cultadherent', 'faerlinna', 'julianne', 'necromancer', 'oldcrone', 'shadowmage', 'whitemane'],
+  knight_goblin: ['zp_gazlowe', 'zp_ricket', 'zp_umi', 'zp_willix', 'zp_kernobee', 'zp_weegli', 'zp_bijou', 'zp_knot', 'zp_blastwrench', 'zp_revilgaz', 'zp_noggenfogger', 'zp_fuselage', 'ribbly', 'plugger', 'greenskin'],
+  mage: ['zp_pamela', 'zp_sally', 'writhingmage', 'corpsewoman', 'servitress', 'spectralblouse', 'spectralblond', 'ghostlyblack', 'ghostlyindigo', 'residentauburn', 'residentdark', 'felcorrupter', 'telestra', 'paletress', 'jandice', 'illucia', 'gerstahn', 'scarletmedic', 'magus', 'argentpriest', 'cultadherent', 'faerlinna', 'julianne', 'necromancer', 'oldcrone', 'shadowmage', 'whitemane'],
   mage_bloodelf: ['surveyor', 'eressea', 'sepethrea', 'lethtendris', 'malicia', 'bowhighelf', 'bloodelfcaster', 'capernian', 'darkmage', 'malande', 'solarian'],
   mage_deathless: ['marauderwoman', 'champpriest'],
   mage_draenei: ['auchenaipriest'],
@@ -39,9 +39,9 @@ export const RIDES: Record<string, string> = { scarletcaptain: 'knight', zelliek
 /** Everyone on the standard body of a kind that players can't be (scripts/blender/kinds.py builds the two-legged ones). */
 export const KIN: Record<string, string[]> = {
   alythess: ['sironas'],
-  arakkoa: ['okrek', 'anzu', 'arakkoamage', 'ikiss'],
+  arakkoa: ['zp_lakka', 'okrek', 'anzu', 'arakkoamage', 'ikiss'],
   amnennar: ['araj'],
-  broken: ['mennu', 'muselek', 'akama', 'zp_akama', 'brokenseer'],
+  broken: ['mennu', 'muselek', 'akama', 'zp_akama', 'zp_olum', 'zp_kanai', 'zp_okuno', 'brokenseer'],
   centaur: ['kromzer'],
   corehound: ['lavanthor', 'immolthar', 'chromaggos', 'magmadarr'],
   doomguard: ['omor', 'hellmaw', 'azrethok', 'kazzek'],
@@ -50,7 +50,7 @@ export const KIN: Record<string, string[]> = {
   drakonid: ['epoch', 'baltharus'],
   earthcaller: ['charlgah'],
   celebras: ['zp_remulos'],
-  ethereal: ['zp_haramad', 'xevozz', 'etherealcaster', 'shaffar'],
+  ethereal: ['zp_haramad', 'zp_ythyar', 'xevozz', 'etherealcaster', 'shaffar'],
   felguard: ['taragamon'],
   frostwyrm: ['sindragosa'],
   gnollbrute: ['hogger'],
@@ -71,7 +71,8 @@ export const KIN: Record<string, string[]> = {
   tuskarr: ['zp_orfus'],
   murloc: ['zp_mrglmrgl'],
   lostone: ['zp_kumisha'],
-  tendris: ['zp_onu'],
+  tendris: ['zp_onu', 'zp_ironbark'],
+  succubus: ['zp_nagmara'],
   thorim: ['zp_thorim'],
   freya: ['zp_freya'],
   vrykulmaiden: ['zp_loklira', 'vigdis'],

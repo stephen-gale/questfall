@@ -241,3 +241,229 @@ Ysiel Windsinger | 78.4,62.0 | 0.19 | Cenarion Refuge
 [zuldrak]
 Eitrigg | 40.8,66.6 | 1.56 | The Argent Stand
 Stefan Vadu | 14.1,73.8 | 5.36 | Ebon Watch
+
+# Inside the dungeons and raids (Steve 2026-12-31: "Yes, add them"): our own cells, WoW's spawns brought on to our plans by scripts/wow-maps/spots.py's fits; those only WoW's scripts
+# bring in, or whose floor that couldn't tell, by the room they come to. A last word says which side alone sees them; `@young` is a second look of the same person.
+[shadowfang]
+Sorcerer Ashcrombe | =110.8,109.5 | 2.48 | The Courtyard
+Deathstalker Adamant | =114.9,110.8 | 2.86 | The Courtyard
+[wailingcaverns]
+Naralex | =61.7,20.9 | 3.09 | Dreamer's Rock
+Disciple of Naralex | =78.9,58.5 | 3.07 | The way in
+[razorfenkraul]
+Willix the Importer | =66.7,22.5 | 2.11 | Blueleaf tubers' cave
+Heralath Fallowbrook | =67.1,24.1 | 0.89 | Blueleaf tubers' cave
+[blackfathom]
+Argent Guard Thaelrid | =30.2,76.0 | 5.81 | The Pool of Ask'ar
+[uldaman]
+Baelog | =102.7,152.0 | 0.52 | The Lost Vikings' camp
+Eric "The Swift" | =102.3,153.3 | 0.94 | The Lost Vikings' camp
+Olaf | =99.0,153.0 | 1.34 | The Lost Vikings' camp
+[gnomeregan]
+Blastmaster Emi Shortfuse | =156.6,55.1 | 1.66 | The Dormitory
+Kernobee | =132.2,63.5 | 0.28 | The Clean Zone
+Tink Sprocketwhistle | =105.2,62.8 | 5.93 | The Clean Zone
+[razorfendowns]
+Belnistrasz | =121.8,29.9 | 3.44 | The idol
+Henry Stern | =128.4,32.0 | 2.04 | The Bone Pile
+[scarletgraveyard]
+Vorrel Sengutz | =130.2,49.3 | 4.64 | Chamber of Atonement
+[zulfarak]
+Sergeant Bly | =20.7,24.7 | 4.83 | The Temple's top
+Raven | =20.7,24.0 | 4.36 | The Temple's top
+Oro Eyegouge | =20.9,23.5 | 3.94 | The Temple's top
+Weegli Blastfuse | =21.0,25.1 | 5.41 | The Temple's top
+Murta Grimgut | =21.5,23.2 | 3.32 | The Temple's top
+[lowerblackrock]
+Bijou | =137.6,22.5 | 1.25 | Skitterweb Tunnels
+[upperblackrock]
+Awbee | =118.3,58.5 | 0.75 | Hall of Blackhand
+[blackrockdepths]
+Marshal Windsor | =72.1,150.2 | 1.26 | Detention Block
+Kharan Mighthammer | =70.3,138.5 | 2.16 | Detention Block
+Commander Gor'shak | =66.6,143.8 | 5.08 | Detention Block
+Lokhtos Darkbargainer | =67.5,81.2 | 3.73 | The Grim Guzzler
+Mistress Nagmara | =67.7,85.6 | 2.16 | The Grim Guzzler
+Private Rocknot | =68.9,83.7 | 3.21 | The Grim Guzzler
+Princess Moira Bronzebeard | =142.2,26.6 | 1.62 | The Imperial Seat
+[blackmorass]
+Sa'at | =62.9,25.0 | 5.55 | The way in
+Medivh | =70,107.5 | 3.1 | The Dark Portal
+[stratholmeliving]
+Aurius | =158.2,27.0 | 5.46 | The Chapel
+[zulgurub]
+Zanza the Restless | =114.9,82.9 | 1.61 | The Altar of Hakkar's isle
+[ahntemple]
+Andorgos | =124.4,124.0 | 1.31 | Vault of C'Thun's foot
+Kandrostrasz | =124.1,124.2 | 0.47 | Vault of C'Thun's foot
+Vethsera | =124.3,124.2 | 0.98 | Vault of C'Thun's foot
+[diremauleast]
+Old Ironbark | =44.8,106.3 | 4.08 | The Conservatory
+[diremaulwest]
+Falrin Treeshaper | =108.5,31.0 | 5.43 | The Athenaeum
+Lorekeeper Lydros | =94.3,23.4 | 3.07 | The Athenaeum
+Shen'dralar Ancient | =117.4,51.3 | 2.91 | Capital Gardens
+[diremaulnorth]
+Knot Thimblejack | =32.0,71.8 | 2.72 | Gordok's Commons
+[karazhan]
+Berthold | =33.0,127.0 | 3.33 | The Gatehouse
+Koren | =26.5,130.4 | 3.61 | The Gatehouse
+Hastings | =37.9,128.8 | 1.57 | The Gatehouse
+Calliard | =29.2,131.1 | 1.46 | The Gatehouse
+Bennett | =46.5,117.9 | 3.79 | The Banquet Hall
+Ebonlocke | =54.1,100.4 | 4.83 | The Guest Chambers
+Barnes | =33,82 | 1.6 | The Opera Hall
+Sebastian | =38,89 | 3.1 | The Opera Hall
+Kamsis | =72,43 | 3.1 | Guardian's Library
+Gradav | =77,47 | 1.6 | Guardian's Library
+Wravien | =72,48 | 4.7 | Guardian's Library
+Ythyar | =119,27 | 3.9 | The Celestial Watch
+Medivh | =153,24 | 1.6 | Gamesman's Hall
+[naxxramas]
+Master Craftsman Omarion | =48.7,79.8 | 5.19 | The Plague Quarter
+Archmage Tarsis Kir-Moldir | =69.9,66.1 | 1.62 | The Construct Quarter
+[hyjalsummit]
+Lady Jaina Proudmoore | =24,64 | 3.2 | Alliance Base
+Thrall | =84,37 | 3.1 | Horde Encampment
+Tyrande Whisperwind | =121,55 | 3.1 | The Elves' Village
+[slavepens]
+Naturalist Bite | =157.3,76.5 | 1.24 | The Slave Pens
+Weeder Greenthumb | =84.3,89.9 | 1.33 | The Slave Pens
+[underbog]
+Earthbinder Rayge | =112.6,36.6 | 5.57 | The Underbog
+[serpentshrine]
+Seer Olum | =90.1,28.6 | 0.17 | Serpentshrine Cavern
+[shadowlab]
+Spy To'gun | =23.0,31.4 | 2.39 | Shadow Labyrinth
+[sethekk]
+Lakka | =100.1,108.9 | 1.08 | Sethekk Halls
+# (Southshore: our shore lies nearer than WoW's, and the inn has no walls to sit in: its company stand together above the docks.)
+[oldhillsbrad]
+Thrall@young | =127.7,88.1 | 4.19 | Durnholde Keep
+Taretha | =75.0,45.7 | 2.72 | Tarren Mill
+Kel'Thuzad | =30.0,121.6 | 1.30 | Southshore inn
+Helcular | =28.8,121.2 | 4.44 | Southshore inn
+Commander Mograine | =33.9,122.5 | 0.30 | Southshore inn
+Tirion Fordring@young | =34.5,121.9 | 1.20 | Southshore inn
+Isillien | =34.4,121.1 | 2.10 | Southshore inn
+Abbendis | =33.7,120.7 | 2.99 | Southshore inn
+Fairbanks | =33.0,120.9 | 3.89 | Southshore inn
+Arcanist Doan | =32.7,121.7 | 4.79 | Southshore inn
+Nathanos Marris | =26.1,124.4 | 1.40 | Southshore
+Stalvan Mistmantle | =29.2,124.4 | 5.11 | Southshore inn
+Don Carlos | =59.6,83.3 | 4.14 | The road
+Raleigh the True | =25.1,124.2 | 4.54 | Southshore
+Jonathan Revah | =48.7,77.9 | 4.63 | The road
+Phin Odelic | =30.0,124.8 | 0.40 | Southshore inn
+Captain Sanders | =30.4,124.0 | 1.97 | Southshore inn
+Hal McAllister | =35.6,125.3 | 3.50 | Southshore dock
+Nat Pagle | =36.6,125.3 | 3.40 | Southshore dock
+Barkeep Kelly | =29.6,123.6 | 3.54 | Southshore inn
+Taelan@young | =33.1,122.4 | 5.69 | Southshore inn
+Sally Whitemane | =42.1,119.6 | 4.95 | Southshore
+Renault Mograine | =42.1,119.4 | 4.95 | Southshore
+Little Jimmy Vishas | =41.9,119.6 | 4.95 | Southshore
+Herod the Bully | =39.4,123.1 | 2.39 | Southshore
+Pit Announcer | =137.2,91.7 | 2.78 | Durnholde Keep
+[blacktemple]
+Akama | =148.2,98.2 | 2.37 | Karabor Sewers
+Seer Kanai | =82.6,80.7 | 1.55 | Refectory
+Okuno | =82.2,81.3 | 0.52 | Refectory
+Maiev Shadowsong | =146.5,94 | 2.6 | Temple Summit
+[zulaman]
+Harrison Jones | =25.0,58.2 | 1.59 | The gate
+Tanzar | =67,90.4 | 0.82 | The Bear's altar
+Harkor | =51.3,35.8 | 5.38 | The Eagle's altar
+Kraz | =90.2,83.1 | 4.59 | The Dragonhawk's altar
+Ashli | =100.7,24.6 | 1.59 | The Lynx's altar
+Zungam | =112.5,52.3 | 2.01 | The way in
+[sunwell]
+Prophet Velen | =46,122 | 3.8 | The Sunwell
+Lady Liadrin | =49,124.5 | 3.8 | The Sunwell
+Anveena | =33.5,122 | 3.1 | The Sunwell
+[magisters]
+Kalecgos | =154.7,37.0 | 0.00 | The Observation Grounds
+Tyrith | =103.6,24.5 | 4.07 | The Observation Grounds
+[culling]
+Michael Belfast | =70.6,127.1 | 5.71 | Stratholme
+Fras Siabi | =65.7,123.8 | 1.87 | Stratholme
+Postmaster Malown | =61.4,126.3 | 4.26 | Stratholme
+Hearthsinger Forresten | =64.4,123.8 | -1.97 | Stratholme
+Joseph Redpath | =72.0,126.9 | 1.10 | Stratholme
+Marlene Redpath | =63.0,127.1 | -1.34 | Stratholme
+Carlin Redpath | =63.3,127.4 | -0.63 | Stratholme
+Pamela Redpath | =66.6,123.6 | 6.11 | Stratholme
+Gryan Stoutmantle | =67.0,124.6 | -1.38 | Stratholme
+Magistrate Barthilas | =69,124 | 3.1 | Stratholme
+Arthas | =76,147.6 | 3.1 | The road to Stratholme
+Uther the Lightbringer | =73.4,149 | 5.5 | The road to Stratholme
+Lady Jaina Proudmoore | =78.6,149 | 0.8 | The road to Stratholme
+Chromie | =79,157 | 1.6 | The way in
+[hallsofstone]
+Brann Bronzebeard | =112.5,77.2 | 2.71 | Tribunal of Ages
+[utgardepinnacle]
+Brigg Smallshanks | =38.1,42.0 | 5.71 | Utgarde Pinnacle
+[oculus]
+Belgaristrasz | =49.2,77.1 | 0.24 | The Oculus
+Eternos | =44.4,76.5 | 5.78 | The Oculus
+Verdisa | =52.9,74.3 | 1.03 | The Oculus
+[violethold]
+Lieutenant Sinclari | =81.9,104.1 | 2.39 | The Violet Hold
+[ulduar]
+Brann Bronzebeard | =54.6,152.5 | 4.01 | Expedition Base Camp
+High Explorer Dellorah | =58.1,154.0 | 0.07 | Expedition Base Camp
+Archmage Rhydian | =58.0,154.1 | 5.92 | Expedition Base Camp
+Archmage Pentarus | =54.6,152.6 | 0.84 | Expedition Base Camp
+Goran Steelbreaker | =59.2,153.4 | 3.53 | Expedition Base Camp
+Weslex Quickwrench | =54.2,153.6 | 3.37 | Expedition Base Camp
+Demolisher Engineer Blastwrench | =60.0,153.2 | 5.74 | Expedition Base Camp
+[trialchampion]
+Highlord Tirion Fordring | =132,61 | 1.6 | The Argent Coliseum
+King Varian Wrynn | =84,15 | 3.1 | The Argent Coliseum
+Lady Jaina Proudmoore | =94,15 | 3.1 | The Argent Coliseum
+Garrosh Hellscream | =92,107 | 0 | The Argent Coliseum
+Thrall | =87,107 | 0 | The Argent Coliseum
+[trialcrusader]
+Highlord Tirion Fordring | =99,60 | 1.6 | The Argent Coliseum
+Barrett Ramsey | =98,64 | 1.6 | The Argent Coliseum
+King Varian Wrynn | =71,26 | 3.1 | The Argent Coliseum
+Lady Jaina Proudmoore | =76,26 | 3.1 | The Argent Coliseum
+Garrosh Hellscream | =76,93 | 0 | The Argent Coliseum
+Thrall | =71,93 | 0 | The Argent Coliseum
+[icecrowncitadel]
+Crok Scourgebane | =117.9,91.7 | 4.76 | Sindragosa's Lair
+Captain Arnath | =118.0,90.7 | 4.68 | Sindragosa's Lair
+Captain Brandon | =117.7,91.2 | 4.64 | Sindragosa's Lair
+Captain Grondel | =117.6,92.4 | 4.82 | Sindragosa's Lair
+Captain Rupert | =117.9,92.7 | 4.85 | Sindragosa's Lair
+Highlord Tirion Fordring | =24.5,128 | 3.9 | Light's Hammer
+Highlord Darion Mograine | =31.5,128 | 2.4 | Light's Hammer
+Ormus the Penitent | =21.5,131 | 4.7 | Light's Hammer
+Crusader Grimtong | =20,134 | 4.7 | Light's Hammer
+Crusader Halford | =20,137 | 4.7 | Light's Hammer
+Stefan Vadu | =34,130.5 | 1.6 | Light's Hammer
+Scott the Merciful | =35.5,133 | 1.6 | Light's Hammer
+Goodman the "Closer" | =35.5,136 | 1.6 | Light's Hammer
+Alchemist Finklestein | =34.5,139 | 1.6 | Light's Hammer
+Muradin Bronzebeard | =28,126.5 | 3.1 | Light's Hammer | alliance
+High Overlord Saurfang | =28,126.5 | 3.1 | Light's Hammer | horde
+[rubysanctum]
+Sanctum Guardian Xerestrasza | =109.5,60.3 | 1.73 | The Ruby Sanctum
+[arcatraz]
+Millhouse Manastorm | =80,27 | 3.1 | Containment Core
+[forgeofsouls]
+Lady Jaina Proudmoore | =110,150 | 3.1 | The way in | alliance
+Archmage Koreln | =113,151.5 | 3.1 | The way in | alliance
+Archmage Elandra | =107,151.5 | 3.1 | The way in | alliance
+Lady Sylvanas Windrunner | =110,150 | 3.1 | The way in | horde
+Dark Ranger Loralen | =113,151.5 | 3.1 | The way in | horde
+Dark Ranger Kalira | =107,151.5 | 3.1 | The way in | horde
+[pitofsaron]
+Lady Jaina Proudmoore | =29,140 | 3.1 | The way in | alliance
+Lady Sylvanas Windrunner | =29,140 | 3.1 | The way in | horde
+Martin Victus | =26,137.5 | 3.1 | The way in | alliance
+Gorkun Ironskull | =26,137.5 | 3.1 | The way in | horde
+[hallsofreflection]
+Lady Jaina Proudmoore | =85,102 | 3.1 | Frostmourne's Hall | alliance
+Lady Sylvanas Windrunner | =85,102 | 3.1 | Frostmourne's Hall | horde
+Uther the Lightbringer | =82,94 | 3.1 | Frostmourne's Hall

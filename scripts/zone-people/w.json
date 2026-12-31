@@ -1,0 +1,449 @@
+{
+ "Sa'at": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 11,
+   "dye": 1,
+   "face": "Soul Patch"
+  },
+  "worn": {
+   "chest": "plate938",
+   "waist": "plate938",
+   "hands": "plate938",
+   "legs": "plate938",
+   "feet": "plate938",
+   "shoulders": "plate938",
+   "head": "plate938"
+  },
+  "plain": {},
+  "_sheet": 938,
+  "_wow": {
+   "place": "blackmorass",
+   "holds": [],
+   "items": [],
+   "race": "bloodelf",
+   "display": 19411,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  },
+  "eyes": 3721448,
+  "covers": "h",
+  "empty": true,
+  "skin": 15254696,
+  "_verdict": "18 of 20 found: mustard hood, long ears out, eyes alight, violet drop at the throat, carved breastplate, two-bar belt, great mauve stone shoulders in three plates, brown gauntlets with violet ovals, dark gloves, steel knees, tan greaves, dark boots, cloak on silver scales with its knotted borders and pale-toothed hem. Strays: no small peak behind the hood; the banded upper sleeves and the violet thigh stones are hidden by the shoulders and by his short legs. No hair is named, as any style came out through the hood."
+ },
+ "Harkor": {
+  "cls": "rogue",
+  "race": "dwarf",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 6,
+   "hair": "Swept",
+   "face": "Double-Braided"
+  },
+  "worn": {
+   "chest": "leather939",
+   "waist": "leather939",
+   "hands": "leather939",
+   "legs": "leather939",
+   "feet": "leather939"
+  },
+  "plain": {
+   "wrists": "bare",
+   "shoulders": "bare"
+  },
+  "_sheet": 939,
+  "_wow": {
+   "place": "zulaman",
+   "holds": [
+    "Commanding Mallet"
+   ],
+   "items": [
+    40824
+   ],
+   "race": "dwarf",
+   "display": 21970,
+   "slots": [
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "hair": 5780512,
+  "empty": true,
+  "_verdict": "16 of 17 found: laced singlet and V neck, laced arm bands, hairy forearms, fingerless gloves, belt of blue squares, gold buckle, jeans, stitched green patches, banded boot tops, brown boots, long swept hair, twin-braided beard. Strays: the patches sit at the hip, as our short legs leave no thigh; the beard hides much of the lacing. Missing: his Commanding Mallet.",
+  "_needs": "Commanding Mallet (item display 40824): WoW's viewer has no picture of it, so nothing was chosen; empty-handed"
+ },
+ "Ashli": {
+  "cls": "mage",
+  "race": "gnome",
+  "sex": "she",
+  "look": {
+   "skin": 0,
+   "dye": 3,
+   "hair": "Boar Tails",
+   "face": "Earrings"
+  },
+  "worn": {
+   "chest": "cloth940",
+   "waist": "cloth940",
+   "feet": "cloth940"
+  },
+  "plain": {
+   "wrists": "bare",
+   "hands": "bare",
+   "shoulders": "bare"
+  },
+  "_sheet": 940,
+  "_wow": {
+   "place": "zulaman",
+   "holds": [],
+   "items": [],
+   "race": "gnome",
+   "display": 21972,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "skin": 14461572,
+  "_verdict": "14 of 15 found: midnight bodice, studded tan edge and crossed back, collar, laced brown stay, strip of bare skin, wide belt with its gilt oval, violet-blue skirt, sky-blue wavy hem, dark shoes, bare arms, two great bunches, fringe, hoops. Strays: WoW's bunches sit behind the ears, ours stand up from the crown; her dark eye paint is missing."
+ },
+ "Anveena": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 3,
+   "dye": 5,
+   "hair": "Loose",
+   "face": "Unpierced"
+  },
+  "worn": {
+   "chest": "cloth941",
+   "waist": "cloth941",
+   "feet": "cloth941"
+  },
+  "plain": {
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 941,
+  "_wow": {
+   "place": "sunwell",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 23503,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "_verdict": "14 of 15 found: russet bodice, white blouse, choker, pale puffed sleeves with blue bands, bare arms, olive cords, carved belt, grey skirt, cream panel edged in pink, chevrons at its top, scrolled hem band, long copper hair. Strays: a faint brown cast in the skirt's folds; the sandals' straps hardly show under the hem."
+ },
+ "Tyrith": {
+  "cls": "mage",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 4,
+   "hair": "Parted Long",
+   "face": "Soul Patch"
+  },
+  "worn": {
+   "chest": "cloth942",
+   "waist": "cloth942",
+   "feet": "cloth942",
+   "shoulders": "cloth942"
+  },
+  "plain": {
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 942,
+  "_wow": {
+   "place": "magisters",
+   "holds": [],
+   "items": [],
+   "race": "bloodelf",
+   "display": 22586,
+   "slots": [
+    "shoulder",
+    "chest",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "hair": 8672300,
+  "_verdict": "21 of 23 found: carved crimson breast, yellow stones, clasp, back panel and draped folds, gilt and orange hips, golden flower before and behind, barred side panels, plum hem with its tan edge, scrolled arm band, shoes, red and mauve blades, cyan lights, lettered scrolls, curled leaves, front locks, chin beard, green eyes. Strays: the golden half-domes on the sleeves are mostly behind the curled leaves; the flower's lines are simpler than WoW's."
+ },
+ "Belgaristrasz": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 3,
+   "hair": "Foxtail",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "cloth943",
+   "waist": "cloth943",
+   "hands": "cloth943",
+   "feet": "cloth943",
+   "shoulders": "cloth943"
+  },
+  "plain": {},
+  "_sheet": 943,
+  "_wow": {
+   "place": "oculus",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 24759,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "skin": 14199944,
+  "_verdict": "17 of 18 found: silver waistcoat, brown bands edged in lilac before and behind, midnight yoke and cuffs with three chevrons, flame sleeves, crimson gloves, maroon belt with its green stone and two rings, ember skirt, stoles with their square ends, lilac and midnight hem, brown shoes, crested violet shoulders with red panels, auburn ponytail. Stray: our ponytail stands higher, with two long locks before the ears that WoW's lacks."
+ },
+ "Eternos": {
+  "cls": "mage",
+  "race": "gnome",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0,
+   "hair": "Bald",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "cloth944",
+   "waist": "cloth944",
+   "hands": "cloth944",
+   "feet": "cloth944",
+   "shoulders": "cloth944"
+  },
+  "plain": {
+   "wrists": "bare"
+  },
+  "_sheet": 944,
+  "_wow": {
+   "place": "oculus",
+   "holds": [],
+   "items": [],
+   "race": "gnome",
+   "display": 24746,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "hair": 9202256,
+  "skin": 14462088,
+  "_verdict": "18 of 19 found: amber breastplate, dark centre strip, gold filigree, layered back, black collar, white sleeves, black and gold chevrons at cuff and waist, fingerless gloves, white skirt, black stoles with boxes at top and foot, bound hem, brown and gold shoes, two tiers of gold-pointed white leaves with the tall spike, bald head, thick brows. Strays: eyes green where WoW's are violet; the rust cap sleeves are under the leaves."
+ },
+ "Verdisa": {
+  "cls": "mage",
+  "race": "bloodelf",
+  "sex": "she",
+  "look": {
+   "skin": 0,
+   "dye": 0,
+   "hair": "High Tail"
+  },
+  "worn": {
+   "chest": "cloth945",
+   "wrists": "cloth945",
+   "waist": "cloth945",
+   "head": "cloth945"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare"
+  },
+  "_sheet": 945,
+  "_wow": {
+   "place": "oculus",
+   "holds": [],
+   "items": [],
+   "race": "bloodelf",
+   "display": 24742,
+   "slots": [
+    "shirt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "eyes": 3713260,
+  "skin": 15517348,
+  "covers": "",
+  "_verdict": "16 of 17 found: short bodice edged in gold with blue inlays, V neck, blue-banded cap sleeves, bare waist, gold arch behind, flared bracers with blue tops, dark skirt slit at each hip, apron of blue scales and gold chevrons, gold chevrons behind, two toothed gold bands, bare feet, ponytail with its teal tie, blue eyes. Stray: of the toothed blue waistband only a thin line shows above the skirt. The ponytail is on her sheet, as the style's own vanished under the bodice."
+ },
+ "Lieutenant Sinclari": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 3,
+   "dye": 6,
+   "hair": "Flipped",
+   "face": "Unpierced"
+  },
+  "worn": {
+   "chest": "cloth946",
+   "waist": "cloth946",
+   "hands": "cloth946",
+   "feet": "cloth946",
+   "shoulders": "cloth946",
+   "main": "dalaran_fire_staff staff"
+  },
+  "plain": {},
+  "_sheet": 946,
+  "_wow": {
+   "place": "violethold",
+   "holds": [
+    "Monster - Staff, Dalaran"
+   ],
+   "items": [
+    54100
+   ],
+   "race": "human",
+   "display": 27214,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  },
+  "_verdict": "19 of 21 found: Kirin Tor tabard with its golden eye, tower and side stripes, veined bell sleeves, cyan stones on the hands, ornate belt with its blue stone, plum skirt with royal-blue panels, knees and bands, gloves, shoes, short dark cloak with its stitched border, scrolled shoulders with cyan windows, icy light beneath, violet light above, long side-parted hair, staff. Strays: our shoulders slope more than WoW's flat ones; the forearm stones and the cloak's buckled harness are mostly hidden by shoulders and hair."
+ },
+ "Sanctum Guardian Xerestrasza": {
+  "cls": "rogue",
+  "race": "bloodelf",
+  "sex": "she",
+  "look": {
+   "skin": 12,
+   "dye": 0,
+   "hair": "High Tail"
+  },
+  "worn": {
+   "chest": "leather947",
+   "waist": "leather947",
+   "hands": "leather947",
+   "legs": "leather947",
+   "feet": "leather947",
+   "shoulders": "leather947"
+  },
+  "plain": {},
+  "_sheet": 947,
+  "_wow": {
+   "place": "rubysanctum",
+   "holds": [],
+   "items": [],
+   "race": "bloodelf",
+   "display": 31962,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  },
+  "empty": true,
+  "eyes": 3713260,
+  "skin": 15254692,
+  "_verdict": "21 of 23 found: high red collar, red tabard with the golden tower, blue side panels, hanging flap, corselet with gold curves, ring belt, copper tatters, dark mail, flared gauntlets and knee boots each with its blue flame, scarlet and grey cloak with the green stone, steel lames over studded red, horns, fel light, high ponytail, blue eyes. Strays: the horns are bigger than WoW's; the bare strip and fringe of the upper arm are mostly under the shoulders."
+ },
+ "Millhouse Manastorm": {
+  "cls": "mage",
+  "race": "gnome",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 4,
+   "hair": "Styled",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "cloth948",
+   "waist": "cloth948",
+   "feet": "cloth948"
+  },
+  "plain": {
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 948,
+  "_wow": {
+   "place": "",
+   "holds": [],
+   "items": [],
+   "race": "gnome",
+   "display": 19942,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "hair": 7634084,
+  "eyes": 14723104,
+  "beardout": 0.05,
+  "skin": 13144160,
+  "_verdict": "17 of 18 found: charcoal robe, red lapels edged in cream, blue front, gold back band, scrolled girdle with its diamond clasp, blue cuffs with zigzag tops, knotwork apron with its blue shield, red falls, blue lower band, blue shoes, bare hands, periwinkle crest of hair, moustache, long beard, brows, yellow eyes. Strays: the beard hides most of the lapels and juts forward in profile; WoW's crest is one narrower tuft and his moustache is more ragged."
+ }
+}

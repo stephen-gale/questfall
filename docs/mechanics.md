@@ -185,6 +185,7 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
 - **You coming by** (within 6 m): each has their own way, a glance, a nod, a turn or nothing. They step aside for you, further when you're mounted, and round one another. A guard salutes anyone of level 40 or more, fist to heart, at most every 45 s. Never a wave or a cheer.
 - **Leaders and well-known people** (Steve 2026-12-28): 60 of WoW's own stand in the ten cities, each in their own place and clothes: Varian, Thrall, Sylvanas, Magni, Tyrande, Velen and the rest (`docs/city-people.md`; `src/engine/cityPeople.ts`). Nobody's name is shown (Steve, the same day). They give no quests and never leave their place, rain or not, but for Ol' Emma, who walks to the well and back.
 - **Well-known people in the zones** (Steve 2026-12-30): 178 more, from Mankrik to the Lich King, each on WoW's own spot in 57 zones (`docs/zone-people.md`; `src/engine/zonePeople.ts`). Only for show, no name shown, as the cities'; the same in both sides' worlds.
+- **Well-known people inside dungeons and raids** (Steve 2026-12-31): 159 more in 176 places in 46 of them, from Brann Bronzebeard to the young Thrall (`docs/zone-people.md`). The same: only for show, no name shown. A few wait for one side alone: Jaina or Sylvanas in the Frozen Halls, Muradin or Saurfang in Icecrown Citadel.
 
 ## Critters (only for show)
 
@@ -1727,11 +1728,11 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Tame Beast | 10 | 0 | A passive (no button; in Piercing Shots' old place): her pet, tamed at the stable master in the city (below, The Hunter's pet) |
 | Piercing Shots | 18 | 0 | No longer hers (the pet took its place), and does nothing now: only the Mage's Wand Specialization stands where it was |
 | Frost Trap | 6 | 15 | Set at her feet (one at a time); the first enemy within 2.2 m springs it: everything within 5 m attacks (and does everything) at 55% speed for 10 s. 4 s cooldown |
-| Rapid Fire | 12 | 15 | Your next 20 auto attacks come 40% faster. 20 s cooldown |
+| Rapid Fire | 12 | 15 | Your next 12 auto attacks come 40% faster. 25 s cooldown |
 | Kill Shot | 26 | 0 | Only on a target under 20% health: 3 units |
 | Scatter Shot | 34 | 10 | 0.5 units; it stands disoriented for 4 s; a blow of yours may bring it round. Not bosses; breaks off its spell. 12 s cooldown |
 | Aimed Shot | 14 | 25 | 3.2 units; 60% more above 75% health, its button glowing gold while it would be, as Ambush's. 6 s cooldown |
-| Explosive Shot | 24 | 25 | 1.3 units; 50% harder on a slowed enemy; then 1.2 a second, 2 times. 4 s cooldown, 2 charges |
+| Explosive Shot | 24 | 25 | 1.3 units; 50% harder on a slowed enemy; then 0.9 a second, 2 times. 4 s cooldown, 2 charges |
 | Kill Command | 28 | 20 | 3.7 units; dealt by the pet. 6 s cooldown, 2 charges |
 | Volley | 32 | 30 | On the ground: 6 ticks, 0.5 s apart, 0.8 units to everything within 5 m. 8 s cooldown |
 | Disengage | 36 | +20 | 1.4 units to everything within 4 m of the target; slowed 4 s; you spring back. 5 s cooldown, 2 charges |
@@ -1767,12 +1768,12 @@ spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is 
 | Wand Specialization | 26 | 0 | A passive, as WoW's: Shoot deals 25% more |
 | Frost Nova | 6 | 15 | Sprung at once round her (only with an enemy within 5 m): everything within 5 m frozen for 3 s (stunned; not bosses), and at 55% speed for 10 s. 12 s cooldown |
 | Ice Lance | 12 | 15 | 0.75 units; 200% harder on a slowed enemy; a talent may make one free and ready at once. |
-| Pyroblast | 34 | 35 | 4.6 units; then 0.35 a second, 4 times; a talent may make one free and ready at once. 8 s cooldown |
+| Pyroblast | 34 | 30 | 3.6 units; then 0.25 a second, 4 times; a talent may make one free and ready at once. 8 s cooldown |
 | Counterspell | 22 | 0 | Pops up while her target casts a spell: breaks off its spell, 6 s without casting |
 | Cone of Cold | 14 | 15 | 1.7 units to everything within 5.5 m; slowed 6 s. 5 s cooldown |
 | Mana Shield | 20 | 20 | A shield of 20% of your health, till broken. 12 s cooldown |
 | Blizzard | 28 | 25 | On the ground: 7 ticks, 0.5 s apart, 0.5 units to everything within 5 m, slowed 2 s. 8 s cooldown |
-| Scorch | 30 | +20 | 1.7 units. 5 s cooldown, 2 charges |
+| Scorch | 30 | +20 | 1.5 units. 5 s cooldown, 2 charges |
 | Blink | 36 | 10 | You are 7 m off at once, the way you head (standing still, away from your target), free of any daze. 12 s cooldown |
 | Flamestrike | 40 | 20 | 1.6 units to everything within 4 m of the target; 4 ticks, 1 s apart, of 0.3 units. 6 s cooldown, 2 charges |
 | Presence of Mind | 44 | 0 | Your next move costs nothing and needs no cooldown. 20 s cooldown |
@@ -1903,13 +1904,13 @@ the walls, `src/engine/town.ts`).
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Death Coil | 1 | +20 | 1.1 units; it runs from you for 3 s; a blow of yours may bring it round (30%). Not bosses; heals 3% of your health. 5 s cooldown |
+| Death Coil | 1 | +20 | 1.1 units; it runs from you for 3 s; a blow of yours may bring it round (30%). Not bosses; heals 2% of your health. 5 s cooldown |
 | Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units |
 | Rain of Fire | 16 | 20 | As Multi-Shot: fire on his target and everything within 5 m of it, each 195% of a shot. A fireball comes down out of the sky on each, the target's 0.4 s after the cast and the others' one after another, all by 0.8 s (`ARPG.rain`) |
 | Corruption | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
 | Shadow Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Shadow Bolt leaves its target taking 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
 | Summon Demon | 1 | 0 | A passive, as Tame Beast: his demon at his side, the Imp from the start and the others as he levels (below) |
-| Shadowburn | 22 | 20 | 3.2 units; a talent may make one free and ready at once. 6 s cooldown |
+| Shadowburn | 22 | 15 | 2.6 units; a talent may make one free and ready at once. 6 s cooldown |
 | Howl of Terror | 34 | 15 | Everything within 6 m runs from you for 8 s; a blow of yours may bring one round (30%). Not bosses. 15 s cooldown |
 | Drain Soul | 26 | 0 | As Kill Shot, only on a target under 20% health, but **channelled**, 2.2 s: four pulls 0.55 s apart, each 1.56 units |
 | Spell Lock | 12 | 0 | Pops up while his target casts a spell: breaks off its spell, 6 s without casting |

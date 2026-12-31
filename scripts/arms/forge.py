@@ -108,7 +108,7 @@ def I(path, w, m, sym=False, twin=False, closed=False, **k):
     w = [x * ME[0].at[2] for x in (w if isinstance(w, (list, tuple)) else [w, w])]; q = dict(kind='line', L=L, w=list(w), m=m, **k); ME[0].parts.append(q)
     if twin or sym: ME[0].parts.append({**q, 'L': [(u, 2 * SYM[0] - v) for u, v in L]})
 def F(path, m, sym=False, twin=False, **k):
-    """A painted patch, no thicker than what it's on."""
+    """A painted patch, no thicker than what it's on. soft: how far its edge melts away (1 to 4), a wash of light or dirt; amt: how strong."""
     o = outline(path, sym); q = dict(kind='patch', o=o, m=m, **k); ME[0].parts.append(q)
     if twin: ME[0].parts.append({**q, 'o': [(u, 2 * SYM[0] - v) for u, v in o]})
 def dots(path, r, m, twin=False, **k):
@@ -313,6 +313,9 @@ class Canvas:
             ln = np.clip(nd.gaussian_filter(m, 1.8) * 1.8, 0, 1) * (1 - m) * self.a; self.rgb *= (1 - 0.42 * ln)[..., None]
         self.rgb = self.rgb * (1 - m[..., None]) + c * m[..., None]; self.glow = self.glow * (1 - m) + g * m
     def patch(self, p):
+        if p.get('soft'): # (a wash: a light or a stain that melts into what it's on, no line round it)
+            m = np.clip(nd.gaussian_filter(self.mask(p['o']), p['soft'] * self.k) * p.get('amt', 0.8), 0, 1) * self.a; c, st = stuff(p['m']); c = np.clip(c * (1 + 0.09 * self.broad + 0.06 * self.mid + 0.03 * self.along)[..., None], 0, 1)
+            self.rgb = self.rgb * (1 - m[..., None]) + c * m[..., None]; self.glow = np.maximum(self.glow, 0.7 * m) if st == 'glow' else self.glow * (1 - m); return
         m = self.mask(p['o']) * self.a; base, st = stuff(p['m']); d = nd.distance_transform_edt(m > 0.5) / self.k; self.gl = np.zeros_like(m); base = self.grad(p, m, base)
         if p.get('stud'): h = nd.gaussian_filter(np.sqrt(np.clip(d, 0, None)), 0.8) * self.k * 0.8; dy, dx = np.gradient(h); n = np.sqrt(dx ** 2 + dy ** 2 + 0.3); nx, ny = dx / n * m, dy / n * m
         else: dy, dx = np.gradient(nd.gaussian_filter(m, 1.2)); nx, ny = -np.clip(dx * 2, -1, 1), -np.clip(dy * 2, -1, 1)

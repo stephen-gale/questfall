@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from scipy.ndimage import distance_transform_edt
+from scipy.ndimage import binary_closing, distance_transform_edt, gaussian_filter
 from scipy.spatial import cKDTree
 
 OUT = Path(__file__).resolve().parents[2] / 'public' / 'models'
@@ -119,7 +119,15 @@ def anachronos(a):      # Anachronos: bronze, a green crest down his neck and gr
     dragon(a, ((28, 18, 4), (90, 66, 13), (146, 116, 36)), ((78, 73, 58), (138, 133, 110), (194, 190, 166)), ((22, 17, 5), (74, 55, 14), (120, 92, 32)), ((44, 37, 28), (104, 92, 74), (160, 149, 126)), ((32, 17, 5), (96, 59, 14), (148, 100, 34)), ((58, 48, 37), (120, 103, 81), (172, 156, 130)), ((7, 10, 12), (27, 32, 34), (70, 77, 77)), more)
 
 
-COATS = {'jokkum': ('frostgiant', jokkum), 'kilix': ('nerubian', kilix), 'hydraxis': ('waterelemental', hydraxis), 'ysera': ('valithria', ysera), 'nozdormu': ('wyrm', nozdormu), 'anachronos': ('wyrm', anachronos)}
+def awbee(a):      # Awbee, a whelp: cobalt back, a white breast, throat and inner thighs, wings teal by the bone paling to white at the hem, black horns and claws
+    az = np.asarray(Image.open(OUT / 'whelp-azure.webp').convert('RGB').resize((a.v.shape[1], a.v.shape[0]), Image.BICUBIC)).astype(float) / 255; mx, mn = az.max(2), az.min(2); a.v = mx; a.s = (mx - mn) / np.maximum(mx, 1e-6); a.out = az.copy()
+    wing = a.on('wing', 'finger0', 'finger1', 'finger2', 'finger3'); r, g, b = np.moveaxis(az, 2, 0); mem = wing & (a.v > 0.47) & (a.s < 0.86); eye = a.on('head') & (r > 0.6) & (b < 0.4); mouth = a.on('head', 'jaw') & (r > 1.6 * b) & ~eye; pale = (a.s < 0.34) & ~wing & ~mouth & ~eye
+    trunk = a.on('hips', 'chest', 'neck', 'tail', 'jaw', 'head'); belly = binary_closing(pale & trunk & ~a.on('head'), iterations=9) & trunk & ~a.on('head') & ~mouth; low = a.on('head') & (a.y < np.quantile(a.y[a.on('head')], 0.35)); claw = (a.s < 0.3) & a.on('foot', 'toe', 'hand', 'fingers', 'head', 'wing') & ~low & ~mem & ~mouth & ~eye; body = ~mem & ~belly & ~claw & ~mouth & ~eye
+    a.dye(body, (2, 16, 62), (4, 68, 164), (30, 128, 220)); a.dye(belly, (112, 112, 104), (206, 204, 192), (246, 244, 236)); a.dye(claw, (4, 5, 12), (18, 20, 34), (74, 80, 104)); far = np.clip((a.v - 0.5) / 0.42, 0, 1); a.out[mem] = (np.array((24, 132, 156)) * (1 - far[..., None]) + np.array((226, 238, 230)) * far[..., None])[mem] / 255 * (0.85 + 0.15 * a.v[..., None])[mem]
+    leg = a.on('thigh', 'shin'); mid = np.median(a.ax[leg]); tint(a, body & leg, (214, 212, 200), 0.95 * gaussian_filter(soft(mid - 0.02, mid - 0.09, a.ax) * leg, 5)); tint(a, mem, (18, 96, 170), 0.35 * soft(0.2, 0.7, cells(a.x, a.y, a.z, 14)))
+
+
+COATS = {'awbee': ('whelp', awbee), 'jokkum': ('frostgiant', jokkum), 'kilix': ('nerubian', kilix), 'hydraxis': ('waterelemental', hydraxis), 'ysera': ('valithria', ysera), 'nozdormu': ('wyrm', nozdormu), 'anachronos': ('wyrm', anachronos)}
 
 if __name__ == '__main__':
     d = Path(sys.argv[1])

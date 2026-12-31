@@ -835,3 +835,30 @@ ornate_shortsword | Monster - Sword, Short Ornate | model 7486
 black_hilt_greatsword | Monster - Sword2H, Black Metal Hilt | model 5176
 horde_broadsword | Monster - Sword2H, Horde Broad | model 21193
 warbringer | Warbringer | model 40914
+atiesh | Atiesh, Greatstaff of the Guardian | art
+bitten_round_shield | Monster - Shield, B01 WoodSteelCap | model 24695
+jeweled_club | Monster - Mace, Jeweled Club | model 5224
+crescent_hammer | Monster - Mace, Standard B01 White | model 24634
+thaurissan_hammer | Monster - Mace, Thaurissan Silver | model 23357
+silver_hand_maul | Monster - Mace2H, WarA01/B02Silver (1H, Special) | model 36467
+lights_vengeance | Light's Vengeance | near 31954
+mighty_blue_hammer | Monster - Mace, Hammer Blue Mighty | model 25153
+banded_maul | Hammer | model 22119
+ironforge_smasher | Ironforge Smasher | model 59077
+wooden_tankard | Monster - Item, Tankard Wooden | model 24596
+dirty_tankard | Monster - Item, Tankard Dirty | model 24594
+black_bottle | Monster - Item, Bottle - Black | model 7445
+green_bottle | Monster - Item, Bottle - Green Offhand | model 6530
+mutton | Monster - Item, Mutton | model 7462
+copper_throwing_knife | Monster - Throwing Knife | model 16752
+work_wrench | Monster - Work Wrench | model 44548
+metal_bucket | Monster - Item, Bucket - Metal | model 24284
+round_lantern | Monster - Item, Lantern - Round Offhand | model 24293
+blue_book | Monster - Item, Book - Blue | model 23177
+brown_book | Monster - Item, Book - Brown | model 23171
+spiral_staff | Monster - Staff, Wood w/ Spiral Head White Low Purple Glow | model 24490
+jeweled_blue_staff | Monster - Staff, Ornate Jeweled Staff - Blue High Blue Glow | model 30516
+ornate_warlock_staff | Monster - Staff, Ornate Warlock Staff | model 2469
+dalaran_fire_staff | Monster - Staff, Dalaran | model 54100
+sunwell_crescent_staff | Monster - Staff, Sunwell D02 Purple (High Purple Glow) | model 49096
+defias_rapier | Defias Rapier | model 20114

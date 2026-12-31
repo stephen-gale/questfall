@@ -1,0 +1,602 @@
+{
+ "Alchemist Finklestein": {
+  "cls": "mage",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 4,
+   "hair": "Wisps",
+   "face": "Strapped"
+  },
+  "worn": {
+   "chest": "cloth959",
+   "wrists": "cloth959",
+   "hands": "cloth959",
+   "waist": "cloth959",
+   "main": "black_bottle dagger",
+   "off": "green_bottle dagger"
+  },
+  "plain": {
+   "feet": "bare",
+   "chest": 3422270
+  },
+  "_sheet": 959,
+  "_wow": {
+   "place": "icecrowncitadel",
+   "holds": [
+    "Monster - Item, Bottle - Black",
+    "Monster - Item, Bottle - Green Offhand"
+   ],
+   "items": [
+    7445,
+    6530
+   ],
+   "race": "deathless",
+   "display": 25934,
+   "slots": [
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  },
+  "_verdict": "13 of 13 found: white face under crossed straps, straw wisps, black and white Crusade tabard front and back, slate rags torn at the elbow, bare bones, worked cuffs, grey clawed hands, iron link belt with its skull, black robe with its panel and knotwork hem, bare clawed feet, both bottles. Strays: his wisps stand up and fall where WoW's fly out sideways; the blacks come out brownish; the bottles are nearly lost in his big hands. A strip of the sheet's own brown shows at the front of the shoulder."
+ },
+ "Ormus the Penitent": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "dye": 12,
+   "hair": "Loose",
+   "face": "Van Dyke"
+  },
+  "worn": {
+   "head": "plate960",
+   "chest": "plate960",
+   "wrists": "plate960",
+   "hands": "plate960",
+   "waist": "plate960",
+   "legs": "plate960",
+   "feet": "plate960",
+   "shoulders": "plate960",
+   "main": "banded_maul mace"
+  },
+  "plain": {},
+  "_sheet": 960,
+  "_wow": {
+   "place": "icecrowncitadel",
+   "holds": [
+    "Hammer"
+   ],
+   "items": [
+    22119
+   ],
+   "race": "human",
+   "display": 31039,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "cape"
+   ]
+  },
+  "covers": "",
+  "skin": 14198912,
+  "_verdict": "13 of 13 found: grey hair and goatee, smoked goggles, red collar, green and violet Scourgelord plate, skull shoulders with their spikes and blue fire, skull bosses, belt, bracers and knees, black cloak in its red border, banded hammer. Strays: the shoulders are still larger against him than WoW's; the pale fur at cuffs and boots is missing; the cloak's border is brighter."
+ },
+ "Captain Arnath": {
+  "cls": "mage",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 1,
+   "hair": "Slicked",
+   "face": "Clean"
+  },
+  "worn": {
+   "head": "cloth961",
+   "chest": "cloth961",
+   "wrists": "cloth961",
+   "hands": "cloth961",
+   "waist": "cloth961",
+   "legs": "cloth961",
+   "feet": "cloth961",
+   "shoulders": "cloth961"
+  },
+  "plain": {},
+  "_sheet": 961,
+  "_wow": {
+   "place": "icecrowncitadel",
+   "holds": [
+    "Silvery Sylvan Stave"
+   ],
+   "items": [
+    59623
+   ],
+   "race": "bloodelf",
+   "display": 30907,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  },
+  "covers": "hn",
+  "eyes": 16764992,
+  "_needs": "Silvery Sylvan Stave (display 59623): a dark grey-green iron staff with a claw-like head holding an orange flame, a hanging tassel, a block at the foot",
+  "empty": true,
+  "_verdict": "13 of 14 found: black mask, white scarf and hood, burning eyes, flaming gold crystal shoulders, tabard, glowing pendant, buckled belt with its steel point, white and black robe with rings and gold drops, chevron hem, grey cloak with burnt orange hem, dark gloves. Missing: his staff. Strays: long locks hang in front where WoW shows none; the crystals are bigger and yellower; the robe's front panel is narrower."
+ },
+ "Captain Brandon": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "dye": 9,
+   "hair": "Loose",
+   "face": "Mustachioed"
+  },
+  "worn": {
+   "chest": "plate962",
+   "wrists": "plate962",
+   "hands": "plate962",
+   "waist": "plate962",
+   "legs": "plate962",
+   "feet": "plate962",
+   "shoulders": "plate962"
+  },
+  "plain": {},
+  "_sheet": 962,
+  "_wow": {
+   "place": "icecrowncitadel",
+   "holds": [
+    "Catastrophe"
+   ],
+   "items": [
+    60652
+   ],
+   "race": "human",
+   "display": 30908,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  },
+  "skin": 13407336,
+  "_needs": "Catastrophe (display 60652): a one-handed mace, a blue ball in gold scrollwork set with orange stones",
+  "empty": true,
+  "_verdict": "13 of 14 found: long grey hair and moustache, tabard, bronze Aegis shoulders with blue lights and their comets of light, bracers, gauntlets, white and bronze robe with quilted front, hem stone, dark green cloak with a hide hem. Missing: his mace. Strays: the shoulder lights sit under a bronze cap where WoW's face upwards, and the comets fly higher; the blue stones on forearm and hip are lost; the white of the robe is broken into strips."
+ },
+ "Captain Grondel": {
+  "cls": "knight",
+  "race": "dwarf",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 5,
+   "hair": "Long",
+   "face": "Braided"
+  },
+  "worn": {
+   "chest": "plate963",
+   "wrists": "plate963",
+   "hands": "plate963",
+   "waist": "plate963",
+   "legs": "plate963",
+   "feet": "plate963",
+   "shoulders": "plate963",
+   "main": "ironforge_smasher mace"
+  },
+  "plain": {},
+  "_sheet": 963,
+  "_wow": {
+   "place": "icecrowncitadel",
+   "holds": [
+    "Ironforge Smasher"
+   ],
+   "items": [
+    59077
+   ],
+   "race": "dwarf",
+   "display": 30909,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  },
+  "_verdict": "13 of 13 found: black hair, plaited beard, tabard and its ends, ram's-head shoulders with gold horns, blue-lit grilles, white fire and spiked discs, dark straps, bracers, belt, legs, boots, cloak with a hide hem, Ironforge Smasher. Strays: the shoulders are larger and paler than WoW's; the beard hides the tabard's sun; the knee plates are flat."
+ },
+ "Captain Rupert": {
+  "cls": "rogue",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0,
+   "hair": "Bald",
+   "face": "Intact"
+  },
+  "worn": {
+   "chest": "leather964",
+   "wrists": "leather964",
+   "hands": "leather964",
+   "waist": "leather964",
+   "legs": "leather964",
+   "feet": "leather964",
+   "shoulders": "leather964"
+  },
+  "plain": {},
+  "_sheet": 964,
+  "_wow": {
+   "place": "icecrowncitadel",
+   "holds": [
+    "Nemesis Blade",
+    "BRK-1000"
+   ],
+   "items": [
+    60625,
+    60667
+   ],
+   "race": "deathless",
+   "display": 30910,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  },
+  "_ranged": "brk_1000 gun",
+  "_needs": "Nemesis Blade (display 60625): a jagged orange-bronze blade, a yellow stone at the guard, black claws round it",
+  "empty": true,
+  "_verdict": "12 of 13 found: bald pale head, burning eyes, tabard and ends, dark collar, layered shoulders with violet flame and bird skulls, hot-edged bracers and gloves, bare bones at elbow and knee, claws, belt, legs, boots, cloak; BRK-1000 is in _ranged but was not seen on him. Missing: the Nemesis Blade. Strays: the shoulders are much bigger than WoW's small pads (cut smaller they break up); the boots are low where WoW's reach the knee, so the skull on the shin hardly shows; skin less green."
+ },
+ "Crusader Grimtong": {
+  "cls": "knight",
+  "race": "tauren",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0,
+   "face": "Clean",
+   "horns": "Bull",
+   "horn": 0
+  },
+  "worn": {
+   "head": "plate965",
+   "chest": "plate965",
+   "wrists": "plate965",
+   "hands": "plate965",
+   "waist": "plate965",
+   "legs": "plate965",
+   "feet": "plate965",
+   "shoulders": "plate965",
+   "main": "mighty_blue_hammer mace"
+  },
+  "plain": {},
+  "_sheet": 965,
+  "_wow": {
+   "place": "icecrowncitadel",
+   "holds": [
+    "Monster - Mace, Hammer Blue Mighty"
+   ],
+   "items": [
+    25153
+   ],
+   "race": "tauren",
+   "display": 31112,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "covers": "",
+  "hair": 1315350,
+  "_verdict": "13 of 13 found: steel helm with its rust crest, black horns, black mane, boar's-head shoulders with tusks, lit eyes and fire-lined scrolls, scale chest, bracers, gauntlets, belt, legs, rust cloth at the shin, pale hooves, tail, blue mighty hammer. Strays: the mane ends in a knotted row at the nape where WoW's hangs in ragged points; the horns curl where WoW's run straight out; the fire lines are paler and the belt's sun is lost under the chest; the iron shin guard hardly shows."
+ },
+ "Crusader Halford": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 7,
+   "hair": "Bald",
+   "face": "Clean"
+  },
+  "worn": {
+   "head": "plate966",
+   "chest": "plate966",
+   "wrists": "plate966",
+   "hands": "plate966",
+   "waist": "plate966",
+   "legs": "plate966",
+   "feet": "plate966",
+   "shoulders": "plate966",
+   "main": "mighty_blue_hammer mace"
+  },
+  "plain": {},
+  "_sheet": 966,
+  "_wow": {
+   "place": "icecrowncitadel",
+   "holds": [
+    "Monster - Mace, Hammer Blue Mighty"
+   ],
+   "items": [
+    25153
+   ],
+   "race": "human",
+   "display": 30716,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "covers": "he",
+  "_verdict": "12 of 12 found: red beast's-head cap with lit eyes and its tail, lilac cap and rune band behind, high collar, copper and crimson shoulders with cracked fire, rune bands, ribbons and curled horns, violet wrists, robe with green stones, beast shields and runes, blue mighty hammer. Strays: the shoulders stand taller and thinner than WoW's; the copper is darker and redder; the cap is more squared behind."
+ },
+ "Scott the Merciful": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0,
+   "hair": "Bald",
+   "face": "Goatee"
+  },
+  "worn": {
+   "head": "cloth967",
+   "chest": "cloth967",
+   "wrists": "cloth967",
+   "hands": "cloth967",
+   "waist": "cloth967",
+   "legs": "cloth967",
+   "feet": "cloth967",
+   "shoulders": "cloth967"
+  },
+  "plain": {},
+  "_sheet": 967,
+  "_wow": {
+   "place": "icecrowncitadel",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 31117,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard"
+   ]
+  },
+  "covers": "he",
+  "empty": true,
+  "_verdict": "12 of 12 found: lilac hood with its broad steel brim, flame and eyeholes behind, goatee, tabard front and back, dark winged shoulders with blue crystals and flames, stoles with blue stones, bracers of blue fire, bare fingers, belt, robe with its stones and blue flame hem. Strays: the hood's brim is wider and flatter than WoW's; the robe's folds are coarser and its steel girdle plate fainter; the face is paler."
+ },
+ "Goodman the \"Closer\"": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 4,
+   "hair": "Peasant",
+   "face": "Mustachioed"
+  },
+  "worn": {
+   "chest": "leather968",
+   "waist": "leather968",
+   "legs": "leather968",
+   "feet": "leather968"
+  },
+  "plain": {
+   "chest": 14210248
+  },
+  "_sheet": 968,
+  "_wow": {
+   "place": "icecrowncitadel",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 1525,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "_verdict": "11 of 11 found: ginger hair, moustache, white collar and buttoned shirt, gold chain, violet to navy waistcoat with gold scrolls, sleeves darkening to banded cuffs, wine sash with gilt buckles, blue trousers piped in gold, wine knees, scrolled boots, bare hands. Strays: the moustache runs down to the chin; the boots are lower, their front scroll on the turned cuff. A strip of the sheet's own brown shows at the front of the shoulder."
+ },
+ "Dark Ranger Loralen": {
+  "cls": "rogue",
+  "race": "bloodelf",
+  "sex": "she",
+  "look": {
+   "skin": 15,
+   "dye": 1,
+   "hair": "Parted Long"
+  },
+  "worn": {
+   "chest": "leather969",
+   "shoulders": "leather969",
+   "hands": "leather969",
+   "waist": "leather969",
+   "legs": "leather969",
+   "feet": "leather969"
+  },
+  "plain": {},
+  "_sheet": 969,
+  "_wow": {
+   "place": "",
+   "holds": [],
+   "items": [],
+   "race": "bloodelf",
+   "display": 30687,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "cape"
+   ]
+  },
+  "eyes": 16721944,
+  "skin": 11844780,
+  "hair": 14997180,
+  "empty": true,
+  "_verdict": "12 of 12 found: white hair, burning eyes, grey skin, plum yoke and silver throat, laced dark red bodice, short sleeves over bare elbows, her one shoulder guard with its ring, red gauntlets with bare fingers, buckled belt, black piped breeches, red-fronted boots, plum cloak with its tongues. Strays: the eyes burn orange where WoW's are red; the hair is whiter and longer, with a kinked lock over the shoulder guard; the cloak is browner; the guard is bigger."
+ },
+ "Dark Ranger Kalira": {
+  "cls": "rogue",
+  "race": "bloodelf",
+  "sex": "she",
+  "look": {
+   "skin": 15,
+   "dye": 1,
+   "hair": "Nape"
+  },
+  "worn": {
+   "head": "leather970",
+   "chest": "leather970",
+   "hands": "leather970",
+   "waist": "leather970",
+   "legs": "leather970",
+   "feet": "leather970"
+  },
+  "plain": {},
+  "_sheet": 970,
+  "_wow": {
+   "place": "",
+   "holds": [],
+   "items": [],
+   "race": "bloodelf",
+   "display": 30686,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "cape"
+   ]
+  },
+  "eyes": 16721944,
+  "covers": "h",
+  "skin": 11844780,
+  "hair": 1317928,
+  "empty": true,
+  "_verdict": "12 of 12 found: midnight hood standing out behind, dark hair, burning eyes, grey skin, plum yoke and silver throat, laced dark red bodice, bare elbows, red gauntlets, buckled belt, black piped breeches, red-fronted boots, plum cloak with its tongues. Strays: the eyes burn orange where WoW's are red; the hair at her brow is brown, WoW's black; the hood is squarer behind, without WoW's point."
+ },
+ "Gorkun Ironskull": {
+  "cls": "rogue",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 6,
+   "dye": 1,
+   "hair": "Topknot",
+   "face": "Wild Beard"
+  },
+  "worn": {
+   "chest": "leather971",
+   "wrists": "leather971",
+   "hands": "leather971",
+   "legs": "leather971",
+   "feet": "leather971"
+  },
+  "plain": {
+   "chest": "bare"
+  },
+  "_sheet": 971,
+  "_wow": {
+   "place": "",
+   "holds": [],
+   "items": [],
+   "race": "orc",
+   "display": 30697,
+   "slots": [
+    "shoulder",
+    "chest",
+    "legs",
+    "wrist"
+   ]
+  },
+  "beardout": 0.12,
+  "empty": true,
+  "hair": 6566936,
+  "_verdict": "10 of 10 found: red-brown topknot and long beard, tusks, bare chest and arms, linen wound round ribs and back, riveted steel bands with a green braid, dark breeches, stitched knee patches, brown shin wraps, bare feet. Strays: skin greener than WoW's blue-green; a long strand from the topknot; the linen stands off his hump at the neck; the bands sit at the elbow; the seat of the breeches hangs over the legs. A strip of the sheet's own brown shows at the front of the shoulder."
+ }
+}
