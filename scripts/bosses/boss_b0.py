@@ -66,3 +66,31 @@ def count(m):
     d={}
     for h in m.hard:d[h['m']]=d.get(h['m'],0)+len(h['f'])
     print(m.name,'hard',sum(d.values()),d)
+def emberrock(crust='1c0806',mid='8c1c04',hot='f06a10',line_='ffcc50',n=5.,wander=.3,way=(1,1,1),deep=.5):
+    """a crust of rock, black in the middle of each plate, burning red to its edges, a bright seam between"""
+    k_,m_,h,l=map(rgb,(crust,mid,hot,line_))
+    def f(c):
+        q=c.P/c.S*n*V(*way);q=q+wander*(np.stack([noise(q*2.1),noise(q*2.1+9),noise(q*2.1+23)],-1)-.5);e=cells(q);x=e+.45*(fbm(q*1.6+5,3)-.5)+.15*(cells(q,'id')-.5);o=mix(k_[None],m_[None],sm(deep,deep*.35,x));o=mix(o,h[None],sm(deep*.4,.03,x)*.8);return mix(o,l[None],sm(.055,.015,e)*sm(.3,.55,fbm(q*.9+3)))
+    return f
+def mossy(a='4a6416',dark='1c2c08',tip='a0a040'):
+    """moss, in clumps lying down, its tips dry"""
+    a,d,t=rgb(a),rgb(dark),rgb(tip)
+    def f(c):
+        q=c.P/c.S;m=fbm(q*V(9,7,9)+3*np.stack([noise(q*5),q[:,1]*0,q[:,1]*0],-1),3);n=fbm(q*V(34,16,34),2);o=mix(a[None],d[None],sm(.5,.32,m)*.9);o=mix(o,t[None],sm(.55,.75,m*.6+n*.5)*.8);return o*(.75+.5*n)[:,None]
+    return f
+def tufts(m,b,p,L,h,w=.05,seed=0,n=3,both=False,out=.55):
+    """clumps of fronds: L [(place, way)...]"""
+    R=np.random.RandomState(seed)
+    for at,d in L:
+        d=nrm(V(*d));s=nrm(np.cross(d,(.3,.2,1)));t=np.cross(d,s)
+        for i in range(n):a=i/n*2*PI+R.rand();e=s*np.cos(a)+t*np.sin(a);l=h*(.7+.6*R.rand());o=V(*at)+e*w*.6;m.tube(b,p,[o-d*h*.2,o+d*l*.55+e*l*.12*out,o+d*l+e*l*.5*out],[w,w*.85,.003*m.grain],n=4,flat=.35,up=tuple(e),smooth=1,both=both)
+_ROCK=[0]
+def rock(m,b,p,c,size,rot=(0,0,0),taper=(1,1),bevel=.3,both=False,lean=(0,0),seed=None,n=16):
+    """a broken stone, about a block of these half sizes: flat faces, no two alike. As m.box is said"""
+    from scipy.spatial import ConvexHull
+    from petkit import _face,_flatn
+    _ROCK[0]+=1;R=np.random.RandomState(_ROCK[0]*7+3 if seed is None else seed);X=V(*size)
+    def make():
+        g=2.39996;i=np.arange(n);y=1-2*(i+.5)/n;r=np.sqrt(1-y*y);q=np.stack([np.cos(g*i)*r,y,np.sin(g*i)*r],1);q=q+(R.rand(n,3)-.5)*.35;q=q/(np.abs(q)**4.5).sum(1,keepdims=True)**(1/4.5)*(.93+.12*R.rand(n,1));t=(q[:,1:2]+1)/2;q=q*X;q[:,0:1]*=1+(taper[0]-1)*t;q[:,2:3]*=1+(taper[1]-1)*t;q[:,0:1]+=lean[0]*t;q[:,2:3]+=lean[1]*t
+        h=ConvexHull(q);v=q[h.simplices].reshape(-1,3);f=np.arange(len(v)).reshape(-1,3);N=np.repeat(h.equations[:,:3],3,0);M=eul(rot);w=v@M.T+V(*c);return _face(w,N@M.T,f,np.tile([(0,0),(1,0),(.5,1)],(len(f),1)).astype(float),None,0.,None)
+    m._hard(b,p,both,make)
