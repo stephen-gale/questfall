@@ -125,7 +125,6 @@ const CAMERA_KEY = 'laststand-view';
 /** The view from behind, as an option in Settings: off for now (Steve 2026-12-23), may come back. */
 const BEHIND_VIEW: boolean = false;
 const cameraMode = (): 'behind' | 'top' => (BEHIND_VIEW && localStorage.getItem(CAMERA_KEY) === 'behind' ? 'behind' : 'top');
-/** Camera zoom, 70–160% (more is closer: the camera's distance is divided by it), in steps of 10; kept in the browser. */
 /** Below this level with no quest taken, the waypoint arrow at the screen's edge points to a giver (Steve's kids missed the givers, 2026-12-19). */
 const GUIDE_UNTIL = 3;
 /** How he's moved (Settings → Gameplay → Movement): dragging anywhere (a phone's own), the tablet's fixed joystick ('1';
@@ -143,7 +142,9 @@ const TIPS_KEY = 'laststand-tips';
 const tipsOn = () => localStorage.getItem(TIPS_KEY) !== '0';
 /** Diablo mode (DIABLO): packs of twenty, weaker, and blows you step out of. Never with the global cooldown. */
 const DIABLO_KEY = 'laststand-diablo', diabloOn = () => localStorage.getItem(DIABLO_KEY) === '1';
-const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7, max: 1.6, step: 0.1 };
+/** Camera zoom (more is closer: the camera's distance is divided by it), 70–160% in steps of 10, and one step out past
+ *  those, a fifth further off than 70% (Steve 2026-12-31): 58%; kept in the browser. */
+const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7 / 1.2, far: 0.7, max: 1.6, step: 0.1 };
 const zoomKey = () => (cameraMode() === 'behind' ? `${ZOOM_KEY}-behind` : ZOOM_KEY); // (each view keeps its own)
 const zoomLevel = () => { const z = Number(localStorage.getItem(zoomKey())); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
 /** How far you can see (Settings → View distance): Normal (the original 100 m haze), Far (1.5×, the default) or
@@ -724,7 +725,8 @@ async function start() {
   /** The view chosen in Settings, put into effect. */
   const setView = () => {
     const behind = cameraMode() === 'behind';
-    view.setCamera(cameraMode()); view.zoom = 1 / zoomLevel(); view.setSight(behind ? BEHIND.sight : TOP_SIGHT);
+    view.setCamera(cameraMode()); view.zoom = 1 / zoomLevel();
+    view.setSight(behind ? BEHIND.sight : TOP_SIGHT * Math.max(1, ZOOM.far / zoomLevel())); // (past 70% the haze and what's built go out with the camera, or you'd be in the mist yourself)
   };
   setView(); fpsEl.hidden = !fpsOn();
   /** The stick pushes relative to the camera: up the screen is the way it looks (north, top-down). The camera's way is
@@ -2642,7 +2644,7 @@ async function start() {
     };
     show(`${topBar(TITLE[page])}<div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
     const on = (id: string, f: () => void) => document.getElementById(id)?.addEventListener('click', () => { f(); again_(); });
-    const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(zoomKey(), String(z)); view.zoom = 1 / z; };
+    const zoomBy = (d: number) => { const to = Math.round((zoomLevel() + d) * 10) / 10, z = to < ZOOM.far ? ZOOM.min : Math.min(ZOOM.max, to); localStorage.setItem(zoomKey(), String(z)); setView(); };
     on('zin', () => zoomBy(ZOOM.step)); on('zout', () => zoomBy(-ZOOM.step));
     on('smusic', () => setMusicSetting((musicSetting() + 1) % MUSIC_LEVELS.length));
     on('ssound', toggleMute);

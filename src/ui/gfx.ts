@@ -234,6 +234,9 @@ export function applyTone(k: Scene) {
 
 // ---- the shared uniforms (every lifted shader holds the same objects, so setting them costs nothing) ----
 
+/** How far off the camera is set (Settings → Zoom) next to 100%, 1 when it's nearer: whatever is only laid out as far as the screen shows (rain, grass, birds,
+ *  shadows) goes this much further. */
+export const OUT = { value: 1 };
 export const U = {
   time: { value: 0 },
   gradeSat: { value: 1 }, gradeContrast: { value: 1 }, gradeGain: { value: new THREE.Vector3(1, 1, 1) }, gradeLift: { value: new THREE.Vector3() },

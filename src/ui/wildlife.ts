@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { isRift, type ZoneId } from '../engine/maps';
 import type { Vec } from '../engine/types';
 import { collide, sceneKind, standable, zone, zoneKind, type DungeonKind } from '../engine/world';
-import { BLOB_MAT, GFX, U, effects } from './gfx';
+import { BLOB_MAT, GFX, OUT, U, effects } from './gfx';
 import type { Ripples } from './ripples';
 import { inTar, wetAt } from './terrain';
 
@@ -155,17 +155,17 @@ export class Wildlife {
     const at = { x, z }; if (wetAt(x, z) > 0 || !standable(zone(this.seed), at)) return false;
     collide(this.seed, at, 0.5); return Math.hypot(at.x - x, at.z - z) < 0.01;
   }
-  private seen(x: number, z: number, px: number, pz: number, more = 0) { const [across, far, by] = LIFE.view; return Math.abs(x - px) < across + more && z - pz > far - more && z - pz < by + more; }
+  private seen(x: number, z: number, px: number, pz: number, more = 0) { const [across, far, by] = LIFE.view.map(m => m * OUT.value); return Math.abs(x - px) < across + more && z - pz > far - more && z - pz < by + more; }
 
   /** A flock somewhere about: settled already if it's out of your sight, else coming in to land. */
   private gather(px: number, pz: number) {
-    const a = Math.random() * 6.28, d = 11 + Math.random() * 17, x = px + Math.cos(a) * d, z = pz + Math.sin(a) * d; if (!this.clear(x, z) || this.flocks.some(f => Math.hypot(f.x - x, f.z - z) < 12)) return;
+    const a = Math.random() * 6.28, d = (11 + Math.random() * 17) * OUT.value, x = px + Math.cos(a) * d, z = pz + Math.sin(a) * d; if (!this.clear(x, z) || this.flocks.some(f => Math.hypot(f.x - x, f.z - z) < 12)) return;
     const kind = oneOf(this.kinds), n = Math.round(between(kind.n)), birds: One[] = [], here = this.seen(x, z, px, pz, 1.5), from = Math.random() * 6.28;
     for (let k = 0; k < n * 3 && birds.length < n; k++) {
       const b = Math.random() * 6.28, r = Math.sqrt(Math.random()) * (0.8 + n * 0.28), to = { x: x + Math.cos(b) * r, z: z + Math.sin(b) * r };
       if (!this.clear(to.x, to.z) || birds.some(o => Math.hypot(o.to.x - to.x, o.to.z - to.z) < kind.size * 1.1)) continue;
       const one: One = { ...to, y: 0, way: Math.random() * 6.28, how: SIT, t: 0, wait: Math.random() * 3, peck: 0, hop: 0, seed: Math.random(), to, open: 0 };
-      if (here) { const far = 26 + Math.random() * 5; Object.assign(one, { how: COME, x: to.x + Math.cos(from) * far, z: to.z + Math.sin(from) * far, y: LIFE.high, open: 1 }); }
+      if (here) { const far = 26 * OUT.value + Math.random() * 5; Object.assign(one, { how: COME, x: to.x + Math.cos(from) * far, z: to.z + Math.sin(from) * far, y: LIFE.high, open: 1 }); }
       birds.push(one);
     }
     if (birds.length) this.flocks.push({ kind, x, z, birds });
@@ -174,7 +174,7 @@ export class Wildlife {
   private pass(px: number, pz: number) {
     const kind = oneOf(this.kinds), way = Math.random() * 6.28, dx = Math.sin(way), dz = Math.cos(way), n = 3 + Math.floor(Math.random() * 4), off = (Math.random() - 0.5) * 10, birds: One[] = [];
     for (let k = 0; k < n; k++) {
-      const back = 34 + Math.ceil(k / 2) * 1.5 + Math.random() * 0.5, side = off + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 1.3, x = px - dx * back + dz * side, z = pz - 7 - dz * back - dx * side;
+      const back = 34 * OUT.value + Math.ceil(k / 2) * 1.5 + Math.random() * 0.5, side = off + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 1.3, x = px - dx * back + dz * side, z = pz - 7 - dz * back - dx * side;
       birds.push({ x, z, y: LIFE.high + Math.random() * 0.6, way, how: OVER, t: 0, wait: 0, peck: 0, hop: 0, seed: Math.random(), to: { x, z }, open: 1 });
     }
     this.flocks.push({ kind, x: 1e6, z: 1e6, birds });
@@ -224,20 +224,20 @@ export class Wildlife {
           const m = mobs.find(m => Math.hypot(m.x - f.x, m.z - f.z) < 8 && f.birds.some(b => b.how === SIT && Math.hypot(b.x - m.x, b.z - m.z) < LIFE.alarm)); if (m) this.scare(f, m.x, m.z);
         }
       }
-      for (const f of this.flocks) { for (const b of f.birds) this.fly(b, dt, b.seed); f.birds = f.birds.filter(b => Math.hypot(b.x - px, b.z - pz) < 46 && !(b.how === OFF && b.t > 1.5 && !this.seen(b.x, b.z, px, pz, 7))); }
+      for (const f of this.flocks) { for (const b of f.birds) this.fly(b, dt, b.seed); f.birds = f.birds.filter(b => Math.hypot(b.x - px, b.z - pz) < 46 * OUT.value && !(b.how === OFF && b.t > 1.5 && !this.seen(b.x, b.z, px, pz, 7))); }
       this.flocks = this.flocks.filter(f => f.birds.length);
       // Butterflies: wherever you go, dancing about over the grass.
       if (this.colours.length && this.fluttering.length < LIFE.flies && Math.random() < dt * 1.2) {
-        const x = px + (Math.random() * 2 - 1) * 14, z = pz - 24 + Math.random() * 34; if (Math.hypot(x - px, z - pz) > 4 && this.clear(x, z)) this.fluttering.push({ x, z, way: Math.random() * 6.28, colour: oneOf(this.colours), seed: Math.random() * 100, t: 0, life: 14 + Math.random() * 16 });
+        const x = px + (Math.random() * 2 - 1) * 14 * OUT.value, z = pz + (Math.random() * 34 - 24) * OUT.value; if (Math.hypot(x - px, z - pz) > 4 && this.clear(x, z)) this.fluttering.push({ x, z, way: Math.random() * 6.28, colour: oneOf(this.colours), seed: Math.random() * 100, t: 0, life: 14 + Math.random() * 16 });
       }
       for (const f of this.fluttering) {
         f.t += dt; f.way += (Math.sin(f.t * 1.7 + f.seed) * 2.2 + Math.sin(f.t * 4.1 + f.seed * 3) * 2.4) * dt; const dx = f.x - px, dz = f.z - pz, d = Math.hypot(dx, dz);
         if (d < 2.2) f.way += flat(Math.atan2(dx, dz) - f.way) * Math.min(1, dt * 5);
         const v = d < 2.2 ? 2.4 : 0.9; f.x += Math.sin(f.way) * v * dt; f.z += Math.cos(f.way) * v * dt;
       }
-      this.fluttering = this.fluttering.filter(f => f.t < f.life && Math.hypot(f.x - px, f.z - pz) < 34);
+      this.fluttering = this.fluttering.filter(f => f.t < f.life && Math.hypot(f.x - px, f.z - pz) < 34 * OUT.value);
       if ((this.nextLeap -= dt) < 0) {
-        this.nextLeap = LIFE.leap * (0.6 + Math.random() * 0.8); const [across, far, by] = LIFE.view, x = px + (Math.random() * 2 - 1) * across, z = pz + far + Math.random() * (by - far), way = Math.random() * 6.28, long = 1 + Math.random() * 0.9;
+        this.nextLeap = LIFE.leap * (0.6 + Math.random() * 0.8); const [across, far, by] = LIFE.view.map(m => m * OUT.value), x = px + (Math.random() * 2 - 1) * across, z = pz + far + Math.random() * (by - far), way = Math.random() * 6.28, long = 1 + Math.random() * 0.9;
         if (this.swims && this.leaping.length < 2 && Math.random() < 0.4 && [0, 0.5, 1].every(k => { const X = x + Math.sin(way) * long * k, Z = z + Math.cos(way) * long * k; return wetAt(X, Z) > 0.7 && !inTar(X, Z); }) && Math.hypot(x - px, z - pz) > 3)
           this.leap(x, z, way, long, Math.random() < 0.3 ? 1 : 0);
       }

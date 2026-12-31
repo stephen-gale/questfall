@@ -14,10 +14,12 @@ import * as THREE from 'three';
 import { worn } from './footings';
 import { CELL, cellProps, dungeonAt, openness, townsIn, zone, atSea, type Zone } from '../engine/world';
 import { inTown } from '../engine/town';
-import { COVER_DENSITY, GFX } from './gfx';
+import { COVER_DENSITY, GFX, OUT } from './gfx';
 import { TREAD_GLSL, treadUniforms } from './tread';
 
 const CHUNK = 24, LOAD = 38, UNLOAD = 52, PER_FRAME = 2;
+/** Zoomed out, how much further it's laid, all of it up the screen: the middle moved that way and the reach out by as much (m). */
+const further = () => (OUT.value - 1) * 14;
 /** Pieces drawn at this share of the sizes they're built at, sized to the hero (about 1.65 m, short in the leg) as WoW's
  *  are to theirs (Steve 2026-12-19: "the grass looks quite tall compared to our character"): grass to his knee or shin,
  *  the tall grass to mid-thigh, flowers about his ankle. Further off, the ground's own painted grass carries it (Steve
@@ -651,15 +653,15 @@ export class CoverView {
     const key = `${Math.floor(x / CHUNK)}:${Math.floor(z / CHUNK)}`;
     if (key !== this.last) {
       this.last = key;
-      const r = Math.ceil(LOAD / CHUNK) + 1, ci0 = Math.floor(x / CHUNK), cj0 = Math.floor(z / CHUNK), want: [number, number, string, number][] = [];
+      const more = further(), up = z - more, r = Math.ceil((LOAD + more * 2) / CHUNK) + 1, ci0 = Math.floor(x / CHUNK), cj0 = Math.floor(z / CHUNK), want: [number, number, string, number][] = [];
       for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
-        const ci = ci0 + i, cj = cj0 + j, k = `${ci}:${cj}`, d = Math.hypot((ci + 0.5) * CHUNK - x, (cj + 0.5) * CHUNK - z);
-        if (d <= LOAD && !this.chunks.has(k)) want.push([ci, cj, k, d]);
+        const ci = ci0 + i, cj = cj0 + j, k = `${ci}:${cj}`, d = Math.hypot((ci + 0.5) * CHUNK - x, (cj + 0.5) * CHUNK - up);
+        if (d <= LOAD + more && !this.chunks.has(k)) want.push([ci, cj, k, d]);
       }
       this.queue = want.sort((a, b) => a[3] - b[3]).map(([ci, cj, k]) => [ci, cj, k]); // (nearest first)
       for (const [k, m] of this.chunks) {
         const [ci, cj] = k.split(':').map(Number);
-        if (Math.hypot((ci + 0.5) * CHUNK - x, (cj + 0.5) * CHUNK - z) > UNLOAD) { if (m) { this.group.remove(m); m.geometry.dispose(); } this.chunks.delete(k); }
+        if (Math.hypot((ci + 0.5) * CHUNK - x, (cj + 0.5) * CHUNK - up) > UNLOAD + more) { if (m) { this.group.remove(m); m.geometry.dispose(); } this.chunks.delete(k); }
       }
     }
     for (let n = 0; n < PER_FRAME && this.queue.length; n++) this.build(...this.queue.shift()!);

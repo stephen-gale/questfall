@@ -11,7 +11,7 @@ import { CELL, collide, standable, zone, zoneKind } from '../engine/world';
 import { asset } from './asset';
 import { CRITTERS, PATTERN, SHAPES, type CritterKind, type ShapeId, type ShapeWay } from './critterKinds';
 import { CRITTER_SPOTS } from './critterSpots';
-import { BLOB_MAT, GFX, U, effects } from './gfx';
+import { BLOB_MAT, GFX, OUT, U, effects } from './gfx';
 import { modelLoader } from './gltf';
 import { sunk, wetAt } from './terrain';
 
@@ -218,7 +218,7 @@ export class Critters {
     if (on && this.due.length) { this.lay(CRIT.lay); this.nextLook = 0; }
     if (on && shapes && this.all.length) {
       if ((this.nextLook -= dt) < 0) {
-        this.nextLook = 0.2; const [across, up, down] = CRIT.reach; this.near.length = 0;
+        this.nextLook = 0.2; const [across, up, down] = CRIT.reach.map(m => m * OUT.value); this.near.length = 0;
         for (const c of this.all) { const dx = c.x - px, dz = c.z - pz; if (dx < across && dx > -across && dz > up && dz < down && (c.set || this.found(c))) this.near.push(c); else if (c.how === DEAD) c.t += 0.2; }
         if (this.all.length && this.near.length) for (const g of burning ?? []) if (g.dmg > 0) this.blow(g.pos.x, g.pos.z, g.radius);
       }

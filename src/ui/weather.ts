@@ -5,7 +5,7 @@ import { isRift, type ZoneId } from '../engine/maps';
 import { outdoors } from '../engine/outdoors';
 import { sceneKind, zoneKind, type Scene } from '../engine/world';
 import { setWeatherSound, thunder } from './audio';
-import { GFX, U } from './gfx';
+import { GFX, OUT, U } from './gfx';
 import { DAYLIGHT, setSky } from './light';
 import { wavesTex } from './water';
 
@@ -53,8 +53,8 @@ export class Weather {
   /** How far out from under a roof you are (1: in the open), and when that's next asked, in a dungeon. */
   private open = 1; private under = false; private roofs = false; private ask = 0;
   private seed = -1; private on = false; private left = 0; private sunless = false; private bolt = 0; private flash = 0; private strikes: { t: number; k: number }[] = []; private drift = Math.random() * 400; private rumble: { t: number; vol: number }[] = [];
-  private u = { uT: U.time, uAt: { value: new THREE.Vector2() }, uN: { value: 0 }, uFlake: { value: 0 }, uVel: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector2() }, uHigh: { value: 10 }, uTint: { value: new THREE.Color() }, uAlpha: { value: 0 }, uDay: DAYLIGHT };
-  private v = { uT: U.time, uAt: this.u.uAt, uAlpha: { value: 0 }, uTint: { value: new THREE.Color() }, uDay: DAYLIGHT, tWaves: { value: null as THREE.Texture | null } };
+  private u = { uT: U.time, uOut: OUT, uAt: { value: new THREE.Vector2() }, uN: { value: 0 }, uFlake: { value: 0 }, uVel: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector2() }, uHigh: { value: 10 }, uTint: { value: new THREE.Color() }, uAlpha: { value: 0 }, uDay: DAYLIGHT };
+  private v = { uT: U.time, uOut: OUT, uAt: this.u.uAt, uAlpha: { value: 0 }, uTint: { value: new THREE.Color() }, uDay: DAYLIGHT, tWaves: { value: null as THREE.Texture | null } };
   private falling: THREE.Mesh; private splashes: THREE.Mesh; private veil: THREE.Mesh;
 
   constructor(scene: THREE.Scene) {
@@ -66,15 +66,15 @@ export class Weather {
     // What falls or blows: in a box round you, wrapped as you go, so it stays put in the world.
     this.falling = add(cards(FALLING), {
       uniforms: this.u, vertexShader: `#include <common>
-attribute vec4 aSeed; uniform float uT, uN, uFlake, uHigh; uniform vec2 uAt, uSize; uniform vec3 uVel; varying vec2 vQ; varying float vA;
+attribute vec4 aSeed; uniform float uT, uN, uFlake, uHigh, uOut; uniform vec2 uAt, uSize; uniform vec3 uVel; varying vec2 vQ; varying float vA;
 void main() {
-  vQ = position.xy; float fast = 0.85 + 0.3 * aSeed.w, t = uT * fast; vec3 box = vec3(${BOX[0]}.0, uHigh, ${BOX[1]}.0), p = aSeed.xyz * box + uVel * t;
+  vQ = position.xy; float fast = 0.85 + 0.3 * aSeed.w, t = uT * fast; vec3 box = vec3(${BOX[0]}.0 * uOut, uHigh, ${BOX[1]}.0 * uOut), p = aSeed.xyz * box + uVel * t;
   if (uFlake > 0.5) p.xz += vec2(sin(t * 1.9 + aSeed.w * 40.0), cos(t * 1.6 + aSeed.x * 40.0)) * 0.5;
   vec2 lo = uAt - vec2(box.x * 0.5, box.z * 0.66); p.xz = lo + mod(p.xz - lo, box.xz); p.y = mod(p.y, uHigh);
   vA = step(aSeed.w * 0.999, uN) * smoothstep(0.0, 0.1, p.y / uHigh) * smoothstep(1.0, 0.86, p.y / uHigh);
   vec3 way = normalize(uVel), side = normalize(cross(way, cameraPosition - p));
   vec3 out1 = uFlake > 0.5 ? (vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]) * position.x + vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]) * position.y) * uSize.x * (0.6 + 0.9 * aSeed.y) : side * position.x * uSize.x + way * position.y * uSize.y * (0.7 + 0.6 * aSeed.y);
-  vec3 transformed = p + out1 * step(0.01, vA);
+  vec3 transformed = p + out1 * uOut * step(0.01, vA);
 #include <project_vertex>
 }`, fragmentShader: `uniform float uFlake, uAlpha; uniform vec3 uTint, uDay; varying vec2 vQ; varying float vA;
 void main() { float a = uFlake > 0.5 ? smoothstep(1.0, 0.35, length(vQ)) : (1.0 - vQ.x * vQ.x) * (1.0 - vQ.y * vQ.y); gl_FragColor = vec4(uTint * (0.35 + 0.65 * uDay), a * vA * uAlpha); if (gl_FragColor.a < 0.01) discard; }`,
@@ -82,11 +82,11 @@ void main() { float a = uFlake > 0.5 ? smoothstep(1.0, 0.35, length(vQ)) : (1.0 
     // Rain landing: small rings opening on the ground and on the water, each somewhere new every time.
     this.splashes = add(cards(SPLASHES), {
       uniforms: this.u, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, vertexShader: `#include <common>
-attribute vec4 aSeed; uniform float uT, uN; uniform vec2 uAt; varying vec2 vQ; varying float vAge;
+attribute vec4 aSeed; uniform float uT, uN, uOut; uniform vec2 uAt; varying vec2 vQ; varying float vAge;
 ${HASH}void main() {
-  vQ = position.xy; float t = uT * (1.5 + aSeed.w) + aSeed.z, turn = floor(t); vAge = fract(t); vec2 box = vec2(${BOX[0]}.0, ${BOX[1]}.0), lo = uAt - box * vec2(0.5, 0.66);
+  vQ = position.xy; float t = uT * (1.5 + aSeed.w) + aSeed.z, turn = floor(t); vAge = fract(t); vec2 box = vec2(${BOX[0]}.0, ${BOX[1]}.0) * uOut, lo = uAt - box * vec2(0.5, 0.66);
   vec2 p = vec2(wH(vec2(aSeed.x, turn)), wH(vec2(aSeed.y + 3.0, turn))) * box; p = lo + mod(p - lo, box);
-  vec3 transformed = vec3(p.x, 0.08, p.y) + vec3(position.x, 0.0, -position.y) * (0.08 + 0.3 * vAge) * step(aSeed.w * 0.999, uN);
+  vec3 transformed = vec3(p.x, 0.08, p.y) + vec3(position.x, 0.0, -position.y) * (0.08 + 0.3 * vAge) * uOut * step(aSeed.w * 0.999, uN);
 #include <project_vertex>
 }`, fragmentShader: `uniform vec3 uTint, uDay; varying vec2 vQ; varying float vAge;
 void main() { float d = length(vQ), a = exp(-pow((d - 0.72) / 0.16, 2.0)) * (1.0 - vAge) + smoothstep(0.3, 0.0, d) * smoothstep(0.35, 0.0, vAge); gl_FragColor = vec4(uTint * (0.35 + 0.65 * uDay), a * 0.75); if (gl_FragColor.a < 0.02) discard; }`,
@@ -94,8 +94,8 @@ void main() { float d = length(vQ), a = exp(-pow((d - 0.72) / 0.16, 2.0)) * (1.0
     // What blows along the ground: long thin drifts of it, thin about you so nothing's hidden.
     this.veil = add(new THREE.PlaneGeometry(BOX[0] + 8, BOX[1] + 8, 20, 25).rotateX(-Math.PI / 2), {
       uniforms: this.v, vertexShader: `#include <common>
-uniform vec2 uAt; varying vec2 vP, vD;
-void main() { vec3 transformed = position + vec3(uAt.x, 0.7, uAt.y - 7.0); vP = transformed.xz; vD = vP - uAt;
+uniform vec2 uAt; uniform float uOut; varying vec2 vP, vD;
+void main() { vec3 transformed = position * vec3(uOut, 1.0, uOut) + vec3(uAt.x, 0.7, uAt.y - 7.0 * uOut); vP = transformed.xz; vD = vP - uAt;
 #include <project_vertex>
 }`, fragmentShader: `uniform float uT, uAlpha; uniform vec3 uTint, uDay; uniform sampler2D tWaves; varying vec2 vP, vD;
 void main() {
