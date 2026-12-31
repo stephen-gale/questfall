@@ -1,10 +1,21 @@
 {
  "kaelthas": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "bloodelf",
   "sex": "he",
-  "look": {},
-  "worn": {},
+  "look": {
+   "hair": "Parted Long",
+   "face": "Clean"
+  },
+  "worn": {
+   "head": "cloth912",
+   "shoulders": "cloth912",
+   "chest": "cloth912",
+   "wrists": "cloth912",
+   "hands": "cloth912",
+   "waist": "cloth912",
+   "feet": "cloth912"
+  },
   "plain": {},
   "_wow": {
    "name": "Kael'thas Sunstrider",
@@ -15,7 +26,12 @@
    "slots": null,
    "ours": "knight_bloodelf"
   },
-  "_sheet": 912
+  "_sheet": 912,
+  "covers": "",
+  "skin": 11840684,
+  "hair": 11573352,
+  "eyes": 8453952,
+  "empty": true
  },
  "thaladred": {
   "cls": "knight",
@@ -25,7 +41,17 @@
    "skin": 0,
    "dye": 0
   },
-  "worn": {},
+  "worn": {
+   "head": "plate207",
+   "shoulders": "plate207",
+   "chest": "plate207",
+   "wrists": "plate207",
+   "hands": "plate207",
+   "waist": "plate207",
+   "legs": "plate207",
+   "feet": "plate207",
+   "two": "ebon_blade_greataxe axe"
+  },
   "plain": {},
   "_wow": {
    "name": "Thaladred the Darkener",
@@ -52,7 +78,8 @@
    ],
    "ours": "knight_bloodelf"
   },
-  "_sheet": 913
+  "_sheet": 913,
+  "cape": "plate913"
  },
  "sanguinar": {
   "cls": "knight",
@@ -62,7 +89,18 @@
    "skin": 3,
    "dye": 8
   },
-  "worn": {},
+  "worn": {
+   "head": "plate914",
+   "shoulders": "plate914",
+   "chest": "plate914",
+   "wrists": "plate914",
+   "hands": "plate914",
+   "waist": "plate914",
+   "legs": "plate914",
+   "feet": "plate914",
+   "main": "unrequited_mace mace",
+   "shield": "triptych"
+  },
   "plain": {},
   "_wow": {
    "name": "Lord Sanguinar",
@@ -93,7 +131,8 @@
    ],
    "ours": "knight_bloodelf"
   },
-  "_sheet": 914
+  "_sheet": 914,
+  "covers": "h"
  },
  "capernian": {
   "cls": "mage",
@@ -101,9 +140,17 @@
   "sex": "she",
   "look": {
    "skin": 3,
-   "dye": 8
+   "dye": 8,
+   "hair": "High Tail"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "cloth915",
+   "chest": "cloth915",
+   "hands": "cloth915",
+   "waist": "cloth915",
+   "feet": "cloth915",
+   "two": "pulse_staff staff"
+  },
   "plain": {},
   "_wow": {
    "name": "Grand Astromancer Capernian",
@@ -128,17 +175,28 @@
    ],
    "ours": "mage_bloodelf"
   },
-  "_sheet": 915
+  "_sheet": 915,
+  "skin": 12614752
  },
  "telonicus": {
-  "cls": "knight",
+  "cls": "rogue",
   "race": "bloodelf",
   "sex": "he",
   "look": {
    "skin": 2,
    "dye": 4
   },
-  "worn": {},
+  "worn": {
+   "head": "leather916",
+   "shoulders": "leather916",
+   "chest": "leather916",
+   "wrists": "leather916",
+   "hands": "leather916",
+   "waist": "leather916",
+   "legs": "leather916",
+   "feet": "leather916",
+   "main": "basic_metal_hammer mace"
+  },
   "plain": {},
   "_wow": {
    "name": "Master Engineer Telonicus",
@@ -173,17 +231,28 @@
    ],
    "ours": "knight_bloodelf"
   },
-  "_sheet": 916
+  "_sheet": 916,
+  "covers": "hn"
  },
  "pathaleon": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "bloodelf",
   "sex": "he",
   "look": {
    "skin": 2,
-   "dye": 6
+   "dye": 6,
+   "hair": "Swept"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "cloth917",
+   "chest": "cloth917",
+   "wrists": "cloth917",
+   "hands": "cloth917",
+   "waist": "cloth917",
+   "feet": "cloth917",
+   "main": "unrequited_mace mace",
+   "shield": "silvermoon_shield"
+  },
   "plain": {},
   "_wow": {
    "name": "Pathaleon the Calculator",
@@ -222,15 +291,24 @@
   "_sheet": 917
  },
  "darkhan": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "bloodelf",
   "sex": "he",
   "look": {
    "skin": 10,
-   "dye": 1
+   "dye": 1,
+   "hair": "Windswept"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "chest": "cloth918",
+   "waist": "cloth918",
+   "feet": "cloth918",
+   "two": "magician_staff staff"
+  },
+  "plain": {
+   "wrists": "bare",
+   "hands": "bare"
+  },
   "_wow": {
    "name": "Dar'Khan Drathir",
    "display": 17681,
@@ -253,7 +331,8 @@
    ],
    "ours": "knight_bloodelf"
   },
-  "_sheet": 918
+  "_sheet": 918,
+  "skin": 14727328
  },
  "solarian": {
   "cls": "mage",
@@ -263,7 +342,17 @@
    "skin": 2,
    "dye": 5
   },
-  "worn": {},
+  "worn": {
+   "head": "cloth246",
+   "shoulders": "cloth246",
+   "chest": "cloth919",
+   "wrists": "cloth246",
+   "hands": "cloth246",
+   "waist": "cloth246",
+   "legs": "cloth246",
+   "feet": "cloth246",
+   "main": "edge_cosmos"
+  },
   "plain": {},
   "_wow": {
    "name": "High Astromancer Solarian",
