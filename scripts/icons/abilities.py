@@ -24,18 +24,38 @@ ANYW = ('sword', 'axe', 'mace', 'spear', 'dagger', 'fist')
 
 def inside(pts): return -poly(np.stack([X.ravel(), Y.ravel()], -1), pts).reshape(S, S)
 
-DEAD = [(-.18, .98), (-.56, .86), (-.82, .58), (-.88, .3), (-.74, .1), (-.92, -.1), (-.86, -.26), (-.7, -.3), (-.78, -.52), (-.72, -.9), (-.42, -1.02), (.02, -.98), (.36, -.8), (.46, -.5), (.72, -.32), (.94, .04), (.96, .42), (.76, .76), (.3, .96)]
-def deadhead(p, cols, edge, seed=3, at=(0, 0), k=1.0, hot=None, dark=.55, rag=.09, flames=1.0, turned=False):
-    """WoW's rotted skull: a dark, ragged head, everything hollow in it (sockets, nose, the gaps between the teeth, holes worn through) alight, and burning round
-    its edge. `cols`: from its darkest to its lightest; `edge`: the burning, dark to white."""
-    x, y = (X - at[0]) / k, (Y - at[1]) / k; x = -x if turned else x; q = np.stack([x.ravel(), y.ravel()], -1); n = fbm(x * 5, y * 5, seed, 4) - .5; inn = lambda pts: -poly(q, pts).reshape(S, S)
-    d = inn(DEAD) + rag * 2 * n; holes = np.full((S, S), -9.)
-    for e in ([(-.7, .34), (-.5, .46), (-.24, .34), (-.2, .14), (-.36, .02), (-.64, .08)], [(.02, .36), (.22, .5), (.5, .42), (.56, .16), (.3, .04), (.08, .12)], [(-.42, -.02), (-.24, -.04), (-.16, -.24), (-.3, -.2), (-.46, -.26)]): holes = np.maximum(holes, inn(e) + .06 * n)
-    for i, (a, b, c, h) in enumerate(((-.62, -.44, .07, .13), (-.45, -.42, .06, .16), (-.28, -.41, .07, .17), (-.1, -.42, .06, .16), (.07, -.44, .06, .13), (-.54, -.72, .06, .1), (-.36, -.74, .07, .13), (-.17, -.73, .06, .12), (.02, -.68, .06, .1))): holes = np.maximum(holes, np.minimum(c - np.abs(x - a - .05 * n), h - np.abs(y - b)) + .05 * n)
-    w = fbm(x * 4.2, y * 4.2, seed + 7, 3); holes = np.maximum(holes, np.minimum((w - .74) * .6, smooth(.0, .3, y) * .3))
+def _loop(pts, n=8):
+    """A closed outline bent smoothly through its corners."""
+    a = np.array(pts, float); b, c, e = np.roll(a, 1, 0), np.roll(a, -1, 0), np.roll(a, -2, 0); t = np.linspace(0, 1, n, False)[:, None, None]
+    return (.5 * (2 * a + (c - b) * t + (2 * b - 5 * a + 4 * c - e) * t ** 2 + (3 * a - b - 3 * c + e) * t ** 3)).transpose(1, 0, 2).reshape(-1, 2)
+def _both(half): return half + [(-x, y) for x, y in half[::-1] if x > 0]  # (the right half, top to bottom, and its mirror)
+# A skull is its bone (skull and jaw), the holes in it (sockets, nose), the open mouth, and its teeth across that: (root x, y, tip x, y, how wide), upper then lower.
+SKULLS = {
+    'front': dict(bone=[_both([(0, .92), (.3, .88), (.57, .72), (.72, .44), (.7, .2), (.74, .04), (.7, -.13), (.54, -.23), (.48, -.36), (.48, -.58), (.39, -.81), (.22, -.94), (0, -.96)])],
+        holes=[[(s * x, y) for x, y in ((.13, .1), (.26, .24), (.48, .31), (.59, .17), (.55, -.02), (.38, -.1), (.2, -.05))] for s in (1, -1)] + [_both([(0, .08), (.055, -.02), (.13, -.21), (.08, -.27), (0, -.2)])],
+        mouth=_both([(0, -.39), (.16, -.4), (.29, -.42), (.33, -.55), (.29, -.7), (.15, -.76), (0, -.77)]),
+        teeth=[(x, -.36, x * .97, -.36 - L, w) for x, L, w in ((-.265, .2, .036), (-.165, .21, .042), (-.055, .23, .047), (.055, .21, .047), (.165, .23, .042), (.265, .18, .036))] + [(x, -.82, x * 1.04, -.82 + L, w) for x, L, w in ((-.23, .15, .034), (-.115, .17, .04), (0, .15, .04), (.115, .17, .04), (.23, .14, .034))]),
+    'death': dict(bone=[_both([(0, .95), (.3, .9), (.58, .7), (.7, .42), (.71, .24), (.82, .1), (.76, -.1), (.64, -.18), (.62, -.4), (.55, -.64), (.34, -.9), (.14, -.99), (0, -1.0)])],
+        holes=[[(s * x, y) for x, y in ((.13, .08), (.26, .22), (.5, .33), (.64, .23), (.58, .02), (.4, -.07), (.22, -.03))] for s in (1, -1)] + [_both([(0, .1), (.055, .0), (.13, -.13), (.07, -.18), (0, -.12)])],
+        mouth=_both([(0, -.31), (.3, -.27), (.56, -.24), (.74, -.34), (.7, -.52), (.46, -.62), (.24, -.77), (0, -.81)]),
+        teeth=[(x, y, x * k, y - L, w) for x, y, k, L, w in ((-.52, -.2, .78, .42, .075), (-.33, -.25, .9, .24, .05), (-.19, -.27, .95, .17, .045), (-.065, -.27, 1, .2, .045), (.065, -.27, 1, .2, .045), (.19, -.27, .95, .17, .045), (.33, -.25, .9, .24, .05), (.52, -.2, .78, .42, .075))] + [(x, -.88 + abs(x) * .5, x, -.88 + abs(x) * .5 + L, w) for x, L, w in ((-.26, .22, .046), (-.09, .24, .044), (.09, .24, .044), (.26, .22, .046))]),
+    'side': dict(bone=[[(-.2, .9), (-.5, .74), (-.66, .5), (-.72, .3), (-.66, .16), (-.74, .02), (-.7, -.12), (-.76, -.28), (-.72, -.46), (-.7, -.66), (-.62, -.88), (-.4, -.96), (-.1, -.86), (.22, -.66), (.36, -.4), (.44, -.18), (.7, -.12), (.9, .1), (.94, .4), (.78, .72), (.42, .92), (.1, .96)]],
+        holes=[[(-.24, .1), (-.2, .28), (.02, .36), (.2, .24), (.18, .04), (.0, -.06), (-.16, -.02)], [(-.64, .16), (-.6, .32), (-.47, .28), (-.42, .1), (-.48, -.0), (-.6, .02)], [(-.44, .02), (-.36, -.1), (-.32, -.22), (-.42, -.23), (-.54, -.22), (-.52, -.1)], [(.3, -.06), (.24, -.16), (.06, -.24), (.06, -.4), (.16, -.46), (.28, -.3)]],
+        mouth=[(-.72, -.36), (-.4, -.42), (-.08, -.34), (.02, -.42), (-.06, -.58), (-.3, -.72), (-.56, -.74), (-.72, -.66)],
+        teeth=[(x, y, x + .01, y - L, w) for x, y, L, w in ((-.65, -.34, .19, .038), (-.53, -.37, .2, .05), (-.39, -.38, .2, .052), (-.25, -.36, .19, .048), (-.12, -.32, .17, .042))] + [(x, y, x, y + L, w) for x, y, L, w in ((-.62, -.76, .13, .036), (-.5, -.78, .14, .044), (-.37, -.76, .14, .044), (-.24, -.71, .13, .042), (-.12, -.64, .12, .036))]),
+}
+def deadhead(p, cols, edge, seed=3, at=(0, 0), k=1.0, hot=None, dark=.55, rag=.03, flames=1.0, turned=False, view='side'):
+    """WoW's rotted skull: a dark head, everything hollow in it (sockets, nose, the open mouth behind its teeth, holes worn through) alight, and burning round
+    its edge. `cols`: from its darkest to its lightest; `edge`: the burning, dark to white; `view`: which of SKULLS."""
+    x, y = (X - at[0]) / k, (Y - at[1]) / k; x = -x if turned else x; q = np.stack([x.ravel(), y.ravel()], -1); n = fbm(x * 5, y * 5, seed, 4) - .5; inn = lambda pts: -poly(q, _loop(pts)).reshape(S, S); K = SKULLS[view]
+    d = np.maximum.reduce([inn(b) for b in K['bone']]) + rag * 2 * n; holes = np.maximum.reduce([inn(h) for h in K['holes']]) + .03 * n
+    teeth = np.full((S, S), -9.)
+    for a, b, c, e, w in K['teeth']: t = np.clip(((x - a) * (c - a) + (y - b) * (e - b)) / ((c - a) ** 2 + (e - b) ** 2), 0, 1); teeth = np.maximum(teeth, w * (1 - .5 * t ** 2) - np.hypot(x - a - (c - a) * t, y - b - (e - b) * t) + .012 * n)
+    maw = inn(K['mouth']) + .02 * n; holes = np.maximum(holes, np.minimum(maw, -teeth))
+    w = fbm(x * 4.2, y * 4.2, seed + 7, 3); holes = np.maximum(holes, (w - .74) * .6 - .3 * smooth(.6, .2, y))
     e = np.clip(-d, 0, 9); fl = fbm(X * 3.2, Y * 1.7 - .0, seed + 2, 5); p.add(ramp(np.clip((1.15 - e / (.05 + .42 * fl * flames)) * (.55 + .8 * fl), 0, 1), *edge) * 1.15 * smooth(-.02, .02, -d)[..., None])
     b = fbm(x * 6, y * 4, seed + 4, 4); h = np.minimum(np.minimum(d, -holes), .2) + .07 * b; gy, gx = np.gradient(ndi.gaussian_filter(h, S / 200), 2 / S); f = np.clip((.6 * gx + .66 * gy) * .55 + .35, 0, 1)
-    body = ramp(np.clip(f * .7 + .35 * (b - .45), 0, 1), *cols); a = smooth(-.012, .012, d); lit = ramp(np.clip(.45 + holes * 5 + .3 * n, 0, 1), *edge); m = smooth(-.012, .012, holes)
+    body = ramp(np.clip(f * .7 + .35 * (b - .45), 0, 1), *cols); a = smooth(-.012, .012, d); lit = ramp(np.clip(.45 + (holes + np.clip(maw, 0, .05)) * 5 + .3 * n, 0, 1), *edge); m = smooth(-.012, .012, holes)
     body = body + rgb((hot or edge[-2][1])) * ((np.exp(-np.clip(-holes, 0, 9) * 16) * .3 + smooth(.035, .0, d) * .4) * a)[..., None]; body = body * (dark * (1 - m))[..., None] + lit * 1.25 * m[..., None]; l = Layer(body * a[..., None], a); p.lay(l, shadow=0); return l
 
 TEETH, GUMS = ((0, '#3c2c1c'), (.35, '#a89068'), (.65, '#ecdcb4'), (1, '#fffdf0')), ((0, '#1c0204'), (.4, '#6c1014'), (.7, '#c03830'), (1, '#ff9880'))
@@ -301,9 +321,9 @@ def hammerlight(seed):  # (WoW's: no hammer of metal but one of light, its edge 
     p.add(rgb('#ffd21e') * (np.exp(-((d - .03) / .026) ** 2) * 1.15 * fade)[..., None]); p.add(rgb('#ffffff') * (np.exp(-((d - .075) / .018) ** 2) * .5 * fade)[..., None])
     p.dim(np.exp(-((d - .115) / .02) ** 2) * inside * .22, .6); p.add(sparks('#ffe8a0', 26, 5, src, 1.5, inner=.5)); p.add(star('#ffffff', (-.72, .5), .3, .8)); return p
 
-def fireskull(seed, jaw, z, m):
+def fireskull(seed, view, k=1.0, at=(0, 0)):
     """A rotted skull, fire in its sockets and between its teeth."""
-    p = Pic('#d86008', '#5a1402', seed=seed, size=1.4); p.add(fire(h=2.3, w=1.4, seed=seed % 7, k=.6)); deadhead(p, ((0, '#060101'), (.4, '#180301'), (.75, '#441004'), (1, '#b04c14')), FIRE, seed); return p
+    p = Pic('#d86008', '#5a1402', seed=seed, size=1.4); p.add(fire(h=2.3, w=1.4, seed=seed % 7, k=.6)); deadhead(p, ((0, '#080000'), (.35, '#2a0402'), (.7, '#8a1806'), (1, '#e05a18')), FIRE, seed, at, k, view=view); return p
 
 def breath(seed, cols, eye, hot, dark):
     """A bearded man, his mind or his life streaming from him in smoke."""
@@ -807,7 +827,7 @@ def holynova():
 
 @icon
 def swpain():
-    p = fireskull(73, .1, 1.05, stuff('#c04808', .5, 14, 'bone', dark='#280602', edge=1.4)); return p
+    p = fireskull(73, 'front', .92); return p
 
 @icon
 def psychicscream():
@@ -846,7 +866,7 @@ def mindsear():
 
 @icon
 def swdeath():
-    p = fireskull(79, .55, 1.0, stuff('#6a1408', .6, 14, 'bone', dark='#0c0202', edge=1.6)); p.add(flare('#ffe040', (0, -.42), .2, .7, '#ffff80')); return p
+    return fireskull(79, 'death', .94)
 
 @icon
 def penance():

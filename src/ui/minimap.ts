@@ -14,7 +14,7 @@ import { markTexture } from './folk';
 import { pinOf, soft } from './mapPins';
 
 /** Something else worth going to: loot lying about (its rarity's colour), a quest giver, the bounty board with a quest to hand in, a flight master, a rare elite, a named villain or one of a dungeon's bosses before its last (both 'boss', told by colour). */
-export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'board' | 'flight' | 'rare' | 'boss' | 'gather'; colour: string; glyph?: string; name?: string } // (name: what a tap on the zone's map says)
+export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'board' | 'flight' | 'rare' | 'boss' | 'gather'; colour: string; glyph?: string; name?: string; edge?: boolean } // (edge: past the mini map's window, it sits at its edge; name: what a tap on the zone's map says)
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
 export type Goal = Vec & { glyph?: string; name?: string }; // (name: a dungeon's last boss's)
 /** The medals of a zone's named villains, and of a dungeon's bosses: those before its last, and the last. */
@@ -175,7 +175,7 @@ export class MiniMap {
     }
     // Loot to pick up, givers and the like, where they're in the window.
     for (const m of marks) {
-      if (edged.includes(m) || m.kind === 'board') continue;
+      if (edged.includes(m) || m.kind === 'board' || m.edge) continue;
       inWindow(m);
     }
     const near = goals.map(o => ({ o, d: Math.hypot(o.x - p.x, o.z - p.z) })).sort((a, b) => a.d - b.d).slice(0, 3);
@@ -189,8 +189,8 @@ export class MiniMap {
       if (o.glyph) glyphMark(g, r + x, r + y, 19 * S / 100, o.glyph); else if (o.name) mark(g, r + x, r + y, 12 * S / 100, { ...o, kind: 'boss', colour: LAST_BOSS }); else questMark(g, r + x, r + y, 14 * S / 100);
       if (far) pointer(g, S, x / Math.hypot(x, y), y / Math.hypot(x, y), o.name ? LAST_BOSS : '#ffd24a');
     }
-    // The bounty board with a quest to hand in, however far (Steve 2026-12-28): over all the rest.
-    for (const m of marks) if (m.kind === 'board') { const b = beyond(m); if (b) atEdge(m, b); else inWindow(m); }
+    // The bounty board with a quest to hand in and your trainer with something to learn, however far (Steve 2026-12-28 and 31): over all the rest.
+    for (const m of marks) if (m.kind === 'board' || m.edge) { const b = beyond(m); if (b) atEdge(m, b); else inWindow(m); }
     arrow(g, r, r, S / 100, facing, turn);
     // N on the rim, wherever north is.
     const n = Math.PI * 3 / 2 + turn, nx = r + Math.cos(n) * r * 0.8, ny = r + Math.sin(n) * r * 0.8;

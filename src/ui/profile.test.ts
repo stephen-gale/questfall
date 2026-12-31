@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../engine/loot';
-import { baseGap, addItem, against, bagSize, canTrain, openStacks, sell, compare, equip, hasLook, learnLook, lookKey, parseProfile, shownWorn, worth, type Profile } from './profile';
+import { newAt, baseGap, addItem, against, bagSize, canTrain, openStacks, sell, compare, equip, hasLook, learnLook, lookKey, parseProfile, shownWorn, worth, type Profile } from './profile';
 import { ARMOUR_OF, ARMOUR_SLOTS, CLASSES, epicItem, handsOf, levelScale, PRIMARY, isRanged, kitOf, ratingFor, rollItem, setTier, styleLevel } from '../engine/loot';
 import { mods, xpToNext } from '../engine/talents';
 import { newGame } from '../engine/testkit';
@@ -181,6 +181,7 @@ describe('whether the trainer has anything for you', () => {
     expect(canTrain(p({ level: 1, gold: 99999 }))).toBe(false);
     expect(canTrain(p({ level: 8, gold: 0 }))).toBe(false);
     expect(canTrain(p({ level: 8, gold: 99999 }))).toBe(true);
+    expect([1, 2, 3, 4, 5, 6].filter(l => newAt('priest', l))).toEqual([2, 4, 6]); // (said as new only at the level it comes)
   });
 });
 
