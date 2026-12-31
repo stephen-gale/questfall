@@ -7,7 +7,16 @@
    "skin": 4,
    "dye": 0
   },
-  "worn": {},
+  "worn": {
+   "head": "plate960",
+   "shoulders": "plate960",
+   "chest": "plate960",
+   "hands": "plate960",
+   "waist": "plate960",
+   "legs": "plate960",
+   "feet": "plate960",
+   "two": "ravager axe"
+  },
   "plain": {},
   "_wow": {
    "name": "Herod",
@@ -39,17 +48,28 @@
    ],
    "ours": "knight"
   },
-  "_sheet": 960
+  "_sheet": 960,
+  "covers": "hen"
  },
  "whitemane": {
-  "cls": "mage",
+  "cls": "rogue",
   "race": "human",
   "sex": "she",
   "look": {
-   "skin": 10,
-   "dye": 9
+   "skin": 0,
+   "dye": 9,
+   "hair": "Straight"
   },
-  "worn": {},
+  "worn": {
+   "head": "leather961",
+   "shoulders": "leather961",
+   "chest": "leather961",
+   "hands": "leather961",
+   "waist": "leather961",
+   "legs": "leather961",
+   "feet": "leather961",
+   "two": "holy_staff staff"
+  },
   "plain": {},
   "_wow": {
    "name": "High Inquisitor Whitemane",
@@ -76,17 +96,28 @@
    ],
    "ours": "mage"
   },
-  "_sheet": 961
+  "_sheet": 961,
+  "covers": "t",
+  "_needs": "Benediction, display 31347: a gold staff, its head a square cross of gold prongs about a great red gem, a smaller jewelled collar under it, red bands on the shaft, a soft holy glow"
  },
  "doane": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 5,
-   "dye": 4
+   "dye": 4,
+   "hair": "Bald",
+   "face": "Bearded"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "cloth962",
+   "chest": "cloth962",
+   "hands": "cloth962",
+   "waist": "cloth962",
+   "feet": "cloth962",
+   "two": "green_sphere_staff staff"
+  },
   "plain": {},
   "_wow": {
    "name": "Arcanist Doan",
@@ -112,7 +143,8 @@
    ],
    "ours": "knight"
   },
-  "_sheet": 962
+  "_sheet": 962,
+  "_needs": "the Ornate Mage Staff, display 1927: a thin grey steel shaft with violet collars, a pointed green crystal in a four-pronged violet claw at its head, a small green point at its foot"
  },
  "thredd": {
   "cls": "knight",
@@ -120,9 +152,20 @@
   "sex": "he",
   "look": {
    "skin": 0,
-   "dye": 0
+   "dye": 0,
+   "hair": "Barbarian"
   },
-  "worn": {},
+  "worn": {
+   "head": "plate963",
+   "shoulders": "plate963",
+   "chest": "plate963",
+   "hands": "plate963",
+   "waist": "plate963",
+   "legs": "plate963",
+   "feet": "plate963",
+   "main": "raider_scimitar",
+   "off": "basic_scimitar"
+  },
   "plain": {},
   "_wow": {
    "name": "Bazil Thredd",
@@ -152,7 +195,9 @@
    ],
    "ours": "knight"
   },
-  "_sheet": 963
+  "_sheet": 963,
+  "covers": "n",
+  "_needs": "main hand, the Badass Scimitar, display 7420: a long pale curved blade, broadest near its tip with a hooked notch in its back, a steel cross guard with knobbed ends, a black grip with steel diamonds and a round pommel"
  },
  "vancleeve": {
   "cls": "knight",
@@ -160,9 +205,20 @@
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 0
+   "dye": 0,
+   "hair": "Courtier"
   },
-  "worn": {},
+  "worn": {
+   "head": "plate964",
+   "shoulders": "plate964",
+   "chest": "plate964",
+   "hands": "plate964",
+   "waist": "plate964",
+   "legs": "plate964",
+   "feet": "plate964",
+   "main": "raider_scimitar",
+   "off": "blackwater_cutlass"
+  },
   "plain": {},
   "_wow": {
    "name": "Edwin VanCleef",
@@ -191,17 +247,27 @@
    ],
    "ours": "knight"
   },
-  "_sheet": 964
+  "_sheet": 964,
+  "covers": "n",
+  "_needs": "main hand, the Badass Scimitar, display 7420 (as Bazil Thredd's); off hand, the Falchion, display 7419: a broad plain blade widening to a clipped tip, a small brass guard, a plain brown hilt"
  },
  "arugal": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 0,
    "dye": 0
   },
-  "worn": {},
+  "worn": {
+   "head": "cloth965",
+   "shoulders": "cloth965",
+   "chest": "cloth965",
+   "hands": "cloth965",
+   "waist": "cloth965",
+   "feet": "cloth965",
+   "two": "green_sphere_staff staff"
+  },
   "plain": {},
   "_wow": {
    "name": "Archmage Arugal",
@@ -232,17 +298,29 @@
    ],
    "ours": "knight"
   },
-  "_sheet": 965
+  "_sheet": 965,
+  "covers": "hen",
+  "_needs": "Arugal's staff: black iron, a spiked black ring about a bright yellow-green glowing orb, display 11259"
  },
  "caliph": {
-  "cls": "knight",
+  "cls": "rogue",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 8,
-   "dye": 0
+   "dye": 0,
+   "hair": "Slicked",
+   "face": "Goatee"
   },
-  "worn": {},
+  "worn": {
+   "chest": "leather966",
+   "hands": "leather966",
+   "waist": "leather966",
+   "legs": "leather966",
+   "feet": "leather966",
+   "main": "green_kris dagger",
+   "off": "green_kris dagger"
+  },
   "plain": {},
   "_wow": {
    "name": "Caliph Scorpidsting",
@@ -272,17 +350,30 @@
    ],
    "ours": "knight"
   },
-  "_sheet": 966
+  "_sheet": 966,
+  "_needs": "a wavy cream-green kris with a winged gold-green guard, its grip ringed in green, display 7433 (both hands)"
  },
  "nathanos": {
-  "cls": "knight",
+  "cls": "rogue",
   "race": "deathless",
   "sex": "he",
   "look": {
    "skin": 0,
-   "dye": 0
+   "dye": 0,
+   "face": "Strapped"
   },
-  "worn": {},
+  "worn": {
+   "head": "leather967",
+   "shoulders": "leather967",
+   "chest": "leather967",
+   "hands": "leather967",
+   "waist": "leather967",
+   "legs": "leather967",
+   "feet": "leather967",
+   "main": "black_war_axe axe",
+   "off": "black_war_axe axe",
+   "ranged": "black_bow bow"
+  },
   "plain": {},
   "_wow": {
    "name": "Nathanos Blightcaller",
@@ -317,6 +408,9 @@
    ],
    "ours": "knight_deathless"
   },
-  "_sheet": 967
+  "_sheet": 967,
+  "eyes": 16769120,
+  "covers": "hn",
+  "_needs": "a cleaver-bladed axe with three long prongs, a brass-bound red-brown haft and a steel cap, display 7427 (both hands)"
  }
 }
