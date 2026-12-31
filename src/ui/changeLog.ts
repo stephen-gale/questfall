@@ -12,7 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Hair, beards and tendrils lie over your clothes, never through; no gaps at the neck',
     '1,300 mobs and 187 villains look as WoW\'s do, are its sizes and attack as they do there',
     '178 of WoW\'s famous people in their zones, 208 more small places, all 165 companions',
-    'Diablo mode: packs of 20, quests for 200 to 500, no costs, 1.5 s on every ability',
+    'Rage, Focus, Mana and Runic Power fill more slowly; Diablo mode: packs of 20 and no costs',
   ] },
   { day: '2026-12-30', lines: [
     'Levels from 10 take twice as long; dungeons open at their level, cleared till you reset',
