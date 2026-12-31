@@ -7,7 +7,7 @@
 # Slots: head shoulders chest wrists hands waist legs feet; `suit` is all but head and shoulders, `all` the lot, a later one goes over an earlier;
 # `-slot` leaves it bare; `under slot bare|rrggbb`: skin or plain cloth beneath what's worn there; `crop rrggbb` on the chest is a short top over a bare waist, `skirt` a robe's shape from the waist down under it,
 # [horns=Lyre] [hornColour=0 dark|1 brown|2 pale] a Tauren's, [paint=rrggbb] war paint on his head, [cape=plate550] a cloak alone over a set without one.
-# `hat mitre|crown|cap|cocked` a tall hat in two colours (hats.ts). `cut` is his hair's: long, bald, balding (none on
+# `hat mitre|crown|cap|cocked` a tall hat in two colours, `hat diver` the leper gnomes' helmet (hats.ts). `cut` is his hair's: long, bald, balding (none on
 # top) or thinning (that, and long at the sides). Shapes: plate0 to 13, leather0 to 15, cloth0 to 28 (13 to 17 and 23 to 28 are mail), any class's set by its tier
 # (`warlock7`), or a boss's own piece (public/models/tiers). In the hand: main, off, two, ranged, shield: a weapon's name (public/models/props/gw_*) and its kind.
 

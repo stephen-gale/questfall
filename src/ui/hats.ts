@@ -202,10 +202,72 @@ function shaped(m: THREE.SkinnedMesh, h: Hat, main: string, size: number) { // (
   const N = g.getAttribute('normal'); for (let r = 0; r <= R; r++) { const a = out + r * (S + 1), b = a + S; p.fromBufferAttribute(N, a).add(q.fromBufferAttribute(N, b)).normalize(); N.setXYZ(a, p.x, p.y, p.z); N.setXYZ(b, p.x, p.y, p.z); } // (no crease up the back, where it meets itself)
   return g;
 }
+/** The leper gnomes' diving helmet (`diver`), drawn for him rather than laid round his head like the rest: a copper dome on a gold foot, a round window alight in
+ *  an eight-sided ring with a grille under it, a stepped valve over each ear, a fin along the top and an aerial at the back. The window by itself, for it glows. */
+function diver(m: THREE.SkinnedMesh, main: string, trim: string, glass: string): { shell: THREE.BufferGeometry; window: THREE.BufferGeometry } {
+  type C = readonly [number, number, number]; const rgb = (c: string, k = 1): C => { const q = new THREE.Color(c); if (k <= 1) q.multiplyScalar(k ** 1.2); else q.lerp(new THREE.Color(c === trim ? 0xffe67a : c === glass ? 0xb8ff70 : 0xff8a4c), min(1, (k - 1) * 0.8)); return [q.r, q.g, q.b]; } /* (lit: towards its own warm light, never white) */, pos: number[] = [], tint: number[] = [], index: number[] = [];
+  const red = main, gold = trim, pale = '#f4dc78', put = (p: Point, c: C) => (pos.push(...p), tint.push(...c), pos.length / 3 - 1), blend = (a: C, b: C, t: number): C => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+  const grid = (rows: number, across: number, at: (r: number, k: number) => [Point, C]) => { const first = pos.length / 3; for (let r = 0; r <= rows; r++) for (let k = 0; k <= across; k++) put(...at(r, k)); for (let r = 0; r < rows; r++) for (let k = 0; k < across; k++) { const a = first + r * (across + 1) + k, d = a + across + 1; index.push(a, a + 1, d, a + 1, d + 1, d); } };
+  /** Turned round an axis from `c`: its outline as [how far along, how far out, how light], each face flat if it has few sides. */
+  const turned = (c: Point, axis: Point, line: readonly (readonly [number, number, string, number])[], sides: number, twist = 0) => {
+    const d = new THREE.Vector3(...axis).normalize(), u = new THREE.Vector3(0, 1, 0).addScaledVector(d, -d.y); if (u.lengthSq() < 0.01) u.set(0, 0, 1); u.normalize(); const v = new THREE.Vector3().crossVectors(d, u), q = new THREE.Vector3();
+    const where = (t: number, r: number, k: number): Point => { const w = (k / sides) * TURN + twist; q.set(...c).addScaledVector(d, t).addScaledVector(u, cos(w) * r).addScaledVector(v, sin(w) * r); return [q.x, q.y, q.z]; };
+    for (let i = 0; i < line.length - 1; i++) for (let k = 0; k < sides; k++) { const [t0, r0, c0, k0] = line[i], [t1, r1, c1, k1] = line[i + 1], worn = 0.9 + 0.2 * abs(sin(k * 2.4 + i)); const a = put(where(t0, r0, k), rgb(c0, k0 * worn)), b = put(where(t0, r0, k + 1), rgb(c0, k0 * worn)), e = put(where(t1, r1, k + 1), rgb(c1, k1 * worn)), f = put(where(t1, r1, k), rgb(c1, k1 * worn)); index.push(a, f, b, b, f, e); }
+  };
+  const S = 96, R = 56, foot = (a: number) => 0.02 + 0.09 * (1 - cos(a)) / 2, seam = (a: number) => { const back = (1 - cos(a)) / 2; return mix(0.4, 0.2, ease(back, 0.1, 0.8)) + 0.035 * cos(a * 6) * (1 - back); };
+  const dome = (a: number, y: number): Point => { const h = (y - 0.52) / (y > 0.52 ? 0.56 : 0.72), out = Math.sqrt(max(0, 1 - h * h)), f = y < 0.3 ? 1 - 0.35 * ((0.3 - y) / 0.3) ** 2 : 1; return [sin(a) * out * 0.55 * f, y, 0.0 + cos(a) * out * 0.58 * f]; };
+  grid(R, S, (r, k) => { // (the dome: darker round its middle, bright on the crown, streaked; below the seam gold, with a dark line and a rolled edge between)
+    const a = (k / S - 0.5) * TURN, y = r <= 20 ? mix(foot(a), seam(a) - 0.05, r / 20) : r <= 28 ? seam(a) - 0.05 + 0.0125 * (r - 20) : mix(seam(a) + 0.05, 1.08, sin(((r - 28) / (R - 28)) * PI / 2)), e = y - seam(a), p = dome(a, y), streak = 0.5 + 0.5 * sin(a * 9 + 3 * sin(y * 9)) * sin(y * 13 + a * 2), up = ease(y, 0.62, 1.05);
+    const cop = blend(rgb(red, 0.42 + 0.3 * streak), rgb(red, 1.0 + 0.55 * up + 0.2 * streak), 0.35 + 0.65 * up), au = blend(rgb(gold, 0.9 + 0.3 * streak), rgb(gold, 1.5), ease(e, -0.26, -0.03)), lip = max(0, 1 - abs(e + 0.02) / 0.035);
+    p[0] *= 1 + 0.045 * lip + (e < 0 ? 0.02 : 0); p[2] *= 1 + 0.045 * lip + (e < 0 ? 0.02 : 0); return [p, e < -0.045 ? au : e < 0.012 ? rgb(gold, 1.5) : e < 0.05 ? rgb(red, 0.22) : cop];
+  });
+  grid(5, S, (r, k) => { // (its collar, flaring out over the chest, lower before than behind, and pale within)
+    const a = (k / S - 0.5) * TURN, t = [0, 0.55, 1, 1, 0.55, 0][r], inner = r > 2, y0 = foot(a), [x, , z] = dome(a, y0), g = 1 + t * 0.62 - (inner ? 0.05 : 0); return [[x * g, y0 + (inner ? 0.0 : 0.015) - t * mix(0.17, 0.06, (1 - cos(a)) / 2), z * g + 0.1 * t * max(0, cos(a))], inner ? rgb(pale, 0.95 - 0.3 * (1 - t)) : rgb(gold, 0.6 + 1.0 * t)];
+  });
+  const eye: Point = [0, 0.6, 0.5], fwd: Point = [0, 0.02, 1];
+  turned(eye, fwd, [[-0.06, 0.32, gold, 0.5], [0.07, 0.32, gold, 0.95], [0.105, 0.295, gold, 1.6], [0.105, 0.258, gold, 1.15]], 8, PI / 8);
+  turned(eye, fwd, [[0.103, 0.275, gold, 1.2], [0.105, 0.246, gold, 0.9], [0.112, 0.244, '#a8aca0', 1], [0.112, 0.226, '#7c8474', 0.8], [0.06, 0.222, '#50584c', 0.6]], 28);
+  turned([0, 0.225, 0.5], [0, -0.12, 1], [[-0.08, 0.15, gold, 0.45], [0.075, 0.15, gold, 0.9], [0.1, 0.13, gold, 1.7], [0.1, 0.105, gold, 1.0], [0.08, 0.1, gold, 0.4], [0.085, 0, gold, 0.55]], 10);
+  for (let i = -2; i <= 2; i++) turned([0.034 * i, 0.225 - 0.08 * Math.sqrt(1 - (i / 3) ** 2), 0.59], [0, 1, 0.12], [[0, 0.011, gold, 1.1], [0.16 * Math.sqrt(1 - (i / 3) ** 2), 0.011, gold, 1.7]], 5); // (the grille's bars)
+  for (const s of [-1, 1]) turned([0.5 * s, 0.58, 0.03], [s, 0, 0], [[-0.05, 0.215, gold, 0.5], [0.07, 0.215, gold, 0.9], [0.095, 0.19, gold, 1.6], [0.095, 0.16, gold, 0.8], [0.075, 0.15, red, 0.5], [0.13, 0.13, red, 1.5], [0.15, 0.095, red, 1.1], [0.15, 0.088, gold, 0.6], [0.185, 0.085, gold, 1.5], [0.19, 0.06, red, 0.9], [0.235, 0.05, red, 1.5], [0.25, 0.024, gold, 1.2], [0.275, 0.0, gold, 1.8]], 8, PI / 8);
+  // (the fin: a wedge, sheer before and swept up to a point behind, edged in gold)
+  const fin: readonly (readonly [z: number, y: number])[] = [[0.4, 0.9], [0.34, 1.2], [-0.14, 1.42], [0.0, 1.03]], wide = [0.075, 0.022, 0.006, 0.05];
+  const lift = (i: number, s: number, k: number): Point => { const cz = 0.16, cy = 1.1; return [wide[i] * s * (k < 1 ? 1.15 : 1), cy + (fin[i][1] - cy) * k, cz + (fin[i][0] - cz) * k]; };
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { // (each side: gold round the rim, red in the middle)
+    const j = (i + 1) % 4, edge = i < 2, inn = 0.84, A = lift(i, s, 1), B = lift(j, s, 1), D = lift(i, s, inn), E = lift(j, s, inn), c = edge ? rgb(gold, 1.35) : rgb(red, 0.6), q = [put(A, c), put(B, c), put(E, c), put(D, c)], w = [put(D, rgb(red, i === 1 ? 1.25 : 0.6)), put(E, rgb(red, j === 2 ? 1.35 : 0.7)), put([0.03 * s, 1.1, 0.16], rgb(red, 0.95))];
+    if (s > 0) index.push(q[0], q[1], q[2], q[0], q[2], q[3], w[0], w[1], w[2]); else index.push(q[0], q[2], q[1], q[0], q[3], q[2], w[0], w[2], w[1]);
+  }
+  for (let i = 0; i < 2; i++) { const l = lift(i, -1, 1), r = lift(i, 1, 1), l1 = lift(i + 1, -1, 1), r1 = lift(i + 1, 1, 1), c = rgb(gold, 1.7), q = [put(l, c), put(r, c), put(r1, c), put(l1, c)]; index.push(q[0], q[1], q[2], q[0], q[2], q[3]); } // (its leading edges)
+  { const l = lift(2, -1, 1), r = lift(2, 1, 1), r1 = lift(3, 1, 1), l1 = lift(3, -1, 1), c = rgb(red, 0.6), q = [put(l, c), put(r, c), put(r1, c), put(l1, c)]; index.push(q[0], q[1], q[2], q[0], q[2], q[3]); }
+  const root: Point = [0.24, 0.93, -0.27], lean: Point = [0.36, 0.6, -0.72];
+  turned(root, lean, [[-0.05, 0.1, gold, 0.5], [0.05, 0.1, gold, 1.3], [0.06, 0.075, gold, 0.7], [0.1, 0.06, gold, 1.5], [0.12, 0.02, gold, 0.8], [0.12, 0.024, gold, 1.2], [0.58, 0.013, gold, 1.6]], 8);
+  turned(root, lean, [[0.55, 0.0, gold, 0.6], [0.565, 0.034, gold, 0.8], [0.595, 0.045, gold, 1.4], [0.625, 0.034, gold, 1.8], [0.64, 0, gold, 1.9]], 8);
+  const uv = (n: number) => new Array<number>(n * 2).fill(0.5), done = (p: number[], c: number[], i: number[]) => { const g = onHead(m, 1, p, uv(p.length / 3), i); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(c), 3)); return g; };
+  const shell = done(pos, tint, index); pos.length = tint.length = index.length = 0;
+  grid(6, 28, (r, k) => { const w = (k / 28) * TURN, t = r / 6; return [[-sin(w) * 0.232 * t, eye[1] + cos(w) * 0.232 * t, eye[2] + 0.075 + 0.05 * (1 - t * t)], blend(rgb(glass, 1.75), rgb(glass, 0.3), t ** 1.8)]; }); // (brightest in the middle)
+  return { shell, window: done(pos, tint, index) };
+}
+/** Puts the diving helmet on: his head's all inside it, so it isn't drawn. */
+function dive(f: Figure, m: THREE.SkinnedMesh, main: string, trim: string, glass = '18c81c') {
+  const bone = headOf(m);
+  f.body.traverse(o => { // (by its layers, not `visible`, which would take the helmet hung under it too; whatever's all on his head's bone is his hair or his ears)
+    const h = o as THREE.SkinnedMesh; if (!h.isSkinnedMesh || h.name === 'Hat') return;
+    const j = h.geometry.getAttribute('skinIndex'), w = h.geometry.getAttribute('skinWeight'), its = h.skeleton.bones.indexOf(m.skeleton.bones[bone]); let all = true;
+    for (let i = 0; all && i < j.count; i += 7) all = j.getX(i) === its && w.getX(i) > 0.6;
+    if (all) h.layers.disableAll();
+  });
+  if (f.body.getObjectByName('Hat')) return;
+  const { shell, window } = diver(m, `#${main}`, `#${trim}`, `#${glass}`), y = m.geometry.getAttribute('paintY');
+  const metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15, side: THREE.DoubleSide }), lit = new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x6a6a6a, emissive: `#${glass}`, emissiveIntensity: 0.28, roughness: 0.3, side: THREE.DoubleSide });
+  metal.name = 'hat_metal'; lit.name = 'hat_window';
+  if (y) { const n = shell.getAttribute('position').count; shell.setAttribute('paintY', new THREE.BufferAttribute(new Float32Array(n).fill(y.getX(Math.floor(y.count * 0.7))), 1)); shell.setAttribute('paintP', shell.getAttribute('position').clone()); metal.userData.fig = true; keepPaint(metal); }
+  for (const [g, mat] of [[shell, metal], [window, lit]] as const) { f.materials.push(mat); const on = new THREE.SkinnedMesh(g, mat); on.name = 'Hat'; on.castShadow = mat === metal; on.frustumCulled = false; on.bind(m.skeleton, m.bindMatrix); on.position.copy(m.position); on.quaternion.copy(m.quaternion); on.scale.copy(m.scale); m.parent!.add(on); }
+}
 /** A hat (`mitre a01c18 d8a43c`: its shape, its colour and its trim's) on the head he has. */
 export function hatted(f: Figure, hat: string) {
   let m: THREE.SkinnedMesh | undefined; f.body.traverse(o => { const h = o as THREE.SkinnedMesh; if (h.isSkinnedMesh && h.name === 'Face') m ??= h; });
   if (!m) return;
+  if (hat.startsWith('diver ')) { const [, main, trim, glass] = hat.split(' '); dive(f, m, main, trim, glass); return; }
   f.body.traverse(o => { // (his hair is pressed in under its band)
     const h = o as THREE.SkinnedMesh; if (!h.isSkinnedMesh || /^(Face|Hat|Beard)$/.test(h.name) || !/_Head/.test(h.name + (h.parent?.name ?? '')) || headOf(h) < 0 || h.geometry.userData.pressed) return; // (a head put back as it was by dressing him again is pressed again)
     const P = h.geometry.getAttribute('position'), by = toHead(h), back = by.clone().invert(), v = new THREE.Vector3(), to = new Float32Array(P.count * 3);
