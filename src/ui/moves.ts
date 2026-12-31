@@ -6,8 +6,22 @@ import { ENEMIES, type Clip, type EnemyType } from '../engine/tuning';
 import { GAITS } from './gaits';
 import { loadGltf, type Figure, type ModelKey } from './models';
 
+/** Moves made of another's, left for right: the caster's free hand put out at her target, her wand or staff kept back in the other
+ *  (WoW's SpellCastDirected; Steve 2026-12-31: "put their hand out to cast, not fire their wand"). */
+export const MIRRORED: Record<string, string> = { Cast_Hand: 'Spellcast_Shoot' };
+/** The rig is the same on both sides, so a turn is mirrored by swapping sides and turning the other way about y and z. (The legs stay as they were: she stands as she stood.) */
+function mirrored(src: THREE.AnimationClip, name: string) {
+  const legs = /^(root|hips|upperleg|lowerleg|foot|toes)/;
+  return new THREE.AnimationClip(name, src.duration, src.tracks.map(t => {
+    if (legs.test(t.name)) return t.clone();
+    const v = Float32Array.from(t.values); for (let i = 0; i < v.length; i += 4) { v[i + 1] *= -1; v[i + 2] *= -1; }
+    return new THREE.QuaternionKeyframeTrack(t.name.replace(/\.?([lr])(?=\.quaternion$)/, (s, k: string) => ARM.test(t.name) ? s.replace(k, k === 'l' ? 'r' : 'l') : s), Array.from(t.times), Array.from(v));
+  }));
+}
+const ARM = /^(upperarm|lowerarm|wrist|hand|handslot)/;
+
 let shared: Map<string, THREE.AnimationClip> | null = null, asked: Promise<void> | null = null;
-export const loadMoves = () => asked ??= loadGltf('models/moves.glb').then(g => { shared = new Map(g.animations.map(a => [a.name, a])); }).catch(() => { asked = null; });
+export const loadMoves = () => asked ??= loadGltf('models/moves.glb').then(g => { shared = new Map(g.animations.map(a => [a.name, a])); for (const [name, of] of Object.entries(MIRRORED)) { const a = shared.get(of); if (a) shared.set(name, mirrored(a, name)); } }).catch(() => { asked = null; });
 
 /** What fits the shared clips to a model: by bone, the turn from the shared stance to its own (`by`), and how far its hips
  *  stand from the shared ones. Null: not on the rig. (Its Hit_A is the shared one with its own stance put on top.) */
@@ -72,6 +86,7 @@ export function moveOf(f: Figure, name: string): THREE.AnimationAction | null {
  *  worth playing from and to. Measured (scripts/clipAudit.mjs), not judged by eye: the tuning's own were often early, the
  *  blow felt with the axe still overhead. */
 export const BEATS: Record<string, Omit<Clip, 'clip'>> = {
+  Cast_Hand: { from: 0.02, impact: 0.26, to: 0.9 },
   '1H_Melee_Attack_Chop': { from: 0.1, impact: 0.64, to: 1.0 },
   '1H_Melee_Attack_Jump_Chop': { from: 0.1, impact: 0.76, to: 1.3 },
   '1H_Melee_Attack_Slice_Diagonal': { from: 0.08, impact: 0.4, to: 0.95 },

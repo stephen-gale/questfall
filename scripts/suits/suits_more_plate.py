@@ -213,6 +213,7 @@ def _jl(i, m, r): P('~-52,0! 52,0! 52,80! -52,80!', m, t=5, b=5, to=D(m, 0.78), 
 with suit('plate34', 'knight'):
     finned(_jp, _jf, JW, 'steel:a49c8c', None, _jl)
     with chest():   # Jade Breastplate: a shell of ribs hung with thorns, green running down into sea-blue, all lined in gold; low behind
+        P2('~120,-5! 200,-5! 200,48! 160,44 132,30 122,14', 'leather:2c241f', t=1, b=1)   # the shirt up the back of the neck, or it gapes
         shell('0,16! 34,15 58,8 74,-4! 92,-4! 116,14 134,40 160,56 200,60!', '0,126! 200,126!', JA, t=2, to=JT, way='v', span=(0.42, 0.8)); P2('~96,30! 116,20! 136,50 200,68! 200,126! 88,126! 92,80', JT, t=3, b=3, to=D(JT, 0.8), way='v'); P2('~100,16! 118,20 138,48 162,62 200,66! 200,84! 156,80 124,62 104,40!', JA, t=5, b=4)
         [Z2(q, k, 7) for q, k in (('~20,22 60,18 74,36 34,44', 1.18), ('~60,40 90,40 90,70 66,66', 0.72))]
         for i, (y, w, m) in enumerate(((99, 38, '54b0b0'), (81, 45, '58bca0'), (63, 48, '6cd490'), (44, 46, '88e898'), (28, 30, '88e090'))):   # (each rib hangs over the next, a thorn at each end)

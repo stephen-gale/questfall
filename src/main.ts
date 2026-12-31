@@ -1384,7 +1384,7 @@ async function start() {
     if (p.cls === 'warlock') return p.level < ABILITIES.demon.level ? null : f && PET_FAMILIES[f].demon && demonHeld(p, f) ? f : 'imp';
     return null;
   };
-  let stage: CharStage | null = null; // the character on their dais, while they're looked at from the home screen
+  let stage: CharStage | null = null; if (location.hash.includes('autotest')) Object.defineProperty(window, '__stage', { get: () => stage }); // the character on their dais, while they're looked at from the home screen
   let faces: Faces | null = null; // the home screen's portraits, while it's up
   let portrait: Portrait | null = null; // the paper doll's 3D knight, while the Character screen is up
   /** `refresh`: the same screen updated (a talent picked, an item equipped): no entrance animation, and it stays

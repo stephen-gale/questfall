@@ -7,6 +7,7 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 - The shapes they're made of (one draw for all of them, one more for lightning, drains and shafts of light): `src/ui/marks.ts`; spells in flight: `Comets` in `burst.ts`.
 - Gold is written oranger than it looks (`0xffa226`): these colours add up, and a true gold turns lemon over grass.
 - To see any of them: `node scripts/playtest/cast.cjs <dist> <out> <class,..> [ability,..|all] [scale]` takes five pictures of each (`__cast(id)` under `#autotest`).
+- Whether a spell flies, and what the caster's body does, is WoW's own spell table's to say (Steve 2026-12-31, of Smite): `Spell.dbc`'s speed and `SpellVisual.dbc`'s missile, and the animation in its cast kit (`SpellCastDirected`: a hand put out at the target; `SpellCastOmni`: both raised). One with no missile goes in `DIRECT` (`tuning.ts`), and is cast from the free hand (`palm`, `skillMoves.ts`; `CastHand`, `ik.ts`), what shines in it `PALM` (`skillLooks.ts`).
 - A new ability needs its row here and in `LAND` (`skillLooks.test.ts`).
 
 ## Warrior
@@ -95,7 +96,7 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Ability | Ours | WoW's picture |
 |---|---|---|
 | Mind Blast | a dark orb, a violet swirl at the head | Mind Blast TCG Crop.jpg |
-| Smite | a ball of light, a sun and a shaft from above | Chastise TCG.jpg |
+| Smite | light in her outstretched hand; light bursting on the target itself, a shaft and a sun, nothing flying to it | WoW's spell table: no missile, `HolySmite_Low_Chest` |
 | Holy Nova | lights going out, a sun on each | Holy Nova TCG.jpg |
 | Shadow Word: Pain | a dark orb and swirl; wisps on them while it lasts | Shadow Word Pain TCG.jpg |
 | Psychic Scream | violet waves, six skulls going out | Psychic Scream Comic.jpg |

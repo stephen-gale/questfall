@@ -93,12 +93,12 @@ attribute vec4 aLook; attribute vec3 aCore; varying vec2 vP; varying vec3 vC, vK
     this.mesh.count = 0; this.mesh.visible = false; this.mesh.frustumCulled = false; this.mesh.renderOrder = 7; scene.add(this.mesh);
   }
   /** One this frame, `t` (0 to 1) of the way through: facing the camera, a little nearer it than where it stands so what it strikes doesn't hide it, turned by `turn`; or `flat` on the ground. */
-  put(shape: Shape, x: number, y: number, z: number, size: number, colour: number, core: number, t: number, alpha = 1, turn = 0, seed = 0, flat = false, wide = 1) {
+  put(shape: Shape, x: number, y: number, z: number, size: number, colour: number, core: number, t: number, alpha = 1, turn = 0, seed = 0, flat = false, wide = 1, near = 0.7) { // (`near`: how much nearer the camera, m)
     if (this.n >= MARKS) return;
     const n = this.n++;
     this.q.setFromAxisAngle(this.z, turn); this.p.set(x, y, z);
     if (flat) this.q.premultiply(this.lying);
-    else { this.q.premultiply(this.camera.quaternion); this.p.add(this.s.copy(this.camera.position).sub(this.p).normalize().multiplyScalar(0.7)); }
+    else { this.q.premultiply(this.camera.quaternion); this.p.add(this.s.copy(this.camera.position).sub(this.p).normalize().multiplyScalar(near)); }
     this.mesh.setMatrixAt(n, this.m4.compose(this.p, this.q, this.s.set(size * wide, size, size)));
     this.mesh.setColorAt(n, raw(colour, this.c)); raw(core, this.c); this.core.setXYZ(n, this.c.r, this.c.g, this.c.b); this.look.setXYZW(n, SHAPES.indexOf(shape), Math.min(1, t), alpha, seed);
   }
