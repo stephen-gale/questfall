@@ -3,8 +3,19 @@
   "cls": "knight",
   "race": "troll",
   "sex": "he",
-  "look": {},
-  "worn": {},
+  "look": {
+   "hair": "Bald"
+  },
+  "worn": {
+   "head": "plate948",
+   "shoulders": "plate948",
+   "chest": "plate948",
+   "wrists": "plate948",
+   "hands": "plate948",
+   "waist": "plate948",
+   "legs": "plate948",
+   "feet": "plate948"
+  },
   "plain": {},
   "_wow": {
    "name": "Akil'zon",
@@ -15,14 +26,30 @@
    "slots": null,
    "ours": "knight_troll"
   },
-  "_sheet": 948
+  "_sheet": 948,
+  "skin": 3838136,
+  "covers": "hen",
+  "empty": true,
+  "_verdict": "All parts found, three rounds. Strays: a Troll's own ears stand out of the helm (painted its blue); 17,766 triangles, over the 14,000 guide."
  },
  "nalorakk": {
   "cls": "knight",
   "race": "troll",
   "sex": "he",
-  "look": {},
-  "worn": {},
+  "look": {
+   "hair": "Bald"
+  },
+  "worn": {
+   "head": "plate949",
+   "shoulders": "plate949",
+   "chest": "plate949",
+   "wrists": "plate949",
+   "hands": "plate949",
+   "waist": "plate949",
+   "legs": "plate949",
+   "feet": "plate949",
+   "main": "crimson_hatchet axe"
+  },
   "plain": {},
   "_wow": {
    "name": "Nalorakk",
@@ -40,14 +67,29 @@
    "slots": null,
    "ours": "knight_troll"
   },
-  "_sheet": 949
+  "_sheet": 949,
+  "skin": 3943972,
+  "covers": "hen",
+  "_verdict": "All parts found, two rounds. Strays: Troll's ears out of the helm; 18,699 triangles; the axe is a stand-in.",
+  "_needs": "NPC Equip 33094 (display 5122): a one-handed cleaver, ivory-coloured head riveted on a tan grip with a diamond pommel; Butcher's Cleaver stands in"
  },
  "janalai": {
   "cls": "knight",
   "race": "troll",
   "sex": "he",
-  "look": {},
-  "worn": {},
+  "look": {
+   "hair": "Bald"
+  },
+  "worn": {
+   "head": "plate950",
+   "shoulders": "plate950",
+   "chest": "plate950",
+   "wrists": "plate950",
+   "hands": "plate950",
+   "waist": "plate950",
+   "legs": "plate950",
+   "feet": "plate950"
+  },
   "plain": {},
   "_wow": {
    "name": "Jan'alai",
@@ -58,14 +100,31 @@
    "slots": null,
    "ours": "knight_troll"
   },
-  "_sheet": 950
+  "_sheet": 950,
+  "skin": 8685612,
+  "covers": "hen",
+  "empty": true,
+  "_verdict": "All parts found, three rounds. Strays: Troll's ears out of the helm; 18,596 triangles."
  },
  "halazzi": {
   "cls": "knight",
   "race": "troll",
   "sex": "he",
-  "look": {},
-  "worn": {},
+  "look": {
+   "hair": "Bald"
+  },
+  "worn": {
+   "head": "plate951",
+   "shoulders": "plate951",
+   "chest": "plate951",
+   "wrists": "plate951",
+   "hands": "plate951",
+   "waist": "plate951",
+   "legs": "plate951",
+   "feet": "plate951",
+   "main": "claw_chromaggus fist",
+   "off": "claw_chromaggus fist"
+  },
   "plain": {},
   "_wow": {
    "name": "Halazzi",
@@ -87,14 +146,30 @@
    "slots": null,
    "ours": "knight_troll"
   },
-  "_sheet": 951
+  "_sheet": 951,
+  "skin": 11563066,
+  "covers": "hen",
+  "_verdict": "All parts found, two rounds. Strays: Troll's ears out of the helm; 19,354 triangles; the claws are stand-ins.",
+  "_needs": "NPC Equip 33990 (display 47230), one in each hand: a jointed dark purple dragon's claw with silver talons and a purple glow; Claw of Chromaggus stands in"
  },
  "gurtogg": {
   "cls": "knight",
   "race": "orc",
   "sex": "he",
-  "look": {},
-  "worn": {},
+  "look": {
+   "hair": "Bald",
+   "face": "Clean"
+  },
+  "worn": {
+   "head": "plate952",
+   "shoulders": "plate952",
+   "chest": "plate952",
+   "wrists": "plate952",
+   "hands": "plate952",
+   "waist": "plate952",
+   "legs": "plate952",
+   "feet": "plate952"
+  },
   "plain": {},
   "_wow": {
    "name": "Gurtogg Bloodboil",
@@ -105,14 +180,31 @@
    "slots": null,
    "ours": "knight_orc"
   },
-  "_sheet": 952
+  "_sheet": 952,
+  "skin": 9187350,
+  "eyes": 15785152,
+  "empty": true,
+  "covers": "",
+  "_verdict": "All parts found, two rounds. Strays: the painted skin of his chest is a little darker than his own face."
  },
  "kargath": {
   "cls": "knight",
   "race": "orc",
   "sex": "he",
-  "look": {},
-  "worn": {},
+  "look": {
+   "hair": "Bald",
+   "face": "Clean"
+  },
+  "worn": {
+   "head": "plate953",
+   "shoulders": "plate953",
+   "chest": "plate953",
+   "wrists": "plate953",
+   "hands": "plate953",
+   "waist": "plate953",
+   "legs": "plate953",
+   "feet": "plate953"
+  },
   "plain": {},
   "_wow": {
    "name": "Warchief Kargath Bladefist",
@@ -123,17 +215,32 @@
    "slots": null,
    "ours": "knight_orc"
   },
-  "_sheet": 953
+  "_sheet": 953,
+  "skin": 4987418,
+  "eyes": 16719888,
+  "empty": true,
+  "covers": "",
+  "_verdict": "All parts found, four rounds. Strays: his cloak ends at the shin, a little higher than WoW's."
  },
  "kelidan": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 0,
-   "dye": 0
+   "hair": "Bald",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "head": "cloth954",
+   "shoulders": "cloth954",
+   "chest": "cloth954",
+   "wrists": "cloth954",
+   "hands": "cloth954",
+   "waist": "cloth954",
+   "legs": "cloth954",
+   "feet": "cloth954",
+   "main": "silver_feathered_staff staff"
+  },
   "plain": {},
   "_wow": {
    "name": "Keli'dan the Breaker",
@@ -159,7 +266,12 @@
    ],
    "ours": "knight_orc"
   },
-  "_sheet": 954
+  "_sheet": 954,
+  "skin": 4987418,
+  "eyes": 16719888,
+  "covers": "",
+  "_needs": "Monster - Staff, Feathered Black (display 24014): a long black staff, a dark round head, green and purple feathers hung from it, a green-bound grip; Silver Feathered Staff (24016) stands in",
+  "_verdict": "All parts found, four rounds. Strays: his skin is Kargath's dark red, for WoW's picture shows none (it is black there); the grey sleeve and bracers show less, for the short arm; the staff is a stand-in."
  },
  "blackhande": {
   "cls": "knight",
@@ -167,9 +279,20 @@
   "sex": "he",
   "look": {
    "skin": 1,
-   "dye": 2
+   "dye": 2,
+   "hair": "Bald",
+   "face": "Thick Braid"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "plate955",
+   "chest": "plate955",
+   "wrists": "plate955",
+   "hands": "plate955",
+   "waist": "plate955",
+   "legs": "plate955",
+   "feet": "plate955",
+   "two": "bonereaver sword"
+  },
   "plain": {},
   "_wow": {
    "name": "Warchief Blackhand",
@@ -204,6 +327,9 @@
    ],
    "ours": "knight_orc"
   },
-  "_sheet": 955
+  "_sheet": 955,
+  "eyes": 16756768,
+  "_verdict": "All parts found, four rounds. Strays: WoW's picture has his head in black, so his green skin, bald head and braid are our reading of it; the spikes are grainier than WoW's; the sword is a stand-in.",
+  "_needs": "Monster - Sword2H, Horde Jagged (display 21194): a pale two-handed sword, zigzags cut in its broad blade, notched by the point, winged guard, long ribbed grip; Bonereaver's Edge (the same shape, but brown) stands in. WoW also gives him a throwing axe at times (16751)"
  }
 }
