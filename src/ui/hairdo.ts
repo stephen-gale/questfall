@@ -4,6 +4,7 @@
 // head, measured for each race (skulls.ts), as a cap of hair to a hairline with locks, braids, knots and bands over it.
 import * as THREE from 'three';
 import { coloursAt, headOf, onHead, toHead } from './faces';
+import type { Strand } from './drape';
 import type { Figure } from './models';
 import { keepPaint } from './paint';
 import { heroOf } from './physique';
@@ -66,7 +67,7 @@ const along = (five: readonly number[], round: number) => { const a = Math.abs((
 const COLLAR: Record<string, readonly [top: number, reach: number]> = { draenei_m: [0.16, 0.74], troll_m: [0.12, 0.62], troll_f: [-0.02, 0.66] };
 let collar: readonly [number, number] = [0.02, 0.46];
 
-export interface Made { pos: number[]; uv: number[]; run: number[]; index: number[]; dyes: [from: number, to: number, colour: number][] }
+export interface Made { pos: number[]; uv: number[]; run: number[]; index: number[]; dyes: [from: number, to: number, colour: number][]; /** What it's made of, to be laid over what's worn (drape.ts). */ strands?: Strand[]; chin?: number }
 /** The hair over the head, and what of it hangs. */
 function capOf(s: Skull, st: Style, m: Made) {
   const T = st.thick ?? 0.05, S = 84, N = 11, H = st.hang ? 9 : 0, W = N + H + 1, first = m.pos.length / 3, p = new THREE.Vector3(), q = new THREE.Vector3(), none: boolean[] = [];
@@ -139,14 +140,14 @@ function bandOf(s: Skull, b: NonNullable<Style['band']>, m: Made) {
 }
 /** A style made for this head, in a human head's measure. */
 export function made(s: Skull, st: Style, horn?: number): Made { if (horn !== undefined) horns = HORN_COLOURS[horn];
-  const m: Made = { pos: [], uv: [], run: [], index: [], dyes: [] }; let seed = 1;
-  if (st.cap) capOf(s, st, m);
+  const m: Made = { pos: [], uv: [], run: [], index: [], dyes: [], strands: [] }; let seed = 1, from = 0; const strand = (o: Partial<Strand> = {}) => { const to = m.pos.length / 3; if (to > from) m.strands!.push({ from, to, ...o }); from = to; };
+  if (st.cap) { capOf(s, st, m); strand({ cap: st.hang ? 21 : 12, layers: st.hang ? 2 : 1 }); }
   for (const l of st.locks ?? []) { const n = l.to ? l.n ?? 2 : 1; for (let i = 0; i < n; i++) {
     const f = n > 1 ? i / (n - 1) : 0, cut = 1 - (l.rag ?? (n > 1 ? 0.15 : 0)) * wild(seed * 3 + i), way = l.p.map((a, k): At => { const b = l.to?.[k] ?? a, g = k && cut < 1 ? cut : 1, now: At = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; if (g === 1) return now; const r0 = l.p[0], r1 = l.to?.[0] ?? r0, z = (j: 0 | 1 | 2) => { const base = r0[j] + (r1[j] - r0[j]) * f; return base + (now[j] - base) * g; }; return [z(0), z(1), z(2)]; });
-    for (const side of l.both ? [1, -1] : [1]) lockOf(s, way, l, m, side, seed++);
+    for (const side of l.both ? [1, -1] : [1]) { lockOf(s, way, l, m, side, seed++); strand({ ring: (l.horn || l.gold ? 14 : l.braid ? 8 : 6) + 1 }); }
   } }
-  for (const k of st.knots ?? []) for (const side of k.both ? [1, -1] : [1]) knotOf(s, k.at, k.r, k.flat ?? 0.85, m, side);
-  for (const t of st.ties ?? []) for (const side of t.both ? [1, -1] : [1]) tieOf(s, t.at, t.way, t.r, !!t.clear, t.gold ? GOLD : TIE, m, side, t.dye, t.fine);
+  for (const k of st.knots ?? []) for (const side of k.both ? [1, -1] : [1]) { knotOf(s, k.at, k.r, k.flat ?? 0.85, m, side); strand(); }
+  for (const t of st.ties ?? []) for (const side of t.both ? [1, -1] : [1]) { tieOf(s, t.at, t.way, t.r, !!t.clear, t.gold ? GOLD : TIE, m, side, t.dye, t.fine); strand(); }
   if (st.band) bandOf(s, st.band, m);
   return m;
 }
@@ -259,7 +260,7 @@ function hung(f: Figure, m: THREE.SkinnedMesh, made: Made, name: string, hair = 
       of.setRGB(of.r * base[0], of.g * base[1], of.b * base[2]); for (let i = a; i < b; i++) of.toArray(c, i * 3);
     } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); mat.vertexColors = true; }
   mat.side = THREE.DoubleSide; keepPaint(mat); f.materials.push(mat);
-  const mesh = new THREE.SkinnedMesh(g, mat); mesh.name = name; mesh.bind(m.skeleton, m.bindMatrix); mesh.position.copy(m.position); mesh.quaternion.copy(m.quaternion); mesh.scale.copy(m.scale); mesh.castShadow = true; mesh.frustumCulled = m.frustumCulled; m.parent!.add(mesh); return mesh;
+  const mesh = new THREE.SkinnedMesh(g, mat); mesh.name = name; mesh.bind(m.skeleton, m.bindMatrix); mesh.position.copy(m.position); mesh.quaternion.copy(m.quaternion); mesh.scale.copy(m.scale); mesh.castShadow = true; mesh.frustumCulled = m.frustumCulled; mesh.userData.strands = made.strands; mesh.userData.chin = made.chin; m.parent!.add(mesh); return mesh;
 }
 /** Skin over the top, back and sides of a head that had none under its hair: it runs on from the painted face's own edge, and dips under it. */
 const footOf = (a: number) => (a < 60 ? 30 : a < 90 ? 30 - (a - 60) * 2.1 : -33 - (a - 90) * 0.13);

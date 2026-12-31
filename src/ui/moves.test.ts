@@ -5,13 +5,14 @@ import { expect, test } from 'vitest';
 import { CLASS_ABILITIES, ENEMIES, type EnemyType, type Style } from '../engine/tuning';
 import { CLASSES } from '../engine/loot';
 import { GAITS } from './gaits';
-import { BEATS, TURNS } from './moves';
+import { BEATS, MIRRORED, TURNS } from './moves';
 import { actOf, STORM } from './skillMoves';
 
 const glb = readFileSync('public/models/moves.glb');
 const doc = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()) as { animations: { name: string; samplers: { input: number }[] }[]; accessors: { max: number[] }[] };
 /** Every shared move, and how long it is. */
 const shared = new Map(doc.animations.map(a => [a.name, Math.max(...a.samplers.map(s => doc.accessors[s.input].max[0]))]));
+for (const [name, of] of Object.entries(MIRRORED)) shared.set(name, shared.get(of)!); // (made from another as they're loaded)
 
 test('every kind of enemy has been measured (GAITS=1 node scripts/clipAudit.mjs)', () => {
   expect((Object.keys(ENEMIES) as EnemyType[]).filter(k => !GAITS[k])).toEqual([]);

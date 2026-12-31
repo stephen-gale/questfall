@@ -1,10 +1,10 @@
 // What each class does.
 import { describe, expect, it } from 'vitest';
-import { setStyle, step } from './sim';
+import { inRangeFor, setStyle, step } from './sim';
 import { moreOf, mods, validTalents } from './talents';
-import { CLASSES, itemFx, kitOf, ratingFor, rollItem, styleIn, stylesOf, usable, type Item } from './loot';
+import { CLASSES, itemFx, kitOf, ratingFor, rollItem, styleIn, stylesOf, usable, type ClassId, type Item } from './loot';
 import { zoneSeed } from './world';
-import { GCD, between, ABILITIES, CAMP, ENEMIES, STEALTH, PET_FAMILIES, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { CLASS_ABILITIES, DIRECT, GCD, TRAINED, TWIN, between, ABILITIES, CAMP, ENEMIES, STEALTH, PET_FAMILIES, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { State, GameEvent } from './types';
 import { lv, newGame, idle, C3, CI, run, secs, sure, at, press } from './testkit';
 /** How much harder a class hits for the global cooldown at `lv(18)` (GCD.power). */
@@ -206,6 +206,28 @@ describe('the Priest', () => {
       return run(t, secs(2), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
     };
     for (const [m, a] of [['mindblast', 'arcane'], ['smite', 'concussive'], ['holynova', 'multishot']] as const) { const r = dealt('priest', m) / dealt('archer', a) / (power('priest') / power('archer')); expect(r, m).toBeGreaterThan(0.99); expect(r, m).toBeLessThan(moreOf(m) + 0.01); }
+  });
+  it('the spells WoW gives no missile strike their target where it stands, as fast from far off as close up; Shadow Bolt still flies', () => {
+    const cast = (cls: ClassId, id: AbilityId, far: number) => {
+      const s = priest(60, ['brute', 0, -far]); s.cls = cls; s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'w', level: 60, weapon: 'wand', damage: ratingFor(60), suffixes: [], stats: {} } }, cls);
+      s.trained = TRAINED(cls); s.player.rage = 100; s.player.rapidT = 1; s.player.sure = true; s.fx = { expertise: 1, crit: -1 }; Object.assign(s.enemies[0], { hp: 99999, maxHp: 99999, state: 'stunned', t: 9 });
+      return run(s, 2, press(id));
+    };
+    for (const id of DIRECT.ids) for (const far of [4, 14]) {
+      const cls = CLASSES.find(c => (CLASS_ABILITIES[c] as readonly AbilityId[]).includes(id))!;
+      let r = cast(cls, id, far); const sh = r.s.shots.find(o => o.ability === (TWIN[id] ?? id))!;
+      expect(sh?.direct, id).toBe(true); expect(sh.pos, id).toEqual(r.s.enemies[0].pos); expect(r.events.some(e => e.type === 'shotHit'), id).toBe(false);
+      r = run(r.s, Math.ceil(secs(DIRECT.after)) + 1, idle); expect(r.events.some(e => e.type === 'shotHit' && e.ability === (TWIN[id] ?? id)), id).toBe(true);
+    }
+    expect(cast('warlock', 'shadowbolt', 14).s.shots.some(o => o.mine && !o.direct && o.ability === 'arcane')).toBe(true);
+  });
+  it('Hammer of Wrath and the Death Knight\'s Death Coil fly to their target, from out of a blade\'s reach', () => {
+    for (const [cls, id, as] of [['paladin', 'hammerwrath', 'execute'], ['dreadknight', 'plaguebolt', 'plaguebolt']] as const) {
+      const s = priest(60, ['brute', 0, -8]); s.cls = cls; s.kit = kitOf({}, cls); s.trained = TRAINED(cls); s.player.rage = 100; s.fx = { expertise: 1 }; Object.assign(s.enemies[0], { hp: 999, maxHp: 99999, state: 'stunned', t: 9 });
+      expect(inRangeFor(s, id), id).toBe(true);
+      let r = run(s, 2, press(id)); expect(r.s.shots.some(o => o.ability === as && !o.direct), id).toBe(true); expect(r.events.some(e => e.type === 'hit'), id).toBe(false);
+      r = run(r.s, secs(0.6), idle); expect(r.events.some(e => e.type === 'hit' || e.type === 'miss'), id).toBe(true); expect(r.s.shots.some(o => o.ability === as), id).toBe(false);
+    }
   });
   it('Psychic Scream goes off round her at once, as Frost Nova', () => {
     const s = priest(14, ['brute', 0, -3], ['goblin', 1, -3], ['goblin', 0, -14]); s.player.rage = 100;

@@ -3,7 +3,7 @@
 // loot.ts) adds stats. Each run also has a quest (its items summon the Chieftain, whose death completes the run).
 // All numbers here; their effects are read through mods() below.
 import type { City, Faction } from './sides';
-import { SHOWN, GCD, between, MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, AUTOS, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, LOW, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, QUEST, type AbilityId, type EnemyType, type PetFamily, type RageAbility } from './tuning';
+import { SHOWN, GCD, DIABLO, between, MAX_LEVEL, pace, ARPG, ABILITIES, CHANNELS, ABILITY_SCALE, AUTO, AUTOS, CHARGE, DEFENCE, LEVEL_GAP, MOUNT, MOUNT_LEVEL, NORMAL_SWING, PLAYER, RAGE, RANGED, STYLE_RISK, SWING, WEAPON_TYPES, CLASS_ABILITIES, LOW, PASSIVES, TRAINED, TWIN, ownMove, rankLevels, RANK, LEVELLING, QUEST, type AbilityId, type EnemyType, type PetFamily, type RageAbility } from './tuning';
 import { mountPace } from './mounts';
 import { IDENTITY, ownBleed, skillOf, strikes } from './skills';
 import type { SetBonus } from './sets';
@@ -848,14 +848,15 @@ export const mods = (s: State) => {
     unit: NORMAL_SWING * ABILITY_SCALE[style],
     /** A move's cooldown, s (0: none), and how many times it can be used before that matters (Skill.charges). */
     cooldown: (id: AbilityId): number => {
+      if (s.diablo) return DIABLO.cooldown; // (every move the same, each its own: Steve 2026-12-31)
       const own = ownMove(s.cls ?? 'knight', id), base = TWIN[id] ?? id, k = skillOf(base), t = 1 - skillMod(s, own).cooldown, r = isRanged(s.cls);
       const quick = (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, r ? 'concCd' : 'chargeCd')));
       return t * (k ? (k.cooldown ?? 0) * (k.rage < 0 ? quick : 1) : base === 'charge' ? CHARGE.cooldown * quick : base === 'concussive' ? ABILITIES.concussive.cooldown * quick : base === 'thunderclap' || base === 'trap' ? ownWait(own) ?? ABILITIES[base].cooldown : 0);
     },
-    charges: (id: AbilityId): number => (skillOf(TWIN[id] ?? id)?.charges ?? 1) + skillMod(s, ownMove(s.cls ?? 'knight', id)).charges,
+    charges: (id: AbilityId): number => s.diablo ? 1 : (skillOf(TWIN[id] ?? id)?.charges ?? 1) + skillMod(s, ownMove(s.cls ?? 'knight', id)).charges,
     /** What your talents do to a move (Talent.mod), added up. */
     skill: (id: AbilityId) => skillMod(s, ownMove(s.cls ?? 'knight', id)),
-    cost: (id: AbilityId) => ABILITIES[id].rage <= 0 ? 0 : s.player?.free && freed(id) ? 0 : Math.max(0, ABILITIES[id].rage - f(s, 'rageCost') - skillMod(s, ownMove(s.cls ?? 'knight', id)).cost),
+    cost: (id: AbilityId) => s.diablo || ABILITIES[id].rage <= 0 ? 0 : s.player?.free && freed(id) ? 0 : Math.max(0, ABILITIES[id].rage - f(s, 'rageCost') - skillMod(s, ownMove(s.cls ?? 'knight', id)).cost),
     /** The share of an ability's damage its rank lets through (`id`: the Warrior's or Hunter's move it runs as). As WoW's,
      *  the rank carries the growth, not your level (Steve 2026-12-18: a rank you haven't trained should clearly fall
      *  behind): each rank hits as everything does halfway to the next (RANK.every ÷ 2 levels on), whatever your level,
@@ -888,7 +889,7 @@ export const mods = (s: State) => {
     mountAfter: MOUNT.after, // seconds of running before you mount
     mountSpeed: 1 + mountPace(s.mount), // × move speed on your mount
     move: 1 + f(s, 'move'),
-    concCd: ABILITIES.concussive.cooldown * (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, 'concCd'))), concDamage: ABILITIES.concussive.damage * (1 + f(s, 'concDamage')),
+    concCd: s.diablo ? DIABLO.cooldown : ABILITIES.concussive.cooldown * (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, 'concCd'))), concDamage: ABILITIES.concussive.damage * (1 + f(s, 'concDamage')),
     multiTargets: ABILITIES.multishot.targets + f(s, 'multishot'),
     rapidfire: ABILITIES.rapidfire.damage * (1 + f(s, 'rapidfire')), barrage: f(s, 'barrage') > 0,
     trapStun: f(s, 'trapStun') + holds(ownMove(s.cls ?? 'knight', 'trap')), clapStun: holds(ownMove(s.cls ?? 'knight', 'thunderclap')), trapHeal: f(s, 'trapHeal'),
@@ -900,7 +901,7 @@ export const mods = (s: State) => {
     killCd: f(s, 'killCd'), dotLeech: f(s, 'dotLeech'), pet: 1 + f(s, 'pet'), petHp: 1 + f(s, 'petHp'), guard: 1 + f(s, 'guard'),
     slowDamage: f(s, 'slowDamage'), stunDamage: f(s, 'stunDamage'), lowDamage: f(s, 'lowDamage'), shieldDamage: f(s, 'shieldDamage'), // (her bleeds, as a cat)
     riding: s.level >= MOUNT_LEVEL && s.rides !== false, // (bought from the trainer: MONEY.riding)
-    chargeCd: CHARGE.cooldown * (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, 'chargeCd'))), chargeDamage: CHARGE.damage * (1 + f(s, 'chargeDamage')),
+    chargeCd: s.diablo ? DIABLO.cooldown : CHARGE.cooldown * (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, 'chargeCd'))), chargeDamage: CHARGE.damage * (1 + f(s, 'chargeDamage')),
     shock: f(s, 'shock') ? { radius: 3.5, stun: f(s, 'shock') } : null,
     /** Your hit table against an enemy's blow: dodge (Agility), parry (style and Strength), block (a shield). */
     dodge: clamp01(DEFENCE.max, DEFENCE.dodge + f(s, 'dodge') + lv(s, 'dodge')) + (close === 'rogue' ? IDENTITY.close.evade : 0),

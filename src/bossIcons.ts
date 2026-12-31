@@ -93,7 +93,7 @@ Object.assign(window, { __head: head });
 async function groomed(p: Person, turns: number[] = [0.15, 0.95], wide = 1) {
   const id = personModel(p); await request([id]); const fig = makeFigure(id); dressPerson(fig, p); for (let i = 0; i < 80 && !fig.body.visible; i++) await new Promise(f => setTimeout(f, 25));
   await fig.body.getObjectByName('Face')?.userData.coming;
-  loop(fig, 'Idle', 0); fig.mixer.update(0.3);
+  const ask = new URLSearchParams(location.search), clip = ask.get('clip') ?? 'Idle'; loop(fig, fig.actions[clip] ? clip : 'Idle', 0); fig.mixer.update(+(ask.get('at') ?? 0.3));
   const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffe0b8, 2.8), rim = new THREE.DirectionalLight(0x9abcff, 2); sun.position.set(2, 3, 4); rim.position.set(-3, 2.5, -3); scene.add(new THREE.HemisphereLight(0xdce6f4, 0x3a3024, 1.7), sun, rim, fig.root);
   const out = document.createElement('canvas'), px = +(new URLSearchParams(location.search).get('px') ?? 300); out.width = px * turns.length; out.height = px; renderer.setSize(px, px, false); renderer.setClearColor(0x606a76, 1);
   for (const [i, t] of turns.entries()) {

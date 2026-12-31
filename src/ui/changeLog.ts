@@ -6,13 +6,13 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-31', lines: [
     'Mountains, cliffs and caves in all 62 zones redrawn from WoW\'s real terrain',
-    'Druids have WoW\'s own bear and cat, Night Elf or Tauren, coloured by your hair or hide',
-    'Hunters\' pets look like the beast tamed: any you slay, rares too, in all 32 families',
-    'Mobs attack on sight, or leave you be, as in WoW, and stand at sizes closer to WoW\'s',
-    'Forty more of WoW\'s armour suits to find, two at every level; what you hold drops far less',
-    '1,300 mobs and 187 villains and champions have WoW\'s own bodies, colours, armour and hair',
-    '178 of WoW\'s famous people in their zones, from Mankrik to Tirion; 208 more small places',
-    'Every companion WoW has: 120 more to find, from Perky Pug to Mini Diablo, 165 in all',
+    'Druids\' bear and cat are WoW\'s own; Hunters can tame any beast they slay, 32 families',
+    'Spells are cast from an outstretched hand, and strike or fly as in WoW, Smite first',
+    'Forty more WoW suits, two at every level, and far fewer repeats',
+    'Hair, beards and tendrils lie over your clothes, never through; no gaps at the neck',
+    '1,300 mobs and 187 villains look as WoW\'s do, are its sizes and attack as they do there',
+    '178 of WoW\'s famous people in their zones, 208 more small places, all 165 companions',
+    'Diablo mode: packs of 20, quests for 200 to 500, no costs, 1.5 s on every ability',
   ] },
   { day: '2026-12-30', lines: [
     'Levels from 10 take twice as long; dungeons open at their level, cleared till you reset',
