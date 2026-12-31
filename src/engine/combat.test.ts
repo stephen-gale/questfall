@@ -1,6 +1,6 @@
 // Fighting: auto attack, the hit table, abilities, rage, talents, styles, shots, spells and moves for packs.
 import { describe, expect, it } from 'vitest';
-import { petOut, cycleTargets, mobAvoid, setStyle } from './sim';
+import { tapDoes, petOut, cycleTargets, mobAvoid, setStyle } from './sim';
 import { crushing, glancing, RUN, dealtBy, mobScale, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, talentFx, validTalents } from './talents';
 import { type ClassId, CLASSES, kitOf, ratingFor, stylesOf, type Item } from './loot';
 import { popsUp, between, ARPG, FIELD, LAIR, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, AUTOS, CHARGE, DEFENCE, ENEMIES, MOUNT_LEVEL, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
@@ -65,6 +65,17 @@ describe('combat', () => {
     r = run(r.s, secs(2), k => ({ target: k === 0 ? 2 : null }));
     expect(r.s.player.target).toBe(2); expect(r.s.player.auto).toBe(true);
     expect(r.events.some(e => e.type === 'hit' && e.id === 2)).toBe(true);
+  });
+
+  it('an enemy tapped too far off to fight is only looked at, till you walk away; in a fight it is out of range', () => {
+    const s = sure(arena(['goblin', 0, -20])); s.enemies[0].state = 'idle'; s.enemies[0].cd = 99;
+    let r = run(s, 5, k => ({ target: k === 0 ? 1 : null }));
+    expect(r.s.player.target).toBe(1); expect(r.s.player.auto).toBe(false);
+    r.s.player.pos = { x: r.s.player.pos.x, z: r.s.player.pos.z + 20 };
+    expect(run(r.s, 1).s.player.target).toBe(null);
+    const f = sure(arena(['goblin', 0, -1.4], ['goblin', 0, -20])); f.enemies.forEach(e => { e.cd = 99; e.hp = 999; }); f.enemies[1].state = 'idle';
+    r = run(f, 10, k => ({ strike: k === 0, target: k === 5 ? 2 : null }));
+    expect(r.s.player.target).toBe(1); expect(tapDoes(r.s, r.s.enemies[1])).toBe(null);
   });
 
   it('the next and previous target buttons go round the pack you are fighting, left to right on screen, and back to the first', () => {

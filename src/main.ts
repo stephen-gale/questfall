@@ -16,7 +16,7 @@ import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleIn, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
 import { mild } from './engine/temper';
-import { layDown, mightOf, heldRift, debuffTime, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, rareSeen, villainsSeen, bossesUp, zoneLevelOf, boardCalls, chargesLeft, cooling, countLeft, countOf, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, byHealer, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, opensNow, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
+import { tapDoes, layDown, mightOf, heldRift, debuffTime, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, rareSeen, villainsSeen, bossesUp, zoneLevelOf, boardCalls, chargesLeft, cooling, countLeft, countOf, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, byHealer, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, opensNow, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
 import { DebuffRow, runningOut, type Debuffed } from './ui/debuffRow';
 import { placeAt, placesOf } from './engine/explore';
 import { WORLD_SEED, campFire, cellProps, sceneKind, zone, zoneKind, zoneSeed, type ZoneKind } from './engine/world';
@@ -32,7 +32,7 @@ import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { SHIPS, fightName, isFight } from './engine/encounters';
 import { GUARDIANS, guardianIn } from './engine/guardians';
-import { shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, ZONE_TOP, RIFT_LOOT, RANK, BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { TAP, shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, ZONE_TOP, RIFT_LOOT, RANK, BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -154,7 +154,7 @@ const TOP_SIGHT = 0.9;
 const BEHIND = { sight: 1.2, wake: 80 };
 const FPS_KEY = 'laststand-fps', fpsEl = $('fps');
 /** Nameplates on every enemy nearby (the default) or only your target's (Settings → Gameplay → Nameplates). */
-const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, named: 4, broken: 1, wide: 136, above: 17, bare: 4, below: 7, cast: 22, debuffs: 18 }; // (wide: a plate, its level and the quest's sword on its left; named: with more plates than this up, only your target and the rares and villains keep their names, the rest stacked close as bare bars, so a big pack doesn't fill the screen (`bare`: its reach above); px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
+const PLATES_KEY = 'laststand-plates', PLATES = { range: 24, most: 10, named: 4, broken: 1, wide: 136, above: 17, tap: 48, bare: 4, below: 7, cast: 22, debuffs: 18 }; // (wide: a plate, its level and the quest's sword on its left; named: with more plates than this up, only your target and the rares and villains keep their names, the rest stacked close as bare bars, so a big pack doesn't fill the screen (`bare`: its reach above); px: a plate's width with its level box, and how far its name reaches above the bar's middle and the bar (or the cast bar) below, and its row of debuffs under that)
 /** A debuff's pop over the mob it takes (px and ms): its size, smaller when more than `crowd` go on at once, how far over
  *  the health bar, each `step` after the last, and no more than `most` at a time. */
 const DEBUFF_POP = { size: 46, small: 36, crowd: 4, up: 42, time: 850, step: 40, most: 14 };
@@ -795,7 +795,12 @@ async function start() {
   controls.fighting = () => state.phase === 'fight' && !paused && (state.player.auto || state.enemies.some(e => e.state === 'chase' || e.state === 'windup'));
   // (Held, a button goes again once the move before is done, HOLD_MS in, input.ts.)
   controls.canGo = id => controls.fighting() && !whyNot(id) && !state.player.press && (state.player.gcd <= 0 || OFF_GCD.includes(TWIN[id] ?? id));
-  controls.enemyAt = (x, y) => view.enemyAt(x, y);
+  controls.enemyAt = (x, y) => { // (its nameplate is as good as its body)
+    if (state.phase !== 'fight' || paused) return null;
+    const id = platesTap.find(r => Math.abs(r.x - x) <= PLATES.tap + TAP.plate && y >= r.t - TAP.plate && y <= r.b + TAP.plate)?.id ?? view.enemyAt(x, y), e = state.enemies.find(o => o.id === id);
+    if (e && !tapDoes(state, e)) { showErr('Out of range.'); return null; }
+    return e?.id ?? null;
+  };
   /** The tap that opened a building's screen (the trainer, the market) also fires a click once it's lifted, on whatever
    *  the screen put under the finger: that click dropped, so nothing on it opens by itself (Steve 2026-12-20). */
   const dropTapClick = () => {
@@ -2982,6 +2987,7 @@ async function start() {
   /** Casters whose spell was broken off (the 'interrupted' event), and when (the tick): their cast bar shows
    *  "Interrupted" a moment (PLATES.broken s of game time). */
   const broken = new Map<number, number>();
+  let platesTap: { id: number; x: number; t: number; b: number }[] = []; // (and whose: a tap on one is a tap on its enemy)
   let platesAt: { x: number; w: number; t: number; b: number }[] = []; // (where the plates stand on the screen: loot's names keep clear)
   const drawPlates = (tgt: State['enemies'][number] | undefined) => {
     const me = state.player.pos;
@@ -3006,6 +3012,7 @@ async function start() {
       placed.push({ x: at.x, t: at.y - above, b: at.y + tall - above });
       shown.push({ e, at });
     }
+    platesTap = shown.map((o, i) => ({ id: o.e.id, x: o.at.x, t: placed[i].t, b: placed[i].b }));
     platesAt = placed.map(r => ({ ...r, w: PLATES.wide }));
     view.setPlated(shown.map(o => o.e.id));
     // (each keeps the plate it had, so its debuffs' shaking and dropping aren't cut short as others come nearer)

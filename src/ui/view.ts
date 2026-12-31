@@ -38,7 +38,7 @@ import { groom, type Look } from './groom';
 import { dressPerson, personModel, waysOfPerson } from './costume';
 import { rivalGear } from './rivalGear';
 import { DREAM, FOES, GUNSHIP, foeOf, SHIPS } from '../engine/encounters';
-import { DIABLO, blowGround, LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, PUNCHES, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
+import { TAP, DIABLO, blowGround, LEADER, flightOf, type Flight, AWAKEN, ENEMIES, RARE, WANTED, isBoss, PET_FAMILIES, THUNDERCLAP, type EnemyType, type PetFamily, SWING, STRIKE, SWING_CLIPS, PUNCHES, ABILITY_CLIPS, UAL_ATTACKS, type Clip } from '../engine/tuning';
 import { lookOf } from '../engine/maps';
 import { CELL, campFire, cellProps, tarOf, sceneKind, zone, zoneKind, zoneSeed, type Cave, type DungeonKind, type Zone } from '../engine/world';
 import { healersIn } from '../engine/packs';
@@ -125,6 +125,8 @@ interface EnemyView {
   fig: Figure; type: EnemyType; shadow: THREE.Mesh; blaze?: Blaze; // blaze: the flames at its hooves (mounts.ts)
   zone: THREE.Group; zoneFill: THREE.Mesh; holds?: true; // (holds: its bones can be left as they are for a frame, cull.ts)
   nova?: { ring: THREE.Group; fill: THREE.Mesh; move: number; lane: boolean }; // a guardian's area move: the ground it will take, filling as it winds up
+  /** Whether it can be tapped (up, and not hidden), and how far its body reaches either side, m. */
+  tappable?: boolean; wide: number;
   stars: THREE.Group; bar: THREE.Group; barFill: THREE.Mesh; lvl: THREE.Mesh; lvlKey: string; quest: THREE.Mesh; debuffs: THREE.Mesh[]; order: Debuff[]; stk?: number; had?: Map<Debuff, number>; // had: how much of each was left last frame, to see one go on
   // debuffs: the icons over the bar, `order` in the order they went on (at most DEBUFFS_SHOWN) // quest: the sword by its level (one of the quest's mobs)
   /** Animation time saved up while it's far off (its animation is stepped less often there). */
@@ -1193,15 +1195,18 @@ export class View {
     return ray.ray.intersectsBox(new THREE.Box3(new THREE.Vector3(b.x - half, y0, b.z - half), new THREE.Vector3(b.x + half, y0 + 8, b.z + half)));
   }
 
-  /** The enemy drawn nearest a point on the screen (within 56 px of its body), for tapping one to target it. */
+  /** The enemy drawn at a point on the screen (on its body, feet to head, or within TAP.slack px of it), for tapping one to target it. */
   enemyAt(x: number, y: number): number | null {
     const c = this.box;
-    let best: number | null = null, bestD = 56;
+    let best: number | null = null, bestD = 1;
+    const side = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0), on = (v: THREE.Vector3) => { v.project(this.camera); return { x: (v.x + 1) / 2 * c.clientWidth, y: (1 - v.y) / 2 * c.clientHeight, z: v.z }; };
     for (const [id, v] of this.enemies) {
-      if (!v.bar.visible) continue; // (dead, lying)
-      const p = v.fig.root.position.clone(); p.y += v.stars.position.y * 0.5 + heightAt(p.x, p.z); p.project(this.camera);
-      if (p.z > 1) continue;
-      const d = Math.hypot((p.x + 1) / 2 * c.clientWidth - x, (1 - p.y) / 2 * c.clientHeight - y);
+      if (!v.tappable) continue;
+      const at = v.fig.root.position.clone(); at.y += heightAt(at.x, at.z);
+      const foot = on(at.clone()), head = on(at.clone().setY(at.y + v.stars.position.y)), wide = on(at.clone().addScaledVector(side, v.wide));
+      if (foot.z > 1) continue;
+      const ux = head.x - foot.x, uy = head.y - foot.y, k = Math.max(0, Math.min(1, ((x - foot.x) * ux + (y - foot.y) * uy) / (ux * ux + uy * uy || 1)));
+      const d = Math.hypot(foot.x + ux * k - x, foot.y + uy * k - y) / (Math.hypot(wide.x - foot.x, wide.y - foot.y) + TAP.slack); // (by its own size, so a boss doesn't take the taps meant for one before him)
       if (d < bestD) { bestD = d; best = id; }
     }
     return best;
@@ -1690,7 +1695,7 @@ export class View {
     if (slot) for (const b of this.bodies) if (b.slot === slot) b.sinking = true; // (it's back: its old body goes)
     fig.root.rotation.order = 'YXZ'; // (so a thrown one leans back whichever way it faces)
     const [mk, mh] = enemyModel(shape, coatOf(e), ownName(e), e.foe), k = Math.min(2.6, Math.max(0.7, (mh ?? heightOf(mk) ?? 1.9) * (fig.body.userData.grown as number) / 1.9));
-    const v: EnemyView = { id: e.id, sunk: 0, k, slot, fig, type: shape, shadow: this.blob(d.radius * 1.3), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
+    const v: EnemyView = { id: e.id, wide: d.radius, sunk: 0, k, slot, fig, type: shape, shadow: this.blob(d.radius * 1.3), zone, zoneFill, stars, bar, barFill, flashT: 0, animDt: 0, last: '', lastPos: new THREE.Vector2(e.pos.x, e.pos.z), deadT: 0, spawnT: 0, lain: false, lvl, lvlKey: '', quest, debuffs, order: [],
       // (Half of each kind stand about in the library's idle and half in their own, and half fall its way: by id, so a
       // mob keeps its ways while in sight.)
       idle: CLIPS[shape].idle === 'Idle' && e.id % 2 ? has(fig, 'UAL_Idle', 'Idle') : CLIPS[shape].idle,
@@ -1841,6 +1846,7 @@ export class View {
       const chilled = e.slow > 0 && e.state !== 'dead' && CHILLS.has(this.cls);
       const shine = e.state === 'dead' && v.flashT <= 0 && (!!e.loot?.length || !!e.items?.length) && v.deadT >= 0.6; // (a body with loot in it glows, pulsing)
       flash(v.fig, v.flashT > 0 ? 0.55 : shine ? 0.32 + Math.sin(this.time * 3.5) * 0.14 : e.state === 'staggered' ? 0.25 + Math.sin(this.time * 18) * 0.15 : chilled ? 0.22 : 0, shine ? this.lootColour(e) : e.state === 'staggered' && v.flashT <= 0 ? 0xffd040 : chilled && v.flashT <= 0 ? 0x3090ff : 0xffffff);
+      v.tappable = !(e.rival?.cls === 'rogue' && e.state === 'idle') && e.state !== 'dead' && e.state !== 'lying' && e.state !== 'spawn';
       v.bar.visible = !(e.rival?.cls === 'rogue' && e.state === 'idle') && e.state !== 'dead' && e.state !== 'lying' && !this.plated.has(e.id) && !(this.diablo && e.hp >= e.maxHp && !e.lead && !e.rare && !e.named && !isBoss(e.type)); // (in Diablo mode's crowds, only the hurt and the great) (those with a nameplate show it instead: plateAt)
       v.barFill.scale.x = Math.max(0.001, e.hp / e.maxHp);
       // Debuffs on: added to the end of the row as they go on, dropped as they wear off.

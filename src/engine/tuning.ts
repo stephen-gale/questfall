@@ -212,6 +212,13 @@ export const PLAYER = {
 
 /** Auto-aim: the nearest enemy within this range, favouring the one you're pushing towards. */
 export const AIM_RANGE = 4.5;
+/** An enemy tapped too far off to fight is only looked at (its frame shown, no attack) out of a fight, till it's this far off, m. */
+export const LOOK_RANGE = 32;
+/** A swipe left or right in a fight (Steve 2026-12-31): the next or previous target. At least `px` across, `slope` times as far across as up or
+ *  down, within `ms`; where a drag anywhere moves you too (a tablet), it's a swipe only if it's lifted within `flick` ms, and moves you after that. */
+export const SWIPE = { px: 36, slope: 1.5, ms: 400, flick: 200 };
+/** A tap on an enemy lands this many px outside its body, or `plate` outside its nameplate. */
+export const TAP = { slack: 40, plate: 4 };
 
 export const CHARGE = {
   cooldown: 4, first: 0.6, // (first: at level 1, with nothing else to press, × this: Steve's new players)
