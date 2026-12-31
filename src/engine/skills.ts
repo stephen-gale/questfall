@@ -41,7 +41,7 @@ export const lastFew = (n: number) => Math.min(5, Math.round(n / 4));
 /** How long what falls from the sky takes to land, s. */
 export const SKILL_FALL = 0.4;
 /** What a Primary puts in the bar, at rank 1: most of what fills it (RAGE, tuning.ts). */
-export const GIVES = 30;
+export const GIVES = 20;
 /** A target with more than this share of its health left is still one to open on (`fresh`: Ambush). Low enough that a few auto
  *  attacks first, or Cheap Shot, don't spoil it (Steve 2026-12-29). */
 export const FRESH_OVER = 0.75;

@@ -1671,7 +1671,7 @@ in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-hand
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
 | Heroic Strike | 2 | 15 | A blow of its own at once (the trail burns red, with red slashes down): a main-hand swing for +0.9 units more, at a target in reach; it gives no rage.; the swing timer carries on |
-| Charge | 1 | +30 | His first move, the rage builder: costs none, gives 30 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun; starts auto attack. 4 s cooldown (2.4 at level 1) |
+| Charge | 1 | +20 | His first move, the rage builder: costs none, gives 20 (from level 2, when there's Heroic Strike to spend it on). Rushes an enemy up to 14 m away (however close) at 24 m/s (invulnerable), 30 damage and a 1.1 s stun; starts auto attack. 4 s cooldown (2.4 at level 1) |
 | Cleave | 8 | 20 | A blow of its own at once (a green trail and a wide green sweep): a main-hand swing at four enemies within 2.8 m for +1.08 units more; it gives no rage |
 | Rend | 4 | 10 | A bleed on your target (Rend's icon as a debuff over its health bar while it lasts): 4 ticks of 0.4 units, the first at once, then every second. Each tick has a 15% chance to ready Overpower (WoW's Taste for Blood) |
 | Sunder Armor | 14 | 0 | A passive (no button): every Heroic Strike cracks its target's armour: it takes 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh (its icon a debuff over its health bar, with the number of stacks on it) |
@@ -1682,7 +1682,7 @@ in units of a normal swing (43 at level 1): ×1.3 with a shield, ×1.65 two-hand
 | Whirlwind | 16 | 25 | One great spin: 3.6 units to everything within 4 m. 8 s cooldown (Bladestorm is the one that goes on) |
 | Victory Rush | 20 | 20 | 1.6 units; heals 12% of your health. 6 s cooldown |
 | Mortal Strike | 28 | 30 | 5 units. 6 s cooldown |
-| Heroic Leap | 36 | +30 | 1.2 units to everything within 4.5 m of the target; stunned 0.6 s (not bosses); you leap to it. Range 12 m. 5 s cooldown, 2 charges |
+| Heroic Leap | 36 | +20 | 1.2 units to everything within 4.5 m of the target; stunned 0.6 s (not bosses); you leap to it. Range 12 m. 5 s cooldown, 2 charges |
 | Intimidating Shout | 40 | 15 | Everything within 6 m; stunned 3 s (not bosses). 15 s cooldown |
 | Concussion Blow | 44 | 15 | 2 units; stunned 4 s (not bosses). 12 s cooldown |
 | Bladestorm | 50 | 40 | Goes with you: 8 ticks, 0.4 s apart, 1 units to everything within 5 m. 20 s cooldown |
@@ -1721,7 +1721,7 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
 | Arcane Shot | 2 | 15 | As Heroic Strike: an arrow of its own at once, the shot +0.9 units more; it gives no Focus |
-| Concussive Shot | 1 | +30 | As Charge: costs none, gives 30 Focus (from level 2). 0.9 units, and the target does everything at 55% speed for 4 s ("Dazed"). 4 s cooldown (2.4 at level 1) |
+| Concussive Shot | 1 | +20 | As Charge: costs none, gives 20 Focus (from level 2). 0.9 units, and the target does everything at 55% speed for 4 s ("Dazed"). 4 s cooldown (2.4 at level 1) |
 | Multi-Shot | 16 | 20 | As Cleave: at once, an arrow each at her target and the 4 nearest others within 7 m of it, each 150% of the shot; no Focus |
 | Serpent Sting | 4 | 10 | Poison on her target (its icon as a debuff): 4 ticks of 0.4 units, the first at once, then every second |
 | Hunter's Mark | 14 | 0 | A passive (no button), as Sunder Armor: every Arcane Shot marks its target: it takes 4% more from everything for 20 s, up to 5 stacks (20%), each blow starting the time afresh (its icon a debuff) |
@@ -1735,7 +1735,7 @@ bar and rules, its own colour). Drawn with the KayKit Rogue: her hood is her hel
 | Explosive Shot | 24 | 25 | 2.4 units to everything within 3.5 m of the target; half as much again on whatever is slowed (Frost Trap, Concussive Shot, Disengage). 4 s cooldown, 2 charges |
 | Kill Command | 28 | 20 | 3.7 units; dealt by the pet. 6 s cooldown, 2 charges |
 | Volley | 32 | 30 | On the ground: 6 ticks, 0.5 s apart, 0.8 units to everything within 5 m. 8 s cooldown |
-| Disengage | 36 | +30 | 1.4 units to everything within 4 m of the target; slowed 4 s; you spring back. 5 s cooldown, 2 charges |
+| Disengage | 36 | +20 | 1.4 units to everything within 4 m of the target; slowed 4 s; you spring back. 5 s cooldown, 2 charges |
 | Bestial Wrath | 44 | 25 | The pet's next 10 attacks hit 60% harder. 20 s cooldown |
 | Chimera Shot | 50 | 35 | 6 units; starts every damage over time of yours on it afresh. 8 s cooldown |
 
@@ -1762,7 +1762,7 @@ spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
 | Fire Blast | 2 | 15 | As Arcane Shot: an instant blast of fire, the shot +0.9 units; it gives no Mana |
-| Frostbolt | 1 | +30 | As Concussive Shot: costs none, gives 30 Mana (from level 2). 0.9 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 4 s cooldown (2.4 at level 1) |
+| Frostbolt | 1 | +20 | As Concussive Shot: costs none, gives 20 Mana (from level 2). 0.9 units, and the target is **chilled**: everything it does at 55% speed for 4 s. 4 s cooldown (2.4 at level 1) |
 | Arcane Missiles | 10 | 20 | **Channelled**, 1.75 s: five violet missiles at her target, one every 0.35 s, each 180% of a shot |
 | Ignite | 4 | 10 | As Serpent Sting: her target burns (its icon as a debuff), 4 ticks of 0.4 units, the first at once, then every second |
 | Fire Vulnerability | 14 | 0 | A passive, as Hunter's Mark: every Fire Blast leaves its target taking 4% more from everything (her spells and bolts alike) for 20 s, up to 5 stacks (20%), each blow starting the time afresh |
@@ -1774,7 +1774,7 @@ spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is 
 | Cone of Cold | 14 | 15 | 1.7 units to everything within 5.5 m; slowed 6 s. 5 s cooldown |
 | Mana Shield | 20 | 20 | A shield of 20% of your health, till broken. 12 s cooldown |
 | Blizzard | 28 | 25 | On the ground: 7 ticks, 0.5 s apart, 0.5 units to everything within 5 m, slowed 2 s. 8 s cooldown |
-| Blink | 36 | +30 | 1.4 units; you spring back. 5 s cooldown, 2 charges |
+| Blink | 36 | +20 | 1.4 units; you spring back. 5 s cooldown, 2 charges |
 | Flamestrike | 40 | 20 | 1.6 units to everything within 4 m of the target; 4 ticks, 1 s apart, of 0.3 units. 6 s cooldown, 2 charges |
 | Presence of Mind | 44 | 20 | Your next 10 auto attacks hit 45% harder. 15 s cooldown |
 | Meteor | 50 | 35 | 5 units to everything within 5 m of the target; stunned 1 s (not bosses). 15 s cooldown |
@@ -1850,7 +1850,7 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 
 | Ability | Level | Focus | Effect |
 |---|---|---|---|
-| Cheap Shot | 1 | +30 | As Charge: her big button, the Focus builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 4 s cooldown (2.4 at level 1) |
+| Cheap Shot | 1 | +20 | As Charge: her big button, the Focus builder. Rushes an enemy up to 14 m away and stuns it 1.1 s. 4 s cooldown (2.4 at level 1) |
 | Sinister Strike | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
 | Blade Flurry | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.99 units |
 | Garrote | 4 | 10 | As Rend: her target bleeds, 8 ticks of 0.5 units, the first at once, then every second, on the one target; laid again it starts afresh |
@@ -1865,7 +1865,7 @@ bow); her hood is her helm. She learns her abilities and talents at the city's *
 | Vanish | 22 | 0 | Everything after her loses her for 6 s or till she strikes, and stands where it is; shots in the air at her are lost. Ambush is ready at once and hits as on a healthy enemy. If it runs out, those within half the usual distance (and any boss) find her again, the rest go home. 20 s cooldown |
 | Envenom | 24 | 25 | 1.8 units; +1.6 units if her Garrote is on it; all of it 40% more while Instant Poison is on her weapons. 4 s cooldown |
 | Gouge | 30 | 10 | 1.5 units; stunned 4 s (not bosses). 10 s cooldown |
-| Shadowstep | 36 | +30 | 1.4 units; stunned 0.6 s (not bosses); you appear behind it. Range 12 m. 5 s cooldown, 2 charges |
+| Shadowstep | 36 | +20 | 1.4 units; stunned 0.6 s (not bosses); you appear behind it. Range 12 m. 5 s cooldown, 2 charges |
 | Killing Spree | 50 | 40 | 4.5 units to up to 7 enemies within 6 m of the target. Range 8 m. 18 s cooldown |
 
 ## Priest
@@ -1877,7 +1877,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Smite | 1 | +30 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot, but light that strikes the target where it stands, 0.1 s from the press, nothing flying to it (Steve 2026-12-31): gives Mana, 0.9 units, and its target **slowed** to 55% for 4 s. 4 s cooldown (2.4 at level 1) |
+| Smite | 1 | +20 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot, but light that strikes the target where it stands, 0.1 s from the press, nothing flying to it (Steve 2026-12-31): gives Mana, 0.9 units, and its target **slowed** to 55% for 4 s. 4 s cooldown (2.4 at level 1) |
 | Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. 40% harder on an enemy with Shadow Word: Pain |
 | Holy Nova | 14 | 20 | As Multi-Shot: light on her target and everything within 5 m of it, each 165% of a shot |
 | Shadow Word: Pain | 4 | 10 | On her target: 10 ticks of 0.28 units, the first at once, then every second |
@@ -1891,7 +1891,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 | Flash Heal | 16 | 25 | Heals 22% of your health. 8 s cooldown |
 | Shadow Word: Death | 24 | 20 | 4 units. 6 s cooldown, 2 charges |
 | Mind Sear | 22 | 25 | On the ground: 6 ticks, 0.45 s apart, 0.75 units to everything within 5 m. 7 s cooldown |
-| Penance | 36 | +30 | 1.6 units; heals 4% of your health. 5 s cooldown, 2 charges |
+| Penance | 36 | +20 | 1.6 units; heals 4% of your health. 5 s cooldown, 2 charges |
 | Power Infusion | 44 | 20 | Your next 10 auto attacks hit 45% harder. 15 s cooldown |
 | Halo | 50 | 40 | 3.8 units to everything within 8 m; heals 15% of your health. 15 s cooldown |
 
@@ -1904,7 +1904,7 @@ the walls, `src/engine/town.ts`).
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Death Coil | 1 | +30 | His big button, as Concussive Shot: gives Mana, 0.9 units, and its target **cowers** (slowed to 55% for 4 s). 4 s cooldown (2.4 at level 1) |
+| Death Coil | 1 | +20 | His big button, as Concussive Shot: gives Mana, 0.9 units, and its target **cowers** (slowed to 55% for 4 s). 4 s cooldown (2.4 at level 1) |
 | Shadow Bolt | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units |
 | Rain of Fire | 16 | 20 | As Multi-Shot: fire on his target and everything within 5 m of it, each 195% of a shot. A fireball comes down out of the sky on each, the target's 0.4 s after the cast and the others' one after another, all by 0.8 s (`ARPG.rain`) |
 | Corruption | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
@@ -1918,7 +1918,7 @@ the walls, `src/engine/town.ts`).
 | Drain Life | 10 | 20 | **Channelled**, 2 s: five pulls 0.4 s apart, each 0.98 units and healing 3.5% of your health. 4 s cooldown |
 | Curse of Agony | 20 | 15 | 10 ticks, 1 s apart, each harder than the last: 0.28 units in the middle, 0.05 at first, 0.51 at the end |
 | Seed of Corruption | 28 | 25 | 1.3 units to everything within 4.5 m of the target; 4 ticks, 1 s apart, of 0.3 units. 5 s cooldown, 2 charges |
-| Chaos Bolt | 36 | +30 | 1.4 units; +0.4 units for each bleed, poison or burn of yours on it. 5 s cooldown |
+| Chaos Bolt | 36 | +20 | 1.4 units; +0.4 units for each bleed, poison or burn of yours on it. 5 s cooldown |
 | Soul Fire | 42 | 35 | 6 units; 30% more while Immolate burns the target. 8 s cooldown |
 | Inferno | 50 | 40 | 3.2 units to everything within 5 m of the target; On the ground: 6 ticks, 0.6 s apart, 0.4 units to everything within 5 m; stunned 1.5 s (not bosses). 18 s cooldown |
 
@@ -1948,7 +1948,7 @@ Night Elf (and the cattle-folk once there are some). She learns her talents at t
 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
-| Pounce | 1 | +30 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun. 4 s cooldown (2.4 at level 1) |
+| Pounce | 1 | +20 | Her big button, as Charge: rushes an enemy up to 14 m away, 30 damage and a 1.1 s stun. 4 s cooldown (2.4 at level 1) |
 | Claw | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units |
 | Swipe | 6 | 20 | As Cleave: four enemies within 2.8 m, +0.9 units |
 | Rake | 4 | 10 | 0.8 units, and her target bleeds: 4 ticks of 0.3 units, the first at once, then every second |
@@ -1961,7 +1961,7 @@ Night Elf (and the cattle-folk once there are some). She learns her talents at t
 | Rip | 16 | 20 | 10 ticks, 1 s apart, of 0.45 units: the long bleed, for what takes a while to kill |
 | Frenzied Regeneration | 20 | 25 | Heals 22% of your health. 8 s cooldown |
 | Thrash | 28 | 25 | 2 units to everything within 4.5 m; 5 ticks, 1 s apart, of 0.4 units. 6 s cooldown |
-| Wild Charge | 36 | +30 | 1.3 units; slowed 5 s; you leap to it. Range 12 m. 5 s cooldown, 2 charges |
+| Wild Charge | 36 | +20 | 1.3 units; slowed 5 s; you leap to it. Range 12 m. 5 s cooldown, 2 charges |
 | Savage Roar | 44 | 20 | Your next 14 auto attacks hit 50% harder. 12 s cooldown |
 | Berserk | 50 | 40 | Goes with you: 8 ticks, 0.4 s apart, 1 units to everything within 5 m. 20 s cooldown |
 
@@ -1976,7 +1976,7 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Hammer of Justice | 1 | +30 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun. 4 s cooldown (2.4 at level 1) |
+| Hammer of Justice | 1 | +20 | His big button, the Mana builder: thrown up to 14 m, 30 damage and a 1.1 s stun. 4 s cooldown (2.4 at level 1) |
 | Judgement | 2 | 15 | As Heroic Strike: a blow at once, +0.9 units. 60% harder on a stunned enemy |
 | Seal of Command | 6 | 20 | As Cleave: four enemies within 2.8 m, +1.44 units |
 | Consecration | 4 | 15 | Holy fire on the ground at his feet: 4 ticks of 0.49 units, 0.9 s apart, to everything within 4 m, each healing 1% of his health while he stands on it |
@@ -1989,7 +1989,7 @@ Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church
 | Divine Storm | 18 | 25 | 2.5 units to everything within 4 m; heals 8% of your health. 6 s cooldown, 2 charges |
 | Avenger's Shield | 28 | 25 | 2.1 units to up to 4 enemies within 6 m of the target; stunned 1.5 s (not bosses); a shield of 15% of your health, till broken. Range 12 m. 8 s cooldown |
 | Exorcism | 32 | 20 | 3.4 units. Range 12 m. 6 s cooldown, 2 charges |
-| Crusader Strike | 36 | +30 | 2.6 units; heals 5% of your health. 4 s cooldown |
+| Crusader Strike | 36 | +20 | 2.6 units; heals 5% of your health. 4 s cooldown |
 | Divine Shield | 42 | 30 | A shield of 30% of your health, till broken. 18 s cooldown |
 | Avenging Wrath | 50 | 30 | Your next 15 auto attacks hit 40% harder. 18 s cooldown |
 
@@ -2012,7 +2012,7 @@ He works as the Warrior does move for move (`TWIN`), with four things of his own
 
 | Move | Level | Runic Power | What it does |
 |---|---|---|---|
-| Death Grip | 1 | +30 | As Charge (range, stun, cooldown), but it drags the enemy to him in place of a rush; a boss only takes the blow and the stun |
+| Death Grip | 1 | +20 | As Charge (range, stun, cooldown), but it drags the enemy to him in place of a rush; a boss only takes the blow and the stun |
 | Frost Strike | 2 | 15 | As Heroic Strike |
 | Plague Strike | 4 | 10 | As Rend: a sickness, not a bleed |
 | Hungering Cold | 6 | 20 | 2.88 units to everything within 5 m, frozen for 3 s (stunned; not bosses), and at 55% speed for 10 s. 12 s cooldown |
@@ -2026,7 +2026,7 @@ He works as the Warrior does move for move (`TWIN`), with four things of his own
 | Mind Freeze | 26 | 0 | As Pummel: breaks off his target's spell, 6 s without casting |
 | Howling Blast | 28 | 25 | Within 10 m: 2.1 units to everything within 5 m of the target, each left with a disease: 4 ticks, 1 s apart, of 0.35 units (Death Strike and Obliterate do more for it). 6 s cooldown, 2 charges |
 | Soul Reaper | 34 | 0 | As Execute: only on a target under 20% health, 3 units |
-| Obliterate | 36 | +30 | The other big button: 1.4 units, 0.4 more for each sickness. 5 s cooldown, 2 charges |
+| Obliterate | 36 | +20 | The other big button: 1.4 units, 0.4 more for each sickness. 5 s cooldown, 2 charges |
 | Death Coil | 40 | 20 | A bolt flying to a target within 12 m: 2.4 units, then 0.4 a second for 4 s. 6 s cooldown |
 | Army of the Dead | 50 | 40 | 0.95 units within 5 m of him, 8 times over 3.2 s, going with him. 20 s cooldown |
 
@@ -2040,7 +2040,7 @@ sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Taur
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Frost Shock | 1 | +30 | His big button, as Concussive Shot: gives Mana, 0.9 units, and its target **frozen** (slowed to 55% for 4 s). 4 s cooldown (2.4 at level 1) |
+| Frost Shock | 1 | +20 | His big button, as Concussive Shot: gives Mana, 0.9 units, and its target **frozen** (slowed to 55% for 4 s). 4 s cooldown (2.4 at level 1) |
 | Lightning Bolt | 2 | 15 | As Arcane Shot: the shot +0.9 units |
 | Chain Lightning | 16 | 20 | As Multi-Shot: his target and the nearest others round it (5 in all), each 135% of a shot |
 | Flame Shock | 4 | 10 | As Serpent Sting: 4 ticks of 0.4 units, the first at once, then every second |
@@ -2054,7 +2054,7 @@ sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Taur
 | Healing Stream Totem | 18 | 20 | On the ground: 6 ticks, 1.5 s apart, 4% of your health while you're within 6 m. 12 s cooldown |
 | Lava Burst | 28 | 30 | 3 units; +1.8 units for each bleed, poison or burn of yours on it. 6 s cooldown, 2 charges |
 | Windfury | 32 | 20 | Your next 10 auto attacks hit 70% harder. 15 s cooldown |
-| Thunderstorm | 36 | +30 | 1.4 units to everything within 5.5 m of the target; slowed 4 s. 5 s cooldown |
+| Thunderstorm | 36 | +20 | 1.4 units to everything within 5.5 m of the target; slowed 4 s. 5 s cooldown |
 | Healing Wave | 42 | 30 | Heals 40% of your health. 14 s cooldown |
 | Earthquake | 50 | 40 | On the ground: 8 ticks, 0.4 s apart, 1.9 units to everything within 6 m, slowed 2 s. 15 s cooldown |
 
@@ -2112,11 +2112,11 @@ Form), Focus (Hunter, Rogue, Druid in Cat Form), Mana (Mage, Priest, Warlock,
 Paladin, Shaman) and Runic Power (Death Knight) differ in name and colour alone. All are **0–100**, and none before level 2
 (nothing to spend it on).
 
-- **The Primary fills most of it** (the big button): **30** a press (`GIVES`, `src/engine/skills.ts`), 1 more a rank, so about two
-  moves' worth every 4 or 5 s. Talents that give more have the Primary give it.
+- **The Primary fills most of it** (the big button): **20** a press (`GIVES`, `src/engine/skills.ts`), 1 more a rank, so about one
+  move's worth every 4 or 5 s (Steve 2026-12-31: slower for every class, as the bar was nearly always full and the Primary not worth pressing). Talents that give more have the Primary give it.
 - **Fighting fills the rest** (Steve 2026-12-28: "Resource should accumulate on auto attack hits and taking damage"; `RAGE`,
-  `src/engine/tuning.ts`): an auto attack that lands gives **2.5** for each second between that hand's swings (so 2.5 a second
-  whatever the weapon; the off hand half as much; attack speed brings more), and a blow taken or blocked **2**. One that misses, or
+  `src/engine/tuning.ts`): an auto attack that lands gives **1.25** for each second between that hand's swings (so 1.25 a second
+  whatever the weapon; the off hand half as much; attack speed brings more), and a blow taken or blocked **1**. One that misses, or
   that you dodge or parry, gives nothing.
 - Nothing comes by itself, in a fight or out of one, nor from crits or kills.
 - It never drains: what's left after a fight is there for the next.

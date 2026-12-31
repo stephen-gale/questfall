@@ -607,7 +607,7 @@ export const LEVEL_GAP = {
  *  on auto attack hits and taking damage"): an auto attack that lands gives `swing` for each second between that hand's swings (so
  *  much the same whatever the weapon; the off hand half), a blow taken or blocked `hit`. Nothing by time, crits or kills; talents
  *  may have the Primary give more (Effects.rageGain). It never drains (docs/design.md). */
-export const RAGE = { max: 100, swing: 2.5, off: 0.5, hit: 2 };
+export const RAGE = { max: 100, swing: 1.25, off: 0.5, hit: 1 };
 export type Resource = 'dread' | 'rage' | 'focus' | 'mana';
 export const resourceOf = (cls: ClassKey | undefined, style: Style): Resource => cls === 'dreadknight' ? 'dread' : cls === 'archer' || cls === 'rogue' || (cls === 'druid' && style === 'two') ? 'focus' : !cls || cls === 'knight' || cls === 'druid' ? 'rage' : 'mana';
 /** This character's global cooldown, s (`paced`: State.paced). */
