@@ -93,7 +93,7 @@ import { Wildlife } from './wildlife';
 import { Weather } from './weather';
 import { BOOT, HOOF, PAW, Prints } from './prints';
 import { smokeAt } from './vapours';
-import { Ambient, BLOB, BLOB_MAT, GFX, RES_RATIO, SHADOW_MAP, TABLET, U, applyLook, aimAt, applyTone, blobMesh, flatDisc, ON_GROUND, gradeColour, markMob, outlineFor, quickShaders } from './gfx';
+import { Ambient, BLOB, BLOB_MAT, GFX, OUT, RES_RATIO, SHADOW_MAP, TABLET, U, applyLook, aimAt, applyTone, blobMesh, flatDisc, ON_GROUND, gradeColour, markMob, outlineFor, quickShaders } from './gfx';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerpAngle = (a: number, b: number, t: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -1082,10 +1082,9 @@ export class View {
     const sun = new THREE.DirectionalLight(0xffe8c4, 2.9);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
-    Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 26, bottom: -14, near: 1, far: 70 });
     sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.05;
     this.scene.add(sun, sun.target);
-    this.sun = sun;
+    this.sun = sun; this.castAs();
     this.scene.add(this.ambient.points);
     this.scene.add(this.sky.group); // (the sky dome and the far skyline: sky.ts)
     setTerrain(this.renderer, seed, zone(seed)); // (the hills: before the world's built on them)
@@ -1150,8 +1149,7 @@ export class View {
       const size = SHADOW_MAP[q];
       this.renderer.shadowMap.type = q === 'low' ? THREE.BasicShadowMap : THREE.PCFShadowMap;
       if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; }
-      Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 26, bottom: -14, far: 70 });
-      sun.shadow.camera.updateProjectionMatrix();
+      this.castAs();
     }
     // With no shadows from the sun, the soft blob under each figure darkens to stand in for them.
     BLOB_MAT.opacity = q === 'off' ? BLOB.off : BLOB.on; shadeStrength(q === 'off' ? 1 : 0.4); // (and the scenery's: shade.ts)
@@ -1828,7 +1826,7 @@ export class View {
       // (Far off, a mob's animation is stepped every second or fourth frame, with the time saved up, so the many more in
       // sight since the view went further cost little: at that size nobody sees the difference.)
       v.animDt += dt;
-      const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), idler = crowd > 1 && (e.state === 'idle' || e.state === 'chase' || e.state === 'home') && v.flashT <= 0 && !v.jolt && v !== this.aimed, every = Math.max(far > 75 ? 4 : far > 45 ? 2 : 1, idler ? crowd : 1);
+      const far = Math.hypot(x - this.camera.position.x, z - this.camera.position.z), idler = crowd > 1 && (e.state === 'idle' || e.state === 'chase' || e.state === 'home') && v.flashT <= 0 && !v.jolt && v !== this.aimed, off = Math.max(1, this.away * 0.7) /* (zoomed out past 70%, the camera's no nearer than 47 m to anyone) */, every = Math.max(far > 75 * off ? 4 : far > 45 * off ? 2 : 1, idler ? crowd : 1);
       if (idler && !v.holds) { holds(v.fig.root); v.holds = true; }
       v.fig.root.userData.held = idler && v.fig.root.visible && (this.frameN + e.id) % every !== 0;
       if (v.fig.root.visible && (this.frameN + e.id) % every === 0) {
@@ -1873,7 +1871,7 @@ export class View {
     this.world.update(px, pz);
     this.rift.update(realDt, this.camera);
     // The sun (and its shadow map) follows the warrior; snapped to texels so shadows don't shimmer as you move.
-    const snap = 40 / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
+    const snap = 40 * OUT.value / this.sun.shadow.mapSize.x, sx = Math.round(px / snap) * snap, sz = Math.round(pz / snap) * snap;
     this.sun.position.set(sx - 8, 26, sz + 6); // high, a little west: short midday shadows
     this.sun.target.position.set(sx, 0, sz - 4);
     this.fx.dings.update(this.renderer.domElement.height, Math.max(0, 1 - Math.hypot(p1.vel.x, p1.vel.z) / 2)); this.fx.update(realDt); this.fx.ripples.update(dt); this.lava.update(px, pz, dt); this.tar.update(px, pz, dt);
@@ -2495,7 +2493,11 @@ export class View {
     this.eye.again();
   }
   /** How far out the camera sits: 1 as designed, less is closer (1 / Settings → Zoom). */
-  zoom = 1;
+  get zoom() { return this.away; }
+  set zoom(z: number) { if (z === this.away) return; this.away = z; OUT.value = Math.max(1, z); this.castAs(); this.eye.again(); }
+  private away = 1;
+  /** The sun's shadows fall as far as the screen shows. */
+  private castAs() { const c = this.sun.shadow.camera, k = OUT.value; Object.assign(c, { left: -20 * k, right: 20 * k, top: 26 * k, bottom: -14 * k, near: 1, far: 70 }); c.updateProjectionMatrix(); }
   /** The way the camera looks (radians, as the engine's facing: 0 = +z), eased round behind him. */
   camYaw = Math.PI;
   private lastCam = new THREE.Vector3();

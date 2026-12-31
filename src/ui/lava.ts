@@ -3,7 +3,7 @@
 // Two draws, the bubbles (domes) and all the rest (cards), and none where there's no lava by.
 import * as THREE from 'three';
 import { CELL } from '../engine/world';
-import { GFX } from './gfx';
+import { GFX, OUT } from './gfx';
 import { flashLight } from './light';
 
 /** `bubbles`, `sparks`: how many at once where it's all lava; `every`: how often one is looked for (s); `swell`: how long one takes to come up (s); `big`: how many of
@@ -108,7 +108,7 @@ export class LavaLife {
   }
   /** Somewhere in sight to look for one: as often lava as there's lava about, so a small pool has fewer. */
   private spot(x: number, z: number, r: number) {
-    const [across, far, by] = LIFE.view, p = { x: x + (Math.random() * 2 - 1) * across, z: z + far + Math.random() * (by - far) };
+    const [across, far, by] = LIFE.view, o = OUT.value, p = { x: x + (Math.random() * 2 - 1) * across * o, z: z + (far + Math.random() * (by - far)) * o };
     return this.molten(p.x, p.z, r) ? p : null;
   }
   private card(c: Card) { if (this.cards.length < CARDS - LIFE.bubbles) this.cards.push(c); }
