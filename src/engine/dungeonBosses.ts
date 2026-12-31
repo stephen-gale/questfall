@@ -67,7 +67,7 @@ export type DungeonBossId = 'oggleflint' | 'jergosh' | 'bazzalan'
 const BODIES = {
   man: [0.56, 1.9, 0.95, 3.6, 950, 21], heavy: [0.62, 2.1, 1.1, 3.1, 1150, 24], caster: [0.56, 1.8, 1.05, 3.1, 850, 19], big: [0.8, 2.6, 1.2, 3.1, 1150, 25], giant: [1.13, 3.1, 1.4, 2.4, 1250, 28],
   trogg: [0.66, 2.1, 1.05, 3.3, 1000, 22], goblin: [0.52, 1.7, 0.85, 3.8, 850, 19], murloc: [0.56, 1.9, 0.85, 3.7, 900, 20], worgen: [0.73, 2.1, 0.9, 4, 1050, 23], wolf: [0.6, 1.8, 0.8, 4.6, 1000, 22], boar: [0.75, 2.2, 1, 4.2, 1150, 24],
-  turtle: [1.1, 2.5, 1.1, 2.6, 1250, 23], lizard: [1.4, 3, 1.1, 3.4, 1300, 26], threshadon: [1.13, 3, 1.15, 3.2, 1200, 25], bot: [0.95, 2.6, 1.15, 2.8, 1150, 24], spiderbot: [0.95, 2.5, 1.05, 3.4, 1150, 23], shapeless: [0.86, 2.3, 1.05, 2.9, 1150, 22],
+  turtle: [1.1, 2.5, 1.1, 2.6, 1250, 23], lizard: [1.4, 3, 1.1, 3.4, 1300, 26], tyrant: [1.85, 3.8, 1.1, 3.4, 1300, 26], threshadon: [1.13, 3, 1.15, 3.2, 1200, 25], bot: [0.95, 2.6, 1.15, 2.8, 1150, 24], spiderbot: [0.95, 2.5, 1.05, 3.4, 1150, 23], shapeless: [0.86, 2.3, 1.05, 2.9, 1150, 22],
 } satisfies Record<string, [number, number, number, number, number, number]>;
 type Body = keyof typeof BODIES;
 type Shot = NonNullable<EnemyDef['ranged']>['shot'];
@@ -330,7 +330,7 @@ export const DUNGEON_BOSSES: Record<DungeonBossId, Guardian> = {
   // Drak'Tharon Keep, the Violet Hold and Gundrak.
   trollgore: boss('draktharon', 'Trollgore', 'diretroll', 'giant', [blow('Crush', 'earth', 1.6, 8), nova('Corpse Explode', 'blood', 1.4, 5, 11), blow('Infected Wound', 'venom', 1.4, 13), call('Summon Invaders', 'blood', 'drakkari', 2, [0.7, 0.35], 'Drakkari Invader')]),
   novos: boss('draktharon', 'Novos the Summoner', 'lich', 'big', [bolt('Arcane Blast', 'storm', 'moonfire', 1.5, 7), nova('Blizzard', 'frost', 1.4, 5.6, 11), nova('Wrath of Misery', 'venom', 1.2, 4.8, 14), call('Summon Minions', 'venom', 'mossflayer', 2, [0.75, 0.4], 'Risen Drakkari Warrior')], { shot: 'moonfire' }),
-  kingdred: boss('draktharon', 'King Dred', 'trex', 'lizard', [blow('Grievous Bite', 'blood', 1.6, 8), nova('Bellowing Roar', 'storm', 1, 5.8, 15), blow('Mangling Slash', 'blood', 1.5, 11), call('Raptor Call', 'earth', 'velociraptor', 1, [0.7, 0.35], 'Drakkari Gutripper')]),
+  kingdred: boss('draktharon', 'King Dred', 'trex', 'tyrant', [blow('Grievous Bite', 'blood', 1.6, 8), nova('Bellowing Roar', 'storm', 1, 5.8, 15), blow('Mangling Slash', 'blood', 1.5, 11), call('Raptor Call', 'earth', 'velociraptor', 1, [0.7, 0.35], 'Drakkari Gutripper')]),
   erekem: boss('violethold', 'Erekem', 'arakkoamage', 'big', [bolt('Lightning Bolt', 'storm', 'lightning', 1.4, 7), heal('Chain Heal', 'water', 0.1), blow('Stormstrike', 'storm', 1.5, 9)], { shot: 'lightning' }),
   moragg: boss('violethold', 'Moragg', 'deathwatcher', 'giant', [bolt('Ray of Pain', 'blood', 'shadow', 1.4, 7), nova('Ray of Suffering', 'venom', 1.2, 5.6, 10), bolt('Optic Link', 'storm', 'lightning', 1.6, 13)]),
   ichoron: boss('violethold', 'Ichoron', 'waterrevenant', 'big', [nova('Water Bolt Volley', 'water', 1.3, 6, 9), blow('Water Blast', 'water', 1.6, 8), enrage('Frenzy', 'water')]),
