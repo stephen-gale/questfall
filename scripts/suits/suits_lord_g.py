@@ -20,7 +20,7 @@ def folds(w, x0, x1, y0, y1, n, seed, w_=8):
     g = np.random.default_rng(seed); [S(f'~{x:.0f},{y0+g.uniform(0, 8):.0f} {x+g.uniform(-4, 4):.0f},{(y0+y1)/2:.0f} {x+g.uniform(-3, 3):.0f},{y1-g.uniform(0, 8):.0f}', w_ * g.uniform(.6, 1.2), .35, .42) for x in np.linspace(x0, x1, n)]
 
 # ── Darkmaster Gandling ──────────────────────────────────────────────────────────────────────────────────────────────────────
-STEP[0] = (9, 10)
+STEP[0] = (16, 17)
 with suit('cloth972', 'mage'):   # black and slate, stripes of teal, ribs of ivory down the breast, sleeves plated in steel, a skull at the belt; a veil and a gilded crown between antlers
     BK_, SL, SI, TE, ED, IV, ST, WH = c_('20242e'), c_('5c6a74'), c_('2c3640'), c_('1f86a4'), c_('a898a4'), 'bone:d4c8c0', 'steel:98a4ac', c_('d4ccd0')
     YG, DM, VE = 'gold:c4c034', 'steel:4c4648', c_('54404e')
@@ -140,7 +140,7 @@ with suit('cloth974', 'mage'):   # black with a dead violet light in it, gold at
         [l1(q, 2.4, c_('d0a898')) for z in ('~44,22 46,30 42,36 45,44', '~44,54 38,56 41,64 34,66', '~24,68 27,76 18,75 14,70') for q in (z, neg(z))]
 
 # ── Grand Widow Faerlina ────────────────────────────────────────────────────────────────────────────────────────────────────
-STEP[0] = (9, 10)
+STEP[0] = (16, 17)
 with suit('cloth976', 'mage'):   # silk of burnt orange and sea green running together like poison, black under it; shoulders with eyes in them and a spider's banded horns; an amber haze behind her
     OR, RU, GR, NB, GC, PU = c_('c06c1c'), c_('6c280e'), c_('348c70'), c_('100c14'), c_('e09a2c'), c_('5c3050')
     SKF = c_('8a5a38')
