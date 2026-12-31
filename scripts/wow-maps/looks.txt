@@ -7,74 +7,110 @@
 # `~` are those checked only as a kind, in whatever place it was first built for, and not yet against that place's own. None may be owed in a place added after 2026-12-28.
 
 @plains
-~ murloc gnoll wolf boar tarantula bear
+gnoll riverpawoutrunner = Riverpaw Outrunner 512: hyena's head, spots down the back, stoop, bracers, leather breeches, clawed feet, red and brown and dark brown in all
+~ murloc wolf boar tarantula bear
 
 @haunted
-~ worgen zombie ogre woodbandit spider worg ghoul wolf abomination banditmage brute ogremage
+wolf youngblackravager = Young Black Ravager 246: shaggy ruff, long muzzle, pricked ears, bushy tail, dark purple and black in all
+zombie rottedone = Rotted One 137: long lank hair, bared teeth, bandaged arms, long red claws, open ribs, crouch, brown and red and orange in all
+worg starvingdirewolf = Starving Dire Wolf 801: shaggy ruff, long muzzle, pricked ears, bushy tail, dark grey and grey and pale in all
+~ worgen ogre woodbandit spider ghoul abomination banditmage brute ogremage
 
 @westfall
-~ woodbandit gnoll murloc zombie harvestgolem vulture boar ghoul kobold gnollbrute minion banditmage roc
+zombie undeadexcavator = Undead Excavator 10630: long lank hair, bared teeth, bandaged arms, long red claws, open ribs, crouch, dark teal and green and teal in all
+~ woodbandit gnoll murloc harvestgolem vulture boar ghoul kobold gnollbrute minion banditmage roc
 
 @redridge
-~ gnoll orc murloc orccaster spiderlurker boar vulture gnollmystic gnollbrute tideseer blackwhelp
+gnoll redridgebasher = Redridge Basher 609: hyena's head, spots down the back, stoop, bracers, leather breeches, clawed feet, red and brown and orange and dark brown in all
+~ orc murloc orccaster spiderlurker boar vulture gnollmystic gnollbrute tideseer blackwhelp
 
 @dunmorogh
 ~ trogg wolf yeti boar ironguard frostsaber bear
 
 @lochmodan
 frenzy frenzy = Loch Frenzy 1004: toothy jaw jutting under, teal head and back, orange flanks, lure on a long stalk, tall back fin, spined orange fan tail, spined side fins
-~ kobold ogre ironguard boar crocolisk vulture spiderlurker bear tarantula troggcaster rockcaller firebinder ogremage
+ogremage mogroshshaman = Mo'grosh Shaman 1045: two heads each with a horn, bare belly, cloth bands on the arms, broad loincloth, great bare feet, grey and pale tan and teal and brown in all
+~ kobold ogre ironguard boar crocolisk vulture spiderlurker bear tarantula troggcaster rockcaller firebinder
 
 @wetlands
 spectralfootman cursedmarine_ghost = Cursed Marine 11372: see-through, a tall pointed steel helm with a T slit rimmed in green, green plume in a gold socket, square steel shoulders with a green inner plate and gold rivets, green tabard edged in gold with a gold anchor, belt of steel roundels, steel gauntlets with green bands, black mail gloves, steel legs banded green at the knee, rapier with a brass cup
 spectralfootman cursedsailor = Cursed Sailor 3505: drowned grey-green skin, red bandana knotted behind, dark green hair, long white beard, green waistcoat torn open, bare ribs, red sash, brass armbands, yellow breeches in rags, bare shins and feet, dagger
-~ orc ironguard murloc gnoll raptor spider scalebane wyrmkin crocolisk orccaster tideseer gnollmystic gnollbrute dragonspawn firebinder
+gnollmystic mosshidemystic = Mosshide Mystic 714: hyena's head, band at the brow, spiked bracers, long skirts, spots down the back, dark brown and blue and dark blue and green in all
+~ orc ironguard murloc gnoll raptor spider scalebane wyrmkin crocolisk orccaster tideseer gnollbrute dragonspawn firebinder
 
 @arathi
-~ footpad kobold rockelemental waterelemental ironguard raptor spiderlurker naga vulture nagacaster buccaneer firebinder roc rockcaller shadowmage
+buccaneer person,person1 = Blackwater Deckhand 11357: man of the Humans, dark brown hair, dark green chest, nothing on the shoulders, orange and brown cuffs, bare hands, red belt, pale and grey breeches, bare feet, sword, woman of the Humans, dark red hair, black leathers
+~ footpad kobold rockelemental waterelemental ironguard raptor spiderlurker naga vulture nagacaster firebinder roc rockcaller shadowmage
 
 @hillsbrad
 spectralfootman cursedpaladin_ghost,cursedjusticar_ghost,condemnedmonk_ghost = Cursed Paladin 5816: see-through, close mail coif, square steel shoulders strapped with hide, great pointed scales to the elbow, broad brown belt with a horned buckle, brown bracers under scalloped steel, brown gloves, fine mail legs, flared steel greaves, brown boots, spiked mace and dented round shield; the Cursed Justicar (5820) black spiked hair and goatee, slate tabard to the knee over the same mail, two-handed sword; the Condemned Monk (5822) teal hood, bare arms, pale shoulder caps, sleeveless teal habit edged in gold over amber, sash, gold studs, dark sandals, wooden staff
 ghostlypriest condemnedcleric_ghost,condemnedacolyte_ghost = Condemned Cleric 5824: see-through, tall red mitre widening to its crown, gold bands and sign, ginger goatee, embroidered dark green collar, armbands and cuffs on a slate shirt clasped in green, figured dark belt, pleated green gown hemmed in violet, grey shoes, ornate hammer; the Condemned Acolyte (5828) long blond hair under a pale headband, three lapped blue shoulder plates rimmed in gold, blue tunic with gold bars over grey plates, blue bracers, dark gloves, blue tails over a white skirt with a gold hem
 phantommage writhingmage_ghost = Writhing Mage 5814: see-through, auburn hair, pale band with a blue stone, stiff collar and peaked shoulders, grey robe open on a paler gown, figured girdle with a pointed clasp, chased hem and cuffs, ornate staff
-~ footpad yeti murloc naga gnoll lioness spiderlurker tideseer gnollmystic shadowmage
+gnollmystic mudsnoutshaman = Mudsnout Shaman 662: hyena's head, band at the brow, spiked bracers, long skirts, spots down the back, dark brown and brown and blue in all
+~ footpad yeti murloc naga gnoll lioness spiderlurker tideseer shadowmage
 
 @alterac
 footpad dalaranworker = Dalaran Worker 3720: violet tabard edged in gold with the eye of Dalaran, white shirt, tan breeches, red-brown laced boots, red hair and beard, buckled belt, hammer
 rockelemental elementalslave = Elemental Slave 1068: layered jade stone, small head with a green flame, orange rune bands studded in iron, great stone fists, body whirling to a point, loose stones beneath
-~ ogre murloc lioness spiderlurker pactwarlock tideseer ogremage shadowmage
+pactwarlock person,person1 = Argus Shadow Mage 3723: man of the Humans, dark brown hair, goatee, brown and dark brown robe, brown shoulders, long staff
+~ ogre murloc lioness spiderlurker tideseer ogremage shadowmage
 
 @hinterlands
-~ foresttroll scalebane wyrmkin turtle spider dragonspawn wolf foresttrollaxe foresttrollhexer
+foresttroll vilebranchheadhunter = Vilebranch Headhunter 28246: tall crest of hair, long tusks, mossy skin, bare chest under a waistcoat, bound forearms, throwing axe, red and dark brown and green and blue in all
+foresttrollhexer vilebranchwitchdoctor = Vilebranch Witch Doctor 28256: tall mask of slats over the face, collar of teeth, long skirt, tusks, staff, red and dark red and brown in all
+~ scalebane wyrmkin turtle spider dragonspawn wolf foresttrollaxe
 
 @silverpine
 frenzy frenzy_gold = Lake Frenzy 7449: toothy jaw jutting under, yellow head and back, blue flanks, lure on a long stalk, tall blue fin, spined red-edged fan tail, spined side fins
 ghoul ghoul_ravenclaw = Ravenclaw Slave 829: raw crimson skin, dark lank hair, ribs showing, pale bandages on arms and legs, dark red claws, buckled straps
-~ gnoll murloc worgen spiderlurker minion worg bear zombie fencreeper waterelemental tideseer brute gnollbrute gnollmystic worgencaster
+gnollbrute rothidesavage = Rot Hide Savage 858: hyena's head, spots down the back, heavy shoulders, torn breeches, club, fur at the shins, brown and red and teal in all
+zombie rothidebrute = Rot Hide Brute 10851: hyena's head, spots down the back, stoop, bracers, leather breeches, clawed feet, brown and grey and dark brown in all
+brute ravenclawchampion = Ravenclaw Champion 732: horned helm, broad pale shoulder plates, bare ribs, cloth at the hips, dark blue and dark brown and black and grey in all
+minion ravenclawguardian = Ravenclaw Guardian 370: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, dark brown and brown and orange and grey in all
+fencreeper mistcreeper = Mist Creeper 760: thick hairy legs, round hairy belly, short fangs, bands on the legs, dark green and green and black in all
+~ gnoll murloc worgen spiderlurker worg bear waterelemental tideseer gnollmystic worgencaster
 
 @tirisfal
 scarletpeasant tirisfalfarmer = Tirisfal Farmer 3532: white shirt with short sleeves, blue bib, brown braces, black hair and goatee, belt, olive breeches, brown boots, garden fork
-~ crusader minion murloc spider banshee worg bat wolf gnoll tideseer brute inquisitor skelmage
+worg curseddarkhound = Cursed Darkhound 9020: horned brow, bristling mane, rune marked on the hide, heavy paws, long jaw, dark grey and dark teal and grey and brown in all
+gnoll rothidegnoll = Rot Hide Gnoll 10852: hyena's head, spots down the back, stoop, bracers, leather breeches, clawed feet, brown and green and dark brown in all
+brute crackedskullsoldier = Cracked Skull Soldier 535: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, dark blue and dark grey and grey in all
+skelmage undeadravager = Darkeye Bonecaster 11398: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, dark green and dark brown and brown in all
+crusader person,person1 = Scarlet Zealot 2483: woman of the Humans, orange hair, red leathers, brown and dark brown boots, red gloves, nothing on the shoulders, long sword
+~ minion murloc spider banshee bat wolf tideseer inquisitor
 
 @plague
 banshee shade = Hungering Wraith 4629: a grey-black body of shadow, two horned shoulders, yellow slits for eyes, long arms with claws, no legs but a point, black smoke round it
-~ crusader ghoul minion zombie bogbeast spiderlurker ooze wolf spider abomination grub brute inquisitor skelmage
+spiderlurker venommistlurker = Venom Mist Lurker 1087: small body, round belly, eight very long thin legs, marks on the back, dark grey in all
+skelmage skeletalsorcerer = Skeletal Sorcerer 11403: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, dark brown and blue and teal in all
+grub carrionlurker = Carrion Lurker 1091: thick hairy legs, round hairy belly, short fangs, bands on the legs, dark olive and dark grey and black in all
+abomination rottingbehemoth = Rotting Behemoth 8389: hunched mound of a body, cap of moss over the brow, hanging beard of weed, arms to the ground, long claws, vines round the waist, red and dark red and dark grey in all
+~ crusader ghoul minion zombie bogbeast ooze wolf spider brute inquisitor
 
 @epl
 skelmage skelmage_cursed = Cursed Mage 11397: blue-white bones, dark blue skull under a wisp of teal fire, three engraved steel plates on each shoulder with the top one drawn to a point, half a bronze breastplate edged in gold, crimson rags over bare ribs, great engraved steel girdle dipping to a point, torn brown leather at the hips, crimson cloth before and a torn cloak behind with its collar up, flared engraved cuffs over brown gloves, brown boots under tan bindings, empty hands
 spectralfootman corpseman_ghost,corpsewoman_ghost = Spectral Corpse 11475: see-through, breastplate of great pointed steel scales, lapped steel shoulders, black armbands, brown belt with a square steel buckle, flared brown bracers, scaled leggings with hide inside the leg, steel greaves with chevrons, brown shoes, the man blond with a moustache and mail sleeves, the woman (11477) with long black hair
 spectralfootman marauderman_ghost,marauderwoman_ghost = Spectral Marauder 12329: see-through, one of the Undead, lapped red shoulders, orange yoke laced over a plum breastplate, red belt hung with bones, great red bracers and boots bound at the end, red trousers torn at the knee, bare clawed feet, the man bald with two dark bars crossed over his face, the woman (12330) green with short black hair
-~ crusader zombie mosscannibal cryptfiend necromancer mossflayer minion waterelemental bat ooze ghoul gargoyle brute inquisitor nightwing
+necromancer deathsinger = Death Singer 8783: wild hair standing off the head, bare arms, gown fading to a torn hem, no feet, purple and pale teal and blue and teal in all
+brute scourgewarder = Scourge Warder 612: horned helm, broad pale shoulder plates, bare ribs, cloth at the hips, dark brown and pale tan and brown and olive in all
+minion scourgechampion = Scourge Champion 7847: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, dark brown and brown and tan in all
+mossflayer skelmage_cursed = Dread Weaver 11396: skull under a hood, long robe, sash, bare finger bones
+zombie mossflayer = Mossflayer Zombie 4778: tall stooped troll, tusks, mossy rags, torn skin, bound wrists
+~ crusader mosscannibal cryptfiend waterelemental bat ooze ghoul gargoyle inquisitor nightwing
 
 @badlands
-~ ironguard trogg ogre blackwhelp canyonwolf lioness wargolem firebinder troggcaster dragonspawn blackdrake lion ogremage roc
+dragonspawn scorchedguardian = Scorched Guardian 9586: horned head, spines down the neck, broad wings, long tail, clawed legs, dark red and brown and dark brown in all
+~ ironguard trogg ogre blackwhelp canyonwolf lioness wargolem firebinder troggcaster blackdrake lion ogremage roc
 
 @searinggorge
 gnoll slaveworker = Slave Worker 487: orange spotted coat with a pale belly, black crest from brow to back, long toothy muzzle, buckled strap across the chest, big square buckle, ragged olive breeches, wrapped wrists, empty hands
-~ orc ironguard spider duskzealot waterelemental golemling woodbandit wargolem tarantula sailback
+golemling rockelemental_slag = Magma Elemental 2075: boulders for limbs, glow in the seams, no neck, heavy fists
+duskzealot person,person1,person2 = Twilight Fire Guard 7825: woman of the Night Elves, violet hair, leathers, shoulders, mace, shield
+~ orc ironguard spider waterelemental woodbandit wargolem tarantula sailback
 
 @peaks
-~ ogre ironguard golemling orc dragonspawn wyrmkin wargolem blackwhelp scorpid worg firebinder ogremage
+golemling flamekintorcher = Flamekin Torcher 10817: long pointed ears, horns, wide grin, clawed hands, flames about the feet, red in all
+~ ogre ironguard orc dragonspawn wyrmkin wargolem blackwhelp scorpid worg firebinder ogremage
 
 @swamp
 whelp whelp_veridian = Dreaming Whelp 621: green scales, yellow belly, yellow wing skins on green arms, small horns, yellow eyes, dark claws
@@ -83,50 +119,77 @@ frenzy frenzy_green = Sawfin Frenzy 14389: toothy jaw jutting under, green head 
 
 @blastedlands
 helboar helboar_blasted = Helboar 11410: raw red hide, black mane down the back, tall black spines, grey snout, curved tusks, black shaggy legs
-~ pactwarlock ogre felguard hyena scorpid boar basilisk vulture pactenforcer ogremage
+pactwarlock shadowsworncultist = Shadowsworn Cultist 7838: long pointed ears, long nose, robe open at the front, gloves, bare green skin, red and green and dark brown and pale tan in all
+~ ogre felguard hyena scorpid boar basilisk vulture pactenforcer ogremage
 
 @deadwind
 banshee apparition_violet = Wailing Spectre 11649: a wraith of light with no face, peaked hood, bands of glowing violet, long clawed hands, no legs but a tail of light, wisps trailing off it
 phantomguest residentauburn_ghost,residentspiky_ghost,residentdark_ghost,residentlong_ghost = Unliving Resident 12430: see-through, short green waistcoat, pale green sleeves, sash woven with a gold diamond, brown trousers ending in great flared cuffs, dark boots, pitchfork, men and women with auburn or black hair or spikes (12431, 13949, 13950)
-~ spectralpatron ogremage ogre vulture pactwarlock zombie
+pactwarlock deadwindwarlock = Deadwind Warlock 11538: two heads each with a horn, bare belly, cloth bands on the arms, broad loincloth, great bare feet, blue and tan and brown in all
+zombie person,person1 = Unliving Caretaker 13951: see-through, woman of the Humans, red hair, olive and dark olive robe, bare hands, dagger
+~ spectralpatron ogremage ogre vulture
 
 @jungle
 frenzy frenzy = Sharptooth Frenzy 705: toothy jaw jutting under, teal head and back, orange flanks, lure on a long stalk, tall back fin, spined orange fan tail, spined side fins
-~ troll woodbandit zombie goblin ogre naga raptor murloc panther basilisk waterelemental tideseer banditmage goblincaster hobgoblin ogremage
+zombie zanzilzombie = Zanzil Zombie 1065: long lank hair, bared teeth, bandaged arms, long red claws, open ribs, crouch, brown and red and grey and dark grey in all
+~ troll woodbandit goblin ogre naga raptor murloc panther basilisk waterelemental tideseer banditmage goblincaster hobgoblin ogremage
 
 @teldrassil
-~ furbolg imp spiderlurker treant frostsaber boar furbolgshaman voidwalker
+voidwalker shadowsprite = Shadow Sprite 6809: small winged body, large ears, thin limbs, long tail, teal and dark teal and brown and dark brown in all
+treant timberlingbarkripper = Timberling Bark Ripper 6817: hunched mound of a body, cap of moss over the brow, hanging beard of weed, arms to the ground, long claws, vines round the waist, green and orange in all
+~ furbolg imp spiderlurker frostsaber boar furbolgshaman
 
 @darkshore
 banshee apparition = Writhing Highborne 5430: a wraith of light with no face, peaked hood, bands of glowing blue, long clawed hands, no legs but a tail of light, wisps trailing off it
-~ naga pactwarlock moonkin furbolg murloc imp duskdoomsayer crab bear strider frostsaber wargolem threshadon nagacaster pactenforcer furbolgshaman tideseer duskzealot rockelemental satyr
+rockelemental wargolem_stone = Stone Behemoth 473: blocks of cut stone, square head sunk in the shoulders, great fists, seams between the blocks
+pactwarlock person,person1 = Dark Strand Fanatic 4217: woman of the Humans, pale orange hair, violet chest, violet and dark violet cuffs, violet and dark violet gloves, dark violet belt, dark violet breeches, dark grey and dark blue boots, dagger
+~ naga moonkin furbolg murloc imp duskdoomsayer crab bear strider frostsaber wargolem threshadon nagacaster pactenforcer furbolgshaman tideseer duskzealot satyr
 
 @moonwood
-~ furbolg satyr treant murloc naga pactwarlock waterelemental succubus infernal felguard worgen scalebane wolf banshee bear felhound crab spiderlurker ooze furbolgshaman satyrcaster treantcaster tideseer nagacaster pactenforcer worgencaster wyrmkin dragonspawn faerie
+tideseer blackfathomoracle = Blackfathom Oracle 4976: webbed crest from brow to back, four or two slim arms, bodice of shells, long scaled tail, bracelets, blue and green in all
+treant shadethicketbarkripper = Shadethicket Bark Ripper 2024: hunched mound of a body, cap of moss over the brow, hanging beard of weed, arms to the ground, long claws, vines round the waist, olive and dark olive and green and brown in all
+pactwarlock person,person1,person2 = Dark Strand Cultist 4255: man of the Trolls, red hair, dark violet and violet robe, bare hands, long staff
+pactenforcer person,person1,person2 = Dark Strand Enforcer 21014: woman of the Blood Elves, orange hair, dark blue and violet leathers, violet cuffs, violet gloves, long axe
+~ furbolg satyr murloc naga waterelemental succubus infernal felguard worgen scalebane wolf banshee bear felhound crab spiderlurker ooze furbolgshaman satyrcaster treantcaster nagacaster worgencaster wyrmkin dragonspawn faerie
 
 @canyons
-~ harpy tauren kobold goblin spiderlurker wyvern jadeooze panther thunderlizard stag golemling basilisk harpycaster taurencaster rockcaller trogg chimaera goblincaster rockelemental treant
+trogg goggergeomancer = Gogger Geomancer 26: candle on the head, rat's snout and whiskers, long pale beard of hair, robe, bracers, short staff, brown and orange and dark red in all
+~ harpy tauren kobold goblin spiderlurker wyvern jadeooze panther thunderlizard stag golemling basilisk harpycaster taurencaster rockcaller chimaera goblincaster rockelemental treant
 
 @barrens
-~ goblin harpy quilboar buccaneer crocolisk strider lioness thunderlizard raptor turtle windserpent hyena centaurcaster centaurbrute harpycaster earthcaller grub ooze pactenforcer snake silithidreaver skycoil
+lioness lion = Savannah Prowler 1973: full mane, tufted tail, heavy paws, long muzzle
+silithidreaver silithidcreeper = Silithid Creeper 2730: two great pincers, sting curled over the back, plated body, eight legs, teal and green and pale teal in all
+snake deviatelurker = Deviate Lurker 1752: very long neck, four flippers, small toothed head, broad smooth back, dark red and dark brown in all
+pactenforcer person,person1 = Burning Blade Bruiser 4198: woman of the Orcs, dark brown hair, dark brown leathers, bare hands, bare feet, axe
+~ goblin harpy quilboar buccaneer crocolisk strider thunderlizard raptor turtle windserpent hyena centaurcaster centaurbrute harpycaster earthcaller grub ooze skycoil
 
 @durotar
 ~ quilboar pactwarlock imp harpy boar centaur scorpid crab crocolisk golemling raptor pactenforcer harpycaster earthcaller felhound
 
 @mulgore
-~ goblin harpy quilboar gnoll lioness boar canyonwolf kodo vulture harpycaster earthcaller gnollmystic hobgoblin roc
+gnollmystic mudsnoutshaman = Palemane Skinner 1216: hyena's head, band at the brow, spiked bracers, long skirts, spots down the back, dark brown and brown and blue in all
+~ goblin harpy quilboar gnoll lioness boar canyonwolf kodo vulture harpycaster earthcaller hobgoblin roc
 
 @thousandneedles
 lynx cragstalker = Crag Stalker 1043: tawny coat with dark spots, black tufted ears, dark stripes through the eyes, two long upper teeth, pale paws with black claws, short tail
-~ centaur tauren harpy silithid basilisk quilboar turtle windserpent hyena scorpid rockelemental lioness vulture kobold centaurcaster centaurbrute harpycaster silithidreaver earthcaller waterelemental airelemental roc rockcaller
+earthcaller razorfenthornweaver = Razorfen Thornweaver 1963: quills over head and back, boar's snout and tusks, bracers, belt with things hung from it, hooves, orange and dark brown and green and pale orange in all
+quilboar razorfenbattleguard = Razorfen Battleguard 6108: quills over the head, spiked shoulder plates, spear standing at the back, mail kilt, boar's snout and tusks, gold and dark olive and brown in all
+silithidreaver silithidinvader = Silithid Invader 11143: low broad shell in ridged plates, spines along it, heavy jointed forelegs, small eyes under the shell's rim, dark brown and brown in all
+silithid silithidinvader = Silithid Searcher 11144: low broad shell in ridged plates, spines along it, heavy jointed forelegs, small eyes under the shell's rim, dark brown and brown in all
+~ centaur tauren harpy basilisk turtle windserpent hyena scorpid rockelemental lioness vulture kobold centaurcaster centaurbrute harpycaster waterelemental airelemental roc rockcaller
 
 @desolace
 centaurghost centaurmarauder_ghost = Ghostly Marauder 11639: see-through, mohawk in a violet band, long black moustaches, pointed ears, white spirals and russet hair on the shoulders, breastplate of rose and violet scales, violet armbands and bracers, belt of teeth, black horse's body, violet knee bands set with gold, lapped rose and violet greaves, grey shaggy fetlocks, a hatchet in each hand
 centaurghost centaurraider_ghost = Ghostly Raider 11638: see-through, mohawk in a violet band, long black moustaches, pointed ears, white spirals on a bare breast, russet hair on the shoulders, russet bracers with gold studs, black horse's body, violet knee bands set with gold, grey shaggy fetlocks, black bow
-~ satyr centaur pactwarlock zombie naga kodo vulture makrura succubus scorpid basilisk felhound thunderlizard satyrcaster satyrrogue centaurcaster pactenforcer nagacaster airelemental felguard infernal necromancer rockelemental crab hyena roc
+necromancer outcastnecromancer = Outcast Necromancer 9531: horse's body, bare upper body, beard, staff, strapped forelegs, dark red and blue and brown in all
+zombie undeadravager = Undead Ravager 11369: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, dark green and dark brown and brown in all
+~ satyr centaur pactwarlock naga kodo vulture makrura succubus scorpid basilisk felhound thunderlizard satyrcaster satyrrogue centaurcaster pactenforcer nagacaster airelemental felguard infernal rockelemental crab hyena roc
 
 @forest
-~ gnoll ogre harpy tauren silithid yeti giant wyrmkin dragonspawn waterelemental gorilla hyena wolf scalebane bear gnollmystic gnollbrute harpycaster taurencaster silithidwasp faerie ogremage silithidreaver silverback treant windserpent
+silithidreaver zukkashworker = Zukk'ash Worker 157: low broad shell in ridged plates, spines along it, heavy jointed forelegs, small eyes under the shell's rim, dark red and red in all
+hyena rabidlongtooth = Rabid Longtooth 3203: shaggy ruff, long muzzle, pricked ears, bushy tail, black and dark grey and pale and grey in all
+taurencaster person,person1 = Grimtotem Naturalist 6831: woman of the Tauren, black hair, dark green chest, brown skirts, brown belt, gold and violet cuffs, bare hands, bare feet, long staff
+~ gnoll ogre harpy tauren silithid yeti giant wyrmkin dragonspawn waterelemental gorilla wolf scalebane bear gnollmystic gnollbrute harpycaster silithidwasp faerie ogremage silverback treant windserpent
 
 @dustwallow
 naga naga_strashaz = Strashaz Warrior 9135: green male naga, yellow belly, fins and crest, bronze trident
@@ -136,15 +199,22 @@ durnholde deserter = Theramore Deserter 3016: long grey-black hair and beard, wh
 ~ murloc spiderlurker makrura blackwhelp raptor ooze crocolisk wyrmkin scalebane dragonspawn turtle threshadon tideseer makrurabrute fencreeper spider windserpent
 
 @desert
-~ silithid buccaneer ogre sandtroll fencreeper hyena turtle vulture seagiant basilisk scorpid silithidreaver giant airelemental ogremage rockelemental sandtrollhexer
+silithidreaver hazzalitunneler = Hazzali Tunneler 11094: low broad shell in ridged plates, spines along it, heavy jointed forelegs, small eyes under the shell's rim, dark teal and teal in all
+silithid silithidwasp = Hazzali Wasp 482: two pairs of clear wings, sting, long thin legs, plated body
+buccaneer person,person1 = Southsea Freebooter 6948: woman of the Humans, red hair, purple chest, purple shoulders, purple and dark purple cuffs, bare hands, black belt, dark grey and black breeches, purple and dark purple boots, sword, man of the Dwarves, dark violet hair, beard, purple and dark purple chest
+~ ogre sandtroll fencreeper hyena turtle vulture seagiant basilisk scorpid giant airelemental ogremage rockelemental sandtrollhexer
 
 @crater
-~ silithid gorilla lasher golemling pterrordax trex thunderlizard ooze rockelemental silithidreaver silithidwasp silverback
+rockelemental wargolem_stone = Stone Guardian 8395: blocks of cut stone, square head sunk in the shoulders, great fists, seams between the blocks
+~ silithid gorilla lasher golemling pterrordax trex thunderlizard ooze silithidreaver silithidwasp silverback
 
 @silithus
 spectralfootman torturedsentinel_ghost = Tortured Sentinel 12270: see-through, horned circlet, white hair, long ears, violet skin, bronze breastplate over violet, spreading bronze shoulders, bare middle, flared black gauntlets, slashed violet leggings, two falchions
 spectralfootman torturedruid_ghost = Tortured Druid 12269: see-through, grey-blue skin, brown-red hair, green circlet with a jewel, green beard and whiskers, cape of tawny feathers cropped at the ribs, green jewel at the throat, bare middle, green bracers, great turquoise boss at the belt, long cream skirt with a horseshoe of silver quills, green shoes
-~ silithid duskdoomsayer airelemental rockelemental scorpid tarantula borer spider drake silithidreaver silithidwasp
+drake broodofnozdormu = Brood of Nozdormu 6370: horned head, spines down the neck, broad wings, long tail, clawed legs, dark brown and brown in all
+silithid hazzalitunneler = Hive'Ashi Worker 12151: low broad shell in ridged plates, spines along it, heavy jointed forelegs, small eyes under the shell's rim, dark teal and teal in all
+duskdoomsayer person,person1,person2 = Twilight Geolord 11819: woman of the Dwarves, dark brown hair, purple and dark brown robe, red gloves, brown and red shoulders, headpiece, long staff
+~ airelemental rockelemental scorpid tarantula borer spider silithidreaver silithidwasp
 
 @cove
 bloodelfcaster surveyor = Blood Elf Surveyor 7922: bare shoulders and middle, short red top with gold clasps, long red skirt with a pale hem, gold bracelets, blonde hair, long ears, circlet
@@ -152,7 +222,8 @@ hydra wavethrasher = Wavethrasher 10899: three heads on long necks, orange back 
 ~ naga furbolg satyr banshee makrura wyrmkin hippogryph scalebane giant murloc stag seagiant turtle spiderlurker nagacaster furbolgshaman satyrcaster satyrrogue makrurabrute tideseer chimaera dragonspawn ooze
 
 @felwood
-~ deadfurbolg pactwarlock satyr furbolg voidwalker waterelemental plaguebear wolf felhound owl infernal pactenforcer satyrcaster satyrrogue felguard
+voidwalker golemling_fel = Entropic Beast 9449: lump of stone, glow in the cracks, thick legs, small head
+~ deadfurbolg pactwarlock satyr furbolg waterelemental plaguebear wolf felhound owl infernal pactenforcer satyrcaster satyrrogue felguard
 
 @snow
 banshee apparition_violet = Suffering Highborne 10701: a wraith of light with no face, peaked hood, bands of glowing violet, long clawed hands, no legs but a tail of light, wisps trailing off it
@@ -162,7 +233,8 @@ banshee apparition_violet = Suffering Highborne 10701: a wraith of light with no
 ~ silvermane
 
 @ragefire
-~ trogg golemling pactwarlock pactenforcer borer troggcaster
+golemling rockelemental_slag = Molten Elemental 2075: boulders for limbs, glow in the seams, no neck, heavy fists
+~ trogg pactwarlock pactenforcer borer troggcaster
 
 @wailingcaverns
 ~ raptor snake crocolisk ooze lasher bogbeast windserpent
@@ -174,11 +246,14 @@ banshee apparition_violet = Suffering Highborne 10701: a wraith of light with no
 spectralfootman servitor_ghost,servitress_ghost = Haunted Servitor 3229: see-through, dark waistcoat with silver hooks, pale blue shirt with turned cuffs, fingerless gloves, broad belt with a great square buckle, olive trousers banded at the thigh, boots with green cuffs, the woman (3230) laced with a long green and grey skirt, cleaver
 spectralfootman guardsman_ghost = Wailing Guardsman 3226: see-through, grey hair and moustache, full steel plate joined in navy, black mail collar, belt of steel roundels, brass-banded bracers, knees drawn to a point, one-bladed glaive
 spectralfootman tormentedofficer_ghost = Tormented Officer 3225: see-through, shut steel helm with a slit like a T, full steel plate joined in navy, flared steel gauntlets, belt of steel roundels, falchion, small battered shield
-~ worgen zombie worg bat worgencaster voidwalker
+zombie lupinehorror = Lupine Horror 2446: see-through, shaggy ruff, long muzzle, pricked ears, bushy tail, blue and teal in all
+~ worgen worg bat worgencaster voidwalker
 
 @blackfathom
 threshadon threshadon_deep = Deep Pool Threshfin 2836: teal back, grey-green belly, teal horn, long neck, two back fins, clawed feet
-~ murloc naga turtle crab satyr duskdoomsayer duskzealot waterelemental tideseer nagacaster satyrcaster satyrrogue
+duskzealot person,person1,person2 = Twilight Reaver 2898: man of the Trolls, red and dark red leathers, red and dark red shoulders, bare hands, bare feet, long sword
+duskdoomsayer person,person1,person2 = Twilight Aquamancer 2886: woman of the Orcs, dark purple and dark brown robe, violet cuffs, dark purple shoulders, dark purple headpiece, bare hands, bare feet, dagger
+~ murloc naga turtle crab satyr waterelemental tideseer nagacaster satyrcaster satyrrogue
 
 @stockade
 ~ woodbandit footpad banditmage ironguard
@@ -187,67 +262,99 @@ threshadon threshadon_deep = Deep Pool Threshfin 2836: teal back, grey-green bel
 ~ trogg gnome ooze gnometank ironguard troggcaster
 
 @razorfenkraul
-~ quilboar earthcaller bat nightwing
+quilboar razorfenwarrior = Razorfen Warrior 6109: quills over the head, spiked shoulder plates, spear standing at the back, mail kilt, boar's snout and tusks, brown and dark red and red in all
+~ earthcaller bat nightwing
 
 @scarletgraveyard
 banshee shade = Haunting Phantasm 4629: a grey-black body of shadow, two horned shoulders, yellow slits for eyes, long arms with claws, no legs but a point, black smoke round it
-~ crusader inquisitor zombie ghoul minion
+ghoul zombie = Anguished Dead 10255: slack jaw, torn shirt, bare ribs, arms held out, sores on the skin
+minion person = Fallen Champion 5230: man of the Undead, plate, sword
+crusader person,person1 = Scarlet Scryer 2518: woman of the Humans, orange hair, black and dark grey robe, red and violet cuffs, red gloves, shoulders, dagger
+~ inquisitor zombie
 
 @scarletlibrary
-~ crusader wolf inquisitor
+wolf scarlettrackinghound = Scarlet Tracking Hound 2709: high shoulders and low rump, short mane, blunt muzzle, round ears, red and dark purple and dark red and purple in all
+~ crusader inquisitor
 
 @scarletarmoury
-~ crusader inquisitor wolf
+wolf scarlettrackinghound = Scarlet Tracking Hound 2709: high shoulders and low rump, short mane, blunt muzzle, round ears, red and dark purple and dark red and purple in all
+inquisitor person,person1 = Scarlet Evoker 2509: woman of the Humans, dark brown hair, red and brown robe, red shoulders, red gloves, long staff
+~ crusader
 
 @scarletcathedral
 ~ crusader
 
 @razorfendowns
 banshee apparition = Frozen Soul 146: a wraith of light with no face, peaked hood, bands of glowing blue, long clawed hands, no legs but a tail of light, wisps trailing off it
-~ quilboar minion skelmage ghoul zombie abomination plagueboar necromancer spider cryptfiend earthcaller brute
+spider tombreaver = Tomb Reaver 3004: raised upper body, small arms with claws, four long jointed legs, spined back, mandibles, dark teal and teal and pale and purple in all
+quilboar deathsheadgeomancer = Death's Head Geomancer 6100: quills over head and back, boar's snout and tusks, bracers, belt with things hung from it, hooves, teal and dark red and red and green in all
+zombie witheredwarrior = Withered Warrior 11386: quills over the head, spiked shoulder plates, spear standing at the back, mail kilt, boar's snout and tusks, blue and grey in all
+brute splinterbonecenturion = Splinterbone Centurion 7848: horned helm, broad pale shoulder plates, bare ribs, cloth at the hips, dark blue and dark olive and black and pale in all
+skelmage splinterbonecaptain = Splinterbone Captain 7847: horned helm, broad pale shoulder plates, bare ribs, cloth at the hips, dark brown and tan and brown and dark grey in all
+~ minion ghoul abomination plagueboar necromancer cryptfiend earthcaller
 
 @uldaman
-~ ironguard trogg firebinder bat scorpid basilisk rockelemental wargolem troggcaster
+rockelemental wargolem_stone = Stone Steward 2234: blocks of cut stone, square head sunk in the shoulders, great fists, seams between the blocks
+~ ironguard trogg firebinder bat scorpid basilisk wargolem troggcaster
 
 @zulfarak
 serpent serpent_sandfury = Sandfury Guardian 4305: dark green belly plates, bright green hood edge, pale scaled head, spines round the hood, red tongue
-~ sandtroll zombie basilisk
+zombie zulfarrakzombie = Zul'Farrak Zombie 6417: tall stooped troll, tusks, mossy rags, torn skin, bound wrists, green and olive in all
+~ sandtroll basilisk
 
 @maraudon
-~ satyr centaur lasher ooze satyrcaster imp rockelemental borer crocolisk giant dryad leafent fencreeper grub hydra satyrrogue treant treantcaster turtle
+centaur spiritofmaraudos = Spirit of Maraudos 12370: see-through, horse's body, broad bare chest, spiked shoulders, bracers, long black mane, dark brown and brown in all
+crocolisk subterraneandiemetradon = Subterranean Diemetradon 13209: tall ribbed sail down the back, low sprawling legs, blunt toothed jaw, long tail, dark teal and teal and green in all
+rockelemental deeprotstomper = Deeprot Stomper 2079: bare boughs for a crown, bark face with lit eyes, long twig fingers, roots for feet, dark grey and grey in all
+treantcaster deeprottangler = Deeprot Tangler 13098: blossom for a crown, bark face with lit eyes, bands of leaves on the arms, roots for feet, dark grey and grey and black in all
+~ satyr lasher ooze satyrcaster imp borer giant dryad leafent fencreeper grub hydra satyrrogue treant turtle
 
 @sunkentemple
-~ troll trollhexer mossflayer whelp wyrmkin scalebane grub ooze borer mosscannibal windserpent
+troll atalaiwarrior = Atal'ai Warrior 7709: hunched so the arms reach the ground, great tusks, painted face and shoulders, strapped bracers, loincloth, grey and dark brown and dark red and orange in all
+~ trollhexer mossflayer whelp wyrmkin scalebane grub ooze borer mosscannibal windserpent
 
 @blackrockdepths
-~ ironguard duskzealot borer wargolem golemling firebinder duskdoomsayer
+wargolem ragereavergolem = Ragereaver Golem 8177: riveted metal plates, square head sunk in the shoulders, great fists, belt of plates, heavy boots, red and dark purple in all
+firebinder person,person1,person2 = Twilight Emissary 8772: man of the Humans, dark brown hair, robe, long staff
+duskdoomsayer person,person1,person2 = Twilight Emissary 8772: man of the Humans, dark brown hair, robe, long staff
+~ ironguard duskzealot borer golemling
 
 @lowerblackrock
-~ orc scarab ogre trollhexer orccaster spider worg ogremage troll scorpid trollaxe
+troll smolderthornaxethrower = Smolderthorn Axe Thrower 28267: tall crest of hair, long tusks, mossy skin, bare chest under a waistcoat, bound forearms, throwing axe, gold and dark green and green and orange in all
+trollhexer smolderthornwitchdoctor = Smolderthorn Witch Doctor 28279: tall mask of slats over the face, collar of teeth, long skirt, tusks, staff, tan and dark brown and brown in all
+~ orc scarab ogre orccaster spider worg ogremage scorpid trollaxe
 
 @upperblackrock
-~ orc firebinder blackwhelp orccaster dragonspawn wyrmkin drakonid worg scalebane
+orccaster person = Blackhand Summoner 9849: woman of the Orcs, dark violet hair, violet and dark brown robe, purple and dark purple gloves, violet headpiece, red shoulders, long staff
+firebinder person,person1 = Blackhand Incarcerator 9690: man of the Orcs, dark violet hair, blue and dark brown robe, blue and dark blue shoulders, gold and blue cuffs, headpiece, long staff
+~ orc blackwhelp dragonspawn wyrmkin drakonid worg scalebane
 
 @diremauleast
 ~ treant satyr ogre imp satyrcaster lasher satyrrogue
 
 @diremaulwest
-~ nightelf apparition nightelfdruid minion zombie treant
+apparition eldrethspirit = Eldreth Spirit 10751: wild hair standing off the head, bare arms, gown fading to a torn hem, no feet, blue and pale green and teal and green in all
+zombie person,person1 = Eldreth Seether 11213: man of the Night Elves, green hair, red and purple robe, dark brown and orange shoulders, sword, second sword
+~ nightelf nightelfdruid minion treant
 
 @diremaulnorth
 ~ ogre scarab hyena ogremage
 
 @crypt
 banshee apparition = Spectral Researcher 3942: a wraith of light with no face, peaked hood, bands of glowing blue, long clawed hands, no legs but a tail of light, wisps trailing off it
-~ zombie minion ghoul skelmage abomination whelp
+minion risenguard = Risen Guard 7848: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, black and dark blue and pale and grey in all
+abomination risenconstruct = Risen Construct 12074: frame of lashed bones, skulls set in it, bony spikes, heavy claws, brown and dark brown and dark red in all
+~ zombie ghoul skelmage whelp
 
 @stratholmeliving
 phantomguest spectralcoat_ghost,spectralgent_ghost,spectralblouse_ghost,spectralblond_ghost = Spectral Citizen 10483: see-through, caped olive coat faced in orange with a white neckcloth, navy waistcoat open on a bare breast with a gold chain and full white sleeves (10484), white bodice with bell sleeves and red hair (10485), laced grey blouse with a black corset and blonde hair (10486), cuffed boots
 phantomguest ghostlycharcoal_ghost,ghostlyorange_ghost,ghostlyblack_ghost,ghostlyindigo_ghost = Ghostly Citizen 10478: see-through, charcoal waistcoat laced in gold over navy sleeves, orange-brown waistcoat with green-cuffed tan boots (10479), white blouse over a long charcoal skirt (10480), violet waistcoat with a red bow and pleated indigo skirt (10481)
-~ zombie ghoul skelmage crusader inquisitor abomination brute minion
+skelmage skeletalberserker = Skeletal Berserker 9784: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, purple and brown and orange and dark brown in all
+~ zombie ghoul crusader inquisitor abomination brute minion
 
 @stratholmedead
-~ ghoul minion cryptfiend banshee abomination zombie skelmage gargoyle deathknight abomspewer brute necromancer
+skelmage person,person1 = Thuzadin Shadowcaster 10631: man of the Humans, robe, shoulders, violet and dark violet headpiece, dagger, woman of the Humans, black hair
+~ ghoul minion cryptfiend banshee abomination zombie gargoyle deathknight abomspewer brute necromancer
 
 @borean
 flamespitter flamespitter = Scourged Flamespitter 23916: round red-orange face under a ragged mane of red bristles, green eyes (one on top, pairs below), small feelers under the mouth, two thick orange forelegs curled in, olive wings on struts banded in orange, a tall spike at each wing's peak, holes eaten in the skin near its hem, long black claws hanging from every finger, on the wing
@@ -260,7 +367,17 @@ rhinocalf rhinocalf = Wooly Rhino Calf 26296: long brown wool, great grey horn, 
 spectralfootman scourgedfootman = Scourged Footman 23496: grey-green dead skin, bald, tongue hanging out, blue tabard with a gold lion, white shoulders edged in blue, blue cape, plate bracers and greaves, blue and gold shield, sword
 turtle turtle_sand = Sand Turtle 14661: pale green-grey scaled skin, shell of brown spikes, ribbed rim, orange eyes, open beak
 mechagnome mechalaborer = Fizzcrank Mechagnome 24103: round riveted head with a third eye in the brow, moustache and small round ears, glowing gem in the breastplate, glowing seams at shoulders and hips, bronze plate, boxy bracers, iron fingers, heavy boots
-~ nerubian gorloc kvaldir magnataur shadowmage brute zombie snobold waterelemental necromancer wyrmkin ghoul apparition buccaneer stag wolf vulture eagle abomination airelemental crab gargoyle goblin iceelemental manawyrm moth murloc taurencaster whelp bogbeast minion skelmage
+bogbeast magicboundancient = Magic-bound Ancient 27478: tall trunk, bark face, boughs from the shoulders, roots for feet, violet and pale violet and dark blue and pale in all
+vulture carrioncondor = Carrion Condor 23483: bald head, ruff at the neck, long ragged wings, hooked beak, bare legs, dark brown and tan in all
+whelp drake_azure = Nexus Drake Hatchling 25256: slim horned head, broad wings, ridge down the back, long tail
+manawyrm arcaneserpent = Arcane Serpent 23333: long legless body, fins along it, horned narrow head, light in the skin, violet in all
+waterelemental steamrager = Steam Rager 23313: see-through, hooded cowl with nothing in it but eyes, long sleeves, no legs, tattered hem trailing off, teal and pale in all
+taurencaster bloodsporefirestarter = Bloodspore Firestarter 27174: short dragon-snouted body, pointed ears, scaled tail, satchel and straps, black and dark grey and dark brown in all
+abomination warsongaberration = Warsong Aberration 22181: small sunken head, tendrils hanging off the chin, glowing gut, wrapped forearms and shins, spikes and growths on the back, torn loincloth, dark brown and orange and green and purple in all
+brute hulkingatrocity = Ziggurat Defender 23681: small sunken head, tendrils hanging off the chin, glowing gut, wrapped forearms and shins, spikes and growths on the back, torn loincloth, dark brown and teal in all
+wyrmkin person = Coldarra Spellbinder 23332: man of the Humans, pale hair, dark blue and violet robe, shoulders, long staff
+shadowmage person,person1 = Beryl Reclaimer 23204: woman of the Gnomes, red hair, dark blue leathers, dark blue shoulders, tan breeches, dark blue boots, axe
+~ nerubian gorloc kvaldir magnataur zombie snobold necromancer ghoul apparition buccaneer stag wolf eagle airelemental crab gargoyle goblin iceelemental moth murloc minion skelmage
 
 @howlingfjord
 giant runegiant = Stone Giant 23356: firs growing off the back, two tall and two small, green bushes on the hump round the head, one dead root down the cheek to the chin, one hooked over the brow, a stub of a third, square jaw in chevrons, blunt teeth, glowing blue eyes, red-brown plates with points at shoulders, elbows and knees, pale chevrons down the belly to a pointed plate, mossy fists, brown stone
@@ -269,7 +386,14 @@ magnataur icehowl = Icehollow Behemoth 21718: blue face with a white beard, two 
 seal seal = Lion Seal 26333: high dark-green mane, broad warty muzzle, violet eyes, two lower tusks, bare tan body, clawed forefeet, tail trailing behind
 tuskcalf tuskcalf = Shoveltusk Calf 22639: broad grey-brown antlers with tines, two scooped tusks, black-violet shaggy coat, pale rump, yellow eyes
 vulture fjordcrow = Fjord Crow 15590: black feathers barred in grey, long spread wings, shaggy collar, dark beak, fanned tail, grey claws
-~ eagle worg bogbeast ironguard wolvar murloc bat snobold vargul valkyr ironrunner wolf bear crab chimaera spider tideseer apparition buccaneer fencreeper footpad gargoyle ghoul hippogryph brute necromancer rockelemental wargolem
+worg dragonflayerhuntinghound = Dragonflayer Hunting Hound 10902: high shoulders and low rump, short mane, blunt muzzle, round ears, brown and black and dark grey and grey in all
+ironguard ironrunelaborer = Iron Rune Laborer 25952: metal skin, beard of metal braids, heavy belt, armour plates, runes, dark blue and black and dark grey in all
+wargolem ironrunesage = Iron Rune Destroyer 26213: long pale beard, dark metal skin, glowing marks on the arms, broad belt, heavy boots, black and dark grey and grey in all
+apparition ironrunesage = Iron Rune Sage 25953: long pale beard, dark metal skin, glowing marks on the arms, broad belt, heavy boots, black and dark grey and grey in all
+brute putridwight = Putrid Wight 15297: bloated body, sewn seams, chains, hands of different sizes, dark brown and brown and grey and pale in all
+footpad person,person1 = Deranged Explorer 21943: man of the Dwarves, grey hair, beard, brown chest, brown cuffs, nothing on the shoulders, bare hands, black belt, brown and dark brown breeches, dark grey and black boots, axe
+gargoyle person,person1,person2 = Wildervar Sentry 22026: man of the Humans, gold hair, beard, robe, mace, shield
+~ eagle bogbeast wolvar murloc bat snobold vargul valkyr ironrunner wolf bear crab chimaera spider tideseer buccaneer fencreeper ghoul hippogryph necromancer rockelemental
 
 @dragonblight
 bearcub bearcub = Arctic Grizzly Cub 23946: white coat, small round ears with pink insides, black eyes and nose, short legs, dark claws, smooth muzzle
@@ -280,12 +404,31 @@ mammothcalf emaciatedcalf = Emaciated Mammoth Calf 27277: thin grey wool in tuft
 scarletpeasant deckhand = Onslaught Deckhand 24440: white tabard edged in gold with the red flame, long red-brown hair, pale headband, white shirt with short sleeves, buckled belt, red breeches, dark boots, club
 spectralfootman forgottenpeasant_ghost = Forgotten Peasant 24432: see-through, long black hair, goatee, bare chest, red tattooed arms, belt with a square buckle, dark breeches torn at the knee, dark boots, hammer
 tuskarr tuskarr_indule = Deranged Indu'le Villager 23818: bare brown hide, white brows, crest and moustache, two long tusks, pot belly, dark sunken eyes, knife
-~ nerubian wolvar ghoul jormungar crusader shadowmage abomination mammoth manawyrm apparition magnataur waterelemental geist frostwyrm drakkari lasher brute stag vulture bear airelemental deathknight frostgiant gargoyle golemling harpy iceelemental necromancer ram stonerevenant vargul wolf zombie inquisitor minion skelmage
+vulture dragonbonecondor = Dragonbone Condor 23962: bald head, ruff at the neck, long ragged wings, hooked beak, bare legs, dark grey and pale violet and dark purple and grey in all
+wolf onslaughtbloodhound = Onslaught Bloodhound 10271: high shoulders and low rump, short mane, blunt muzzle, round ears, red and black and dark grey and grey in all
+lasher emeraldlasher = Emerald Lasher 24466: orchid's petals round one eye, spots running to the heart, bare stem, thorned tendrils for arms, spread of leaves at the foot, blue and violet and pale in all
+vargul angratharnecrolord = Angrathar Necrolord 23181: horned skull for a helm, long pale beard, winged shoulders, layered robe, chains from the belt, violet and pale tan and red in all
+manawyrm arcanewyrm = Arcane Wyrm 23747: long legless body, fins along it, horned narrow head, light in the skin, violet in all
+minion dreadboneinvader = Dreadbone Invader 7848: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, black and dark blue and pale and grey in all
+zombie skelmage_cursed = Risen Wintergarde Mage 1245: skull under a hood, long robe, sash, bare finger bones
+abomination hulkingatrocity = Hulking Atrocity 23681: small sunken head, tendrils hanging off the chin, glowing gut, wrapped forearms and shins, spikes and growths on the back, torn loincloth, dark brown and teal in all
+brute dreadboneconstruct = Dreadbone Construct 14706: frame of lashed bones, skulls set in it, bony spikes, heavy claws, brown and dark brown and dark red in all
+crusader person,person1,person2,person3 = Onslaught Footman 24404: woman of the Humans, dark brown hair, plate, shoulders, sword, shield
+inquisitor person,person1 = Onslaught Raven Priest 24398: woman of the Humans, dark brown hair, dark red and black robe, bare hands, red shoulders, long staff
+deathknight person = Onslaught Death Knight 24591: man of the Humans, dark red dreadknight0, chest, long sword
+~ nerubian wolvar ghoul jormungar shadowmage mammoth apparition magnataur waterelemental geist frostwyrm drakkari stag bear airelemental frostgiant gargoyle golemling harpy iceelemental necromancer ram stonerevenant skelmage
 
 @grizzly
 frostgiant runegiant = Runed Giant 23828: firs growing off the back, two tall and two small, green bushes on the hump round the head, one dead root down the cheek to the chin, one hooked over the brow, a stub of a third, square jaw in chevrons, blunt teeth, glowing blue eyes, red-brown plates with points at shoulders, elbows and knees, pale chevrons down the belly to a pointed plate, mossy fists, brown stone
 havenhorse mustang = Highland Mustang 23958: chestnut and white patches, dark mane and tail, white blaze, white feathering over the hooves, no tack
-~ furbolg drakkari irondwarf vrykul bear zombie orc wargolem earthen footpad ooze stag serpent wolf worg furbolgshaman ironrunner frostsaber goblin iceelemental moth necromancer threshadon vrykulseer
+wargolem lightningsentry = Lightning Sentry 14502: horned head with no mouth, broad shoulders, clawed hands, body running to a point, grey and pale and dark grey in all
+vrykulseer dragonflayerflamebinder = Dragonflayer Flamebinder 25944: braided hair, bodice, bare arms and belly, girdle with a stone, long skirt, bracers, dark purple and dark red and orange in all
+necromancer scourgedeathspeaker = Scourge Deathspeaker 23277: horned skull for a helm, long pale beard, winged shoulders, layered robe, chains from the belt, blue and pale tan in all
+ooze entropicooze = Entropic Ooze 24506: heaped wet mound, drips down its sides, bubbles in the skin, no limbs, dark green and black and grey and green in all
+zombie famishedscourgetroll = Famished Scourge Troll 26857: tall stooped troll, dead skin, tusks, bound wrists, rags at the hips, dark violet and blue and dark purple and dark blue in all
+drakkari diseaseddrakkari = Diseased Drakkari 26858: tall stooped troll, dead skin, tusks, bound wrists, rags at the hips, dark red and olive and dark brown in all
+serpent cobaltserpent = Ice Serpent 16901: long coiled body, feathered wings, crest down the neck, scaled belly, dark blue and pale teal and blue in all
+~ furbolg irondwarf vrykul bear orc earthen footpad stag wolf worg furbolgshaman ironrunner frostsaber goblin iceelemental moth threshadon
 
 @zuldrak
 bear bear_icepaw = Icepaw Bear 10618: cream coat, black claws, black nose, hump at the shoulder, red ears
@@ -295,16 +438,41 @@ runeconstruct zimrhuk = Guardian of Zim'Rhuk 26588: tall ribbed headdress of tan
 shade shade = Blightguard 25553: smoke-black body, two tall horns at the shoulders, pointed hood, yellow eyes, thin arms with long claws, body to a point with no legs
 stormrevenant stormrevenant_altar = Altar Warden 26383: empty steel armour, coiled spike for a head, spiked shoulders, bladed fan of a shield, great hooked arm, blue lights within, ribbons of wind for legs
 windserpent quetzscion = Scion of Quetz'lun 25460: white head with black quills behind it, dark throat with white barbs, tan wing skins on dark bones, black feathers along the wings, coiled tail with a tan fin
-~ geist nerubian drakkarioracle banshee iceelemental zombie apparition ghoul waterelemental basilisk spider bat frostsaber velociraptor abomination mammoth rockelemental snobold wolvar drakkari
+spider trapdoorcrawler = Trapdoor Crawler 18043: heavy hairy legs, huge belly, fangs, marks on the back, dark red and brown and dark brown in all
+apparition drakkari = Lost Drakkari Spirit 24454: tall troll, tusks, tall crest of hair, bone ornaments, bare chest
+iceelemental icetouchedearthrager = Icetouched Earthrager 26177: helm with nothing in it but eyes, plates of armour floating, great stone fists, stones circling below, dark brown and blue in all
+zombie famishedscourgetroll = Withered Troll 26857: tall stooped troll, dead skin, tusks, bound wrists, rags at the hips, dark violet and blue and dark purple and dark blue in all
+rockelemental rottingbehemoth = Mossy Rampager 9013: hunched mound of a body, cap of moss over the brow, hanging beard of weed, arms to the ground, long claws, vines round the waist, red and dark red and dark grey in all
+snobold person,person1 = Mam'toth Disciple 25734: man of the Trolls, green hair, brown and dark brown chest, gold and olive shoulders, green and olive cuffs, bare hands, brown belt, bare legs, bare feet, woman of the Trolls, dark brown chest, dark brown cuffs, brown and dark brown belt, olive and dark olive breeches
+~ geist nerubian drakkarioracle banshee ghoul waterelemental basilisk bat frostsaber velociraptor abomination mammoth wolvar drakkari
 
 @sholazar
 runeconstruct runeconstruct_sholazar = Sholazar Guardian 26140: near-black stone, plaited beard and heavy brow, blue eyes, blue crystals at the shoulders, blue chevrons on the belt, grey-edged boots, great fists
-~ wolvar gorloc sapphirewasp ghoul goblin crocolisk mammoth hydra rhino necromancer rockelemental eagle drake gorilla stormrevenant harpy brute ravager stag treant waterelemental zombie frostsaber giraffe silverback threshadon
+harpy frosthowlscreecher = Frosthowl Screecher 16053: broad leathery wings, large ears, furred body, small clawed feet, dark brown in all
+frostsaber dreadsaber = Dreadsaber 25005: long fangs, heavy shoulders, marked coat, ruff at the cheeks, long tail, orange and dark brown and pale tan in all
+stag longneckgrazer = Longneck Grazer 25121: very long neck, two short horns, short mane, patches on the body, pale lower legs, brown and pale and dark brown in all
+treant servantoffreya = Servant of Freya 25328: orchid's petals round one eye, spots running to the heart, bare stem, thorned tendrils for arms, spread of leaves at the foot, olive and gold and red and pale orange in all
+goblin bladespirebrute = Venture Co. Ruffian 20017: one horn, one great spiked shoulder, leather harness over the chest, spiked bracers, fur at the shins, studded kilt, orange and brown and dark brown in all
+drake primordialdrake = Primordial Drake 26713: heavy jaw of teeth, horns, broad wings, thick forelegs, spiked tail, dark brown and red and dark red in all
+brute monstrouswight = Monstrous Wight 25926: bloated body, sewn seams, chains, hands of different sizes, dark brown and brown and grey and pale in all
+zombie risenreaver = Risen Reaver 25940: grey dead skin, braided beard, bare chest, torn breeches, wrapped shins, dark brown and brown in all
+ravager dreadboneconstruct = Bonescythe Ravager 14706: frame of lashed bones, skulls set in it, bony spikes, heavy claws, brown and dark brown and dark red in all
+~ wolvar gorloc sapphirewasp ghoul crocolisk mammoth hydra rhino necromancer rockelemental eagle gorilla stormrevenant waterelemental giraffe silverback threshadon
 
 @stormpeaks
 mechagnome mechalaborer = Mechagnome Laborer 24103: round riveted head with a third eye in the brow, moustache and small round ears, glowing gem in the breastplate, glowing seams at shoulders and hips, bronze plate, boxy bracers, iron fingers, heavy boots
 valkyr valkyr_nascent = Nascent Val'kyr 26725: see-through, pale green skin, winged helm, dark teal plate, long feathered wings, skirt of plates, clawed feet
-~ irondwarf jormungar ironrunner vrykulmaiden protodrake yeti earthen snobold wargolem ram eagle apparition vrykulseer gnoll harpy goblin arcaneelemental wolf rhino bear mammoth harpycaster airelemental spiderlurker vrykul goblincaster
+wargolem libraryguardian = Library Guardian 26475: small riveted body, round eyepieces, jointed limbs, dial on the chest, dark red and dark brown and olive in all
+vrykulseer sifreldarrunekeeper = Sifreldar Runekeeper 26123: braided hair, bodice, bare arms and belly, girdle with a stone, long skirt, bracers, dark blue and blue in all
+vrykul garmwatcher = Garm Watcher 24842: great tusks, woolly mammoth's lower body, bare upper body, fur mantle, long arms, dark grey and dark blue and dark teal and dark red in all
+spiderlurker dreadfanglurker = Crystalweb Weaver 26198: small body, round belly, eight very long thin legs, marks on the back, teal and dark teal and blue in all
+bear hyldsmeetwarbear = Hyldsmeet Warbear 26388: head plate, plates along the back with spikes, great paws, short tail, pale tan and brown and tan and red in all
+apparition niffelemforefather = Niffelem Forefather 26680: see-through, beard of ice, blue skin, heavy fur at the hips, great fists, broken chains, dark grey and black and blue in all
+airelemental scionofstorm = Scion of Storm 26380: helm with nothing in it but eyes, plates of armour floating, blades in place of hands, whirl of storm below, blue and dark blue in all
+gnoll snowblinddigger = Snowblind Digger 27183: short dragon-snouted body, pointed ears, scaled tail, satchel and straps, dark red and brown and grey in all
+yeti icehowl = Icemane Yeti 22486: shaggy white coat, horns, tusked blue face, long arms
+goblincaster person,person1,person2 = Copperpot Goon 28092: man of the Orcs, brown and dark brown leathers, brown headpiece, mace
+~ irondwarf jormungar ironrunner vrykulmaiden protodrake earthen snobold ram eagle harpy goblin arcaneelemental wolf rhino mammoth harpycaster
 
 @icecrown
 bonewhelp bonewhelp_frostbrood = Frostbrood Whelp 25750: bare gold-brown bone, brown wing skins, blue light in ribs and eyes, two horns, clawed bony arms and legs, thin tail
@@ -315,39 +483,76 @@ deathstalker falconer = Blight Falconer 27541: close blue-grey hood with a peak,
 minion reanimatedminer = Reanimated Miner 11369: bare bones, torn green kilt folded at the waist, pickaxe with two long points, heavy jaw, no armour
 shark shark = Ravenous Jaws 12208: hammer head with a yellow eye at each end, violet back, white belly, tall back fin and tail, row of small teeth, broad side fins
 voidwalker voidwalker_enslaved = Enslaved Minion 1130: dark blue-violet body, small bowed head with white eyes, plum bracers edged in gold with a stone, long claws, tail of smoke
-~ vrykul vargul ghoul brute zombie necromancer abomination apparition valkyr whelp plaguehound nerubian frostwyrm jormungar fleshgiant wolf protodrake vrykulmaiden vrykulseer crusader gargoyle vulture wargolem waterelemental skelmage
+skelmage wrathbonecoldwraith = Skeletal Archmage 26919: bare skull with lit sockets, bare ribs, spiked shoulder plates, broad girdle, long torn cloth between the legs, fur-cuffed boots, dark brown and teal and grey and brown in all
+necromancer wrathbonecoldwraith = Frostskull Magus 27538: bare skull with lit sockets, bare ribs, spiked shoulder plates, broad girdle, long torn cloth between the legs, fur-cuffed boots, dark brown and teal and grey and brown in all
+whelp bonewhelp_frostbrood = Frostbrood Whelp 25750: bare skull with horns, bone wings, ribs open, long bone tail
+wargolem aldurtharsentry = Aldur'thar Sentry 26800: folded bat's wings, horns, clawed hands, stone skin, crouch, dark red and dark brown and tan in all
+plaguehound hungeringplaguehound = Hungering Plaguehound 24908: horned brow, bristling mane, rune marked on the hide, heavy paws, long jaw, dark brown and dark teal and grey and gold in all
+waterelemental waterterror = Water Terror 27210: helm with nothing in it but eyes, breastplate, blades in place of hands, armour floating on a whirl of water, teal and blue in all
+abomination hulkingatrocity = Hulking Horror 23681: small sunken head, tendrils hanging off the chin, glowing gut, wrapped forearms and shins, spikes and growths on the back, torn loincloth, dark brown and teal in all
+apparition person,person1 = Fallen Hero's Spirit 27776: see-through, man of the Blood Elves, brown hair, red and green leathers, red and dark purple shoulders, long mace, see-through, woman of the Blood Elves, black hair, dark blue leathers, orange and brown shoulders
+~ vrykul vargul ghoul brute zombie valkyr nerubian frostwyrm jormungar fleshgiant wolf protodrake vrykulmaiden vrykulseer crusader gargoyle vulture
 
 @crystalsong
 satyrcaster unboundseer = Unbound Seer 28618: white branching antlers, dark blue hair and beard, lilac skin, plated white shoulders with spikes, dark furred legs, long arms, thin tail
-~ apparition treant satyr arcaneelemental wyrmkin dryad iceelemental brute drake stag wolf scalebane treantcaster
+treantcaster magicboundancient = Unbound Ancient 27478: tall trunk, bark face, boughs from the shoulders, roots for feet, violet and pale violet and dark blue and pale in all
+dryad unbounddryad = Unbound Dryad 27572: deer's body and legs, elf's upper body, antlers, leaves in the hair, dark blue and violet and pale violet in all
+satyr unboundtrickster = Unbound Trickster 27358: tall horned head, long robe, bare chest, clawed hands, dark blue and violet and pale violet in all
+iceelemental unboundseer = Unbound Seer 28618: tall horned head, long robe, bare chest, clawed hands
+arcaneelemental mageslayer = Azure Manabeast 24910: horned brow, bristling mane, rune marked on the hide, heavy paws, long jaw, dark blue and dark teal and grey and teal in all
+apparition person,person1 = Shandaral Warrior Spirit 27367: see-through, man of the Night Elves, blue hair, plate, shoulders, sword, shield
+~ treant wyrmkin brute drake stag wolf scalebane
 
 @wintergrasp
 shade shade = Wandering Shadow 25553: smoke-black body, two tall horns at the shoulders, pointed hood, yellow eyes, thin arms with long claws, body to a point with no legs
-~ waterelemental orc stonerevenant lasher rockelemental airelemental flamerevenant golemling apparition
+waterelemental waterrevenant = Water Revenant 27391: helm with nothing in it but eyes, breastplate, blades in place of hands, armour floating on a whirl of water
+lasher glacialspirit = Glacial Spirit 5450: body of clear water, foam in it, two bracelets, whirl in place of legs, no face but eyes, teal and pale green in all
+apparition glacialspirit = Glacial Spirit 5450: body of clear water, foam in it, two bracelets, whirl in place of legs, no face but eyes, teal and pale green in all
+~ orc stonerevenant rockelemental airelemental flamerevenant golemling
 
 @utgardekeep
-~ vrykul vrykulseer ghoul geist worg vrykulmaiden protodrake
+vrykulmaiden dragonflayerheartsplitter = Dragonflayer Heartsplitter 22299: long braided beard, long hair, bare chest, fur-trimmed breeches, high boots, axe, dark brown and brown and orange in all
+~ vrykul vrykulseer ghoul geist worg protodrake
 
 @utgardepinnacle
-~ abomination worg vrykul vrykulseer brute
+vrykulseer dragonflayerseer = Dragonflayer Seer 25657: braided hair, leather bodice, short kilt, bracers, round shield, high boots, dark brown and brown and orange in all
+~ abomination worg vrykul brute
 
 @nexus
-~ wyrmkin arcaneelemental whelp frayer treant dragonspawn drake footpad manawyrm treantcaster
+treant crystallineprotector = Crystalline Protector 27472: tall trunk, bark face, boughs from the shoulders, roots for feet, blue and pale blue and pale in all
+treantcaster crystallinetender = Crystalline Tender 27609: deer's body and legs, elf's upper body, antlers, leaves in the hair, dark blue and blue and pale blue in all
+whelp azurecaptain = Azure Enforcer 14886: horned dragon's head, scaled hide, shoulder plates, loincloth, tail, clawed feet, black and blue and dark red in all
+footpad mageslayer = Mage Slayer 24906: horned brow, bristling mane, rune marked on the hide, heavy paws, long jaw, dark blue and dark teal and grey and teal in all
+manawyrm crazedmanawyrm = Crazed Mana-Wyrm 23329: long legless body, fins along it, horned narrow head, light in the skin, pale in all
+~ wyrmkin arcaneelemental frayer dragonspawn drake
 
 @oculus
-~ whelp wyrmkin dragonspawn shadowmage drake
+shadowmage person,person1 = Ring-Lord Sorceress 25305: woman of the Humans, dark brown hair, blue leathers, blue headpiece, teal shoulders, mace
+~ whelp wyrmkin dragonspawn drake
 
 @azjolnerub
-~ spiderlurker scarab cryptfiend
+spiderlurker skitteringinfector = Skittering Infector 25724: low broad shell in ridged plates, spines along it, heavy jointed forelegs, small eyes under the shell's rim, dark olive and gold and dark green and olive in all
+~ scarab cryptfiend
 
 @ahnkahet
-~ spiderlurker nerubian scarab geist duskdoomsayer duskzealot fungalgiant airelemental golemling skelmage waterelemental
+skelmage frostbringer = Frostbringer 26941: bare skull with lit sockets, bare ribs, spiked shoulder plates, broad girdle, long torn cloth between the legs, fur-cuffed boots, dark brown and brown and grey in all
+spiderlurker ahnkaharwebwinder = Ahn'kahar Web Winder 25768: beetle's shell, small arms, many eyes, long jointed legs, black and dark brown and dark grey in all
+geist decayingcolossus = Bonegrinder 25012: head sunk below the shoulders, bones breaking out of the back, great arms to the ground, bound shins, hanging hide, dark olive and olive and dark brown in all
+duskzealot person,person1,person2 = Twilight Worshipper 27386: man of the Tauren, black hair, violet and dark purple robe, dark purple chest, purple and dark purple shoulders, pale blue and purple cuffs, long staff
+~ nerubian scarab duskdoomsayer fungalgiant airelemental golemling waterelemental
 
 @draktharon
-~ drakkari mossflayer ghoul abomination spiderlurker brute bat velociraptor drakkarioracle
+spiderlurker darkwebrecluse = Darkweb Recluse 16462: heavy hairy legs, huge belly, fangs, marks on the back, dark brown and red and gold in all
+velociraptor drakkarigutripper = Drakkari Gutripper 19734: long jaw full of teeth, sickle claw, stiff tail, short clawed arms, dark teal and green in all
+brute famishedscourgetroll = Risen Drakkari Soulmage 26857: tall stooped troll, dead skin, tusks, bound wrists, rags at the hips, dark violet and blue and dark purple and dark blue in all
+mossflayer risendrakkariwarrior = Risen Drakkari Warrior 27058: tall stooped troll, dead skin, tusks, bound wrists, rags at the hips, dark purple and green and dark grey in all
+abomination hulkingcorpse = Hulking Corpse 22337: bloated body, sewn seams, chains, hands of different sizes, dark brown and grey and pale in all
+~ drakkari ghoul bat drakkarioracle
 
 @violethold
-~ wyrmkin dragonspawn voidwalker waterelemental arakkoa scalebane
+arakkoa erekemguard = Erekem Guard 18628: crest of long feathers, hooked beak, hunched back, feathered shoulders, clawed hands, long robe, black and dark brown and tan in all
+scalebane azurecaptain = Azure Captain 14356: horned dragon's head, scaled hide, shoulder plates, loincloth, tail, clawed feet, black and blue and dark red in all
+~ wyrmkin dragonspawn voidwalker waterelemental
 
 @gundrak
 frenzy frenzy_coral = Drakkari Frenzy 17170: toothy jaw jutting under, pale pink face, coral flanks, lure on a long stalk, violet-edged fins, spined violet fan tail, spined side fins
@@ -358,22 +563,39 @@ runeconstruct gundrakgolem = Drakkari Golem 26592: tall ribbed headdress of oran
 ~ irondwarf ironrunner
 
 @hallsoflightning
-~ ironrunner irondwarf rockelemental waterelemental stormrevenant runeconstruct irongiant flamerevenant golemling
+stormrevenant stormingvortex = Storming Vortex 8715: horned head with no mouth, broad shoulders, clawed hands, body running to a point, brown and orange and dark brown in all
+golemling rockelemental_slag = Slag 2170: boulders for limbs, glow in the seams, no neck, heavy fists
+rockelemental ironvrykul = Titanium Thunderer 25985: skin of metal, braided beard, bare arms, plated kilt, runes
+waterelemental steamrager = Blistering Steamrager 25654: see-through, hooded cowl with nothing in it but eyes, long sleeves, no legs, tattered hem trailing off, teal and pale in all
+~ ironrunner irondwarf runeconstruct irongiant flamerevenant
 
 @culling
-~ zombie ghoul necromancer infinite abomination infinitecaster abomspewer
+necromancer scourgedeathspeaker = Dark Necromancer 25200: horned skull for a helm, long pale beard, winged shoulders, layered robe, chains from the belt, blue and pale tan in all
+~ zombie ghoul infinite abomination infinitecaster abomspewer
 
 @forgeofsouls
-~ brute necromancer voidwraith skelmage apparition
+necromancer wrathbonecoldwraith = Soulguard Bonecaster 30270: bare skull with lit sockets, bare ribs, spiked shoulder plates, broad girdle, long torn cloth between the legs, fur-cuffed boots, dark brown and teal and grey and brown in all
+skelmage person,person1,person2 = Soulguard Animator 30168: woman of the Orcs, dark brown and dark red robe, dark brown and violet shoulders, dark brown and dark red headpiece, long polearm
+~ brute voidwraith apparition
 
 @pitofsaron
-~ necromancer minion brute gargoyle geist fleshgiant protodrake skelmage ghoul
+brute wrathbonecoldwraith = Wrathbone Coldwraith 26919: bare skull with lit sockets, bare ribs, spiked shoulder plates, broad girdle, long torn cloth between the legs, fur-cuffed boots, dark brown and teal and grey and brown in all
+necromancer deathwhispernecrolyte = Deathwhisper Necrolyte 22196: horned skull for a helm, long pale beard, winged shoulders, layered robe, chains from the belt, olive and gold and pale tan and green in all
+skelmage wrathbonesorcerer = Wrathbone Sorcerer 30363: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, dark brown and brown in all
+fleshgiant hulkingatrocity = Plagueborn Horror 23681: small sunken head, tendrils hanging off the chin, glowing gut, wrapped forearms and shins, spikes and growths on the back, torn loincloth, dark brown and teal in all
+~ minion gargoyle geist protodrake ghoul
 
 @hallsofreflection
-~ apparition ghoul mossflayer abomination
+mossflayer risenwitchdoctor = Risen Witch Doctor 25245: grey dead skin, braided beard, bare chest, torn breeches, wrapped shins, dark brown and dark green and brown in all
+apparition person = Tortured Rifleman 30980: see-through, man of the Dwarves, grey hair, beard, brown and dark brown leathers, grey breeches, brown and dark brown boots, violet shoulders, violet headpiece, gun
+~ ghoul abomination
 
 @icecrowncitadel
-~ cryptfiend gargoyle orc orccaster fleshgiant abomination ymirjar ymirjarseer geist valkyr fleshbeast ooze bonyconstruct brute
+cryptfiend nerubarbroodkeeper = Nerub'ar Broodkeeper 30885: beetle's shell, small arms, many eyes, long jointed legs, black and dark brown and dark grey in all
+fleshgiant decayingcolossus = Decaying Colossus 25218: head sunk below the shoulders, bones breaking out of the back, great arms to the ground, bound shins, hanging hide, dark olive and olive and dark brown in all
+ooze volatileooze = Volatile Ooze 30491: heaped wet mound, drips down its sides, bubbles in the skin, no limbs, green and dark green in all
+orccaster person,person1,person2 = Kor'kron Battle-Mage 30741: man of the Blood Elves, pale hair, dark purple and red leathers, dark purple and red shoulders, long polearm
+~ gargoyle orc abomination ymirjar ymirjarseer geist valkyr fleshbeast bonyconstruct brute
 
 @trialcrusader
 ~ shivarra infernal scarab nerubian
@@ -388,31 +610,57 @@ runeconstruct gundrakgolem = Drakkari Golem 26592: tall ribbed headdress of oran
 ~ wyrmkin scalebane talonguard talonwing
 
 @ulduar
-~ irondwarf runeconstruct flamerevenant ironvrykul panther lasher frayer iceelemental jormungar mechagnome duskzealot faceless duskdoomsayer ironrunner stonerevenant powerspark
+stonerevenant rubble = Rubble 1108: boulders for limbs, no neck, heavy fists, cracks in the stone, dark brown and brown and orange in all
+runeconstruct runeforgedsentry = Runeforged Sentry 29122: blocks of dark metal, glowing runes, great fists, square head, dark brown in all
+irondwarf steelforgeddefender = Steelforged Defender 28580: metal skin, beard of metal braids, heavy belt, armour plates, runes, black and dark grey and dark blue in all
+lasher forestswarmer = Forest Swarmer 28727: orchid's petals round one eye, spots running to the heart, bare stem, thorned tendrils for arms, spread of leaves at the foot, violet and purple and pale purple in all
+flamerevenant moltengiant = Molten Colossus 12233: body of black rock, fire in the cracks, small head low between the shoulders, great fists
+duskzealot person,person1 = Twilight Guardian 29047: man of the Orcs, olive and dark olive plate, olive and dark olive shoulders, olive and dark olive headpiece, long sword
+duskdoomsayer person,person1,person2 = Twilight Frost Mage 29049: woman of the Blood Elves, teal hair, dark green and dark grey robe, green and dark green shoulders, long staff
+~ ironvrykul panther frayer iceelemental jormungar mechagnome faceless ironrunner powerspark
 
 @hellfire
 crusader unyieldingfootman = Unyielding Footman 16502: grey dead skin, dark bands round pale eyes, beard, white tabard with a gold lion, red shirt and breeches, blue and gold bracers and greaves, blue shield, sword
 shivarra shivarra_whisperer = Doomwhisperer 18419: violet skin, six arms, tall crown with a green flame, red plate edged in gold, winged shoulders, green swords
 voidwraith collapsingvoid = Collapsing Voidwalker 18953: near-black violet body, great violet shoulder plates rimmed in white with a horn each, burning violet face with white eyes, long claws, body torn off in shreds with stars in it
-~ felorc ganarg windroc felguard arakkoa ooze rockflayer broken apparition worg brokenseer borer dreadlord felhound imp infernal moarg succubus terrorfiend arakkoamage
+arakkoa haaleshitalonguard = Haal'eshi Talonguard 16875: crest of long feathers, hooked beak, hunched back, feathered shoulders, clawed hands, long robe, dark teal and teal and dark green in all
+ooze blisteringoozeling = Blistering Oozeling 10029: heaped wet mound, drips down its sides, bubbles in the skin, no limbs, green and dark green in all
+apparition person,person1,person2 = Ghostly Denizen 16519: see-through, man of the Humans, dark brown hair, beard, brown and dark brown leathers, dark grey and dark brown boots, brown and dark brown headpiece, axe, see-through, woman of the Humans, brown hair, grey robe, bare hands, bare feet
+~ felorc ganarg windroc felguard rockflayer broken worg brokenseer borer dreadlord felhound imp infernal moarg succubus terrorfiend arakkoamage
 
 @zangarmarsh
 broken dreghooddrudge = Dreghood Drudge 17955: lilac skin darkening to violet at hands and legs, stitched leather collar cut to a point, flared bronze-banded bracers, dark breeches edged in silver, knee bands, feelers at the chin, no weapon
 eel eel = Lagoon Eel 19287: violet-blue scales, pink webbed collar behind the head, fin the length of the back, long whiskers, horned brow, thin teeth, orange eyes
 frenzy frenzy = Mudfin Frenzy 705: toothy jaw jutting under, teal head and back, orange flanks, lure on a long stalk, tall back fin, spined orange fan tail, spined side fins
-~ lostone naga bogstrok ogre nagacaster sporebat threshadon silithidwasp basilisk ogremage ravager
+ravager marshfangripper = Marshfang Ripper 19404: broad flat wings, body thrust forward, stalked eyes, long thin tail, brown and dark red and pale orange in all
+ogremage warmaulwarlock = Warmaul Warlock 19909: two heads each with a horn, spiked shoulders, fur collar, bare belly, broad loincloth, blue and green and dark brown and gold in all
+~ lostone naga bogstrok ogre nagacaster sporebat threshadon silithidwasp basilisk
 
 @terokkar
 eel eel_shimmer = Shimmerscale Eel 18147: dark green scales, pale blue webbed collar behind the head, fin the length of the back, long whiskers, horned brow, thin teeth, white eyes
 felguard shocktrooper = Illidari Shocktrooper 18654: blue-green skin, tall crown of red blades, spiked red shoulder edged in bone, red plate legs edged in bone, demon's face at the belt, red and bone bracers, blue crystal axe
 lostone tuuremhunter = Tuurem Hunter 18427: near-black skin, dark hood over the brow, blue eyes, three skulls on a cord, violet shoulders with one white horn, violet wraps and loincloth, two-toed hooves, quiver
 zombie zombie_husk = Vengeful Husk 4067: blue skin, long black hair, violet sash and ragged shirt, torn navy breeches, wrapped shins, bare feet
-~ apparition arakkoa bloodelfcaster windroc worg auchenai pactwarlock auchenaipriest ravager ogremage ogre clefthoof spiderlurker basilisk scorpid etherealcaster brokenseer fungalgiant brute treant bloodelf borer pactenforcer
+apparition lostspirit = Lost Spirit 17811: see-through, hunched back, tendrils at the chin, wide brow, belt of straps, cloth at the hips, broad feet, blue and pale violet and violet in all
+windroc bonelasher = Bonelasher 1192: long feathered wings, hooked beak, crest swept back, taloned feet, dark blue and blue and teal in all
+spiderlurker dreadfanglurker = Dreadfang Lurker 8271: small body, round belly, eight very long thin legs, marks on the back, teal and dark teal and blue in all
+ogremage warmaulwarlock = Gordunni Elementalist 20173: two heads each with a horn, spiked shoulders, fur collar, bare belly, broad loincloth, blue and green and dark brown and gold in all
+brute angeredskeleton = Broken Skeleton 18824: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, blue and brown and gold and dark brown in all
+fungalgiant marshlurker = Marsh Lurker 18313: hunched mound of a body, cap of moss over the brow, hanging beard of weed, arms to the ground, long claws, vines round the waist, dark blue and teal and dark teal in all
+pactenforcer person,person1 = Shadowy Executioner 18111: man of the Humans, red plate, red shoulders, red headpiece, long axe
+bloodelfcaster person,person1 = Firewing Bloodwarder 18200: woman of the Blood Elves, red hair, red and dark red plate, red and dark brown shoulders, long sword
+bloodelf person,person1 = Firewing Defender 18196: woman of the Blood Elves, gold hair, dark grey and black plate, red and blue shoulders, red cuffs, bare hands, dark green breeches, dark blue and red boots, sword, shield
+~ arakkoa worg auchenai pactwarlock auchenaipriest ravager ogre clefthoof basilisk scorpid etherealcaster brokenseer treant borer
 
 @nagrand
 orcspirit nagrandspirit_ghost = Agitated Orc Spirit 17449: see-through, green skin, a woman, two dark tufts of hair, tan leather shoulders, laced dark bodice, red bands on arms and thighs, belt, wrapped shins, axe
 rhinocalf clefthoofcalf = Clefthoof Calf 19584: near-black brown coat, ridged hump, single short horn, underbite of blunt teeth, beard, broad feet
-~ pactwarlock windroc waterelemental ogre rockelemental brokenseer lostone ogremage worg airelemental felguard moarg ooze voidwalker
+felguard terrorguard = Terrorguard 18373: two heads, tail, spiked back, burning maw, heavy forelegs, dark olive and dark brown and green in all
+brokenseer viraaniarcanist = Vir'aani Arcanist 20988: wrapped in bandages, cowl, winged shoulders, long robe, light showing between the wraps, dark teal and dark grey and teal in all
+ogre boulderfistwarrior = Boulderfist Warrior 18356: horned helm, great shoulder plates, belly plate, spiked mace, heavy boots, brown and dark brown and orange in all
+ooze muckspawn = Muck Spawn 4907: body of clear water, foam in it, two bracelets, whirl in place of legs, no face but eyes, green and teal and pale green in all
+pactwarlock person,person1 = Kil'sorrow Deathsworn 17964: woman of the Orcs, dark purple hair, dark blue and red plate, purple chest, orange and brown shoulders, long axe, man of the Orcs, dark blue hair, red and dark red chest
+~ windroc waterelemental rockelemental lostone ogremage worg airelemental moarg voidwalker
 
 @bladesedge
 beholder beholder = Death's Watch 20532: one great pale eye among six small ones, two lapped plates on the crown, wide mouth of long yellow teeth, eight pointed tentacles for legs, red hide, spikes at the sides
@@ -420,14 +668,37 @@ chimaera chimaera_bladewing = Bladewing Bloodletter 17091: two yellow heads, bro
 pactwarlock felcorrupter = Fel Corrupter 20202: dark hood, orange goggles, dark mask with teal teeth, orange robe with teal and black flames, teal-spined shoulders, black gloves, spiked mace
 spiderlurker caverncrawler = Cavern Crawler 659: small body, swollen lilac abdomen, very long thin dark legs, little fanged head
 woodbandit wyrmculthewer = Wyrmcult Hewer 20480: dark red leather, grey fur at collar, thighs and shins, red headband, black hair and moustache, red gloves, bare upper arms, sword
-~ moth arakkoa ogre ravager netherdrake ogremage felguard netherray ethereal felhound arakkoamage borer helboar golemling raptor basilisk frostsaber worg etherealcaster blackwhelp ganarg imp infernal manawyrm moarg serpent treant windroc warpstalker
+infernal kraator = Abyssal Flamebringer 18139: great lump of rock for a body, fire in the cracks, heavy fists, small sunken head
+treant ravenswoodleafbeard = Raven's Wood Leafbeard 20249: tall trunk, bark face, boughs from the shoulders, roots for feet, dark olive and dark green and olive in all
+windroc vekhnirdreadhawk = Vekh'nir Dreadhawk 17858: crest of long feathers, hooked beak, hunched back, feathered shoulders, clawed hands, long robe, dark purple and purple and dark green in all
+frostsaber grovestalkerlynx = Grovestalker Lynx 19705: tufted ears, short tail, ruff at the cheeks, heavy paws, pale orange and brown and orange in all
+ethereal unboundethereal = Unbound Ethereal 20894: see-through, hooded cowl with nothing in it but eyes, long sleeves, no legs, tattered hem trailing off, dark red and red in all
+moarg deathforgetechnician = Deathforge Technician 19190: small hunched demon, mask over the mouth, tubes, apron, tools at the belt, red and dark grey and dark brown in all
+ogre bladespirebrute = Bladespire Brute 19762: one horn, one great spiked shoulder, leather harness over the chest, spiked bracers, fur at the shins, studded kilt, orange and brown and dark brown in all
+ogremage bladespireshaman = Bladespire Shaman 19765: two heads each with a horn, spiked shoulders, fur collar, bare belly, broad loincloth, orange and red and dark teal and tan in all
+raptor bladespireraptor = Bladespire Raptor 19758: long jaw full of teeth, sickle claw, stiff tail, short clawed arms, brown and dark red and dark brown in all
+serpent scalewingserpent = Scalewing Serpent 20838: long coiled body, feathered wings, crest down the neck, scaled belly, dark red and red and orange in all
+worg bloodmauldirewolf = Bloodmaul Dire Wolf 19347: shaggy ruff, long muzzle, pricked ears, bushy tail, brown and pale tan and orange in all
+felguard person,person1,person2 = Wrath Corruptor 20202: woman of the Orcs, orange and dark teal robe, dark blue gloves, orange and black shoulders, orange and black headpiece, long staff
+~ moth arakkoa ravager netherdrake netherray felhound arakkoamage borer helboar golemling basilisk etherealcaster blackwhelp ganarg imp manawyrm warpstalker
 
 @netherstorm
 beholder beholder_blue = Eye of Culuthas 19579: one great violet eye among six small ones, violet lapped plates on the crown, wide mouth of long teeth, pale blue hide, eight pointed tentacles for legs, spikes at the sides
 fleshbeast fleshfiend = Fleshfiend 19540: red face with a wide fanged mouth, bone horns on brow and back, dark blue-violet body, long arms ending in red hands, no legs but a red tail
 shivarra shivarra_destiny = Daughter of Destiny 19586: dark red skin, six arms, tall crown with a pale green flame, dark steel plate, winged shoulders, green swords
 phantommage kirinvar_ghost = Kirin'Var Apprentice 19601: see-through, long red hair, white shirt with bare arms, brown braces, wide belt with a round buckle, tan breeches, folded boots, hammer
-~ bloodelfcaster ethereal manawyrm lasher ganarg arcaneelemental warpstalker felhound apparition terrorfiend moarg frostsaber raptor ooze basilisk crocolisk doomguard felguard moth netherdrake rockelemental rockflayer talbuk
+doomguard felbladedoomguard = Felblade Doomguard 16269: horned head, great wings, heavy armour plates, clawed hands, hooves, dark red and dark brown and brown in all
+apparition person,person1 = Disembodied Protector 19099: see-through, man of the Draenei, brown and blue plate, brown shoulders, mace, shield
+frostsaber grovestalkerlynx = Ripfang Lynx 19705: tufted ears, short tail, ruff at the cheeks, heavy paws, pale orange and brown and orange in all
+lasher farahlonlasher = Farahlon Lasher 19775: orchid's petals round one eye, spots running to the heart, bare stem, thorned tendrils for arms, spread of leaves at the foot, green and violet in all
+arcaneelemental manawraith = Mana Wraith 19672: see-through, hooded cowl with nothing in it but eyes, long sleeves, no legs, tattered hem trailing off, dark purple and purple in all
+raptor bladespireraptor = Scythetooth Raptor 19758: long jaw full of teeth, sickle claw, stiff tail, short clawed arms, brown and dark red and dark brown in all
+terrorfiend congealedvoidhorror = Congealed Void Horror 15463: wet mound, bones showing in it, drips down its sides, no limbs, dark green and green and dark grey in all
+felhound houndofculuthas = Hound of Culuthas 19293: one great eye, mouths and tentacles, four thick legs, spiked back, dark blue and red in all
+warpstalker warpchaser = Warp Chaser 19979: long low lizard, frill at the neck, spines down the back, long tail, forked tongue, black and teal and dark green and dark brown in all
+felguard wrathbringer = Wrathbringer 18448: tall helm crest, bladed shoulder plates, bare chest, armoured shins, great axe, blue and dark purple and purple in all
+bloodelfcaster person,person1,person2 = Sunfury Nethermancer 19511: woman of the Blood Elves, pale hair, blue and violet robe, violet and dark violet gloves, violet shoulders
+~ ethereal manawyrm ganarg moarg ooze basilisk crocolisk moth netherdrake rockelemental rockflayer talbuk
 
 @shadowmoon
 airelemental airspirit = Enraged Air Spirit 14515: dark face in a torn grey crest, yellow eyes, ragged collar of grey blades, whirl for a body, brown bracers banded in red, clawed brown hands
@@ -435,13 +706,23 @@ blackdrakonid shadowsworn = Shadowsworn Drakonid 20776: black hide, white helm w
 elekk elekk_demolisher = Elekk Demolisher 17679: grey hide, four long tusks, trunk, ridged brow, small ears, broad toes
 golemling golemling_fel = Enraged Fire Spirit 14518: yellow-green flame for a body, flames off the back, scowling face, brown and gold bracers, tail to a point
 waterelemental waterelemental_enraged = Enraged Water Spirit 20076: green water throughout, crest and fins of spray, gold-green bracers with a blue stone, pool at the foot
-~ bloodelf felorc rockflayer broken infernal felguard orc brokenseer naga helboar sailback netherdrake ganarg moarg owl ooze scorpid bloodelfcaster felorccaster orccaster nagacaster arakkoa borer dreadlord frostsaber imp netherray pactwarlock ravager rockelemental satyr serpent terrorfiend chimaera
+chimaera vilewingchimaera = Vilewing Chimaera 20571: two heads, horns on each, broad leathery wings, spines down the back, brown and dark brown and olive and green in all
+orc person,person1 = Dragonmaw Enforcer 21281: man of the Orcs, dark brown hair, dark blue and red plate, dark red and dark blue shoulders, long axe
+orccaster person = Dragonmaw Shaman 20499: man of the Orcs, dark brown hair, violet and blue robe, red gloves, violet and blue shoulders, long staff
+terrorfiend mutanthorror = Mutant Horror 18887: skinless muscle, no eyes, wide jaw, long clawed arms, dark blue and red and dark red and pale orange in all
+rockelemental sonofcorok = Son of Corok 20750: crystals growing from shoulders and back, great stone fists, small glowing eyes, no neck, dark teal and teal in all
+rockflayer overmineflayer = Overmine Flayer 21392: long curved claws, plated back, eyeless snout, crouch on thick legs, black and green and pale violet in all
+felguard illidarioverseer = Illidari Overseer 12334: tall curled horns, pointed beard, furred legs, hooves, shaggy arms, tail, dark purple and purple and blue in all
+ooze blackbloodofdraenor = Black Blood of Draenor 15380: heaped wet mound, drips down its sides, bubbles in the skin, no limbs, dark green and grey and green in all
+~ bloodelf felorc broken infernal brokenseer naga helboar sailback netherdrake ganarg moarg owl scorpid bloodelfcaster felorccaster nagacaster arakkoa borer dreadlord frostsaber imp netherray pactwarlock ravager satyr serpent
 
 @ramparts
 ~ felorc felorccaster
 
 @bloodfurnace
-~ felorccaster felorc imp felguard
+felorc person = Laughing Skull Rogue 17151: man of the Orcs, dark olive and dark brown leathers, dark olive headpiece, bare hands, sword, second sword
+felorccaster person = Shadowmoon Warlock 17137: man of the Orcs, grey hair, beard, black robe, violet and dark violet cuffs, violet and dark violet gloves, violet and dark violet shoulders, headpiece
+~ imp felguard
 
 @shatteredhalls
 ~ felorc felorccaster jadeooze warhound
@@ -450,31 +731,44 @@ waterelemental waterelemental_enraged = Enraged Water Spirit 20076: green water 
 ~ broken naga nagacaster fenray
 
 @underbog
-~ fungalgiant naga broken sapphirewasp nagacaster silithidwasp
+sapphirewasp frenzy = Underbog Frenzy 14528: toothy jaw jutting under, tall back fin, fan of a tail, spined side fins
+~ fungalgiant naga broken nagacaster silithidwasp
 
 @steamvault
-~ naga waterelemental nagacaster broken gnome sparkwright fungalgiant
+gnome coilfangleper = Coilfang Leper 6936: goggles or bandage at the brow, great moustache, apron, gloves, sickly green skin, dark brown and red and dark olive and gold in all
+~ naga waterelemental nagacaster broken sparkwright fungalgiant
 
 @manatombs
 ~ ethereal etherealcaster manawyrm voidwraith
 
 @auchenai
-~ minion brute
+brute angeredskeleton = Angered Skeleton 17970: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, blue and brown and gold and dark brown in all
+minion angeredskeleton = Raging Skeleton 17991: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, blue and brown and gold and dark brown in all
 
 @sethekk
-~ arakkoamage windserpent eagle
+eagle aviandarkhawk = Avian Darkhawk 20725: round face, hooked beak, barred wings, feathered legs, dark brown in all
+windserpent cobaltserpent = Cobalt Serpent 19788: long coiled body, feathered wings, crest down the neck, scaled belly, dark blue and pale teal and blue in all
+~ arakkoamage
 
 @shadowlab
-~ pactwarlock pactenforcer felguard minion imp shivarra
+shivarra maidenofdiscipline = Maiden of Discipline 159: curled horns, folded bat's wings, long tail, bodice, hooves, dark violet in all
+~ pactwarlock pactenforcer felguard minion imp
 
 @mechanar
-~ bloodelf tempestgolem ganarg moarg bloodelfcaster
+bloodelfcaster person,person1,person2 = Sunseeker Astromage 17916: woman of the Blood Elves, orange hair, red and violet robe, bare hands, brown shoulders, red headpiece
+~ bloodelf tempestgolem ganarg moarg
 
 @botanica
-~ bloodelf eagle frayer satyr bloodelfcaster proteanhorror lasher satyrcaster satyrrogue
+lasher mutatefleshlasher = Mutate Fleshlasher 19021: skinless muscle, no eyes, wide jaw, long clawed arms, dark purple and red and purple and orange in all
+frayer lasher_green = Frayer 19030: petalled head, thorned tendrils for arms, bare stem, roots for feet
+eagle person,person1 = Bloodwarder Falconer 17777: woman of the Blood Elves, red hair, teal and dark teal leathers, bare hands, axe
+bloodelfcaster person,person1 = Sunseeker Botanist 17819: woman of the Blood Elves, red hair, dark blue and purple robe, green and dark green cuffs, bare hands, shoulders
+~ bloodelf satyr proteanhorror satyrcaster satyrrogue
 
 @arcatraz
-~ bloodelf voidwraith eredar tempestgolem shivarra satyr succubus ethereal etherealcaster
+shivarra skulkingwitch = Skulking Witch 19947: curled horns, folded bat's wings, long tail, bodice, hooves, dark violet in all
+voidwraith negatonwarpmaster = Negaton Warp-Master 19952: great jagged shoulder plates, eyes in an empty hood, breastplate, body fading to dark smoke, dark blue and dark red and violet and blue in all
+~ bloodelf eredar tempestgolem satyr succubus ethereal etherealcaster
 
 @oldhillsbrad
 ~ bear lioness spiderlurker orc infinitecaster wolf
@@ -486,10 +780,13 @@ waterelemental waterelemental_enraged = Enraged Water Spirit 20076: green water 
 ~ bloodelf bloodelfcaster tempestgolem succubus ethereal manawyrm
 
 @karazhan
-~ spider bat arcaneelemental manawyrm orc apparition ethereal infernal minion nightwing plaguehound succubus
+infernal kraator = Netherspite Infernal 18036: great lump of rock for a body, fire in the cracks, heavy fists, small sunken head
+apparition spellshade = Spell Shade 16241: see-through, hooded cowl with nothing in it but eyes, long sleeves, no legs, tattered hem trailing off, dark violet and purple and violet and dark purple in all
+succubus person = Wanton Hostess 16543: woman of the Blood Elves, orange hair, violet and dark red robe, bare hands
+~ spider bat arcaneelemental manawyrm orc ethereal minion nightwing plaguehound
 
 @magtheridonslair
-~ infernal
+infernal kraator = Burning Abyssal 16874: great lump of rock for a body, fire in the cracks, heavy fists, small sunken head
 
 @serpentshrine
 ~ naga fungalgiant nagacaster marshstrider sporebat broken tideseer brokenseer murloc boglurker
@@ -503,43 +800,65 @@ waterelemental waterelemental_enraged = Enraged Water Spirit 20076: green water 
 @blacktemple
 scarletpeasant enslavedservant = Enslaved Servant 21196: bald, bare chest, green bands on the forearms edged in violet, violet belt with a skull, black breeches, violet boots open at the toe, hammer
 banshee apparition_violet = Hungering Soul Fragment 21587: a wraith of light with no face, peaked hood, bands of glowing violet, long clawed hands, no legs but a tail of light, wisps trailing off it
-~ naga dragonturtle waterelemental felorc felorccaster broken brokenseer warhound succubus bloodelfcaster nagacaster arcaneguard bloodelf doomguard felguard orc
+bloodelfcaster illidarinightlord = Illidari Nightlord 19991: tall horns, great ragged wings, armour at the shoulders and shins, sash, hooves, clawed hands, dark teal and black and dark grey and violet in all
+bloodelf illidariboneslicer = Illidari Boneslicer 21120: tall curled horns, pointed ears, shaggy arms and legs, hooves, long tail, bare belly, dark purple and purple and blue and dark violet in all
+succubus person,person1 = Temple Concubine 21449: woman of the Blood Elves, gold hair, pale red and red robe, bare forearms, bare hands, nothing on the shoulders, red hair, pale blue robe, bare feet
+felorccaster person = Shadowmoon Deathshaper 21373: man of the Orcs, dark blue hair, chin beard, red and dark purple robe, blue cuffs, bare hands, red and dark purple shoulders, pale and dark blue headpiece, long staff
+~ naga dragonturtle waterelemental felorc broken brokenseer warhound nagacaster arcaneguard doomguard felguard orc
 
 @zulaman
 ~ gurubashi gurubashaxe hakkaripriest crocolisk dragonhawk gurubashberserker
 
 @sunwell
-~ bloodelf homunculus bloodelfcaster arcaneguard deathwatcher doomguard eredar shivarra corehound voidwraith
+voidwraith voidsentinel = Void Sentinel 23372: great jagged shoulder plates, eyes in an empty hood, breastplate, body fading to dark smoke, dark blue and dark red and violet and dark purple in all
+eredar person = Shadowsword Deathbringer 23475: woman of the Blood Elves, orange hair, green and dark brown plate, green and dark green shoulders, bow
+~ bloodelf homunculus bloodelfcaster arcaneguard deathwatcher doomguard shivarra corehound
 
 @naxxramas
 banshee shade = Spirit of Naxxramas 10553: a grey-black body of shadow, two horned shoulders, yellow slits for eyes, long arms with claws, no legs but a point, black smoke round it
-~ spiderlurker cryptfiend fleshgiant zombie geist ooze bat grub ghoul minion cavalier eyetentacle naxxcaptain nightwing plaguehound skelmage
+spiderlurker venomstalker = Venom Stalker 15939: small body, round belly, eight very long thin legs, marks on the back, gold and olive and dark olive and green in all
+ooze embalmingslime = Embalming Slime 12349: heaped wet mound, drips down its sides, bubbles in the skin, no limbs, green and dark green in all
+~ cryptfiend fleshgiant zombie geist bat grub ghoul minion cavalier eyetentacle naxxcaptain nightwing plaguehound skelmage
 
 @moltencore
-~ golemling imp
+imp flamekintorcher = Flame Imp 12190: long pointed ears, horns, wide grin, clawed hands, flames about the feet, red in all
+~ golemling
 
 @blackwinglair
-~ whelp dragonspawn orc orccaster scalebane wyrmkin
+scalebane deathtalonoverseer = Death Talon Overseer 14355: horned dragon's head, scaled hide, shoulder plates, loincloth, tail, clawed feet, dark red and dark purple and brown in all
+~ whelp dragonspawn orc orccaster wyrmkin
 
 @onyxiaslair
-~ scalebane blackwhelp dragonspawn
+dragonspawn scalebane_black = Onyxian Warder 8711: horned dragon's head, plate over the chest, four legs, long tail, scales
+~ scalebane blackwhelp
 
 @eversong
 nightelf darnassianscout = Darnassian Scout 15935: violet-pink skin, olive hood and mask, long ears, green shirt, grey and orange bracers, green-cuffed boots, belt, sword
-~ dragonhawk lynx wretched murloc tideseer manawyrm treant foresttrollaxe foresttroll foresttrollhexer ghoul apparition arcaneelemental arcaneguard turtle nerubian minion bat
+nerubian tombreaver = Nerubis Guard 11178: raised upper body, small arms with claws, four long jointed legs, spined back, mandibles, dark teal and teal and pale and purple in all
+arcaneelemental manastalker = Mana Stalker 15438: see-through, hooded cowl with nothing in it but eyes, long sleeves, no legs, tattered hem trailing off, dark purple and purple and pale blue in all
+~ dragonhawk lynx wretched murloc tideseer manawyrm treant foresttrollaxe foresttroll foresttrollhexer ghoul apparition arcaneguard turtle minion bat
 
 @ghostlands
 shade shade = Eye of Dar'Khan 4629: smoke-black body, two tall horns at the shoulders, pointed hood, yellow eyes, thin arms with long claws, body to a point with no legs
-~ dragonhawk lynx murloc bat spider foresttroll foresttrollaxe foresttrollhexer gnoll gnollmystic manawyrm gargoyle ghoul nerubian apparition nightelf nightelfdruid mossflayer banshee necromancer minion arcaneguard turtle
+nerubian nerubiscenturion = Nerubis Centurion 9758: raised upper body, small arms with claws, four long jointed legs, spined back, mandibles, dark purple and purple and pale and gold in all
+manawyrm arcaneelemental = Arcane Devourer 14272: glowing body with no face, floating bands of metal, clawed hands, body running to a point
+minion dreadbonesentinel = Dreadbone Sentinel 733: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, dark blue and dark grey and grey in all
+ghoul zombie = Risen Hungerer 1201: slack jaw, torn shirt, bare ribs, arms held out, sores on the skin
+~ dragonhawk lynx murloc bat spider foresttroll foresttrollaxe foresttrollhexer gnoll gnollmystic gargoyle apparition nightelf nightelfdruid mossflayer banshee necromancer arcaneguard turtle
 
 @enclave
-~ crusader inquisitor warhound
+warhound scarlettrackinghound = Scarlet Hound 2709: high shoulders and low rump, short mane, blunt muzzle, round ears, red and dark purple and dark red and purple in all
+~ crusader inquisitor
 
 @azuremyst
-~ crab lasher stag panther moth proteanhorror ravager murloc tideseer owlbeast strider naga nagacaster bloodelf furbolg furbolgshaman goblin goblincaster
+bloodelf person,person1 = Blood Elf Scout 16247: woman of the Blood Elves, gold hair, brown leathers, red and brown cuffs, bare hands, red shoulders, red and brown boots, sword
+~ crab lasher stag panther moth proteanhorror ravager murloc tideseer owlbeast strider naga nagacaster furbolg furbolgshaman goblin goblincaster
 
 @bloodmyst
-~ lasher ravager bear naga nagacaster whelp murloc tideseer waterelemental bloodelf bloodelfcaster spider treant satyr satyrrogue satyrcaster furbolg furbolgshaman owlbeast moth voidwalker silithidwasp
+spider mystspinner = Myst Spinner 17346: heavy hairy legs, huge belly, fangs, marks on the back, dark brown and red and dark red and gold in all
+lasher farahlonlasher = Thistle Lasher 17712: orchid's petals round one eye, spots running to the heart, bare stem, thorned tendrils for arms, spread of leaves at the foot, green and violet in all
+naga person = Bloodcursed Voyager 17556: man of the Humans, dark brown hair, chin beard, brown and dark olive robe, gold shoulders, pale tan and tan belt, long staff
+~ ravager bear nagacaster whelp murloc tideseer waterelemental bloodelf bloodelfcaster treant satyr satyrrogue satyrcaster furbolg furbolgshaman owlbeast moth voidwalker silithidwasp
 
 @zulgurub
 frenzy frenzy_gold = Hooktooth Frenzy 15101: toothy jaw jutting under, yellow head and back, blue flanks, lure on a long stalk, tall blue fin, spined red-edged fan tail, spined side fins
@@ -551,4 +870,5 @@ ooze ooze_flesh = Flesh Hunter 15463: dark green slime, skull at the front, bone
 ~ silithidreaver scarab grub silithidwasp silithid
 
 @ahntemple
-~ anubisath obsidian silithidreaver swarmguard silithid ooze scorpid silithidwasp scarab
+ooze globofviscidus = Glob of Viscidus 12349: heaped wet mound, drips down its sides, bubbles in the skin, no limbs, green and dark green in all
+~ anubisath obsidian silithidreaver swarmguard silithid scorpid silithidwasp scarab
