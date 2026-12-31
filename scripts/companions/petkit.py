@@ -156,7 +156,7 @@ class C:  # (what a paint is told)
 class Pet:
     def __init__(s,name,tris=4500,tex=512,res=96,grain=1.):
         """`tris` for all its soft skins together; `res` the sculpt's fineness, cells along its longest side; `grain`: how big its pattern is (its size, about)"""
-        s.name,s.tris,s.tex,s.res,s.grain=name,tris,tex,res,grain;s.bones=[('root',V(0,0,0),-1)];s.groups=[];s.hard=[];s.coats={};s.overs=[];s.clips=[];s.kinds={};s.ao=1.;s.shine={};s.fines={}
+        s.name,s.tris,s.tex,s.res,s.grain=name,tris,tex,res,grain;s.bones=[('root',V(0,0,0),-1)];s.groups=[];s.hard=[];s.coats={};s.overs=[];s.clips=[];s.kinds={};s.ao=1.;s.shine={};s.lift={};s.fines={}  # (lift: a paint's name -> how much its shading is turned to the sky, 1.2 for thin feathers and wings, whose undersides would go black)
     # ---- bones
     def bone(s,name,at,parent='root'):
         """a joint at a place; a name ending in * makes one each side (L at +x, R at -x)"""
@@ -341,7 +341,7 @@ class Pet:
         if part[-1]!='+':W[:,s.b(part)]=1;return W
         base=part[:-1];side='';
         if base[-1] in'LR' and any(b[0]==base[:-1]+'0'+base[-1] for b in s.bones):side=base[-1];base=base[:-1]
-        c=[i for i,b in enumerate(s.bones) if b[0].startswith(base) and b[0].endswith(side) and b[0][len(base):len(b[0])-len(side)].isdigit()]
+        c=[i for i,b in enumerate(s.bones) if b[0].startswith(base) and b[0].endswith(side) and b[0][len(base):len(b[0])-len(side)].isdigit()];c.sort(key=lambda i:int(s.bones[i][0][len(base):len(s.bones[i][0])-len(side)]))  # (by their number, however they were made)
         if al is None:
             Q=np.array([s.bones[i][1] for i in c]);
             if len(Q)>1:Q=np.r_[Q,[2*Q[-1]-Q[-2]]]
@@ -363,6 +363,7 @@ class Pet:
             z=max((hi-lo).max()/s.res,.0035);lo=lo-3*z-g['melt'];n=np.ceil((hi+g['melt']+3*z-lo)/z).astype(int);X=np.stack(np.meshgrid(*[lo[i]+z*np.arange(n[i]) for i in range(3)],indexing='ij'),-1)
             F=np.concatenate([s.field(g,X[i:i+16]) for i in range(0,n[0],16)]);v,f,_,_=marching_cubes(F,0);v=v*z+lo;want=int(s.tris*g['share']/tot)
             if len(f)>want:v,f=simplify(v.astype(np.float32),f.astype(np.int32),target_count=max(60,want),agg=3)
+            if getattr(s,'strict',0) and len(f)>want*1.1:v,f=simplify(np.asarray(v,np.float32),np.asarray(f,np.int32),target_count=max(60,want),agg=8)  # (`p.strict=1`: held to its `tris`)
             v=v.astype(float);f=f.astype(int);e=z*.7;N=nrm(np.stack([s.field(g,v+np.eye(3)[i]*e)-s.field(g,v-np.eye(3)[i]*e) for i in range(3)],-1));a,b,c=v[f[:,0]],v[f[:,1]],v[f[:,2]]
             if(np.cross(b-a,c-a)*N[f[:,0]]).sum()<0:f=f[:,::-1]
             D=s.field(g,v,True);w=np.exp(-(D-D.min(0))/(g['melt']*.9));w/=w.sum(0);W=np.zeros((len(v),len(s.bones)));sol=[q for q in g['l'] if not q['cut']]
@@ -387,7 +388,7 @@ class Pet:
             sub=face[y0:y1+1,x0:x1+1];ok&=(sub<0)|(e>=0);sub[ok]=t;w=np.stack([w0,w1,w2],-1);bar[y0:y1+1,x0:x1+1][ok]=w[ok]
         yy,xx=np.nonzero(face>=0);t=face[yy,xx];b=clip(bar[yy,xx],0,1);b/=b.sum(1,keepdims=True);tri=ix[t];I=lambda a:(a[tri]*b[...,None]).sum(1);p_,n_,u_,l_=I(P),nrm(I(N)),I(U),I(Lp);pi=pid[t]
         # light and dark: how shut in each point is, and whether it stands out or lies in a hollow
-        tm=trimesh.Trimesh(v,f,process=False);size=float((v.max(0)-v.min(0)).max());rs=np.random.RandomState(1);K=8 if quick else 22;hit=np.zeros(len(p_))
+        tm=trimesh.Trimesh(v,f[~np.isin(pid,[i for i,p in enumerate(pc) if p['g'] is None and s.kinds.get(p['m']) in('light','halo')])],process=False);size=float((v.max(0)-v.min(0)).max());rs=np.random.RandomState(1);K=8 if quick else 22;hit=np.zeros(len(p_))
         from trimesh.ray.ray_pyembree import RayMeshIntersector
         R=RayMeshIntersector(tm);far=size*.22
         for k in range(K):
@@ -419,6 +420,8 @@ class Pet:
             sh=mix(np.array([.34,.33,.42])[None],V(1,1,1)[None],clip(ao*1.12,0,1)**(1.15*s.ao));lit=.9+.16*n_[:,1]+.04*n_[:,2];col=clip(col,0,1);k=(1-lum)[:,None];col=col*(sh*lit[:,None]*k+(1-k));img=np.zeros((T,T,3));img[yy,xx]=clip(col,0,1)
             d,(iy,ixx)=distance_transform_edt(face<0,return_indices=True);img=img[iy,ixx];rep[cn]=(img*255+.5).astype(np.uint8)
         # one mesh a kind of paint
+        for i,p in enumerate(pc):
+            if s.lift.get(p['m']):w=np.unique(ix[pid==i]);N[w]=nrm(N[w]+V(0,s.lift[p['m']],0))
         kd=np.array([s.kinds.get(p['m'],'') if p['g'] is None else s.kinds.get(next((q['m'] for q in p['g']['l'] if not q['cut'])),'') for p in pc]);kf=kd[pid];meshes=[]
         for k in sorted(set(kf)):
             F=ix[kf==k];use,inv=np.unique(F,return_inverse=True);w=W[vm[use]];w=np.pad(w,((0,0),(0,max(0,4-w.shape[1]))));top=np.argsort(-w,1)[:,:4];top=np.where(top<len(s.bones),top,0);ww=np.take_along_axis(w,top,1);ww/=ww.sum(1,keepdims=True);meshes.append(dict(kind=k,p=P[use],n=N[use],uv=tuv[use],j=top,w=ww,f=inv.reshape(-1,3)))
