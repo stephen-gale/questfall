@@ -156,7 +156,7 @@ class C:  # (what a paint is told)
 class Pet:
     def __init__(s,name,tris=4500,tex=512,res=96,grain=1.):
         """`tris` for all its soft skins together; `res` the sculpt's fineness, cells along its longest side; `grain`: how big its pattern is (its size, about)"""
-        s.name,s.tris,s.tex,s.res,s.grain=name,tris,tex,res,grain;s.bones=[('root',V(0,0,0),-1)];s.groups=[];s.hard=[];s.coats={};s.overs=[];s.clips=[];s.kinds={};s.ao=1.;s.shine={}
+        s.name,s.tris,s.tex,s.res,s.grain=name,tris,tex,res,grain;s.bones=[('root',V(0,0,0),-1)];s.groups=[];s.hard=[];s.coats={};s.overs=[];s.clips=[];s.kinds={};s.ao=1.;s.shine={};s.fines={}
     # ---- bones
     def bone(s,name,at,parent='root'):
         """a joint at a place; a name ending in * makes one each side (L at +x, R at -x)"""
@@ -310,6 +310,9 @@ class Pet:
     def kind(s,**k):
         """what a paint's drawn as: 'glow' (its own light), 'clear' (half see-through), 'ghost' (a little), 'light' (light itself, added to what's behind: black is nothing; flames, rays, wings of light), 'halo' (a `ball` of soft light, bright in the middle, gone at its rim)"""
         s.kinds.update(k)
+    def fine(s,**k):
+        """more of the picture for what's looked at: `head=2` twice as fine each way as the rest, by a skin's `name` or a hard part's bone"""
+        s.fines.update(k)
     # ---- moving
     def clip(s,name,secs,f,n=24):
         """a looping clip: f(t) with t from 0 to 2 pi gives {bone: (pitch, yaw, roll) degrees, or (pitch, yaw, roll, dx, dy, dz)}; a bone* gives both sides: f's value may be a function of the side (1 or -1)"""
@@ -372,7 +375,7 @@ class Pet:
         T=s.tex if not quick else 256;pc=s.mesh();o=0;Vv=[];Nn=[];Ff=[];UV=[];LL=[];WW=[];pid=[]
         for i,p in enumerate(pc):k=len(p['v']);Vv.append(p['v']);Nn.append(p['n']);Ff.append(p['f']+o);UV.append(p['uv']);LL.append(p['L'] if p['L'] is not None else np.zeros((k,3)));WW.append(p['W']);pid.append(np.full(len(p['f']),i));o+=k
         v,n,f,uv,L,W,pid=map(np.concatenate,(Vv,Nn,Ff,UV,LL,WW,pid))
-        at=xatlas.Atlas();at.add_mesh(v.astype(np.float32),f.astype(np.uint32),n.astype(np.float32));co=xatlas.ChartOptions();po=xatlas.PackOptions();po.padding=3;po.resolution=T;po.bilinear=True;po.create_image=False;co.max_iterations=1;at.generate(co,po)
+        at=xatlas.Atlas();at.add_mesh((v if not s.fines else v*np.concatenate([np.full(len(p['v']),s.fines.get(p['g']['name'] if p['g'] else p.get('part'),1.)) for p in pc])[:,None]).astype(np.float32),f.astype(np.uint32),n.astype(np.float32));co=xatlas.ChartOptions();po=xatlas.PackOptions();po.padding=3;po.resolution=T;po.bilinear=True;po.create_image=False;co.max_iterations=1;at.generate(co,po)
         vm,ix,tuv=at[0];vm=vm.astype(int);ix=ix.astype(int);sc=max(at.width,at.height)
         if at.atlas_count>1 or True:tuv=tuv*V(at.width,at.height)/sc
         # (the faces come back in the order they went)
