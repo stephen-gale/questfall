@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The clothes of the named villains who are of a playable people, out of people.txt, as src/ui/villainPeople.ts (docs/villains.md, Their clothes).
+"""The clothes of the named villains who are of a playable people, out of people.txt, as src/ui/villainPeople.ts (docs/villains.md, Their clothes),
+and the raids' champions and crews out of foes.txt, as src/ui/foeClothes.ts.
 
     python3 scripts/villains/people.py          writes it
     python3 scripts/villains/people.py json [file]     prints them (or those in a file of the same kind), for a sheet beside WoW's pictures"""
@@ -13,9 +14,12 @@ ROOT = HERE.parent.parent
 SUIT = ('chest', 'wrists', 'hands', 'waist', 'legs', 'feet')
 SETS = {'suit': SUIT, 'all': ('head', 'shoulders', *SUIT)}
 HELD = ('main', 'off', 'two', 'ranged', 'shield', 'quiver')
+OWN = re.compile(r'(?:plate|leather|cloth)[3-9]\d\d$')
 SHARED = re.compile(r'(?:plate|leather|cloth)\d+$')
 
 
+# (which file makes which)
+WRITES = (('people.txt', 'villainPeople.ts', 'VILLAIN_PEOPLE'), ('foes.txt', 'foeClothes.ts', 'FOE_CLOTHES'))
 NODES = {}
 
 
@@ -44,12 +48,16 @@ def people(file=HERE / 'people.txt'):
         name, who, clothes = (c.strip() for c in line.split(' | '))
         cls, race, sex, *dyes = who.split()
         p = {'cls': cls, 'race': race, 'sex': sex}
-        p.update((k, v if k in ('cut', 'beard', 'face') else int(v, 16)) for k, v in (d.split('=') for d in dyes))
+        p.update((k, v if k in ('cut', 'beard', 'face', 'hairdo') else int(v, 16)) for k, v in (d.split('=') for d in dyes))
         worn, plain = {}, {}
         for part in filter(None, (c.strip() for c in clothes.split(';'))):
             slot, _, what = part.partition(' ')
             if slot.startswith('-'):
                 worn.pop(slot[1:], None)
+                continue
+            if slot == 'under':  # (bare skin beneath what's worn there)
+                s, v = what.split()
+                plain[s] = 'bare' if v == 'bare' else int(v, 16)
                 continue
             shape, *colours = what.split()
             if slot == 'hat':
@@ -70,7 +78,7 @@ def people(file=HERE / 'people.txt'):
                     plain[s] = int(colours[0], 16) if colours else 'bare'
                 else:
                     worn[s] = what
-                    if not exists(s, shape, race):
+                    if not exists(s, shape, race) and not (slot in SETS and OWN.match(shape) and exists('chest', shape, race)):  # (a sheet of their own has what they wear)
                         wrong.append(f'line {n}, {name}: no {s} {shape} for {race}')
         assert name not in out, f'line {n}: {name} twice'
         out[name] = {**p, 'worn': worn, 'plain': plain}
@@ -78,16 +86,16 @@ def people(file=HERE / 'people.txt'):
     return out
 
 
-def write():
+def write(source, to, name):
     rows = [f"  {json.dumps(n, ensure_ascii=False)}: {{ cls: '{p['cls']}', race: '{p['race']}', sex: '{p['sex']}'"
-            + ''.join(f', {k}: 0x{p[k]:06x}' for k in ('hair', 'skin', 'beardhair') if k in p) + ''.join(f", {k}: '{p[k]}'" for k in ('cut', 'beard') if k in p) + (f", face: '{p['face'].replace('_', ' ')}'" if 'face' in p else '') + ''.join(f", {k}: '{p[k]}'" for k in ('skirt', 'hat') if k in p)
+            + ''.join(f', {k}: 0x{p[k]:06x}' for k in ('hair', 'skin', 'beardhair') if k in p) + ''.join(f", {k}: '{p[k]}'" for k in ('cut', 'beard') if k in p) + ''.join(f", {k}: '{p[k].replace('_', ' ')}'" for k in ('face', 'hairdo') if k in p) + ''.join(f", {k}: '{p[k]}'" for k in ('skirt', 'hat') if k in p)
             + f", worn: {{ {', '.join(f'{s}: {w!r}' for s, w in p['worn'].items())} }}"
-            + (f", plain: {{ {', '.join(f'{s}: ' + (repr(c) if c == 'bare' else f"{{ crop: 0x{c['crop']:06x} }}" if isinstance(c, dict) else f'0x{c:06x}') for s, c in p['plain'].items())} }}" if p['plain'] else '') + ' },\n' for n, p in people().items()]
-    (ROOT / 'src/ui/villainPeople.ts').write_text(
-        "// Made by scripts/villains/people.py from scripts/villains/people.txt: change that and make it again.\nimport type { Person } from './costume';\n\n"
-        + 'export const VILLAIN_PEOPLE: Readonly<Record<string, Person>> = {\n' + ''.join(rows) + '};\n')
-    print(len(rows), 'people')
+            + (f", plain: {{ {', '.join(f'{s}: ' + (repr(c) if c == 'bare' else f"{{ crop: 0x{c['crop']:06x} }}" if isinstance(c, dict) else f'0x{c:06x}') for s, c in p['plain'].items())} }}" if p['plain'] else '') + ' },\n' for n, p in people(HERE / source).items()]
+    (ROOT / 'src/ui' / to).write_text(
+        f"// Made by scripts/villains/people.py from scripts/villains/{source}: change that and make it again.\nimport type {{ Person }} from './costume';\n\n"
+        + f'export const {name}: Readonly<Record<string, Person>> = {{\n' + ''.join(rows) + '};\n')
+    print(len(rows), source)
 
 
 if __name__ == '__main__':
-    print(json.dumps(people(*sys.argv[2:3]), ensure_ascii=False)) if sys.argv[1:2] == ['json'] else write()
+    print(json.dumps(people(*sys.argv[2:3]), ensure_ascii=False)) if sys.argv[1:2] == ['json'] else [write(*w) for w in WRITES]

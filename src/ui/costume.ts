@@ -10,6 +10,7 @@ import { ENEMIES, type EnemyType } from '../engine/tuning';
 import { dress, setsWorn } from './gearLook';
 import { wearFacial, type Facial } from './facial';
 import { FACIAL } from './facialStyles';
+import { HAIRSTYLES } from './hairStyles';
 import { dressHair, dressHorns, type Style as Hairdo } from './hairdo';
 import { hatted } from './hats';
 import { cutHair, type Cut } from './locks';
@@ -32,8 +33,8 @@ export interface Person {
   skirt?: string;
   /** How his hair's cut, if not cropped close as the figure's is (locks.ts). */
   cut?: Cut;
-  /** Or a style of WoW's own (hairStyles.ts; null: bald). */
-  hairdo?: Hairdo | null;
+  /** Or a style of WoW's own (hairStyles.ts; null: bald), or its name among his people's. */
+  hairdo?: Hairdo | string | null;
   /** His beard, tusks or tendrils, or her rings (facialStyles.ts). */
   facial?: Facial;
   /** Or by its name among his people's (an Undead's Features). */
@@ -73,7 +74,7 @@ export function waysOfPerson(p: Person, type: EnemyType): RivalType {
  *  painted as it's first seen; they're not to be seen till they're dressed. */
 export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
   const all = wornBy(p), slots = Object.keys(all) as GearSlot[], style = p.style ?? (p.worn.two ? 'two' : p.worn.shield ? 'shield' : 'dual'), sets = setsWorn(all, p.cls);
-  let on = 0; f.body.visible = false; if (p.look) groom(f, p.look);
+  let on = 0; f.body.visible = false; f.body.userData.bareChest = !!p.plain?.chest; if (p.look) groom(f, p.look);
   const next = () => {
     const from = performance.now();
     do { f.body.userData.partly = on + 1 < slots.length; dress(f, Object.fromEntries(slots.slice(0, ++on).map(s => [s, all[s]])), style, p.cls); } while (on < slots.length && performance.now() - from < 4);
@@ -81,7 +82,7 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
     const mats = (f.body.userData.dressing as { mats: Partial<Record<GearSlot, THREE.Material>> } | undefined)?.mats ?? {};
     if (p.skirt) { skirted(f, p.skirt.split(' ')[0]); const m = mats.chest as THREE.MeshStandardMaterial | undefined; if (m?.map) { m.map = null; m.color.setHex(0xffffff); m.metalness = 0; m.roughness = 0.95; m.needsUpdate = true; } cutClothes(f.body); }
     for (const [slot, m] of Object.entries(mats) as [GearSlot, THREE.Material][]) plainAs(m, p.plain?.[slot], p.skin);
-    if (p.hairdo !== undefined) dressHair(f, p.race, p.sex === 'she', p.hairdo);
+    if (p.hairdo !== undefined) dressHair(f, p.race, p.sex === 'she', typeof p.hairdo === 'string' ? HAIRSTYLES[whoOf(p.race, p.sex === 'she')][p.hairdo] : p.hairdo);
     const facial = p.facial ?? (p.face ? FACIAL[whoOf(p.race, p.sex === 'she')]?.[p.face] : undefined); if (facial) wearFacial(f, p.race, p.sex === 'she', facial);
     if (p.horns) dressHorns(f, p.race, p.sex === 'she', p.horns, p.hornColour, p.skin);
     if (p.hair !== undefined || p.skin !== undefined) dyed(f, p);

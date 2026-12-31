@@ -7,7 +7,7 @@ from setkit import *
 from suits_set_warrior import scr, SP, bh, half, ringed, openhelm, scales
 from suits_set_paladin import tilt, lionmask
 from suits_set_shaman_c import E, E2, two, furs, pelt
-import suits_set_warrior, suits_set_mage_b   # (theirs are borrowed below)
+import suits_set_warrior, suits_set_mage_b, suits_people_i2   # (theirs are borrowed below)
 C1 = dict(on='chest', both=False)
 st = lambda q: ' '.join(f'{x:.1f},{y:.1f}!' for x, y in q)
 
@@ -486,3 +486,14 @@ with suit('leather542', 'rogue'):   # Wushoolay: green and violet hide striped l
     with piece('legs', 'boot', off=0.014, flare=[(34, 0.004), (50, 0.024), (62, 0.014), (80, 0.004), (90, 0.0)]):   # long teeth and feathers hanging from the knee, dark cloth wound to the ankle between two bands of gold fur
         X('boot', 33, 42, GD_, t=5, b=4); X('boot', 42, 60, 'leather:1c3a30', t=2); g = np.random.default_rng(6); [P(f'~{x-3.4},{39}! {x+3.4},{39}! {x+g.uniform(-3,3):.1f},{g.uniform(54,61):.1f}!', m, t=6 + g.uniform(0, 1.5), b=3) for x in np.arange(-64, 66, 6.2) for m in [('bone:d8cc9c', 'leather:5c8c7c', 'bone:b09c68', 'leather:2c5c44')[int(g.integers(4))]]]; [O(x, 38, 2.4, 'bone:d8d0d8') for x in range(-56, 60, 16)]
         X('boot', 60, 88, 'cloth:241a34', t=3, b=2); [S(f'~-66,{y} 0,{y+3} 66,{y}', 6) for y in (70, 77)]; [(P(f'~{x},{66}! {x+4},{73} {x},{80}! {x-4},{73}', GO, t=6, b=3), I(f'{x},68 {x},78', 1, 'gold:f4e0a0')) for x in (-54, -32, -11, 11, 32, 54)]; [P(st([(-68, y0), (68, y0)] + [(x, y1 + (3 if i % 2 else 0)) for i, x in enumerate(range(68, -69, -4))]), 'leather:a07c34', t=7, b=4, pat=('fur', 5)) for y0, y1 in ((56, 63), (81, 87))]; [P(f'~{x-3},{87}! {x+3},{87}! {x},{91}!', m, t=5, b=2) for i, x in enumerate(range(-62, 66, 7)) for m in [('bone:c8bc8c', 'leather:3c6c5c')[i % 2]]]
+
+def runetotem(stuff, h):
+    """Garona's as WoW dyes it for the Horde's Druids: red-brown hide for the black, ochre for the red, jade for the amber; grey fur; steel and fire as they were."""
+    H, L, S = hls(h)
+    if stuff in ('glow', 'gold') or h in ('ffa020',): return hexof(0.42, L * (0.92 if stuff == 'glow' else 0.8), 0.8 if stuff == 'glow' else 0.45)
+    if stuff in ('steel', 'blued', 'bone', 'light'): return h
+    if stuff == 'leather' and 0.068 < H < 0.09 and 0.4 < S < 0.62: return hexof(0.12, L * 1.25, 0.07)   # (fur: grey)
+    if S > 0.38 and (H < 0.07 or H > 0.96): return hexof(0.115, min(0.62, L * 0.95 + 0.02), 0.72) if L > 0.09 else hexof(0.06, L, 0.5)   # (stitches and red hide)
+    return hexof(0.05, L * 1.25 + 0.02, 0.45)
+with suit('leather522', 'rogue'):   # Birana Stormhoof and Erin Misthoof, before they take their shapes: Runetotem's
+    borrow('leather520', ('head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet'), runetotem)

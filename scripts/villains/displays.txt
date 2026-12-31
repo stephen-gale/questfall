@@ -147,42 +147,42 @@ Theras | 20124
 Alandien | 20126
 Varedis | 20130
 Grundig Darkcloud | 11791
-tyrius_duskblade | 29765
-kavina_grovesong | 29764
-melador_valestrider | 29780
-alyssia_moonstalker | 29770
-noozle_whizzlestick | 29995
-velanaa | 29769
-baelnor_lightbearer | 29774
-anthar_forgemender | 29990
-brienna_nightfell | 29778
-irieth_shadowstep | 29776
-saamul | 29773
-shaabad | 29768
-serissa_grimdabbler | 29777
-shocuul | 29779
-gorgrim_shadowcleave | 29782
-birana_stormhoof | 29781
-erin_misthoof | 29780
-ginselle_blightslinger | 29787
-liandra_suncaller | 29785
-malithas_brightblade | 29789
-caiphus_the_stern | 30000
-vivienne_blackwhisper | 29791
-thrakgar | 29788
-broln_stouthorn | 29784
-harkzog | 29792
-narrhok_steelbreaker | 29793
-high_overlord_saurfang | 23033
-kor_kron_reaver | 27328
-kor_kron_sergeant | 30745
-kor_kron_axethrower | 30739
-kor_kron_battle_mage | 30744
-muradin_bronzebeard | 30582
-skybreaker_marine | 30598
-skybreaker_sergeant | 30608
-skybreaker_rifleman | 30603
-skybreaker_sorcerer | 30469
-wushoolay | 15269
-ruj_kah | 29786
-maz_dinah | 29790
+Tyrius Duskblade | 29765
+Kavina Grovesong | 29764
+Melador Valestrider | 29780
+Alyssia Moonstalker | 29770
+Noozle Whizzlestick | 29995
+Velanaa | 29769
+Baelnor Lightbearer | 29774
+Anthar Forgemender | 29990
+Brienna Nightfell | 29778
+Irieth Shadowstep | 29776
+Saamul | 29773
+Shaabad | 29768
+Serissa Grimdabbler | 29777
+Shocuul | 29779
+Gorgrim Shadowcleave | 29782
+Birana Stormhoof | 29781
+Erin Misthoof | 29780
+Ginselle Blightslinger | 29787
+Liandra Suncaller | 29785
+Malithas Brightblade | 29789
+Caiphus the Stern | 30000
+Vivienne Blackwhisper | 29791
+Thrakgar | 29788
+Broln Stouthorn | 29784
+Harkzog | 29792
+Narrhok Steelbreaker | 29793
+High Overlord Saurfang | 23033
+Kor'kron Reaver | 27328
+Kor'kron Sergeant | 30745
+Kor'kron Axethrower | 30739
+Kor'kron Battle-Mage | 30744
+Muradin Bronzebeard | 30582
+Skybreaker Marine | 30598
+Skybreaker Sergeant | 30608
+Skybreaker Rifleman | 30603
+Skybreaker Sorcerer | 30469
+Wushoolay | 15269
+Ruj'kah | 29786
+Maz'dinah | 29790
