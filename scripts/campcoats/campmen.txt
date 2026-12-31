@@ -2,7 +2,7 @@
 # Bodies and clothes are written as in scripts/villains/people.txt; `ghost` after the body: see-through. What they hold is WoW's own (creature_equip_template).
 deadwind zombie | mage human she ghost hair=7a3020, mage human he ghost hair=a05828 cut=long | suit cloth18 6a6440 4a4428 7a5a34; hands bare; main cross_dagger dagger  # Unliving Caretaker 13951
 diremaulwest zombie | mage nightelf he hair=1f8a5c skin=b06a98 cut=long, mage nightelf she hair=4c3c98 skin=c090b0 | suit cloth21 a01c20 6a1840 d0ccc4; shoulders cloth18 302820 b86828 d89838; main merc_sword; off blackwater_cutlass  # Eldreth Seether 11213
-scarletgraveyard minion | knight deathless he | all plate2; main merc_sword  # Fallen Champion 5230
+scarletgraveyard minion | knight deathless he hair=6a6660 | all plate2; main merc_sword  # Fallen Champion 5230
 upperblackrock orccaster | mage orc she hair=1c1820 | suit cloth18 6c4c78 4a3c28 a89858; hands cloth7 5a2a60 3a2030 a89858; head leather1 6a3878 4a2458 8a58a0; shoulders leather3 b08088 7a4a54 d0b0b4; two gnarled_staff staff  # Blackhand Summoner 9849
 icecrowncitadel orccaster | rogue bloodelf he hair=d8d8dc cut=long, rogue bloodelf he hair=c89838 cut=long, rogue bloodelf she hair=8a2c1c | suit leather8 3c2c34 9c1c1c 6a5a68; shoulders leather8 3a2a30 a02428 5a4a54; two greatspear polearm  # Kor'kron Battle-Mage 30741
 blackrockdepths firebinder, blackrockdepths duskdoomsayer | mage human he hair=1c1614 skin=6b4630, mage human she hair=2a1c18, mage troll he | all cloth32; two magus_staff staff  # Twilight Emissary 8772

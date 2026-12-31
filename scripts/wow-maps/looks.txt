@@ -268,7 +268,7 @@ quilboar razorfenwarrior = Razorfen Warrior 6109: quills over the head, spiked s
 @scarletgraveyard
 banshee shade = Haunting Phantasm 4629: a grey-black body of shadow, two horned shoulders, yellow slits for eyes, long arms with claws, no legs but a point, black smoke round it
 ghoul zombie = Anguished Dead 10255: slack jaw, torn shirt, bare ribs, arms held out, sores on the skin
-minion person = Fallen Champion 5230: man of the Undead, plate, sword
+minion person = Fallen Champion 5230: man of the Undead, dark grey hair, red and white Scarlet plate, tabard with a red flame, open red helm, sword
 crusader person,person1 = Scarlet Scryer 2518: woman of the Humans, orange hair, black and dark grey robe, red and violet cuffs, red gloves, shoulders, dagger
 ~ inquisitor zombie
 
@@ -413,7 +413,7 @@ minion dreadboneinvader = Dreadbone Invader 7848: bare skull with dark sockets, 
 zombie skelmage_cursed = Risen Wintergarde Mage 1245: skull under a hood, long robe, sash, bare finger bones
 abomination hulkingatrocity = Hulking Atrocity 23681: small sunken head, tendrils hanging off the chin, glowing gut, wrapped forearms and shins, spikes and growths on the back, torn loincloth, dark brown and teal in all
 brute dreadboneconstruct = Dreadbone Construct 14706: frame of lashed bones, skulls set in it, bony spikes, heavy claws, brown and dark brown and dark red in all
-crusader person,person1,person2,person3 = Onslaught Footman 24404: woman of the Humans, dark brown hair, plate, shoulders, sword, shield
+crusader person,person1,person2,person3 = Onslaught Footman 24404: woman of the Humans, dark brown hair, red and white Scarlet plate, tabard with a red flame, open red helm, shoulders, sword, shield
 inquisitor person,person1 = Onslaught Raven Priest 24398: woman of the Humans, dark brown hair, dark red and black robe, bare hands, red shoulders, long staff
 deathknight person = Onslaught Death Knight 24591: man of the Humans, dark red dreadknight0, chest, long sword
 ~ nerubian wolvar ghoul jormungar shadowmage mammoth apparition magnataur waterelemental geist frostwyrm drakkari stag bear airelemental frostgiant gargoyle golemling harpy iceelemental necromancer ram stonerevenant skelmage
