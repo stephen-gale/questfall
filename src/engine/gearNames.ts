@@ -8,8 +8,11 @@ type Piece = Exclude<ItemKind, 'one' | 'two' | 'ranged' | 'quiver' | 'orb' | 'ju
 export const PIECES: readonly Piece[] = ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet'];
 /** A suit: its name (one that begins with "of" follows the piece), WoW's words for its eight pieces in PIECES' order, its model
  *  (scripts/suits, 20 and up: none for a class's own Tier 0 look). */
-export interface Suit { name: string; pieces: string[]; set?: number }
+export interface Suit { name: string; pieces: string[]; set?: number } // (a piece '-': WoW has none for it, so only the level's other suit has one)
 const suit = (name: string, set: number | undefined, pieces: string): Suit => ({ name, set, pieces: pieces.split(', ') });
+
+/** WoW's blue finds of about one level, each with a name of its own: a suit of no name. */
+const finds = (set: number, pieces: string): Suit => ({ name: '', set, pieces: pieces.split(', ') });
 
 /** The greens' suits, by class of level. (Mail's are drawn on the cloth body, so numbered with cloth's.) */
 export const GREEN_SUITS: Record<ArmourType, Suit[]> = {
@@ -61,6 +64,68 @@ export const BLUE_SUITS: Record<ArmourType, Suit[]> = {
     suit('Shadoweave', 38, 'Mask, Shoulders, Robe, Cuffs, Gloves, Belt, Pants, Boots'), suit('Necropile', 39, 'Cowl, Mantle, Robe, Cuffs, Gloves, Sash, Leggings, Boots')),
   mail: six(suit('Green Iron', 46, GREEN_IRON), suit('Scarlet', 47, SCARLET), suit('Blue Dragonscale', 48, 'Helm, Shoulders, Breastplate, Bracers, Gauntlets, Belt, Leggings, Boots'),
     suit('Green Dragonscale', 49, 'Helm, Shoulders, Breastplate, Bracers, Gauntlets, Belt, Leggings, Boots')),
+};
+/** Each level's other suit (Steve 2026-12-30, of nothing but Blackened Defias: "Is there a lack in different items to drop?"): the greens' suits of WoW's,
+ *  and the blues the ones found all over its world at about that level. Below 40 a Warrior's plate is mail, as WoW's. */
+export const MORE_GREEN: Record<ArmourType, Suit[]> = {
+  plate: [
+    suit('Soldier\'s', 30, '-, -, Armor, Wristguards, Gauntlets, Girdle, Leggings, Boots'),
+    suit('Hulking', 31, '-, Spaulders, Chestguard, Bands, Gauntlets, Belt, Leggings, Boots'),
+    suit('Phalanx', 32, 'Headguard, Spaulders, Breastplate, Bracers, Gauntlets, Girdle, Leggings, Boots'),
+    suit('Jouster\'s', 33, 'Visor, Pauldrons, Chestplate, Wristguards, Gauntlets, Girdle, Legplates, Greaves'),
+    suit('Jade', 34, 'Circlet, Epaulets, Breastplate, Bracers, Gauntlets, Belt, Legplates, Greaves'),
+    suit('Exalted', 35, 'Helmet, Epaulets, Harness, Armsplints, Gauntlets, Girdle, Legplates, Sabatons'),
+  ],
+  leather: [
+    suit('Bard\'s', 30, '-, -, Tunic, Bracers, Gloves, Belt, Trousers, Boots'),
+    suit('Wrangler\'s', 31, '-, Mantle, Wraps, Wristbands, Gloves, Belt, Leggings, Boots'),
+    suit('Cutthroat\'s', 32, 'Hat, Mantle, Vest, Armguards, Mitts, Belt, Pants, Boots'),
+    suit('Trickster\'s', 33, 'Headdress, Pauldrons, Vest, Bindings, Handwraps, Sash, Leggings, Boots'),
+    suit('Cabalist', 34, 'Helm, Spaulders, Chestpiece, Bracers, Gloves, Belt, Leggings, Boots'),
+    suit('Traveler\'s', 35, 'Helm, Spaulders, Jerkin, Bracers, Gloves, Belt, Leggings, Boots'),
+  ],
+  cloth: [
+    suit('Willow', 50, '-, -, Vest, Bracers, Gloves, Belt, Pants, Boots'),
+    suit('Bright', 51, '-, Mantle, Robe, Bracers, Gloves, Belt, Pants, Boots'),
+    suit('Elder\'s', 52, 'Hat, Mantle, Robe, Bracers, Gloves, Sash, Pants, Boots'),
+    suit('Sorcerer', 53, 'Hat, Mantle, Drape, Bracelets, Gloves, Sash, Pants, Slippers'),
+    suit('Bloodwoven', 54, 'Mask, Pads, Wraps, Bracers, Mitts, Cord, Pants, Boots'),
+    suit('Eternal', 55, 'Crown, Spaulders, Chestguard, Bindings, Gloves, Cord, Sarong, Boots'),
+  ],
+  mail: [
+    suit('Raider\'s', 60, '-, -, Chestpiece, Bracers, Gauntlets, Belt, Legguards, Boots'),
+    suit('Defender', 61, '-, -, Tunic, Bracers, Gauntlets, Girdle, Leggings, Boots'),
+    suit('Glimmering Mail', 62, 'Coif, Pauldrons, Breastplate, Bracers, Gauntlets, Girdle, Legguards, Greaves'),
+    suit('Chief Brigadier', 63, 'Coif, Pauldrons, Armor, Bracers, Gauntlets, Girdle, Leggings, Boots'),
+    suit('Champion\'s', 64, 'Helmet, Pauldrons, Armor, Bracers, Gauntlets, Girdle, Leggings, Greaves'),
+    suit('Ornate', 65, 'Circlet, Pauldrons, Breastplate, Bracers, Gauntlets, Girdle, Legguards, Greaves'),
+  ],
+};
+export const MORE_BLUE: Record<ArmourType, Suit[]> = {
+  plate: six(
+    finds(36, 'Sunblaze Coif, -, Martyr\'s Chain, Pugilist Bracers, Thorbia\'s Gauntlets, Stormbringer Belt, Chausses of Westfall, Silver-linked Footguards'),
+    finds(37, 'Frostreaver Crown, Sparkleshell Mantle, Double Link Tunic, Yorgen Bracers, Warsong Gauntlets, Girdle of Golem Strength, Dreamsinger Legguards, Ravasaur Scale Boots'),
+    finds(38, 'Braincage, Skeletal Shoulders, Polished Jazeraint Armor, Crushridge Bindings, Plated Fist of Hakoo, Enormous Ogre Belt, Firemane Leggings, Obsidian Greaves'),
+    finds(39, 'Mugthol\'s Helm, Wyrmslayer Spaulders, Hydralick Armor, Giantslayer Bracers, Stonegrip Gauntlets, Girdle of Uther, Golem Shard Leggings, Sapphiron\'s Scale Boots'),
+  ),
+  leather: six(
+    finds(36, '-, Mantle of Thieves, Starsight Tunic, Drakewing Bands, Toughened Leather Gloves, Deviate Scale Belt, Petrolspill Leggings, Feet of the Lynx'),
+    finds(37, 'Enduring Cap, Forest Tracker Epaulets, Spirewind Fetter, Unearthed Bands, Brawler Gloves, Silver-lined Belt, Troll\'s Bane Leggings, Harbinger Boots'),
+    finds(38, 'Adventurer\'s Pith Helmet, Sheepshear Mantle, Wolffear Harness, Enchanted Kodo Bracers, Shadowskin Gloves, Ogron\'s Sash, Basilisk Hide Pants, Swampwalker Boots'),
+    finds(39, 'Winged Helm, Spaulders of the Unseen, Cow King\'s Hide, Deepfury Bracers, Elven Spirit Claws, Serpentine Sash, Earthborn Kilt, Sandals of the Insurgent'),
+  ),
+  cloth: six(
+    finds(56, '-, Magician\'s Mantle, Tree Bark Jacket, Mindthrust Bracers, Magefist Gloves, Keller\'s Girdle, Darkweave Breeches, Spidersilk Boots'),
+    finds(57, 'Holy Shroud, Darkcloth Shoulders, Black Velvet Robes, Glowing Magical Bracelets, Gloves of Old, Warsong Sash, Necromancer Leggings, Moccasins of the White Hare'),
+    finds(58, 'Papal Fez, Pads of the Venom Spider, Robe of the Magi, Forgotten Wraps, Dreamweave Gloves, Sutarn\'s Ring, Spellshock Leggings, Furen\'s Boots'),
+    finds(59, 'Cassandra\'s Grace, Elder Wizard\'s Mantle, Funeral Pyre Vestment, Magiskull Cuffs, Atal\'ai Gloves, Serenity Belt, Dalewind Trousers, Wolfrunner Shoes'),
+  ),
+  mail: six(
+    finds(66, 'Sunblaze Coif, -, Martyr\'s Chain, Pugilist Bracers, Thorbia\'s Gauntlets, Stormbringer Belt, Chausses of Westfall, Silver-linked Footguards'),
+    finds(67, 'Frostreaver Crown, Sparkleshell Mantle, Double Link Tunic, Yorgen Bracers, Warsong Gauntlets, Girdle of Golem Strength, Dreamsinger Legguards, Ravasaur Scale Boots'),
+    finds(68, 'Braincage, Skeletal Shoulders, Polished Jazeraint Armor, Crushridge Bindings, Reticulated Bone Gauntlets, Stonefist Girdle, Firemane Leggings, Caverndeep Trudgers'),
+    finds(69, 'High Bergg Helm, Drakesfire Epaulets, Dreamwalker Armor, Lordly Armguards, Battlecaller Gauntlets, Belt of the Gladiator, Windrunner Legguards, Elven Chain Boots'),
+  ),
 };
 
 type Arm = readonly [look: string, name: string]; // (the model, public/models/props/gw_<look>.glb)
@@ -133,8 +198,14 @@ const BLUE_ORBS: Arm[] = [...rise(['orb_violet', 'Orb of Soran\'ruk'], ['orb_vio
 /** The Death Knight's sword at levels 51 to 60. */
 export const SOULBLADE = 'Runed Soulblade';
 
-/** The suit an armour piece of level class `b` belongs to. */
-export const suitOf = (material: ArmourType, b: number, fine: boolean, dread = false): Suit => dread && !fine && b === 5 ? ACHERUS : (fine ? BLUE_SUITS : GREEN_SUITS)[material][b];
+/** The suits an armour piece of level class `b` may belong to. */
+export const suitsOf = (material: ArmourType, b: number, fine: boolean, dread = false): Suit[] => dread && !fine && b === 5 ? [ACHERUS] : fine ? [BLUE_SUITS[material][b], MORE_BLUE[material][b]] : [GREEN_SUITS[material][b], MORE_GREEN[material][b]];
+/** A suit's piece by name (undefined: WoW has none). */
+export const pieceName = (s: Suit, kind: ItemKind): string | undefined => { const p = s.pieces[PIECES.indexOf(kind as Piece)]; return !p || p === '-' ? undefined : !s.name ? p : s.name.startsWith('of ') ? `${p} ${s.name}` : `${s.name} ${p}`; };
+/** The suit the piece called `name` (a green's with its "of the Bear") belongs to: the level's first, if it's neither's. */
+export const suitOf = (material: ArmourType, b: number, fine: boolean, dread = false, kind?: ItemKind, name = ''): Suit => {
+  const of = suitsOf(material, b, fine, dread); return of.find(s => { const n = kind && pieceName(s, kind); return n && (name === n || (!fine && name.startsWith(`${n} `))); }) ?? of[0];
+};
 /** What a weapon, shield, quiver or orb is, by its kind, level class and number: its model and its name. */
 export function armFor(kind: ItemKind, b: number, weapon: WeaponType | undefined, fine: boolean, id: number): Arm {
   if (kind === 'quiver') return (fine ? BLUE_QUIVERS : GREEN_QUIVERS)[b];
@@ -143,10 +214,10 @@ export function armFor(kind: ItemKind, b: number, weapon: WeaponType | undefined
   const rack = (fine ? BLUE_ARMS : GREEN_ARMS)[kind as 'one' | 'two' | 'ranged'];
   return (rack[weapon!] ?? rack[kind === 'ranged' ? 'bow' : 'sword'])![b];
 }
-/** An item's name, less a green's "of the Bear". */
+/** Every name an armour piece of level class `b` may have, one a suit. */
+export const pieceNames = (kind: ItemKind, b: number, material: ArmourType, fine: boolean, dread = false): string[] => suitsOf(material, b, fine, dread).flatMap(s => pieceName(s, kind) ?? []);
+/** An item's name, less a green's "of the Bear" (armour's: its number says which suit's). */
 export function plainName(kind: ItemKind, b: number, weapon: WeaponType | undefined, material: ArmourType, fine: boolean, id: number, dread = false): string {
-  const at = PIECES.indexOf(kind as Piece);
-  if (at < 0) return dread && !fine && b === 5 && weapon === 'sword' ? SOULBLADE : armFor(kind, b, weapon, fine, id)[1];
-  const s = suitOf(material, b, fine, dread);
-  return s.name.startsWith('of ') ? `${s.pieces[at]} ${s.name}` : `${s.name} ${s.pieces[at]}`;
+  if (!PIECES.includes(kind as Piece)) return dread && !fine && b === 5 && weapon === 'sword' ? SOULBLADE : armFor(kind, b, weapon, fine, id)[1];
+  const of = pieceNames(kind, b, material, fine, dread); return of[Math.abs(id) % of.length];
 }

@@ -2402,7 +2402,7 @@ The Warrior wears **plate**, the Hunter **leather** and the Mage **cloth**. **Ev
 (2026-12-15: other classes' gear no longer drops; any already in a bag shows a red ✕ and "Warrior only", "Hunter only"
 or "Mage only" on its card, and can't be worn). **Drops fill in your set:** each kind of piece you don't yet hold (worn
 or in the bag, or picked up this run) in the class of the item dropping is **3×** as likely, so a tier's pieces come
-in before the next tier's (`LOOT.missing`, `haveOf`). **Helms and shoulders come later**, as WoW's (Steve 2026-12-18): none drop, nor are a quest's reward, before level **20** (`KIND_LEVEL`), so the first two sets are four armour pieces and the weapons. Below level **6**, a quest's rewards (all three on offer) are always pieces of the first
+in before the next tier's (`LOOT.missing`, `haveOf`). **What you hold already drops far less** (Steve 2026-12-30, picking "Double the suits, fewer repeats"): of a level's two suits, and of the kinds of weapon you can use, one you have neither on nor in your bag comes first, and a kind of piece you hold both of is a quarter as likely (`LOOT.again`, `heldOf`). **Helms and shoulders come later**, as WoW's (Steve 2026-12-18): none drop, nor are a quest's reward, before level **20** (`KIND_LEVEL`), so the first two sets are four armour pieces and the weapons. Below level **6**, a quest's rewards (all three on offer) are always pieces of the first
 class (Recruit's, Scouting, Linen) you don't yet hold, while any are missing (`LOOT.starterBelow`). The Character screen
 shows the set to collect under your level: your level's class and how many of the kinds that drop for you then you
 hold in it or better ("Iron set 5/8", green when full; `setProgress`). The Warrior's weapons are swords, axes, maces, polearms, daggers, fist weapons and
@@ -3139,6 +3139,24 @@ Mageweave Headband", "Cowl of Doan"). A class's own Tier 0 comes from the old wo
 | Cloth, blue | Azure Silk | the same | of Doan | Shadoweave | Necropile | the same |
 | Mail, green | Light Mail | Chainmail | Scalemail | Turtle Scale | Ebonhold | Bloodlust |
 | Mail, blue | Green Iron | the same | Scarlet | Blue Dragonscale | Green Dragonscale | the same |
+
+**And each level's other suit** (Steve 2026-12-30, of nothing but Blackened Defias: "Is there a lack in different items to drop?"): a drop is of one or the
+other. The greens' are suits again; the blues' are blue finds from all over WoW, each with a name of its own. Where WoW has no such piece (the first
+levels' helms and shoulders, mostly) only the first suit has one.
+
+| Material | 1–10 | 11–20 | 21–30 | 31–40 | 41–50 | 51–60 |
+|---|---|---|---|---|---|---|
+| Plate, green | Soldier's | Hulking | Phalanx | Jouster's | Jade | Exalted |
+| Leather, green | Bard's | Wrangler's | Cutthroat's | Trickster's | Cabalist | Traveler's |
+| Cloth, green | Willow | Bright | Elder's | Sorcerer | Bloodwoven | Eternal |
+| Mail, green | Raider's | Defender | Glimmering Mail | Chief Brigadier | Champion's | Ornate |
+
+| Blue finds | 1–20 | 21–30 | 31–40 | 41–60 |
+|---|---|---|---|---|
+| Plate | Sunblaze Coif, Martyr's Chain, Pugilist Bracers, Thorbia's Gauntlets, Stormbringer Belt, Chausses of Westfall, Silver-linked Footguards | Frostreaver Crown, Sparkleshell Mantle, Double Link Tunic, Yorgen Bracers, Warsong Gauntlets, Girdle of Golem Strength, Dreamsinger Legguards, Ravasaur Scale Boots | Braincage, Skeletal Shoulders, Polished Jazeraint Armor, Crushridge Bindings, Plated Fist of Hakoo, Enormous Ogre Belt, Firemane Leggings, Obsidian Greaves | Mugthol's Helm, Wyrmslayer Spaulders, Hydralick Armor, Giantslayer Bracers, Stonegrip Gauntlets, Girdle of Uther, Golem Shard Leggings, Sapphiron's Scale Boots |
+| Leather | Mantle of Thieves, Starsight Tunic, Drakewing Bands, Toughened Leather Gloves, Deviate Scale Belt, Petrolspill Leggings, Feet of the Lynx | Enduring Cap, Forest Tracker Epaulets, Spirewind Fetter, Unearthed Bands, Brawler Gloves, Silver-lined Belt, Troll's Bane Leggings, Harbinger Boots | Adventurer's Pith Helmet, Sheepshear Mantle, Wolffear Harness, Enchanted Kodo Bracers, Shadowskin Gloves, Ogron's Sash, Basilisk Hide Pants, Swampwalker Boots | Winged Helm, Spaulders of the Unseen, Cow King's Hide, Deepfury Bracers, Elven Spirit Claws, Serpentine Sash, Earthborn Kilt, Sandals of the Insurgent |
+| Cloth | Magician's Mantle, Tree Bark Jacket, Mindthrust Bracers, Magefist Gloves, Keller's Girdle, Darkweave Breeches, Spidersilk Boots | Holy Shroud, Darkcloth Shoulders, Black Velvet Robes, Glowing Magical Bracelets, Gloves of Old, Warsong Sash, Necromancer Leggings, Moccasins of the White Hare | Papal Fez, Pads of the Venom Spider, Robe of the Magi, Forgotten Wraps, Dreamweave Gloves, Sutarn's Ring, Spellshock Leggings, Furen's Boots | Cassandra's Grace, Elder Wizard's Mantle, Funeral Pyre Vestment, Magiskull Cuffs, Atal'ai Gloves, Serenity Belt, Dalewind Trousers, Wolfrunner Shoes |
+| Mail | Sunblaze Coif, Martyr's Chain, Pugilist Bracers, Thorbia's Gauntlets, Stormbringer Belt, Chausses of Westfall, Silver-linked Footguards | Frostreaver Crown, Sparkleshell Mantle, Double Link Tunic, Yorgen Bracers, Warsong Gauntlets, Girdle of Golem Strength, Dreamsinger Legguards, Ravasaur Scale Boots | Braincage, Skeletal Shoulders, Polished Jazeraint Armor, Crushridge Bindings, Reticulated Bone Gauntlets, Stonefist Girdle, Firemane Leggings, Caverndeep Trudgers | High Bergg Helm, Drakesfire Epaulets, Dreamwalker Armor, Lordly Armguards, Battlecaller Gauntlets, Belt of the Gladiator, Windrunner Legguards, Elven Chain Boots |
 
 **The shared suits are painted by hand** (Steve 2026-12-29: "Yes to ordinary armour sets"; `scripts/suits/`): all forty were made again after
 WoW's own models, each painted flat, cut out along its outline and draped on each race's body. They are sets 20 and up (cloth and mail 30 and up);

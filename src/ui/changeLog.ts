@@ -7,6 +7,8 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-31', lines: [
     'Mountains, cliffs and caves in all 62 zones redrawn from WoW\'s real terrain',
     'Mobs attack on sight, or leave you be, as in WoW, and stand at sizes closer to WoW\'s',
+    'Forty more of WoW\'s armour suits to find, two at every level; what you hold drops far less',
+    'Over 300 mobs in 107 zones and dungeons have WoW\'s own body, coat or clothes there',
     '208 more of WoW\'s small places: lone houses, camps, towers, ruins, cave mouths, islands',
   ] },
   { day: '2026-12-30', lines: [

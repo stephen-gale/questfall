@@ -121,7 +121,7 @@ export const SKINS: Record<string, readonly [shape: string, colours?: string]> =
   wrp14: ['plate109'], wrp15: ['plate110'], wrp16: ['plate111'], wrp17: ['plate112'], wrp18: ['plate113'], wrp19: ['plate114'], wrp20: ['plate116'],
   wrp21: ['plate123'], wrp22: ['plate124'],
 };
-/** What the bosses' own helms (scripts/suits/suits_boss_*.py) cover: h the hair, e the ears, n the nose and mouth. */
+/** What the bosses' own helms (scripts/suits/suits_boss_*.py) cover: h the hair, e the ears, n the nose and mouth; t a hat, over only hair that stands up. */
 export const HELMS: Record<string, string> = {
   plate100: 'hen', plate101: 'hen', plate102: 'hen', plate103: 'hen', plate104: 'hen', plate105: 'hen', plate106: 'he', plate107: 'hen', plate108: 'hen',
   plate109: 'n', plate110: 'e', plate123: 'hen', plate124: 'hen', plate125: 'hen',
@@ -130,6 +130,11 @@ export const HELMS: Record<string, string> = {
   cloth100: '', cloth101: '', cloth102: '', cloth103: 'hen', cloth104: '', cloth105: 'he', cloth106: 'he', cloth107: 'hen', cloth108: 'he',
   cloth109: 'hen', cloth110: 'hen', cloth111: 'hen', cloth150: '', cloth151: 'hen', cloth152: 'e', cloth153: '', cloth154: '', cloth155: 'hen',
   cloth156: '', cloth157: 'e', cloth158: 'e', cloth159: 'he', cloth160: 'e', cloth161: 'e', cloth162: 'hen', cloth163: 'hen',
+  // (each level's second suit, scripts/suits/suits_more_*.py)
+  plate32: '', plate33: 'hen', plate34: '', plate35: 'hen', plate36: 'he', plate37: '', plate38: 'hen', plate39: 'he',
+  leather32: 'he', leather33: '', leather34: 'he', leather35: 'he', leather37: 'he', leather38: 't', leather39: '',
+  cloth52: 't', cloth53: 't', cloth54: 'n', cloth55: '', cloth57: 'he', cloth58: 't', cloth59: '',
+  cloth62: 'he', cloth63: 'he', cloth64: 'hen', cloth65: '', cloth66: 'he', cloth67: '', cloth68: 'hen', cloth69: 'hen',
   // (the classes' own sets')
   plate200: 'he', plate201: 'he', plate202: 'n', plate203: 'hen', plate204: 'he', plate205: 'hen', plate206: 'hen', plate207: 'hen', plate208: 'hen', plate209: 'hen', plate210: 'he', plate211: 'he', plate212: 'he',
   plate220: 'he', plate221: 'he', plate222: 'he', plate223: 'hen', plate224: 'he', plate225: 'hen', plate226: 'he', plate227: 'hen', plate228: '', plate229: 'hen', plate230: 'hen', plate231: 'he', plate232: 'he',
