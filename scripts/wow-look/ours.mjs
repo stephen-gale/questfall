@@ -24,7 +24,7 @@ async function studio(port) {
       if (!page || fresh || ++drawn > 20) await open();
       let p = typeof person === 'string' ? VILLAIN_PEOPLE[person] ?? FOE_PEOPLE[person] : person; if (person && !p) throw new Error('nobody called that');
       if (p && !held) p = { ...p, worn: Object.fromEntries(Object.entries(p.worn).filter(([k]) => !['main', 'off', 'two', 'ranged', 'shield', 'quiver'].includes(k))) };
-      const turns = front ? [Math.PI] : [1, 2, 3, 4, 5, 6, 7].map(i => i * Math.PI / 4), n = turns.length + 1, W = up ? 1100 : 700;
+      const turns = front ? [Math.PI] : [1, 2, 3, 4, 5, 6, 7].map(i => i * Math.PI / 4), n = turns.length + 1, W = up ? 1000 : 700;
       const args = { ...(p ? { cls: p.cls, race: p.race, sex: p.sex, person: p, worn: {} } : hero), w: W, h: W, yaw: 0, turns };
       const strip = Buffer.from((await page.evaluate(o => window.gear.hero(o), args)).split(',')[1], 'base64'), T = path.join(theirs, `${name}-${up ? 'top' : 'whole'}.jpg`), top = !front && existsSync(T) ? 1000 : 0, put = top ? [{ input: T, left: 0, top: 0 }] : [];
       // (as large as they'll go: the same square cut out of every view)
@@ -34,7 +34,7 @@ async function studio(port) {
       for (let i = 0; i < n; i++) put.push({ input: await sharp(strip).extract({ left: i * W + L, top: top_, width: S, height: S }).resize(500, 500).toBuffer(), left: i % 4 * 500, top: top + Math.floor(i / 4) * 500 });
       await sharp({ create: { width: Math.min(4, n) * 500, height: top + Math.ceil(n / 4) * 500, channels: 3, background: GREY } }).composite(put).jpeg({ quality: 88 }).toFile(path.join(out, `${name}.jpg`));
       return `${name} ok`;
-    } catch (e) { page = undefined; return `${name} FAILED ${e.message.split('\n')[0].slice(0, 200)}`; }
+    } catch (e) { await page?.close().catch(() => {}); page = undefined; return `${name} FAILED ${e.message.split('\n')[0].slice(0, 200)}`; }
   };
   let line = Promise.resolve();
   return { look: (theirs, out, jobs) => { mkdirSync(out, { recursive: true }); return line = line.then(async () => { const said = []; for (const j of jobs) said.push(await one(theirs, out, j)); return said.join('\n'); }); }, close: async () => { await browser.close(); await vite.close(); } };

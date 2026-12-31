@@ -38,7 +38,7 @@ it("draws every boss's own piece by itself, after WoW's own model", () => {
   for (const a of BOSS_ARMS) {
     const sheet = a.skin && SKINS[a.skin]?.[0]; if (!sheet) continue;
     const r = from.get(a.name), pic = r?.[4] ?? '';
-    if (!r || r[0] !== a.material || r[1] !== `boss ${sheet}` || r[2] !== a.kind || !/^(worn \d+|style)$/.test(pic)) wrong.push(`${a.name}: no picture recorded in scripts/suits/pictures.txt`);
+    if (!r || r[0] !== a.material || r[1] !== `boss ${sheet}` || r[2] !== a.kind || !/^(worn \d+|near \d+|style)$/.test(pic)) wrong.push(`${a.name}: no picture recorded in scripts/suits/pictures.txt`);
     if (+sheet.replace(/\D/g, '') < 100) wrong.push(`${a.name}: an older shape in other colours`);
     // (Two pieces are one drawing only where WoW's are one model, or neither has a picture.)
     const at = `${sheet} ${a.kind}`, had = on.get(at); if (had !== undefined && had !== pic) wrong.push(`${a.name}: shares ${at} with a piece of another model`); on.set(at, pic);
@@ -47,7 +47,7 @@ it("draws every boss's own piece by itself, after WoW's own model", () => {
     if (a.kind === 'head' && HELMS[sheet] === undefined) wrong.push(`${a.name}: what it covers isn't in HELMS`);
   }
   expect(wrong).toEqual([]);
-  expect(list.filter(r => r[4] === 'style').length, 'bosses\' pieces with no picture of one worn').toBeLessThanOrEqual(155);
+  expect(list.filter(r => r[4] === 'style').length, 'bosses\' pieces with no picture of one worn').toBeLessThanOrEqual(151);
 });
 it("draws the classes' own sets after WoW's own models", () => {
   const from = new Map(rows('scripts/suits/pictures.txt').filter(r => r[1].startsWith('set ')).map(r => [`${r[1].slice(4)} ${r[2]}`, r[4]])), files = new Set(readdirSync('public/models/wear') as string[]), wrong: string[] = [];

@@ -120,16 +120,25 @@ export const SKINS: Record<string, readonly [shape: string, colours?: string]> =
   wrp7: ['plate101'], wrp8: ['plate102'], wrp9: ['plate118'], wrp10: ['plate120'], wrp11: ['plate119'], wrp12: ['plate117'], wrp13: ['plate107'],
   wrp14: ['plate109'], wrp15: ['plate110'], wrp16: ['plate111'], wrp17: ['plate112'], wrp18: ['plate113'], wrp19: ['plate114'], wrp20: ['plate116'],
   wrp21: ['plate123'], wrp22: ['plate124'],
+  // (the famous ones that had been models of their own till 2026-12-31)
+  hec18: ['cloth123'], shc21: ['cloth123'], hec19: ['cloth124'], shp22: ['plate126'], hep18: ['plate126'], hec20: ['cloth125'], hep19: ['plate127'], hep20: ['plate128'],
+  hec21: ['cloth126'], hel15: ['leather125'], hec22: ['cloth127'], shc22: ['cloth124'], hem18: ['cloth173'], hep21: ['plate129'], shm19: ['cloth173'], hel16: ['leather126'],
+  shl24: ['leather125'], hec23: ['cloth128'], shp23: ['plate127'], hec24: ['cloth129'], hel17: ['leather127'], hem19: ['cloth174'], hec25: ['cloth130'], shm20: ['cloth174'],
+  shp24: ['plate128'], hem20: ['cloth175'], hel18: ['leather128'], hec26: ['cloth131'], shl25: ['leather126'], hem21: ['cloth176'], hel19: ['leather129'], hep22: ['plate130'],
+  hep23: ['plate131'], hel20: ['leather130'], hep24: ['plate132'], shc23: ['cloth125'], shm21: ['cloth175'], hem22: ['cloth177'], hep25: ['plate133'], hep26: ['plate134'],
+  hel21: ['leather131'], hec27: ['cloth132'],
 };
 /** What the bosses' own helms (scripts/suits/suits_boss_*.py) cover: h the hair, e the ears, n the nose and mouth; t a hat, over only hair that stands up. */
 export const HELMS: Record<string, string> = {
-  plate100: 'hen', plate101: 'hen', plate102: 'hen', plate103: 'hen', plate104: 'hen', plate105: 'hen', plate106: 'he', plate107: 'hen', plate108: 'hen',
-  plate109: 'n', plate110: 'e', plate123: 'hen', plate124: 'hen', plate125: 'hen',
-  leather100: 'e', leather101: 'n', leather102: 'hen', leather103: 'hen', leather104: 'hen', leather105: 'n', leather106: 'hen', leather107: 'hen', leather108: 'hen',
-  leather109: 'hen', leather110: 'hen', leather111: 'hen', leather112: 'e',
-  cloth100: '', cloth101: '', cloth102: '', cloth103: 'hen', cloth104: '', cloth105: 'he', cloth106: 'he', cloth107: 'hen', cloth108: 'he',
-  cloth109: 'hen', cloth110: 'hen', cloth111: 'hen', cloth150: '', cloth151: 'hen', cloth152: 'e', cloth153: '', cloth154: '', cloth155: 'hen',
-  cloth156: '', cloth157: 'e', cloth158: 'e', cloth159: 'he', cloth160: 'e', cloth161: 'e', cloth162: 'hen', cloth163: 'hen',
+  plate100: 'he', plate101: 'he', plate102: 'hen', plate103: 'hen', plate104: 'hen', plate105: 'he', plate106: 'he', plate107: 'hen', plate108: 'hen',
+  plate109: 'n', plate110: 'he', plate123: 'hen', plate124: 'hen', plate125: 'hen',
+  leather100: 'e', leather101: 'hen', leather102: 'hen', leather103: 'hen', leather104: 'hen', leather105: 'he', leather106: 'hen', leather107: 'hen', leather108: 'hen',
+  leather109: 'hen', leather110: 'hen', leather111: 'hen', leather112: 'he',
+  cloth100: '', cloth101: 't', cloth102: 't', cloth103: 'hen', cloth104: '', cloth105: 'he', cloth106: 'he', cloth107: 'he', cloth108: 'he',
+  cloth109: 'hen', cloth110: 'hen', cloth111: 'hen', cloth150: '', cloth151: 'hen', cloth152: 'e', cloth153: '', cloth154: '', cloth155: 'he',
+  cloth156: 'he', cloth157: 'he', cloth158: 'he', cloth159: 'he', cloth160: 'he', cloth161: 'he', cloth162: 'hen', cloth163: 'he',
+  // (the famous ones)
+  cloth123: 't', cloth124: 't', cloth125: 't', cloth126: '', cloth127: 't', cloth128: 't', cloth129: 't', cloth130: 't', cloth131: 'he', cloth132: 't', cloth173: '', cloth174: 'he', cloth175: 'en', cloth176: 'he', cloth177: 'he', leather125: '', leather126: '', leather127: 'hen', leather128: 'hen', leather129: 'hen', leather130: '', leather131: 'hen', plate126: 'hen', plate127: 'he', plate128: 'he', plate129: 'hen', plate130: 'he', plate131: 'hen', plate132: 'hen', plate133: 'hen', plate134: 'hen',
   // (each level's second suit, scripts/suits/suits_more_*.py)
   plate32: '', plate33: 'hen', plate34: '', plate35: 'hen', plate36: 'he', plate37: '', plate38: 'hen', plate39: 'he',
   leather32: 'he', leather33: '', leather34: 'he', leather35: 'he', leather37: 'he', leather38: 't', leather39: '',

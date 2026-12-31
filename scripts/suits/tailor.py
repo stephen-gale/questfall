@@ -373,14 +373,15 @@ def lit(b, p):
 HUMAN = {}
 def laid(b):
     """How a shoulder plate is turned on this body: as the arm hangs, and laid down outwards on a broad one's."""
-    a = math.radians(TILT.get(b.race, 0.0)); c, s = math.cos(a), math.sin(a); return Rx(b.bend.get('upperarm.l', 0.0)) @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
+    a = math.radians(TILT.get(b.race, 0.0)); c, s = math.cos(a), math.sin(a); return Rx(b.bend.get('upperarm.l', 0.0) + PITCH.get(b.race, 0.0)) @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
 def shoulder(b):
     r = np.linalg.norm(lattice(b, 'arm')[2][8] - lattice(b, 'arm')[2][8].mean(0), axis=-1).mean(); k = HUMAN.setdefault(b.hero, None) or r
     if b.race == 'h': HUMAN[b.hero] = r
     return float(np.clip(r / k, 0.9, 1.35))
 
 # ── Cutting out ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-TILT = json.loads(os.environ.get('TILT', 'null')) or dict(orc=-25, tauren=-14, dwarf=-10)   # (degrees: a broad chest leans whatever hangs from it outwards, and an Orc's plates stood up either side of his head like an open clam)
+TILT = json.loads(os.environ.get('TILT', 'null')) or dict(orc=-12, tauren=-6, dwarf=-10)   # (degrees: a broad chest leans whatever hangs from it outwards, and an Orc's plates stood up either side of his head like an open clam)
+PITCH = json.loads(os.environ.get('PITCH', 'null')) or dict(orc=-28, tauren=-26)   # (degrees back: his stoop had tipped them forward, hollow side to the camera)
 LET_OUT = dict(orc=0.0, tauren=0.3, dwarf=0.3)   # (how much of a broader arm the class sets' and people's great shoulders are let out for; else 0.6)
 STEP = dict(torso=(14.3, 11), belt=(10, 9), collar=(14, 10), leg=(12, 10), boot=(12, 8), arm=(13, 11), gown=(13, 12), fore=(12, 9), hand=(12, 8), pad=(10, 10), head=(17, 13), skirt=(8.5, 26))
 def polys(g): return [] if g.is_empty else [g] if g.geom_type == 'Polygon' else [q for h in getattr(g, 'geoms', []) for q in polys(h)]
@@ -494,7 +495,7 @@ def make(s, b, at):
     return out
 
 # ── The class sets' (sheets numbered from 200) ────────────────────────────────────────────────────────────────────────────────
-def classset(n): return n[-3:].isdigit() and int(n[-3:]) >= 200
+def classset(n): return n[-3:].isdigit() and int(n[-3:]) >= 100   # (and the bosses' own, from 100, since 2026-12-31: their great shoulders had crowded an Orc's face as the sets' had)
 MORE = {f'{k}{i}' for k, a, b in (('leather', 30, 40), ('plate', 30, 40), ('cloth', 50, 70)) for i in range(a, b)}   # (the second suit of each level, 2026-12-30: the first two places also cured of the boots' paint on the back of the arms)
 _place, _sheet, _lit = {k: SHEET[k] for k in ('leg', 'boot', 'hand', 'fore', 'arm')}, sheet, lit
 def sheet(s):   # (their boots, gloves and bracers painted a hair smaller, each clear of the next: the older place runs the glove off the sheet's edge)

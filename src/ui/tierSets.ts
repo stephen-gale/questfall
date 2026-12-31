@@ -38,12 +38,8 @@ export const TIER_COVERS: Record<ClassId, Record<string, string>> = {
 };
 
 /** The same for the helms bosses leave that are models of their own (src/engine/bossArmour.ts, scripts/blender/iconic.py), by
- *  their ids. Their files are <material>_<id>[_<race>], one piece each. */
-export const OWN_COVERS: Record<string, string> = {
-  raging_berserkers_helm: 'he', horned_viking_helmet: 'he', golem_skull_helm: 'he', helm_of_endless_rage: 'hen', thundering_greathelm: 'e', faceplate_of_the_impenetrable: 'hen',
-  crown_of_anasterian: 'hen', broken_ram_skull_helm: 'hen', landsouls_horned_greathelm: 'hen', big_bad_wolfs_head: 'hen', maulgars_warhelm: 'he', steelspine_faceguard: 'hn',
-  blue_aspect_helm: 'e', cowl_of_defiance: 'hen', malefic_mask_of_the_shadows: 'hen', geistlords_punishment_sack: 'hen', uni_mind_headdress: 'he',
-};
+ *  their ids. Their files are <material>_<id>[_<race>], one piece each. None now: every boss's helm is on one of the tailor's sheets (HELMS, armourSkins.ts). */
+export const OWN_COVERS: Record<string, string> = {};
 
 /** What a helm that's put on by its file covers: a boss's own (`plate_golem_skull_helm`), or one of any class's set (`warlock7`, in a costume). */
 export const coversOf = (file: string): string => { const t = /^([a-z]+)(\d+)$/.exec(file); return t ? TIER_COVERS[t[1] as ClassId]?.[t[2]] ?? '' : OWN_COVERS[file.slice(file.indexOf('_') + 1)] ?? ''; };

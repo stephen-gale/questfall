@@ -37,5 +37,5 @@ One file a class for the Warrior, Paladin and Death Knight (done, and the standa
 - Report: a line a set, what was changed, what still strays and why, and which helms cover hair (h), ears (e), nose and mouth (n).
 
 ## Shoulders and sleeves (2026-12-31)
-- A big shoulder plate leans with the body it's on: an Orc's turned down at the outside, a Tauren's and a Dwarf's less (`TILT`, `LET_OUT`, `laid` in `tailor.py`). Level, a pair stood up round an Orc's head like a clam. Judge a new one on an Orc man, front and back.
+- A big shoulder plate leans with the body it's on: turned down at the outside and, on the two who stoop, an Orc and a Tauren, set back upright (`TILT`, `PITCH`, `LET_OUT`, `laid` in `tailor.py`): they had tipped forward and shown their hollow side from behind. Level, a pair stood up round an Orc's head like a clam. Judge a new one on an Orc man, front and back.
 - The sleeve has a place of its own on the sheet (`arm`, `SHEET`). It used to share the boot's, so a suit with both had a dark patch behind the upper arm.

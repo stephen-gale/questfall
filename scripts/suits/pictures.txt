@@ -812,7 +812,7 @@ leather | boss leather100 | wrists | Emissary Cuffs | worn 18371
 leather | boss leather101 | chest | Fungus Shroud Armor | worn 29919
 leather | boss leather101 | feet | Boots of the Predator | style
 leather | boss leather101 | hands | Dog Training Gloves | worn 15894
-leather | boss leather101 | head | Blooddrenched Mask | style
+leather | boss leather101 | head | Blooddrenched Mask | near 35124
 leather | boss leather101 | legs | Leggings of Freedom and Sorrow | style
 leather | boss leather101 | shoulders | Revelosh's Spaulders | worn 18433
 leather | boss leather101 | waist | Mugger's Belt | worn 30838
@@ -901,7 +901,7 @@ leather | boss leather111 | wrists | Eversong Cuffs | worn 48164
 leather | boss leather112 | chest | Harness of Carnal Instinct | worn 48011
 leather | boss leather112 | feet | Shadowstep Striders | worn 67447
 leather | boss leather112 | hands | Botanist's Gloves of Growth | worn 45707
-leather | boss leather112 | head | Helm of the Snowy Grotto | style
+leather | boss leather112 | head | Helm of the Snowy Grotto | near 62171
 leather | boss leather112 | legs | Breeches of Natural Aggression | worn 47975
 leather | boss leather112 | shoulders | Shoulderpads of the Stranger | worn 46353
 leather | boss leather112 | waist | Girdle of Zaetar | worn 46105
@@ -924,7 +924,7 @@ leather | boss leather115 | chest | Tunic of the Limber Stalker | worn 59119
 leather | boss leather115 | feet | Glider's Boots | style
 leather | boss leather115 | hands | Gloves of Northern Lordaeron | worn 51608
 leather | boss leather115 | legs | Shaggy Wyrmleather Leggings | worn 64563
-leather | boss leather115 | shoulders | Feathers of Akil'zon | style
+leather | boss leather115 | shoulders | Feathers of Akil'zon | near 46803
 leather | boss leather115 | waist | Sharp-Barbed Leather Belt | style
 leather | boss leather115 | wrists | Deadly Cuffs | worn 45746
 leather | boss leather116 | chest | Cuirass of Calamitous Fate | style
@@ -1073,7 +1073,7 @@ cloth | boss cloth113 | chest | Ornate Woolen Stola | style
 cloth | boss cloth113 | feet | Soul-Strider Boots | worn 45910
 cloth | boss cloth113 | hands | Soul-Eater's Handwraps | worn 43527
 cloth | boss cloth113 | legs | Breeches of the Caller | worn 52328
-cloth | boss cloth113 | shoulders | Jan'alai's Spaulders | style
+cloth | boss cloth113 | shoulders | Jan'alai's Spaulders | near 48223
 cloth | boss cloth113 | waist | Anetheron's Noose | worn 45241
 cloth | boss cloth113 | wrists | Mindstorm Wristbands | worn 42645
 cloth | boss cloth114 | chest | Vestments of the Scholar | worn 52231
@@ -1094,7 +1094,7 @@ cloth | boss cloth116 | chest | Palebone Robes | worn 64616
 cloth | boss cloth116 | feet | Boots of the Ursine | style
 cloth | boss cloth116 | hands | Gloves of Glistening Runes | style
 cloth | boss cloth116 | legs | Leggings of the Ruins Dweller | style
-cloth | boss cloth116 | shoulders | Soot-Covered Mantle | style
+cloth | boss cloth116 | shoulders | Soot-Covered Mantle | near 52736
 cloth | boss cloth116 | waist | Girdle of Bane | style
 cloth | boss cloth116 | wrists | Combustion Bracers | style
 cloth | boss cloth117 | chest | The Sanctum's Flowing Vestments | style
@@ -1237,7 +1237,7 @@ mail | boss cloth163 | feet | Boots of the Portal Guardian | style
 mail | boss cloth163 | hands | Gauntlets of the Dragonslayer | worn 43436
 mail | boss cloth163 | head | Snowserpent Mail Helm | worn 67434
 mail | boss cloth163 | legs | Sun-Touched Chain Leggings | style
-mail | boss cloth163 | shoulders | Pauldrons of Nalorakk | style
+mail | boss cloth163 | shoulders | Pauldrons of Nalorakk | near 47032
 mail | boss cloth163 | waist | Hawkscale Waistguard | style
 mail | boss cloth163 | wrists | Bracers of the Pathfinder | worn 45744
 mail | boss cloth164 | chest | Firestrider Chestguard | style
@@ -1288,6 +1288,48 @@ mail | boss cloth171 | legs | Darkcore Leggings | worn 59185
 mail | boss cloth171 | wrists | Armbands of the Northern Stalker | style
 mail | boss cloth172 | legs | Legguards of the Twisted Dream | worn 64812
 mail | boss cloth172 | wrists | Bracers of Cloudy Omen | style
+cloth | boss cloth123 | head | Captain's Tricorne | style
+cloth | boss cloth123 | shoulders | Bloodmage Mantle | worn 15800
+cloth | boss cloth124 | head | Electromagnetic Gigaflux Reactivator | worn 18415
+cloth | boss cloth124 | shoulders | Soulstealer Mantle | worn 24064
+cloth | boss cloth125 | head | Whitemane's Chapeau | worn 16224
+cloth | boss cloth125 | shoulders | Mantle of Tattered Feathers | worn 64606
+cloth | boss cloth126 | head | Crown of the Ogre King | worn 30860
+cloth | boss cloth127 | head | Crimson Felt Hat | worn 31177
+cloth | boss cloth128 | head | Don Rigoberto's Lost Hat | worn 30670
+cloth | boss cloth129 | head | Preceptor's Hat | worn 36432
+cloth | boss cloth130 | head | Wicked Witch's Hat | worn 45369
+cloth | boss cloth131 | head | Uni-Mind Headdress | worn 45874
+cloth | boss cloth132 | head | Mish'undare, Circlet of the Mind Flayer | worn 31898
+mail | boss cloth173 | head | Crown of Destruction | worn 31286
+mail | boss cloth173 | shoulders | Black Brood Pauldrons | worn 31194
+mail | boss cloth174 | head | Big Bad Wolf's Head | worn 31117
+mail | boss cloth174 | shoulders | Dragon-Quake Shoulderguards | worn 45882
+mail | boss cloth175 | head | Steelspine Faceguard | worn 43842
+mail | boss cloth175 | shoulders | Upstanding Spaulders | worn 54865
+mail | boss cloth176 | head | Maulgar's Warhelm | worn 44884
+mail | boss cloth177 | head | Blue Aspect Helm | worn 57545
+leather | boss leather125 | head | Eye of Rend | worn 22794
+leather | boss leather125 | shoulders | Mantle of Wicked Revenge | worn 34278
+leather | boss leather126 | head | Lizardscale Eyepatch | style
+leather | boss leather126 | shoulders | Bladed Shoulderpads of the Merciless | worn 43511
+leather | boss leather127 | head | Moon-Crown Antlers | worn 42973
+leather | boss leather128 | head | Cowl of Defiance | worn 44608
+leather | boss leather129 | head | Malefic Mask of the Shadows | worn 44608
+leather | boss leather130 | head | Cursed Vision of Sargeras | worn 45489
+leather | boss leather131 | head | Geistlord's Punishment Sack | worn 64427
+plate | boss plate126 | head | Raging Berserker's Helm | worn 15811
+plate | boss plate126 | shoulders | Herod's Shoulder | worn 15809
+plate | boss plate127 | head | Horned Viking Helmet | worn 21301
+plate | boss plate127 | shoulders | Burdened Shoulderplates | worn 54708
+plate | boss plate128 | head | Golem Skull Helm | worn 21717
+plate | boss plate128 | shoulders | Pauldrons of the Justice-Seeker | worn 45865
+plate | boss plate129 | head | Helm of Endless Rage | worn 32493
+plate | boss plate130 | head | Thundering Greathelm | worn 44840
+plate | boss plate131 | head | Faceplate of the Impenetrable | worn 46205
+plate | boss plate132 | head | Crown of Anasterian | worn 48033
+plate | boss plate133 | head | Broken Ram Skull Helm | worn 64570
+plate | boss plate134 | head | Landsoul's Horned Greathelm | worn 64570
 plate | set plate200 | head | Helm of Valor | worn 42241
 plate | set plate200 | shoulders | Spaulders of Valor | worn 29964
 plate | set plate200 | chest | Breastplate of Valor | worn 29958
