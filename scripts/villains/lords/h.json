@@ -1,0 +1,210 @@
+{
+ "thaurisson": {
+  "cls": "knight",
+  "race": "dwarf",
+  "sex": "he",
+  "look": {
+   "skin": 9,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Emperor Dagran Thaurissan",
+   "display": 8807,
+   "holds": [
+    [
+     [
+      "Monster - Mace, Thaurissan Hammer",
+      21751
+     ]
+    ]
+   ],
+   "hair": 7,
+   "face": 5,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "legs",
+    "boots"
+   ],
+   "ours": "knight_dwarf"
+  },
+  "_sheet": 984
+ },
+ "tortheldrim": {
+  "cls": "knight",
+  "race": "nightelf",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 4
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Prince Tortheldrin",
+   "display": 11256,
+   "holds": [
+    [
+     [
+      "Monster - Glaive - 2 Blade B03 Green",
+      30638
+     ],
+     [
+      "Monster - Glaive - 2 Blade B03 Green",
+      30638
+     ]
+    ]
+   ],
+   "hair": 0,
+   "face": 0,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight_nightelf"
+  },
+  "_sheet": 985
+ },
+ "maladaar": {
+  "cls": "knight",
+  "race": "draenei",
+  "sex": "he",
+  "look": {
+   "skin": 13,
+   "dye": 3
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Exarch Maladaar",
+   "display": 17715,
+   "holds": [
+    [
+     [
+      "NPC Equip 28087",
+      36376
+     ]
+    ]
+   ],
+   "hair": 8,
+   "face": 7,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ],
+   "ours": "knight_draenei"
+  },
+  "_sheet": 986
+ },
+ "sjonnir": {
+  "cls": "knight",
+  "race": "dwarf",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Sjonnir The Ironshaper",
+   "display": 27483,
+   "holds": [],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_dwarf"
+  },
+  "_sheet": 987
+ },
+ "gathilzog": {
+  "cls": "knight",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 9,
+   "dye": 5
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Gath'Ilzogg",
+   "display": 6050,
+   "holds": [
+    [
+     [
+      "Monster - Sword, Long Ornate",
+      7482
+     ],
+     [
+      "Monster - Shield, Small Metal Damaged",
+      1755
+     ]
+    ]
+   ],
+   "hair": 5,
+   "face": 7,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ],
+   "ours": "knight_orc"
+  },
+  "_sheet": 988
+ },
+ "nekrosk": {
+  "cls": "knight",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 5
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Chieftain Nek'rosh",
+   "display": 4915,
+   "holds": [
+    [
+     [
+      "Monster - Glaive - 1 Blade Basic",
+      7437
+     ]
+    ]
+   ],
+   "hair": 5,
+   "face": 6,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ],
+   "ours": "knight_orc"
+  },
+  "_sheet": 989
+ }
+}

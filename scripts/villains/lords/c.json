@@ -1,0 +1,265 @@
+{
+ "gathios": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 8,
+   "dye": 4
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Gathios the Shatterer",
+   "display": 21416,
+   "holds": [
+    [
+     [
+      "NPC Equip 30802",
+      42820
+     ]
+    ]
+   ],
+   "hair": 2,
+   "face": 0,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard",
+    "cape"
+   ],
+   "ours": "knight_bloodelf"
+  },
+  "_sheet": 924
+ },
+ "zerevor": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 7
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "High Nethermancer Zerevor",
+   "display": 21417,
+   "holds": [],
+   "hair": 5,
+   "face": 1,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ],
+   "ours": "knight_bloodelf"
+  },
+  "_sheet": 925
+ },
+ "malande": {
+  "cls": "mage",
+  "race": "bloodelf",
+  "sex": "she",
+  "look": {
+   "skin": 0,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Lady Malande",
+   "display": 21419,
+   "holds": [],
+   "hair": 12,
+   "face": 2,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ],
+   "ours": "mage_bloodelf"
+  },
+  "_sheet": 926
+ },
+ "veras": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 8
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Veras Darkshadow",
+   "display": 21418,
+   "holds": [
+    [
+     [
+      "Monster - Dagger, Fang of Vashj",
+      45493
+     ],
+     [
+      "Monster - Dagger, Fang of Vashj",
+      45493
+     ]
+    ]
+   ],
+   "hair": 10,
+   "face": 1,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight_bloodelf"
+  },
+  "_sheet": 927
+ },
+ "leotheras": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 8
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Leotheras the Blind",
+   "display": 20514,
+   "holds": [
+    [
+     [
+      "NPC Equip 30208",
+      41752
+     ],
+     [
+      "NPC Equip 30209",
+      41753
+     ]
+    ]
+   ],
+   "hair": 10,
+   "face": 2,
+   "slots": [
+    "head",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist"
+   ],
+   "ours": "knight_bloodelf"
+  },
+  "_sheet": 928
+ },
+ "valanar": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Prince Valanar",
+   "display": 30858,
+   "holds": [
+    [
+     [
+      "Monster - Sword 2H, Icecrown Citadel - Valanar",
+      65082
+     ]
+    ]
+   ],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_bloodelf"
+  },
+  "_sheet": 929
+ },
+ "malacrass": {
+  "cls": "knight",
+  "race": "troll",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Hex Lord Malacrass",
+   "display": 22332,
+   "holds": [
+    [
+     [
+      "NPC Equip 33798",
+      46916
+     ]
+    ]
+   ],
+   "hair": 0,
+   "face": 10,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "gloves"
+   ],
+   "ours": "knight_troll"
+  },
+  "_sheet": 930
+ },
+ "romullo": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 3,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Romulo and Julianne",
+   "display": 17068,
+   "holds": [
+    [
+     [
+      "Monster - Dagger, Curvey Silver",
+      19555
+     ]
+    ]
+   ],
+   "hair": 4,
+   "face": 0,
+   "slots": [
+    "shirt",
+    "legs",
+    "boots"
+   ],
+   "ours": "knight"
+  },
+  "_sheet": 931
+ }
+}

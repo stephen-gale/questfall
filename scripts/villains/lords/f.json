@@ -1,0 +1,322 @@
+{
+ "herod": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Herod",
+   "display": 2041,
+   "holds": [
+    [
+     [
+      "Monster - Axe, 2H Special NPC (Herod)",
+      15576
+     ]
+    ],
+    [
+     [
+      "Monster - Axe, 2H Special NPC (Herod)",
+      15576
+     ]
+    ]
+   ],
+   "hair": 0,
+   "face": 8,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight"
+  },
+  "_sheet": 960
+ },
+ "whitemane": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 10,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "High Inquisitor Whitemane",
+   "display": 2043,
+   "holds": [
+    [
+     [
+      "Monster - Staff, Benediction",
+      31347
+     ]
+    ]
+   ],
+   "hair": 2,
+   "face": 0,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ],
+   "ours": "mage"
+  },
+  "_sheet": 961
+ },
+ "doane": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 4
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Arcanist Doan",
+   "display": 5266,
+   "holds": [
+    [
+     [
+      "Monster - Staff, Ornate Mage Staff",
+      1927
+     ]
+    ]
+   ],
+   "hair": 3,
+   "face": 4,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "tabard"
+   ],
+   "ours": "knight"
+  },
+  "_sheet": 962
+ },
+ "thredd": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Bazil Thredd",
+   "display": 1621,
+   "holds": [
+    [
+     [
+      "Monster - Sword, Scimitar Badass",
+      7420
+     ],
+     [
+      "Monster - Sword, Scimitar Basic",
+      7485
+     ]
+    ]
+   ],
+   "hair": 10,
+   "face": 6,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight"
+  },
+  "_sheet": 963
+ },
+ "vancleeve": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Edwin VanCleef",
+   "display": 2029,
+   "holds": [
+    [
+     [
+      "Monster - Sword, Scimitar Badass",
+      7420
+     ],
+     [
+      "Monster - Sword, Falchion",
+      7419
+     ]
+    ]
+   ],
+   "hair": 6,
+   "face": 8,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight"
+  },
+  "_sheet": 964
+ },
+ "arugal": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Archmage Arugal",
+   "display": 2353,
+   "holds": [
+    [
+     [
+      "Monster - Staff, Arugal",
+      11259
+     ]
+    ],
+    [
+     [
+      "Monster - Staff, Arugal",
+      11259
+     ]
+    ]
+   ],
+   "hair": 0,
+   "face": 2,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ],
+   "ours": "knight"
+  },
+  "_sheet": 965
+ },
+ "caliph": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 8,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Caliph Scorpidsting",
+   "display": 9169,
+   "holds": [
+    [
+     [
+      "Monster - Dagger Badass",
+      7433
+     ],
+     [
+      "Monster - Dagger Badass",
+      7433
+     ]
+    ]
+   ],
+   "hair": 11,
+   "face": 3,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight"
+  },
+  "_sheet": 966
+ },
+ "nathanos": {
+  "cls": "knight",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Nathanos Blightcaller",
+   "display": 11814,
+   "holds": [
+    [
+     [
+      "Monster - Axe, Metal Badass",
+      7427
+     ],
+     [
+      "Monster - Axe, Metal Badass",
+      7427
+     ],
+     [
+      "Monster - Bow, Black",
+      6231
+     ]
+    ]
+   ],
+   "hair": 0,
+   "face": 1,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight_deathless"
+  },
+  "_sheet": 967
+ }
+}

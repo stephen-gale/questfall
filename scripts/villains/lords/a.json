@@ -1,0 +1,305 @@
+{
+ "lichking": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "The Lich King",
+   "display": 30721,
+   "holds": [
+    [
+     [
+      "Monster - Frostmourne (Arthas Only Special)",
+      63051
+     ]
+    ],
+    [
+     [
+      "Monster - Frostmourne (Arthas Only Special)",
+      63051
+     ]
+    ],
+    []
+   ],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight"
+  },
+  "_sheet": 900
+ },
+ "teron": {
+  "cls": "knight",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Teron Gorefiend",
+   "display": 21254,
+   "holds": [
+    [
+     [
+      "NPC Equip 32507",
+      45510
+     ]
+    ],
+    [
+     [
+      "Monster - Mace2H, Golden Stone Hammer",
+      23401
+     ]
+    ]
+   ],
+   "hair": 0,
+   "face": 0,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ],
+   "ours": "knight_deathless"
+  },
+  "_sheet": 901
+ },
+ "marwyn": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Marwyn",
+   "display": 30973,
+   "holds": [
+    [
+     [
+      "Monster - Sword, 1H IcecrownRaid D02",
+      63854
+     ],
+     [
+      "Monster - Sword, 1H IcecrownRaid D02",
+      63854
+     ]
+    ]
+   ],
+   "hair": 6,
+   "face": 4,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ],
+   "ours": "knight_deathless"
+  },
+  "_sheet": 902
+ },
+ "trialknight": {
+  "cls": "knight",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "The Black Knight",
+   "display": 29837,
+   "holds": [
+    [
+     [
+      "Armageddon",
+      54560
+     ]
+    ]
+   ],
+   "hair": 0,
+   "face": 0,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ],
+   "ours": "knight"
+  },
+  "_sheet": 903
+ },
+ "razuvius": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 11,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Instructor Razuvious",
+   "display": 16582,
+   "holds": [
+    [
+     [
+      "Monster - Sword2H, Instructor Razuvious",
+      35839
+     ],
+     [
+      "Wicked Throwing Dagger",
+      40193
+     ]
+    ]
+   ],
+   "hair": 2,
+   "face": 3,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight"
+  },
+  "_sheet": 904
+ },
+ "valroth": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 7
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "High Inquisitor Valroth",
+   "display": 25842,
+   "holds": [
+    [
+     [
+      "Monster - Staff, Anathema",
+      31346
+     ]
+    ]
+   ],
+   "hair": 1,
+   "face": 6,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ],
+   "ours": "knight"
+  },
+  "_sheet": 905
+ },
+ "gorgrim": {
+  "cls": "knight",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 15,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Gorgrim Shadowcleave",
+   "display": 29782,
+   "holds": [
+    [
+     [
+      "NPC Equip 41370",
+      53022
+     ]
+    ]
+   ],
+   "hair": 0,
+   "face": 6,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ],
+   "ours": "knight_orc"
+  },
+  "_sheet": 906
+ },
+ "saurfang": {
+  "cls": "knight",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 15,
+   "dye": 5
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Deathbringer Saurfang",
+   "display": 30790,
+   "holds": [
+    [
+     [
+      "NPC Equip 49886",
+      63405
+     ]
+    ]
+   ],
+   "hair": 5,
+   "face": 7,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ],
+   "ours": "knight_orc"
+  },
+  "_sheet": 907
+ }
+}

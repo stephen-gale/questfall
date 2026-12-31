@@ -1,0 +1,256 @@
+{
+ "gandling": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 11,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Darkmaster Gandling",
+   "display": 11070,
+   "holds": [
+    [
+     [
+      "Monster - Staff, D01 Circling Black Skull",
+      24343
+     ]
+    ]
+   ],
+   "hair": 0,
+   "face": 6,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight_deathless"
+  },
+  "_sheet": 972
+ },
+ "helculer": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Helcular",
+   "display": 19551,
+   "holds": [],
+   "hair": 0,
+   "face": 3,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ],
+   "ours": "knight_deathless"
+  },
+  "_sheet": 973
+ },
+ "nothh": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 11,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Noth the Plaguebringer",
+   "display": 16590,
+   "holds": [],
+   "hair": 4,
+   "face": 1,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ],
+   "ours": "knight"
+  },
+  "_sheet": 974
+ },
+ "heigann": {
+  "cls": "knight",
+  "race": "deathless",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Heigan the Unclean",
+   "display": 16309,
+   "holds": [
+    [
+     [
+      "Monster - Staff, Green Crystal Sphere",
+      23590
+     ]
+    ],
+    [
+     [
+      "NPC Equip 28650",
+      39287
+     ]
+    ]
+   ],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_deathless"
+  },
+  "_sheet": 975
+ },
+ "faerlinna": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 8,
+   "dye": 2
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Grand Widow Faerlina",
+   "display": 15940,
+   "holds": [
+    [
+     [
+      "Monster - Sword 1H - Widow's Remorse",
+      35247
+     ]
+    ]
+   ],
+   "hair": 2,
+   "face": 2,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "mage"
+  },
+  "_sheet": 976
+ },
+ "moroess": {
+  "cls": "knight",
+  "race": "deathless",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Moroes",
+   "display": 16540,
+   "holds": [
+    [
+     [
+      "NPC Equip 23481",
+      36154
+     ],
+     [
+      "NPC Equip 23481",
+      36154
+     ],
+     [
+      "Monster - Throwing Knife",
+      16752
+     ]
+    ]
+   ],
+   "hair": 7,
+   "face": 10,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ],
+   "ours": "knight_deathless"
+  },
+  "_sheet": 977
+ },
+ "putricide": {
+  "cls": "knight",
+  "race": "deathless",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Professor Putricide",
+   "display": 30881,
+   "holds": [],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_deathless"
+  },
+  "_sheet": 978
+ },
+ "shadearan": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 9
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Shade of Aran",
+   "display": 16621,
+   "holds": [
+    [
+     [
+      "Monster - Staff, Crooked",
+      1600
+     ]
+    ]
+   ],
+   "hair": 4,
+   "face": 2,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ],
+   "ours": "knight"
+  },
+  "_sheet": 979
+ }
+}

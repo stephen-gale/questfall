@@ -1,0 +1,209 @@
+{
+ "akilzon": {
+  "cls": "knight",
+  "race": "troll",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Akil'zon",
+   "display": 21630,
+   "holds": [],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_troll"
+  },
+  "_sheet": 948
+ },
+ "nalorakk": {
+  "cls": "knight",
+  "race": "troll",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Nalorakk",
+   "display": 21631,
+   "holds": [
+    [
+     [
+      "NPC Equip 33094",
+      5122
+     ]
+    ]
+   ],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_troll"
+  },
+  "_sheet": 949
+ },
+ "janalai": {
+  "cls": "knight",
+  "race": "troll",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Jan'alai",
+   "display": 21633,
+   "holds": [],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_troll"
+  },
+  "_sheet": 950
+ },
+ "halazzi": {
+  "cls": "knight",
+  "race": "troll",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Halazzi",
+   "display": 21632,
+   "holds": [
+    [
+     [
+      "NPC Equip 33990",
+      47230
+     ],
+     [
+      "NPC Equip 33990",
+      47230
+     ]
+    ]
+   ],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_troll"
+  },
+  "_sheet": 951
+ },
+ "gurtogg": {
+  "cls": "knight",
+  "race": "orc",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Gurtogg Bloodboil",
+   "display": 21443,
+   "holds": [],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_orc"
+  },
+  "_sheet": 952
+ },
+ "kargath": {
+  "cls": "knight",
+  "race": "orc",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Warchief Kargath Bladefist",
+   "display": 19799,
+   "holds": [],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_orc"
+  },
+  "_sheet": 953
+ },
+ "kelidan": {
+  "cls": "knight",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Keli'dan the Breaker",
+   "display": 17153,
+   "holds": [
+    [
+     [
+      "Monster - Staff, Feathered Black",
+      24014
+     ]
+    ]
+   ],
+   "hair": 0,
+   "face": 0,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight_orc"
+  },
+  "_sheet": 954
+ },
+ "blackhande": {
+  "cls": "knight",
+  "race": "orc",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 2
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Warchief Blackhand",
+   "display": 16270,
+   "holds": [
+    [
+     [
+      "Monster - Sword2H, Horde Jagged",
+      21194
+     ]
+    ],
+    [
+     [
+      "Monster - Sword2H, Horde Jagged",
+      21194
+     ],
+     [
+      "Monster - Throwing Axe",
+      16751
+     ]
+    ]
+   ],
+   "hair": 4,
+   "face": 5,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight_orc"
+  },
+  "_sheet": 955
+ }
+}

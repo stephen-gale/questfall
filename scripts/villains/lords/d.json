@@ -1,0 +1,271 @@
+{
+ "zulmarosh": {
+  "cls": "knight",
+  "race": "troll",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Chieftain Zul'Marosh",
+   "display": 16426,
+   "holds": [
+    [
+     [
+      "Monster - Spear, Sharp Thin",
+      12857
+     ]
+    ]
+   ],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_troll"
+  },
+  "_sheet": 936
+ },
+ "ukorz": {
+  "cls": "knight",
+  "race": "troll",
+  "sex": "he",
+  "look": {
+   "skin": 10,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Chief Ukorz Sandscalp",
+   "display": 6439,
+   "holds": [
+    [
+     [
+      "Monster - Staff, Red Feathered",
+      21514
+     ]
+    ]
+   ],
+   "hair": 2,
+   "face": 8,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ],
+   "ours": "knight_troll"
+  },
+  "_sheet": 937
+ },
+ "hexx": {
+  "cls": "mage",
+  "race": "troll",
+  "sex": "she",
+  "look": {
+   "skin": 13,
+   "dye": 4
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Vile Priestess Hexx",
+   "display": 7121,
+   "holds": [
+    [
+     [
+      "Monster - Staff, Ornate Warlock Staff",
+      2469
+     ]
+    ]
+   ],
+   "hair": 4,
+   "face": 4,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ],
+   "ours": "mage_troll"
+  },
+  "_sheet": 938
+ },
+ "galdarah": {
+  "cls": "knight",
+  "race": "troll",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Gal'darah",
+   "display": 27061,
+   "holds": [
+    [
+     [
+      "Monster - Spear, The Thunderspike",
+      42044
+     ]
+    ]
+   ],
+   "hair": 4,
+   "face": 1,
+   "slots": [
+    "shoulder",
+    "chest",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight_troll"
+  },
+  "_sheet": 939
+ },
+ "arlokk": {
+  "cls": "mage",
+  "race": "troll",
+  "sex": "she",
+  "look": {
+   "skin": 1,
+   "dye": 7
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "High Priestess Arlokk",
+   "display": 15218,
+   "holds": [
+    [
+     [
+      "Monster - Dagger, Curvey Silver",
+      19555
+     ],
+     [
+      "Monster - Dagger, Curvey Silver",
+      19555
+     ]
+    ]
+   ],
+   "hair": 3,
+   "face": 1,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "wrist"
+   ],
+   "ours": "mage_troll"
+  },
+  "_sheet": 940
+ },
+ "jindoo": {
+  "cls": "knight",
+  "race": "troll",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 4
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Jin'do the Hexxer",
+   "display": 11311,
+   "holds": [
+    [
+     [
+      "Monster - Staff, Demon Skull Staff Low Purple Flame",
+      24489
+     ]
+    ]
+   ],
+   "hair": 3,
+   "face": 7,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "knight_troll"
+  },
+  "_sheet": 941
+ },
+ "oldcrone": {
+  "cls": "mage",
+  "race": "troll",
+  "sex": "she",
+  "look": {
+   "skin": 2,
+   "dye": 7
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "The Crone",
+   "display": 17550,
+   "holds": [
+    [
+     [
+      "NPC Equip 25587",
+      37524
+     ]
+    ]
+   ],
+   "hair": 1,
+   "face": 0,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs"
+   ],
+   "ours": "mage"
+  },
+  "_sheet": 942
+ },
+ "zuljin": {
+  "cls": "knight",
+  "race": "troll",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Zul'jin",
+   "display": 21899,
+   "holds": [
+    [
+     [
+      "NPC Equip 33975",
+      47174
+     ]
+    ]
+   ],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_troll"
+  },
+  "_sheet": 943
+ }
+}

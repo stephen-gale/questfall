@@ -1,0 +1,294 @@
+{
+ "kaelthas": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {},
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Kael'thas Sunstrider",
+   "display": 22906,
+   "holds": [],
+   "hair": null,
+   "face": null,
+   "slots": null,
+   "ours": "knight_bloodelf"
+  },
+  "_sheet": 912
+ },
+ "thaladred": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Thaladred the Darkener",
+   "display": 20236,
+   "holds": [
+    [
+     [
+      "NPC Equip 30388",
+      41560
+     ]
+    ]
+   ],
+   "hair": 0,
+   "face": 0,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ],
+   "ours": "knight_bloodelf"
+  },
+  "_sheet": 913
+ },
+ "sanguinar": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 8
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Lord Sanguinar",
+   "display": 20178,
+   "holds": [
+    [
+     [
+      "NPC Equip 29424",
+      40676
+     ],
+     [
+      "NPC Equip 30391",
+      40867
+     ]
+    ]
+   ],
+   "hair": 4,
+   "face": 4,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ],
+   "ours": "knight_bloodelf"
+  },
+  "_sheet": 914
+ },
+ "capernian": {
+  "cls": "mage",
+  "race": "bloodelf",
+  "sex": "she",
+  "look": {
+   "skin": 3,
+   "dye": 8
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Grand Astromancer Capernian",
+   "display": 20237,
+   "holds": [
+    [
+     [
+      "NPC Equip 30392",
+      41895
+     ]
+    ]
+   ],
+   "hair": 11,
+   "face": 3,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "mage_bloodelf"
+  },
+  "_sheet": 915
+ },
+ "telonicus": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 4
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Master Engineer Telonicus",
+   "display": 20177,
+   "holds": [
+    [
+     [
+      "NPC Equip 30389",
+      41872
+     ],
+     [
+      "Monster - Work Wrench, Ethereal (Red Glow)",
+      39679
+     ],
+     [
+      "Monster - Gun, Silver Musket",
+      20726
+     ]
+    ]
+   ],
+   "hair": 2,
+   "face": 4,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ],
+   "ours": "knight_bloodelf"
+  },
+  "_sheet": 916
+ },
+ "pathaleon": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 6
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Pathaleon the Calculator",
+   "display": 20033,
+   "holds": [
+    [
+     [
+      "NPC Equip 23382",
+      35912
+     ],
+     [
+      "NPC Equip 24328",
+      33309
+     ]
+    ],
+    [
+     [
+      "NPC Equip 29455",
+      67223
+     ]
+    ]
+   ],
+   "hair": 8,
+   "face": 8,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ],
+   "ours": "knight_bloodelf"
+  },
+  "_sheet": 917
+ },
+ "darkhan": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 10,
+   "dye": 1
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "Dar'Khan Drathir",
+   "display": 17681,
+   "holds": [
+    [
+     [
+      "Monster - Staff, Ornate Warlock Staff",
+      2469
+     ]
+    ]
+   ],
+   "hair": 2,
+   "face": 0,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ],
+   "ours": "knight_bloodelf"
+  },
+  "_sheet": 918
+ },
+ "solarian": {
+  "cls": "mage",
+  "race": "bloodelf",
+  "sex": "she",
+  "look": {
+   "skin": 2,
+   "dye": 5
+  },
+  "worn": {},
+  "plain": {},
+  "_wow": {
+   "name": "High Astromancer Solarian",
+   "display": 18239,
+   "holds": [
+    [
+     [
+      "NPC Equip 30485",
+      42162
+     ]
+    ]
+   ],
+   "hair": 11,
+   "face": 2,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ],
+   "ours": "mage_bloodelf"
+  },
+  "_sheet": 919
+ }
+}
