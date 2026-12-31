@@ -461,7 +461,7 @@ westfall boar younggoretusk  # Young Goretusk 8871
 teldrassil boar younggoretusk  # Young Thistle Boar 8869
 serpentshrine boglurker serpentshrinelurker  # Serpentshrine Lurker 20560
 zangarmarsh bogstrok bogstrokclacker  # Bogstrok Clacker 17101
-icecrowncitadel bonyconstruct deathboundward  # Deathbound Ward 30459
+icecrowncitadel bonyconstruct deathboundward/brute  # Deathbound Ward 30459
 maraudon borer deepborer  # Deep Borer 12333
 blackrockdepths borer dredgeworm  # Dredge Worm 8182
 silithus borer dredgestriker  # Dredge Striker 15386
@@ -529,7 +529,7 @@ stratholmedead cryptfiend tombfiend  # Crypt Crawler 6841
 epl cryptfiend cryptslayer  # Crypt Slayer 9758
 naxxramas cryptfiend tombfiend  # Crypt Reaver 15941
 felwood deadfurbolg deadwoodavenger  # Deadwood Avenger 2003
-stratholmedead deathknight risenchampion  # Risen Champion 24996
+stratholmedead deathknight risenchampion/ghoul  # Risen Champion 24996
 sunwell deathwatcher chaosgazer  # Chaos Gazer 23266
 sunwell doomguard apocalypseguard  # Apocalypse Guard 20919
 blacktemple doomguard illidarifearbringer  # Illidari Fearbringer 18753
@@ -562,9 +562,9 @@ zuldrak drakkarioracle priestofrhunok  # Priest of Rhunok 27876
 upperblackrock drakonid chromaticeliteguard  # Chromatic Elite Guard 10116
 hellfire dreadlord dreadcaller  # Dreadcaller 8610
 shadowmoon dreadlord dreadcaller  # Dreadwarden 8611
-stormpeaks eagle stormcresteagle  # Stormcrest Eagle 26466
-sholazar eagle goretalonroc  # Goretalon Roc 22321
-howlingfjord eagle fjordhawk  # Fjord Hawk 22633
+stormpeaks eagle stormcresteagle/eagle  # Stormcrest Eagle 26466
+sholazar eagle goretalonroc/eagle  # Goretalon Roc 22321
+howlingfjord eagle fjordhawk/eagle  # Fjord Hawk 22633
 razorfenkraul earthcaller razorfenearthbreaker  # Razorfen Earthbreaker 4647
 durotar earthcaller razormanedustrunner  # Razormane Dustrunner 6088
 razorfendowns earthcaller razormanedustrunner  # Death's Head Necromancer 11381
@@ -592,7 +592,7 @@ blacktemple felguard roamingfelguard  # Illidari Centurion 18251
 shadowlab felguard feloverseer  # Fel Overseer 18193
 desolace felguard doomwardercaptain  # Doomwarder Captain 9015
 hellfire felguard doomwardercaptain  # Forge Camp Legionnaire 18832
-bladesedge felhound felhounddefender  # Felhound Defender 16480
+bladesedge felhound felhounddefender/imp  # Felhound Defender 16480
 ramparts felorc bonechewerravener  # Bonechewer Ravener 17049
 hellfire felorc bonechewerscavenger  # Bonechewer Scavenger 18855
 shadowmoon felorc shadowmoonslayer  # Shadowmoon Slayer 20800
@@ -641,7 +641,7 @@ moonwood furbolgshaman blackwoodtotemic  # Foulweald Totemic 6821
 snow furbolgshaman blackwoodtotemic  # Winterfall Shaman 6830
 azuremyst furbolgshaman blackwoodtotemic  # Bristlelimb Windcaller 6821
 bloodmyst furbolgshaman blackwoodtotemic  # Bristlelimb Shaman 6822
-bladesedge ganarg felhounddefender  # Gan'arg Underling 16480
+bladesedge ganarg felhounddefender/imp  # Gan'arg Underling 16480
 netherstorm ganarg ganargengineer  # Gan'arg Engineer 19189
 hellfire ganarg ganargservant  # Gan'arg Servant 18288
 mechanar ganarg ganargservant  # Mechanar Tinkerer 18288
@@ -1075,7 +1075,7 @@ blackfathom turtle saltwatersnapjaw  # Aku'mai Snapjaw 5026
 thousandneedles turtle sparkleshellsnapper  # Sparkleshell Snapper 2308
 cove turtle sparkleshellsnapper  # Coralshell Lurker 10947
 ghostlands turtle sparkleshellsnapper  # Plagued Snapper 28820
-howlingfjord vargul risenvrykulancestor  # Risen Vrykul Ancestor 27850
+howlingfjord vargul risenvrykulancestor/brute  # Risen Vrykul Ancestor 27850
 icecrown vargul valhalasvargul  # Valhalas Vargul 26614
 zuldrak velociraptor gundrakraptor  # Gundrak Raptor 8472
 shadowfang voidwalker arugalsvoidwalker  # Arugal's Voidwalker 1131
@@ -1187,7 +1187,7 @@ bloodmyst tideseer tideseer_hydro  # Blacksilt Seer 3617
 eversong tideseer tideseer_hydro  # Grimscale Seer 15926
 serpentshrine tideseer tideseer_shaman  # Tidewalker Shaman 1773
 azuremyst tideseer tideseer_hydro  # Siltfin Oracle 3619
-forgeofsouls voidwraith bonesoldier_b  # Soulguard Watchman 30269
+forgeofsouls voidwraith bonesoldier_b/brute  # Soulguard Watchman 30269
 redridge vulture roc  # Dire Condor 490
 desert vulture roc  # Fire Roc 7348
 ahntemple silithidwasp wasp_white  # Vekniss Stinger 15338

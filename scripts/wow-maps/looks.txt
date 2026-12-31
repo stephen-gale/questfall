@@ -115,7 +115,7 @@ spiderlurker lurker_grey = Plains Creeper 1103: thick heavy legs with bristles, 
 rockcaller rockcaller = Drywhisker Surveyor 371: candle on the head, rat's snout and whiskers, long pale beard of hair, robe, bracers, short staff
 rockelemental rockelemental = Rumbling Exile 9587: boulders for limbs, no neck, heavy fists, cracks in the stone
 vulture vulture = Mesa Buzzard 1105: bald head, ruff at the neck, long ragged wings, hooked beak, bare legs
-~ footpad
+footpad footpad = Syndicate Highwayman 3984: orange mask over the mouth, dark studded shoulders, laced leather jerkin, brown gloves and belt, dark breeches, cuffed boots, dagger
 
 @hillsbrad
 spectralfootman cursedpaladin_ghost,cursedjusticar_ghost,condemnedmonk_ghost = Cursed Paladin 5816: see-through, close mail coif, square steel shoulders strapped with hide, great pointed scales to the elbow, broad brown belt with a horned buckle, brown bracers under scalloped steel, brown gloves, fine mail legs, flared steel greaves, brown boots, spiked mace and dented round shield; the Cursed Justicar (5820) black spiked hair and goatee, slate tabard to the knee over the same mail, two-handed sword; the Condemned Monk (5822) teal hood, bare arms, pale shoulder caps, sleeveless teal habit edged in gold over amber, sash, gold studs, dark sandals, wooden staff
@@ -778,7 +778,7 @@ inquisitor person,person1 = Scarlet Adept 5726: man of the Humans, orange hair, 
 @scarletarmoury
 wolf scarlettrackinghound = Scarlet Tracking Hound 2709: high shoulders and low rump, short mane, blunt muzzle, round ears, red and dark purple and dark red and purple in all
 inquisitor person,person1 = Scarlet Evoker 2509: woman of the Humans, dark brown hair, red and brown robe, red shoulders, red gloves, long staff
-~ crusader
+crusader crusader = Scarlet Myrmidon 2514: white tabard with a red flame, red shoulders, gold-edged gauntlets, belt with a buckle, red skirts, sword and round shield
 
 @scarletcathedral
 crusader person,person1 = Scarlet Centurion 2499: man of the Humans, orange hair, goatee, red and white Scarlet plate, tabard with a red flame, open red helm, shoulders, long sword
@@ -1839,7 +1839,7 @@ grub rottingmaggot = Rotting Maggot 15554: fat ringed body, no eyes, round mouth
 minion skeletalhorror = Skeletal Smith 26563: bare skull with dark sockets, open ribs, long thin arms and shins, rag at the hips, dark brown and brown and dark green in all
 plaguehound plagueddeathhound = Plagued Deathhound 15964: horned brow, bristling mane, rune marked on the hide, heavy paws, long jaw, black and dark grey and brown and pale orange in all
 zombie zombiechow = Zombie Chow 10976: slack jaw, torn shirt, bare ribs, arms held out, sores on the skin, dark grey and pale tan and tan and brown in all
-naxxcaptain person,person1,person2,person3 = Deathknight Captain 26546: man of the Draenei, plate, long polearm
+naxxcaptain person,person1,person2,person3 = Deathknight Captain 26546: Draenei, Tauren and Blood Elves, winged skull-faced helm, great dark purple shoulders with glowing blue stones, dark purple plate with a skull at the belt, dark gauntlets, long polearm
 nightwing nightwing = Frenzied Bat 7896: broad leathery wings, large ears, furred body, small clawed feet
 skelmage skelmage = Necro Knight Guardian 2606: bare skeleton, tall jagged crown, ribs showing, plated collar, ragged robe from the waist, staff
 cavalier cavalier = Deathknight Cavalier 26571: horned full helm, black plate, great skulled shoulders, tall sword, black horse with a pale mane, skulls on its harness, pale fetlocks
@@ -1911,7 +1911,7 @@ spider spider_pale = Spindleweb Lurker 1087: round glossy belly with a bright ma
 @enclave
 warhound scarlettrackinghound = Scarlet Hound 2709: high shoulders and low rump, short mane, blunt muzzle, round ears, red and dark purple and dark red and purple in all
 inquisitor person,person1,person2,person3 = Scarlet Preacher 25545: man of the Humans, dark brown hair, moustache, grey and brown robe, chest, red shoulders, red and orange cuffs, bare hands, red and gold cap, long staff
-~ crusader
+crusader crusader = Scarlet Crusader 25503: white tabard with a red flame, red shoulders, gold-edged gauntlets, belt with a buckle, red skirts, sword and round shield
 
 @azuremyst
 bloodelf person,person1 = Blood Elf Scout 16247: woman of the Blood Elves, gold hair, brown leathers, red and brown cuffs, bare hands, red shoulders, red and brown boots, sword

@@ -34,7 +34,7 @@ const standing = Object.entries(LOCAL_NAMES).flatMap(([place, kinds]) => Object.
 it('has all of WoW\'s families, the exotic ones from level 60', () => {
   expect([...PET_IDS].sort()).toEqual([...new Set(FAMILY.values())].sort());
   expect(PET_IDS.filter(f => PET_FAMILIES[f].exotic).sort()).toEqual(EXOTIC.sort());
-  for (const f of PET_IDS) { expect(looksOf(f).length, f).toBeGreaterThan(0); expect(PET_FAMILIES[f].exotic ? PET_FAMILIES[f].level : 60).toBe(60); expect(f === 'spiritbeast' || looksOf(f).some(l => l.model === PET_FAMILIES[f].model) || f === 'dragonhawk', `${f}: its plainest look`).toBe(true); }
+  for (const f of PET_IDS) { expect(looksOf(f).length, f).toBeGreaterThan(0); expect(PET_FAMILIES[f].exotic ? PET_FAMILIES[f].level : 60).toBe(60); expect(f === 'spiritbeast' || looksOf(f).some(l => l.type === PET_FAMILIES[f].model), `${f}: its plainest look`).toBe(true); }
 });
 it('every beast WoW lets a Hunter tame can be tamed, wherever it stands', () => {
   const missing = standing.filter(s => FAMILY.has(s.name) && !LEFT_OUT[s.name] && !lookSlain(s.model, s.name)).map(s => `${s.name} (${s.place} ${s.type}, drawn as ${s.model}): ${FAMILY.get(s.name)}`);
@@ -59,7 +59,7 @@ it('a coat is somewhere to be found', () => {
   for (const l of PET_LOOKS) if (l.model && l.id !== 'corehound') expect(standing.some(s => lookSlain(s.model, s.name) === l.id), l.id).toBe(true); // (Molten Core's stand by crowds.txt)
 });
 it('what was slain before each was counted still counts', () => {
-  expect(beastsFromKills({ wolf: 3, silvermane: 2, plagueboar: 1, spiderlurker: 4, kobold: 9 })).toEqual({ wolf: 5, boar: 1, lurker_lime: 4 });
+  expect(beastsFromKills({ wolf: 3, silvermane: 2, plagueboar: 1, spiderlurker: 4, kobold: 9 })).toEqual({ wolf: 5, stonetuskboar: 1, lurker_lime: 4 });
   expect(lookUnlocked(petLook('wolf')!, { kills: { wolf: 3 } })).toBe(false); expect(lookUnlocked(petLook('wolf')!, { beasts: { wolf: 1 } })).toBe(true);
   expect(lookUnlocked(petLook('r-loquenahak')!, { rares: { "Loque'nahak": 1 } })).toBe(true); expect(lookUnlocked(petLook('kingdred')!, { kills: { kingdred: 1 } })).toBe(true);
 });
