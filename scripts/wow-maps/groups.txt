@@ -447,6 +447,8 @@
 = murloc 18 84,25 Mirefin Muckdweller, Mirefin Coastrunner
 - quilboar 7 7,139 Death's Head Geomancer
 + windserpent 1 96,56 Noxious Flayer | 0 96,55
+= naga 28 126,30 Strashaz Myrmidon, Strashaz Serpent Guard
+= hydra 12 125,23 Strashaz Hydra
 - zombie 6 5,139 Withered Warrior
 
 @epl
@@ -649,6 +651,9 @@
 = murloc 7 40,84 Torn Fin Muckdweller, Torn Fin Coastrunner
 = naga 15 100,83 Daggerspine Siren, Daggerspine Shorehunter
 = naga 12 117,101 Daggerspine Shorestalker, Daggerspine Screamer
+= spectralfootman 16 25,102 Cursed Paladin, Cursed Justicar, Condemned Monk
+= ghostlypriest 8 25,102 Condemned Cleric, Condemned Acolyte
+= phantommage 7 25,102 Writhing Mage
 = naga 4 105,90 Daggerspine Shorehunter, Daggerspine Siren
 
 @hinterlands

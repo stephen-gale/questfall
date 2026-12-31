@@ -57,11 +57,11 @@ Render's Valley|warcamp|Render's Valley
 Galardell Valley|stones|79,38
 Lakeridge Highway|caravan|Lakeridge Highway
 Three Corners|watchpost|Three Corners
-Tower of Ilgalar|magetower|75,50
+Tower of Ilgalar|magetower|81,48.9
 Rethban Caverns|koboldcamp|18,22
 @dunmorogh|Dun Morogh|Kharanos|snow
 Coldridge Valley|digsite|26,74
-Gnomeregan|gnomeregan|26,41
+Gnomeregan|gnomeregan|24.3,39.8
 Gol'Bolar Quarry|minehead|68.5,56
 Frostmane Hold|icetrolls|26,51
 The Grizzled Den|yeticave|42,57
@@ -130,13 +130,14 @@ Darrow Hill|huntcamp|Darrow Hill
 Tarren Mill|mill|62,22
 Durnholde Keep|ruinkeep|Durnholde Keep
 Southpoint Tower|tower|19,49
-Hillsbrad Fields|farmstead|Hillsbrad Fields
+Hillsbrad Fields|farmstead|34.5,38.7
 Azurelode Mine|minehead|27,58
 Nethander Stead|barn|Nethander Stead
 Dun Garok|dwarfgate|71,71
 Eastern Strand|sunken|62,70
 Western Strand|nagashrine|35,66
-@alterac|Alterac Mountains|Chillwind Camp|snow
+Purgation Isle|purgation|15.3,81.9
+@alterac|Alterac Mountains|Chillwind Point|snow
 Lordamere Internment Camp|internment|20,86
 Dalaran|violetdome|22,75
 Strahnbrad|burntvillage|Strahnbrad
@@ -151,6 +152,7 @@ Growless Cave|yeticave|Growless Cave
 The Headland|banditcamp|The Headland
 Corrahn's Dagger|banditcamp|Corrahn's Dagger
 Gallows' Corner|graveyard|51,60
+Ravenholdt Manor|ravenholdt|84.0,79.7
 @silverpine|Silverpine Forest|The Sepulcher|haunted
 Fenris Isle|islekeep|61,20
 Pyrewood Village|burntvillage|45,73
@@ -166,6 +168,8 @@ Malden's Orchard|orchard|Malden's Orchard
 The Dead Fields|graveyard|The Dead Field
 The Shining Strand|-|65,10.5
 North Tide's Hollow|wreck|39,27
+Ivar Patch|ivar|52.4,13.4
+Valgan's Field|valgan|53.2,26.3
 @tirisfal|Tirisfal Glades|Brill|haunted
 The Bulwark|bulwark|83,70
 Deathknell|graveyard|33,64
@@ -182,10 +186,10 @@ Stillwater Pond|witchhut|Stillwater Pond
 Nightmare Vale|spidernest|47,64
 Venomweb Vale|webnest|Venomweb Vale
 Ruins of Lordaeron|lordaeron|62,68
-Faol's Rest|faolsrest|77,60
+Faol's Rest|faolsrest|79.3,40.5
 The Zeppelin Tower|zeppelin|60.5,58.8
 Night Web's Hollow|minehead|26,59
-@wpl|Western Plaguelands|Chillwind Point|plague
+@wpl|Western Plaguelands|Chillwind Camp|plague
 Hearthglen|crusade|45,17
 Northridge Lumber Camp|loggingcamp|Northridge Lumber Camp
 Ruins of Andorhal|towngate|45,70
@@ -220,7 +224,7 @@ The Noxious Glade|plaguecamp|78.7,43.2
 Tyr's Hand|crusade|84,81
 The Marris Stead|cauldron|27,73
 The Fungal Vale|shrooms|44,56
-Plaguewood Tower|ruintower|18,28
+Plaguewood Tower|ruintower|22.6,32.2
 Scarlet Basilica|basilica|81,78
 Browman Mill|loggingcamp|72.5,50
 @hinterlands|The Hinterlands|Aerie Peak|hinterlands
@@ -324,7 +328,7 @@ Gurubashi Arena|arena|30.5,47
 Janeiro's Point|janeiro|25,77
 Yojamba Isle|trollcamp|15,15
 Nek'mani Wellspring|trollruin|28,63
-Venture Co. Operations Center|ventureco|42,40
+Venture Co. Operations Center|ventureco|42.3,18.6
 @deadwind|Deadwind Pass|Deadman's Crossing|haunted
 The Vice|ogrecamp|58,63
 Karazhan|darkspire|45,72
@@ -338,7 +342,7 @@ Lake Al'Ameth|elfpool|50,71
 Starbreeze Village|burntvillage|66,57
 Gnarlpine Hold|furbolgden|44,76
 The Oracle Glade|moonwell|38.5,34
-Wellspring Lake|waterfall|46,34
+Wellspring Lake|waterfall|43.2,42.7
 Pools of Arlithrien|elfpool|41,66
 Ban'ethil Hollow|barrow|46,57
 Fel Rock|barrow|54,51
@@ -455,7 +459,7 @@ Webwinder Path|webnest|58,72
 Windshear Crag|loggingcamp|68,48
 Mirkfallon Lake|elfpool|49,43
 The Charred Vale|roost|32,66
-Stonetalon Peak|elflodge|37,12
+Stonetalon Peak|elflodge|36.5,7.5
 Grimtotem Post|greattotem|75,87
 Malaka'jin|trollcamp|73,93
 Boulderslide Ravine|koboldcamp|62,90
@@ -537,7 +541,9 @@ Sentry Point|sentineltower|60,41
 Onyxia's Lair|dragoncave|52.6,76.8
 Mudsprocket|mudsprocket|42,73
 Tabetha's Farm|homestead|46,57
-Swamplight Manor|swampmanor|55,26
+Swamplight Manor|swampmanor|55.6,26.2
+Alcaz Island|alcaz|75.8,17.6
+Blackhoof Village|blackhoof|41.9,13.0
 @feralas|Feralas|Camp Mojache|forest
 Grimtotem Compound|greattotem|68,40
 The Writhing Deep|hive|73,61
@@ -556,7 +562,7 @@ Woodpaw Hills|gnollcamp|72,54
 Lariss Pavilion|lariss|75,38
 @thousandneedles|Thousand Needles|Freewind Post|canyons
 Darkcloud Pinnacle|greattotem|35,36
-Windbreak Canyon|hive|62,55
+Windbreak Canyon|hive|53.6,42.6
 Mirage Raceway|racetrack|80.6,78.9
 The Shimmering Flats|-|76.7,58.8
 Camp E'thok|centaurcamp|18,22
@@ -592,7 +598,7 @@ Terror Run|dinonest|37,70
 The Slithering Scar|hive|50,78
 Golakka Hot Springs|hotsprings|31,48
 The Marshlands|shrooms|69,62
-Ironstone Plateau|crag|73,36
+Ironstone Plateau|crag|79.7,37.2
 The Eastern Pylon|pylon|77,50
 The Western Pylon|pylon|24,57
 Fungal Rock|yeticave|63,17

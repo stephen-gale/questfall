@@ -4,9 +4,11 @@ import { setStyle, step } from './sim';
 import { moreOf, mods, validTalents } from './talents';
 import { CLASSES, itemFx, kitOf, ratingFor, rollItem, styleIn, stylesOf, usable, type Item } from './loot';
 import { zoneSeed } from './world';
-import { ABILITIES, CAMP, ENEMIES, STEALTH, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { GCD, between, ABILITIES, CAMP, ENEMIES, STEALTH, PET_FAMILIES, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { State, GameEvent } from './types';
 import { lv, newGame, idle, C3, CI, run, secs, sure, at, press } from './testkit';
+/** How much harder a class hits for the global cooldown at `lv(18)` (GCD.power). */
+const power = (cls: 'archer' | 'mage' | 'priest') => between(GCD.power[cls] ?? [[1, 1]], lv(18));
 
 describe('the Archer', () => {
   /** An Archer of `level` in the arena, with a bow of her level. */
@@ -155,7 +157,7 @@ describe('the Mage', () => {
       s.player.rage = 100; s.enemies[0].hp = 99999; s.enemies[0].maxHp = 99999; s.enemies[0].state = 'stunned'; s.enemies[0].t = 99; s.fx = { expertise: 1, crit: -1 };
       return run(s, secs(2), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
     };
-    for (const [m, a] of [['fireblast', 'arcane'], ['frostbolt', 'concussive']] as const) expect(dealt('mage', m), m).toBe(dealt('archer', a));
+    for (const [m, a] of [['fireblast', 'arcane'], ['frostbolt', 'concussive']] as const) expect(dealt('mage', m) / dealt('archer', a), m).toBeCloseTo(power('mage') / power('archer'), 2);
   });
   it('Arcane Missiles go one after another at her target; Frost Nova chills everything near her at once', () => {
     const s = mage(14, ['brute', 0, -3], ['goblin', 1, -4], ['goblin', -1, -4], ['goblin', 0, -5], ['goblin', 0, -14], ['goblin', 1.5, -3]); s.player.rage = 100;
@@ -203,7 +205,7 @@ describe('the Priest', () => {
       t.player.rage = 100; t.enemies[0].hp = 99999; t.enemies[0].maxHp = 99999; t.enemies[0].state = 'stunned'; t.enemies[0].t = 99; t.fx = { expertise: 1, crit: -1 };
       return run(t, secs(2), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
     };
-    for (const [m, a] of [['mindblast', 'arcane'], ['smite', 'concussive'], ['holynova', 'multishot']] as const) { const r = dealt('priest', m) / dealt('archer', a); expect(r, m).toBeGreaterThanOrEqual(1); expect(r, m).toBeLessThanOrEqual(moreOf(m)); }
+    for (const [m, a] of [['mindblast', 'arcane'], ['smite', 'concussive'], ['holynova', 'multishot']] as const) { const r = dealt('priest', m) / dealt('archer', a) / (power('priest') / power('archer')); expect(r, m).toBeGreaterThan(0.99); expect(r, m).toBeLessThan(moreOf(m) + 0.01); }
   });
   it('Psychic Scream goes off round her at once, as Frost Nova', () => {
     const s = priest(14, ['brute', 0, -3], ['goblin', 1, -3], ['goblin', 0, -14]); s.player.rage = 100;
@@ -269,7 +271,7 @@ describe('the Warlock', () => {
     let stunned = 0, bit = false;
     let st = s;
     for (let i = 0; i < secs(8) && !(bit && stunned); i++) { const r = step(st, idle); st = r.state; if (r.events.some(e => e.type === 'petBite')) bit = true; if (bit && st.enemies[0].state === 'stunned') stunned = st.enemies[0].t; }
-    expect(stunned).toBeGreaterThan(PET.stun);
+    expect(stunned).toBeGreaterThan(PET_FAMILIES.boar.does!.opens!);
   });
   it('the Felhunter bites casters harder', () => {
     const hit = (type: EnemyType) => { const s = warlock(30, [type, 0, -4]); s.petFamily = 'felhound'; s.fx = { ...s.fx, crit: -1 }; s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 99; s.player.auto = true; s.player.target = 1;

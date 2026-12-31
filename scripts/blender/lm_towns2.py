@@ -135,14 +135,14 @@ def thalanaar():
 BRASSG = P('#a87a2c', '#c8983e', 0.72, 0.25)
 
 # ---- Outland's ----
-def honorhold():
+def honorhold(name='lm_pt_honorhold', st=HOLD, tiles=HROOF, wood=HWOOD, seed=850):
     """Honor Hold's tower: a round shaft of violet-grey stone, flared at its foot, and leaning out over it a ring of timbered turrets each
     under a little gable, a pointed shingle roof in their midst."""
-    k = Town('lm_pt_honorhold', 850, HOLD); st = k.st; Y = 0.7; m0 = k.mark(); k.drum(2.6, 2.15, 0, 1.1, 2, n=12, proud=0.14); k.ring(2.35, 1.05, 0.22, n=12); k.drum(2.0, 1.8, 1.25, 4.8, 5, n=12); k.ring(1.95, 4.6, 0.24, n=12); k.corbels(1.95, 4.3, 14, size=(0.4, 0.24, 0.4)); k.cyl(1.85, 2.3, 1.0, (0, 0, 4.8), n=12, paint=HWOOD); k.cyl(2.25, 2.25, 1.3, (0, 0, 5.8), n=12, paint=st.tones[1])
+    k = Town(name, seed, st); k.barge = wood; Y = 0.7; m0 = k.mark(); k.drum(2.6, 2.15, 0, 1.1, 2, n=12, proud=0.14); k.ring(2.35, 1.05, 0.22, n=12); k.drum(2.0, 1.8, 1.25, 4.8, 5, n=12); k.ring(1.95, 4.6, 0.24, n=12); k.corbels(1.95, 4.3, 14, size=(0.4, 0.24, 0.4)); k.cyl(1.85, 2.3, 1.0, (0, 0, 4.8), n=12, paint=wood); k.cyl(2.25, 2.25, 1.3, (0, 0, 5.8), n=12, paint=st.tones[1])
     for i in range(6):
-        m = k.mark(); k.mesh([(x * w, y, z) for z, w, f in ((5.0, 0.5, -2.0), (6.0, 0.66, -2.75), (7.2, 0.7, -2.85)) for x, y in ((-1, f), (1, f), (1, -1.3), (-1, -1.3))], [[0, 1, 2, 3], [8, 9, 10, 11]] + [[l * 4 + j, l * 4 + (j + 1) % 4, l * 4 + 4 + (j + 1) % 4, l * 4 + 4 + j] for l in (0, 1) for j in range(4)], st.tones[0]); [k.tube([(s * 0.5, -2.02, 5.0), (s * 0.66, -2.78, 6.0), (s * 0.7, -2.88, 7.2)], 0.1, HWOOD, n=4) for s in (-1, 1)]; k.box((1.5, 0.2, 0.18), (0, -2.85, 6.0), paint=HWOOD); k.box((0.5, 0.14, 0.7), (0, -2.84, 6.3), paint=VOID)
-        k.pitched(0.72, 7.2, 0.9, -3.15, -0.9, HROOF, rows=3, ends=HWOOD, over=0.25); k.group(m, rot=(0, 0, 60 * i))
-    k.hip(3.2, 3.2, 7.3, 2.3, HROOF, rows=5, n=8, over=0.2, curve=0.12); k.cyl(0.06, 0.02, 0.8, (0, 0, 9.5), n=5, paint=IRON); k.round_door(-2.38, 1.1, 1.9, 0, wood=False); k.group(m0, loc=(0, Y, 0)); k.box((2.0, 0.9, 0.12), (0, -2.4, 0), paint=st.foot); k.torch(-1.5, -2.5, 1.5); k.torch(1.5, -2.5, 1.5); k.crates([(2.9, -1.9, 0.7, 12)]); return k
+        m = k.mark(); k.mesh([(x * w, y, z) for z, w, f in ((5.0, 0.5, -2.0), (6.0, 0.66, -2.75), (7.2, 0.7, -2.85)) for x, y in ((-1, f), (1, f), (1, -1.3), (-1, -1.3))], [[0, 1, 2, 3], [8, 9, 10, 11]] + [[l * 4 + j, l * 4 + (j + 1) % 4, l * 4 + 4 + (j + 1) % 4, l * 4 + 4 + j] for l in (0, 1) for j in range(4)], st.tones[0]); [k.tube([(s * 0.5, -2.02, 5.0), (s * 0.66, -2.78, 6.0), (s * 0.7, -2.88, 7.2)], 0.1, wood, n=4) for s in (-1, 1)]; k.box((1.5, 0.2, 0.18), (0, -2.85, 6.0), paint=wood); k.box((0.5, 0.14, 0.7), (0, -2.84, 6.3), paint=VOID)
+        k.pitched(0.72, 7.2, 0.9, -3.15, -0.9, tiles, rows=3, ends=wood, over=0.25); k.group(m, rot=(0, 0, 60 * i))
+    k.hip(3.2, 3.2, 7.3, 2.3, tiles, rows=5, n=8, over=0.2, curve=0.12); k.cyl(0.06, 0.02, 0.8, (0, 0, 9.5), n=5, paint=IRON); k.round_door(-2.38, 1.1, 1.9, 0, wood=False); k.group(m0, loc=(0, Y, 0)); k.box((2.0, 0.9, 0.12), (0, -2.4, 0), paint=st.foot); k.torch(-1.5, -2.5, 1.5); k.torch(1.5, -2.5, 1.5); k.crates([(2.9, -1.9, 0.7, 12)]); return k
 
 def allerian():
     """Allerian Stronghold: the high elves' ivory tower, wound with a golden vine, a gilt cup at its head with one golden wing standing out of
@@ -195,19 +195,6 @@ def northkeep(name, seed, snow=False):
     if snow: k.snow([(-3.6, 2.2, 0, 0.8, 0.4), (3.7, -0.5, 0, 0.5, 0.4), (2.4, -2.0, 0, 0.6, 0.22)]); k.snowcap([]) if False else None
     return k
 
-def amberpine():
-    """Amberpine Lodge: a half-timbered lodge under a swooping slate roof, its round-cornered lookout tower flaring to an open gallery beneath
-    a pointed cap, a plank deck out before it."""
-    k = Town('lm_pt_amberpine', 862, NSTONE); st = k.st; k.box((6.6, 3.9, 0.5), (0.3, 1.2, 0), paint=st.tones[0]); k.box((4.6, 3.0, 2.2), (1.1, 1.3, 0.4), paint=WALLP); F = -0.2
-    for x in (-1.2, 0.0, 1.2, 2.3, 3.4): k.box((0.26, 0.28, 2.3), (x, F, 0.4), paint=NTIMB)
-    k.box((4.9, 0.24, 0.2), (1.1, F, 2.12), paint=NTIMB); k.box((4.7, 0.26, 0.2), (1.1, F, 1.35), paint=NTIMB); m = k.mark(); k.pitched(1.55, 2.6, 2.3, -2.7, 2.7, NSLATE, rows=6, ends=NTIMB, over=0.65, lift=0.6, sag=0.35, bow=-0.25); k.group(m, rot=(0, 0, 90)); k.group(m, loc=(1.1, 1.3, 0)); [k.window(x, F - 0.05, 1.55, 0.6, 0.6, glass=GLASSW, frame=NTIMB) for x in (1.75, 2.85)]; k.round_door(F - 0.06, 0.95, 1.35, 0.42, x=0.6, wood=False, deep=0.3); [k.box((1.2, 0.34, 0.42 - 0.13 * i), (0.6, F - 0.35 - 0.3 * i, 0), paint=st.tones[i]) for i in range(3)]
-    X, Y = -2.1, 0.8; k.lathe([(1.35, 0), (1.25, 0.9), (1.05, 1.0), (0.95, 3.4), (1.15, 4.6)], (X, Y, 0), 8, WALLP); k.cyl(1.4, 1.3, 1.0, (X, Y, 0), n=8, paint=st.tones[1])
-    for i in range(8): a = i / 8 * math.tau; k.tube([(X + math.cos(a) * r, Y + math.sin(a) * r, z) for r, z in ((1.42, 0), (1.12, 1.1), (1.0, 3.4), (1.25, 4.6), (1.4, 5.0))], 0.12, NTIMB, n=4); k.tube([(X + math.cos(a) * 1.3, Y + math.sin(a) * 1.3, 5.1), (X + math.cos(a) * 1.45, Y + math.sin(a) * 1.45, 6.4)], 0.09, NTIMB, n=4)
-    for z, r in ((2.2, 1.1), (3.5, 1.08)): k.ring(r, z, 0.2, (X, Y), n=8, paint=NTIMB)
-    k.cyl(1.6, 1.7, 0.2, (X, Y, 4.95), n=8, paint=NTIMB); k.cyl(1.62, 1.62, 0.12, (X, Y, 5.6), n=8, paint=NTIMB); k.cyl(1.5, 1.5, 0.08, (X, Y, 5.55), n=8, paint=OLDWOOD); k.ball(0.35, (X, Y, 5.4), scale=(1, 1, 1.2), paint=GLASSW, sub=1); k.hip(3.1, 3.1, 6.4, 1.5, NSLATE, at=(X, Y), rows=4, n=8, over=0.3, curve=0.25); k.cyl(0.08, 0.02, 0.8, (X, Y, 7.8), n=5, paint=IRON)
-    for i in range(15): k.box((0.34, 1.7, 0.1), (-2.9 + i * 0.37, -2.6, 0.14), rot=(0, 0, k.r.uniform(-1, 1)), paint=REDPLANK if i % 2 else NTIMB)
-    [k.box((0.14, 0.14, 0.7), (x, -3.45, 0), paint=NTIMB) for x in (-3.0, -1.7, 0.9, 2.4)]; k.logs(3.4, -1.9, 3, 1.3, 0.17, 10); return k
-
 def argentstand():
     """The Argent Stand: a troll ziggurat the crusaders hold, stepped slab on slab to a spiked, flaring stone crown, faces glaring from its
     corners, a white and gold banner by the stair."""
@@ -248,7 +235,7 @@ def violetcitadel():
 ALL = { 'dolanaar': lambda: treetower('lm_pt_dolanaar', EVIOLET, EBARK, PINKLIT, 830), 'auberdine': lambda: twohall('lm_pt_auberdine', ETEAL, 831), 'astranaar': astranaar, 'nighthaven': lambda: twohall('lm_pt_nighthaven', EJADE, 833, wood=P('#5c5a50', '#6e6c60', 0.74, 0.3), lit=TEALLIT), 'sanctuary': sanctuary, 'nijeltower': nijel,
     'cenhold': lambda: cenarion('lm_pt_cenhold', Stone('#80707a', '#70626c', '#907e88', '#9e8c92', '#5e505a', '#42383e'), 836), 'cenrefuge': lambda: cenarion('lm_pt_cenrefuge', Stone('#5c6884', '#505c78', '#687494', '#7884a0', '#444e68', '#30384c'), 837, GLOW),
     'feathermoon': lambda: treetower('lm_pt_feathermoon', EJADE, GREYBARK, TEALLIT, 840, leaf=CROWN_G, spike=True), 'sylvanaar': lambda: treetower('lm_pt_sylvanaar', ETEAL, PALEBARK, TEALLIT, 841, leaf=Paint('#5c5434', top='#847a48', dark=0.6, blotch=0.4), spike=True), 'stonecolonnade': colonnade, 'thalanaar': thalanaar,
-    'honorhold': honorhold, 'allerian': allerian, 'telaar': telaar, 'wildhammer': wildhammer, 'northkeep': lambda: northkeep('lm_pt_northkeep', 860), 'northkeepsnow': lambda: northkeep('lm_pt_northkeepsnow', 861, True), 'amberpine': amberpine, 'argentstand': argentstand, 'argentgate': argentvanguard, 'violetcitadel': violetcitadel }
+    'honorhold': honorhold, 'allerian': allerian, 'telaar': telaar, 'wildhammer': wildhammer, 'argentstand': argentstand, 'violetcitadel': violetcitadel }
 if __name__ == '__main__':
     for n, f in ALL.items():
         if not WANT or n in WANT: f().export(OUT)

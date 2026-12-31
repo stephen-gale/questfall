@@ -143,13 +143,16 @@ waterelemental: Cresting Exile
 @hillsbrad
 bear: Gray Bear
 footpad: Syndicate Watchman
+ghostlypriest: Condemned Cleric
 gnoll: Mudsnout Gnoll
 gnollmystic: Mudsnout Shaman
 lioness: Mountain Lion
 murloc: Torn Fin Coastrunner
 naga: Daggerspine Shorestalker
 nagacaster: Daggerspine Siren
+phantommage: Writhing Mage
 shadowmage: Syndicate Shadow Mage
+spectralfootman: Cursed Paladin
 spiderlurker: Giant Moss Creeper
 tideseer: Torn Fin Oracle
 turtle: Snapjaw
@@ -643,8 +646,11 @@ dragonspawn: Firemane Scout
 durnholde: Theramore Deserter
 fencreeper: Withervine Rager
 makrura: Muckshell Scrabbler
+hydra: Strashaz Hydra
 makrurabrute: Muckshell Razorclaw
 murloc: Mirefin Muckdweller
+naga: Strashaz Warrior
+nagacaster: Strashaz Siren
 ooze: Swamp Ooze
 raptor: Bloodfen Raptor
 scalebane: Firemane Scalebane

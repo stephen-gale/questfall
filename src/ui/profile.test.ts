@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Item } from '../engine/loot';
 import { baseGap, addItem, against, bagSize, canTrain, openStacks, sell, compare, equip, hasLook, learnLook, lookKey, parseProfile, shownWorn, worth, type Profile } from './profile';
 import { ARMOUR_OF, ARMOUR_SLOTS, CLASSES, epicItem, handsOf, levelScale, PRIMARY, isRanged, kitOf, ratingFor, rollItem, setTier, styleLevel } from '../engine/loot';
-import { mods } from '../engine/talents';
+import { mods, xpToNext } from '../engine/talents';
 import { newGame } from '../engine/testkit';
 import { BAG, STYLE_LEVEL } from '../engine/tuning';
 import { zone, zoneSeed } from '../engine/world';
@@ -151,7 +151,7 @@ describe('off hand', () => {
     expect(parseProfile(JSON.stringify({ cls: 'mage' })).level).toBe(1); // (a new one)
   });
   it('XP saved before it was shown ten times bigger is multiplied up, once (Steve 2026-12-20)', () => {
-    const p = parseProfile(JSON.stringify({ cls: 'knight', cap60: true, level: 9, xp: 140 }));
+    const p = parseProfile(JSON.stringify({ cls: 'knight', cap60: true, xpCurve: 2, level: 9, xp: 140 }));
     expect(p.xp).toBe(1400); expect(parseProfile(JSON.stringify(p)).xp).toBe(1400);
   });
 });
@@ -181,5 +181,16 @@ describe('whether the trainer has anything for you', () => {
     expect(canTrain(p({ level: 1, gold: 99999 }))).toBe(false);
     expect(canTrain(p({ level: 8, gold: 0 }))).toBe(false);
     expect(canTrain(p({ level: 8, gold: 99999 }))).toBe(true);
+  });
+});
+
+describe('a character saved before levels took twice as long (2026-12-30)', () => {
+  it('keeps its level and how full its bar was, once', () => {
+    for (const [level, before] of [[3, 720], [7, 2800], [30, xpToNext(30) / 2]]) {
+      const p = parseProfile(JSON.stringify({ cls: 'knight', cap60: true, xpScale: 10, level, xp: Math.round(before * 0.4) }));
+      expect(p.level).toBe(level);
+      expect(p.xp / xpToNext(level), `level ${level}`).toBeCloseTo(0.4, 2);
+      expect(parseProfile(JSON.stringify(p)).xp).toBe(p.xp);
+    }
   });
 });

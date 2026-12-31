@@ -243,7 +243,9 @@ body.menu #lootfeed, body.fallen #lootfeed { display: none; }
   pointer-events: none; z-index: 1; display: none; will-change: transform; }
 #castbar.on { display: block; }
 #castbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: var(--bar-cast); }
-#castbar b { position: absolute; top: 100%; left: -40px; right: -40px; margin-top: 5px; text-align: center; white-space: nowrap; font: 600 11px var(--body); color: #f3dfa6; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+/* (where it'll take you: the same letters, shadow and soft dark wash as his name on his frame) */
+#castbar b { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; white-space: nowrap; font: 12px var(--title); color: var(--gold); text-shadow: var(--outline), 0 0 6px #000; }
+#castbar b::before { content: ''; position: absolute; inset: -7px -26px -8px; z-index: -1; background: radial-gradient(closest-side, #0d0c10a8, #0d0c1090 40%, #0d0c1045 72%, #0d0c1000); }
 #castbar.stopped b { visibility: hidden; }
 #castbar.chan b { display: none; }
 #castbar.chan i { width: 100% !important; transform-origin: left; background: linear-gradient(#ffffff55, transparent 45%, #0005), var(--tone); }
@@ -636,15 +638,11 @@ body.menu #tcycle { display: none; }
 }
 @keyframes popin { from { transform: scale(.4); opacity: 0; } }
 /* A cooldown, as WoW's: the button goes dark and clears clockwise from the top behind a bright hand, then its rim glints as it
-   comes ready. The global one is calm (Steve 2026-12-30: the hand on every button at once made him dizzy): whichever of its looks is picked, GCD_LOOKS in main.ts. */
+   comes ready. The global one is a faint sweep, no hand and no glint (Steve 2026-12-30: the hand on every button at once made him dizzy). */
 .ab .cd, .strike .cd { position: absolute; inset: 0; z-index: 1; border-radius: var(--r); pointer-events: none; }
 .cooling > .cd { --at: calc((1 - var(--cd, 0)) * 360deg); --dark: #000b;
   background: conic-gradient(transparent calc(var(--at) - 34deg), #ffe9b066 calc(var(--at) - 5deg), #fff6dc calc(var(--at) - 4deg), #fff6dc var(--at), var(--dark) calc(var(--at) + 1deg)); }
 .pausing > .cd { --at: calc((1 - var(--cd, 0)) * 360deg); background: conic-gradient(transparent var(--at), #00000060 calc(var(--at) + 8deg)); }
-.pausing.fades > .cd { background: #000; opacity: calc(var(--cd, 0) * .6); }
-#gcdring { position: absolute; inset: -8px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .15s;
-  background: conic-gradient(#f4e6c0 calc(var(--left, 0) * 360deg), #0006 0); mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); }
-#gcdring.on { opacity: .75; }
 .cd::after { content: ''; position: absolute; inset: 0; border-radius: var(--r); opacity: 0; box-shadow: inset 0 0 0 2px #fff0c8, inset 0 0 12px 3px #ffe09acc; }
 .glint.full > .cd::after { animation: glint .55s ease-out; background: radial-gradient(#fff3d088, transparent 75%); }
 /* Seconds left of a move's own cooldown, as OmniCC's. */
@@ -722,7 +720,17 @@ body.menu #tcycle { display: none; }
 .pop.over { position: fixed; left: 50%; z-index: 31; --dx: 0px; pointer-events: none; } /* (over a card that's up) */
 .pop.loot { color: #4ae04a; font-size: 14px; animation-duration: 1.6s; }
 .pop.coin { color: #f0b080; font-size: 14px; font-weight: 700; animation-duration: 1.6s; } /* copper looted */
-.pop.quest { font: 700 19px var(--title); color: #ffd23a; --dx: 0px !important; animation: xphold 2.6s cubic-bezier(.2, .7, .3, 1) forwards; } /* WoW's quest yellow, over your head */
+/* A quest's count gone up, over your head in WoW's quest yellow: large, on a soft dark ground, still while it's read. */
+.pop.quest { display: grid; justify-items: center; gap: 2px; margin-top: calc(var(--up, 0) * -72px); z-index: 2; font-family: var(--title); color: #ffd23a; animation: questpop 2.6s cubic-bezier(.2, .7, .3, 1) forwards; }
+.pop.quest::before { content: ''; position: absolute; inset: -16px -40px; z-index: -1; background: radial-gradient(closest-side, #000000c0, #00000080 55%, transparent); }
+.pop.quest b { font: 700 19px/1.1 var(--title); white-space: nowrap; }
+.pop.quest span { font: 700 34px/1 var(--title); color: #fff3c0; }
+@keyframes questpop {
+  0% { transform: translate(-50%, -50%) scale(.8); opacity: 0; }
+  8% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  82% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -62%) scale(1); opacity: 0; }
+}
 /* The XP pops: in, then held still and readable most of the way, rising slowly, before fading. */
 @keyframes xphold {
   0% { transform: translate(-50%, -50%) scale(.7); opacity: 0; }
@@ -786,7 +794,7 @@ body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none;
 .achcat.glow { border-color: #e2bd68; animation: rwglow 1.8s ease-in-out infinite alternate; }
 .achcat.glow > summary b { color: var(--gold); }
 #overlay button.ach.glow { border-color: #e2bd68; background: linear-gradient(#4a3a1c, #261d0e); animation: rwglow 1.8s ease-in-out infinite alternate; }
-#overlay :is(button.classpick, button.racepick, button.petpick) { color: var(--text); background: var(--panel); border: 1px solid #0000; text-shadow: none;
+#overlay :is(button.classpick, button.racepick) { color: var(--text); background: var(--panel); border: 1px solid #0000; text-shadow: none;
   box-shadow: inset 0 0 0 1px #6a6458, 0 3px 8px #000a; }
 #overlay button:disabled { opacity: .35; }
 #overlay .bar { width: 200px; height: 6px; border-radius: 1px; background: var(--trough); border: 0; box-shadow: var(--bezel); overflow: hidden; }
@@ -1039,6 +1047,7 @@ body:has(#overlay.on) :is(#pause, #gmute) { visibility: hidden; }
 .tip .hint { margin: 0; }
 .tip .row { margin: 0; }
 #overlay .tip button { min-height: 44px; }
+#overlay .tip .acts button { flex: 1 1 0; min-width: 0; margin: 0; padding: 0 4px; font-size: 14px; }
 /* A one-handed weapon: a column per hand, its change against what that hand holds over that hand's button. */
 .tip .hands { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .tip { grid-template-columns: minmax(0, 1fr); } .tip > * { min-width: 0; } .tip .itemcard { width: auto; }
@@ -1089,8 +1098,8 @@ body.menu #guide { display: none; }
 
 /* New character: the nine classes three to a row, all on one screen. */
 .classes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 372px; }
-#overlay button.classpick { min-width: 0; min-height: 148px; display: grid; justify-items: center; align-content: center; gap: 5px; padding: 10px 4px; text-transform: none; letter-spacing: 0; }
-#overlay button.classpick .gi { width: 56px; height: 56px; margin: 0; fill: var(--gold); }
+#overlay button.classpick { min-width: 0; min-height: 136px; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 5px 4px; text-transform: none; letter-spacing: 0; }
+.classpick .clsicon { width: 64px; height: 64px; }
 .classpick b { font: 700 17px var(--title); color: var(--text); }
 .classpick small { font: 600 13px var(--body); color: var(--muted); }
 /* Then a race: the Alliance down the left, the Horde down the right, each race with its side's emblem over its name;
@@ -1110,7 +1119,6 @@ body.menu #guide { display: none; }
 .racepick small { font: 600 11.5px/1.25 var(--body); color: var(--muted); }
 #overlay :is(button.racepick, button.classpick).no { opacity: .38; filter: grayscale(.7); }
 #overlay button.racepick.now { border-color: var(--gold); }
-.charrow .clsicon { width: 22px; height: 22px; fill: var(--gold); }
 
 /* Stats' tabs: Character and Account, side by side. */
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(320px, 92vw); }
@@ -1219,12 +1227,18 @@ button.ach.open .achparts { display: grid; }
 #petframe .hp { flex: 1; height: 7px; }
 #petframe.down { opacity: .45; }
 /* The stable master's beasts. */
-.stable { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 360px); margin: 6px auto 12px; }
-#overlay .petpick { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; min-height: 96px; min-width: 0; width: auto; text-transform: none; letter-spacing: 0; }
-#overlay .petpick img { width: 52px; height: 52px; border-radius: 4px; }
-#overlay .petpick b { font-size: 14px; }
-#overlay .petpick small { font-size: 12px; line-height: 1.2; opacity: .85; white-space: normal; }
-#overlay .petpick.mine { box-shadow: 0 0 0 2px var(--gold); }
+.stable { display: grid; gap: 6px; width: min(100%, 360px); margin: 6px auto 12px; }
+#overlay .petrow { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 60px; margin: 0; padding: 6px 10px 6px 6px; text-align: left; border: 1px solid #4e4450; border-radius: 3px; background: linear-gradient(#1d1a1f, #121014); box-shadow: none; opacity: 1; }
+.petrow img { flex: none; width: 46px; height: 46px; border-radius: 4px; }
+#overlay .petrow b { flex: 1; min-width: 0; display: grid; gap: 2px; font: 700 15px var(--body); letter-spacing: 0; text-transform: none; color: var(--text); }
+#overlay .petrow small { font: 400 13px/1.2 var(--body); opacity: .85; white-space: normal; }
+.petrow em { flex: none; font: 400 13px var(--body); letter-spacing: 0; text-transform: none; color: var(--text); opacity: .7; }
+#overlay .petrow.none img { filter: grayscale(1) brightness(.6); } #overlay .petrow.none b { opacity: .6; }
+#overlay .petrow.mine { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+/* A family's beasts, each its picture over its name; what's not been slain as in Collections (.comp.missing). */
+.beasts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; width: min(350px, 92vw); margin: 8px auto 12px; }
+.beasts > div { display: grid; align-content: start; gap: 4px; min-width: 0; }
+.beasts span { font: 400 13px/1.2 var(--body); text-align: center; }
 
 /* The wardrobe (transmog, at the city's blacksmith): a row for each set with a look collected, a column for each armour slot. */
 .mog { display: grid; gap: 6px; width: min(360px, 94vw); margin: 4px auto 10px; }
@@ -1248,11 +1262,11 @@ button.ach.open .achparts { display: grid; }
 .dashface canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .dashface em { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); min-width: 28px; padding: 1px 5px; border-radius: 9px; font: 13px/16px var(--title); color: var(--gold); background: #0e0d11; box-shadow: 0 0 0 1px var(--cc); }
 .dashwho { display: flex; align-items: center; gap: 6px; min-width: 0; height: 40px; }
-.dashwho .clsicon { flex: none; width: 22px; height: 22px; fill: var(--cc); }
+.dashwho .clsicon { flex: none; width: 30px; height: 30px; }
 .dashwho > b { flex: 1; min-width: 0; font: 18px var(--title); color: var(--cc); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #overlay button.dashedit { min-width: 0; min-height: 0; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: none; border: 0; box-shadow: none; color: var(--muted); }
 .dashedit svg { width: 20px; height: 20px; fill: currentColor; }
-.dashfigs { grid-column: 2 / 4; display: grid; grid-template-columns: 1.25fr 1fr 1fr; padding-right: 12px; }
+.dashfigs { grid-column: 2 / 4; display: grid; grid-template-columns: 122px 1fr auto; padding-right: 12px; }
 .dashfigs > span { display: grid; gap: 1px; justify-items: start; }
 .dashfigs > span:last-child { justify-items: end; }
 #overlay .dashfigs small { font: 12px/14px var(--body); color: var(--muted); white-space: nowrap; }

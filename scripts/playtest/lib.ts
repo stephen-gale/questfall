@@ -59,7 +59,7 @@ export class Play {
   note(what: string, more = '') { if (this.notes.filter(n => n.what === what).length < 6) this.notes.push({ t: Math.round(this.ticks * TICK), what, at: { x: +this.s.player.pos.x.toFixed(1), z: +this.s.player.pos.z.toFixed(1) }, more }); }
   /** One tick, with what's always checked. */
   do(input: any) {
-    const was = this.s, r = step(was, { move: { x: 0, z: 0 }, strike: false, bagRoom: 30, ...(process.env.GCD ? { paced: true } : {}), ...(process.env.DIABLO ? { diablo: true } : {}), ...input }), s = this.s = r.state, p = s.player; this.ticks++; this.lastEv = r.events;
+    const was = this.s, r = step(was, { move: { x: 0, z: 0 }, strike: false, bagRoom: 30, ...(process.env.DIABLO ? { diablo: true } : {}), ...input }), s = this.s = r.state, p = s.player; this.ticks++; this.lastEv = r.events;
     if (bad(p.pos.x) || bad(p.pos.z) || bad(p.hp) || bad(p.rage) || bad(s.xp)) { this.note('NaN player', JSON.stringify({ pos: p.pos, hp: p.hp, rage: p.rage })); throw new Error('NaN player'); }
     if (this.ticks % 30 === 0) {
       if (!p.flight && this.z.kind !== 'town' && !this.ok(p.pos)) { if (++this.away > 3) { this.note('player off the ground'); this.away = 0; } } else this.away = 0;

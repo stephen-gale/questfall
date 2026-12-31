@@ -15,7 +15,7 @@ function watching(k: ZoneKind): { s: State; id: number } {
   for (const c of s.camps) if (c.id !== def.id) { c.status = 'cleared'; c.timer = 9999; }
   s.enemies = []; s.givers = []; s.wake = 90;
   const p = patrolOf(z, s.worldSeed, def)!;
-  s.player.pos = { x: p.pts[0].x + 30, z: p.pts[0].z + 25 }; s.player.hp = s.player.maxHp = 1e6;
+  s.player.pos = Array.from({ length: 24 }, (_, i) => ({ x: p.pts[0].x + 39 * Math.cos(0.69 + i * 0.262), z: p.pts[0].z + 39 * Math.sin(0.69 + i * 0.262) })).find(q => standable(z, q) && !inTown(z.town!, q, 5) && p.pts.every(o => Math.hypot(o.x - q.x, o.z - q.z) > 26))!; s.player.hp = s.player.maxHp = 1e6;
   return { s, id: def.id };
 }
 

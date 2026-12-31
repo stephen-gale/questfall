@@ -93,6 +93,7 @@ export interface Enemy {
   sunderT: number; // Sunder Armor: seconds left of taking more damage
   stacks?: number; // how many times over it (or Hunter's Mark) is on
   markT?: number; // Hunter's Mark: the same, the Archer's
+  soft?: { by: number; t: number }; meek?: { by: number; t: number }; // (a pet's bite: takes this much more, or hits this much softer, and for how long: PetTrait)
   dots?: { id: SkillId; n: number; t: number; dmg: number }[]; // the later skills' damage over time, each on its own beside `bleed`: ticks left, seconds to the next, a tick's damage
   wound?: { n: number; t: number; dmg: number }; // what a crit left (Effects.wound): ticks left, seconds to the next, a tick's damage
   poison?: boolean; // its damage over time is Serpent Sting's (shown so), not Rend's
@@ -134,7 +135,9 @@ export interface Pet {
   biteT: number; // seconds to its next bite
   calm: number; // seconds since it was last hurt
   boost?: { n: number; bonus: number }; // (Bestial Wrath: its next `n` bites, each this much harder)
-  charged: number[]; // (the boar's: targets it has already stunned with a first bite)
+  charged: number[]; // (whom it has already held still with a first bite: PetTrait.opens)
+  look?: string; // which beast it's drawn as (petLooks.ts; none: its family's plainest)
+  bites?: { on: number; n: number }; // (bites running on one enemy: PetTrait.ramp, .every)
 }
 
 export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after quest, until you quit: fallen ('dead'), you release your spirit and run back to your corpse as a ghost, as WoW)
@@ -177,7 +180,7 @@ export interface State {
   /** What's worn (armour, and each fighting style's weapons) and the style in use: switch any time. */
   kit: Kit; style: Style;
   shot?: ShotWith; // what a Hunter shoots with, by race (none given: a bow)
-  paced?: true; // the global cooldown is on (Input.paced), and the enemies' health eased for it
+  paced?: true; // the global cooldown is on (always, but in Diablo mode), and the enemies' health eased for it
   diablo?: true; // Diablo mode is on (Input.diablo; DIABLO)
   cls: ClassId; // the class: the Knight, the Archer (Auto Shot from range) or the Mage (Shoot from range, the Archer's twin)
   trained?: AbilityId[]; // the abilities trained at the class's trainer (MONEY.train; none given: every one its level allows, as before training cost gold)
@@ -191,7 +194,7 @@ export interface State {
   /** Ground that burns, chills or heals (skills.ts, GroundDef), storms round you, and what's still falling (`land`: the
    *  skill lands as it comes down): ticks left, seconds to the next, a tick's damage before `out`. */
   grounds?: { key: number; id: AbilityId; pos: Vec; n: number; t: number; every: number; radius: number; dmg: number; heal?: number; slow?: number; follow?: true; land?: true; set?: true }[]; // (set: the class set's second burst, on its way: sets.ts)
-  petFamily?: PetFamily | null; // the Hunter's tamed beast (kept with the character), and the pet itself while it's out
+  petFamily?: PetFamily | null; petLook?: string | null; // the Hunter's tamed beast and which it looks like (petLooks.ts; both kept with the character), and the pet itself while it's out
   pet?: Pet | null;
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
@@ -218,7 +221,7 @@ export interface State {
   boss: number | null; // the Chieftain's id while he's up (a Chieftain quest's kills are done)
   /** Items lying on the ground (walk over one to pick it up), and those picked up this run. */
   lying?: { at: ZoneKind; loot: State['loot'] }; // Questfall: a wild zone's loot left on the ground while you're in town (Steve 2026-12-20: to sell and come back for it)
-  loot: { id: number; pos: Vec; item: Item; reward?: number; full?: boolean; lie?: number; near?: boolean }[]; found: Item[]; looks?: string[]; /* every armour piece of a set ever found (pieceKey) */ have: Partial<Record<ItemKind, number>>; // have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself; lie: seconds it lies before it can be picked up (a bounty's, its light seen); near: you've been by it as it lay, so it comes to you once it can be picked up
+  loot: { id: number; pos: Vec; item: Item; reward?: number; full?: boolean; lie?: number; near?: boolean; dropped?: 'by' | 'away' }[]; found: Item[]; looks?: string[]; /* every armour piece of a set ever found (pieceKey) */ have: Partial<Record<ItemKind, number>>; held?: string[]; // held: the names of the gear you hold, which drop less (heldOf); have: the best class (bracket) of each kind of your own gear you hold, for drops to fill in (loot.ts, haveOf); reward: a quest's, seconds till it comes to you by itself; lie: seconds it lies before it can be picked up (a bounty's, its light seen); near: you've been by it as it lay, so it comes to you once it can be picked up; dropped: put down out of your own bag (layDown), and whether you're still by it or have been away since
   player: Player; enemies: Enemy[]; nextId: number;
   place: string | null; // where you are, named as you walk in: an area's kind, 'town', or `forest:N` (a stretch of forest)
   /** Each wild zone's treasure chest (chests.ts, CHEST): at which of its spots one stands (-1: none just now), the spot
@@ -251,13 +254,12 @@ export interface Input {
   visit?: 'trainer' | 'market' | null; // Last Stand: you opened your trainer's building or the market (an errand there done)
   rift?: 'in' | { id: string; reset?: true } | null; // into a dungeon by the Meeting Stone: on with yours, or the one picked (Step.id), as you left it or `reset`
   trade?: { set: SetTier; kind: ItemKind } | null; // RIFT_LOOT.price tokens of a set for the piece picked, at the Meeting Stone
-  paced?: boolean; // (Settings: the global cooldown on, GCD)
   diablo?: boolean; // (Settings: Diablo mode on, DIABLO)
   riftAny?: boolean; // (every dungeon open whatever your level: for the tests and playtests only)
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
   city?: City | null; // (with `fly: 'town'`: which of your side's capitals; the one you last left if it doesn't say)
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
-  tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
+  tame?: PetFamily | string | null; /* (a family, or a beast of petLooks.ts) */ // a beast picked at the stable master (the Hunter, in the city): her pet from now on
   release?: boolean; // fallen: Release Spirit (you rise as a ghost at the zone's graveyard)
   revive?: boolean; // a ghost by your corpse, or a dungeon's Spirit Healer: Resurrect (back to life where you stand)
   bagRoom?: number; // how many items your bag has room for (gear looted from bodies past it stays in them)
@@ -279,7 +281,7 @@ export type GameEvent =
   | { type: 'petBite'; target: number } // the Hunter's pet bites
   | { type: 'petHurt'; damage: number; by: number }
   | { type: 'petDown' } | { type: 'petUp' } // fallen; up again once the fight's over
-  | { type: 'tamed'; family: PetFamily }
+  | { type: 'tamed'; family: PetFamily; look?: string }
   | { type: 'hit'; id: number; damage: number; /* the mob's, by which the damage is shown (SHOWN) */ level: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean }
   | { type: 'shot'; id: number; kind: Shot['kind']; mine: boolean; ability?: Shot['ability'] }
   | { type: 'shotHit'; kind: Shot['kind']; pos: Vec; ability?: Shot['ability'] }
@@ -328,7 +330,7 @@ export type GameEvent =
   | { type: 'questsMoved'; to: ZoneKind; xp: number } // (xp: the breadcrumb's, paid on reaching it)
   | { type: 'crumb'; to: ZoneKind; xp: number; name: string } // the breadcrumb's letter delivered: you've reached the settlement of the zone the quests moved to (name)
   | { type: 'rival'; id: number; who: Rival; level: number } // a rival adventurer comes for you
-  | { type: 'rep'; id: RepId; points: number; quest?: true } // reputation earned with a faction (reputation.ts), by a quest or a whole dungeon
+  | { type: 'rep'; id: RepId; points: number; quest?: true; boss?: true } // reputation earned with a faction (reputation.ts), by a quest, a dungeon's boss, or a whole dungeon (its bosses' in it)
   | { type: 'standing'; id: RepId; standing: Standing } // a new standing with one
   | { type: 'honour'; kills: number; who: Rival; rank?: string } // an Honourable Kill (all told), and the rank it brought
   | { type: 'fight'; what: 'on' | 'wave' | 'volley' | 'heal' | 'ice' | 'thaw' | 'rocket' | 'won'; boss: FightId; pos: Vec; to?: Vec } // (a raid's fight of its own kind, encounters.ts: begun, more of them, your cannons' answer, her health back, your guns frozen and free, off by rocket pack, and won)
@@ -351,7 +353,7 @@ export type GameEvent =
   | { type: 'mount'; on: boolean } // onto your mount (on) or back on foot
   | { type: 'cave'; enter: boolean; at: Vec; name: string; label: string; left?: boolean } // walked into somewhere new: its name, and what kind of place (`label`); `left`: out of the zone's town or settlement
   | { type: 'drop'; id: number; from: Vec; pos: Vec; item: Item } // flies from `from` (the camp or the Chieftain) to `pos`
-  | { type: 'pickup'; id: number; item: Item }
+  | { type: 'pickup'; id: number; item: Item; again?: true } // (again: one you'd dropped yourself)
   | { type: 'shock'; pos: Vec; radius: number }
   | { type: 'trap'; pos: Vec; radius: number } // the Archer's Frost Trap springs
   | { type: 'daze'; id: number; pos: Vec } // Concussive Shot slows its target

@@ -19,7 +19,6 @@ SHARED = re.compile(r'(?:plate|leather|cloth)\d+$')
 
 
 # (which file makes which)
-WRITES = (('people.txt', 'villainPeople.ts', 'VILLAIN_PEOPLE'), ('foes.txt', 'foeClothes.ts', 'FOE_CLOTHES'))
 NODES = {}
 
 
@@ -86,16 +85,20 @@ def people(file=HERE / 'people.txt'):
     return out
 
 
-def write(source, to, name):
+def write(said=None, name='VILLAIN_PEOPLE', out='villainPeople.ts', made='scripts/villains/people.py from scripts/villains/people.txt'):
     rows = [f"  {json.dumps(n, ensure_ascii=False)}: {{ cls: '{p['cls']}', race: '{p['race']}', sex: '{p['sex']}'"
             + ''.join(f', {k}: 0x{p[k]:06x}' for k in ('hair', 'skin', 'beardhair', 'paint') if k in p) + ''.join(f", {k}: '{p[k]}'" for k in ('cut', 'beard') if k in p) + (f", hornColour: {p['hornColour']}" if 'hornColour' in p else '') + ''.join(f", {k}: '{p[k].replace('_', ' ')}'" for k in ('face', 'hairdo', 'horns') if k in p) + ''.join(f", {k}: '{p[k]}'" for k in ('skirt', 'hat', 'cape') if k in p)
             + f", worn: {{ {', '.join(f'{s}: {w!r}' for s, w in p['worn'].items())} }}"
-            + (f", plain: {{ {', '.join(f'{s}: ' + (repr(c) if c == 'bare' else f"{{ crop: 0x{c['crop']:06x} }}" if isinstance(c, dict) else f'0x{c:06x}') for s, c in p['plain'].items())} }}" if p['plain'] else '') + ' },\n' for n, p in people(HERE / source).items()]
-    (ROOT / 'src/ui' / to).write_text(
-        f"// Made by scripts/villains/people.py from scripts/villains/{source}: change that and make it again.\nimport type {{ Person }} from './costume';\n\n"
+            + (f", plain: {{ {', '.join(f'{s}: ' + (repr(c) if c == 'bare' else f"{{ crop: 0x{c['crop']:06x} }}" if isinstance(c, dict) else f'0x{c:06x}') for s, c in p['plain'].items())} }}" if p['plain'] else '') + ' },\n' for n, p in (said or people()).items()]
+    (ROOT / 'src/ui' / out).write_text(
+        f"// Made by {made}: change that and make it again.\nimport type {{ Person }} from './costume';\n\n"
         + f'export const {name}: Readonly<Record<string, Person>> = {{\n' + ''.join(rows) + '};\n')
-    print(len(rows), source)
+    print(len(rows), 'people')
 
 
 if __name__ == '__main__':
-    print(json.dumps(people(*sys.argv[2:3]), ensure_ascii=False)) if sys.argv[1:2] == ['json'] else [write(*w) for w in WRITES]
+    if sys.argv[1:2] == ['json']:
+        print(json.dumps(people(*sys.argv[2:3]), ensure_ascii=False))
+    else:
+        write()
+        write(people(HERE / 'foes.txt'), 'FOE_CLOTHES', 'foeClothes.ts', 'scripts/villains/people.py from scripts/villains/foes.txt')

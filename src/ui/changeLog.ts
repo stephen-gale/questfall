@@ -4,15 +4,24 @@
 export interface LogDay { /** London's date, as 2026-12-27. */ day: string; lines: string[] }
 
 export const CHANGE_LOG: LogDay[] = [
+  { day: '2026-12-31', lines: [
+    'Mountains, cliffs and caves in all 62 zones redrawn from WoW\'s real terrain',
+    'Druids have WoW\'s own bear and cat, Night Elf or Tauren, coloured by your hair or hide',
+    'Hunters\' pets look like the beast tamed: any you slay, rares too, in all 32 families',
+    'Mobs attack on sight, or leave you be, as in WoW, and stand at sizes closer to WoW\'s',
+    'Forty more of WoW\'s armour suits to find, two at every level; what you hold drops far less',
+    'Over 300 mobs in 107 zones and dungeons have WoW\'s own body, coat or clothes there',
+    '208 more of WoW\'s small places: lone houses, camps, towers, ruins, cave mouths, islands',
+  ] },
   { day: '2026-12-30', lines: [
-    'Dungeons and raids open at their level, and stay cleared until you press Reset instance',
+    'Levels from 10 take twice as long; dungeons open at their level, cleared till you reset',
     'Bosses fight harder, in dungeons, raids and quests; dungeon mobs are a little easier',
-    'All 121 tier sets reworked after WoW\'s from every side: shoulders, helms and glows most',
+    'Tier sets and class emblems reworked; last bosses\' set pieces by chance, tokens always',
     'Diablo mode to try in Settings: 4x the mobs, 4x quest counts, attacks you step out of',
-    'Rares hidden till you\'re near, then a hunt; villains on maps too, and a message for both',
-    'Goblin towns built as WoW\'s, from Booty Bay to Area 52; waterside towns stand on the water',
+    'Rares hidden till near; villains on maps; total completion; reputation shown per boss',
+    'Each people\'s own towns, on WoW\'s spots; 52 whole villages; 24 more settlements',
     'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
-    'Every ability has its own use: about 30 changed; a global cooldown to try',
+    'Death Knights from level 1, with plate for each slot; 30 abilities changed; Drop for items',
   ] },
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',

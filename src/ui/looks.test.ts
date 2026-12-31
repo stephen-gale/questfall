@@ -5,14 +5,18 @@ import { expect, it } from 'vitest';
 import SHEET from '../../docs/reviews.csv?raw';
 import LOOKS from '../../scripts/wow-maps/looks.txt?raw';
 import VIEW from './view.ts?raw';
+import type { EnemyType } from '../engine/tuning';
+import { drawnHere } from './drawnAs';
 import { COAT_NAMES, LOCAL_NAMES } from './localNames';
 
 /** The day the list was begun: a place live by then may still owe a look (`~`), one added since may not. */
 const BEGUN = '2026-12-28', PARTS = 4;
 const live = Object.fromEntries(SHEET.trim().split(/\r?\n/).slice(1).map(l => l.split(',')).map(c => [c[0], c[2]]));
-/** Which models a kind is drawn with in a place, as view.ts has it (`ZONE_COATS`). */
+/** Which models a kind is drawn with in a place, as view.ts has it (`ZONE_COATS`), or drawnAs.ts, which comes first. */
 const COATS = Object.fromEntries([...VIEW.slice(VIEW.indexOf('const ZONE_COATS')).matchAll(/^\s+(\w+): \{ coats: \[([^\]]*)\], in: \{(.*?)\} \}/gm)].map(m => [m[1], { coats: m[2].match(/\w+/g)!, at: m[3] }]));
 function drawn(type: string, place: string): string[] {
+  const here = drawnHere(place, type as EnemyType);
+  if (here) return [...new Set(here)];
   const c = COATS[type];
   if (!c) return [type];
   const at = c.at.match(new RegExp(`\\b${place}: (\\[[^\\]]*\\]|\\d+)`))?.[1] ?? '0';

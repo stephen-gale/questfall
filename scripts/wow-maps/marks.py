@@ -67,8 +67,9 @@ def step(table,data):
           if not xy:print('NEEDS A SPOT',key,n);continue
           if not line:line=fit([(*p,*have[q][2:]) for q,_,p in want if p and q in have])
           (a,b),(c,d)=line;o=[n,k,round(float(a*xy[0]+b),1),round(float(c*xy[1]+d),1)];new.append(o);fresh.add(n)
+      new+=[o for n,o in have.items() if o[1]=='outpost']  # (outposts.txt's own: outposts.mjs)
       for n in have:
-          if n not in [w[0] for w in want]:print(key,'gone',n)
+          if n not in [w[0] for w in want] and have[n][1]!='outpost':print(key,'gone',n)
       zone=out[at.end():out.index('\n  },',at.end())];spot=lambda f:json.loads(re.search(r'^    %s: (\[[\d.,]+\])'%f,zone,re.M).group(1))
       g=[''.join(c*int(n or 1) for n,c in re.findall(r'(\d*)(\D)',r)) for r in re.search(r'^    rows: "([^"]*)"',zone,re.M).group(1).split('|')]
       towns=[(*spot('settle'),NEAR['town'])]+[(*(a if isinstance(a,list) else next(q[2:] for q in new if q[0]==a)),NEAR['town']) for a in RIVALS.get(zid,[])]

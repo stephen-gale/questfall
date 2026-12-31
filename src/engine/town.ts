@@ -6,7 +6,7 @@ import { capitalDoor } from './capitals';
 import { CITY_NAMES, hallsIn, type City, type Faction } from './sides';
 import { grid } from './posts';
 import { orgDoor } from './orgrimar';
-import { YARD, isTall, pactDoor, pactRoom, pactSolids } from './pactTowns';
+import { YARD, isTall, modelOf, pactDoor, pactRoom, pactSolids } from './pactTowns';
 import type { Job } from './townLife';
 import type { Vec } from './types';
 import { rand } from './rng';
@@ -121,6 +121,13 @@ const GROW: Record<string, number> = { barracks: 1.6, archery: 1.6 };
 const GROW_TALL = 1.15;
 /** A settlement's walls (Steve, 2026-12-17: roomier, the same buildings; was 32 × 24). Its map (maps/index.ts) clears this and a cell all round. */
 export const SETTLEMENT = { wide: 48, deep: 32 };
+/** The towns WoW has more buildings in than that holds (Steve 2026-12-30: "Fix where short"), by name. Whole cells to each side: ask `sizeOf`. */
+const ROOMY = { wide: 64, deep: 40 }, BIGGER: Record<string, typeof SETTLEMENT> = {
+  Darkshire: ROOMY, Lakeshire: { wide: 56, deep: 32 }, 'Menethil Harbor': ROOMY, Theramore: ROOMY, 'Wintergarde Keep': ROOMY, // (Lakeshire's end at its bridge)
+  "Nijel's Point": ROOMY, Nighthaven: ROOMY, 'Northwatch Hold': ROOMY, Gadgetzan: ROOMY, Everlook: ROOMY, 'Area 52': ROOMY,
+  'Bloodhoof Village': ROOMY, Thrallmar: ROOMY, 'Shadowprey Village': ROOMY, "Zabra'jin": ROOMY, Garadar: ROOMY, 'Shadowmoon Village': ROOMY,
+};
+export const sizeOf = (name?: string) => BIGGER[name ?? ''] ?? SETTLEMENT;
 /** Which zones' settlements stand inside walls (Steve, 2026-12-17: "Not every settlement needs walls and gates though.
  *  Match the vibe of the zone"): those whose WoW town is a walled or fortified one (the Crossroads' palisade, Menethil's
  *  keep, Feathermoon Stronghold, Gadgetzan, Everlook, Light's Hope Chapel). The rest are open villages and camps, banners on
@@ -136,11 +143,13 @@ export const walledOf = (k: string, side: Faction) => { const away = awayOf(k, s
 /** How many things stand about between a settlement's houses. */
 const SETTLE_BITS = 22;
 /** How many of its people's own things stand about a Horde town, and how many spots are tried for each: it goes in the barest. */
-const YARD_BITS = 16, YARD_TRIES = 300;
+const YARD_BITS = 16, YARD_TRIES = 300, YARD_NEAR = 7, TRIES = 8; // (and how far from WoW's own spot for one it may stand)
 /** How many sections a harbour town's stone walls run out into the water. */
 const HARBOUR_ARM = 3;
 /** How clear the foot of a dock is (m). */
 const QUAY = 6;
+/** Every whole metre about a spot, the nearest first. */
+const OUTWARDS = Array.from({ length: 129 * 81 }, (_, n) => { const x = n % 129 - 64, z = Math.floor(n / 129) - 40; return [x, z, Math.hypot(x, z)] as const; }).sort((a, b) => a[2] - b[2]);
 /** What's being laid out: a wild zone's settlement, or the camp pitched at a dungeon's way in. */
 export type TownKind = 'settlement' | 'camp';
 
@@ -167,7 +176,7 @@ export function gateAt(c: Vec, side: Side, toward: Vec, wide = TOWN.wide, deep =
 /** Lay out a town round `c` with gates on `sides` (toward the given points; the first is where you start), `wide` by
  *  `deep`: its gates open, a well, a few homes and a building or two about its green. (The cities are laid out by hand:
  *  capitals/, orgrimar.ts.) */
-export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'settlement', looks?: string[], walled = true, settle?: Settle, peoples?: Share[], [flier, beast]: [string, Beast] = FLIER, front: Side[] = [], quays: (Vec & { foot: boolean })[] = []): Town {
+export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: Vec }[], wide = TOWN.wide, deep = TOWN.deep, kind: TownKind = 'settlement', looks?: string[], walled = true, settle?: Settle, peoples?: Share[], [flier, beast]: [string, Beast] = FLIER, front: Side[] = [], quays: (Vec & { foot: boolean })[] = [], spots?: Record<string, [number, number][]>, more: [kind: string, r: number, east: number, south: number][] = []): Town {
   const pick = <T,>(list: T[]) => list[Math.min(list.length - 1, Math.floor(r() * list.length))];
   const picked = pick(['blue', 'red', 'green', 'yellow'] as const), hamlet = pick(HAMLETS);
   const colour = settle?.banner ?? picked, name = hamlet;
@@ -204,14 +213,17 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   };
   if (walled) (['n', 's', 'w', 'e'] as Side[]).filter(s => !front.includes(s)).forEach(wallRun);
   // (On the water its walls have no corner: they run on out into it and end in a tower, the harbour between them.)
-  const arm = walled && front.length && !kit && !settle?.stakes ? HARBOUR_ARM * seg : 0, jetty = (x: number, z: number, o: Vec, ns: boolean) => {
+  const arm = walled && front.length && !settle?.stakes ? HARBOUR_ARM * seg : 0, jetty = (x: number, z: number, o: Vec, ns: boolean) => {
     for (let k = 0; k < HARBOUR_ARM; k++) {
       const at = { x: x + o.x * (k + 0.5) * seg, z: z + o.z * (k + 0.5) * seg };
-      pieces.push({ kind: `t_wall${own}`, ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, sy: 0.4 });
+      if (kit) for (const f of [-seg / 4, seg / 4]) pieces.push({ kind: `t_wall_pt${f > 0 ? kit.between ?? kit.wall : kit.wall}`, x: at.x + Math.abs(o.x) * f, z: at.z + Math.abs(o.z) * f, rot: ns ? 0 : Math.PI / 2, scale: 1, r: 0, sy: 0.65 });
+      else pieces.push({ kind: `t_wall${own}`, ...at, rot: ns ? 0 : Math.PI / 2, scale: S, r: 0, sy: 0.4 });
       for (let f = -seg / 2; f <= seg / 2; f += 1.6) pieces.push({ kind: '_wall', x: at.x + o.x * f, z: at.z + o.z * f, rot: 0, scale: 1, r: 1 });
     }
   }, corner = (x: number, z: number): Vec | null => { const [h, v]: Side[] = [x < mid.x ? 'w' : 'e', z < mid.z ? 'n' : 's']; if (front.includes(h) && front.includes(v)) return null; const o = SIDE_OUT[front.includes(h) ? h : v], a = front.includes(h) || front.includes(v) ? arm : 0; return { x: x + o.x * a, z: z + o.z * a }; };
   if (arm) for (const s of front) for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { const o = SIDE_OUT[s], end = corner(x, z); if (end && (o.x ? (o.x < 0) === (x === x0) : (o.z < 0) === (z === z0))) jetty(x, z, o, !!o.x); }
+  // (Where WoW's wall is broken: one length in four.)
+  if (kit?.broken) pieces.filter(p => p.kind.startsWith('t_wall_pt')).forEach((p, i) => { if (i % 4 === 1) p.kind = `t_wall_pt${kit.broken![(i >> 2) % kit.broken!.length]}`; });
   // A tower at each corner, the south ones low; the north ones watchtowers (one of them); banners in the
   // town's colour either side of each gate.
   const watch = r() < 0.5 ? x0 : x1;
@@ -221,7 +233,8 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     const end = corner(cx, cz);
     if (!walled || !end) { r(); continue; } // (an open settlement: no towers; nor where the harbour is)
     const { x, z } = end, w = cz === z0 && watch === cx && z === cz && x === cx;
-    if (kit) { if (w && kit.watch) pieces.push({ kind: `t_watch_pt${kit.watch[0]}`, x, z, rot: 0, scale: 1, r: 1.8 }); continue; }
+    if (kit?.corner) { pieces.push({ kind: `t_watch_pt${kit.ruined && (cx === x0) === (cz === z1) ? kit.ruined : kit.corner}`, x, z, rot: 0, scale: 0.8, r: 1.4, sy: cz === z1 ? 0.5 : 0.85 }); continue; }
+    if (kit) { if (cz === z0 && watch === cx && kit.watch) pieces.push({ kind: `t_watch_pt${kit.watch[0]}`, x, z, rot: 0, scale: 1, r: 1.8 }); continue; }
     if (settle?.stakes && !w) { r(); continue; } // (a palisade: its one watchtower, no stone ones)
     pieces.push(w ? { kind: `t_watch_${paint}`, x, z, rot: square(x, z), scale: S, r: 2.2 } : { kind: `t_tower_${paint}`, x, z, rot: r() * 6.28, scale: S, r: 2, ...(cz === z1 ? { sy: 0.45 } : {}) });
   }
@@ -271,7 +284,22 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
       }
       if (best) return best;
     }
+    // (A kit's building chance found no room for: every half metre looked at in turn, before it's given up.)
+    if (kit && tries >= 600) for (let z = z0; z <= z0 + deep; z += 0.5) for (let x = x0; x <= x0 + wide; x += 0.5) { const p = { x, z }; if (!onGreen(p, rr - 2) && ok(p) && room(p, rr) && placed.every(q => Math.hypot(q.x - p.x, q.z - p.z) >= q.rr + rr + 0.6) && seen(p, rr)) return p; }
     return null;
+  };
+  /** Where WoW has the next of these (townPlaces.ts), drawn in to our ground, `rr` clear of the wall. */
+  const left: Record<string, [number, number][]> = Object.fromEntries(Object.entries(spots ?? {}).map(([k, v]) => [k, [...v]])), inside = (v: number, half: number) => Math.max(-half, Math.min(half, v / 100 * half));
+  const drawnIn = (q: [number, number], rr: number): Vec => ({ x: c.x + inside(q[0], wide / 2 - rr - 1.7), z: c.z + inside(q[1], deep / 2 - rr - 1.7) }), spotOf = (id: string, rr: number): Vec | undefined => { const q = left[id]?.shift(); return q && drawnIn(q, rr); };
+  /** The nearest spot to there it can stand, every metre looked at from there outward: a little less room about it before it goes far from its place. */
+  const nearest = (at: Vec, rr: number, ok: (p: Vec) => boolean): Vec | null => {
+    let best: Vec | null = null, score = Infinity;
+    for (const [apart, over, worse] of [[WAYS.apart, 0, 0], [WAYS.round, 0, 1.5], [0.8, 0, 3], [0.8, 2, 5]]) for (const [dx, dz, d] of OUTWARDS) {
+      if (d + worse >= score) break;
+      const p = { x: at.x + dx, z: at.z + dz };
+      if (p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1 && !onGreen(p, rr - over) && placed.every(q => Math.hypot(q.x - p.x, q.z - p.z) >= q.rr + rr + apart) && ok(p) && room(p, rr) && seen(p, rr)) { best = p; score = d + worse; break; }
+    }
+    return best;
   };
   const toStreet = (p: Vec) => {
     let best = c, bd = Infinity;
@@ -333,8 +361,9 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   };
   // One of the Horde's own buildings (pactTowns.ts): square to the walls, facing its street, but never its back to the camera;
   // a tall one only along the back of the town. `front`: its face to the camera wherever it stands.
-  const raise = (kind: string, id: string, way?: Way, back = isTall(id), front = false) => {
-    const rr = pactRoom(id), p = site(rr, way, 600, q => !back || q.z <= c.z - 2);
+  const raise = (kind: string, id: string, way?: Way, back = isTall(id), front = false, given?: Vec) => {
+    // (On WoW's own spot, a tall one too: what hides you turns to glass. One WoW's lists don't have goes where there's room.)
+    const rr = pactRoom(id), wow = given ? undefined : spotOf(id, rr), p = given ?? (wow && nearest(wow, rr, () => true)) ?? site(rr, way, 600, q => !back || q.z <= c.z - 2);
     if (!p) return false;
     const turn = Math.round(Math.atan2(c.x - p.x, c.z - p.z) / (Math.PI / 2)), rot = front ? 0 : Math.abs(turn) === 2 ? (p.x < c.x ? Math.PI / 2 : -Math.PI / 2) : turn * Math.PI / 2, cos = Math.cos(rot), sin = Math.sin(rot);
     placed.push({ ...p, rr });
@@ -348,12 +377,23 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     for (let n = 0; n < 8; n++) put('tent', n < 3 ? c : null, 11);
   } else if (kit) {
     // (Its great halls first, then its market, its homes and what's about them; what stands in the middle goes on the green, below.)
+    // (Those WoW's lists have go on its own spots: the widest first, then again with whichever strayed furthest first, and the best of the tries kept.)
     const halls = kit.halls.map((id, n) => ({ id, way: n ? lie?.hall : lie?.inn })), up = [pieces.length, placed.length], stand = (all: typeof halls) => all.map(({ id, way }) => raise(`t_home_pt${id}`, id, way, true, kit.fronts) || raise(`t_home_pt${id}`, id, way, undefined, kit.fronts)).every(Boolean);
-    if (!stand(halls)) { pieces.length = up[0]; placed.length = up[1]; stand([...halls].reverse()); } // (no room left for the second: that one first)
+    const lots = [...kit.halls, ...kit.homes].flatMap(id => { const rr = pactRoom(id), at = spotOf(id, rr); return at ? [{ id, rr, at }] : []; });
+    let order = [...lots].sort((a, b) => b.rr - a.rr), kept: { id: string; p: Vec }[] = [], least = Infinity;
+    for (let go = 0; go < TRIES && lots.length; go++) {
+      const got = order.map(l => { const p = nearest(l.at, l.rr, q => !kit.fronts || q.z + l.rr + 2.4 < z1); /* (its door the camera's way: room to walk in) */ if (p) placed.push({ ...p, rr: l.rr }); return { l, p, off: p ? Math.hypot(p.x - l.at.x, p.z - l.at.z) : 60 }; }), sum = got.reduce((n, g) => n + g.off * Math.max(1, g.off / 5), 0);
+      placed.length = up[1]; if (sum < least) { least = sum; kept = got.flatMap(g => (g.p ? [{ id: g.l.id, p: g.p }] : [])); }
+      const worst = got.reduce((a, g) => (g.off > a.off ? g : a)); if (worst.off < 4 || order[0] === worst.l) break;
+      order = [worst.l, ...order.filter(l => l !== worst.l)];
+    }
+    const homes = [...kit.homes], first = [...halls]; for (const k of kept) { raise(`t_home_pt${k.id}`, k.id, undefined, false, kit.fronts, k.p); const h = first.findIndex(q => q.id === k.id); if (h >= 0) first.splice(h, 1); else homes.splice(homes.indexOf(k.id), 1); }
+    up[0] = pieces.length; up[1] = placed.length;
+    if (!stand(first)) { pieces.length = up[0]; placed.length = up[1]; stand([...first].reverse()); } // (no room left for the second: that one first)
     // (The widest first, while there's room.)
-    for (const id of [kit.stall, ...kit.homes].sort((a, b) => pactRoom(b) - pactRoom(a))) raise(`t_${id === kit.stall ? 'market' : 'home'}_pt${id}`, id);
-    for (const id of walled ? kit.watch?.slice(1) ?? [] : kit.watch ?? []) raise(`t_watch_pt${id}`, id);
-    for (const [kind, rr] of kit.about ?? []) { const p = site(rr, undefined, 300, () => true); if (p) { placed.push({ ...p, rr }); pieces.push({ kind, ...p, rot: 0, scale: 1, r: rr }); } }
+    for (const id of [kit.stall, ...homes].sort((a, b) => pactRoom(b) - pactRoom(a))) raise(`t_${id === kit.stall ? 'market' : 'home'}_pt${id}`, id);
+    for (const id of walled && !kit.corner ? kit.watch?.slice(1) ?? [] : kit.watch ?? []) raise(`t_watch_pt${id}`, id);
+    for (const [kind, rr] of kit.about ?? []) { const wow = spotOf(kind.replace('lm_pt_', ''), rr), p = (wow && nearest(wow, rr, () => true)) ?? site(rr, undefined, 300, () => true); if (p) { placed.push({ ...p, rr }); pieces.push({ kind, ...p, rot: 0, scale: 1, r: rr }); } }
   } else if (village) {
     // (The market, the only place to sell (Steve 2026-12-18), the inn's house and the great building on their own sides, then the other homes. No tavern: the city's is the only one, Steve 2026-12-20.)
     // (First the building WoW's town is known by, settlements.ts: along the back if there's room, else wherever there is.)
@@ -383,16 +423,19 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
     board = boardSpot(c, pieces, streets, lanes, arrival);
     placed.push({ ...board, rr: BOARD.r }, { x: board.x, z: board.z + BOARD.front, rr: 0.8 });
     const [heart, hr] = kit?.heart ?? [`t_well_${paint}`, SIZE.well * 0.85], b = board, a = arrival;
+    const wow = spotOf(heart.replace('lm_pt_', ''), hr), mid = wow ? { x: Math.max(c.x - GREEN.x, Math.min(c.x + GREEN.x, wow.x)), z: Math.max(c.z - GREEN.n, Math.min(c.z + GREEN.s, wow.z)) } : c;
     let spot: Vec | null = null, score = Infinity;
     for (const ease of [0, 1, 2]) for (let z = c.z - GREEN.n; !(ease && spot) && z <= c.z + GREEN.s; z += 0.5) for (let x = c.x - GREEN.x; x <= c.x + GREEN.x; x += 0.5) {
-      const p = { x, z }, d = Math.hypot(x - c.x, z - c.z) + (z > b.z ? 2 : 0);
-      if (d >= score || streets.some(([s, e]) => segDist(p, s, e) < hr + WAYS.out) || segDist(p, a.land, c) < hr + WAYS.out || (!ease && lanes.some(([s, e]) => segDist(p, s, e) < hr + 0.5))) continue;
+      const p = { x, z }, d = Math.hypot(x - mid.x, z - mid.z) + (z > b.z ? 2 : 0);
+      if (d >= score || quays.some(q => Math.hypot(x - q.x, z - q.z) < hr + QUAY) || streets.some(([s, e]) => segDist(p, s, e) < hr + WAYS.out) || segDist(p, a.land, c) < hr + WAYS.out || (!ease && lanes.some(([s, e]) => segDist(p, s, e) < hr + 0.5))) continue;
       if (placed.some(q => Math.hypot(q.x - x, q.z - z) < q.rr + hr + (ease ? 0.8 : WAYS.round))) continue;
       if (!fireSafe(pieces, lanes, heart, p, hr, ease > 1 ? 0.6 : 1)) continue;
       if (z > b.z && z - hr - b.z < BOARD.over && Math.abs(x - b.x) < hr + 1.6) continue; // (not between the board and the camera)
       spot = p; score = d;
     }
     if (spot) { placed.push({ ...spot, rr: hr }); pieces.push({ kind: heart, ...spot, rot: 0, scale: kit ? 1 : S * BUILDING, r: hr }); }
+    // (What else WoW has there, only where it has it: if there's no room by its place, it's left out.)
+    for (const [kind, rr, e, s] of more) { const at = drawnIn([e, s], rr), p = nearest(at, rr, q => Math.hypot(q.x - board!.x, q.z - board!.z) > rr + 4 && fireSafe(pieces, lanes, kind, q, rr)); if (p && Math.hypot(p.x - at.x, p.z - at.z) <= YARD_NEAR) { placed.push({ ...p, rr }); pieces.push({ kind, ...p, rot: 0, scale: 1, r: rr }); } }
   }
   // Stores by the walls: lumber, long crates and the odd wheelbarrow.
   for (let n = 0; n < 6; n++) {
@@ -501,19 +544,25 @@ export function layTown(r: () => number, mid: Vec, sides: { side: Side; toward: 
   // else, on `gr`: it moves nothing.)
   if (settle) {
     const fires = <T,>(all: T[], of: (t: T) => string) => [...all.filter(t => FIRE.test(of(t))), ...all.filter(t => !FIRE.test(of(t)))]; // (fires first, while there's room about them)
-    const bits = fires(settleBits(settle.style), b => b[0]), yard = kit ? fires(Array.from({ length: YARD_BITS }, (_, n) => kit.yard[n % kit.yard.length]), id => `lm_pt_${id}`) : [], way = [{ x: fat.x + Math.sin(fface) * OUTWARD, z: fat.z + Math.cos(fface) * OUTWARD }, ...(roost ? [{ x: roost.at.x + Math.sin(roost.face) * OUTWARD, z: roost.at.z + Math.cos(roost.face) * OUTWARD }] : [])];
+    const bits = fires(settleBits(settle.style), b => b[0]), yard = kit ? fires(Array.from({ length: Math.round(YARD_BITS * wide * deep / (SETTLEMENT.wide * SETTLEMENT.deep)) }, (_, n) => kit.yard[n % kit.yard.length]), id => `lm_pt_${id}`) : [], way = [{ x: fat.x + Math.sin(fface) * OUTWARD, z: fat.z + Math.cos(fface) * OUTWARD }, ...(roost ? [{ x: roost.at.x + Math.sin(roost.face) * OUTWARD, z: roost.at.z + Math.cos(roost.face) * OUTWARD }] : [])];
     const from = [fat, ...(roost ? [roost.at] : [])], clear = (p: Vec, rad: number) => room(p, Math.max(0.5, rad)) && !(village && rad > 0 && (onGreen(p, rad) || placed.some(q => Math.hypot(q.x - p.x, q.z - p.z) < q.rr + rad + WAYS.round))) && !way.some((w, i) => segDist(p, from[i], w) < rad + 1) && !folk.some(f => !f.walk && Math.hypot(f.at.x - p.x, f.at.z - p.z) < rad + 1);
     for (const id of yard) {
       const rad = YARD[id];
+      const wow = spotOf(id, rad);
       let best: Vec | null = null, bare = 0;
-      for (let k = 0; k < YARD_TRIES; k++) {
+      if (wow) for (let dz = -YARD_NEAR, near = Infinity; dz <= YARD_NEAR; dz += 0.5) for (let dx = -YARD_NEAR; dx <= YARD_NEAR; dx += 0.5) {
+        const p = { x: wow.x + dx, z: wow.z + dz }, d = Math.hypot(dx, dz);
+        if (d < near && p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1 && clear(p, rad) && fireSafe(pieces, lanes, `lm_pt_${id}`, p, rad)) { best = p; near = d; }
+      }
+      const given = best;
+      for (let k = 0; k < YARD_TRIES && !given; k++) {
         const p = { x: x0 + 1.7 + gr() * (wide - 3.4), z: z0 + 1.7 + gr() * (deep - 3.4) };
         if (!clear(p, rad) || !fireSafe(pieces, lanes, `lm_pt_${id}`, p, rad)) continue;
         const gap = Math.min(...placed.map(q => Math.hypot(q.x - p.x, q.z - p.z) - q.rr));
         if (gap > bare) { best = p; bare = gap; }
       }
       if (!best) continue;
-      pieces.push({ kind: `lm_pt_${id}`, ...best, rot: (gr() - 0.5) * 1.2, scale: 1, r: rad }); // (facing you, more or less)
+      pieces.push({ kind: modelOf(id), ...best, rot: (gr() - 0.5) * 1.2, scale: 1, r: rad }); // (facing you, more or less)
       placed.push({ ...best, rr: rad });
     }
     for (let n = 0, k = 0, missed = 0; n < SETTLE_BITS && k < 500; k++) {

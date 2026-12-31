@@ -195,6 +195,7 @@ export function paintRole(kind: string, file: string): Role {
   const k = `${kind} ${file}`;
   if (/lm_[a-z]{2}_(tree|planter|bed)/.test(k)) return 'plant'; // (the capitals' trees and flower beds)
   if (/lm_((if|da|ex|uc|sm|sh|dl|sw)_|tb_(rim|hall))/.test(k)) return 'rock'; // (the capitals', their blocks and tiles modelled one by one: worn like stone, never grained as wood for being brown)
+  if (kind.startsWith('lm_vh_')) return 'built'; // (the villages' houses: each part says what it's of)
   if (kind.startsWith('hall_')) return /pillar|column/.test(kind) ? 'plain' : 'hall'; // (a dungeon's halls: courses of blocks up their walls, flagstones underfoot)
   if (kind.startsWith('dg_')) { // (the dungeons' own, already coloured face by face: dungeonkit.py)
     if (/^dg_[a-z]+_(floor|lair|inlay)/.test(kind)) return 'floor'; // (its stones are modelled, each its own size: slabs.ts)
@@ -205,7 +206,7 @@ export function paintRole(kind: string, file: string): Role {
   }
   if (/^lm_f[td]_/.test(kind) && FAR_GROWN.test(kind)) return 'plant';
   if (/^t_/.test(kind)) return /oak|tree/.test(kind) ? 'plant' : 'built'; // (the town's own: its archery range isn't an arch of rock)
-  if (/logging|lumber|gate|^wall|_farm$|furbolg_logs|raven_hill|plague_arch/.test(k)) return 'built';
+  if (/logging|lumber|gate|^wall|_farm$|furbolg_logs|raven_hill|plague_arch|wyrmskull|barrierhills|bouldermok|hatchethills/.test(k)) return 'built';
   if (/crystal|shards|ice_spire|bone|skull|skeleton|ribcage|_glow|egg|silithid_hive|raptor_den|fungal_vale|noxious_glade|thunder_bluff|telredor|marsh_giants|mire_giants|spawn_pods|sporeggar_huts|arakkoa_veil|legion_|kiljaeden|reaver_wreck|void_ridge|storm_spire|ecodome|ethereal_landing|nether_forge|tempest_ship|oshugun_peak|fallen_shard|ogrila|nexus_column|sindragosa|warsong_keep|angrathar|saronite_wall|shadow_vault|nerubian|goblin_works|pump_deck|fizzcrank|niffelem|frozen_war|wolvar_domes|azure_|engine_shaft/.test(k)) return 'plain';
   if (/tree|pine|oak|palm|bush|(^|_)fern|_dead|grass|reed|bamboo|birch|willow|cactus|flower|vine|mush|shroom|seaweed|mangrove|stump|log|clover|plant|petal|wispy|orchard|tuft|acacia|wheat|cabbage|pumpkin|hay|bramble|quilboar_thorns|web/.test(k)) return /shrine/.test(k) ? 'built' : 'plant';
   if (/rock|pl_transitus|cliff|mountain|hill|boulder|basalt|obsidian|crag|pebble|cave|arch|stone_circle|binding_circle|razorfen|harpy_roost|geyser|grizzled_den|maraudon|dreadmist|guldan_peak|fire_plume|fel_pits|deathforge|ancestor_stones|gruul_maw|blade_thorns|halaa_mesa|terokk_circle|element_rock|nether_mine|giant_stones|lifeblood_cleft|wraith_stones|ash_pillar|fire_plume|steam_vent|springs|frozen_lake|_pit|oasis|watering_hole|crater|sandstone|dune|^rb_(copper|gold|iron|silver|stone)/.test(k)) return /hive_arch|moonarch/.test(k) ? 'built' : 'rock';

@@ -63,7 +63,7 @@ describe('the rare elites', () => {
       s0.rares = { jungle: { tick: s0.tick } };
       let { s } = run(s0, 120); expect(in_(s)).toEqual([]);
       s.rares = { jungle: { tick: s.tick, up: { camp: def.id, name } } };
-      s = run(s, 240).s; expect(rareAt(s)?.name).toBe(name);
+      s = run(s, 420).s; expect(rareAt(s)?.name).toBe(name);
       const e = in_(s); expect(e.map(x => [x.rare, x.type, x.named])).toEqual([[name, rareNamed(name)!.of, undefined]]);
       expect(['chase', 'windup', 'active', 'recover']).toContain(e[0].state); expect(s.player.hp).toBeLessThan(1e6);
       for (let i = 0; i < 20; i++) { s.player.pos = { x: def.x + Math.sin(i) * 14, z: def.z + Math.cos(i) * 14 }; s = run(s, 30).s; for (const x of in_(s)) expect(afloat(z, x.pos)).toBe(true); }

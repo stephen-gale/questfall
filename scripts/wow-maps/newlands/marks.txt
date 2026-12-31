@@ -51,6 +51,7 @@ Shalandis Isle|nightcamp|13,25
 Isle of Tribulations|tribulations|69,9
 The Dead Scar|-|40,40
 Lake Elrendar|-|72,18
+Hatchet Hills|hatchethills|70.6,64.1
 @azuremyst|Azuremyst Isle|Azure Watch|moonwood
 The Exodar|exodarhull|30,41
 Odesyus' Landing|odesyus|46,71

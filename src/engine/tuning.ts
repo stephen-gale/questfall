@@ -122,23 +122,25 @@ export const pace = (level: number) => 1 + (level - 1) * 29 / 59;
 /** How long a level takes (Steve 2026-12-20: XP from mobs felt too low at level 7, "have it feel the same as before 7"):
  *  from level `from`, `quests` quests' XP at your level (Normal's mobs are your level), so every level after takes
  *  the same (most of a set of three quests with their kills, or ~150 kills alone). Before it, EARLY_XP. */
-export const LEVELLING = { from: 10, quests: 2.8, kill: 0.5, ease: [5, 20] as const, longer: [20, 59, 2] as const }; // (longer: from the first level to the second each takes a little longer than the last, the second this many times as long as the first: about 2% a level, Steve 2026-12-25;
-// kill: a kill's XP, of what the first levels get: Steve 2026-12-25, levels flew by on kills alone; ease: down to it a little each level between these, so the XP you see a kill give hardly moves: at level 6 all at once, on top of a level 5 costing 3.4 of level 4, was a wall; quests: 2.8, Steve 2026-12-20: kills worth ARPG.kill × as much, the level a little longer so the pace holds)
+export const LEVELLING = { from: 10, quests: 5.6, kill: 0.5, ease: [5, 20] as const, longer: [20, 59, 2] as const }; // (longer: from the first level to the second each takes a little longer than the last, the second this many times as long as the first: about 2% a level, Steve 2026-12-25;
+// kill: a kill's XP, of what the first levels get: Steve 2026-12-25, levels flew by on kills alone; ease: down to it a little each level between these, so the XP you see a kill give hardly moves: at level 6 all at once, on top of a level 5 costing 3.4 of level 4, was a wall; quests: 2.8, Steve 2026-12-20: kills worth ARPG.kill × as much, the level a little longer so the pace holds; 5.6, twice that, Steve 2026-12-30: "flying through the zones too quick")
 /** XP shown ten times what it was (Steve 2026-12-20: "1 XP a kill doesn't seem right"): ARPG.xp and EARLY_XP carry it; a
  *  character or run saved before has its XP multiplied up on loading (profile.ts, runSave.ts). */
 export const XP_SCALE = 10;
+/** Which lengths of level a save's XP was earned on: 2 since each takes twice as much (2026-12-30; none: before). One from before is moved on loading (`onNewCurve`), its bar as full as it was. */
+export const LEVEL_CURVE = 2;
 
 /** The levels each old zone rises through with you (Steve 2026-12-27: "level with you to a point. E.g. Westfall could be
  *  10-17"): every mob in it is your level, but never below the first nor above the second. WoW Classic's own ranges ("Zones
  *  by level (Classic)", warcraft.wiki.gg), stopping three short of WoW's top, as a zone stays white two levels past its last; those
  *  WoW runs to 60 stop at 58, still white at 60 (the rest stay low there: Steve 2026-12-26). */
 const RANGE = {
-  plains: [1, 9], dunmorogh: [1, 9], teldrassil: [1, 9], tirisfal: [1, 9], durotar: [1, 9], mulgore: [1, 9], eversong: [1, 9], azuremyst: [1, 9],
+  plains: [1, 9], dunmorogh: [1, 9], teldrassil: [1, 9], tirisfal: [1, 9], durotar: [1, 9], mulgore: [1, 9], eversong: [1, 9], azuremyst: [1, 9], enclave: [1, 9],
   westfall: [10, 17], darkshore: [10, 17], lochmodan: [10, 17], silverpine: [10, 17], ghostlands: [10, 17], bloodmyst: [10, 17], barrens: [10, 22],
   redridge: [15, 22], canyons: [15, 24], moonwood: [18, 27], haunted: [18, 27], wetlands: [20, 27], hillsbrad: [20, 32], thousandneedles: [25, 32],
   alterac: [30, 37], arathi: [30, 37], desolace: [30, 37], jungle: [30, 42], dustwallow: [35, 42], badlands: [35, 42], swamp: [35, 42],
   hinterlands: [40, 47], forest: [40, 47], desert: [40, 47], searinggorge: [45, 47], blastedlands: [45, 52], cove: [45, 52], crater: [48, 52], felwood: [48, 52],
-  peaks: [50, 55], plague: [51, 55], epl: [53, 58], snow: [55, 58], deadwind: [55, 58], silithus: [55, 58], moonglade: [55, 58], enclave: [55, 58],
+  peaks: [50, 55], plague: [51, 55], epl: [53, 58], snow: [55, 58], deadwind: [55, 58], silithus: [55, 58], moonglade: [55, 58],
 } satisfies Partial<Record<ZoneId, [number, number]>>;
 const lowest = Object.fromEntries(Object.entries(RANGE).map(([k, [from]]) => [k, from])) as Record<keyof typeof RANGE, number>;
 /** The highest level a zone rises to (`RANGE`); one that isn't here keeps its `ZONE_LEVEL`. */
@@ -528,10 +530,11 @@ export const HAMMER = { speed: 24, recover: 0.35 };
 export const STEALTH = 0.5;
 export const NORMAL_SWING = 43;
 export const ABILITY_SCALE: Record<Style, number> = { shield: 1.3, two: 1.65, dual: 1.15 };
-/** The global cooldown, s after a move before another: WoW's (`rogue`: the Rogue and Cat Form), on trial again behind Settings → Gameplay (Steve 2026-12-30, "I want
- *  to re test adding the global cooldown back in"; Input.paced). Off, as it is till switched on, there's none (Steve 2026-12-26). Mobs' and bosses' health (TOUGH, bossHp) is weighed
- *  for the moves made without it, so with it on they've this share of it (`mob`, `boss`: [level, share]), to last as long. */
-export const GCD = { all: 1.5, rogue: 1, mob: [[1, 0.95], [10, 0.81], [30, 0.79], [48, 0.73], [60, 0.75]] as [number, number][], boss: [[1, 0.95], [17, 0.8], [44, 0.62], [60, 0.58]] as [number, number][] };
+/** The global cooldown, s after a move before another: WoW's (`rogue`: the Rogue and Cat Form), everywhere but Diablo mode (Steve 2026-12-30, after a trial: "make it
+ *  the standard except in diablo mode"; State.paced). Mobs' and bosses' health (TOUGH, bossHp) is weighed for the moves made without it, so with it they've this share
+ *  of it (`mob`, `boss`: [level, share]), to last as long. `power`: how many times as hard the classes who lived by many quick casts hit with it, by level. */
+export const GCD = { all: 1.5, rogue: 1, mob: [[1, 0.95], [10, 0.81], [30, 0.79], [48, 0.73], [60, 0.75]] as [number, number][], boss: [[1, 0.95], [17, 0.8], [44, 0.62], [60, 0.58]] as [number, number][],
+  power: { archer: [[30, 1], [48, 1.3], [60, 1.5]], mage: [[30, 1], [48, 1.35], [60, 1.75]], shaman: [[30, 1], [48, 1.25], [60, 1.5]], warlock: [[30, 1], [48, 1.25], [60, 1.6]], priest: [[30, 1], [48, 1.1], [60, 1.2]] } as Partial<Record<import('./loot').ClassId, [number, number][]>> };
 /** The moves outside it: they neither wait for it nor start it (the interrupts: Pummel, Scatter Shot and their twins), as WoW's. */
 export const OFF_GCD: string[] = ['pummel', 'scatter'];
 /** The channelled spells, WoW's own (Steve 2026-12-25): standing still, one tick `every` s, each `each` times what the move
@@ -698,7 +701,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // The lashers, walking orchids: slow on their roots, the vines a wide sweep with a long reach.
   lasher: { hp: 160, radius: 0.55, speed: 2.8, windup: 0.95, active: 0.1, recover: 0.55, cooldown: 1.3, reach: 2.2, damage: 13, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: 'Lash', clipFrom: 0.1, clipImpact: 0.67, clipTo: 1.2 },
   // The wyverns: the gryphon's build and clips, a little lighter and quicker to turn on you.
-  wyvern: { hp: 260, radius: 0.75, speed: 4.4, windup: 0.95, active: 0.1, recover: 0.65, cooldown: 1.45, reach: 2.0, damage: 17, arc: 1.6, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.3, clipAttack: 'Strike', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
+  wyvern: { hp: 260, radius: 0.88, speed: 4.4, windup: 0.95, active: 0.1, recover: 0.65, cooldown: 1.45, reach: 2.2, damage: 17, arc: 1.6, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.3, clipAttack: 'Strike', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
   // The threshadons: the neck draws back, then whips down a long way in front of them.
   threshadon: { hp: 300, radius: 0.85, speed: 3.2, windup: 1.05, active: 0.1, recover: 0.75, cooldown: 1.6, reach: 2.4, damage: 18, arc: 1.2, poise: true, knockScale: 0.35, spawn: 0.6, hurt: 0.35, clipAttack: 'Bite', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
   // The scarabs: hard little beetles that come in numbers, rear up and stamp both front legs down.
@@ -716,29 +719,29 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   shark: { hp: 270, radius: 0.95, speed: 4.4, windup: 0.9, active: 0.08, recover: 0.65, cooldown: 1.4, reach: 2.6, damage: 18, arc: 1.1, poise: true, knockScale: 0.4, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
   eel: { hp: 170, radius: 0.65, speed: 4.4, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 2.1, damage: 13, arc: 1.1, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
   seal: { hp: 240, radius: 0.85, speed: 3.2, windup: 0.95, active: 0.08, recover: 0.65, cooldown: 1.45, reach: 2.2, damage: 16, arc: 1.2, poise: true, knockScale: 0.45, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
-  beholder: { hp: 300, radius: 0.95, speed: 3.2, windup: 1.05, active: 0.08, recover: 0.65, cooldown: 1.5, reach: 2.4, damage: 20, arc: 1.4, poise: true, knockScale: 0.4, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
+  beholder: { hp: 300, radius: 1.26, speed: 3.2, windup: 1.05, active: 0.08, recover: 0.65, cooldown: 1.5, reach: 2.8, damage: 20, arc: 1.4, poise: true, knockScale: 0.4, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
   tuskarr: { hp: 260, radius: 0.75, speed: 3.2, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 2.3, damage: 17, arc: 1.5, poise: false, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
-  rhinocalf: { hp: 150, radius: 0.65, speed: 4.2, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.8, damage: 10, arc: 1.2, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
+  rhinocalf: { hp: 150, radius: 0.81, speed: 4.2, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 2, damage: 10, arc: 1.2, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   mammothcalf: { hp: 170, radius: 0.75, speed: 3.8, windup: 0.9, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.9, damage: 11, arc: 1.2, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   tuskcalf: { hp: 140, radius: 0.55, speed: 4.4, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.7, damage: 10, arc: 1.2, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   bearcub: { hp: 130, radius: 0.5, speed: 4.4, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.5, damage: 10, arc: 1.4, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   convertedhero: { hp: 260, radius: 0.55, speed: 3.6, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 2.2, damage: 18, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   orcspirit: { hp: 170, radius: 0.5, speed: 3.0, windup: 0.95, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.8, damage: 14, arc: 1.6, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   shade: { hp: 170, radius: 0.55, speed: 4.1, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 2.0, damage: 14, arc: 1.5, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  mammoth: { hp: 440, radius: 1.4, speed: 3.0, windup: 1.15, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 3.0, damage: 21, arc: 1.3, poise: true, knockScale: 0.3, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
-  rhino: { hp: 380, radius: 1.25, speed: 3.7, windup: 1.05, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 2.7, damage: 20, arc: 1.3, poise: true, knockScale: 0.3, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
+  mammoth: { hp: 440, radius: 1.63, speed: 3.0, windup: 1.15, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 3.3, damage: 21, arc: 1.3, poise: true, knockScale: 0.3, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
+  rhino: { hp: 380, radius: 1.43, speed: 3.7, windup: 1.05, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 2.9, damage: 20, arc: 1.3, poise: true, knockScale: 0.3, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   shoveltusk: { hp: 260, radius: 0.9, speed: 4.0, windup: 0.95, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 2.3, damage: 16, arc: 1.3, poise: true, knockScale: 0.45, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   irondwarf: { hp: 280, radius: 0.5, speed: 2.7, windup: 1.1, active: 0.08, recover: 0.7, cooldown: 1.7, reach: 1.4, damage: 17, arc: 1.2, poise: false, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   ironrunner: { hp: 150, radius: 0.5, speed: 2.7, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 16, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 9, range: 9 } },
   drakkari: { hp: 170, radius: 0.5, speed: 3.6, windup: 0.9, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 2.3, damage: 14, arc: 0.9, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   drakkarioracle: { hp: 135, radius: 0.5, speed: 3.0, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'waterbolt', speed: 9, range: 9 } },
-  jormungar: { hp: 260, radius: 0.75, speed: 2.8, windup: 1.0, active: 0.1, recover: 0.6, cooldown: 1.5, reach: 2.5, damage: 17, arc: 1.0, poise: false, knockScale: 0.35, spawn: 0.5, hurt: 0.3, clipAttack: 'Strike', clipFrom: 0.1, clipImpact: 0.65, clipTo: 1.2 },
-  sapphirewasp: { hp: 110, radius: 0.6, speed: 4.4, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.8, damage: 10, arc: 1.3, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Stinger_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  jormungar: { hp: 260, radius: 0.91, speed: 2.8, windup: 1.0, active: 0.1, recover: 0.6, cooldown: 1.5, reach: 2.7, damage: 17, arc: 1.0, poise: false, knockScale: 0.35, spawn: 0.5, hurt: 0.3, clipAttack: 'Strike', clipFrom: 0.1, clipImpact: 0.65, clipTo: 1.2 },
+  sapphirewasp: { hp: 110, radius: 0.74, speed: 4.4, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 2, damage: 10, arc: 1.3, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Stinger_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // Howling Fjord's Spore, a burr of thorns adrift that throws itself at you, and Borean Tundra's Scourged Flamespitter, a winged nerubian (scripts/blender/campnorth.py).
   spore: { hp: 105, radius: 0.55, speed: 2.8, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.5, damage: 11, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.53, clipTo: 0.98 },
   flamespitter: { hp: 175, radius: 0.7, speed: 3.6, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.6, damage: 17, arc: 1, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.53, clipTo: 0.98, ranged: { shot: 'fireball', speed: 9, range: 9 } },
-  frostgiant: { hp: 780, radius: 1.1, speed: 2.2, windup: 1.45, active: 0.12, recover: 0.95, cooldown: 2.1, reach: 2.8, damage: 32, arc: 1.9, poise: true, knockScale: 0.1, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
-  iceelemental: { hp: 330, radius: 0.75, speed: 2.4, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.1, damage: 20, arc: 1.7, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  frostgiant: { hp: 780, radius: 1.29, speed: 2.2, windup: 1.45, active: 0.12, recover: 0.95, cooldown: 2.1, reach: 3, damage: 32, arc: 1.9, poise: true, knockScale: 0.1, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  iceelemental: { hp: 330, radius: 0.88, speed: 2.4, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.3, damage: 20, arc: 1.7, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // Northrend's, the magnataur, nerubians, geists, val'kyr, wolvar, gorlocs and proto-drakes (2026-12-23).
   magnataur: { hp: 560, radius: 1.15, speed: 3.1, windup: 1.25, active: 0.1, recover: 0.85, cooldown: 1.8, reach: 3.0, damage: 25, arc: 1.5, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   nerubian: { hp: 260, radius: 0.95, speed: 3.5, windup: 0.95, active: 0.08, recover: 0.65, cooldown: 1.4, reach: 2.3, damage: 17, arc: 1.2, poise: false, knockScale: 0.45, spawn: 0.5, hurt: 0.3, clipAttack: 'Nerubian_Attack', clipFrom: 0.05, clipImpact: 0.42, clipTo: 0.75 },
@@ -746,7 +749,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   valkyr: { hp: 230, radius: 0.65, speed: 3.4, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 1.9, reach: 1.3, damage: 19, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'shadow', speed: 9, range: 9 } },
   wolvar: { hp: 170, radius: 0.6, speed: 3.7, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.25, reach: 2.2, damage: 14, arc: 0.9, poise: false, knockScale: 0.85, spawn: 0.5, hurt: 0.35, clipAttack: '2H_Melee_Attack_Stab', clipFrom: 0.15, clipImpact: 0.45, clipTo: 0.95 },
   gorloc: { hp: 140, radius: 0.6, speed: 3.2, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.3, damage: 16, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 9, range: 9 } },
-  protodrake: { hp: 420, radius: 1.3, speed: 3.4, windup: 1.05, active: 0.1, recover: 0.75, cooldown: 1.6, reach: 2.9, damage: 21, arc: 1.3, poise: true, knockScale: 0.25, spawn: 0.7, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  protodrake: { hp: 420, radius: 1.66, speed: 3.4, windup: 1.05, active: 0.1, recover: 0.75, cooldown: 1.6, reach: 3.4, damage: 21, arc: 1.3, poise: true, knockScale: 0.25, spawn: 0.7, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   // Outland's, the fel orcs, blood elves, arakkoa, ethereals, the Legion's workers and the beasts of a broken world (2026-12-23).
   felorc: { hp: 210, radius: 0.65, speed: 3.6, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 2.1, damage: 17, arc: 1.4, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   felorccaster: { hp: 165, radius: 0.55, speed: 3.1, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.3, damage: 18, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 9, range: 9 } },
@@ -760,41 +763,41 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   broken: { hp: 185, radius: 0.6, speed: 3.4, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.35, reach: 2.0, damage: 15, arc: 1.3, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   brokenseer: { hp: 145, radius: 0.55, speed: 3.1, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.3, damage: 16, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'lightning', speed: 9, range: 9 } },
   ganarg: { hp: 120, radius: 0.45, speed: 3.5, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.7, damage: 11, arc: 1.2, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  moarg: { hp: 330, radius: 0.85, speed: 3.0, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.6, reach: 2.5, damage: 20, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  terrorfiend: { hp: 340, radius: 0.9, speed: 3.2, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.6, reach: 2.5, damage: 21, arc: 1.5, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  voidwraith: { hp: 190, radius: 0.6, speed: 4.1, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.15, reach: 2.2, damage: 15, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  moarg: { hp: 330, radius: 1.04, speed: 3.0, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.6, reach: 2.7, damage: 20, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  terrorfiend: { hp: 340, radius: 0.99, speed: 3.2, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.6, reach: 2.6, damage: 21, arc: 1.5, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  voidwraith: { hp: 190, radius: 0.69, speed: 4.1, windup: 0.85, active: 0.08, recover: 0.5, cooldown: 1.15, reach: 2.3, damage: 15, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   rockflayer: { hp: 200, radius: 0.65, speed: 4.1, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.15, reach: 2.2, damage: 16, arc: 1.6, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  fungalgiant: { hp: 400, radius: 1.0, speed: 2.7, windup: 1.25, active: 0.1, recover: 0.85, cooldown: 1.8, reach: 2.8, damage: 21, arc: 1.5, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  fungalgiant: { hp: 400, radius: 1.15, speed: 2.7, windup: 1.25, active: 0.1, recover: 0.85, cooldown: 1.8, reach: 3, damage: 21, arc: 1.5, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   colossus: { hp: 460, radius: 1.05, speed: 2.4, windup: 1.35, active: 0.12, recover: 0.9, cooldown: 1.9, reach: 2.8, damage: 23, arc: 1.6, poise: true, knockScale: 0.15, spawn: 0.6, hurt: 0.2, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   ravager: { hp: 170, radius: 0.75, speed: 4.2, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 2.0, damage: 15, arc: 1.3, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
-  helboar: { hp: 190, radius: 0.75, speed: 4.0, windup: 0.9, active: 0.1, recover: 0.6, cooldown: 1.3, reach: 1.9, damage: 15, arc: 1.2, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
-  clefthoof: { hp: 430, radius: 1.35, speed: 3.0, windup: 1.15, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 2.9, damage: 21, arc: 1.3, poise: true, knockScale: 0.3, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
-  talbuk: { hp: 180, radius: 0.65, speed: 4.4, windup: 0.95, active: 0.1, recover: 0.6, cooldown: 1.4, reach: 1.9, damage: 14, arc: 1.2, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
-  elekk: { hp: 460, radius: 1.4, speed: 3.0, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 3.0, damage: 22, arc: 1.3, poise: true, knockScale: 0.3, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
+  helboar: { hp: 190, radius: 0.98, speed: 4.0, windup: 0.9, active: 0.1, recover: 0.6, cooldown: 1.3, reach: 2.2, damage: 15, arc: 1.2, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
+  clefthoof: { hp: 430, radius: 1.77, speed: 3.0, windup: 1.15, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 3.4, damage: 21, arc: 1.3, poise: true, knockScale: 0.3, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
+  talbuk: { hp: 180, radius: 0.74, speed: 4.4, windup: 0.95, active: 0.1, recover: 0.6, cooldown: 1.4, reach: 2, damage: 14, arc: 1.2, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
+  elekk: { hp: 460, radius: 1.65, speed: 3.0, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 3.3, damage: 22, arc: 1.3, poise: true, knockScale: 0.3, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   windroc: { hp: 130, radius: 0.6, speed: 4.5, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.8, damage: 12, arc: 1.3, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
-  warpstalker: { hp: 185, radius: 0.7, speed: 4.2, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.15, reach: 1.9, damage: 15, arc: 1.3, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
+  warpstalker: { hp: 185, radius: 0.91, speed: 4.2, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.15, reach: 2.2, damage: 15, arc: 1.3, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
   netherray: { hp: 150, radius: 0.65, speed: 4.0, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.9, damage: 13, arc: 1.3, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
   netherdrake: { hp: 420, radius: 1.3, speed: 3.5, windup: 1.05, active: 0.1, recover: 0.75, cooldown: 1.6, reach: 2.9, damage: 21, arc: 1.3, poise: true, knockScale: 0.25, spawn: 0.7, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   sporebat: { hp: 110, radius: 0.5, speed: 4.0, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.7, damage: 10, arc: 1.3, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
-  marshstrider: { hp: 230, radius: 0.8, speed: 3.6, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 2.3, damage: 16, arc: 1.2, poise: false, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
+  marshstrider: { hp: 230, radius: 0.88, speed: 3.6, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 2.4, damage: 16, arc: 1.2, poise: false, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
   moth: { hp: 105, radius: 0.5, speed: 4.1, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.6, damage: 10, arc: 1.3, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
-  hydra: { hp: 400, radius: 1.2, speed: 3.0, windup: 1.1, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 2.9, damage: 20, arc: 1.4, poise: true, knockScale: 0.25, spawn: 0.7, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
+  hydra: { hp: 400, radius: 1.63, speed: 3.0, windup: 1.1, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 3.5, damage: 20, arc: 1.4, poise: true, knockScale: 0.25, spawn: 0.7, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
   // Kinds only a rare elite is, so far (scripts/blender/rarehounds.py, rarebugs.py, rarebeasts.py, rarefolk.py; docs/rares.md).
   corehound: { hp: 330, radius: 0.95, speed: 3.6, windup: 1.0, active: 0.1, recover: 0.65, cooldown: 1.4, reach: 2.4, damage: 20, arc: 1.5, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   silithidcolossus: { hp: 340, radius: 1.1, speed: 3.0, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.6, reach: 2.5, damage: 21, arc: 1.5, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
   // The quillbacks' war boars (rarewar.py).
   warboar: { hp: 210, radius: 0.65, speed: 4.2, windup: 0.95, active: 0.08, recover: 0.65, cooldown: 1.35, reach: 1.8, damage: 15, arc: 1.2, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   manawyrm: { hp: 130, radius: 0.55, speed: 4.0, windup: 0.8, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.8, damage: 12, arc: 1.2, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
-  anubisath: { hp: 360, radius: 0.95, speed: 3.0, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.6, reach: 2.6, damage: 22, arc: 1.5, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  eredar: { hp: 340, radius: 0.85, speed: 3.3, windup: 1.05, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 2.4, damage: 21, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  anubisath: { hp: 360, radius: 1.27, speed: 3.0, windup: 1.15, active: 0.1, recover: 0.75, cooldown: 1.6, reach: 3, damage: 22, arc: 1.5, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  eredar: { hp: 340, radius: 0.98, speed: 3.3, windup: 1.05, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 2.6, damage: 21, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   // Outland's, the dragonhawk (2026-12-23).
   dragonhawk: { hp: 150, radius: 0.6, speed: 4.4, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.9, damage: 13, arc: 1.3, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
   // Northrend's, the frostwyrms, the revenants, Acherus's death knights and the wild rams (2026-12-23).
-  frostwyrm: { hp: 520, radius: 1.5, speed: 3.3, windup: 1.15, active: 0.1, recover: 0.8, cooldown: 1.7, reach: 3.2, damage: 24, arc: 1.3, poise: true, knockScale: 0.2, spawn: 0.7, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  frostwyrm: { hp: 520, radius: 1.85, speed: 3.3, windup: 1.15, active: 0.1, recover: 0.8, cooldown: 1.7, reach: 3.7, damage: 24, arc: 1.3, poise: true, knockScale: 0.2, spawn: 0.7, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   stormrevenant: { hp: 230, radius: 0.65, speed: 3.7, windup: 0.9, active: 0.08, recover: 0.6, cooldown: 1.25, reach: 2.2, damage: 17, arc: 1.4, poise: true, knockScale: 0.45, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  stonerevenant: { hp: 300, radius: 0.65, speed: 2.9, windup: 1.15, active: 0.08, recover: 0.6, cooldown: 1.45, reach: 2.2, damage: 19, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  flamerevenant: { hp: 230, radius: 0.65, speed: 3.3, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.45, reach: 2.2, damage: 18, arc: 1.4, poise: true, knockScale: 0.45, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  waterrevenant: { hp: 230, radius: 0.65, speed: 3.4, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.45, reach: 2.2, damage: 17, arc: 1.4, poise: true, knockScale: 0.45, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  stonerevenant: { hp: 300, radius: 0.77, speed: 2.9, windup: 1.15, active: 0.08, recover: 0.6, cooldown: 1.45, reach: 2.4, damage: 19, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  flamerevenant: { hp: 230, radius: 0.84, speed: 3.3, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.45, reach: 2.4, damage: 18, arc: 1.4, poise: true, knockScale: 0.45, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  waterrevenant: { hp: 230, radius: 0.77, speed: 3.4, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.45, reach: 2.4, damage: 17, arc: 1.4, poise: true, knockScale: 0.45, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   deathknight: { hp: 260, radius: 0.6, speed: 3.4, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.35, reach: 2.2, damage: 19, arc: 1.4, poise: true, knockScale: 0.45, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   ram: { hp: 190, radius: 0.7, speed: 4.2, windup: 0.95, active: 0.1, recover: 0.6, cooldown: 1.4, reach: 2.0, damage: 14, arc: 1.2, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   eagle: { hp: 130, radius: 0.5, speed: 4.4, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.1, reach: 1.7, damage: 11, arc: 1.3, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Rake', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
@@ -804,8 +807,8 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   wretched: { hp: 130, radius: 0.5, speed: 4.3, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.6, damage: 12, arc: 1.3, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   durnholde: { hp: 200, radius: 0.55, speed: 3.6, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 2.0, damage: 15, arc: 1.3, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   shivarra: { hp: 330, radius: 0.85, speed: 3.4, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 2.6, damage: 20, arc: 1.9, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  doomguard: { hp: 330, radius: 0.9, speed: 3.3, windup: 1.1, active: 0.08, recover: 0.7, cooldown: 1.6, reach: 2.7, damage: 22, arc: 1.6, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  tempestgolem: { hp: 340, radius: 0.9, speed: 2.9, windup: 1.2, active: 0.08, recover: 0.7, cooldown: 1.7, reach: 2.6, damage: 21, arc: 1.5, poise: true, knockScale: 0.25, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  doomguard: { hp: 330, radius: 1.05, speed: 3.3, windup: 1.1, active: 0.08, recover: 0.7, cooldown: 1.6, reach: 2.9, damage: 22, arc: 1.6, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  tempestgolem: { hp: 340, radius: 1.05, speed: 2.9, windup: 1.2, active: 0.08, recover: 0.7, cooldown: 1.7, reach: 2.8, damage: 21, arc: 1.5, poise: true, knockScale: 0.25, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   bogstrok: { hp: 240, radius: 0.75, speed: 3.2, windup: 0.95, active: 0.08, recover: 0.65, cooldown: 1.4, reach: 2.1, damage: 16, arc: 1.4, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   boglurker: { hp: 260, radius: 0.8, speed: 3.0, windup: 1.1, active: 0.08, recover: 0.7, cooldown: 1.5, reach: 2.3, damage: 17, arc: 1.5, poise: true, knockScale: 0.4, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   fenray: { hp: 180, radius: 0.75, speed: 3.9, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.9, damage: 14, arc: 1.3, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
@@ -820,12 +823,12 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   ymirjar: { hp: 270, radius: 0.7, speed: 3.6, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.35, reach: 2.3, damage: 19, arc: 1.5, poise: true, knockScale: 0.4, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   ymirjarseer: { hp: 190, radius: 0.65, speed: 3.1, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.3, damage: 19, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'shadow', speed: 9, range: 9 } },
   ironvrykul: { hp: 290, radius: 0.75, speed: 3.3, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.35, reach: 2.3, damage: 19, arc: 1.4, poise: true, knockScale: 0.35, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  runeconstruct: { hp: 280, radius: 0.85, speed: 2.9, windup: 1.15, active: 0.08, recover: 0.6, cooldown: 1.6, reach: 2.3, damage: 18, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  irongiant: { hp: 480, radius: 1.3, speed: 2.6, windup: 1.4, active: 0.08, recover: 0.9, cooldown: 2.0, reach: 3.4, damage: 24, arc: 1.5, poise: true, knockScale: 0.1, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  runeconstruct: { hp: 280, radius: 1.12, speed: 2.9, windup: 1.15, active: 0.08, recover: 0.6, cooldown: 1.6, reach: 2.7, damage: 18, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  irongiant: { hp: 480, radius: 1.57, speed: 2.6, windup: 1.4, active: 0.08, recover: 0.9, cooldown: 2.0, reach: 3.8, damage: 24, arc: 1.5, poise: true, knockScale: 0.1, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   crusher: { hp: 420, radius: 1.3, speed: 2.9, windup: 1.25, active: 0.08, recover: 0.8, cooldown: 1.8, reach: 3.1, damage: 23, arc: 1.7, poise: true, knockScale: 0.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 1.0 },
   faceless: { hp: 340, radius: 1.0, speed: 2.9, windup: 1.15, active: 0.08, recover: 0.6, cooldown: 1.6, reach: 2.8, damage: 21, arc: 1.6, poise: true, knockScale: 0.25, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   diretroll: { hp: 330, radius: 0.95, speed: 3.1, windup: 1.1, active: 0.08, recover: 0.6, cooldown: 1.6, reach: 2.7, damage: 21, arc: 1.5, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  fleshgiant: { hp: 360, radius: 1.0, speed: 2.8, windup: 1.2, active: 0.08, recover: 0.6, cooldown: 1.7, reach: 2.8, damage: 21, arc: 1.5, poise: true, knockScale: 0.2, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  fleshgiant: { hp: 360, radius: 1.15, speed: 2.8, windup: 1.2, active: 0.08, recover: 0.6, cooldown: 1.7, reach: 3, damage: 21, arc: 1.5, poise: true, knockScale: 0.2, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   argent: { hp: 230, radius: 0.55, speed: 3.7, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.25, reach: 2.0, damage: 17, arc: 1.3, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   argentpriest: { hp: 170, radius: 0.55, speed: 3.1, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.3, damage: 17, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 9, range: 9 } },
   soulreaper: { hp: 260, radius: 0.65, speed: 3.6, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.35, reach: 2.5, damage: 20, arc: 1.7, poise: true, knockScale: 0.45, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
@@ -843,8 +846,8 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   flamepriest: { hp: 230, radius: 0.7, speed: 3.1, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.3, damage: 20, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 9, range: 9 } },
   moltengiant: { hp: 480, radius: 1.15, speed: 2.6, windup: 1.25, active: 0.08, recover: 0.8, cooldown: 1.8, reach: 3.0, damage: 25, arc: 1.7, poise: true, knockScale: 0.2, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   slaglord: { hp: 330, radius: 0.95, speed: 2.9, windup: 1.05, active: 0.08, recover: 0.65, cooldown: 1.5, reach: 2.4, damage: 21, arc: 1.6, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  talonguard: { hp: 340, radius: 0.8, speed: 3.3, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 2.5, damage: 21, arc: 1.5, poise: true, knockScale: 0.35, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  talonwing: { hp: 380, radius: 1.0, speed: 3.2, windup: 1.1, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.5, damage: 22, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  talonguard: { hp: 340, radius: 0.94, speed: 3.3, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 2.7, damage: 21, arc: 1.5, poise: true, knockScale: 0.35, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  talonwing: { hp: 380, radius: 1.15, speed: 3.2, windup: 1.1, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.7, damage: 22, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   // The raids's, Zul'Gurub's and Ahn'Qiraj's (2026-12-23).
   witheredmistress: { hp: 210, radius: 0.55, speed: 3.1, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.3, damage: 18, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'shadow', speed: 9, range: 9 } },
   gurubashi: { hp: 290, radius: 0.55, speed: 3.7, windup: 0.9, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 2.3, damage: 20, arc: 1.1, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
@@ -853,9 +856,9 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   gurubashberserker: { hp: 430, radius: 0.95, speed: 3.1, windup: 1.15, active: 0.08, recover: 0.7, cooldown: 1.6, reach: 2.7, damage: 24, arc: 1.5, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   sonofhakkar: { hp: 250, radius: 0.7, speed: 3.8, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 2.0, damage: 19, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
   qirajiwarrior: { hp: 360, radius: 0.9, speed: 3.3, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.45, reach: 2.6, damage: 22, arc: 1.6, poise: true, knockScale: 0.3, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  swarmguard: { hp: 240, radius: 0.6, speed: 4.0, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 2.0, damage: 18, arc: 1.6, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  swarmguard: { hp: 240, radius: 0.69, speed: 4.0, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 2.1, damage: 18, arc: 1.6, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   mindslayer: { hp: 280, radius: 0.8, speed: 3.1, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.3, damage: 17, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'shadow', speed: 9, range: 9 } },
-  obsidian: { hp: 440, radius: 1.2, speed: 3.2, windup: 1.15, active: 0.08, recover: 0.75, cooldown: 1.6, reach: 2.9, damage: 24, arc: 1.6, poise: true, knockScale: 0.2, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  obsidian: { hp: 440, radius: 1.44, speed: 3.2, windup: 1.15, active: 0.08, recover: 0.75, cooldown: 1.6, reach: 3.2, damage: 24, arc: 1.6, poise: true, knockScale: 0.2, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   eyetentacle: { hp: 220, radius: 0.5, speed: 0, windup: 1.1, active: 0.05, recover: 0.7, cooldown: 2.0, reach: 1.6, damage: 20, arc: 1, poise: true, knockScale: 0, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0, rooted: true, ranged: { shot: 'shadow', speed: 11, range: 10 } },
   clawtentacle: { hp: 300, radius: 0.7, speed: 0, windup: 1.1, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 3.4, damage: 23, arc: 1.4, poise: true, knockScale: 0, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0, rooted: true },
   // The raids's, Naxxramas's (2026-12-23).
@@ -874,9 +877,9 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   operaplayer: { hp: 250, radius: 0.6, speed: 3.6, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.35, reach: 2.1, damage: 20, arc: 1.3, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   spectralcharger: { hp: 250, radius: 0.8, speed: 4.6, windup: 0.95, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 2.2, damage: 20, arc: 1.1, poise: true, knockScale: 0.3, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   phasehound: { hp: 240, radius: 0.65, speed: 4.6, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 2.1, damage: 20, arc: 1.2, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.0 },
-  arcaneguard: { hp: 460, radius: 1.1, speed: 2.8, windup: 1.2, active: 0.08, recover: 0.8, cooldown: 1.7, reach: 2.9, damage: 25, arc: 1.5, poise: true, knockScale: 0.15, spawn: 0.5, hurt: 0.3, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  arcaneguard: { hp: 460, radius: 1.17, speed: 2.8, windup: 1.2, active: 0.08, recover: 0.8, cooldown: 1.7, reach: 3, damage: 25, arc: 1.5, poise: true, knockScale: 0.15, spawn: 0.5, hurt: 0.3, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   homunculus: { hp: 170, radius: 0.45, speed: 4.3, windup: 0.7, active: 0.08, recover: 0.45, cooldown: 1.1, reach: 1.7, damage: 16, arc: 1.2, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
-  dragonturtle: { hp: 470, radius: 1.35, speed: 2.4, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.7, reach: 3.1, damage: 25, arc: 1.4, poise: true, knockScale: 0.1, spawn: 0.7, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  dragonturtle: { hp: 470, radius: 1.72, speed: 2.4, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.7, reach: 3.6, damage: 25, arc: 1.4, poise: true, knockScale: 0.1, spawn: 0.7, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   lynx: { hp: 330, radius: 0.65, speed: 5, windup: 0.75, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 2, damage: 20, arc: 1.5, poise: false, knockScale: 0.7, spawn: 0.6, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   warbear: { hp: 520, radius: 1, speed: 4, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 2.5, damage: 26, arc: 1.5, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   doomfire: { hp: 620, radius: 1.5, speed: 2.8, windup: 1.2, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 3.4, damage: 28, arc: 1.5, poise: true, knockScale: 0.05, spawn: 0.6, hurt: 0.3, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
@@ -915,11 +918,11 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   hellchanneler: { hp: 230, radius: 0.55, speed: 3.1, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.3, damage: 17, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'shadow', speed: 9, range: 9 } },
   // The raids's, Gruul's Lair's (2026-12-23).
   gronnpriest: { hp: 230, radius: 1.0, speed: 3.1, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.3, damage: 17, arc: 1, poise: false, knockScale: 1, spawn: 0.5, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'shadow', speed: 9, range: 9 } },
-  seagiant: { hp: 700, radius: 1.05, speed: 2.3, windup: 1.4, active: 0.12, recover: 0.95, cooldown: 2.0, reach: 2.8, damage: 31, arc: 1.9, poise: true, knockScale: 0.1, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  seagiant: { hp: 700, radius: 1.21, speed: 2.3, windup: 1.4, active: 0.12, recover: 0.95, cooldown: 2.0, reach: 3, damage: 31, arc: 1.9, poise: true, knockScale: 0.1, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // The Lost Ones: stooping outcasts of the swamp, a spiked club swung overhand.
   lostone: { hp: 175, radius: 0.5, speed: 3.2, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 1.65, damage: 14, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.32, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   // The Barrens' giraffes: yellow till hit, then a slow swing of that long neck.
-  giraffe: { hp: 230, radius: 0.7, speed: 4.2, windup: 1.05, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.2, damage: 15, arc: 1.3, poise: true, knockScale: 0.4, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.8 },
+  giraffe: { hp: 230, radius: 0.86, speed: 4.2, windup: 1.05, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.4, damage: 15, arc: 1.3, poise: true, knockScale: 0.4, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.8 },
   // Blackrock Depths' hounds: quick, thin and always in packs.
   firehound: { hp: 135, radius: 0.55, speed: 4.6, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.15, reach: 1.7, damage: 12, arc: 1.3, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.75 },
   // Dire Maul's arcane remnants: a claw's sweep.
@@ -929,7 +932,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   gnomestrider: { hp: 150, radius: 0.55, speed: 4.3, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.8, damage: 13, arc: 1.2, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.3, clipAttack: 'Peck', clipFrom: 0.0, clipImpact: 0.5, clipTo: 0.92 },
   gnomebot: { hp: 240, radius: 0.7, speed: 2.8, windup: 1.05, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 1.9, damage: 17, arc: 1.6, poise: false, knockScale: 0.4, spawn: 0.5, hurt: 0.25, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   // The war golems: slow, heavy and hard to stop, both fists raised high before they come down.
-  wargolem: { hp: 330, radius: 0.85, speed: 2.3, windup: 1.25, active: 0.12, recover: 0.8, cooldown: 1.8, reach: 2.4, damage: 21, arc: 1.7, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  wargolem: { hp: 330, radius: 0.98, speed: 2.3, windup: 1.25, active: 0.12, recover: 0.8, cooldown: 1.8, reach: 2.6, damage: 21, arc: 1.7, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // The borer worms, reared up out of the ground: slow to come, a long reach, a readable coil back before the stab.
   borer: { hp: 210, radius: 0.6, speed: 2.6, windup: 1.0, active: 0.1, recover: 0.6, cooldown: 1.5, reach: 2.2, damage: 15, arc: 1.0, poise: false, knockScale: 0.4, spawn: 0.5, hurt: 0.3, clipAttack: 'Strike', clipFrom: 0.1, clipImpact: 0.65, clipTo: 1.2 },
   grub: { hp: 150, radius: 0.42, speed: 2.4, windup: 0.95, active: 0.08, recover: 0.6, cooldown: 1.4, reach: 1.3, damage: 11, arc: 1.3, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.62, clipTo: 1.2 },
@@ -954,7 +957,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // that can't be interrupted).
   // Spiders (scripts/blender/spider.py, on Quaternius's spider rig): the Green Recluse above, the cave's; and the
   // Wildthorn Lurker, Moonwood's, in nests: bigger, tougher and a little quicker, a lunge just as heavy and unstoppable.
-  tarantula: { hp: 270, radius: 0.6, speed: 3.5, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 16, arc: 1.3, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 }, // (the round, shaggy one: rarebugs.py)
+  tarantula: { hp: 270, radius: 0.74, speed: 3.5, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.8, damage: 16, arc: 1.3, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 }, // (the round, shaggy one: rarebugs.py)
   spiderlurker: { hp: 260, radius: 0.5, speed: 3.7, windup: 0.95, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 16, arc: 1.3, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   serpent: { hp: 250, radius: 0.6, speed: 2.9, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 2.3, damage: 17, arc: 1.1, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Serpent_Strike', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   snake: { hp: 140, radius: 0.55, speed: 3.2, windup: 0.95, active: 0.1, recover: 0.6, cooldown: 1.3, reach: 1.9, damage: 13, arc: 1.0, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.3, clipAttack: 'Adder_Strike', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
@@ -981,7 +984,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // The jungle's pterrordaxes (scripts/blender/pterrordax.py: their own rig, always on the wing): Amberwing
   // Pterrordaxes in twos to fours, hovering on great tan wings; it rears back with its wings high and its long beak
   // gaping, then lunges in and snaps (Bite: the snap at half way).
-  pterrordax: { hp: 130, radius: 0.6, speed: 4.4, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.25, reach: 1.8, damage: 10, arc: 1.3, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 1.0 },
+  pterrordax: { hp: 130, radius: 0.76, speed: 4.4, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.25, reach: 2, damage: 10, arc: 1.3, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 1.0 },
   vulture: { hp: 90, radius: 0.5, speed: 4.2, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.6, damage: 8, arc: 1.5, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Rake', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   // Moonwood's owls (scripts/blender/owl.py: the vulture's kind of bird rig, always on the wing): snowy owls in
   // parliaments, as Classic Teldrassil's strigid owls and Winterspring's (Steve, 2026-12-15: one owl type). They rear back on raised wings and rake with their talons, landing at 55%.
@@ -993,8 +996,8 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   roc: { hp: 280, radius: 0.75, speed: 3.6, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.1, damage: 17, arc: 1.6, poise: true, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: 'Rake', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
   // The red canyons' chimaeras (scripts/blender/chimaera.py: their own rig, always on the wing): two-headed, hovering on
   // broad gold wings; they rear back and lunge, both heads snapping (the left a beat ahead). Big and heavy: can't be interrupted.
-  chimaera: { hp: 320, radius: 0.8, speed: 3.6, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.4, damage: 18, arc: 1.7, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
-  spider: { hp: 200, radius: 0.55, speed: 3.4, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.6, damage: 14, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  chimaera: { hp: 320, radius: 0.92, speed: 3.6, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.5, damage: 18, arc: 1.7, poise: true, knockScale: 0.4, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.0, clipImpact: 0.55, clipTo: 1.0 },
+  spider: { hp: 200, radius: 0.71, speed: 3.4, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.4, reach: 1.8, damage: 14, arc: 1.2, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.25, clipAttack: 'Spider_Attack', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // The forest's Defias Cutthroats (the desert's bandits in red masks and brown leather: quick blades, in gangs), and ogres (worth two goblin bruisers:
   // very slow, a huge, wide maul swing that can't be interrupted; the two-headed Twinmage hangs back and hurls fireballs). The cave's bats: quick, fragile, in flocks.
   woodbandit: { hp: 95, radius: 0.42, speed: 3.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.35, damage: 8, arc: 1.6, poise: false, knockScale: 1.1, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
@@ -1015,7 +1018,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // treants of Dire Maul, Feralas's Wandering Forest Walkers and Felwood's Irontree Stompers: the Irontree Stomper, slow and
   // heavy, a long clawed swipe; the Warpwood Tangler (violet leaves, vines round its arms) keeps back and hurls green bolts
   // of the wild. Both barely moved by knockback; can't be interrupted.
-  treant: { hp: 400, radius: 0.5, speed: 2.3, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 1.6, damage: 22, arc: 1.6, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
+  treant: { hp: 400, radius: 0.57, speed: 2.3, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 1.7, damage: 22, arc: 1.6, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
   treantcaster: { hp: 300, radius: 0.8, speed: 2.2, windup: 1.15, active: 0.05, recover: 0.8, cooldown: 2.3, reach: 1.6, damage: 18, arc: 1, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.3, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'hex', speed: 8.5, range: 10 } },
   // The goblin crews' Venture Co. Shredder (scripts/blender/shredder.py, a new walker on the Barbarian's rig), as Classic
   // Stonetalon's and Ashenvale's logging shredders: slow, heavy, a long reach with the buzz saw on its right arm. Can't be interrupted.
@@ -1025,7 +1028,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // frost raiders (axe-men, in war parties) and yetis (the Mountain Yeti, rebuilt WoW-style, scripts/blender/yeti.py: the heavy,
   // a slow two-fisted smash that can't be interrupted).
   canyonwolf: { hp: 80, radius: 0.45, speed: 4.6, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.3, damage: 6, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  silvermane: { hp: 90, radius: 0.45, speed: 4.6, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.3, damage: 7, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 }, // (the Hinterlands' Silvermane Wolf, in the wild plains' highlands until that zone ships: the timber wolf in silver-white, a touch tougher)
+  silvermane: { hp: 90, radius: 0.57, speed: 4.6, windup: 0.7, active: 0.08, recover: 0.5, cooldown: 1.0, reach: 1.5, damage: 7, arc: 1.4, poise: false, knockScale: 1.3, spawn: 0.5, hurt: 0.3, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 }, // (the Hinterlands' Silvermane Wolf, in the wild plains' highlands until that zone ships: the timber wolf in silver-white, a touch tougher)
   yeti: { hp: 380, radius: 0.65, speed: 2.2, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 1.9, damage: 22, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.12, clipImpact: 0.56, clipTo: 0.85 },
   // The forest's orcs (warriors with their wolves; a heavy cleaver swing), and its wild beasts on their own: stags
   // (a slow, hard antler charge that can't be stopped) and foxes (quick, weak). The red canyons' raptors (fast biters, in
@@ -1035,7 +1038,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   orc: { hp: 170, radius: 0.5, speed: 3.0, windup: 0.95, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.6, damage: 13, arc: 1.6, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   // The Barrens' zhevras, as WoW's: striped, horned, yellow till hit, a quick butt of the horn.
   zhevra: { hp: 180, radius: 0.6, speed: 4.4, windup: 0.95, active: 0.1, recover: 0.6, cooldown: 1.5, reach: 1.9, damage: 14, arc: 1.2, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.8 },
-  stag: { hp: 190, radius: 0.6, speed: 4.2, windup: 1.05, active: 0.1, recover: 0.6, cooldown: 1.5, reach: 1.8, damage: 15, arc: 1.2, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.8 },
+  stag: { hp: 190, radius: 0.7, speed: 4.2, windup: 1.05, active: 0.1, recover: 0.6, cooldown: 1.5, reach: 1.9, damage: 15, arc: 1.2, poise: true, knockScale: 0.5, spawn: 0.5, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.8 },
   raptor: { hp: 90, radius: 0.5, speed: 4.6, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.4, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
   ooze: { hp: 120, radius: 0.6, speed: 2.6, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 1.6, damage: 9, arc: 1.5, poise: false, knockScale: 0.9, spawn: 0.6, hurt: 0.3, clipAttack: 'Slam', clipFrom: 0.1, clipImpact: 0.56, clipTo: 1.1 },
   jadeooze: { hp: 120, radius: 0.6, speed: 2.6, windup: 0.85, active: 0.08, recover: 0.6, cooldown: 1.3, reach: 1.6, damage: 9, arc: 1.5, poise: false, knockScale: 0.9, spawn: 0.6, hurt: 0.3, clipAttack: 'Slam', clipFrom: 0.1, clipImpact: 0.56, clipTo: 1.1 },
@@ -1120,11 +1123,11 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // kodo's road): the wild plains' Thunder Lizard, as the thunder lizards of Classic's Durotar, Barrens and
   // Desolace: a low rhino of a lizard with a double row of crystal plates down its back; heavy and hard to shift, it
   // lowers its horned head and butts, and from further off throws lightning from its horn as it comes (never backing off).
-  thunderlizard: { hp: 300, radius: 1.1, speed: 3.5, windup: 0.95, active: 0.1, recover: 0.75, cooldown: 1.5, reach: 2.4, damage: 16, arc: 1.3, poise: true, knockScale: 0.35, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0, bolt: { shot: 'lightning', speed: 12, range: 11 } },
+  thunderlizard: { hp: 300, radius: 1.27, speed: 3.5, windup: 0.95, active: 0.1, recover: 0.75, cooldown: 1.5, reach: 2.6, damage: 16, arc: 1.3, poise: true, knockScale: 0.35, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0, bolt: { shot: 'lightning', speed: 12, range: 11 } },
   // Kodos (scripts/blender/kodo.py, a new smooth body on Quaternius's bull rig and its clips): the red canyons' Ashback
   // Kodo, as the kodos of Classic's Barrens and Desolace: huge, slow and placid (they leave you be until one of the herd
   // is hit), then a lowered head and a heavy swing of the horns (a long reach). Hard to knock about; can't be interrupted.
-  kodo: { hp: 360, radius: 1.3, speed: 3.2, windup: 1.05, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 2.6, damage: 18, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
+  kodo: { hp: 360, radius: 1.49, speed: 3.2, windup: 1.05, active: 0.1, recover: 0.8, cooldown: 1.6, reach: 2.8, damage: 18, arc: 1.4, poise: true, knockScale: 0.3, spawn: 0.7, hurt: 0.25, clipAttack: 'Attack_Headbutt', clipFrom: 0.05, clipImpact: 0.55, clipTo: 1.0 },
   // Basilisks (scripts/blender/basilisk.py, a new six-legged body on Quaternius's spider rig, new neck, jaw and tail
   // bones): the red canyons' Saltstone Basilisk, as the basilisks of Classic's Badlands, Blasted Lands and Desolace.
   // Slow and armoured; rears back and snaps its jaws shut in a lunge. Can't be interrupted.
@@ -1132,10 +1135,10 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // Crocolisks (scripts/blender/crocolisk.py, a body, rig and clips of their own on the dragon kit): the swamp's
   // River Crocolisk, as the six-legged crocolisks of the Wetlands, Stranglethorn and Dustwallow. Long, low and
   // tough; slow on land, the long snout lunges and snaps (a long reach). Can't be interrupted.
-  crocolisk: { hp: 210, radius: 0.6, speed: 3.3, windup: 0.9, active: 0.08, recover: 0.65, cooldown: 1.35, reach: 1.9, damage: 14, arc: 1.1, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  crocolisk: { hp: 210, radius: 0.72, speed: 3.3, windup: 0.9, active: 0.08, recover: 0.65, cooldown: 1.35, reach: 2.1, damage: 14, arc: 1.1, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // The Elder Diemetradon (scripts/blender/sailback.py, the crocolisk's road on the dragon kit): Un'Goro Crater's
   // sail-backed lizards, as Un'Goro's diemetradons. Squat on four legs under a tall red sail, tusked; bites.
-  sailback: { hp: 250, radius: 0.75, speed: 3.0, windup: 0.9, active: 0.08, recover: 0.65, cooldown: 1.35, reach: 1.9, damage: 15, arc: 1.1, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
+  sailback: { hp: 250, radius: 0.91, speed: 3.0, windup: 0.9, active: 0.08, recover: 0.65, cooldown: 1.35, reach: 2.1, damage: 15, arc: 1.1, poise: true, knockScale: 0.6, spawn: 0.6, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.5, clipTo: 0.95 },
   // Crabs (scripts/blender/crab.py, a new body on Quaternius's spider rig): the pirate cove's Shore Crawler, as
   // the crawlers of Classic Westfall, Darkshore and Durotar. Tall on spindly legs, a big crusher claw and a long
   // cutter; the claws snap down together. Can't be interrupted.
@@ -1174,7 +1177,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // Stoneskin Gargoyle (scripts/blender/gargoyle.py, a smooth new body on KayKit's Barbarian rig, bat's wings on new bones):
   // the Scourge's gargoyles of the Plaguelands, Stratholme and Naxxramas, parked in the haunted woods until the Plaguelands
   // zone ships. Stone-skinned and tough for their size, quick on the ground, raking with both claws.
-  gargoyle: { hp: 210, radius: 0.55, speed: 4.0, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.35, reach: 1.7, damage: 14, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.6, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
+  gargoyle: { hp: 210, radius: 0.63, speed: 4.0, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.35, reach: 1.8, damage: 14, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.6, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   banshee: { hp: 150, radius: 0.5, speed: 4.2, windup: 0.75, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 1.5, damage: 13, arc: 1.4, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   // The Rogue Voidwalker (scripts/blender/voidwalker.py, a body of shadow grown on KayKit's Barbarian's rig, hunched, the
   // legs gone into a tail of smoke, bronze bracers on the forearms): Classic's voidwalker, the demon the satyrs' hellcallers
@@ -1202,8 +1205,8 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // The Snickerfang Hyena (scripts/blender/hyena.py, on the wolf's rig as the big cats): the wild plains' pack hunters, as
   // Classic's Barrens and Thousand Needles hyenas: lanky, quick and weak alone, in packs of three to five; a snapping bite.
   hyena: { hp: 130, radius: 0.45, speed: 5.2, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.05, reach: 1.45, damage: 9, arc: 1.5, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.38, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  tiger: { hp: 190, radius: 0.6, speed: 4.8, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.8, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
-  frostsaber: { hp: 190, radius: 0.6, speed: 4.8, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.8, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  tiger: { hp: 190, radius: 0.69, speed: 4.8, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.9, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  frostsaber: { hp: 190, radius: 0.69, speed: 4.8, windup: 0.75, active: 0.08, recover: 0.55, cooldown: 1.2, reach: 1.9, damage: 13, arc: 1.5, poise: false, knockScale: 0.8, spawn: 0.5, hurt: 0.35, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // The jungle's gorillas (2026-12-15, Steve: WoW-style gorillas; Classic Stranglethorn's Ashenvale gorillas, Feralas's
   // Groddoc apes and Un'Goro's): scripts/blender/gorilla.py on KayKit's Barbarian rig. The Mistvale Gorilla throws big
   // punches; the Elder Mistvale Gorilla, an elder, brings both fists down in a slow, crushing smash and finishes it.
@@ -1230,7 +1233,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // armoured, they close in sideways on four legs and crush with both claws at once; the Shellback is slower and tougher.
   makrura: { hp: 200, radius: 0.55, speed: 3.3, windup: 0.85, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.7, damage: 13, arc: 1.5, poise: false, knockScale: 0.6, spawn: 0.5, hurt: 0.35, clipAttack: 'Dualwield_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   makrurabrute: { hp: 290, radius: 0.8, speed: 2.9, windup: 1.0, active: 0.08, recover: 0.6, cooldown: 1.5, reach: 1.9, damage: 17, arc: 1.5, poise: true, knockScale: 0.4, spawn: 0.5, hurt: 0.3, clipAttack: 'Dualwield_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
-  turtle: { hp: 300, radius: 0.85, speed: 2.6, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 1.9, damage: 16, arc: 1.4, poise: true, knockScale: 0.35, spawn: 0.6, hurt: 0.25, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
+  turtle: { hp: 300, radius: 0.98, speed: 2.6, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.5, reach: 2, damage: 16, arc: 1.4, poise: true, knockScale: 0.35, spawn: 0.6, hurt: 0.25, clipAttack: 'Attack', clipFrom: 0.05, clipImpact: 0.45, clipTo: 0.95 },
   // Furbolgs (scripts/blender/furbolg.py, on KayKit's Barbarian, both roles in one script): Moonwood's bear-folk, as the
   // Timbermaw, Foulweald and Thistlefur of Classic Ashenvale. The Ravager clubs from close in, slow and heavy; the
   // Totemcaller keeps back and hurls lightning from a totem staff.
@@ -1256,7 +1259,7 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   felguard: { hp: 420, radius: 0.6, speed: 3.0, windup: 1.2, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.4, damage: 24, arc: 1.9, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // The dreadlord (scripts/blender/dreadlord.py, KayKit's Barbarian as a tall nathrezim: bat wings on new bones, swept
   // horns, dark teal plate, goat legs): an elite that rakes with long claws, both hands, slow and heavy.
-  dreadlord: { hp: 640, radius: 0.6, speed: 3.2, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.3, damage: 26, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
+  dreadlord: { hp: 640, radius: 0.7, speed: 3.2, windup: 1.0, active: 0.1, recover: 0.7, cooldown: 1.6, reach: 2.5, damage: 26, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Dualwield_Melee_Attack_Slice', clipFrom: 0.1, clipImpact: 0.45, clipTo: 0.85 },
   succubus: { hp: 130, radius: 0.42, speed: 3.8, windup: 0.8, active: 0.08, recover: 0.5, cooldown: 1.2, reach: 2.6, damage: 12, arc: 0.9, poise: false, knockScale: 1.0, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Slice_Diagonal', clipFrom: 0.1, clipImpact: 0.45, clipTo: 1.0 },
   duskzealot: { hp: 160, radius: 0.44, speed: 3.4, windup: 0.9, active: 0.08, recover: 0.6, cooldown: 1.2, reach: 1.45, damage: 13, arc: 1.6, poise: false, knockScale: 0.9, spawn: 0.5, hurt: 0.35, clipAttack: '1H_Melee_Attack_Chop', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   duskdoomsayer: { hp: 110, radius: 0.42, speed: 3.1, windup: 1.05, active: 0.05, recover: 0.65, cooldown: 2.1, reach: 1.2, damage: 15, arc: 1, poise: false, knockScale: 1.05, spawn: 0.5, hurt: 0.4, clipAttack: 'Spellcast_Shoot', clipFrom: 0.1, clipImpact: 0.5, clipTo: 0.9, ranged: { shot: 'fireball', speed: 9, range: 9 } },
@@ -1300,9 +1303,9 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // packs, a snapping lunge) and the devilsaur (the heavy: a slow, huge bite that can't be stopped). Plant-eaters,
   // that leave you be until one of their herd is attacked: parasaurolophus (light, quick), triceratops (a hard horn
   // butt), stegosaurus (a wide sweep of the spiked tail) and apatosaurus (enormous and slow, a crushing stamp).
-  velociraptor: { hp: 95, radius: 0.45, speed: 4.8, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.4, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
-  trex: { hp: 540, radius: 1.15, speed: 3.3, windup: 1.3, active: 0.12, recover: 0.85, cooldown: 2.0, reach: 3.0, damage: 28, arc: 1.4, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.2, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.6, clipTo: 1.17 },
-  drake: { hp: 400, radius: 1.0, speed: 2.8, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.6, damage: 23, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
+  velociraptor: { hp: 95, radius: 0.57, speed: 4.8, windup: 0.65, active: 0.08, recover: 0.45, cooldown: 1.0, reach: 1.6, damage: 7, arc: 1.4, poise: false, knockScale: 1.2, spawn: 0.5, hurt: 0.3, clipAttack: 'Bite', clipFrom: 0.05, clipImpact: 0.4, clipTo: 0.83 },
+  trex: { hp: 540, radius: 1.32, speed: 3.3, windup: 1.3, active: 0.12, recover: 0.85, cooldown: 2.0, reach: 3.2, damage: 28, arc: 1.4, poise: true, knockScale: 0.2, spawn: 0.6, hurt: 0.2, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.6, clipTo: 1.17 },
+  drake: { hp: 400, radius: 1.07, speed: 2.8, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.7, damage: 23, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   blackdrake: { hp: 400, radius: 1.0, speed: 2.8, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.6, damage: 23, arc: 1.8, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: 'Bite', clipFrom: 0.1, clipImpact: 0.55, clipTo: 1.0 },
   golemling: { hp: 190, radius: 0.6, speed: 2.8, windup: 0.9, active: 0.08, recover: 0.55, cooldown: 1.3, reach: 1.6, damage: 12, arc: 1.4, poise: false, knockScale: 0.7, spawn: 0.5, hurt: 0.35, clipAttack: 'Unarmed_Melee_Attack_Punch_A', clipFrom: 0.1, clipImpact: 0.5, clipTo: 1.2 },
   // The cave's Rock Elemental (elemental.py earth): floating slabs of sandstone, a little head crowned with a flame,
@@ -1313,13 +1316,13 @@ const MOBS: Record<Exclude<EnemyType, GuardianId | RivalType | GarrisonType>, En
   // The moss flayer (Steve, 2026-12-16: "the Warpwood moss flayers... a large elemental"; Classic's bog beasts, as Dire
   // Maul's Warpwood Moss Flayers): the tar beast's body plated in crimson bark (tarbeast.py, FORM=flayer), drawn bigger;
   // in Feralas' treant groves. A slow, heavy two-handed slam, staggers only when it means to.
-  bogbeast: { hp: 520, radius: 0.65, speed: 2.4, windup: 1.3, active: 0.1, recover: 0.85, cooldown: 1.9, reach: 1.8, damage: 25, arc: 1.7, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  bogbeast: { hp: 520, radius: 0.78, speed: 2.4, windup: 1.3, active: 0.1, recover: 0.85, cooldown: 1.9, reach: 2, damage: 25, arc: 1.7, poise: true, knockScale: 0.25, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   tarbeast: { hp: 260, radius: 0.8, speed: 2.4, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 16, arc: 1.6, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   fencreeper: { hp: 260, radius: 0.8, speed: 2.4, windup: 1.1, active: 0.1, recover: 0.75, cooldown: 1.7, reach: 2.0, damage: 16, arc: 1.6, poise: false, knockScale: 0.5, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // Mountain giants (scripts/blender/giant.py, a smooth stone body on KayKit's Barbarian rig): the red canyons' Rimrock
   // Giant, as Classic's sandstone giants of Desolace and the Badlands. An elite, not a boss: always alone and passive (Steve), very slow, a
   // huge overhead two-fisted slam with a long reach; barely moved by knockback. Can't be interrupted.
-  giant: { hp: 760, radius: 1.05, speed: 2.1, windup: 1.45, active: 0.12, recover: 0.95, cooldown: 2.1, reach: 2.7, damage: 32, arc: 1.9, poise: true, knockScale: 0.1, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
+  giant: { hp: 760, radius: 1.21, speed: 2.1, windup: 1.45, active: 0.12, recover: 0.95, cooldown: 2.1, reach: 2.9, damage: 32, arc: 1.9, poise: true, knockScale: 0.1, spawn: 0.6, hurt: 0.2, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   rockelemental: { hp: 330, radius: 0.75, speed: 2.4, windup: 1.25, active: 0.1, recover: 0.8, cooldown: 1.8, reach: 2.1, damage: 20, arc: 1.7, poise: true, knockScale: 0.3, spawn: 0.6, hurt: 0.25, clipAttack: '2H_Melee_Attack_Chop', clipFrom: 0.3, clipImpact: 0.78, clipTo: 1.4 },
   // The pirate cove's Water Elemental (elemental.py water): a heavy-shouldered body of sea water on a spout, crests
   // breaking off its shoulders and head, clawed hands, gold bracers; in the shallows in twos and threes, a hard punch.
@@ -1605,24 +1608,25 @@ export const BOUNTY = { kinds: ['collect', 'slay', 'wanted', 'boss'] as string[]
 export const RIFT = { quick: 0.2, blow: [[1, 0.7], [10, 0.7]] as [number, number][], level: 60, xp: 0.35, pack: 9, rare: 10, passive: 1, raid: 0.5, boss: 25, side: 0.45, other: [[1, 1.2], [2, 1.1], [4, 0.85], [11, 0.6]] as [number, number][], last: 0.75, half: 2, halfTo: 2, within: 8, hp: [1.25, 1.06, 1.039, 1.030] as const, hit: [1.4, 1.05, 1.018, 1.019] as const, steep: 5, late: 10, far: 40, gone: 1e9, packs: [15, 22, 40], beside: 12, bare: 14, notice: 12, clear: 13, tents: 3, inside: 80, near: [8, 10, 6.5, 12, 5] as readonly number[], step: 1.5, away: 3.5, tap: 5 };
 /** A quest's boss out in the zones no longer flinches at your blows either (Steve 2026-12-30, picking "Quest bosses stop flinching, tuned to stay fair"): how hard each of
  *  his own lands now that he gets to strike them all, [your level, times], straight between, `soft` × that on
- *  the classes who bore it worst, and `paced` × on a Mage with the global cooldown on. Measured: scripts/playtest/questboss.ts. */
-export const LAIR = { blow: [[1, 0.85], [15, 0.8], [30, 0.85], [45, 1]] as [number, number][], soft: { mage: 0.65, warlock: 0.7, shaman: 0.8, druid: 0.85 } as Partial<Record<import('./loot').ClassId, number>>, paced: 0.7 };
+ *  the classes who bore it worst, and `paced` × on a Mage with the global cooldown. Measured: scripts/playtest/questboss.ts. */
+export const LAIR = { blow: [[1, 0.85], [15, 0.8], [30, 0.85], [45, 1]] as [number, number][], soft: { mage: 0.65, warlock: 0.7, shaman: 0.8, druid: 0.85 } as Partial<Record<import('./loot').ClassId, number>>, paced: 0.85 };
 /** The classes against a dungeon's or raid's bosses: how many times as hard each hits them (its pet and bleeds too), and is hit by them.
- *  `early`: is hit up to Tier 0.5, in place of `taken`; `paced`: and × this with the global cooldown on, from Tier 0.5; `heal`: how much of its healing in the fight does it good.
+ *  `early`: is hit up to Tier 0.5, in place of `taken`; `paced`: and × this with the global cooldown, from Tier 0.5; `heal`: how much of its healing in the fight does it good.
  *  Measured 2026-12-30, once bosses no longer flinched (scripts/playtest/guardian.ts). */
-export const BOSS_CLASS: Partial<Record<import('./loot').ClassId | 'cat', { dealt?: number; taken?: number; early?: number; paced?: number; heal?: number }>> = { knight: { taken: 0.46 }, archer: { paced: 0.45, taken: 0.65 }, mage: { paced: 0.3, dealt: 0.95, taken: 0.6, early: 0.75 }, rogue: { taken: 0.6 }, priest: { paced: 0.75, dealt: 1.2, taken: 2.5, early: 1.4, heal: 0.3 }, warlock: { paced: 0.5, dealt: 1.1, taken: 0.68, early: 0.9 },
-  paladin: { dealt: 1.2, taken: 1.18, early: 1.3 }, shaman: { paced: 0.5, taken: 1.9, early: 0.8, heal: 0.35 }, druid: { paced: 0.8, taken: 1.75, early: 0.9, heal: 0.4 }, dreadknight: { dealt: 1.25, taken: 0.55, early: 1.2 }, cat: { dealt: 0.8, taken: 1.5, heal: 0.4 } };
+export const BOSS_CLASS: Partial<Record<import('./loot').ClassId | 'cat', { dealt?: number; taken?: number; early?: number; paced?: number; heal?: number }>> = { knight: { taken: 0.46 }, archer: { paced: 0.6, taken: 0.65 }, mage: { paced: 0.5, dealt: 0.95, taken: 0.6, early: 0.75 }, rogue: { taken: 0.6 }, priest: { paced: 0.85, dealt: 1.2, taken: 2.5, early: 1.4, heal: 0.3 }, warlock: { paced: 0.7, dealt: 1.1, taken: 0.68, early: 0.9 },
+  paladin: { paced: 0.8, dealt: 1.2, taken: 1.18, early: 1.3 }, shaman: { paced: 0.55, taken: 1.9, early: 0.8, heal: 0.35 }, druid: { paced: 0.8, taken: 1.75, early: 0.9, heal: 0.4 }, dreadknight: { dealt: 1.25, taken: 0.55, early: 1.2 }, cat: { dealt: 0.8, taken: 1.5, heal: 0.4 } };
 /** What a dungeon's bosses leave (Steve 2026-12-24: "Dungeons 1-59, final boss drops an epic. Sub bosses drop a rare. Dungeons 60+, final boss
  *  drops a token and set piece, sub bosses drop a non set epic"), always: the piece any of its set's, had already or not ("like in wow. Makes it
  *  that much sweeter the right piece drops"), and Tier 0's places the same ("anything with a set piece should drop from the final boss. Other bosses a standalone
- *  epic"). Since 2026-12-29 who leaves which piece is WoW's own (setDrops.ts; Steve: "Do they drop from the right sub bosses?"): the last boss one every time if any is his
- *  there, any other boss `piece` of the time besides what else he leaves (WoW's own is about one in five a class), and each kind its ordinary mobs have, `trash` of a time a full clear.
+ *  epic"). Since 2026-12-29 who leaves which piece is WoW's own (setDrops.ts; Steve: "Do they drop from the right sub bosses?"): the last boss, if any is his
+ *  there, `end` of the time (Steve 2026-12-30: "Don't guarantee a drop from the final boss either - so it gives the excitement whether your set has dropped like in wow - but keep tokens"; every time till then), any other boss `piece` of the time besides what else he leaves (WoW's own is about one in five a class). Bracers, belts and boots, `small` of the time,
+ *  a boss's or each kind the ordinary mobs have over a full clear (Steve 2026-12-30: "if the main pieces come easy those smaller items like bracers shouldn't be harder. It should match or be easier"; 0.2 till then).
  *  Where there's no set, any boss a rare, or an epic `epic`
  *  of the time (Steve, later that day: "have bosses drop a rare with a chance of an epic"). `price` tokens are a piece you
  *  choose, at the Meeting Stone ("So always progressing"; 4 since sets had bracers and belts, 5 before: about as many runs a set). `blue`: how much likelier the mobs' drops are blue, a step of `hard`; `coin`: how
  *  much more coin they carry, a step (both by `late` of a step past RIFT.late). `own`: how often what a boss leaves is a weapon, shield or armour of his
  *  own (bossLoot.ts) if he has one for you (the last of a place with a set leaves that besides its piece). */
-export const RIFT_LOOT = { price: 4, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.4, own: 0.75, piece: 0.2, trash: 0.2 };
+export const RIFT_LOOT = { price: 4, epic: 0.2, blue: 0.15, coin: 0.15, late: 0.4, own: 0.75, piece: 0.2, small: 0.35, end: 0.35 };
 
 /** Why nobody runs past everything in WoW (Steve 2026-12-25: "Consider how / why people don't speed run in wow. There's the daze debuff"):
  *  its mobs run faster than you do (8 yards a second to your 7), those in a dungeon never give up, and a blow from behind as you
@@ -1752,43 +1756,89 @@ export const PET = {
   regenAfter: 5, regen: 0.04, // its health comes back (a share of it a second) after this long unhurt
   getUp: 0.5,
   growl: 3, // the bear's: what's within this many m of its bite turns on it too
-  bleed: 0.15, // the raptor's: each bite's bleed, a share of the bite a tick (3 ticks, as Rend)
-  slow: 3, // the spider's: seconds its bite slows
-  stun: 1.1, // the boar's: its first bite on a target stuns
-  bolt: 18, // the Imp's firebolts, m/s
-  seduce: 2.5, // the Succubus's: seconds her first lash on each foe holds it charmed (still)
-  spellLock: 1.5, // the Felhunter's: its bites on a caster (a foe that fights from range) hit this much harder, and always interrupt
+  bolt: 18, // what it throws or breathes, m/s
+  near: 2.5, // m round what it bites that `all` and `wide` reach
+  mark: 6, // seconds `soften` and `weaken` last on what it bit
 };
-export type PetFamily = 'wolf' | 'bear' | 'cat' | 'boar' | 'raptor' | 'spider' | 'crab' | 'bat' | 'imp' | 'voidwalker' | 'succubus' | 'felhound' | 'searing' | 'thrall';
-/** Each family: its model (a mob of ours, drawn at `height`), from which mobs she can tame it (one slain is enough),
+/** What a family's bite does besides (docs/pets.md): any of these, each its own small rule in `bite` and `hurtPet` (sim.ts). */
+export interface PetTrait {
+  growls?: true; // everything within PET.growl of its bite turns on it too
+  opens?: number; // its first bite on each enemy holds it still this long, s (not a boss)
+  every?: number; // every so many bites hold it PET_STUN s
+  bleeds?: number; poisons?: number; // each bite's damage over time, a share of the bite a tick (3 ticks, as Rend)
+  slows?: number; // s
+  splash?: number; // another enemy near takes this share
+  all?: number; // every other near takes this share
+  wide?: true; // `slows`, `soften` and `weaken` are on every enemy near what it bites
+  soften?: number; // what it bites takes this much more from everything
+  weaken?: number; // what it bites hits this much softer
+  breaks?: true; // its bites break spells
+  caster?: number; // and hit whoever casts them this much harder
+  ramp?: { by: number; most: number }; // each bite running on one enemy, this much harder
+  spikes?: number; // this share of what it takes goes back
+  dodges?: number; // this many of the blows at it miss
+  heals?: number; // each bite gives you this share of your health
+  warps?: true; // at what it's after at once
+}
+export const PET_STUN = 1;
+export type BeastFamily = 'wolf' | 'bear' | 'cat' | 'boar' | 'raptor' | 'spider' | 'crab' | 'bat' | 'crocolisk' | 'carrion' | 'gorilla' | 'tallstrider' | 'scorpid' | 'turtle' | 'hyena' | 'birdofprey' | 'windserpent' | 'dragonhawk' | 'ravager' | 'warpstalker'
+  | 'sporebat' | 'netherray' | 'serpent' | 'moth' | 'wasp' | 'chimaera' | 'devilsaur' | 'silithid' | 'worm' | 'rhino' | 'corehound' | 'spiritbeast';
+export type PetFamily = BeastFamily | 'imp' | 'voidwalker' | 'succubus' | 'felhound' | 'searing' | 'thrall';
+/** Each family: its plainest look (a mob of ours; which others there are and who unlocks them: petLooks.ts), drawn at `height`,
  *  and its trait. hp, damage and speed multiply PET's; taken multiplies the damage it takes. */
-export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; from: EnemyType[]; height: number; radius: number; hp: number; damage: number; speed: number; taken: number; trait: string; demon?: true; level?: number; ranged?: number; totem?: true; raised?: true }> = {
-  wolf: { name: 'Wolf', model: 'wolf', from: ['wolf', 'canyonwolf', 'silvermane', 'worg'], height: 1.1, radius: 0.45, hp: 1, damage: 1, speed: 1.3, taken: 1, trait: 'Fast: keeps up with you anywhere' },
-  bear: { name: 'Bear', model: 'bear', from: ['bear', 'plaguebear'], height: 1.35, radius: 0.6, hp: 1.5, damage: 0.8, speed: 0.9, taken: 1, trait: 'Tough: more health, and its growl draws others near its bite' },
-  cat: { name: 'Cat', model: 'tiger', from: ['tiger', 'panther', 'lion', 'lioness', 'frostsaber'], height: 1.1, radius: 0.5, hp: 0.85, damage: 1.3, speed: 1.1, taken: 1, trait: 'Fierce: bites hardest' },
-  boar: { name: 'Boar', model: 'boar', from: ['boar', 'plagueboar', 'warboar'], height: 1.1, radius: 0.5, hp: 1.15, damage: 0.95, speed: 1, taken: 1, trait: 'Charges in: its first bite stuns' },
-  raptor: { name: 'Raptor', model: 'raptor', from: ['raptor', 'velociraptor'], height: 1.4, radius: 0.5, hp: 0.95, damage: 1.05, speed: 1.1, taken: 1, trait: 'Savage: its bites bleed' },
-  spider: { name: 'Spider', model: 'spider', from: ['spider', 'spiderlurker', 'tarantula'], height: 0.8, radius: 0.5, hp: 0.95, damage: 1, speed: 1, taken: 1, trait: 'Venomous: its bites slow' },
-  crab: { name: 'Crab', model: 'crab', from: ['crab'], height: 0.7, radius: 0.5, hp: 1.1, damage: 0.9, speed: 0.9, taken: 0.7, trait: 'Armoured: takes less from every blow' },
-  bat: { name: 'Bat', model: 'bat', from: ['bat', 'nightwing'], height: 1.2, radius: 0.45, hp: 0.85, damage: 1, speed: 1.2, taken: 1, trait: 'On the wing: each bite catches another nearby for half' },
-  // The Warlock's demons (summoned at his Slaughtered Lamb, not tamed: `from` is empty), each answering him from its
+export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; height: number; radius: number; hp: number; damage: number; speed: number; taken: number; does?: PetTrait; trait: string; exotic?: true; demon?: true; level?: number; ranged?: number; shot?: 'fireball' | 'lightning' | 'hex'; totem?: true; raised?: true }> = {
+  wolf: { name: 'Wolf', model: 'wolf', height: 1.1, radius: 0.45, hp: 1, damage: 1, speed: 1.3, taken: 1, trait: 'Keeps up with you anywhere' },
+  bear: { name: 'Bear', model: 'bear', height: 1.35, radius: 0.6, hp: 1.5, damage: 0.8, speed: 0.9, taken: 1, does: { growls: true }, trait: 'More health. Draws every enemy near its bite' },
+  cat: { name: 'Cat', model: 'tiger', height: 1.1, radius: 0.5, hp: 0.85, damage: 1.3, speed: 1.1, taken: 1, trait: 'Bites harder' },
+  boar: { name: 'Boar', model: 'boar', height: 1.1, radius: 0.5, hp: 1.15, damage: 0.95, speed: 1, taken: 1, does: { opens: 1.1 }, trait: 'Its first bite stuns' },
+  raptor: { name: 'Raptor', model: 'raptor', height: 1.4, radius: 0.5, hp: 0.95, damage: 1.05, speed: 1.1, taken: 1, does: { bleeds: 0.15 }, trait: 'Its bites bleed' },
+  spider: { name: 'Spider', model: 'spider', height: 0.8, radius: 0.5, hp: 0.95, damage: 1, speed: 1, taken: 1, does: { slows: 3 }, trait: 'Its bites slow' },
+  crab: { name: 'Crab', model: 'crab', height: 0.7, radius: 0.5, hp: 1.1, damage: 0.9, speed: 0.9, taken: 0.7, trait: 'Takes less damage' },
+  bat: { name: 'Bat', model: 'bat', height: 1.2, radius: 0.45, hp: 0.85, damage: 1, speed: 1.2, taken: 1, does: { splash: 0.5 }, trait: 'Its bites hit another enemy nearby for half' },
+  // The rest of WoW's (2026-12-30), each trait after its family's own ability there.
+  crocolisk: { name: 'Crocolisk', model: 'crocolisk', height: 0.7, radius: 0.6, hp: 1.2, damage: 0.9, speed: 0.95, taken: 1, does: { spikes: 0.3 }, trait: 'Hurts whatever strikes it' }, // (Bad Attitude)
+  carrion: { name: 'Carrion Bird', model: 'vulture', height: 1.4, radius: 0.5, hp: 1, damage: 0.95, speed: 1.1, taken: 1, does: { weaken: 0.06, wide: true }, trait: 'Enemies near its bite deal 6% less damage' }, // (Demoralizing Screech)
+  gorilla: { name: 'Gorilla', model: 'gorilla', height: 1.3, radius: 0.55, hp: 1.15, damage: 0.95, speed: 1, taken: 1, does: { breaks: true }, trait: 'Its blows interrupt spells' }, // (Pummel)
+  tallstrider: { name: 'Tallstrider', model: 'strider', height: 1.7, radius: 0.5, hp: 0.95, damage: 0.95, speed: 1.3, taken: 1, does: { dodges: 0.25 }, trait: 'Fast. Dodges one blow in four' }, // (Dust Cloud)
+  scorpid: { name: 'Scorpid', model: 'scorpid', height: 0.95, radius: 0.55, hp: 1, damage: 0.9, speed: 1, taken: 0.95, does: { poisons: 0.25 }, trait: 'Its stings poison' }, // (Scorpid Poison)
+  turtle: { name: 'Turtle', model: 'turtle', height: 1, radius: 0.6, hp: 1.15, damage: 0.8, speed: 0.85, taken: 0.6, trait: 'Takes far less damage' }, // (Shell Shield)
+  hyena: { name: 'Hyena', model: 'hyena', height: 1.1, radius: 0.45, hp: 0.95, damage: 0.95, speed: 1.15, taken: 1, does: { slows: 2, bleeds: 0.08 }, trait: 'Its bites slow and bleed' }, // (Tendon Rip)
+  birdofprey: { name: 'Bird of Prey', model: 'owl', height: 1.3, radius: 0.45, hp: 0.9, damage: 1, speed: 1.2, taken: 1, does: { weaken: 0.12 }, trait: 'Enemies it strikes deal 12% less damage' }, // (Snatch)
+  windserpent: { name: 'Wind Serpent', model: 'windserpent', height: 1.6, radius: 0.5, hp: 0.85, damage: 1, speed: 1.1, taken: 1, ranged: 8, shot: 'lightning', trait: 'Breathes lightning from range' }, // (Lightning Breath)
+  dragonhawk: { name: 'Dragonhawk', model: 'dragonhawk', height: 1.5, radius: 0.5, hp: 0.9, damage: 0.9, speed: 1.15, taken: 1, does: { all: 0.3 }, trait: 'Its fire burns every enemy nearby' }, // (Fire Breath)
+  ravager: { name: 'Ravager', model: 'ravager', height: 1.3, radius: 0.55, hp: 1, damage: 1, speed: 1.05, taken: 1, does: { every: 5 }, trait: 'Every fifth bite stuns' }, // (Ravage)
+  warpstalker: { name: 'Warp Stalker', model: 'warpstalker', height: 1, radius: 0.55, hp: 1.05, damage: 1, speed: 1, taken: 0.9, does: { warps: true }, trait: 'Warps to its target' }, // (Warp)
+  sporebat: { name: 'Sporebat', model: 'sporebat', height: 1.5, radius: 0.5, hp: 0.95, damage: 0.85, speed: 1, taken: 1, does: { soften: 0.02, wide: true }, trait: 'Enemies near its bite take 2% more damage' }, // (Spore Cloud)
+  netherray: { name: 'Nether Ray', model: 'netherray', height: 1.4, radius: 0.55, hp: 0.95, damage: 0.95, speed: 1.1, taken: 1, does: { breaks: true, caster: 1.25 }, trait: 'Its bites hit casters harder and interrupt spells' }, // (Nether Shock)
+  serpent: { name: 'Serpent', model: 'snake', height: 1.2, radius: 0.45, hp: 0.85, damage: 0.9, speed: 1, taken: 1, ranged: 8, shot: 'hex', does: { poisons: 0.12 }, trait: 'Spits poison from range' }, // (Poison Spit)
+  moth: { name: 'Moth', model: 'moth', height: 1.5, radius: 0.45, hp: 0.95, damage: 0.9, speed: 1.1, taken: 1, does: { heals: 0.006 }, trait: 'Its bites heal you' }, // (Serenity Dust)
+  wasp: { name: 'Wasp', model: 'silithidwasp', height: 1.5, radius: 0.5, hp: 0.9, damage: 0.9, speed: 1.2, taken: 1, does: { soften: 0.03 }, trait: 'Enemies it stings take 3% more damage' }, // (Sting)
+  // The exotic ones: Beast Mastery's in WoW, whose last talent is learnt at 60.
+  chimaera: { name: 'Chimaera', model: 'chimaera', height: 1.7, radius: 0.6, hp: 1, damage: 1, speed: 1.05, taken: 1, does: { all: 0.25, slows: 2, wide: true }, trait: 'Its frost hits and slows every enemy nearby', exotic: true, level: 60 }, // (Froststorm Breath)
+  devilsaur: { name: 'Devilsaur', model: 'trex', height: 1.9, radius: 0.65, hp: 1.1, damage: 1.1, speed: 1, taken: 1, does: { ramp: { by: 0.05, most: 6 } }, trait: 'Bites the same enemy harder each time', exotic: true, level: 60 }, // (Monstrous Bite)
+  silithid: { name: 'Silithid', model: 'silithidreaver', height: 1.3, radius: 0.6, hp: 1.1, damage: 1.05, speed: 1, taken: 0.95, does: { opens: 2, poisons: 0.1 }, trait: 'Its first bite webs an enemy still. Its bites poison', exotic: true, level: 60 }, // (Venom Web Spray)
+  worm: { name: 'Worm', model: 'borer', height: 1.4, radius: 0.55, hp: 1.25, damage: 0.95, speed: 0.95, taken: 1, does: { soften: 0.04 }, trait: 'Its acid makes an enemy take 4% more damage', exotic: true, level: 60 }, // (Acid Spit)
+  rhino: { name: 'Rhino', model: 'rhino', height: 1.7, radius: 0.7, hp: 1.5, damage: 0.95, speed: 0.95, taken: 0.95, does: { opens: 1.1, wide: true, growls: true }, trait: 'Its first bite stuns every enemy nearby, and draws them', exotic: true, level: 60 }, // (Stampede)
+  corehound: { name: 'Core Hound', model: 'corehound', height: 1.4, radius: 0.6, hp: 1.15, damage: 0.95, speed: 1, taken: 1, does: { all: 0.3, breaks: true }, trait: 'Its lava burns every enemy nearby and interrupts spells', exotic: true, level: 60 }, // (Lava Breath)
+  spiritbeast: { name: 'Spirit Beast', model: 'frostsaber', height: 1.2, radius: 0.5, hp: 1, damage: 1.2, speed: 1.2, taken: 1, does: { heals: 0.008 }, trait: 'Strikes harder and heals you', exotic: true, level: 60 }, // (Spirit Strike)
+  // The Warlock's demons (summoned at his Slaughtered Lamb, not tamed), each answering him from its
   // `level`, as WoW's: the Imp first, then the Voidwalker, the Succubus and the Felhunter (Steve, 2026-12-17). Drawn
   // as the mobs of theirs in Felwood.
-  imp: { name: 'Imp', model: 'imp', from: [], height: 0.8, radius: 0.4, hp: 0.7, damage: 1.15, speed: 1.1, taken: 1, trait: 'Throws firebolts from range; never draws enemies off you', demon: true, level: 1, ranged: 8 },
+  imp: { name: 'Imp', model: 'imp', height: 0.8, radius: 0.4, hp: 0.7, damage: 1.15, speed: 1.1, taken: 1, trait: 'Throws firebolts from range; never draws enemies off you', demon: true, level: 1, ranged: 8 },
   // The Shaman's Searing Totem: planted where he fights (it never moves; out of a fight it's at his side again), throwing
   // fire at his target within its reach; nothing fights it. Drawn as the red canyons' totem.
-  searing: { name: 'Searing Totem', model: 'golemling', from: [], height: 1, radius: 0.35, hp: 1, damage: 1.25, speed: 0, taken: 1, trait: 'Planted where he fights, it throws fire at his target', ranged: 12, totem: true },
+  searing: { name: 'Searing Totem', model: 'golemling', height: 1, radius: 0.35, hp: 1, damage: 1.25, speed: 0, taken: 1, trait: 'Planted where he fights, it throws fire at his target', ranged: 12, totem: true },
   // The Death Knight's thrall: a ghoul raised to fight beside him, up again after each fight.
-  thrall: { name: 'Ghoul', model: 'ghoul', from: [], height: 1.7, radius: 0.45, hp: 0.9, damage: 0.9, speed: 1.2, taken: 1, trait: 'Risen to fight at his side', raised: true },
-  voidwalker: { name: 'Voidwalker', model: 'voidwalker', from: [], height: 2.0, radius: 0.55, hp: 1.6, damage: 0.65, speed: 0.95, taken: 0.75, trait: 'The tank: takes less, and its threat draws everything near its target', demon: true, level: 10 },
-  succubus: { name: 'Succubus', model: 'succubus', from: [], height: 1.9, radius: 0.45, hp: 0.85, damage: 1.35, speed: 1.1, taken: 1, trait: 'Lash of Pain hits hardest; her first lash on each foe seduces it, holding it still', demon: true, level: 20 },
-  felhound: { name: 'Felhunter', model: 'felhound', from: [], height: 2.35, radius: 0.5, hp: 1.15, damage: 1, speed: 1.2, taken: 1, trait: 'Spell Lock: its bites hit casters harder and always break their spells', demon: true, level: 30 },
+  thrall: { name: 'Ghoul', model: 'ghoul', height: 1.7, radius: 0.45, hp: 0.9, damage: 0.9, speed: 1.2, taken: 1, trait: 'Risen to fight at his side', raised: true },
+  voidwalker: { name: 'Voidwalker', model: 'voidwalker', height: 2.0, radius: 0.55, hp: 1.6, damage: 0.65, speed: 0.95, taken: 0.75, does: { growls: true }, trait: 'The tank: takes less, and its threat draws everything near its target', demon: true, level: 10 },
+  succubus: { name: 'Succubus', model: 'succubus', height: 1.9, radius: 0.45, hp: 0.85, damage: 1.35, speed: 1.1, taken: 1, does: { opens: 2.5 }, trait: 'Lash of Pain hits hardest; her first lash on each foe seduces it, holding it still', demon: true, level: 20 },
+  felhound: { name: 'Felhunter', model: 'felhound', height: 2.35, radius: 0.5, hp: 1.15, damage: 1, speed: 1.2, taken: 1, does: { breaks: true, caster: 1.5 }, trait: 'Spell Lock: its bites hit casters harder and always break their spells', demon: true, level: 30 },
 };
 /** The Hunter's beasts, tamed from mobs she has slain. */
-export const PET_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => !PET_FAMILIES[f].demon && !PET_FAMILIES[f].totem && !PET_FAMILIES[f].raised);
+export const PET_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter((f): f is BeastFamily => !PET_FAMILIES[f].demon && !PET_FAMILIES[f].totem && !PET_FAMILIES[f].raised);
 /** The Warlock's demons. */
 export const DEMON_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => PET_FAMILIES[f].demon);
-/** The level a demon answers the Warlock from. */
+/** The level a demon answers the Warlock from, or an exotic beast the Hunter. */
 export const demonLevel = (f: PetFamily) => PET_FAMILIES[f].level ?? 1;
 
 /** Money (Steve, 2026-12-17: "Do mount, bags, training. Also have some mobs drop greys"), in copper: 100 copper a

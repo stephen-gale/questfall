@@ -1,0 +1,264 @@
+# The lone buildings, small camps, caves and islands WoW has besides its villages and towns (Steve 2026-12-30: "How were these missed, and what else could be missing still?").
+#
+#   @<zone>
+#   <x,y> <name> | <model> <model>@<e>,<s> ... .<small>      where it stands in WoW, in cells of our map (measured off WoW's own coordinates, never by eye);
+#                                                            the piece in the middle (no @), others by which way they lie (m east, south), small things put where there's room
+#   <x,y> ~<what it is> | ...                                one WoW gives no name: it stands there, and is no place to find
+#
+# Models are public/models/props/lm_<model>. `node scripts/wow-maps/outposts.mjs` finds each the nearest ground it can stand on and lays it out into
+# src/engine/villages.ts (and the named ones among their zone's marks). New ones go at the end of a zone's list.
+
+@alterac
+117.6,71.9 ~the gaol tower by Alterac Valley's way in | vh_gaoltower
+@arathi
+159.6,41.6 Drywhisker Gorge | vh_slabcave
+@badlands
+59.4,78.2 Camp Wurg | vh_ogrecamp
+@barrens
+115.1,75.6 Tidus Stair | pt_tepee pt_nhfire@5,1 pt_trbanner@7,-2
+90.5,57.6 ~an orc watchtower | pt_watch
+101.4,42.5 ~an orc's hut | pt_orchut
+82.4,55.4 ~a tall orc house | pt_twostorey
+72.2,42 ~an orc's hut and its tower | pt_watch pt_orchut@7,2
+74.5,19.5 ~a goblin's hut | pt_bbhouse1
+67.7,70.4 ~a Tauren's hut | pt_huta
+60.2,57 ~a Tauren's hut | pt_roundtent
+63,20.5 ~a tall orc house | pt_twostorey
+59.3,27.9 ~an orc pig farm | vh_orcpig
+58.9,16.8 ~an orc's hut | pt_orchut
+49,50.4 ~an orc pig farm | vh_orcpig
+45.8,23 ~an orc's hut | pt_orchut
+104.3,20.1 ~a Troll's tent | pt_trolstall
+76.3,72.8 ~the Kolkar's chief and his tents | vh_yurtchief vh_yurtlong@2,-0.7 vh_yurt@-2,0.7 vh_yurt@0.7,2 vh_yurt@-2,-2
+81.5,80.2 ~Kolkar tents | vh_yurt vh_yurt@2,0.6 vh_yurt@-1,2
+87.4,73.4 ~Kolkar tents | vh_yurt@-2,-2 vh_yurt@2,-1.2 vh_yurt@-2,2 vh_yurt@2,2
+78,63.8 ~Kolkar tents | vh_yurt@-2,0 vh_yurt@2,0.5
+57.6,72.6 ~a Kolkar tent | vh_yurt
+62.3,67.7 ~Kolkar tents | vh_yurtlong vh_yurt@2,0.9
+58.6,43 ~a Kolkar tent | vh_yurt
+51,70.3 ~Kolkar tents | vh_yurt@-2,-2 vh_yurt@2,-2 vh_yurt@-2,2 vh_yurt@2,1.6
+48.2,65 ~two Kolkar chiefs' tents | vh_yurtchief@-2,0 vh_yurtchief@2,0.4
+43.2,47 ~Kolkar tents | vh_yurtlong vh_yurt@2,-0.3 vh_yurt@-2,0.6 vh_yurt@1.7,2
+52.6,44.7 ~Kolkar tents | vh_yurt@-2,0 vh_yurt@2,0.5
+40.5,42 ~Kolkar tents | vh_yurt@-2,0.5 vh_yurt@2,-0.5
+55.1,40.5 ~Kolkar tents | vh_yurt@-2,-0.5 vh_yurt@2,0.5
+45.6,39.7 ~the Kolkar's chief and his tents | vh_yurtchief vh_yurt@-2,0.9 vh_yurt@2,-1.3 vh_yurt@2,1.3
+50.7,35.4 ~a Kolkar tent | vh_yurt
+@bladesedge
+47.8,36 Wyrmskull Tunnel | vh_skulltunnel
+21,41.4 Blackwing Coven | vh_crystalcave
+81.1,77 Bladespire Outpost | vh_ogrecamp pt_spears@6,0
+52.3,113.7 Southmaul Tower | vh_ogretower
+67.6,66.1 Dragons' End | dragon_skeleton
+103,55.9 Razaan's Landing | vh_ethcamp
+87.2,26.7 Soulgrinder's Barrow | vh_soulaltar
+64.3,45.5 Wyrmskull Bridge | vh_skullbridge
+@bloodmyst
+89.6,116.5 Middenvale | vh_bloodcrystals
+137.3,24.5 Talon Stand | dragon_skeleton
+32,59.5 Tel'athion's Camp | vh_tattertent
+146.3,11.5 Veridian Point | dragon_skeleton
+@borean
+59.4,56.1 Beryl Point | vh_beryl
+93.6,95.4 Farshire Lighthouse | vh_nhlight pt_nhstable@9,3
+104.5,21.9 North Point Station | vh_pumpstation
+104.1,39.6 South Point Station | vh_pumpstation
+94.5,26.4 West Point Station | vh_pumpstation
+82.1,32.7 Kaw's Roost | vh_kawdeck
+60.9,9.3 Ruins of Eldra'nath | vh_eldranath
+141.3,57.4 The Wailing Ziggurat | vh_wailing
+52.2,77.3 Warsong Farms Outpost | vh_warfarm
+49.1,76.8 Torp's Farm | vh_pigburst
+46.1,81.5 Warsong Granary | vh_pigruin
+55.2,69 Warsong Slaughterhouse | vh_pigruin
+61.1,15.8 Winterfin Retreat | murloc_hut murloc_hut@7,1 murloc_hut@-6,3 murloc_hut@2,7
+84.6,82.5 ~a gaol tower | vh_gaoltower
+@canyons
+149.8,68.2 Talondeep Path | vh_slabcave
+@cove
+110.5,139.7 Rethress Sanctum | vh_nagapagoda vh_nagashrine@8,2
+118.2,114.2 ~a naga pagoda | vh_nagapagoda
+35.1,111.9 ~a gaol tower | vh_gaoltower
+46.8,91.7 ~an orc watchtower | pt_watch
+@desolace
+32.9,13.3 Ranazjar Isle | fallen_columns
+97.3,85.3 Scrabblescrew's Camp | gn_hut pt_cartstall@6,2
+@dragonblight
+96.8,4.4 Ice Heart Cavern | vh_frostcave
+163.2,53.8 Thorson's Post | vh_siegewreck pt_dwtent@8,1 pt_dwcannon@-6,4
+111.4,27.8 7th Legion Front | pt_nhtents@-5,-2 pt_nhtents@5,-2 pt_hucannon@-3,5 pt_hucannon@4,5
+91.7,21.3 Nozzlerust Post | vh_nozzlerust
+153.4,67.1 ~two Wintergarde towers | pt_nhtowers@-6,0 pt_nhtowers@6,1
+159.5,51 ~a siege tower | vh_siegewreck
+@dunmorogh
+68.7,16.3 ~two dwarven hovels | pt_dwhovels@-5,0 pt_dwhovels@5,1
+@durotar
+77.5,75.1 ~an orc pig farm | vh_orcpig
+68.4,55.3 ~an orc's hut | pt_orchut
+61.6,137.9 ~a Troll's hut | pt_trolhut
+51.3,66.1 ~an orc watchtower | pt_watch
+24.5,57 ~an orc pig farm | vh_orcpig
+@dustwallow
+94.1,109.7 Nat's Landing | vh_natslanding
+@epl
+133.1,9.4 Mazra'Alor | troll_terrace
+110.3,57.9 ~a burnt farmhouse | pt_huburntd
+118.1,25.9 ~a burnt Troll hut | vh_trollburnt
+@eversong
+65.4,31.6 ~a Blood Elf house | pt_fwhouse
+@forest
+# (WoW's isles stand 24 cells past our map's west edge: brought in to the edge of our sea, each as far south as it is)
+10,137.4 Isle of Dread | marble_ruins fallen_columns@11,3
+10,115 Ruins of Solarsal | marble_ruins sentinel_post@11,3
+88.8,98 ~a Grimtotem camp | pt_tepee pt_huta@8,2 pt_hutc@-8,1 pt_gzcage@3,8
+@ghostlands
+154.9,17.8 ~an Amani hut | vh_amani
+108.3,33.4 ~an Amani hut | vh_amani
+@grizzly
+122.9,63.1 Duskhowl Den | vh_slabden
+111.2,76 Ashwood Post | vh_traptower
+63.5,82.7 Aspen Grove Post | vh_traptower
+49.5,94.7 Blackriver Logging Camp | pt_orchut pt_logpile@7,2
+164.4,35.9 Shadowfang Tower | vh_forsakentower
+38.9,41.6 Bonesnap's Camp | vh_bonesnap
+66.4,101.9 Forest's Edge Post | vh_traptower vh_trapcabin@7,2
+130.4,103 The Forgotten Overlook | vh_frozenlook
+138.8,48.5 Harkor's Camp | vh_harkor
+91.4,48.5 Heartwood Trading Post | vh_traptower vh_traplodge@-9,1
+145,71.4 Prospector's Point | vh_prospector
+21.8,89.8 Ruins of Drak'Zin | vh_jaderuin
+150.7,53.4 Ruins of Tethys | vh_jadestairs vh_jaderuin@-10,2
+106.9,61.5 White Pine Trading Post | vh_traptower
+24.7,55 Zim'bo's Hideout | vh_trollhut2
+104.9,32.7 ~a trappers' lodge and cabins | vh_traplodge vh_trapcabin@9,2 vh_trapcabin@-9,3
+39.3,75.6 ~a trappers' tower | vh_traptower
+27.4,107.9 ~a logging machine | vh_logger
+@haunted
+144.7,75.8 ~a farmhouse | pt_hufarmd
+@hellfire
+108.1,80 East Supply Caravan | vh_caravan
+100.8,51.2 Supply Caravan | vh_caravanh
+83.9,98.3 Zeppelin Crash | vh_zepcrash
+111.6,103.5 ~a siege tower | vh_siegetower
+104.4,60 ~two orc towers | vh_orcwatch@-5,0 vh_orcwatch2@5,1
+106.1,76.3 ~a ruined tower | vh_ruintower
+108.6,55.3 ~an orc watchtower | pt_watch
+83.7,76 ~a siege tower | vh_siegetower
+73.8,85.3 ~a siege tower | vh_siegetower
+@hinterlands
+40.5,91.7 Bogen's Ledge | vh_slabcave
+43.4,62.4 Shindigger's Camp | vh_shindigger
+59,44 ~a gnome's hut | gn_hut
+@howlingfjord
+117.2,58 Balejar Watch | vh_vrtower
+99.6,33.5 The Frozen Glade | vh_gladetree
+112.4,89.3 Ghostblade Post | vh_fktent
+57.2,14.9 Gjalerhorn | vh_vrhut
+109,53.2 Lydell's Ambush | vh_vrtent
+82.3,32.6 North Spear Tower | vh_vrtower
+66.6,100.7 Thorvald's Camp | vh_vrtent vh_vrbanner@5,2
+82.8,24.5 The Twisted Glade | vh_gladetree
+41.9,40.3 West Spear Tower | vh_vrtower
+@icecrown
+7.9,49.8 The Hidden Hollow | vh_goodden
+57.4,75 Blackwatch | vh_sctent
+92,82.1 Rise of Suffering | vh_sufferrise
+108.2,9.8 Deathspeaker's Watch | vh_sclean vh_scvat@6,2
+112.9,42.8 First Legion Forward Camp | vh_crushcamp
+134.5,56.2 The Pit of Fiends | vh_fiendpit
+130.4,24.4 Quel'Delar's Rest | vh_queldelar
+131.9,32.3 Silent Vigil | vh_dragonshrine
+@jungle
+68.6,30.9 Tkashi Ruins | vh_trollwalls
+83.4,149.6 Jaguero Isle | =sw_palm_3*2.4 =sw_palm_3*2.1@5,2 =sw_palm_3*2.6@-5,1 =sw_palm_3*2.2@1,-5 =sw_palm_3*2@-2,6
+122.6,67.7 ~a gnome's hut | gn_hut
+77.1,64.3 ~a Troll's hut | pt_trolhut
+@moonwood
+93.9,83.7 Greenpaw Village | furbolg_logs
+50.9,38.3 Ruins of Ordil'Aran | vh_eldranath
+70.1,95.4 Talondeep Path | vh_slabcave
+131.4,57.7 Xavian | satyrhold_nazzivian
+42.4,24.9 ~a tall Night Elf house | pt_nehouse
+@mulgore
+44.2,24.6 ~two goblin huts | pt_bbhouse1@-5,0 pt_bbhouse1@5,1
+@nagrand
+93.4,73.9 Abandoned Armory | vh_armory
+64.5,29.6 Northwind Cleft | od_fenpool
+@netherstorm
+46,90.4 Camp of Boom | vh_boomcamp
+58.1,53.1 Eco-Dome Skyperch | ecodome_garden
+83.6,100.7 Invasion Point: Destroyer | vh_felgate
+49.9,20.1 Invasion Point: Overlord | vh_felgate
+84.2,85.9 The Scrap Field | vh_scrapfield
+@peaks
+69.7,67.7 ~an orc forge | pt_orcsmith
+@plague
+96.5,32.3 ~a guard tower | pt_huwatch
+@plains
+41.8,57.7 ~two farmhouses | pt_hufarm@-6,0 pt_hufarm@6,2
+60.5,49.8 ~a farmhouse | pt_hufarm
+51.5,42 ~a farmhouse | pt_hufarm
+@shadowmoon
+83.4,106 Crimson Watch | vh_crimsonwatch
+128.1,58.3 ~siege towers at the Black Temple's gate | vh_siegetower vh_siegetower@-9,3 vh_siegetower@9,3 vh_siegewreck@2,11
+25.5,37 ~an orc tower | vh_orcwatch2
+@sholazar
+81.3,75.2 Lakeside Landing | vh_lakeside
+58.6,14.5 Spearborn Encampment | vh_spearborn
+@silithus
+119.8,17.2 Twilight's Run | vh_ambercave
+@snow
+123.8,108.3 Dun Mandarr | vh_dunmandarr vh_slabcavesnow@0,-9
+@stormpeaks
+20.2,111.6 Frostgrip's Hollow | vh_frostcave
+78.5,90.6 Gimorak's Den | vh_snowcave
+40,62 Mimir's Workshop | vh_titandoor
+122.9,64.8 Frostfloe Deep | vh_frostcave
+81.9,101.1 Frosthowl Cavern | vh_frostcave
+104.2,107.3 Hibernal Cavern | vh_frostcave
+135.3,71.7 The Howling Hollow | vh_frostcave
+37.8,104.9 Uldis | vh_titandoor
+115,85.6 Brann's Base-Camp | vh_branncamp
+55.8,109.7 The Broodmother's Nest | vh_rocnest
+160.2,106.2 Fjorn's Anvil | vh_fjornanvil
+49.1,107.1 Abandoned Camp | vh_abandoned
+64.1,103.6 The Frigid Tomb | vh_frigidtomb
+38.3,142.5 Torseg's Rest | vh_torseg
+30.7,70.2 Narvir's Cradle | vh_colossus
+@teldrassil
+90,99.5 ~a moonwell | grove_well
+72.2,67.2 ~a small Night Elf house | pt_nehouse
+@terokkar
+130.3,69.3 Allerian Post | pt_teltent pt_teltent@7,2
+68.3,120.9 Derelict Caravan | vh_derelict
+37.6,120.5 Sha'tari Base Camp | vh_shatent
+81,105.9 Writhing Mound | vh_writhing
+87.9,126.9 Netherweb Ridge | web_nest
+115.2,66.2 Stonebreaker Camp | vh_orcparasol
+149.7,59.8 Wayne's Refuge | vh_waynes
+@thousandneedles
+98.6,62.4 Weathered Nook | vh_slabcave
+125.3,97.6 Ironstone Camp | vh_ironstone
+129.5,131.4 Rustmaul Dig Site | dig_site
+@tirisfal
+109.9,42.1 Gunther's Retreat | pt_nhfire
+23.7,49.3 ~a guard tower | pt_huwatch
+@westfall
+111.6,119 ~a ruined mage tower | vh_magetowerd
+@wetlands
+39.3,103.9 ~a tall dwarven house | pt_dwhouseg
+31.4,106 ~a dwarven hovel and its stable | pt_dwhovelg pt_dwstablew@9,2
+@zangarmarsh
+33.1,97.6 Cenarion Watchpost | vh_centent
+18.4,58.1 Portal Clearing | vh_oldportal
+66.6,35.3 ~a Draenei pod | vh_drpod
+@zuldrak
+126,31.2 Dubra'Jin | vh_drakidol
+36,94.1 Crusader Forward Camp | vh_argentwreck
+94.4,69.5 Drak'Mabwa | vh_drakfrozen
+114.7,74.7 Heb'Drakkar | vh_drakgate
+99,93 Pools of Jin'Alai | vh_drakpool
+60.8,88.7 Pools of Zha'Jin | vh_drakpool
+54.2,123.3 Rageclaw Den | wolvar_domes
+103.7,63.6 Zim'Rhuk | vh_drakterrace
+141.1,52.5 Zol'Heb | vh_drakhall

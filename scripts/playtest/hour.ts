@@ -5,6 +5,7 @@ import { newGame, bountiesReady, isErrand, setStyle, trainerOf, flights, zoneLev
 import { zoneSeed } from '../../src/engine/world';
 import { CLASSES, starterGear, slotsFor, usable, type ClassId } from '../../src/engine/loot';
 import { ABILITIES, PROFESSIONS } from '../../src/engine/tuning';
+import { WAKING } from '../../src/engine/risen';
 import { xpToNext } from '../../src/engine/talents';
 import { parseProfile, buildOf, addItem, compare, equip, toTrain, trainPrice, trainNext, sellJunk } from '../../src/ui/profile';
 import { appendFileSync } from 'fs';
@@ -12,8 +13,9 @@ import { appendFileSync } from 'fs';
 if (process.env.CRAFTS) PROFESSIONS.on = true;
 const E = process.env, out = E.OUT ?? '/tmp/hour.jsonl', MAX = +(E.MAX ?? 60) * 60 / TICK, RACE = (E.RACE ?? (SIDE === 'horde' ? 'orc' : 'human')) as RaceId; // (RACE=: whose starting zone they wake in; SIDE= must be its side)
 for (const cls of (E.CL ?? CLASSES.join()).split(',') as ClassId[]) {
+  const risen = cls === 'dreadknight', HOME = risen ? WAKING.zone : RACE_HOME[RACE]; // (a Death Knight wakes in the Scarlet Enclave, on quests of their own: risen.ts)
   const t00 = Date.now(), pr: any = { ...parseProfile(null), cls, trained: [], ranks: {}, gold: 0, skills: [], worn: { ...starterGear(cls) }, bag: [] };
-  const seed = +(E.SEED ?? 3), P = new Play(newGame(seed, zoneSeed(homeSeed(seed, RACE), RACE_HOME[RACE]), { ...buildOf(pr), level: 1, xp: 0, bounty: true, lands: true, city: RACE_CITY[RACE] } as any));
+  const seed = +(E.SEED ?? 3), P = new Play(newGame(seed, zoneSeed(homeSeed(seed, RACE), HOME), { ...buildOf(pr), level: 1, xp: 0, bounty: true, ...(risen ? { risen } : { lands: true }), city: RACE_CITY[RACE] } as any));
   const got = { hand: 0, kill: 0, find: 0 }, lv: any[] = [], sum = { ...got }; let killLv = 0; // (XP by where it's from, each level's: handed in at the board, kills, places found; killLv: kills' XP so far, in levels)
   const quests: any[] = [], train: string[] = [], dry: string[] = []; const T: any = {}, mats: Record<string, number> = {}; let mark: any = null, items: string[] = [];
   const now = () => +(P.ticks * TICK / 60).toFixed(1);
@@ -30,11 +32,11 @@ for (const cls of (E.CL ?? CLASSES.join()).split(',') as ClassId[]) {
     return ev; };
   const walk = (to: any, near: number, secs = 90) => { for (let i = 0; i < secs / TICK && D(to, P.s.player.pos) > near; i++) P.toward(to, i); if (D(to, P.s.player.pos) > near) P.note('cannot reach', JSON.stringify(to)); };
   // Which zone next, as a player picks off the flight master's list: their race's own first, then a white one not been to if there is one; COL=green or red for those who like it otherwise.
-  const COL = E.COL ?? 'white', been = new Set<string>([RACE_HOME[RACE]]);
+  const COL = E.COL ?? 'white', been = new Set<string>([HOME]);
   const colour = (k: any) => con(zoneLevelOf(P.s, k), P.s.level), near = (k: any) => Math.abs(zoneLevelOf(P.s, k) - P.s.level);
   const pick = () => { const all = flights(P.s).filter(k => k !== 'town'), of = (c: string) => all.filter(k => colour(k) === c); let l = of(COL); if (!l.length) l = of('white'); if (!l.length) { P.note('no white zone', `L${P.s.level}`); l = all; }
     const fresh = l.filter(k => !been.has(k)); return (fresh.length ? fresh : l).sort((a, b) => near(a) - near(b))[0]; };
-  const zones: any[] = [`${RACE_HOME[RACE]} (1) L1 0m`]; let at: string = RACE_HOME[RACE];
+  const zones: any[] = [`${HOME} (1) L1 0m`]; let at: string = HOME;
   const fly = (k: any) => { mode = 'town'; walk(zone(P.s.worldSeed).flight.at, 3); mode = 'fly'; P.do({ fly: k }); for (let i = 0; i < 200 / TICK && P.s.player.flight; i++) P.do({}); if (zone(P.s.worldSeed).kind !== k) { P.note('never landed', k); throw 'time'; } };
   try { while (true) {
     mode = 'town';
@@ -48,6 +50,7 @@ for (const cls of (E.CL ?? CLASSES.join()).split(',') as ClassId[]) {
     if (zone(P.s.worldSeed).kind !== at) fly(at);
     for (let q = 0; q < 12; q++) {
       const g = P.s.givers.find(g => g.status === 'taken' && g.where === at);
+      if (!g && P.s.givers.some(g => g.risen)) break; // (sent to the trainer)
       if (!g) {
         mode = 'board'; const n = P.s.sets ?? 0; P.wait(0.6); walk(boardAt(P.s)!, 2.5); for (let i = 0; i < 6 && P.foe(); i++) P.play(20, () => !P.foe()); P.do({ board: at }); P.wait(4);
         if ((P.s.sets ?? 0) > n) { if (can() || pr.bag.length > 20 || colour(at) !== COL) break; P.do({ board: at }); P.wait(1); }

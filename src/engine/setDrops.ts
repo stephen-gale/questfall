@@ -2,6 +2,7 @@
 // make it consistent with other dungeons where they do exist"). From WoW's own drop tables (docs/set-drops.md); the pieces WoW's set never had are
 // marked so there and here, each left by what leaves that slot in the sets that do have it: a dungeon's trash its bracers and belt, a raid's early bosses
 // the small pieces. How often: RIFT_LOOT (tuning.ts). Tokens are still the last boss's alone.
+import { standIns } from './bossLoot';
 import { CLASSES, hasSet, SETS, type ClassId, type ItemKind, type SetTier } from './loot';
 import { GUARDIANS, type GuardianId } from './guardians';
 import { ORDER, type Step } from './rifts';
@@ -72,6 +73,8 @@ const dropsOf = (at: SetTier, cls: ClassId): SetDrop[] => {
     const who = r.who.split('+'), set = r.set ?? at;
     return who.flatMap(w => r.kinds.split(' ').filter(k => SETS[set][cls].pieces[k as ItemKind]).map((k): SetDrop => ({ who: w, set, kind: k as ItemKind, share: 1 / who.length, ...(r.needs ? { needs: r.needs } : {}) })));
   });
+  // (Where a class has no set, what stands in for its pieces, by who leaves those in WoW: a share each of one boss's odds, where several do.)
+  for (const [kind, a] of standIns(cls, at)) all.push(...a.from.map((who): SetDrop => ({ who, set: at, kind, share: 1 / a.from.length })));
   KNOWN.set(key, all); return all;
 };
 /** The pieces a boss (his id), a rare elite (rareId) or a place's ordinary mobs (`trash:<place>`) may leave a class at a step of the road. */

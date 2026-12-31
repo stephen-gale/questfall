@@ -32,8 +32,8 @@ function run(s: State, seconds: number, press: (tick: number) => AbilityId | nul
 const used = (ev: GameEvent[]) => ev.flatMap(e => e.type === 'ability' ? [e.id] : []);
 
 describe('presses', () => {
-  it('one made during another move goes off as soon as that ends', () => {
-    const r = run(fight('knight', 60), 0.8, k => k === 0 ? 'mortalstrike' : k === 3 ? 'heroic' : null);
+  it('one made during another move goes off as soon as the global cooldown is over', () => {
+    const r = run(fight('knight', 60), GCD.all + 0.3, k => k === 0 ? 'mortalstrike' : k === 3 ? 'heroic' : null);
     expect(used(r.events)).toEqual(['mortalstrike', 'heroic']);
   });
   it('is not kept for long: nothing goes off by itself well after', () => {
@@ -106,8 +106,8 @@ describe('the start', () => {
   it('the arrow leads round what stands between, not into it', () => {
     const z = zone(zoneSeed(zoneSeed(27, 'town'), 'haunted')), clear = (a: { x: number; z: number }, b: { x: number; z: number }) => { for (let k = 1; k <= 40; k++) if (!standable(z, { x: a.x + (b.x - a.x) * k / 40, z: a.z + (b.z - a.z) * k / 40 })) return false; return true; };
     let bent = 0;
-    for (let k = 0; k < 40; k++) {
-      const from = { x: 62 - (k % 8), z: -36 - Math.floor(k / 8) * 2 }, to = { x: from.x - 6, z: from.z - 9 };
+    for (let k = 0; k < 400; k++) {
+      const from = { x: -190 + (k % 20) * 20, z: -190 + Math.floor(k / 20) * 20 }, to = { x: from.x - 6, z: from.z - 9 };
       if (!standable(z, from) || clear(from, to)) continue;
       const d = detour(z, from, to); if (d === to) continue;
       bent++; expect(clear(from, d)).toBe(true);
@@ -116,19 +116,20 @@ describe('the start', () => {
   });
 });
 
-describe('the global cooldown, when switched on (Steve 2026-12-30)', () => {
-  const on: Input = { ...idle, paced: true };
+describe('the global cooldown, everywhere but Diablo mode (Steve 2026-12-30)', () => {
+  const off: Input = { ...idle, diablo: true };
   it('holds the next move for WoW\'s 1.5 s, the Rogue\'s for 1, and keeps a press made meanwhile', () => {
     for (const [cls, secs] of [['knight', GCD.all], ['rogue', GCD.rogue]] as [ClassId, number][]) {
       const id: AbilityId = cls === 'rogue' ? 'sinister' : 'heroic', at: number[] = []; let s = fight(cls, 20);
       expect(gcdOf(cls, s.style, true)).toBe(secs); expect(gcdOf(cls, s.style, undefined)).toBe(0);
-      for (let k = 0; k < 4 / TICK; k++) { const r = step(s, { ...on, ability: k % 12 === 0 ? id : null }); s = r.state; if (r.events.some(e => e.type === 'ability' && e.id === id)) at.push(k * TICK); }
+      for (let k = 0; k < 4 / TICK; k++) { const r = step(s, { ...idle, ability: k % 12 === 0 ? id : null }); s = r.state; if (r.events.some(e => e.type === 'ability' && e.id === id)) at.push(k * TICK); }
       expect(at.length, cls).toBeGreaterThan(1); for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1], cls).toBeGreaterThan(secs - 0.05);
     }
   });
-  it('eases enemies\' health while it\'s on, as hurt as they were, and gives it back', () => {
-    let s = fight('knight', 60); s.player.auto = false; s.enemies[0].hp = 5e5;
-    s = step(s, on).state; const eased = s.enemies[0]; expect(eased.maxHp).toBeLessThan(0.9e6); expect(eased.hp / eased.maxHp).toBeCloseTo(0.5, 2);
-    s = step(s, idle).state; expect(s.paced).toBeUndefined(); expect(Math.abs(s.enemies[0].maxHp - 1e6)).toBeLessThan(3); expect(s.enemies[0].hp / s.enemies[0].maxHp).toBeCloseTo(0.5, 2);
+  it('is gone in Diablo mode, enemies\' health up for the more moves, as hurt as they were, and back after', () => {
+    let s = step(fight('knight', 60), idle).state; s.player.auto = false; expect(s.paced).toBe(true);
+    const e = s.enemies[0]; e.camp = 0; e.maxHp = 1e6; e.hp = 5e5;
+    s = step(s, off).state; expect(s.paced).toBeUndefined(); expect(s.player.gcd).toBe(0); expect(s.enemies[0].maxHp).toBeGreaterThan(1.1e6); expect(s.enemies[0].hp / s.enemies[0].maxHp).toBeCloseTo(0.5, 2);
+    s = step(s, idle).state; expect(s.paced).toBe(true); expect(Math.abs(s.enemies[0].maxHp - 1e6)).toBeLessThan(3);
   });
 });

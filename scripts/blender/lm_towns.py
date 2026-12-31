@@ -149,31 +149,31 @@ def slabinn(name, st, top, seed, snow=False, cloth=None):
     return k
 COPPER = P('#8a5a34', '#a87448', 0.72, 0.25)
 
-def foothold():
+def foothold(name='lm_pt_foothold', st=WHITE, tiles=BLUE_R, wood=TIMBER, seed=814, door=P('#a04a28', '#b85e38', 0.85, 0.2), trees=True):
     """Theramore's Foothold Citadel: two square towers of smooth pale stone, drawn in as they rise, the right one the taller, timber up every
     corner and round their waists, under low blue roofs on brackets; between them a pedimented hall with a deep arch over a red door."""
-    k = Town('lm_pt_foothold', 814, WHITE); st = k.st; y = 1.2; F = y - 1.5
+    k = Town(name, seed, st); y = 1.2; F = y - 1.5
     def tower(X, h, w0=3.0, w1=2.2):
         q = k.mark(); W = lambda z: (w0 + (w1 - w0) * (1 - (1 - min(1, z / (h * 0.8))) ** 1.5)) / 2; zs = [0.4 + (h - 0.4) * i / 5 for i in range(6)]; k.box((w0 + 0.3, w0 + 0.3, 0.42), (0, 0, 0), paint=st.trim)
         k.mesh([(sx * W(z), sy * W(z), z) for z in zs for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [[4 * i + j, 4 * i + (j + 1) % 4, 4 * i + 4 + (j + 1) % 4, 4 * i + 4 + j] for i in range(5) for j in range(4)] + [[20, 21, 22, 23]], st.tones[2])
         for a in range(4):   # a few blocks standing proud of the smooth face, and the timbers
             m = k.mark(); [k.box((bw, 0.08, 0.5), (bx * W(z) , -W(z + 0.25) - 0.0, z), paint=st.tones[k.r.randrange(2)]) for z, bx, bw in ((0.75, -0.45, 0.8), (1.5, 0.4, 0.95), (h * 0.5, -0.3, 0.8), (h * 0.64, 0.35, 0.7), (h * 0.79, -0.2, 0.6))]
-            k.tube([(-W(z), -W(z), z) for z in zs], [0.17, 0.16, 0.15, 0.14, 0.14, 0.14], TIMBER, n=4); z = h * 0.38; k.box((W(z) * 2 + 0.34, 0.2, 0.2), (0, -W(z) - 0.08, z), paint=TIMBER)
-            [k.box((0.18, 0.2, 0.55), (dx * W(z), -W(z) - 0.12, z - 0.5), rot=(18, 0, 0), paint=TIMBER) for dx in (-0.55, 0.55)]; [k.box((0.17, 0.85, 0.2), (dx, -w1 / 2 - 0.3, h - 0.55), rot=(-36, 0, 0), paint=TIMBER) for dx in (-0.8, -0.27, 0.27, 0.8)]; k.group(m, rot=(0, 0, 90 * a))
-        k.box((w1 + 1.0, w1 + 1.0, 0.2), (0, 0, h), paint=TIMBER_D); k.hip(w1 + 1.0, w1 + 1.0, h + 0.18, 1.15, BLUE_R, rows=4, over=0.12); k.group(q, loc=(X, y - 0.1, 0))
+            k.tube([(-W(z), -W(z), z) for z in zs], [0.17, 0.16, 0.15, 0.14, 0.14, 0.14], wood, n=4); z = h * 0.38; k.box((W(z) * 2 + 0.34, 0.2, 0.2), (0, -W(z) - 0.08, z), paint=wood)
+            [k.box((0.18, 0.2, 0.55), (dx * W(z), -W(z) - 0.12, z - 0.5), rot=(18, 0, 0), paint=wood) for dx in (-0.55, 0.55)]; [k.box((0.17, 0.85, 0.2), (dx, -w1 / 2 - 0.3, h - 0.55), rot=(-36, 0, 0), paint=wood) for dx in (-0.8, -0.27, 0.27, 0.8)]; k.group(m, rot=(0, 0, 90 * a))
+        k.box((w1 + 1.0, w1 + 1.0, 0.2), (0, 0, h), paint=TIMBER_D); k.hip(w1 + 1.0, w1 + 1.0, h + 0.18, 1.15, tiles, rows=4, over=0.12); k.group(q, loc=(X, y - 0.1, 0))
     tower(-3.05, 5.7); tower(3.05, 6.9)
     k.house(3.4, 3.0, 0, 3.6, 5, at=(0, y), nw=5, nd=3, corners=False); k.box((3.5, 0.5, 0.22), (0, F, 3.45), paint=st.trim); [k.box((0.2, 0.3, 0.24), (-1.45 + i * 0.36, F - 0.12, 3.22), paint=st.foot) for i in range(9)]
-    k.prism([(-1.75, 3.65), (1.75, 3.65), (0, 4.85)], F - 0.12, F + 0.3, st.tones[2]); m = k.mark(); k.pitched(1.65, 3.8, 1.2, -1.6, 1.5, BLUE_R, rows=4, over=0.3); k.group(m, loc=(0, y, 0)); [k.box((0.17, 0.2, 0.2), (s * (0.3 + 0.32 * i), F - 0.2, 4.45 - i * 0.23), paint=st.foot) for s in (-1, 1) for i in range(4)]; k.box((0.34, 0.16, 0.42), (0, F - 0.16, 3.82), paint=st.foot)
+    k.prism([(-1.75, 3.65), (1.75, 3.65), (0, 4.85)], F - 0.12, F + 0.3, st.tones[2]); m = k.mark(); k.pitched(1.65, 3.8, 1.2, -1.6, 1.5, tiles, rows=4, over=0.3); k.group(m, loc=(0, y, 0)); [k.box((0.17, 0.2, 0.2), (s * (0.3 + 0.32 * i), F - 0.2, 4.45 - i * 0.23), paint=st.foot) for s in (-1, 1) for i in range(4)]; k.box((0.34, 0.16, 0.42), (0, F - 0.16, 3.82), paint=st.foot)
     for s in (-1, 1):
         for z in (0.75, 2.35): k.box((0.28, 0.2, 0.42), (s * 1.38, F - 0.02, z), paint=VOID); k.ball(0.14, (s * 1.38, F - 0.05, z + 0.42), scale=(1, 0.5, 1), paint=VOID, sub=1); k.box((0.42, 0.26, 0.12), (s * 1.38, F - 0.04, z + 0.55), paint=st.trim)
     for r, d, p in ((1.02, 0.55, st.trim), (0.78, 0.3, st.foot)):
         for i in range(9): t = math.pi * (i + 0.5) / 9; m = k.mark(); k.box((r * 0.4, d, 0.26), (0, 0, r - 0.02), paint=p); k.group(m, rot=(0, math.degrees(math.pi / 2 - t), 0)); k.group(m, loc=(0, F - d / 2 + 0.1, 1.55))
         for s in (-1, 1): k.box((0.26, d, 1.6), (s * (r + 0.11), F - d / 2 + 0.1, 0), paint=p)
-    k.prism([(math.cos(math.pi * i / 10) * 0.78, 1.55 + math.sin(math.pi * i / 10) * 0.78) for i in range(11)] + [(-0.78, 0), (0.78, 0)], F - 0.08, F + 0.1, st.tones[1]); k.box((0.95, 0.16, 1.85), (0, F - 0.12, 0.15), paint=P('#a04a28', '#b85e38', 0.85, 0.2)); k.box((0.05, 0.2, 1.85), (0, F - 0.13, 0.15), paint=IRON); [k.box((0.95, 0.2, 0.07), (0, F - 0.13, 0.15 + z), paint=IRON) for z in (0.4, 1.4)]
+    k.prism([(math.cos(math.pi * i / 10) * 0.78, 1.55 + math.sin(math.pi * i / 10) * 0.78) for i in range(11)] + [(-0.78, 0), (0.78, 0)], F - 0.08, F + 0.1, st.tones[1]); k.box((0.95, 0.16, 1.85), (0, F - 0.12, 0.15), paint=door); k.box((0.05, 0.2, 1.85), (0, F - 0.13, 0.15), paint=IRON); [k.box((0.95, 0.2, 0.07), (0, F - 0.13, 0.15 + z), paint=IRON) for z in (0.4, 1.4)]
     k.box((2.4, 1.6, 0.16), (0, F - 0.9, 0), paint=st.tones[0]); k.box((1.9, 0.5, 0.08), (0, F - 1.9, 0), paint=st.foot)
     for s in (-1, 1):   # the low wall before it, its posts, the city's shields and the cypresses
         k.box((2.7, 0.3, 0.5), (s * 2.6, F - 1.25, 0), paint=st.tones[1]); k.box((2.8, 0.38, 0.12), (s * 2.6, F - 1.25, 0.5), paint=st.trim); [k.box((0.36, 0.42, 0.78), (s * x, F - 1.25, 0), paint=st.tones[2]) for x in (1.3, 4.0)]
-        [k.cypress(s * x, F - 0.7, h) for x, h in ((1.75, 1.7), (4.35, 1.5))]
+        if trees: [k.cypress(s * x, F - 0.7, h) for x, h in ((1.75, 1.7), (4.35, 1.5))]
     return k
 
 def citadel(name, st, tiles, seed, flat=False, door=P('#a04a38', '#b85e48', 0.85, 0.2)):
@@ -256,7 +256,7 @@ def morganruin():
     for s in (-1, 1): k.box((0.8, 0.8, 1.5), (s * 3.0, -2.2, 0), paint=st.tones[1]); k.box((1.0, 1.0, 0.24), (s * 3.0, -2.2, 1.5), paint=st.trim); k.cyl(0.42, 0.55, 0.3, (s * 3.0, -2.2, 1.74), n=8, paint=st.foot)
     k.fire(-1.9, -3.0, 0.8); return k
 
-ALL = { 'senttower': senttower, 'lionspride': lionspride, 'lakehall': lambda: townhall('lm_pt_lakehall', Roof('#702018', '#5e1a14', '#461410'), WALLP, 803), 'darkhall': lambda: townhall('lm_pt_darkhall', DARK_R, GLOOMW, 804, GLASSG, GLASSG, wood=P('#4a4650', '#5c5862', 0.72, 0.3), stone=COLD),
+ALL = { 'senttower': senttower, 'lakehall': lambda: townhall('lm_pt_lakehall', Roof('#702018', '#5e1a14', '#461410'), WALLP, 803), 'darkhall': lambda: townhall('lm_pt_darkhall', DARK_R, GLOOMW, 804, GLASSG, GLASSG, wood=P('#4a4650', '#5c5862', 0.72, 0.3), stone=COLD),
     'southhall': lambda: townhall('lm_pt_southhall', OLD_R, GREYB, 805, belfry=True, wood=P('#665e54', '#786e62', 0.72, 0.3)),
     'thunderbrew': lambda: slabinn('lm_pt_thunderbrew', SLAB, SNOW, 806, True), 'stoutlager': lambda: slabinn('lm_pt_stoutlager', PALEST, Paint('#4c6a2a', top='#6e8a3a', dark=0.65, blotch=0.35), 812, cloth=REDCLOTH),
     'menethilkeep': lambda: citadel('lm_pt_menethilkeep', PALEST, SLATE_B, 813, True), 'foothold': foothold, 'nethergarde': nethergarde, 'lhchapel': lhchapel, 'thoriumtower': irontower_t, 'morganruin': morganruin }

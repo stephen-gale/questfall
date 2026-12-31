@@ -1,4 +1,5 @@
-import { GOBLIN_KITS, PACT_KITS, pactModel, SHARED_KITS, YARD } from './pactTowns';
+import { ALLIANCE_KITS, CAMP_KITS } from './allianceTowns';
+import { GOBLIN_KITS, HUMAN_CAMPS, HUMAN_KITS, modelOf, PACT_KITS, pactModel, SHARED_KITS, YARD } from './pactTowns';
 import { describe, expect, it } from 'vitest';
 import { hasQuests, MAPS, type ZoneId } from './maps';
 import { mapFor, PACT_TOWNS, questsFor } from './maps/pact';
@@ -15,6 +16,7 @@ import { run } from './testkit';
 import type { Enemy, State } from './types';
 import { route } from './nav';
 import { doorOf, inTown, SETTLEMENT } from './town';
+import { TOWN_MORE } from './townMore';
 import { collide, standable, zone, ZONES, zoneSeed, type WildKind } from './world';
 
 const HOME = seedFor(1234, 'horde'), city = zone(zoneSeed(HOME, 'town')), at = (k: WildKind) => zone(zoneSeed(HOME, k));
@@ -48,7 +50,7 @@ it("the other side's towns, and the Alliance's landings in the Horde's country, 
     const m = mapFor(k, side); if (m === MAPS[k]) continue;
     for (const at of [m.settle, ...(m.rival ? [m.rival.at] : [])]) {
       const far = (x: number, y: number, r: number) => Math.max((Math.abs(x - at[0]) * 4 - r) - SETTLEMENT.wide / 2, (Math.abs(y - at[1]) * 4 - r) - SETTLEMENT.deep / 2);
-      for (const [name, kind, x, y] of m.marks) if (kind) expect(far(x, y, markRadius(kind)), `${side} ${k}: ${name}`).toBeGreaterThan(-1);
+      for (const [i, [name, kind, x, y]] of m.marks.entries()) if (kind) expect(far(x, y, markRadius(kind, k, m.marks.slice(0, i).filter(q => q[1] === kind).length)), `${side} ${k}: ${name}`).toBeGreaterThan(-1);
       expect(far(...m.lair, 12), `${side} ${k}: lair`).toBeGreaterThan(-1);
     }
     if (m.rival) expect(Math.abs(m.rival.at[0] - m.settle[0]) * 4 > SETTLEMENT.wide + 8 || Math.abs(m.rival.at[1] - m.settle[1]) * 4 > SETTLEMENT.deep + 8, `${side} ${k}: the towns`).toBe(true);
@@ -66,7 +68,7 @@ describe("the Horde's towns", () => {
       const m = mapFor(k, 'horde'), a = PACT_TOWNS[k]!.at;
       if (typeof a === 'string') expect(MAPS[k].marks.some(q => q[0] === a), `${k} ${a}`).toBe(true);
       const far = (x: number, y: number, r: number) => Math.max((Math.abs(x - m.settle[0]) * 4 - r) - SETTLEMENT.wide / 2, (Math.abs(y - m.settle[1]) * 4 - r) - SETTLEMENT.deep / 2);
-      for (const [name, kind, x, y] of m.marks) if (kind) expect(far(x, y, markRadius(kind)), `${k}: ${name}`).toBeGreaterThan(-1);
+      for (const [i, [name, kind, x, y]] of m.marks.entries()) if (kind) expect(far(x, y, markRadius(kind, k, m.marks.slice(0, i).filter(q => q[1] === kind).length)), `${k}: ${name}`).toBeGreaterThan(-1);
       expect(far(...m.lair, 12), `${k}: lair`).toBeGreaterThan(-1);
       expect(m.settle[0], k).toBeGreaterThan(8); expect(m.settle[1], k).toBeGreaterThan(6); expect(m.w - m.settle[0], k).toBeGreaterThan(8); expect(m.h - m.settle[1], k).toBeGreaterThan(6);
     }
@@ -80,22 +82,23 @@ describe("the Horde's towns", () => {
       expect(z.camps.every(c => Math.abs(c.x - t.x) > t.wide / 2 || Math.abs(c.z - t.z) > t.deep / 2), k).toBe(true);
     }
   }, 120000);
-  it('are built of their own people\'s buildings (docs/horde-towns.md), every one standing and every one a model', () => {
+  it('are built of their own people\'s buildings (docs/horde-towns.md, docs/alliance-towns.md, docs/human-towns.md), every one standing and every one a model', () => {
     const models = import.meta.glob('../../public/models/props/lm_*.glb');
-    for (const [k, kit] of Object.entries({ ...GOBLIN_KITS, ...SHARED_KITS, ...PACT_KITS })) {
-      const p = at(k as WildKind).town!.pieces, count = (kind: string) => p.filter(q => q.kind === kind).length;
+    const all = [...Object.entries({ ...GOBLIN_KITS, ...SHARED_KITS, ...PACT_KITS }).map(([k, kit]) => ({ k, kit, side: 'horde' as const })), ...Object.entries({ ...ALLIANCE_KITS, ...CAMP_KITS, ...HUMAN_KITS }).map(([k, kit]) => ({ k, kit, side: 'alliance' as const })), ...Object.entries(HUMAN_CAMPS).map(([k, kit]) => ({ k, kit, side: 'alliance' as const }))];
+    for (const { k, kit, side } of all) {
+      const p = (side === 'horde' ? at(k as WildKind) : zone(zoneSeed(seedFor(1234, side), k as WildKind))).town!.pieces, count = (kind: string) => p.filter(q => q.kind === kind).length;
       const built = [...kit.halls, ...kit.homes];
       for (const id of built) expect(count(`t_home_pt${id}`), `${k} ${id}`).toBe(built.filter(x => x === id).length);
       for (const w of kit.watch ?? []) expect(count(`t_watch_pt${w}`), `${k} ${w}`).toBeGreaterThan(0);
       for (const [kind] of [kit.heart, ...(kit.about ?? [])]) expect(count(kind), `${k} ${kind}`).toBeGreaterThan(0);
-      expect(p.filter(q => q.kind.slice(6) in YARD).length, `${k}: things about its yards`).toBeGreaterThanOrEqual(7);
+      expect(p.filter(q => q.kind.slice(6) in YARD || kit.yard.some(y => modelOf(y) === q.kind) || (TOWN_MORE[`${k}/${side}`] ?? []).some(m => m[0] === q.kind)).length, `${k}: things about its yards`).toBeGreaterThanOrEqual(7);
       for (const q of p) { const m = pactModel(q.kind) ?? (q.kind.startsWith('lm_pt_') ? q.kind : ''); if (m) expect(`../../public/models/props/${m}.glb` in models, m).toBe(true); }
     }
   }, 120000);
   it("gives quests in every zone but the Alliance's own country, and a new character's in his", () => {
     const s = newGame(1, zoneSeed(HOME, 'town'), { level: 1, xp: 0, bounty: true });
     for (const k of ZONES) if (hasQuests(k)) { if (questsFor(k, 'horde')) expect(zoneQuests(s, k).length, k).toBeGreaterThanOrEqual(3); else expect(zoneQuests(s, k)).toEqual([]); }
-    expect(ZONES.filter(k => questsFor(k, 'horde') && hasQuests(k) && con(zoneLevelOf(s, k), 1) === 'white').sort()).toEqual(['durotar', 'eversong', 'mulgore', 'tirisfal']);
+    expect(ZONES.filter(k => questsFor(k, 'horde') && hasQuests(k) && k !== 'enclave' /* (the Death Knights') */ && con(zoneLevelOf(s, k), 1) === 'white').sort()).toEqual(['durotar', 'eversong', 'mulgore', 'tirisfal']);
   });
 });
 
