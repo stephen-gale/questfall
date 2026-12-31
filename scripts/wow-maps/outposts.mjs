@@ -9,7 +9,7 @@ import { getBounds } from '@gltf-transform/functions';
 import { MeshoptDecoder } from 'meshoptimizer';
 const C = 4, LANE = 1.8, FAR = 16, OUT = 'src/engine/villages.ts', only = process.argv.slice(2), FILES = ['data', 'outland', 'northrend', 'newlands'].map(f => `src/engine/maps/${f}.ts`);
 /** Landmarks named at one spot of wide ground, which an outpost may stand on: a lake, a field, a plain. */
-const WIDE = /^(tarpit|waterhole)$/;
+const CAVE = /cave|titandoor|skulltunnel|slabden|goodden/, WIDE = /^(tarpit|waterhole)$/;
 const Z = {}; let z; for (const l of readFileSync('scripts/wow-maps/outposts.txt', 'utf8').split('\n')) {
   if (l[0] === '@') { z = Z[l.slice(1).trim()] ??= []; continue; } const m = /^([\d.]+),([\d.]+) (~?)(.+?) \| (.+)$/.exec(l); if (!m) continue;
   z.push({ x: +m[1], y: +m[2], lone: !!m[3], name: m[4], pieces: m[5].split(' ').map(w => { const [k, at] = w.split('@'), [n, s] = k.split('*'), [e, t] = (at ?? '0,0').split(',').map(Number); return { m: n[0] === '=' ? n.slice(1) : `lm_${n}`, k: +(s ?? 1), x: e, z: t }; }) });
@@ -25,7 +25,9 @@ const lines = [...readFileSync(OUT, 'utf8').matchAll(/^  (\w+): \{.*\},$/gm)].fi
 const n1 = x => +x.toFixed(1), n2 = x => +x.toFixed(2);
 for (const [zone, posts] of Object.entries(Z)) {
   if (only.length && !only.includes(zone)) continue;
-  const names = new Set(posts.filter(p => !p.lone).map(p => p.name)), strip = M => ({ ...M, marks: M.marks.filter(m => m[1] !== 'outpost') }), sides = ['alliance', 'horde'].map(s => strip(mapFor(zone, s))), M = sides[0], W = M.w, H = M.h, L = sides.map(m => layMap(m, zoneSeed(1, zone), markRadius, undefined, zone));
+  const names = new Set(posts.filter(p => !p.lone).map(p => p.name)), strip = M => ({ ...M, marks: M.marks.filter(m => m[1] !== 'outpost') }), sides = ['alliance', 'horde'].map(s => strip(mapFor(zone, s))), M = sides[0], W = M.w, H = M.h, open_ = posts.filter(p => !CAVE.test(p.pieces[0].m)), keys = open_.map((p, i) => { VILLAGES[`~${i}`] = { r: 5, at: `${zone}/outpost/~${i}`, spot: [p.x, p.y], pieces: [] }; return `~${i}`; });
+  // (Laid out with room kept at WoW's own spot for each, so no road of ours is drawn over it.)
+  const L = sides.map(m => layMap(m, zoneSeed(1, zone), (k, z, n) => k === 'outpost' ? 5 + 4 * (open_[n].pieces.length - 1) : markRadius(k, z, n), undefined, zone)); for (const k of keys) delete VILLAGES[k];
   const has = (set, x, y) => set.has(`${x + L[0].box.cx0},${y + L[0].box.cz0}`), m2 = ([x, y]) => [(x - W / 2) * C, (y - H / 2) * C];
   const taken = sides.flatMap(m => { const seen = {}; return m.marks.filter(q => q[1]).map(q => { const nth = seen[q[1]] = (seen[q[1]] ?? -1) + 1; const [x, z] = m2([q[2], q[3]]); return { x, z, r: WIDE.test(q[1]) ? 4 : markRadius(q[1], zone, nth), name: q[0] }; }); });
   const towns = sides.flatMap((m, i) => [[L[i].yard, m.sett], ...(L[i].rival ? [[L[i].rival.yard, m.rival.name]] : [])].map(([t, n]) => ({ x: t.x, z: t.z, w: sizeOf(n).wide / 2, d: sizeOf(n).deep / 2 })));
@@ -38,7 +40,7 @@ for (const [zone, posts] of Object.entries(Z)) {
       const a = rect(P[i]), b = rect(P[j]), ox = Math.min(a[1], b[1]) - Math.max(a[0], b[0]) + LANE, oz = Math.min(a[3], b[3]) - Math.max(a[2], b[2]) + LANE; if (ox <= 0.01 || oz <= 0.01) continue; moved = true;
       const dx = P[j].x - P[i].x, dz = P[j].z - P[i].z, across = Math.abs(dx) / (Math.abs(dz) + 0.01) > 0.6; if (across) { P[j].x += Math.sign(dx || 1) * ox / 2; P[i].x -= Math.sign(dx || 1) * ox / 2; } else { P[j].z += Math.sign(dz || 1) * oz / 2; P[i].z -= Math.sign(dz || 1) * oz / 2; } } if (!moved) break; }
     const R0 = P.map(rect), cx = (Math.min(...R0.map(r => r[0])) + Math.max(...R0.map(r => r[1]))) / 2, cz = (Math.min(...R0.map(r => r[2])) + Math.max(...R0.map(r => r[3]))) / 2; for (const q of P) { q.x -= cx; q.z -= cz; }
-    const R = Math.max(5, Math.ceil(Math.max(...P.flatMap(q => { const r = rect(q); return [[r[0], r[2]], [r[0], r[3]], [r[1], r[2]], [r[1], r[3]]].map(([x, z]) => Math.hypot(x, z)); })) * 0.94 + 0.6)), cave = /cave|titandoor|skulltunnel|slabden|goodden/.test(P[0].m), c = R / C;
+    const R = Math.max(5, Math.ceil(Math.max(...P.flatMap(q => { const r = rect(q); return [[r[0], r[2]], [r[0], r[3]], [r[1], r[2]], [r[1], r[3]]].map(([x, z]) => Math.hypot(x, z)); })) * 0.94 + 0.6)), cave = CAVE.test(P[0].m), c = R / C;
     let best = null;
     for (let j = -FAR * 2; j <= FAR * 2; j++) for (let i = -FAR * 2; i <= FAR * 2; i++) {
       const x = p.x + i / 2, y = p.y + j / 2, off = Math.hypot(i, j) / 2; if (off > FAR || x < c + 2.2 || y < c + 2.2 || x > W - c - 2.2 || y > H - c - 2.2 || (best && off > best.cost)) continue;
@@ -49,7 +51,7 @@ for (const [zone, posts] of Object.entries(Z)) {
         if (d < c + 0.9 && L.some(l => has(l.road, u, v) || has(l.deck, u, v))) { bad = true; break; } if (d > c + 0.3) continue;
         n++; if (has(L[0].deep, u, v)) wet += 2.5; else if (has(L[0].lava, u, v)) wet += 4; else if (has(L[0].water, u, v)) wet++; else if (!has(L[0].open, u, v) && !has(L[0].woods, u, v)) { rock++; if (v + 0.5 < y) back++; }
       }
-      if (bad) continue; cost += wet / n * 7 + (cave ? (rock - back) / n * 6 - back / n * 3 + 1.5 : rock / n * 4.5);
+      if (bad) continue; cost += wet / n * 11 + (cave ? (rock - back) / n * 6 - back / n * 3 + 1.5 : rock / n * 4.5);
       if (!best || cost < best.cost) best = { x, y, cost, off, rock: rock / n, wet: wet / n };
     }
     if (!best) { console.log(`NO ROOM   ${zone} ${p.name}`); continue; }

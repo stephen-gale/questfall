@@ -2552,7 +2552,7 @@ async function start() {
     const demons = profile.cls === 'warlock', lvl = ABILITIES.pet.level, slain = getStats();
     const ready = demons || (profile.level >= lvl && rankOf(profile, 'pet') > 0), untrained = profile.level >= lvl && !ready;
     const mineOf = (f: PetFamily) => profile.pet === f || (demons && f === 'imp' && !(profile.pet && PET_FAMILIES[profile.pet]?.demon && demonHeld(profile, profile.pet))); // (the Warlock's Imp till he summons another)
-    const has = (l: PetLook) => lookUnlocked(l, slain) || isOut(l), isOut = (l: PetLook) => profile.pet === l.family && (petLook(profile.petLook)?.family === l.family ? profile.petLook === l.id : l.model === PET_FAMILIES[l.family].model); // (hers already, from before each beast was counted)
+    const has = (l: PetLook) => lookUnlocked(l, slain) || isOut(l), isOut = (l: PetLook) => profile.pet === l.family && (petLook(profile.petLook)?.family === l.family ? petLook(profile.petLook) === l : l.model === PET_FAMILIES[l.family].model); // (hers already, from before each beast was counted)
     const oldEnough = (f: PetFamily) => profile.level >= demonLevel(f), got = (f: PetFamily) => looksOf(f).filter(has);
     const tameThis = (which: string) => { pendingTame = which; overlay.classList.remove('on', 'page'); inRun = false; paused = false; last = performance.now(); setTimeout(keepRun, 0); };
     if (open) {

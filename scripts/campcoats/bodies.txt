@@ -182,15 +182,6 @@ thousandneedles silithid silithidinvader  # Silithid Searcher 11144
 silithus silithid hazzalitunneler  # Hive'Ashi Worker 12151
 desert silithid silithidwasp  # Hazzali Wasp 482
 moonwood tideseer blackfathomoracle  # Blackfathom Oracle 4976
-silverpine brute ravenclawchampion  # Ravenclaw Champion 732
-tirisfal brute crackedskullsoldier  # Cracked Skull Soldier 535
-epl brute scourgewarder  # Scourge Warder 612
-razorfendowns brute splinterbonecenturion  # Splinterbone Centurion 7848
-silverpine minion ravenclawguardian  # Ravenclaw Guardian 370
-epl minion scourgechampion  # Scourge Champion 7847
-crypt minion risenguard  # Risen Guard 7848
-dragonblight minion dreadboneinvader  # Dreadbone Invader 7848
-ghostlands minion dreadbonesentinel  # Dreadbone Sentinel 733
 razorfendowns skelmage splinterbonecaptain  # Splinterbone Captain 7847
 dragonblight zombie skelmage_cursed  # Risen Wintergarde Mage 1245
 epl mossflayer skelmage_cursed  # Dread Weaver 11396
@@ -321,3 +312,64 @@ azuremyst bloodelf !  # Blood Elf Scout 16247
 bloodfurnace felorccaster !  # Shadowmoon Warlock 17137
 blacktemple felorccaster !  # Shadowmoon Deathshaper 21373
 sunwell eredar !  # Shadowsword Deathbringer 23475
+borean wolf saberworg/worg  # Tundra Wolf 22044
+howlingfjord wolf fanggoreworg/worg  # Fanggore Worg 22003
+grizzly wolf fanggoreworg/worg  # Fanggore Worg 22003
+stormpeaks wolf frostworg/worg  # Frostworg 26331
+icecrown wolf fanggoreworg/worg  # Sentry Worg 22003
+crystalsong wolf saberworg/worg  # Sinewy Wolf 24235
+grizzly worg saberworg/worg  # Graymist Hunter 24235
+utgardekeep worg fanggoreworg/worg  # Savage Worg 22088
+utgardepinnacle worg frostworg/worg  # Bloodthirsty Tundra Wolf 22089
+grizzly frostsaber saberworg/worg  # Duskhowl Prowler 22042
+crypt zombie northghoul/ghoul  # Reanimated Corpse 25527
+borean ghoul enkilahghoul/ghoul  # En'kilah Ghoul 24992
+howlingfjord ghoul decomposingghoul/ghoul  # Decomposing Ghoul 24998
+dragonblight ghoul mindlessghoul/ghoul  # Mindless Ghoul 24994
+zuldrak ghoul mindlessghoul/ghoul  # Decaying Ghoul 28283
+utgardekeep ghoul enkilahghoul/ghoul  # Tunneling Ghoul 25399
+draktharon ghoul mindlessghoul/ghoul  # Ghoul Tormentor 24994
+culling ghoul northghoul/ghoul  # Ravenous Ghoul 24993
+pitofsaron ghoul enkilahghoul/ghoul  # Hungering Ghoul 24992
+hallsofreflection ghoul northghoul/ghoul  # Raging Ghoul 24993
+naxxramas ghoul decomposingghoul/ghoul  # Plagued Ghoul 24998
+silverpine brute skelguard/brute  # Ravenclaw Champion 732
+tirisfal brute skelguard/brute  # Cracked Skull Soldier 535
+epl brute scourgewarder/brute  # Scourge Warder 612
+razorfendowns brute skelguard/brute  # Splinterbone Centurion 7848
+silverpine minion ravenclawguard/minion  # Ravenclaw Guardian 370
+epl minion ravenclawguard/minion  # Scourge Champion 7847
+crypt minion skelguard/minion  # Risen Guard 7848
+dragonblight minion skelguard/minion  # Dreadbone Invader 7848
+ghostlands minion skelguard/minion  # Dreadbone Sentinel 733
+icecrown zombie bonesoldier_a/minion  # Reanimated Crusader 26851
+icecrown brute bonesoldier_b/brute  # Skeletal Footsoldier 27870
+icecrowncitadel brute bonesoldier_c/brute  # Ancient Skeletal Soldier 30616
+pitofsaron minion bonesoldier_d/minion  # Wrathbone Laborer 30364
+hellfire borer sandworm/borer  # Marauding Crust Burster 16395
+bladesedge borer sandworm/borer  # Greater Crust Burster 15774
+shadowmoon borer sandworm/borer  # Nethermine Burster 16395
+terokkar borer bonecrawlerworm/borer  # Bone Crawler 20617
+hellfire imp felimp/imp  # Flamewaker Imp 18878
+bladesedge imp scorchimp/imp  # Scorch Imp 16890
+shadowmoon imp cabalfamiliar/imp  # Deathforge Imp 16889
+bloodfurnace imp felimp/imp  # Hellfire Imp 16888
+shadowlab imp cabalfamiliar/imp  # Cabal Familiar 18038
+zangarmarsh basilisk gazerbasilisk/basilisk  # Ironspine Gazer 19163
+terokkar basilisk marshbasilisk/basilisk  # Dampscale Basilisk 16876
+bladesedge basilisk scaldedbasilisk/basilisk  # Scalded Basilisk 16877
+netherstorm basilisk craghidebasilisk/basilisk  # Craghide Basilisk 19695
+zangarmarsh threshadon gazerbasilisk/basilisk  # Marshrock Threshalisk 16879
+crystalsong scalebane dragonguard/dragonspawn  # Azure Scalebane 25195
+oculus dragonspawn dragonguard/dragonspawn  # Azure Inquisitor 25195
+violethold dragonspawn dragonguard/dragonspawn  # Azure Invader 25226
+dragonblight shadowmage dragonguard/dragonspawn  # Dragonblight Mage Hunter 25195
+azjolnerub scarab swarmer/scarab  # Skittering Swarmer 25656
+ahnkahet scarab goldenswarmer/scarab  # Ahn'kahar Swarmer 28078
+borean nerubian goldenswarmer/scarab  # Nerub'ar Skitterer 23819
+grizzly furbolg direfurbolg/furbolg  # Frostpaw Warrior 23774
+grizzly furbolgshaman direfurbolg/furbolg  # Frostpaw Shaman 23774
+zangarmarsh silithidwasp firefly/silithidwasp  # Umbraglow Stinger 18722
+underbog silithidwasp firefly/silithidwasp  # Lykul Wasp 18722
+borean zombie taunka/zombie  # Risen Longrunner 23173
+borean apparition vengefultaunka/zombie  # Vengeful Taunka Spirit 26702
