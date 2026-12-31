@@ -64,7 +64,7 @@ describe("WoW's named villains", () => {
 
   it('is there quest or no quest, tougher than its kind; its quest leads to it and is done as it falls', () => {
     const s = newGame(3, zoneSeed(seedFor(3, 'alliance'), 'plains')), c = zone(s.worldSeed).camps.find(c => c.who === 'Garrick Padfoot')!;
-    s.enemies = []; s.player.pos = { x: c.x + 20, z: c.z }; s.givers = [];
+    s.enemies = []; s.player.pos = { x: c.x - 20, z: c.z }; s.givers = [];
     const up = run(s, 2).s, o = up.enemies.find(e => e.named === 'Garrick Padfoot')!;
     expect(o.maxHp).toBeGreaterThan(up.enemies.find(e => e.type === o.type && !e.named)?.maxHp ?? 0);
     up.givers = [{ quest: villainQuest('Garrick Padfoot'), have: 0, status: 'taken', at: 0, where: 'plains', step: 1 }];

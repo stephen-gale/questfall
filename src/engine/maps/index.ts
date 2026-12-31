@@ -176,9 +176,16 @@ function restOf(traced: Uint8Array, cost: Float64Array, onRoad: Uint8Array, W: n
 /** A map's rows as letters, one string a row. */
 export const mapRows = (m: ZoneMap): string[] => m.rows.split('|').map(r => r.replace(/(\d+)(\D)/g, (_, n, c) => c.repeat(Number(n))));
 
-/** Landmarks WoW builds into a mountain's foot, by zone and place: how far behind its middle (m) the ground is cleared, no further than its own back, so the rock comes right up to it (Steve 2026-12-30, of
- *  Gnomeregan in open snow; the mountain itself, where our map had none: scripts/wow-maps/cliffs.txt). */
-const SEATED: Record<string, number> = { "dunmorogh/Gnomeregan": 8 };
+/** Landmarks that are a way into the rock: a cave, a mine, a den, a dwarven door (in the zones named, or everywhere). Each has rock right behind it (scripts/wow-maps/terrain.py puts it there where WoW's own
+ *  mountain isn't already), so the ground is cleared no further back than the model itself (Steve 2026-12-30, of Gnomeregan in open snow: "Shouldn't Gnomeragon be at the edge of the map?"). */
+export const MOUTHS: Partial<Record<MarkKind, string>> = {
+  gnomeregan: '*', mountaingate: '*', tunnelgate: 'dunmorogh lochmodan stormpeaks', dwarfgate: '*', dunalgaz: '*', grimbatol: '*', minehead: '*', koboldcamp: 'plains westfall redridge', crystals: 'jungle',
+  yeticave: 'alterac forest crater snow borean', dragoncave: '*', wolfden: '*', barrow: 'teldrassil moonwood moonglade', timbermaw: '*', shadowhold: 'barrens felwood', shroomcave: '*', gruullair: '*', draenethyst: '*',
+  minetent: '*', shaftzeon: '*', thornmaw: '*',
+};
+/** How much of a mouth's footing is behind its middle, and none of the ground past it cleared. */
+const BACK = 0.7;
+export const mouth = (kind: MarkKind, zone?: string) => MOUTHS[kind] === '*' || !!MOUTHS[kind]?.split(' ').includes(zone ?? '');
 
 /** Lay a zone out from its map. `markR`: each landmark's footing (m); `lairR`: the lair's (cells); `id`: whose bridges it has. */
 export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind, zone?: string, nth?: number) => number, lairR = 4, id?: ZoneId): MapLayout {
@@ -209,7 +216,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind, zone?: s
   const bosses = (map.bosses ?? []).map(([boss, x, y]) => ({ boss, ...vec([x, y]) }));
   clear(lair, lairR);
   for (const b of bosses) clear(b, BOSS_ROOM);
-  const nth: Record<string, number> = {}; for (const m of marks) clear(m, m.kind ? markR(m.kind, id, nth[m.kind] = (nth[m.kind] ?? -1) + 1) / C + 1 : 1.5, false, SEATED[`${id}/${m.name}`]);
+  const nth: Record<string, number> = {}; for (const m of marks) { const r = m.kind ? markR(m.kind, id, nth[m.kind] = (nth[m.kind] ?? -1) + 1) : C / 2; clear(m, r / C + 1, false, m.kind && mouth(m.kind, id) ? r * BACK : undefined); }
   const camps = map.pockets.flatMap(([mob, tier, lone, homes], area) => homes.map(([x, y]) => ({ ...vec([x + 0.5, y + 0.5]), area, mob, tier, lone: !!lone })));
   for (const c of camps) clear(c, 1);
   // The bridges: water under them from bank to bank, deep each side so nobody wades there, and dry ground at both ends.

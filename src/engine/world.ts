@@ -475,7 +475,7 @@ const PLAN_SEED = 1;
 /** How many wander a quiet stretch (a map's lone pockets), not SPREAD.count. */
 export const LONE = 3;
 /** A map's small camps (`bands`): how far from its own spot a pack may stand (cells), what the other of water and dry ground counts for (cells), and how near another camp (m); `shore`: how far one that lives by the water may. */
-const BAND = { reach: 10, wet: 5, gap: 9, shore: 24 };
+const BAND = { reach: 10, wet: 5, gap: 9, close: 6, shore: 24 };
 /** A named villain: how far from his spot he may stand (cells), how far from the other villains (m), and from the camps round him: so far (m) if there's a place within so many cells, else the next. */
 /** Villains who stand inside a landmark, not clear of it: whose, and where in it (across, towards its way in). */
 const INSIDE: Record<string, [MarkKind, number, number]> = { Mogor: ['bloodring', 0.5, 1.8] };
@@ -636,17 +636,20 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   // The small camps besides (Steve 2026-12-28: Redridge's orcs up the road from Lakeshire): each pack on the spot WoW has it, or the
   // nearest it can stand on. Last, and by no random numbers, so everyone else keeps to theirs.
   (map.bands ?? []).forEach(([mob, tier, spots], n) => {
-    const waiting = WAITING[kind]?.at === spots[0].join() ? WAITING[kind] : undefined, reach = BY_WATER.includes(mob) ? BAND.shore : BAND.reach;
-    for (const [x, y] of spots) {
+    const waiting = WAITING[kind]?.at === spots[0].join() ? WAITING[kind] : undefined, reach = BY_WATER.includes(mob) ? BAND.shore : BAND.reach, stood = new Set<number>();
+    // (Where the others leave most of a band no room, the rest stand closer among them.)
+    for (const gap of [BAND.gap, BAND.close]) if (gap === BAND.gap || stood.size < spots.length / 2) for (const [s, [x, y]] of spots.entries()) {
+      if (stood.has(s)) continue;
       const cx = L.box.cx0 + x, cz = L.box.cz0 + y, wet = cave.water.has(`${cx},${cz}`), near: { x: number; z: number; d: number }[] = [];
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
         const k = `${cx + i},${cz + j}`, d = Math.hypot(i, j) + (cave.water.has(k) === wet ? 0 : BAND.wet);
         if (d <= reach && cave.open.has(k) && (!BY_WATER.includes(mob) || shore.has(k)) && (!SWIMS.includes(mob) || cave.water.has(k))) near.push({ x: (cx + i + 0.5) * CELL, z: (cz + j + 0.5) * CELL, d });
       }
-      const may = near.sort((a, b) => a.d - b.d).filter(p => !waiting || p.d < 3), ok = (p: Vec) => free(p) && posts.every(m => !within(m.x - p.x, m.z - p.z, POST_CLEAR)) && spread.every(c => (SWIMS.includes(mob) && !SWIMS.includes(c.enemies[0])) || !within(c.x - p.x, c.z - p.z, BAND.gap)); // (a fish only from its own kind: it can't come ashore)
+      const may = near.sort((a, b) => a.d - b.d).filter(p => !waiting || p.d < 3), ok = (p: Vec) => free(p) && posts.every(m => !within(m.x - p.x, m.z - p.z, POST_CLEAR)) && spread.every(c => (SWIMS.includes(mob) && !SWIMS.includes(c.enemies[0])) || !within(c.x - p.x, c.z - p.z, gap)); // (a fish only from its own kind: it can't come ashore)
       const road = (p: Vec) => [...cave.road!].reduce((b, k) => { const [i, j] = k.split(',').map(Number), q = { x: (i + 0.5) * CELL, z: (j + 0.5) * CELL }, d = Math.hypot(q.x - p.x, q.z - p.z); return d < b.d ? { ...q, d } : b; }, { x: 0, z: 0, d: Infinity });
       const p = waiting ? may.filter(ok).map(p => ({ ...p, r: road(p) })).sort((a, b) => a.r.d - b.r.d || a.d - b.d)[0] : may.find(ok);
       if (!p) continue;
+      stood.add(s);
       spread.push({ id: spread.length + 1, x: p.x, z: p.z, enemies: [mob], tier, area: map.pockets.length + n, cave: true, lone: true });
       if (!waiting) continue;
       // (Two on the road's side, two on the camera's, a way out between each pair.)
