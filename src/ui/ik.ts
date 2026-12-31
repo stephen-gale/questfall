@@ -87,17 +87,23 @@ export class Grip {
   }
 }
 
+/** How long into a cast the hand is out and held there, s (a channelled spell's stays so). */
+export const HELD = 0.3;
 /** The free hand put out at whom a spell's cast on (WoW's SpellCastDirected), laid over the clip: the arm all but straight ahead of the shoulder, its palm shown.
  *  `out`, `hold`, `back`: s till it's out, till it starts back, and till it's back; `far`: how much of the arm's length; `up`, `across`: how high and how far in front of the chest it's held; `palm`: how far the wrist's bent back (rad). */
 const CAST = { out: 0.08, hold: 0.42, back: 0.68, far: 0.97, up: 0.04, across: 0.5, palm: 1.1 } as const;
 export class CastHand {
+  private k = 0;
+  /** Whether it's held out now. */
+  get out() { return this.k > 0.5; }
   private readonly held: THREE.Quaternion[] = []; private on = false; private readonly arm: THREE.Object3D[];
   constructor(private readonly body: THREE.Object3D) { this.arm = ['upperarml', 'lowerarml', 'handl'].map(n => body.getObjectByName(n)).filter(o => !!o); }
   before() { if (this.on) this.arm.forEach((o, i) => o.quaternion.copy(this.held[i])); this.on = false; }
-  /** `t`: s into the cast (under 0: none). */
-  after(t: number) {
-    const [upper, lower, hand] = this.arm; if (!hand || t < 0 || t >= CAST.back) return;
-    const k = THREE.MathUtils.smoothstep(t, -0.02, CAST.out) * (1 - THREE.MathUtils.smoothstep(t, CAST.hold, CAST.back));
+  /** `t`: s into the cast (under 0: none; one let go of early sinks back all the same). */
+  after(t: number, dt: number) {
+    const [upper, lower, hand] = this.arm; if (!hand) return;
+    const want = t < 0 ? 0 : THREE.MathUtils.smoothstep(t, -0.02, CAST.out) * (1 - THREE.MathUtils.smoothstep(t, CAST.hold, CAST.back)), k = this.k = Math.max(want, this.k - dt / (CAST.back - CAST.hold));
+    if (k < 0.01) return;
     this.on = true; this.arm.forEach((o, i) => (this.held[i] ??= new THREE.Quaternion()).copy(o.quaternion));
     unstretched(this.body, () => {
       upper.updateWorldMatrix(true, true); upper.getWorldPosition(A);

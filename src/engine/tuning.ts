@@ -475,7 +475,7 @@ export const ABILITIES = {
   crusader: { name: 'Judgement of the Crusader', level: 14, rage: 0 }, // a passive, as Sunder Armor: Judgement's target takes more
   reckoning: { name: 'Reckoning', level: 12, rage: 0 }, // as Overpower
   holywrath: { name: 'Holy Wrath', level: 26, rage: 20, more: 1.45 }, // as Thunder Clap
-  hammerwrath: { name: 'Hammer of Wrath', level: 34, rage: 0 }, // as Execute
+  hammerwrath: { name: 'Hammer of Wrath', level: 34, rage: 0 }, // as Execute, but thrown, as far as Hammer of Justice
   // The Shaman's (Mana; each as its Hunter twin).
   frostshock: { name: 'Frost Shock', level: 1, rage: -GIVES }, // as Concussive Shot
   lightningbolt: { name: 'Lightning Bolt', level: 2, rage: 15 }, // as Arcane Shot
@@ -549,7 +549,9 @@ export const CHANNELS: Partial<Record<AbilityId, { ticks: number; every: number;
 };
 /** The spells that strike their target where it stands, nothing flying to it (by their own names: Steve 2026-12-31, of Smite:
  *  "light that hits the enemy directly"). WoW's own spell table says which: no missile (docs/ability-effects.md). `after`: s from the press, the hand going out. */
-export const DIRECT = { after: 0.1, ids: ['smite'] as AbilityId[] };
+export const DIRECT = { after: 0.1, ids: [
+  'smite', 'mindblast', 'holynova', 'swpain', 'holyfire', 'devouringplague', 'swdeath', 'fireblast', 'ignite', 'corruption', 'shadowburn', 'immolate', 'curseofagony',
+  'frostshock', 'flameshock', 'earthshock', 'chainlightning'] as AbilityId[] };
 /** An instant ability's animation (Rend, Overpower, Execute): the hit after `windup`. */
 export const STRIKE = { windup: 0.12, recover: 0.3, knock: 4, hitstop: 0.1 };
 export const ABILITY_CLIPS: Record<'rend' | 'sunder' | 'overpower' | 'execute', Record<Style, Clip>> = {

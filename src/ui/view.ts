@@ -15,13 +15,13 @@ import { dressOf } from '../engine/dungeons';
 import * as THREE from 'three';
 import { ABILITY_ICON } from './layout';
 import { GAME_ICONS } from './gameIcons';
-import { CastHand, Grip } from './ik';
+import { CastHand, Grip, HELD } from './ik';
 import { Lean, Twist, give, giveWay, tip, type Give } from './poise';
 import { Sheath } from './sheath';
 import { Portal } from './portal';
 import { decksNear, heightAt, inTar, onDeck, prepareTerrain, setTerrain, sunk, wetAt, withTerrain } from './terrain';
 import { padsHere, askedBy, flightBearing, flightSeed, hearthSpot, homeOf, inbound, questDef, zoneRect } from '../engine/sim';
-import { ABILITIES, shownHit, ARPG, CHANNELS, DIRECT, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
+import { ABILITIES, shownHit, ARPG, CHANNELS, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import type { ZoneKind } from '../engine/world';
 import { LOCAL_NAMES } from './localNames';
@@ -1765,7 +1765,7 @@ export class View {
     this.storm = Math.max(0, this.storm - dt);
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
     this.grip!.after(cur.style === 'two' && !this.form && !p1.mounted && cur.phase === 'fight' && this.sheath!.drawn && BOTH.test((this.player.upper ?? this.player.current)?.getClip().name ?? ''), dt);
-    this.castHand!.after((this.player.upper ?? this.player.current)?.getClip().name === 'Cast_Hand' ? this.act?.t ?? -1 : -1);
+    this.castHand!.after((this.player.upper ?? this.player.current)?.getClip().name === 'Cast_Hand' ? cur.player.action.kind === 'channel' ? Math.min(cur.player.action.t, HELD) : this.act?.t ?? -1 : -1, dt);
     this.you.at.x = px; this.you.at.z = pz; this.you.mounted = !!p1.mounted; this.you.level = cur.level;
     this.you.rain = this.weather.raining(cur.worldSeed); this.folk.update(dt, this.you, this.time); this.wellKnown.update(dt, this.you.at);
     this.things.sync(cur, this.time);
@@ -1774,7 +1774,7 @@ export class View {
     this.usable.update(this.time, px, pz);
     // The swoosh follows the blade from just before the hit through the follow-through (the Warrior's sword only).
     const a = p1.action;
-    const swinging = this.form ? false : a.kind === 'swing' ? a.t > SWING.windup * 0.4 && a.t < SWING.windup + SWING.recover * 0.5
+    const swinging = this.form || a.kind === 'swing' && a.with === 'heroic' && this.cls === 'paladin' ? false : a.kind === 'swing' ? a.t > SWING.windup * 0.4 && a.t < SWING.windup + SWING.recover * 0.5
       : a.kind === 'ability' ? a.t > STRIKE.windup * 0.4 && a.t < STRIKE.windup + STRIKE.recover * 0.5
       : a.kind === 'clap' ? a.t > THUNDERCLAP.windup * 0.4 && a.t < THUNDERCLAP.windup + 0.08 : false;
     this.trail.update(realDt, swinging, a.kind === 'ability' || a.kind === 'clap' ? 1 : a.kind === 'swing' && a.with !== 'auto' ? 0.6 : 0,
@@ -1785,7 +1785,7 @@ export class View {
     this.playerFlash = Math.max(0, this.playerFlash - realDt);
     { const d = this.fx.dings, red = this.playerFlash > 0; flash(this.player, red ? 0.9 : d.shine, red ? 0xff2020 : d.colour); } // (hurt, red; a ding's light on them)
 
-    if (this.act && this.player.root.visible) { const o = this.palm ??= this.player.body.getObjectByName('handslotl'); if (o) this.looks.palm(this.act.id, this.act.t, o.getWorldPosition(PALM)); }
+    if (this.act && this.cls !== 'archer' && this.player.root.visible) { const o = this.palm ??= this.player.body.getObjectByName('handslotl'); if (o) { this.looks.held = this.castHand!.out ? o.getWorldPosition(PALM) : null; this.looks.palm(this.act.id, cur.player.action.kind === 'channel' ? Math.min(this.act.t, 0.2) : this.act.t, o.getWorldPosition(PALM)); } } else this.looks.held = null;
     this.looks.begin(); this.looks.aura(cur, px, pz, realDt);
     this.drawPet(prev, cur, alpha, dt, realDt); this.drawPads(cur); this.drawDream(cur, dt);
     this.companion.update(this.companionOut, cur, px, pz, dt);
@@ -2063,13 +2063,14 @@ export class View {
       if (k.lean) f.body.rotation.x = k.lean * Math.sin(Math.PI * Math.min(1, u * 1.6));
     };
     if (a.kind === 'channel') {
-      // A channelled spell: arm out at the target the whole while, pushing with each tick (Arcane Missiles: a throw for each).
+      // A channelled spell: the free hand out at the target the whole while (`CastHand`), the body pushing with each tick (Arcane Missiles: a throw for each).
       const c = CHANNELS[a.id]!, u = a.t % c.every;
-      play('Spellcast_Shoot', c.beam ? 0.3 + 0.05 * Math.sin(a.t * Math.PI * 2 / c.every) : a.t < c.every ? Math.min(0.2, a.t) : 0.2 + Math.min(0.16, Math.abs(u - 0.16)), 0.1);
+      play('Cast_Hand', c.beam ? 0.3 + 0.05 * Math.sin(a.t * Math.PI * 2 / c.every) : a.t < c.every ? Math.min(0.2, a.t) : 0.2 + Math.min(0.16, Math.abs(u - 0.16)), 0.1);
       f.body.rotation.x = 0.1; return;
     }
     if (a.kind === 'swing') {
       // Auto attack's swings take turns through the style's (the off hand its own); Heroic Strike and Cleave theirs.
+      if (a.with === 'heroic' && act?.clip === 'Cast_Hand') { perform(act, act.from + (act.to - act.from) * Math.min(1, at / act.time), 1, true); return; } // (Judgement: a word and a hand, no blade)
       const c = SWING_CLIPS[s.style], armed = s.kit?.styles?.[s.style], fist = a.with === 'auto' && (a.hand === 'off' ? armed?.off : armed?.weapon) === 'fist';
       const k = fist ? a.hand === 'off' ? PUNCHES.off : PUNCHES.main[a.n % PUNCHES.main.length] : a.hand === 'off' ? c.off ?? onBeat(c.main[0]) : onBeat(a.with === 'heroic' ? c.heroic : a.with === 'cleave' ? c.cleave : c.main[a.n % c.main.length]);
       play(k.clip, clipTime(a.t, SWING.windup, SWING.recover, k.from, k.impact, k.to), 0.05);
@@ -2094,7 +2095,7 @@ export class View {
     if (a.kind === 'rocket') { scrub(f, '1H_Melee_Attack_Jump_Chop', 0.3, 0.1); return; } // (off over the drop between the ships)
     if (a.kind === 'dash') { scrub(f, 'Dodge_Backward', Math.min(1, a.t / a.dur) * 0.37, 0.04); return; }
     if (a.kind === 'recover' && leaps) { scrub(f, '1H_Melee_Attack_Jump_Chop', 0.72 + a.t * 1.4, 0.03); return; }
-    if (a.kind === 'recover' && this.act?.id !== 'hammerjustice') { scrub(f, 'Block_Attack', 0.35 + a.t * 2, 0.04); return; }
+    if (a.kind === 'recover' && !['hammerjustice', 'hammerwrath', 'gravegrip'].includes(this.act?.id ?? '')) { scrub(f, 'Block_Attack', 0.35 + a.t * 2, 0.04); return; }
     // A skill the engine gives no time of its own (a bolt loosed as it's pressed, a heal, a kick at a caster).
     // (It has done its work as it's pressed: all but at its blow already, and quickest at the start.)
     if (act && at < act.time) { const go = at / act.time, from = act.slow ? act.from : Math.max(act.from, act.impact - 0.08); perform(act, from + (act.to - from) * go, 1 - (1 - go) ** 2, true); return; }
@@ -2648,7 +2649,7 @@ export class View {
         case 'grip': this.fx.smoke.puff(e.from.x, e.from.z, 0.5, 5, this.fx.rubble.dust(), { size: 0.7, alpha: 0.5 }); break;
         case 'charge': if (this.cls === 'knight') sfx.charge(); else sfx.cue(MOVE_SOUNDS[ownMove(this.cls, 'charge')] ?? 's_leap'); this.fx.smoke.puff(p.pos.x, p.pos.z, 0.5, 4, this.fx.rubble.dust(), { size: 0.8, alpha: 0.42 }); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
         case 'shot': if (e.mine && e.kind !== 'arrow' && e.kind !== 'spell' && e.kind !== 'hammer') break; sfx.cast(missileOf(e.kind, e.ability, this.cls)); if (this.gun && e.mine && e.kind === 'arrow') this.muzzle(p); break; // (a reflected shot makes no new sound)
-        case 'shoot': if (!(this.act?.t === 0 && DIRECT.ids.includes(this.act.id))) this.shotAt = 0; break; // (a spell struck from the hand: her wand looses nothing)
+        case 'shoot': if (!(this.act?.t === 0 && isCaster(this.cls))) this.shotAt = 0; break; // (a spell's cast from the hand: the wand looses nothing)
         case 'shotHit': sfx.land(missileOf(e.kind, e.ability, this.cls));
           if (e.ability && skillOf(e.ability)) break; // (its 'skill' shows it)
           if (this.cls === 'warlock' && e.ability === 'multishot') { this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.5), new THREE.Vector3(0, 0.9, 0), 12, 0xff5a10); this.fx.ring(at(e.pos.x, e.pos.z), 1.1, 0xff3a08, 0.35, 0.45); this.fx.scorch(e.pos.x, e.pos.z, 1.2, 0xff6a18); break; } // (a fireball bursting on it)
@@ -2697,7 +2698,7 @@ export class View {
         case 'ability':
           this.act = { id: ownMove(this.cls, e.id), t: 0 };
           if (CHANNELS[this.act.id]) this.looks.channel = ++this.channels;
-          if (e.id === 'volley' || e.id === 'scatter') this.shotAt = 0; // (loosed all the same, though no arrow of hers is followed)
+          if (this.cls === 'archer' && (e.id === 'volley' || e.id === 'scatter')) this.shotAt = 0; // (loosed all the same, though no arrow of hers is followed)
           this.storm = Math.max(this.storm, stormOf(e.id));
           this.skillFx.event(e, p.pos);
           { const id = ownMove(this.cls, e.id), base = TWIN[id] ?? id, flying = s.shots.filter(sh => sh.mine && sh.ability === base && (sh.direct || Math.hypot(sh.pos.x - p.pos.x, sh.pos.z - p.pos.z) < 2)).map(sh => s.enemies.find(x => x.id === sh.target)).filter(x => !!x).map(x => this.spot(x.pos)); // (whom it's on its way to)
@@ -2922,6 +2923,7 @@ export class View {
       if (!o) { o = this.makeShot(sh); this.shots.set(sh.id, o); this.scene.add(o); }
       const p0 = prev.shots.find(x => x.id === sh.id) ?? sh;
       o.position.set(p0.pos.x + (sh.pos.x - p0.pos.x) * alpha, this.gun && sh.mine && sh.kind === 'arrow' ? 0.85 : 1.1, p0.pos.z + (sh.pos.z - p0.pos.z) * alpha);
+      if (sh.mine && sh.kind === 'spell' && sh.ability) { const age = o.userData.age = (o.userData.age ?? 0) + dt, k = 1 - THREE.MathUtils.smoothstep(age, 0, 0.16); if (k > 0 && this.looks.held) o.position.lerp(this.looks.held, k); } // (off the hand it's cast from)
       o.rotation.y = Math.atan2(sh.vel.x, sh.vel.z);
       if (sh.kind === 'axe' || sh.kind === 'hammer') o.children[0].rotation.x += dt * 16; // (a thrown axe tumbles end over end)
       else if (sh.kind !== 'spear') o.rotation.z += dt * 8; // (a thrown spear flies point first)

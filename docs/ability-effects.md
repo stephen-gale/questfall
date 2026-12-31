@@ -7,7 +7,7 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 - The shapes they're made of (one draw for all of them, one more for lightning, drains and shafts of light): `src/ui/marks.ts`; spells in flight: `Comets` in `burst.ts`.
 - Gold is written oranger than it looks (`0xffa226`): these colours add up, and a true gold turns lemon over grass.
 - To see any of them: `node scripts/playtest/cast.cjs <dist> <out> <class,..> [ability,..|all] [scale]` takes five pictures of each (`__cast(id)` under `#autotest`).
-- Whether a spell flies, and what the caster's body does, is WoW's own spell table's to say (Steve 2026-12-31, of Smite): `Spell.dbc`'s speed and `SpellVisual.dbc`'s missile, and the animation in its cast kit (`SpellCastDirected`: a hand put out at the target; `SpellCastOmni`: both raised). One with no missile goes in `DIRECT` (`tuning.ts`), and is cast from the free hand (`palm`, `skillMoves.ts`; `CastHand`, `ik.ts`), what shines in it `PALM` (`skillLooks.ts`).
+- Whether a spell flies, and what the caster's body does, is WoW's own spell table's to say (Steve 2026-12-31, of Smite): `Spell.dbc`'s speed and `SpellVisual.dbc`'s missile, and the animation in its cast kit (`SpellCastDirected`: a hand put out at the target; `SpellCastOmni`: both raised). One with no missile goes in `DIRECT` (`tuning.ts`), and is cast from the free hand (`palm`, `skillMoves.ts`; `CastHand`, `ik.ts`), what shines in it `PALM` (`skillLooks.ts`). One that does fly leaves the same hand; a melee class's own bolt is a skill with `flies` (`skills.ts`). Every class was checked so on 2026-12-31. Not WoW's: Hammer of Justice thrown (Steve's), Blink's and Elemental Mastery's darts (no attacks in WoW).
 - A new ability needs its row here and in `LAND` (`skillLooks.test.ts`).
 
 ## Warrior
@@ -54,10 +54,10 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 
 | Ability | Ours | WoW's picture |
 |---|---|---|
-| Fire Blast | a fireball, a flash and flames | Fire Blast TCG.jpg |
+| Fire Blast | fire bursting on the target itself, a flash and flames | Fire Blast TCG.jpg |
 | Frostbolt | a shard of ice bursting into crystals | Frostbolt (Assault on Icecrown Citadel) TCG.jpg |
 | Arcane Missiles | violet darts, violet flashes | Arcane Missiles TCG.jpg |
-| Ignite | a small fireball; flames on them while it lasts | WR Ogre Mage Ignite statue.png |
+| Ignite | flames breaking out on the target, on them while it lasts | WR Ogre Mage Ignite statue.png |
 | Frost Nova | a ring of ice | Frost Nova (Assault on Icecrown Citadel) TCG.jpg |
 | Ice Lance | a long shard, a double burst of crystals | Ice Lance TCG.jpg |
 | Pyroblast | the great fireball, flames round her as she throws it, a ring of fire and scorched ground | Pyroblast TCG.jpg |
@@ -95,15 +95,15 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 
 | Ability | Ours | WoW's picture |
 |---|---|---|
-| Mind Blast | a dark orb, a violet swirl at the head | Mind Blast TCG Crop.jpg |
+| Mind Blast | a violet swirl at the target's head | Mind Blast TCG Crop.jpg |
 | Smite | light in her outstretched hand; light bursting on the target itself, a shaft and a sun, nothing flying to it | WoW's spell table: no missile, `HolySmite_Low_Chest` |
-| Holy Nova | lights going out, a sun on each | Holy Nova TCG.jpg |
-| Shadow Word: Pain | a dark orb and swirl; wisps on them while it lasts | Shadow Word Pain TCG.jpg |
+| Holy Nova | a sun breaking on each at once | Holy Nova TCG.jpg |
+| Shadow Word: Pain | a dark swirl on the target; wisps on them while it lasts | Shadow Word Pain TCG.jpg |
 | Psychic Scream | violet waves, six skulls going out | Psychic Scream Comic.jpg |
 | Mind Flay | violet strands drawn from the target | Melt Face TCG.jpg |
-| Holy Fire | a golden fireball, a shaft of light and golden flames | Crest of Holy Fire.jpg |
+| Holy Fire | a shaft of light and golden flames on the target itself | Crest of Holy Fire.jpg |
 | Silence | a violet ray; the spell's circle cracks | Cover of Silence TCG Card.png |
-| Devouring Plague | shadow with green in it, bubbles while it lasts | Devouring Plague HS.jpg |
+| Devouring Plague | a whirl of shadow with green in it on the target, bubbles while it lasts | Devouring Plague HS.jpg |
 | Flash Heal | a golden shaft and motes rising | Flash Heal (2011 Class Starter Alliance Priest) TCG Card.png |
 | Mind Sear | shadow falling on dark ground | Mind Sear HS.jpg |
 | Shadow Word: Death | a violet swirl and a great skull rising | Shadow Word- Death TCG.jpg |
@@ -118,9 +118,9 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Shadow Bolt | a dark orb, a violet swirl | Shadow Bolt TCG.jpg |
 | Death Coil | a green-ringed orb, a green skull | Death Coil (Warlock) TCG Crop.jpg |
 | Rain of Fire | fireballs out of the sky | Rain of Fire HS.jpg |
-| Corruption | green shadow; bubbles while it lasts | Corruption TCG.jpg |
+| Corruption | a green whirl on the target; bubbles while it lasts | Corruption TCG.jpg |
 | Howl of Terror | violet waves, green-eyed skulls | none found: from its icon and how it is described |
-| Shadowburn | violet fire | Shadowburn TCG.jpg |
+| Shadowburn | violet fire breaking out on the target | Shadowburn TCG.jpg |
 | Drain Soul | blue-violet strands drawn from the target, a pale skull | Drain Essence TCG.jpg |
 | Spell Lock | a green ray; the spell's circle cracks | none found: from its icon and how it is described |
 | Immolate | flames on the target while it lasts | Immolate TCG.jpg |
@@ -136,11 +136,11 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Ability | Ours | WoW's picture |
 |---|---|---|
 | Lightning Bolt | lightning from hand to target | Lightning Bolt TCG.jpg |
-| Frost Shock | a shard of ice, crystals; the target tinged blue | Frost Shock TCG.jpg |
+| Frost Shock | crystals bursting on the target; it is tinged blue | Frost Shock TCG.jpg |
 | Chain Lightning | lightning from one to the next | Chain Lightning (Rank 3) HS.jpg |
 | Flame Shock | flames on the target while it lasts | Flame Shock HS.jpg |
 | Earthbind Totem | a ring of broken earth | Earthbind Totem TCG.jpg |
-| Earth Shock | yellow-green lightning, stones flung up | Earth Shock TCG.jpg |
+| Earth Shock | a yellow-green flash on the target, stones flung up | Earth Shock TCG.jpg |
 | Elemental Mastery | lightning out of the sky on both, and between them | none found: from its icon and how it is described |
 | Wind Shear | wind round the target; the spell's circle cracks | Wind Shear TCG.jpg |
 | Magma Totem | flames at the totem, burning ground | Magma Totem (Molten Core).jpg |
@@ -155,13 +155,13 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 
 | Ability | Ours | WoW's picture |
 |---|---|---|
-| Judgement | a golden hammer coming down, a sun | Jin'do's Judgement TCG.jpg |
+| Judgement | a hand held out; a golden hammer coming down, a sun | Jin'do's Judgement TCG.jpg |
 | Hammer of Justice | the thrown hammer, then a hammer over the target | Hammer of Justice (Assault on Icecrown Citadel) TCG.jpg |
 | Seal of Command | golden sweeps, a sun on each | Seal of Command TCG.jpg |
 | Consecration | golden light running along cracks in the ground | Consecration TCG.jpg |
 | Holy Wrath | a shaft on him and six round him | Holy Wrath TCG.jpg |
 | Reckoning | a golden cut and a sun | Reckoning Anduin with Shalamayne.png |
-| Hammer of Wrath | a great hammer falling, with a golden bolt | Hammer of Wrath TCG.jpg |
+| Hammer of Wrath | a golden hammer thrown, a shaft of light, a sun and a ring where it lands | Hammer of Wrath TCG.jpg |
 | Rebuke | a flash; the spell's circle cracks | Rebuke HS.jpg |
 | Flash of Light | a golden shaft, a sun, motes rising | Flash of Light HS.jpg |
 | Divine Storm | golden sweeps and four hammers turning | Divine Storm TCG.jpg |
@@ -210,5 +210,5 @@ Our own class: no pictures to match.
 | Bone Shield | a bone-white bubble and rings till broken |
 | Howling Blast | a burst of ice on the target |
 | Obliterate | an ice-blue cut and a rune ring |
-| Death Coil | a green whirl, green drips after |
+| Death Coil | a green-ringed orb flying from the hand, a green whirl, green drips after |
 | Army of the Dead | stones and shades thrown up round them, bone-white rings |

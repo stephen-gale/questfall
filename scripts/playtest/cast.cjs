@@ -43,7 +43,7 @@ const STEPS = (stepsA || '3,4,4,6,8').split(',').map(Number);
         __set(s => {
           const p = s.player, live = s.enemies.filter(e => e.state !== 'dead' && !e.owner); s.shots = []; s.grounds = []; s.trap = null; p.pos = { ...__spot }; p.vel = { x: 0, z: 0 }; p.shield = 0; p.boost = undefined; p.hp = p.maxHp = 1e7;
           if (['flashheal','healingwave','flashoflight','frenziedregeneration','manashield','divineshield'].includes(id)) p.hp = 5e6;
-          const rush = ['charge', 'gravegrip', 'cheapshot', 'pounce', 'heroicleap', 'wildcharge', 'shadowstep', 'hammerjustice', 'avengersshield', 'exorcism'].includes(id);
+          const rush = ['charge', 'gravegrip', 'cheapshot', 'pounce', 'heroicleap', 'wildcharge', 'shadowstep', 'hammerjustice', 'avengersshield', 'exorcism', 'hammerwrath', 'plaguebolt', 'hoarblast'].includes(id);
           const far = ranged && !['coneofcold', 'thunderstorm', 'nova', 'halo', 'psychicscream', 'howl', 'earthbind', 'trap'].includes(id) ? 6 : rush ? 7 : 1.7;
           const c = far > 3 ? { x: p.pos.x, z: p.pos.z - far } : p.pos, spots = far > 3 ? [[0, 0], [-2, -.6], [2, -.4], [-1, -2.2], [1.3, -2.4]] : [[0, -far], [-1.9, -.7], [1.9, -.7], [-1.3, 1.6], [1.4, 1.6]];
           live.sort((a, b) => Math.hypot(a.home.x - __spot.x, a.home.z - __spot.z) - Math.hypot(b.home.x - __spot.x, b.home.z - __spot.z));
