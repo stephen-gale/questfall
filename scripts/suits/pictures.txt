@@ -481,6 +481,23 @@ plate | boss plate121 | feet | Ancient Skeletal Boots | worn 64655
 plate | boss plate121 | waist | Ancient Aligned Girdle | style
 plate | boss plate120 | wrists | Bracers of the Shieldmaiden | style
 plate | boss plate122 | feet | Scourge Fanged Stompers | worn 64771
+plate | boss plate123 | head | Dark Iron Helm | worn 31671
+plate | boss plate123 | shoulders | Dark Iron Shoulders | worn 21574
+plate | boss plate123 | chest | Dark Iron Plate | worn 21580
+plate | boss plate123 | wrists | Dark Iron Bracers | worn 28844
+plate | boss plate123 | hands | Death Grips | worn 31173
+plate | boss plate123 | waist | Girdle of the Fallen Crusader | worn 31924
+plate | boss plate123 | legs | Wraithplate Leggings | worn 25226
+plate | boss plate123 | feet | Death Knight Sabatons | worn 31133
+plate | boss plate124 | head | Helm of Domination | worn 33822
+plate | boss plate124 | chest | Breastplate of the Chromatic Flight | worn 28335
+plate | boss plate124 | wrists | Dragonbone Wristguards | worn 18378
+plate | boss plate124 | hands | Gauntlets of the Shining Light | worn 33047
+plate | boss plate124 | legs | Legplates of Carnage | worn 35508
+plate | boss plate125 | head | Fel-Steel Warhelm | worn 46577
+plate | boss plate125 | chest | Krakken-Heart Breastplate | worn 46082
+plate | boss plate125 | hands | Icebane Gauntlets | worn 35277
+plate | boss plate125 | legs | Greaves of the Bloodwarder | worn 46074
 leather | boss leather100 | chest | Blackrock Harness | style
 leather | boss leather100 | feet | Chasm Walkers | style
 leather | boss leather100 | hands | Ebon Vise | worn 15753

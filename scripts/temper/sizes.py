@@ -26,6 +26,7 @@ for z,ks in O['local'].items():
         if not d:continue
         r=S[d['display'][0]];m=M[r[1]];file=NAME(m[2]).split('\\')[-1].split('.')[0].lower();scale=F(r[4])*F(m[4])*(d['scale'] or 1)
         rows[drawn(k,z)].append((z,k,n,file,scale,F(m[22])*scale))
+HOLD={('snow','chimaera'),('silithus','scorpid'),('arcatraz','shivarra'),('stormpeaks','protodrake')} # (never taller than their boss there: Steve left the bosses as they were, 2026-12-31)
 out=defaultdict(dict)
 for key,v in rows.items():
     if len(sys.argv)>2:print(key,HEIGHT.get(key),[(z,n,f,round(h*.79,1)) for z,k,n,f,s,h in v])
@@ -36,6 +37,6 @@ for key,v in rows.items():
         for z,k,n,f,s,h in same:
             q=min(1.35,max(.75,(s/mid)**.7))
             if key in HEIGHT and HEIGHT[key]*q>7.2:q=max(1,7.2/HEIGHT[key])
-            if abs(q-1)>=.08:out[z][k]=round(q,2)
+            if abs(q-1)>=.08 and not(q>1 and (z,k) in HOLD):out[z][k]=round(q,2)
 open(HERE+'/../../src/ui/placeSizes.ts','w').write("// Made by scripts/temper/sizes.py from WoW's own scales: change that and make it again.\n/** How many times its usual height (HEIGHT, models.ts) a kind stands in a place. */\nexport const PLACE_SIZES: Readonly<Record<string, Readonly<Record<string, number>>>> = {\n"+''.join(f"  {z}: {{ {', '.join(f'{k}: {q:g}' for k,q in sorted(out[z].items()))} }},\n" for z in O['local'] if out.get(z))+'};\n')
 print(sum(map(len,out.values())),'in',len(out),'places')

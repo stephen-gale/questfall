@@ -1,6 +1,7 @@
 import { barred } from './risen';
 import { BOSS_EASE } from './bossEase';
-import { armOf } from './bossLoot';
+import { armOf, standIns, tierItem } from './bossLoot';
+import { leaversOf } from './setDrops';
 import { describe, expect, it } from 'vitest';
 import { blowOf, mobHp, newGame as fresh, bossesUp, bountiesReady, tidyBounties, carryOver, flights, zoneQuests, hereKind, packSize, questWay, stoneAt, step } from './sim';
 import { questsFor } from './maps/pact';
@@ -8,7 +9,7 @@ import { ORDER, ROAD, roadOf, stepBefore, riftBlow, riftHealth, bossRoom, riftSp
 import { idle, newGame, run } from './testkit';
 import { mods } from './talents';
 import { DEEP, ENEMIES, RIFT, RIFT_LOOT, SHOOTERS, SHOT, TICK, TOUGH, between } from './tuning';
-import { EPIC, pieceKey, isSetPiece, setTier, SETS, LOOT, usable, type Item } from './loot';
+import { ARMOUR_SLOTS, pieceKey, isSetPiece, setTier, SETS, LOOT, usable, type Item } from './loot';
 import { guardianIn } from './guardians';
 import { rareNamed, rareType, ZONE_RARES } from './rares';
 import { route } from './nav';
@@ -283,16 +284,21 @@ describe('the dungeons and raids', () => {
     expect(clearRift(dungeon(atStone(), 'wailingcaverns').state).s.recent.tokens).toBeUndefined();
   }, 120000);
 
-  it('leaves the Death Knight two pieces of no set where he has none, one as good as a set\'s, and no token; from Tier 7 his own (Steve 2026-12-25)', () => {
+  it('leaves the Death Knight real plate of no set where others get their set\'s, every slot of it, as strong, and the token for it; from Tier 7 his own (Steve 2026-12-30: "Yes, every slot in every tier")', () => {
     const his = (id: string) => { const s = newGame(5, zoneSeed(7, 'town'), { level: 60, cls: 'dreadknight' }); s.player.pos = { ...stoneAt(s)! }; return dungeon(s, id).state; };
     const points = (i: Item) => Object.values(i.stats).reduce((n, v) => n + v!, 0) / (LOOT.weight[i.kind] ?? 1);
-    for (const [id, set] of [['crypt', 0], ['moltencore', 2], ['sunwell', 8]] as const) {
-      const left = sets(() => his(id), 4, s => { for (const c of s.camps) c.status = 'cleared'; }).filter(i => i.rarity === 'epic' || armOf(i));
-      expect(left.length, id).toBe(8); expect(left.some(i => isSetPiece(i)), id).toBe(false); expect(left.every(i => usable('dreadknight', i)), id).toBe(true);
-      if (set) expect(left.filter(i => points(i) > LOOT.budget(50) * EPIC.budget[set] * 0.9).length, id).toBeGreaterThanOrEqual(4);
+    for (let set = 0; set < 9; set++) {
+      expect(standIns('dreadknight', set as never).map(([k]) => k).sort(), `${set}`).toEqual([...ARMOUR_SLOTS].sort()); expect(standIns('knight', set as never)).toEqual([]);
+      for (const [kind, a] of standIns('dreadknight', set as never)) {
+        const it = tierItem('dreadknight', kind, 1, set as never)!, theirs = tierItem('knight', kind, 1, set as never)!;
+        expect(it.name).toBe(a.name); expect(usable('dreadknight', it), a.name).toBe(true); expect(isSetPiece(it)).toBe(false); expect(points(it) / points(theirs), a.name).toBeGreaterThan(0.95);
+        expect(leaversOf(set as never, kind, 'dreadknight').length, `${set} ${a.name}`).toBeGreaterThan(0);
+      }
     }
-    expect(clearRift(his('moltencore')).s.recent.tokens).toBeUndefined();
+    for (const id of ['crypt', 'moltencore', 'sunwell']) { const set = stepOf(id)!.set!, end = clearRift(his(id)); expect(end.s.recent.tokens, id).toEqual({ [set]: 1 }); expect(end.s.found.concat(end.s.loot.map(l => l.item!)).some(i => i && isSetPiece(i)), id).toBe(false); }
     expect(sets(() => his('naxxramas+'), 6).filter(i => setTier(i) === 9).length).toBeGreaterThan(0); expect(clearRift(his('naxxramas+')).s.recent.tokens).toEqual({ 9: 1 });
+    const home = newGame(5, zoneSeed(7, 'town'), { level: 60, cls: 'dreadknight' }); home.player.pos = { ...stoneAt(home)! }; home.recent.tokens = { 2: RIFT_LOOT.price };
+    const bought = step(home, { ...idle, trade: { set: 2, kind: 'head' }, bagRoom: 3 }).events.find(e => e.type === 'pickup') as { item: Item }; expect(bought.item.name).toBe('Dark Iron Helm');
     expect(['crypt', 'crypt+', 'moltencore', 'naxxramas+', 'ragefire'].map(id => stepTier(stepOf(id)!, 'dreadknight'))).toEqual([null, 'Harder', null, 'Tier 7', null]); expect(stepTier(stepOf('crypt+')!, 'mage')).toBe('Tier 0.5');
   }, 120000);
   it('trades tokens for the piece you choose, at the Meeting Stone', () => {
