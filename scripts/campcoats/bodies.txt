@@ -145,7 +145,7 @@ zangarmarsh ravager marshfangripper  # Marshfang Ripper 19404
 stormpeaks bear hyldsmeetwarbear  # Hyldsmeet Warbear 26388
 ahnkahet geist decayingcolossus@4.4  # Bonegrinder 25012
 icecrowncitadel fleshgiant decayingcolossus@4.8  # Decaying Colossus 25218
-stormpeaks apparition niffelemforefather  # Niffelem Forefather 26680
+stormpeaks apparition niffelemforefather@4.6  # Niffelem Forefather 26680
 lochmodan ogremage mogroshshaman  # Mo'grosh Shaman 1045
 bladesedge ogre bladespirebrute/ogre  # Bladespire Brute 19762
 sholazar goblin bladespirebrute/ogre  # Venture Co. Ruffian 20017

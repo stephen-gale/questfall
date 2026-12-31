@@ -18,7 +18,7 @@ export const DRAWN: Readonly<Record<string, string>> = {
   desolace: 'necromancer=outcastnecromancer zombie=undeadravager',
   maraudon: 'centaur=spiritofmaraudos crocolisk=subterraneandiemetradon rockelemental=deeprotstomper treantcaster=deeprottangler',
   shadowmoon: 'chimaera=vilewingchimaera/chimaera orc=! orccaster=! terrorfiend=mutanthorror rockelemental=sonofcorok@3.4 rockflayer=overmineflayer felguard=illidarioverseer ooze=blackbloodofdraenor@1.4',
-  stormpeaks: 'wargolem=libraryguardian vrykulseer=sifreldarrunekeeper/vrykulmaiden vrykul=garmwatcher@4.0 spiderlurker=dreadfanglurker bear=hyldsmeetwarbear apparition=niffelemforefather airelemental=scionofstorm gnoll=snowblinddigger yeti=icehowl@3.0 goblincaster=!',
+  stormpeaks: 'wargolem=libraryguardian vrykulseer=sifreldarrunekeeper/vrykulmaiden vrykul=garmwatcher@4.0 spiderlurker=dreadfanglurker bear=hyldsmeetwarbear apparition=niffelemforefather@4.6 airelemental=scionofstorm gnoll=snowblinddigger yeti=icehowl@3.0 goblincaster=!',
   pitofsaron: 'brute=wrathbonecoldwraith necromancer=deathwhispernecrolyte@2.1 skelmage=wrathbonesorcerer fleshgiant=hulkingatrocity',
   icecrown: 'skelmage=wrathbonecoldwraith necromancer=wrathbonecoldwraith whelp=bonewhelp_frostbrood wargolem=aldurtharsentry plaguehound=hungeringplaguehound waterelemental=waterterror abomination=hulkingatrocity@3.0 apparition=!',
   ahnkahet: 'skelmage=frostbringer spiderlurker=ahnkaharwebwinder geist=decayingcolossus@4.4 duskzealot=!',
