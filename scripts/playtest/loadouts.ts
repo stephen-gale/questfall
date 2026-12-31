@@ -4,7 +4,7 @@
 //   npx rolldown scripts/playtest/loadouts.ts --platform node --format esm -o /tmp/playtest/loadouts.mjs
 //   CL=rogue LV=60 [WORTH=1] [STYLE=dual] [N=1] [OUT=file] node /tmp/playtest/loadouts.mjs
 import { writeFileSync } from 'fs';
-import { newGame, setStyle, step, inRangeFor, chargesLeft } from '../../src/engine/sim';
+import { newGame, setStyle, step, inRangeFor, chargesLeft, countLeft, countOf } from '../../src/engine/sim';
 import { mods, mobScale } from '../../src/engine/talents';
 import { CLASSES, isRanged, type ClassId } from '../../src/engine/loot';
 import { ABILITIES, CHANNELS, CLASS_ABILITIES, ENEMIES, TICK, TOUGH, TRAINED, TWIN, ranksAt, tough, type AbilityId } from '../../src/engine/tuning';
@@ -38,7 +38,7 @@ export function worth(cls: ClassId, level: number, style: string, n: number, id:
     for (let t = 0; t < (T + 3) / TICK; t++) {
       s.player.hp = s.player.maxHp * 0.6; s.player.rage = 60; for (const e of s.enemies) { e.state = 'recover'; e.t = 9; e.stacks = 0; e.sunderT = 0; e.markT = 0; }
       const busy = s.player.action.kind !== 'none' && s.player.action.kind !== 'recover', ab = press.length && !busy && t % 6 === 0 ? press[0] : null;
-      const b = ab && base(ab); if (b === 'overpower') s.player.overpowerT = 1; if (b === 'rapidfire') s.player.rapidT = 1; if (b === 'execute' || b === 'killshot') s.player.sure = true;
+      const b = ab && base(ab); if (b === 'overpower') s.player.overpowerT = 1; s.player.victory = true; if (b === 'execute' || b === 'killshot') s.player.sure = true;
       const r = step(s, { move: { x: 0, z: 0 }, strike: t % 30 === 0, ability: ab } as any); s = r.state;
       if (ab && r.events.some((e: any) => e.type === 'ability')) { press.shift(); if (!press.length) { count = true; t0 = t; } }
       if (count && t - t0 < T / TICK) for (const e of r.events) if (e.type === 'hit') sum += e.damage;
@@ -66,7 +66,7 @@ export function fight(cls: ClassId, level: number, style: string, ids: AbilityId
     let ability: AbilityId | null = null;
     if (t % 24 === 0) { // (two or three presses a second, as a player's thumb)
       const m = mods(s), tgt = left.find(e => e.id === p.target) ?? left[0], can = (i: AbilityId) => inRangeFor(s, base(i)) && chargesLeft(p, m, base(i)) > 0;
-      for (const i of pops) { const b = base(i); if (b === 'overpower' ? p.overpowerT > 0 : b === 'rapidfire' ? p.rapidT > 0 : b === 'execute' || b === 'killshot' ? tgt.hp <= tgt.maxHp * 0.2 || p.sure : false) if (can(i)) { ability = i; break; } }
+      for (const i of pops) { const b = base(i); if (b === 'overpower' ? p.overpowerT > 0 : skillOf(b)?.after ? !!p.victory : b === 'execute' || b === 'killshot' ? tgt.hp <= tgt.maxHp * 0.2 || p.sure : false) if (can(i)) { ability = i; break; } }
       if (!ability && can(big) && p.rage < 75) ability = big;
       if (!ability) for (const i of order) {
         const b = base(i), k2 = skillOf(b), cost = m.cost(b); if (!can(i)) continue;
@@ -74,12 +74,13 @@ export function fight(cls: ClassId, level: number, style: string, ids: AbilityId
         if (k2?.dot && !k2.damage && (tgt.dots?.some(d => d.id === b && d.n > 1) || tgt.hp < tgt.maxHp * 0.3)) continue;
         if ((s.grounds ?? []).some(g => g.id === i && g.n > 1)) continue;
         if (k2 && !k2.damage && !k2.dot && !k2.ground?.damage) {
-          if (k2.next ? (p.boost?.n ?? 0) > 1 : k2.quick ? (p.quick?.n ?? 0) > 3 : k2.poison ? (p.poison ?? 0) > 5 : k2.petNext ? (s.pet?.boost?.n ?? 0) > 1 : false) continue;
+          if (countOf(b) ? countLeft(s, b) > countOf(b) * 0.15 : k2.ready ? p.now || p.sureNext : false) continue;
           if (k2.vanish) { if (!ids.includes('ambush') || (p.cds?.ambush ?? 0) < 2) continue; }
           else if ((k2.heal || k2.ground?.heal) && !k2.next && p.hp > p.maxHp * 0.65) continue;
           else if (k2.guard && (p.shield ?? 0) > 0) continue;
           else if (k2.stun && (n < 2 || left.some(e => e.state === 'stunned'))) continue;
         }
+        if (k2?.perMark && (tgt.stacks ?? 0) < 3 && tgt.hp > tgt.maxHp * 0.25) continue;
         if (b === 'trap' && left.every(e => e.slow > 1)) continue;
         if (n > 1 && left.length < 2 && per(i) > 0 && w[i][3] > w[i][1] * 1.8 && ids.some(o => o !== i && o !== big && (w[o]?.[1] ?? 0) / Math.max(5, ABILITIES[o].rage) > w[i][1] / ABILITIES[i].rage)) continue; // (a crowd's move on the last one)
         if (p.rage < cost) { if (cost && ABILITIES[i].rage <= 40) break; continue; } // (saved for)

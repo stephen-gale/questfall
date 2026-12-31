@@ -651,6 +651,12 @@ def blizzard():  # (WoW's: cut shards of ice streaming by)
     return p
 
 @icon
+def scorch():  # (WoW's: a clawed hand clenched on a gout of white fire)
+    p = Pic('#d83008', '#6a0802', seed=43, glow=(.2, -.2), size=1.6); mottle(p, '#5a0802', 5, .8, .6); d = stuff('#8a2410', .5, 14, dark='#2a0402', edge=1.5)
+    l = solid(hand(d, .8, 1.0, .25, claws=stuff('#4a0c04', .5, 16)), '#ffb030', zoom=1.3, at=(-.16, .1), spin=52, tilt=(-14, 26)); p.dim(blur(l.a, .05), .4); p.lay(l, halo='#ffb020', halok=1.0, shadow=.5)
+    x, y = turn(X + .1, Y - .08, -50); w = .13 + .22 * np.clip(x, 0, 2); n = fbm(x * 1.6, y * 5, 5); p.add(ramp(np.clip(1.5 - np.abs(y) / w + (n - .5) * 1.2, 0, 1) * smooth(-.12, .16, x), *FIRE) * 1.1); p.add(flare('#fff4b0', (-.02, 0), .2, .9)); p.add(sparks('#ffe080', 14, 5)); return p
+
+@icon
 def blink():
     p = Pic('#4a2a90', '#180828', seed=44, size=1.3); m = stuff('#5a48b0', .4, 14, 'brush', dark='#1a0c40', edge=1.1)
     def hood(q): f = face(stuff('#8a70c8', .4, 14, dark='#241048'))(q); d = join(ball(q, (0, .36, -.14), (.78, .74, .72)), rod(q, (0, .7, -.4), (.1, .95, -.8), .3, .08), .2); d = cut(d, ball(q, (0, .0, .5), (.52, .66, .62)), .05); d = join(d, ball(q, (0, -1.05, -.3), (1.1, .5, .5)), .3); return f[:1] + [(d, stuff('#8a2a58', .4, 14, 'brush', dark='#2a0820', edge=1.1))]

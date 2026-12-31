@@ -2,7 +2,7 @@
 // (scripts/icons/talents.py, public/talents/<class>_<talent>.webp).
 import type { ClassId } from '../engine/loot';
 import { CLASS_TALENTS } from '../engine/talents';
-import type { AbilityId, Weapon } from '../engine/tuning';
+import { PASSIVES, type AbilityId, type Weapon } from '../engine/tuning';
 import { asset } from './asset';
 import { iconFor } from './layout';
 
@@ -14,7 +14,7 @@ export function skillOf(cls: ClassId, talent: string): AbilityId | undefined {
     worn.set(cls, mine = new Map());
     const taken = new Set<AbilityId>();
     for (const t of CLASS_TALENTS[cls]) {
-      const id = t.bonus?.skill ?? t.mod?.skills[0] ?? t.ready?.skills[0];
+      const id = t.bonus?.skill ?? t.mod?.skills[0] ?? t.ready?.skills[0] ?? ([...PASSIVES[cls]] as AbilityId[]).find(p => p === t.id); // (or it is that passive: Reckoning)
       if (id && !taken.has(id)) { taken.add(id); mine.set(t.id, id); }
     }
   }

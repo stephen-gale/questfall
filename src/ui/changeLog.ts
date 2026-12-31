@@ -7,11 +7,11 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-31', lines: [
     'Mountains, cliffs and caves in all 62 zones redrawn from WoW\'s real terrain',
     'Druids\' bear and cat are WoW\'s own; Hunters can tame any beast they slay, 32 families',
+    '37 abilities now do what they do in WoW; Power Word: Shield is a button',
     'Spells cast from an outstretched hand, striking or flying as in WoW; skull icons redrawn',
-    'Forty more WoW suits, two at every level, and far fewer repeats',
+    'Forty more suits, 178 famous people in the zones, 208 small places, all 165 companions',
     'Hair, beards and tendrils lie over your clothes, never through; no gaps at the neck',
     '1,300 mobs and 187 villains look as WoW\'s do, are its sizes and attack as they do there',
-    '178 of WoW\'s famous people in their zones, 208 more small places, all 165 companions',
     'Rage, Focus, Mana and Runic Power fill more slowly; Diablo mode: packs of 20 and no costs',
   ] },
   { day: '2026-12-30', lines: [

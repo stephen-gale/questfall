@@ -26,7 +26,7 @@ const SKY: Partial<Record<SkillId, { n: number; wide: number; long: number; one?
 };
 /** Ground that cracks open rather than burns, and how dark it is between the cracks. */
 const BROKEN: Partial<Record<string, number>> = { consecration: 0, earthquake: 0.85 };
-const TOTEMS: readonly string[] = ['magmatotem', 'healingstream'];
+const TOTEMS: readonly string[] = ['magmatotem', 'healingstream', 'earthbind'];
 const look = (id: SkillId) => SKILLS[id] as Skill;
 /** A skill's colour, by its button's. */
 export const skillColour = (id: string): number => parseInt((ARCHER_GLYPH[id as SkillId]?.[0] ?? '#ffe0a0').slice(1), 16);
@@ -79,10 +79,9 @@ export class SkillFx {
       case 'ground': {
         const colour = skillColour(e.id), k = SKILLS[e.id as SkillId] as Skill | undefined, tick = SKILL_SOUNDS[e.id as SkillId]?.tick;
         if (tick) sfx.cue(tick, tick === 'p_whirlwind' ? 0.6 : 0.3);
-        if (k?.ground?.follow) { // (Bladestorm, Berserk: round and round him)
+        if (k?.ground?.follow) { // (Bladestorm: round and round him)
           const a = Math.random() * Math.PI * 2;
-          if (e.id === 'berserk') for (let n = 0; n < 4; n++) { const b = a + n * 1.57; this.looks.claws({ x: me.x + Math.sin(b) * e.radius * 0.5, z: me.z + Math.cos(b) * e.radius * 0.5, k: 1 }, 0xff5028, 1.3, -b + 0.4, 0xffe0c8); }
-          else { for (const turn of [0, Math.PI]) this.fx.slash(v.set(me.x, 0, me.z), a + turn, 2.6, e.radius * 0.8, colour, (Math.random() - 0.5) * 0.3); this.fx.marks.add('gust', me.x, 0.35, me.z, e.radius * 0.75, e.id === 'bladestorm' ? 0xffa070 : 0xd8dce8, { life: 0.42, flat: true, spin: 9, turn: a }); if (e.id === 'bladestorm') this.fx.marks.add('gust', me.x, 1.5, me.z, e.radius * 0.5, 0xc8d0e0, { life: 0.42, flat: true, spin: 11, turn: a + 1 }); }
+          for (const turn of [0, Math.PI]) this.fx.slash(v.set(me.x, 0, me.z), a + turn, 2.6, e.radius * 0.8, colour, (Math.random() - 0.5) * 0.3); this.fx.marks.add('gust', me.x, 0.35, me.z, e.radius * 0.75, e.id === 'bladestorm' ? 0xffa070 : 0xd8dce8, { life: 0.42, flat: true, spin: 9, turn: a }); if (e.id === 'bladestorm') this.fx.marks.add('gust', me.x, 1.5, me.z, e.radius * 0.5, 0xc8d0e0, { life: 0.42, flat: true, spin: 11, turn: a + 1 });
           buzz(8);
         } else if (e.id === 'earthquake') {
           this.fx.kick(0.25); buzz(12); const qx = e.pos.x + (Math.random() - 0.5) * e.radius, qz = e.pos.z + (Math.random() - 0.5) * e.radius; this.fx.scorch(qx, qz, e.radius * 0.5, colour); this.fx.rubble.ring(qx, qz, e.radius * 0.36, 0.85);

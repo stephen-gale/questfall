@@ -176,10 +176,10 @@ export type Missile = 'arcaneBolt' | 'fireBlast' | 'frostbolt' | 'missiles' | 'i
   | 'holy' | 'hammer' | 'chain' | 'drain' | 'curse' | 'explosive';
 /** The casters' spells, by the Hunter ability each is the twin of ('' is the auto attack's bolt). */
 const SPELLS: Record<string, Record<string, Missile>> = {
-  mage: { '': 'arcaneBolt', arcane: 'fireBlast', concussive: 'frostbolt', multishot: 'missiles', sting: 'ignite', rapidfire: 'iceLance', killshot: 'pyroblast' },
-  priest: { '': 'holy', arcane: 'shadow', concussive: 'holy', multishot: 'holy', sting: 'curse', rapidfire: 'drain', killshot: 'holy' },
-  warlock: { '': 'shadow', arcane: 'shadow', concussive: 'shadow', multishot: 'fireBlast', sting: 'curse', rapidfire: 'shadow', killshot: 'drain' },
-  shaman: { '': 'lightning', arcane: 'lightning', concussive: 'frostbolt', multishot: 'chain', sting: 'ignite', rapidfire: 'rock', killshot: 'chain' },
+  mage: { '': 'arcaneBolt', arcane: 'fireBlast', concussive: 'frostbolt', multishot: 'missiles', sting: 'ignite' },
+  priest: { '': 'holy', arcane: 'shadow', sting: 'curse' },
+  warlock: { '': 'shadow', arcane: 'shadow', multishot: 'fireBlast', sting: 'curse', killshot: 'drain' },
+  shaman: { '': 'lightning', arcane: 'lightning', concussive: 'frostbolt', multishot: 'chain', sting: 'ignite' },
 };
 /** A shot's sound, from its kind and ability (see `Shot` in the engine), and for the casters' spells, whose they are. */
 export function missileOf(kind: string, ability?: string, cls = 'mage'): Missile {

@@ -7,7 +7,7 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 - The shapes they're made of (one draw for all of them, one more for lightning, drains and shafts of light): `src/ui/marks.ts`; spells in flight: `Comets` in `burst.ts`.
 - Gold is written oranger than it looks (`0xffa226`): these colours add up, and a true gold turns lemon over grass.
 - To see any of them: `node scripts/playtest/cast.cjs <dist> <out> <class,..> [ability,..|all] [scale]` takes five pictures of each (`__cast(id)` under `#autotest`).
-- Whether a spell flies, and what the caster's body does, is WoW's own spell table's to say (Steve 2026-12-31, of Smite): `Spell.dbc`'s speed and `SpellVisual.dbc`'s missile, and the animation in its cast kit (`SpellCastDirected`: a hand put out at the target; `SpellCastOmni`: both raised). One with no missile goes in `DIRECT` (`tuning.ts`), and is cast from the free hand (`palm`, `skillMoves.ts`; `CastHand`, `ik.ts`), what shines in it `PALM` (`skillLooks.ts`). One that does fly leaves the same hand; a melee class's own bolt is a skill with `flies` (`skills.ts`). Every class was checked so on 2026-12-31. Not WoW's: Hammer of Justice thrown (Steve's), Blink's and Elemental Mastery's darts (no attacks in WoW).
+- Whether a spell flies, and what the caster's body does, is WoW's own spell table's to say (Steve 2026-12-31, of Smite): `Spell.dbc`'s speed and `SpellVisual.dbc`'s missile, and the animation in its cast kit (`SpellCastDirected`: a hand put out at the target; `SpellCastOmni`: both raised). One with no missile goes in `DIRECT` (`tuning.ts`), and is cast from the free hand (`palm`, `skillMoves.ts`; `CastHand`, `ik.ts`), what shines in it `PALM` (`skillLooks.ts`). One that does fly leaves the same hand; a melee class's own bolt is a skill with `flies` (`skills.ts`). Every class was checked so on 2026-12-31. Not WoW's: Hammer of Justice thrown (Steve's).
 - A new ability needs its row here and in `LAND` (`skillLooks.test.ts`).
 
 ## Warrior
@@ -39,7 +39,7 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Multi-Shot | a fan of green streaks | Multi-Shot TCG.jpg |
 | Serpent Sting | a green streak and bubbles; they rise while it lasts | Serpent Sting (Class Starter 2010) TCG Card.png |
 | Frost Trap | a ring of ice | none found: from its icon and how it is described |
-| Rapid Fire | a gold streak, two quick flashes | Jotunheim Rapid-Fire Harpoon.jpg |
+| Rapid Fire | a whirl of gold round her and a golden ring till the last quick shot | Jotunheim Rapid-Fire Harpoon.jpg |
 | Kill Shot | a long red streak, a great red flash, blood | none found: from its icon and how it is described |
 | Scatter Shot | a flash and dust; the spell's circle cracks | Scatter Shot TCG.jpg |
 | Aimed Shot | a long gold streak, a great gold flash | Aimed Shot TCG.jpg |
@@ -57,7 +57,7 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Fire Blast | fire bursting on the target itself, a flash and flames | Fire Blast TCG.jpg |
 | Frostbolt | a shard of ice bursting into crystals | Frostbolt (Assault on Icecrown Citadel) TCG.jpg |
 | Arcane Missiles | violet darts, violet flashes | Arcane Missiles TCG.jpg |
-| Ignite | flames breaking out on the target, on them while it lasts | WR Ogre Mage Ignite statue.png |
+| Fireball | flames breaking out on the target, on them while it lasts | WR Ogre Mage Ignite statue.png |
 | Frost Nova | a ring of ice | Frost Nova (Assault on Icecrown Citadel) TCG.jpg |
 | Ice Lance | a long shard, a double burst of crystals | Ice Lance TCG.jpg |
 | Pyroblast | the great fireball, flames round her as she throws it, a ring of fire and scorched ground | Pyroblast TCG.jpg |
@@ -65,7 +65,8 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Cone of Cold | frost rolling out, crystals along the ground, ice breaking up | Cone of Cold TCG.jpg |
 | Mana Shield | a violet bubble that flares as it's struck | Mana Shield TCG.jpg |
 | Blizzard | ice falling on frozen ground | Blizzard TCG.jpg |
-| Blink | a violet swirl and light where she stood, a violet dart | Blink TCG.jpg |
+| Scorch | a small bolt of fire, a short flare on the target | WoW's icon, `spell_fire_soulburn` |
+| Blink | a violet swirl and light where she stood | Blink TCG.jpg |
 | Flamestrike | a pillar of fire and a field of flames | Flamestrike TCG.jpg |
 | Presence of Mind | violet light rising, violet arcs round her till her last bolt | Presence of Mind TCG.jpg |
 | Meteor | the burning rock, flames and broken ground | Living Meteor.jpg |
@@ -97,7 +98,8 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 |---|---|---|
 | Mind Blast | a violet swirl at the target's head | Mind Blast TCG Crop.jpg |
 | Smite | light in her outstretched hand; light bursting on the target itself, a shaft and a sun, nothing flying to it | WoW's spell table: no missile, `HolySmite_Low_Chest` |
-| Holy Nova | a sun breaking on each at once | Holy Nova TCG.jpg |
+| Power Word: Shield | a shaft and a sun, then the golden bubble till broken | WoW's icon and spell table |
+| Holy Nova | a sun breaking out round her, a ring to its reach, motes of healing | Holy Nova TCG.jpg |
 | Shadow Word: Pain | a dark swirl on the target; wisps on them while it lasts | Shadow Word Pain TCG.jpg |
 | Psychic Scream | violet waves, six skulls going out | Psychic Scream Comic.jpg |
 | Mind Flay | violet strands drawn from the target | Melt Face TCG.jpg |
@@ -139,9 +141,10 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Frost Shock | crystals bursting on the target; it is tinged blue | Frost Shock TCG.jpg |
 | Chain Lightning | lightning from one to the next | Chain Lightning (Rank 3) HS.jpg |
 | Flame Shock | flames on the target while it lasts | Flame Shock HS.jpg |
-| Earthbind Totem | a ring of broken earth | Earthbind Totem TCG.jpg |
+| Stormstrike | lightning out of the sky on the target, two blue cuts | WoW's icon and spell table |
+| Earthbind Totem | the totem on broken earth, a ring at each pulse | Earthbind Totem TCG.jpg |
 | Earth Shock | a yellow-green flash on the target, stones flung up | Earth Shock TCG.jpg |
-| Elemental Mastery | lightning out of the sky on both, and between them | none found: from its icon and how it is described |
+| Elemental Mastery | lightning out of the sky on him, a blue ring till it is spent | none found: from its icon and how it is described |
 | Wind Shear | wind round the target; the spell's circle cracks | Wind Shear TCG.jpg |
 | Magma Totem | flames at the totem, burning ground | Magma Totem (Molten Core).jpg |
 | Healing Stream Totem | drops of water rising, a blue pool | Healing Stream Totem TCG.jpg |
@@ -157,10 +160,9 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 |---|---|---|
 | Judgement | a hand held out; a golden hammer coming down, a sun | Jin'do's Judgement TCG.jpg |
 | Hammer of Justice | the thrown hammer, then a hammer over the target | Hammer of Justice (Assault on Icecrown Citadel) TCG.jpg |
-| Seal of Command | golden sweeps, a sun on each | Seal of Command TCG.jpg |
+| Seal of Command | a shaft and a hammer of light, a golden ring till the last blow | Seal of Command TCG.jpg |
 | Consecration | golden light running along cracks in the ground | Consecration TCG.jpg |
 | Holy Wrath | a shaft on him and six round him | Holy Wrath TCG.jpg |
-| Reckoning | a golden cut and a sun | Reckoning Anduin with Shalamayne.png |
 | Hammer of Wrath | a golden hammer thrown, a shaft of light, a sun and a ring where it lands | Hammer of Wrath TCG.jpg |
 | Rebuke | a flash; the spell's circle cracks | Rebuke HS.jpg |
 | Flash of Light | a golden shaft, a sun, motes rising | Flash of Light HS.jpg |
@@ -189,7 +191,7 @@ after a picture of WoW's own. The pictures are Blizzard's and aren't kept here: 
 | Thrash | red claw marks all round | Skull Thrash.jpg |
 | Wild Charge | gold claw marks and dust | none found: from its icon and how it is described |
 | Savage Roar | orange waves, orange arcs round the Druid till the last blow | Savage Roar TCG.jpg |
-| Berserk | claw marks in every direction, again and again | Berserk Elemental Reforged.png |
+| Berserk | a red roar, a ring round her till the last Mangle | Berserk Elemental Reforged.png |
 
 ## Death Knight
 

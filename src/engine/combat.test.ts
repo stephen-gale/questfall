@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { petOut, cycleTargets, mobAvoid, setStyle } from './sim';
 import { crushing, glancing, RUN, dealtBy, mobScale, canLearn, pointsAt, talent, mods, abilityFigure, rankGain, talentFx, validTalents } from './talents';
 import { type ClassId, CLASSES, kitOf, ratingFor, stylesOf, type Item } from './loot';
-import { between, ARPG, FIELD, LAIR, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, AUTOS, CHARGE, DEFENCE, ENEMIES, MOUNT_LEVEL, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
+import { popsUp, between, ARPG, FIELD, LAIR, ATTACKERS, CAST, spellOf, TWIN, RANK, pace, rankLevels, ranksAt, CLASS_ABILITIES, CHANNELS, ABILITY_SCALE, ABILITIES, ABILITY_IDS, AUTO, AUTOS, CHARGE, DEFENCE, ENEMIES, MOUNT_LEVEL, STYLE_LEVEL, SWING, THUNDERCLAP, WEAPON_TYPES, DEMON_IDS, demonLevel, type AbilityId, type EnemyType, CLASS_CORE, PASSIVES } from './tuning';
 import type { Enemy, GameEvent, State } from './types';
 import { lv, newGame, O, arena, run, secs, sure, at, press, defencePct } from './testkit';
 
@@ -511,18 +511,18 @@ describe('enemy spells and interrupts (Steve 2026-12-18, the WoW way)', () => {
     expect(run(r, 1, { ability: 'kick' }).events).toContainEqual({ type: 'interrupted', id: 1, by: 'kick' });
     const h = casting(-8); h.cls = 'archer';
     h.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'bow', level: 12, weapon: 'bow', damage: ratingFor(12), suffixes: [], stats: {} } }, 'archer'); setStyle(h, 'shield');
-    expect(run(h, 1, { ability: 'scatter' }).events).toContainEqual({ type: 'interrupted', id: 1, by: 'scatter' });
+    h.fx = { ...h.fx, expertise: 1 };
+    expect(run(h, secs(0.6), k => ({ ability: k ? null : 'scatter' as const })).events).toContainEqual({ type: 'interrupted', id: 1, by: 'scatter' });
   });
-  it('every pop-up, the interrupts too, is free: each goes off on an empty bar (Steve 2026-12-23)', () => {
-    for (const cls of CLASSES) for (const id of CLASS_CORE[cls].slice(5)) {
-      const base = TWIN[id] ?? id, far = base === 'rapidfire' || base === 'killshot' || base === 'scatter';
+  it('every pop-up of the first eight, the interrupts too, is free: each goes off on an empty bar (Steve 2026-12-23)', () => {
+    for (const cls of CLASSES) for (const id of CLASS_CORE[cls].filter(popsUp)) {
+      const base = TWIN[id] ?? id, far = base === 'killshot' || base === 'counterspell';
       const s = casting(far ? -8 : -1.4), e = s.enemies[0]; s.cls = cls; s.level = 60; s.player.rage = 0;
       if (far) {
         const kind = cls === 'archer' ? 'bow' : 'wand';
         s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: kind, level: 12, weapon: kind, damage: ratingFor(12), suffixes: [], stats: {} } }, cls); setStyle(s, 'shield');
       }
       if (base === 'overpower') s.player.overpowerT = 1;
-      if (base === 'rapidfire') s.player.rapidT = 1;
       if (base === 'execute' || base === 'killshot') { e.maxHp = 99999; e.hp = 9999; }
       const ev = run(s, 1, { ability: id }).events;
       expect(ev.some(x => x.type === 'ability' && x.id === id), `${cls} ${id}`).toBe(true);
@@ -535,10 +535,10 @@ describe('enemy spells and interrupts (Steve 2026-12-18, the WoW way)', () => {
     expect(r.events.some(e => e.type === 'interrupted' && e.id === 1 && !e.by)).toBe(true);
     expect(r.s.enemies[0].lockT ?? 0).toBe(0);
   });
-  it('every class has one interrupt, popping up last, learned at an even level', () => {
-    for (const [cls, ids] of Object.entries(CLASS_CORE)) {
+  it('every class with one in WoW has an interrupt, popping up last, learned at an even level', () => {
+    for (const [cls, ids] of Object.entries(CLASS_CORE)) if (cls !== 'archer' && cls !== 'druid') { // (theirs, Scatter Shot and Bash, are moves with more to them)
       const last = ids[ids.length - 1];
-      expect(['pummel', 'scatter'], cls).toContain(TWIN[last] ?? last);
+      expect(['pummel', 'counterspell'], cls).toContain(TWIN[last] ?? last);
       expect(ABILITIES[last].level % 2, cls).toBe(0);
     }
   });
@@ -566,13 +566,12 @@ describe('moves for packs (ARPG: Steve 2026-12-20, "do all, as long as classes s
     const big: [EnemyType, number, number][] = [...pack, ['goblin', -1.5, -9.5], ['goblin', 2, -8]];
     const shots = (cls: Cls, id: AbilityId) => run(ranged(cls, 20, ...big), 1, press(id)).events.filter(e => e.type === 'shot' && e.mine).length - run(ranged(cls, 20, ...big), 1).events.filter(e => e.type === 'shot' && e.mine).length;
     expect(shots('warlock', 'rainoffire')).toBe(7);
-    expect(shots('priest', 'holynova')).toBe(7);
     for (const [c, id] of [['archer', 'multishot'], ['shaman', 'chainlightning']] as const) expect(shots(c, id), id).toBe(ABILITIES.multishot.targets);
   });
   it('the channelled spells: a tick at a time while you stand, stopped by walking off, an interrupt or a heal, and by nothing else', () => {
     const cast = (cls: Cls, id: AbilityId) => {
       const s = ranged(cls, 30, ['brute', 0, -7]); for (const e of s.enemies) { e.hp = id === 'drainsoul' ? 9000 : 90000; e.maxHp = 90000; e.state = 'stunned'; e.t = 99; }
-      s.player.rapidT = 1; s.player.hp = Math.round(s.player.maxHp / 2); return run(s, 1, press(id)).s;
+      s.player.hp = Math.round(s.player.maxHp / 2); return run(s, 1, press(id)).s;
     };
     const ticks = (r: { events: GameEvent[] }) => r.events.filter(e => e.type === 'channel').length;
     for (const [cls, id] of [['mage', 'missiles'], ['priest', 'mindflay'], ['warlock', 'drainlife'], ['warlock', 'drainsoul']] as const) {

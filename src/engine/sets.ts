@@ -38,7 +38,7 @@ export const SET_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 6, skill: 'explosiveshot', colour: 0xff7a20, line: 'Explosive Shot goes off twice', burst: { radius: 3.5, damage: 0.7, again: 0.5 } },
   ],
   mage: [
-    { at: 2, skill: 'ignite', colour: 0xff7a20, line: 'Ignite takes hold of everything near your target', burst: { radius: 6, spread: true } },
+    { at: 2, skill: 'ignite', colour: 0xff7a20, line: 'Fireball takes hold of everything near your target', burst: { radius: 6, spread: true } },
     { at: 4, skill: 'blizzard', colour: 0x80d0ff, line: 'Blizzard drags enemies in to its middle', burst: { radius: 7, damage: 0.3, pull: true } },
     { at: 6, skill: 'flamestrike', colour: 0xff7a20, line: 'Flamestrike strikes twice', burst: { radius: 4, damage: 0.6, again: 0.6 } },
   ],
@@ -214,7 +214,7 @@ export const QIRAJI_BONUSES: Record<ClassId, readonly SetBonus[]> = {
     { at: 5, skill: 'explosiveshot', colour: 0xff7a20, line: 'Explosive Shot drags enemies in to its middle', burst: { radius: 7, damage: 0.6, pull: true } },
   ],
   mage: [
-    { at: 3, skill: 'ignite', colour: 0xff7a20, line: 'Ignite bursts over everything near your target', burst: { radius: 5, damage: 0.9 } },
+    { at: 3, skill: 'ignite', colour: 0xff7a20, line: 'Fireball bursts over everything near your target', burst: { radius: 5, damage: 0.9 } },
     { at: 5, skill: 'flamestrike', colour: 0xff7a20, line: 'Flamestrike leaves the ground burning', ground: { ...FIRE, radius: 4, damage: 0.35 } },
   ],
   rogue: [

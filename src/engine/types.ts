@@ -31,7 +31,7 @@ export type PlayerAction =
 /** Anything flying: archers' bolts, skeleton mages' fireballs, and shots parried back. */
 export interface Shot {
   id: number; kind: 'spear' | 'bolt' | 'fireball' | 'waterbolt' | 'rock' | 'lightning' | 'axe' | 'hex' | 'shadow' | 'moonfire' | 'arrow' | 'spell' | 'hammer'; // (arrow: the Archer's; spell: the casters' bolts, the same rules; hammer: the Paladin's Hammer of Justice)
-  ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'rapidfire' | 'killshot' | 'charge' | 'execute' | SkillId; // an Archer's ability's arrow (else Auto Shot); charge: Hammer of Justice; execute: Hammer of Wrath
+  ability?: 'arcane' | 'concussive' | 'multishot' | 'sting' | 'mark' | 'killshot' | 'charge' | 'execute' | SkillId; // an Archer's ability's arrow (else Auto Shot); charge: Hammer of Justice; execute: Hammer of Wrath
   target?: number; // (Multi-Shot's: the enemy it's for, so it passes others by)
   part?: number; early?: true; // (a channel's: this much of what the move does; early: not its last, so nothing that comes once a cast comes with it)
   fall?: number; // (Rain of Fire's: seconds till it comes down out of the sky on its target, following it; it never flies along the ground)
@@ -50,7 +50,6 @@ export interface Player {
    *  in reach). `next`: Heroic Strike or Cleave queued on the next main-hand swing. */
   auto: boolean; target: number | null; swingT: number; offT: number; swings: number; next: 'heroic' | 'cleave' | 'arcane' | 'multishot' | null; // (the Archer's on her next Auto Shot)
   shotT: number; // the Archer: seconds to the next Auto Shot
-  rapidT: number; // > 0: Rapid Fire ready (she crit); it keeps until used or nothing's fighting her
   trapCd: number; // seconds till Frost Trap can be set again
   gcd: number; // seconds left of the global cooldown
   chargeCd: number; clapCd: number; invuln: number;
@@ -63,6 +62,11 @@ export interface Player {
   cds?: Partial<Record<AbilityId, number>>; // the later skills' cooldowns (skills.ts): seconds left
   boost?: { id: SkillId; n: number; bonus: number }; // the next `n` auto attacks hit `bonus` harder (Skill.next): counted in blows, never by the clock
   quick?: { n: number; haste: number }; // Slice and Dice (Skill.quick): auto attacks left of it
+  /** Counted buffs (skills.ts), each what's left of it and never by the clock: `surge` (Power Infusion, Avenging Wrath), `seal` (Seal of Command), `again` (Windfury),
+   *  `immune` (Divine Shield), `bones` (Bone Shield), `frenzy` (Berserk), `reckon` (Reckoning's double swings). `now`, `sureNext`: your next move has no cooldown, or is a sure
+   *  crit (Presence of Mind, Elemental Mastery), `crits` the one that is. `victory`: Victory Rush is up. `primed`: the move a talent has made free. */
+  surge?: { id: SkillId; n: number; haste?: number; cheap?: number; more?: number }; seal?: number; again?: number; immune?: number; bones?: number; frenzy?: number; reckon?: number;
+  now?: true; sureNext?: true; crits?: AbilityId; victory?: true; primed?: AbilityId;
   poison?: number; // Instant Poison (Skill.poison): auto attacks left of it
   unseen?: number; // Vanish: seconds left before you're found again
   flurry?: number; enraged?: number; free?: true; sure?: true; saved?: true; // (talents: Effects.flurry's quick blows left, .enrage's hard ones, a move that costs nothing, a finisher that works on anyone, and .cheat used this fight)
@@ -94,7 +98,7 @@ export interface Enemy {
   sunderT: number; // Sunder Armor: seconds left of taking more damage
   stacks?: number; // how many times over it (or Hunter's Mark) is on
   markT?: number; // Hunter's Mark: the same, the Archer's
-  soft?: { by: number; t: number }; meek?: { by: number; t: number }; // (a pet's bite: takes this much more, or hits this much softer, and for how long: PetTrait)
+  soft?: { by: number; t: number }; meek?: { by: number; t: number }; fear?: { t: number; from: Vec; spins?: true }; // (a pet's bite: takes this much more, or hits this much softer, and for how long: PetTrait)
   dots?: { id: SkillId; n: number; t: number; dmg: number }[]; // the later skills' damage over time, each on its own beside `bleed`: ticks left, seconds to the next, a tick's damage
   wound?: { n: number; t: number; dmg: number }; // what a crit left (Effects.wound): ticks left, seconds to the next, a tick's damage
   poison?: boolean; // its damage over time is Serpent Sting's (shown so), not Rend's

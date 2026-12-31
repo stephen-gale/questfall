@@ -93,7 +93,7 @@ export const PALADIN_TALENTS = tree('paladin', [
   [['Healing Light', 3, on('flashoflight', { heal: 0.03 })], ['Toughness', 5, { plating: 0.02 }], ['Improved Judgement', 2, on('judgement', { cost: 2, damage: 0.05 })]],
   [['Consecration', 1, on('consecration', { ticks: 2 })], ['Improved Hammer of Justice', 3, on('hammerjustice', { stun: 0.4 })], ['Conviction', 5, { crit: 0.01 }], ['Seal of Command', 1, on('sealcommand', { damage: 0.25 })]],
   [['Illumination', 5, { rageGain: 0.03 }], ['Ardent Defender', 5, { lowTaken: 0.04 }], ['Crusade', 3, { damage: 0.02 }]],
-  [['Divine Favor', 1, on('flashoflight', { charges: 1 })], ['Reckoning', 5, ready('avoid', 0.12, 'reckoning')], ['One-Handed Weapon Specialization', 5, { damage: 0.02, when: 'one' }], ['Two-Handed Weapon Specialization', 3, { damage: 0.03, when: 'two' }]],
+  [['Divine Favor', 1, on('flashoflight', { charges: 1 })], ['Reckoning', 5, { reckon: 0.03 }], ['One-Handed Weapon Specialization', 5, { damage: 0.02, when: 'one' }], ['Two-Handed Weapon Specialization', 3, { damage: 0.03, when: 'two' }]],
   [['Holy Power', 5, { damage: 0.015, ...on(['judgement', 'holywrath', 'exorcism', 'hammerwrath'], { crit: 0.03 }) }], ['Blessing of Sanctuary', 1, { wards: 0.03, spikes: 0.4 }], ['Vengeance', 5, { critDamage: 0.1 }]],
   [['Holy Shock', 1, on('judgement', { damage: 0.2, heal: 0.03 })], ['Holy Shield', 1, { block: 0.08, counter: 0.6 }], ['The Art of War', 1, ready('crit', 0.15, 'divinestorm', 'exorcism')]],
 ]);

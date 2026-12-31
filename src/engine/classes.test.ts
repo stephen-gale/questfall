@@ -4,6 +4,7 @@ import { inRangeFor, setStyle, step } from './sim';
 import { moreOf, mods, validTalents } from './talents';
 import { CLASSES, itemFx, kitOf, ratingFor, rollItem, styleIn, stylesOf, usable, type ClassId, type Item } from './loot';
 import { zoneSeed } from './world';
+import { SKILLS } from './skills';
 import { CLASS_ABILITIES, DIRECT, GCD, TRAINED, TWIN, between, ABILITIES, CAMP, ENEMIES, STEALTH, PET_FAMILIES, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { State, GameEvent } from './types';
 import { lv, newGame, idle, C3, CI, run, secs, sure, at, press } from './testkit';
@@ -205,12 +206,12 @@ describe('the Priest', () => {
       t.player.rage = 100; t.enemies[0].hp = 99999; t.enemies[0].maxHp = 99999; t.enemies[0].state = 'stunned'; t.enemies[0].t = 99; t.fx = { expertise: 1, crit: -1 };
       return run(t, secs(2), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
     };
-    for (const [m, a] of [['mindblast', 'arcane'], ['smite', 'concussive'], ['holynova', 'multishot']] as const) { const r = dealt('priest', m) / dealt('archer', a) / (power('priest') / power('archer')); expect(r, m).toBeGreaterThan(0.99); expect(r, m).toBeLessThan(moreOf(m) + 0.01); }
+    for (const [m, a] of [['mindblast', 'arcane']] as const) { const r = dealt('priest', m) / dealt('archer', a) / (power('priest') / power('archer')); expect(r, m).toBeGreaterThan(0.99); expect(r, m).toBeLessThan(moreOf(m) + 0.01); }
   });
   it('the spells WoW gives no missile strike their target where it stands, as fast from far off as close up; Shadow Bolt still flies', () => {
     const cast = (cls: ClassId, id: AbilityId, far: number) => {
       const s = priest(60, ['brute', 0, -far]); s.cls = cls; s.kit = kitOf({ ranged: { id: 9, kind: 'ranged', name: 'w', level: 60, weapon: 'wand', damage: ratingFor(60), suffixes: [], stats: {} } }, cls);
-      s.trained = TRAINED(cls); s.player.rage = 100; s.player.rapidT = 1; s.player.sure = true; s.fx = { expertise: 1, crit: -1 }; Object.assign(s.enemies[0], { hp: 99999, maxHp: 99999, state: 'stunned', t: 9 });
+      s.trained = TRAINED(cls); s.player.rage = 100; s.player.sure = true; s.fx = { expertise: 1, crit: -1 }; Object.assign(s.enemies[0], { hp: 99999, maxHp: 99999, state: 'stunned', t: 9 });
       return run(s, 2, press(id));
     };
     for (const id of DIRECT.ids) for (const far of [4, 14]) {
@@ -229,22 +230,20 @@ describe('the Priest', () => {
       r = run(r.s, secs(0.6), idle); expect(r.events.some(e => e.type === 'hit' || e.type === 'miss'), id).toBe(true); expect(r.s.shots.some(o => o.ability === as), id).toBe(false);
     }
   });
-  it('Psychic Scream goes off round her at once, as Frost Nova', () => {
-    const s = priest(14, ['brute', 0, -3], ['goblin', 1, -3], ['goblin', 0, -14]); s.player.rage = 100;
+  it('Psychic Scream sends those near her running, who come back when it wears off or a blow brings them round; never a boss', () => {
+    const s = priest(60, ['brute', 0, -3], ['goblin', 1, -3], ['goblin', 0, -14]); s.player.rage = 100; s.player.shotT = 99;
     for (const e of s.enemies) { e.hp = 99999; e.maxHp = 99999; }
-    const r = run(s, secs(0.3), press('psychicscream'));
-    expect(r.events.some(e => e.type === 'ability' && e.id === 'psychicscream')).toBe(true);
-    expect(r.s.enemies.filter(e => e.slow > 0).length).toBe(2);
+    const far = (t: State, k: number) => Math.hypot(t.enemies[k].pos.x - t.player.pos.x, t.enemies[k].pos.z - t.player.pos.z);
+    const r = run(s, secs(2), k => (k ? {} : { ability: 'psychicscream' })); r.s.player.shotT = 99;
+    expect(r.s.enemies.map(e => !!e.fear)).toEqual([true, true, false]); expect(far(r.s, 0)).toBeGreaterThan(far(s, 0) + 1.5);
+    const back = run(r.s, secs(SKILLS.psychicscream.fear)).s; expect(back.enemies.some(e => e.fear)).toBe(false);
   });
-  it('Power Word: Shield (from 4): a tenth of her health, full when nothing fights her, taking blows before her health', () => {
-    const s = priest(4, ['brute', 0, -1.5]); s.enemies[0].hp = 99999; s.enemies[0].state = 'idle';
-    const a = run(s, 2);
-    expect(a.s.player.shield).toBe(Math.round(a.s.player.maxHp * ABILITIES.pwshield.share));
-    expect(a.events.some(e => e.type === 'shieldUp')).toBe(true);
+  it('Power Word: Shield (from 6): pressed, takes blows before her health, and never fills again by itself', () => {
+    const { level, guard } = SKILLS.pwshield, s = priest(1, ['brute', 0, -1.5]); s.level = level; s.trained = TRAINED('priest').filter(id => ABILITIES[id].level <= level); s.enemies[0].hp = 99999; s.enemies[0].state = 'idle'; s.player.rage = 100;
+    expect(run(s, 2).s.player.shield ?? 0).toBe(0);
+    const a = run(s, 2, press('pwshield')); expect(a.s.player.shield).toBe(Math.round(a.s.player.maxHp * guard)); expect(a.events.some(e => e.type === 'shieldUp')).toBe(true);
     a.s.enemies[0].state = 'chase'; a.s.enemies[0].cd = 0; a.s.fx = { ...a.s.fx, dodge: -1 };
-    const b = run(a.s, secs(4)); // (it fights her)
-    expect(b.events.some(e => e.type === 'shieldHit')).toBe(true);
-    expect(run(priest(3), 2).s.player.shield ?? 0).toBe(0);
+    const b = run(a.s, secs(4)); expect(b.events.some(e => e.type === 'shieldHit')).toBe(true); expect(b.s.player.shield ?? 0).toBeLessThan(a.s.player.shield!);
   });
   it('cloth, wands and staves', () => {
     const cloth = { id: 1, kind: 'head', name: 'h', level: 1, material: 'cloth', suffixes: [], stats: {} } as Item;
@@ -399,7 +398,7 @@ describe('the Paladin', () => {
       t.player.rage = 100; t.enemies[0].maxHp = 99999; t.enemies[0].hp = 99999; t.enemies[0].state = 'stunned'; t.enemies[0].t = 99; t.fx = { ...t.fx, crit: -1 };
       return run(t, secs(0.6), press(id)).events.filter(e => e.type === 'hit' && e.kind !== 'strike').reduce((a, e) => a + (e as { damage: number }).damage, 0); // (his auto attacks aside: IDENTITY.close)
     };
-    for (const [m, w] of [['judgement', 'heroic'], ['sealcommand', 'cleave']] as const) expect(dealt('paladin', m), m).toBe(dealt('knight', w));
+    for (const [m, w] of [['judgement', 'heroic']] as const) expect(dealt('paladin', m), m).toBe(dealt('knight', w));
     expect(usable('paladin', { id: 1, kind: 'head', name: 'h', level: 1, suffixes: [], stats: {} })).toBe(true);
     expect(stylesOf(kitOf({ main: mace(1, 20), off: mace(2, 20) }, 'paladin'), 20)).not.toContain('dual');
   });
@@ -424,17 +423,16 @@ describe('the Rogue', () => {
   it('the same damage as the Warrior, move for move', () => {
     const dealt = (cls: 'knight' | 'rogue', id: AbilityId) => {
       const s = sure(rogue(18, ['brute', 0, -1.6])); s.cls = cls; s.kit = kitOf({ main: blade(9, 18) }, cls); setStyle(s, 'shield');
-      s.player.rage = 100; s.enemies[0].maxHp = 99999; s.enemies[0].hp = id === 'execute' || id === 'eviscerate' ? 15000 : 99999; // (under 20%: the Warrior's Execute needs it) s.enemies[0].state = 'stunned'; s.enemies[0].t = 99; s.fx = { ...s.fx, crit: -1, block: -1 };
+      s.player.rage = 100; s.enemies[0].maxHp = 99999; s.enemies[0].hp = id === 'execute' ? 15000 : 99999; // (under 20%: the Warrior's Execute needs it) s.enemies[0].state = 'stunned'; s.enemies[0].t = 99; s.fx = { ...s.fx, crit: -1, block: -1 };
       return run(s, secs(0.6), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
     };
     // (within a few per cent: her Strength adds a little damage as the Hunter's does, where the Warrior's Agility adds crit)
-    for (const [r, w] of [['sinister', 'heroic'], ['bladeflurry', 'cleave'], ['eviscerate', 'execute']] as const) expect(dealt('rogue', r) / dealt('knight', w), r).toBeGreaterThan(0.97), expect(dealt('rogue', r) / dealt('knight', w), r).toBeLessThan(1.04);
+    for (const [r, w] of [['sinister', 'heroic'], ['bladeflurry', 'cleave']] as const) expect(dealt('rogue', r) / dealt('knight', w), r).toBeGreaterThan(0.97), expect(dealt('rogue', r) / dealt('knight', w), r).toBeLessThan(1.04);
   });
-  it('Eviscerate finishes as Execute: only on a target under 20% health', () => {
-    const s = rogue(18, ['brute', 0, -1.6]); s.enemies[0].maxHp = 99999; s.enemies[0].hp = 99999; s.player.rage = 100; s.fx = { ...s.fx, expertise: 1 };
-    expect(run(structuredClone(s), 3, press('eviscerate')).events.some(e => e.type === 'ability' && e.id === 'eviscerate')).toBe(false);
-    s.enemies[0].hp = 15000;
-    expect(run(s, secs(0.6), press('eviscerate')).events.some(x => x.type === 'hit' && x.kind === 'execute')).toBe(true);
+  it('Eviscerate hits harder for each stack of Expose Armor, on a target of any health', () => {
+    const hit = (n: number) => { const s = sure(rogue(18, ['brute', 0, -1.6])), e = s.enemies[0]; Object.assign(e, { maxHp: 99999, hp: 99999, state: 'stunned', t: 99 }); if (n) { e.sunderT = 9; e.stacks = n; } s.player.rage = 100; s.player.swingT = s.player.offT = 99; s.fx = { ...s.fx, expertise: 1, crit: -1 };
+      return run(s, secs(0.6), press('eviscerate')).events.filter(x => x.type === 'hit').reduce((a, x) => a + (x as { damage: number }).damage, 0); };
+    expect(hit(5)).toBeGreaterThan(hit(0) * 2);
   });
   it('wears leather and fights with any one-handed weapon only: one blade, or two from level 20', () => {
     const leather = { id: 1, kind: 'head', name: 'h', level: lv(1), material: 'leather', suffixes: [], stats: {} } as Item;

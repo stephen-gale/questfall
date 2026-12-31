@@ -131,7 +131,7 @@ interface EnemyView {
   animDt: number;
   /** Whether it's fighting you, and whether it's fallen (behind.ts). */
   fights?: boolean; dead?: boolean;
-  flashT: number; last: string; lastPos: THREE.Vector2; deadT: number; spawnT: number; lain: boolean; // lain: was lying on the crypt floor (so it gets up rather than climbing out)
+  flashT: number; last: string; lastPos: THREE.Vector2; deadT: number; spawnT: number; lain: boolean; fled?: boolean; // lain: was lying on the crypt floor (so it gets up rather than climbing out)
   /** Its own idle and death (its type's, or the Universal Animation Library's: scripts/ual.mjs), and how many blows it
    *  has struck and taken (its attacks and hit reactions take turns), and the attack it's striking with now. */
   seen?: number; // (a rival Rogue's: how solid he's drawn)
@@ -2271,7 +2271,7 @@ export class View {
     v.zone.visible = e.state === 'windup' && e.move === undefined && !(diablo && (d.ranged && !e.lockT || e.bolting)); // (Diablo mode: a shot marks no ground, it's watched for in the air)
     if (diablo && v.zone.visible) v.zone.scale.setScalar(blowGround(e.type).far / (d.reach + 0.45)); else v.zone.scale.setScalar(1);
     this.novaZone(v, e, x, z, diablo);
-    v.stars.visible = e.state === 'stunned' || e.state === 'staggered';
+    v.stars.visible = e.state === 'stunned' && (!e.fear || !!e.fear.spins) || e.state === 'staggered';
     if (v.stars.visible) v.stars.rotation.y += dt * 6;
     const changed = v.last !== e.state;
     v.last = e.state;
@@ -2335,7 +2335,8 @@ export class View {
       case 'hurt': if (changed) once(f, hurtClip(f, c.hurt, v.hits++), 0.04, 1.4); break;
       case 'stunned': case 'staggered':
         // Knocked back, then swaying on its feet till it comes round.
-        if (changed) once(f, c.stun, 0.05, 0.9);
+        if (e.fear && !e.fear.spins) { v.fled = true; loop(f, c.run, 0.12, c.runScale); f.body.rotation.set(0.12, f.body.rotation.y, 0); break; } // (terrified: running for its life)
+        if (changed || v.fled) { v.fled = false; once(f, c.stun, 0.05, 0.9); }
         else if (f.current && !f.current.isRunning() || f.current === f.actions[v.idle]) loop(f, v.idle, 0.25, 0.6);
         f.body.rotation.z = Math.sin(this.time * 3.1) * DAZED; f.body.rotation.x = DAZED + Math.sin(this.time * 2.3) * DAZED * 0.6;
         break;

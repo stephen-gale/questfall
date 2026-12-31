@@ -1,5 +1,5 @@
 // The playtest bot: plays any class in any zone as a middling player would, following the game's own arrow.
-import { newGame, setStyle, step, inRangeFor, chargesLeft, questWay, boardAt, canRevive, bountiesReady, zoneQuests, casting, tidyBounties } from '../../src/engine/sim';
+import { newGame, setStyle, step, inRangeFor, chargesLeft, countLeft, countOf, questWay, boardAt, canRevive, bountiesReady, zoneQuests, casting, tidyBounties } from '../../src/engine/sim';
 import { mods, talentLock, pointsAt, CLASS_TALENTS, QUESTS, killQuest } from '../../src/engine/talents';
 import { isRanged, kitOf, rollItem, slotsFor, usable, epicItem, hasSet, SETS, type ClassId } from '../../src/engine/loot';
 import { TICK, TWIN, ABILITIES, ENEMIES, isBoss, PASSIVE, type AbilityId } from '../../src/engine/tuning';
@@ -136,12 +136,12 @@ export class Play {
       for (const i of [...pops, lo.big, ...lo.slots]) {
         const b = base(i), sk = (ABILITIES as any)[i];
         if (!m.knows(b) || p.rage < m.cost(b) || !inRangeFor(s, b) || !chargesLeft(p, m, b)) continue;
-        if (b === 'overpower' && !(p.overpowerT > 0) || b === 'rapidfire' && !(p.rapidT > 0)) continue;
+        if (b === 'overpower' && !(p.overpowerT > 0) || sk.after && !p.victory || sk.ready && (p.now || p.sureNext) || sk.guard && !sk.damage && (p.shield ?? 0) > 0) continue;
         if ((b === 'execute' || b === 'killshot') && !(tgt.hp <= tgt.maxHp * 0.2)) continue;
-        if ((b === 'pummel' || b === 'scatter') && !casting(tgt)) continue;
+        if ((b === 'pummel' || b === 'counterspell' || b === 'scatter' || b === 'bash') && !casting(tgt)) continue;
         if ((b === 'rend' || b === 'sting') && tgt.bleed > 1 && cls !== 'paladin') continue;
         if (tgt.dots?.some((q: any) => q.id === b) || (s.grounds ?? []).some(g => (g.id as string) === i && g.n > 1)) continue;
-        if (sk.heal && !sk.damage && p.hp > p.maxHp * 0.7 || sk.next && p.boost || sk.quick && (p.quick?.n ?? 0) > 5 || sk.poison && (p.poison ?? 0) > 10 || sk.vanish && p.hp > p.maxHp * 0.35) continue;
+        if (sk.heal && !sk.damage && p.hp > p.maxHp * 0.7 || countOf(b) && countLeft(s, b) > countOf(b) * 0.15 || sk.perMark && m.knows("sunder") && (tgt.stacks ?? 0) < 3 && tgt.hp > tgt.maxHp * 0.25 || sk.vanish && p.hp > p.maxHp * 0.35) continue;
         ability = i; break;
       }
     }

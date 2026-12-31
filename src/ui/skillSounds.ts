@@ -10,11 +10,19 @@ export interface Sound { shot?: Missile; cast?: string; land?: string; tick?: st
 
 /** The later skills (skills.ts), every one of them. */
 export const SKILL_SOUNDS: Record<SkillId, Sound> = {
+  // (Those that began as another class's move in new clothes.)
+  rapidfire: { cast: 'cast_bow' }, scatter: { shot: 'bow', land: 's_stun' }, icelance: { shot: 'iceLance' }, pyroblast: { shot: 'pyroblast' },
+  eviscerate: { land: 'p_crit' }, fanofknives: { cast: 's_fan' },
+  smite: { shot: 'holy' }, pwshield: { land: 's_ward' }, holynova: { cast: 'cast_holy', land: 's_light' }, psychicscream: { cast: 's_scream' }, mindflay: { cast: 's_drain' }, holyfire: { shot: 'holy' },
+  deathcoil: { shot: 'shadow', land: 's_heal' }, shadowburn: { shot: 'shadow' }, howl: { cast: 's_howl' },
+  earthshock: { shot: 'rock' }, stormstrike: { cast: 's_steel', land: 'land_lightning' }, earthbind: { cast: 's_totem', tick: 's_quake' }, elemastery: { cast: 's_charge' },
+  sealcommand: { cast: 'cast_holy' }, holywrath: { land: 's_light' },
+  roar: { cast: 's_roar' }, bite: { land: 's_bite' }, shred: { land: 's_bleed' }, bash: { land: 's_stun' },
   whirlwind: { cast: 'p_whirlwind' }, victoryrush: { land: 's_heal' }, mortalstrike: { land: 'p_crit' }, heroicleap: { land: 'p_thunderclap' }, intimidatingshout: { cast: 's_shout' },
   concussionblow: { land: 's_stun' }, bladestorm: { cast: 'p_whirlwind', tick: 'p_whirlwind' },
   aimedshot: { shot: 'killShot' }, explosiveshot: { shot: 'explosive' }, killcommand: { pet: true }, volley: { cast: 'cast_bow', tick: 'land_bow' }, disengage: { shot: 'bow', cast: 's_leap' }, bestialwrath: { pet: true, cast: 's_roar' },
   chimerashot: { shot: 'killShot', land: 's_poison' },
-  coneofcold: { land: 's_freeze' }, manashield: { land: 's_ward' }, blizzard: { cast: 'cast_frostbolt', tick: 'land_iceLance' }, blink: { shot: 'missiles', cast: 's_blink' }, flamestrike: { cast: 'cast_fireBlast', land: 'land_fireBlast' },
+  coneofcold: { land: 's_freeze' }, manashield: { land: 's_ward' }, blizzard: { cast: 'cast_frostbolt', tick: 'land_iceLance' }, scorch: { shot: 'fireBlast' }, blink: { cast: 's_blink' }, flamestrike: { cast: 'cast_fireBlast', land: 'land_fireBlast' },
   presence: { cast: 's_blink' }, meteor: { cast: 'cast_pyroblast', land: 's_meteor' },
   vanish: { cast: 's_step' }, instantpoison: { cast: 's_poison' }, ambush: { cast: 's_step', land: 'p_crit' }, envenom: { land: 's_poison' }, gouge: { land: 's_stun' }, shadowstep: { cast: 's_step' }, sliceanddice: { cast: 's_steel' }, killingspree: { cast: 's_step', land: 's_fan' },
   devouringplague: { shot: 'curse' }, flashheal: { land: 's_heal' }, swdeath: { shot: 'curse', land: 'p_crit' }, mindsear: { cast: 's_drain', tick: 'land_shadow' }, penance: { shot: 'holy' }, powerinfusion: { cast: 's_wings' }, halo: { land: 's_light' },
@@ -25,7 +33,7 @@ export const SKILL_SOUNDS: Record<SkillId, Sound> = {
   divineshield: { land: 's_ward' }, avengingwrath: { cast: 's_wings' },
   gravehunger: { land: 's_drain' }, defiledground: { cast: 's_curse', tick: 'land_shadow' }, boneward: { land: 's_ward' }, hoarblast: { cast: 'cast_frostbolt', land: 's_freeze' }, runebreaker: { land: 'p_crit' }, plaguebolt: { shot: 'curse', land: 's_poison' },
   barrowlegion: { cast: 's_howl', tick: 'land_shadow' },
-  mangle: { land: 's_bleed' }, rip: { land: 's_bleed' }, frenziedregeneration: { land: 's_regrow' }, thrash: { cast: 'p_whirlwind', land: 's_bleed' }, wildcharge: { land: 's_bleed' }, savageroar: { cast: 's_roar' }, berserk: { cast: 's_roar', tick: 'p_whirlwind' },
+  mangle: { land: 's_bleed' }, rip: { land: 's_bleed' }, frenziedregeneration: { land: 's_regrow' }, thrash: { cast: 'p_whirlwind', land: 's_bleed' }, wildcharge: { land: 's_bleed' }, savageroar: { cast: 's_roar' }, berserk: { cast: 's_roar' },
 };
 
 /** The first eight of each class that aren't only a blow or a shot: by its own name for each (`ownMove`). Charge and its
@@ -33,10 +41,10 @@ export const SKILL_SOUNDS: Record<SkillId, Sound> = {
 export const MOVE_SOUNDS: Partial<Record<AbilityId, string>> = {
   gravegrip: 's_curse', gravechill: 's_freeze', rimestrike: 's_steel', marrowcleave: 's_steel', blightstrike: 's_poison', reap: 'p_crit',
   charge: 'p_charge', cheapshot: 's_step', pounce: 's_leap',
-  thunderclap: 'p_thunderclap', fanofknives: 's_fan', holywrath: 's_light', roar: 's_roar',
-  trap: 's_freeze', nova: 's_freeze', psychicscream: 's_scream', howl: 's_howl', earthbind: 's_quake',
-  heroic: 's_steel', cleave: 's_steel', sinister: 's_steel', bladeflurry: 's_steel', judgement: 'cast_holy', sealcommand: 'cast_holy', claw: 's_bleed', swipe: 's_bleed',
+  thunderclap: 'p_thunderclap',
+  trap: 's_freeze', nova: 's_freeze',
+  heroic: 's_steel', cleave: 's_steel', sinister: 's_steel', bladeflurry: 's_steel', judgement: 'cast_holy', claw: 's_bleed', swipe: 's_bleed',
   rend: 's_bleed', garrote: 's_bleed', rake: 's_bleed', consecration: 's_light',
-  mindflay: 's_drain', drainsoul: 's_drain',
-  execute: 'p_crit', eviscerate: 'p_crit', bite: 's_bite', hammerwrath: 'p_hammerJustice',
+  drainsoul: 's_drain',
+  execute: 'p_crit', hammerwrath: 'p_hammerJustice',
 };

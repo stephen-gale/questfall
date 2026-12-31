@@ -34,17 +34,17 @@ const MOVES: Partial<Record<AbilityId, Move>> = {
   shadowstep: s => STAB[s], sliceanddice: flourish, killingspree: s => whirl(s),
   // The Paladin.
   judgement: palm, hammerjustice: hurl, hammerwrath: hurl, consecration: { ...CHOP.shield, time: 0.55, from: 0.4 }, holywrath: burst, rebuke: s => (s === 'shield' ? bash : punch), flashoflight: raise, divinestorm: s => whirl(s),
-  avengersshield: hurl, exorcism: palm, crusaderstrike: s => SLASH[s], divineshield: raise, avengingwrath: burst,
+  avengersshield: hurl, exorcism: palm, crusaderstrike: s => SLASH[s], divineshield: raise, sealcommand: raise, avengingwrath: burst,
   // The Death Knight.
   gravegrip: palm, marrowcleave: s => SLASH[s], gravechill: burst, throttle: palm, gravehunger: s => STAB[s], defiledground: burst, boneward: raise, hoarblast: palm, runebreaker: s => CHOP[s], plaguebolt: palm, barrowlegion: raise,
   // The Mage.
-  nova: burst, coneofcold: burst, manashield: raise, blizzard: raise, flamestrike: raise, presence: raise, meteor: raise,
+  nova: burst, coneofcold: burst, manashield: raise, blizzard: raise, flamestrike: raise, presence: raise, blink: burst, meteor: raise,
   // The Priest.
-  psychicscream: burst, flashheal: raise, mindsear: raise, powerinfusion: raise, halo: burst,
+  psychicscream: burst, flashheal: raise, pwshield: raise, holynova: burst, mindsear: raise, powerinfusion: raise, halo: burst,
   // The Warlock.
   rainoffire: raise, howl: burst, inferno: raise,
   // The Shaman.
-  earthbind: burst, magmatotem: burst, healingstream: raise, windfury: raise, thunderstorm: burst, healingwave: raise, earthquake: burst,
+  earthbind: burst, magmatotem: burst, healingstream: raise, windfury: raise, elemastery: raise, thunderstorm: burst, healingwave: raise, earthquake: burst,
 };
 /** What a class's body does for one of its own skills. Null: its style's own swing, or (the Hunter) a shot. */
 export function actOf(cls: ClassId, id: AbilityId, style: Style): Act | null {
@@ -57,18 +57,18 @@ export function actOf(cls: ClassId, id: AbilityId, style: Style): Act | null {
 /** The Hunter's: how far she leans back into a heavy shot (rad), and what isn't a shot at all: a trap set at her feet,
  *  her pet sent in or roused. */
 export const RECOIL: Partial<Record<AbilityId, number>> = { killshot: 0.16, aimedshot: 0.16, explosiveshot: 0.12, chimerashot: 0.2, volley: 0.32, multishot: 0.08 };
-const HUNTER: Partial<Record<AbilityId, Act>> = { trap: { clip: 'Summon', from: 2.35, impact: 2.7, to: 3, time: 0.6 }, killcommand: of('Throw', 0.55, { from: 0.5 }), bestialwrath: flourish };
+const HUNTER: Partial<Record<AbilityId, Act>> = { trap: { clip: 'Summon', from: 2.35, impact: 2.7, to: 3, time: 0.6 }, killcommand: of('Throw', 0.55, { from: 0.5 }), bestialwrath: flourish, rapidfire: flourish };
 
 /** A Druid's beast has one bite of its own: the rest is its whole body. `turns` round, `rears` up (rad), `springs` into the air (m). */
 export interface BeastAct { bites?: true; turns?: number; rears?: number; springs?: number; time: number }
 const maul: BeastAct = { bites: true, time: 0.45 }, bellow: BeastAct = { rears: 0.8, time: 0.8 };
 const BEAST: Partial<Record<AbilityId, BeastAct>> = {
   swipe: { bites: true, turns: 1, time: 0.42 }, thrash: { bites: true, turns: 1, time: 0.7 }, mangle: { bites: true, rears: 0.3, time: 0.42 }, bite: { bites: true, springs: 0.5, time: 0.42 }, shred: { bites: true, rears: 0.2, time: 0.42 },
-  roar: bellow, savageroar: bellow, frenziedregeneration: bellow, bash: { bites: true, rears: 0.25, time: 0.42 }, pounce: { springs: 0.9, time: 0.4 }, wildcharge: { springs: 1.4, time: 0.45 },
+  roar: bellow, savageroar: bellow, berserk: bellow, frenziedregeneration: bellow, bash: { bites: true, rears: 0.25, time: 0.42 }, pounce: { springs: 0.9, time: 0.4 }, wildcharge: { springs: 1.4, time: 0.45 },
 };
 export const beastActOf = (id: AbilityId): BeastAct => BEAST[id] ?? maul;
 
-/** The storms that go with you (Whirlwind, Bladestorm, Berserk): how long you spin, s. */
+/** The storms that go with you (Bladestorm, Army of the Dead): how long you spin, s. */
 export const stormOf = (id: AbilityId): number => { const g = skillOf(id)?.ground; return g?.follow ? g.ticks * g.every : 0; };
 /** Turns a second in one, and the pose held through it. */
 export const STORM = { rate: 2.4, pose: { shield: ['1H_Melee_Attack_Slice_Horizontal', 0.36], two: ['2H_Melee_Attack_Slice', 0.42], dual: ['Dualwield_Melee_Attack_Slice', 0.6] } as Record<Style, [string, number]> };

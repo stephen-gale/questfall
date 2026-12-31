@@ -21,18 +21,18 @@ const f = (made: Made, colour: number, core: number, size: number, tail = 5): Th
 const FLIGHT: Partial<Record<AbilityId, Thrown>> = {
   // The Hunter's: the arrow itself, and its streak.
   arcane: f('arrow', 0xa050ff, 0xf4e4ff, 0.5, 7), concussive: f('arrow', 0xff9a30, 0xfff0c8, 0.5, 7), multishot: f('arrow', 0x58d890, 0xecfff4, 0.4, 7), sting: f('arrow', 0x60c820, 0xeaffb0, 0.5, 7),
-  rapidfire: f('arrow', 0xffd838, 0xfffbe0, 0.5, 8), killshot: f('arrow', 0xff3020, 0xffe0c0, 0.75, 9), aimedshot: f('arrow', 0xffa226, 0xffffff, 0.75, 9), explosiveshot: f('fire', 0xff6a10, 0xffe8a0, 0.42),
+  scatter: f('arrow', 0xffc050, 0xfff4d0, 0.5, 6), killshot: f('arrow', 0xff3020, 0xffe0c0, 0.75, 9), aimedshot: f('arrow', 0xffa226, 0xffffff, 0.75, 9), explosiveshot: f('fire', 0xff6a10, 0xffe8a0, 0.42),
   disengage: f('arrow', 0x60c8ff, 0xf0fcff, 0.5, 7), chimerashot: f('arrow', 0x60e050, 0xf0ffd8, 0.85, 9),
   // The Mage's.
   missiles: f('dart', 0xb060ff, 0xfaf0ff, 0.42, 6), frostbolt: f('ice', 0x48b4ff, 0xf0fcff, 0.52),
-  icelance: f('ice', 0x78d8ff, 0xffffff, 0.75, 7), pyroblast: f('fire', 0xff4a10, 0xffe8b0, 1.05), blink: f('dart', 0xc070ff, 0xfaf0ff, 0.5, 6),
+  icelance: f('ice', 0x78d8ff, 0xffffff, 0.75, 7), pyroblast: f('fire', 0xff4a10, 0xffe8b0, 1.05), scorch: f('fire', 0xff8a30, 0xfff0b0, 0.5),
   // The Priest's.
   mindflay: f('dart', 0x8a40e0, 0xf0dcff, 0.3, 4), penance: f('holy', 0xffb43c, 0xffffff, 0.5, 6),
   // The Warlock's.
   shadowbolt: f('shadow', 0x8a34e8, 0xf0ccff, 0.75), deathcoil: f('shadow', 0x48c028, 0xe4ffb8, 0.68), drainsoul: f('shadow', 0x7a5aff, 0xe4dcff, 0.42),
   drainlife: f('dart', 0x58e038, 0xeaffd0, 0.3, 4), seedofcorruption: f('shadow', 0x70c828, 0xf0ffa0, 0.68), chaosbolt: f('fire', 0x50f030, 0xf4ffc8, 0.95), soulfire: f('fire', 0xff5010, 0xfff0a0, 1.15),
   // The Shaman's (a bolt of lightning is drawn from his hand to its mark as it's cast: only its spark goes with it).
-  lightningbolt: f('spark', 0x6aa8ff, 0xffffff, 0.42, 4), elemastery: f('spark', 0x50a0ff, 0xffffff, 0.75, 5), lavaburst: f('lava', 0xff6a10, 0xffe060, 0.72, 5),
+  lightningbolt: f('spark', 0x6aa8ff, 0xffffff, 0.42, 4), lavaburst: f('lava', 0xff6a10, 0xffe060, 0.72, 5),
   // The Death Knight's.
   plaguebolt: f('shadow', 0x7ab030, 0xeaffb0, 0.75, 6),
 };
@@ -99,7 +99,6 @@ export class SkillLooks {
   sweep(id: AbilityId, me: THREE.Vector3, facing: number, all: Spot[]) {
     if (id === 'swipe') { all.forEach((o, i) => this.claws(o, 0xff9038, 1.35, -0.5, 0xfff0d8, i * 0.03)); for (const r of [2.4, 3.2]) this.fx.slash(me, facing, 2.6, r, 0xe08030); return; }
     if (id === 'bladeflurry') { for (const [r, tilt] of [[2.7, 0.22], [3.3, -0.22]] as const) this.fx.slash(me, facing, 2.9, r, tilt > 0 ? 0xc8d4e8 : 0xf0e080, tilt); all.forEach((o, i) => { this.cut(o, 0xd8e0f0, 1.1, -0.7, WHITE, i * 0.03); this.cut(o, 0xf0e080, 1.1, 0.8, WHITE, 0.05 + i * 0.03); }); return; }
-    if (id === 'sealcommand') { for (const r of [2.5, 3.3]) this.fx.slash(me, facing, 2.9, r, 0xffa226); all.forEach(o => this.mark('sun', o, 0.85, 0xffa226, { life: 0.4 })); return; }
     if (id === 'marrowcleave') { for (const r of [2.4, 3.2]) this.fx.slash(me, facing, 2.9, r, 0xe0d4b8); all.forEach((o, i) => { this.cut(o, 0xe8dcc0, 1.25, -0.5, WHITE, i * 0.03); this.blood(o, 0.8, 0.05 + i * 0.03); }); return; }
     for (const r of [2.3, 2.9, 3.4]) this.fx.slash(me, facing, 2.8, r, 0x3cff70); all.forEach(o => this.star(o, 0x60ff90, 0.7));
   }
@@ -113,6 +112,8 @@ export class SkillLooks {
 
   // ---- what lasts ----
   private worn = 0;
+  /** How far round your bones have gone. */
+  private round = 0;
   /** Before the frame's enemies: how many show what's on them starts again. */
   begin() { this.worn = 0; }
   /** What burns, bleeds, festers or haunts an enemy, for as long as it's on it, drawn at (x, z); `k` its size. */
@@ -133,8 +134,10 @@ export class SkillLooks {
   aura(s: State, x: number, z: number, dt: number) {
     const q = s.player.quick; if (q && s.phase === 'fight') { this.fx.marks.put('gust', x, 0.35, z, 1.35, 0xf0b828, 0xffe890, 0.4, 0.95, 0, 2, true); if (Math.random() < dt * 6) this.fx.embers(x, z, 0.7, 1, 0xf0b828); }
     if (s.player.poison && s.phase === 'fight' && Math.random() < dt * 5) this.fx.marks.add('drop', x + rnd(-0.55, 0.55), rnd(0.6, 1), z + rnd(-0.3, 0.3), rnd(0.06, 0.11), 0x70d828, { core: 0xf4ffd0, life: 0.5, vy: -1.4 }); // (dripping off the blades)
-    const b = s.player.boost, a = b && AURA[b.id]; if (!a || s.phase !== 'fight') return;
-    if (b.id === 'avengingwrath') for (const side of [-1, 1]) this.fx.marks.put('wing', x + side * 1.05, 2, z - 0.12, 1.3, 0xffa226, 0xfff4c8, 0.5, 0.95, side * 0.38, 0, false, side);
+    if (s.phase !== 'fight') return;
+    const id = readied(s.player), a = id && AURA[id]; if (!a) return;
+    if (id === 'avengingwrath') for (const side of [-1, 1]) this.fx.marks.put('wing', x + side * 1.05, 2, z - 0.12, 1.3, 0xffa226, 0xfff4c8, 0.5, 0.95, side * 0.38, 0, false, side);
+    else if (id === 'boneward') { this.round += dt * 1.4; for (let i = 0; i < 4; i++) { const t = this.round + i * 1.57; this.fx.marks.put('blade', x + Math.sin(t) * 0.95, 1.05, z + Math.cos(t) * 0.95, 0.6, a[0], a[1], 0.4, 0.95, t); } return; }
     else this.fx.marks.put('gust', x, 0.35, z, 1.35, a[0], a[1], 0.4, 0.95, 0, 2, true);
     if (Math.random() < dt * 6) this.fx.embers(x, z, 0.7, 1, a[0]);
   }
@@ -143,7 +146,7 @@ export class SkillLooks {
 /** What shines in the hand of each spell cast from it: its colour and its light (WoW's Holy_Precast_Low_Hand and the like). */
 const PALM: Partial<Record<AbilityId, [number, number]>> = {
   smite: [0xffa226, 0xfffbe0], mindblast: [0x9040f0, 0xf0d8ff], holynova: [0xffa226, 0xffffff], swpain: [0x7a2ad0, 0xe0c0ff], holyfire: [0xffb020, 0xffffe0], silence: [0x9a50f0, 0xf0d8ff], devouringplague: [0x7a3ac0, 0xb8f070], swdeath: [0xa028f0, 0xffffff],
-  fireblast: [0xff6a10, 0xfff0a0], ignite: [0xff4a10, 0xffd080], counterspell: [0xb070ff, 0xf4e8ff], corruption: [0x58a028, 0xd0ff90], shadowburn: [0xa030ff, 0xffd8ff], immolate: [0xff5a10, 0xffe090], curseofagony: [0xa038d8, 0xffb8f0], spelllock: [0x60d030, 0xf0ffc0],
+  fireblast: [0xff6a10, 0xfff0a0], ignite: [0xff4a10, 0xffd080], scorch: [0xff8a30, 0xfff0b0], counterspell: [0xb070ff, 0xf4e8ff], corruption: [0x58a028, 0xd0ff90], shadowburn: [0xa030ff, 0xffd8ff], immolate: [0xff5a10, 0xffe090], curseofagony: [0xa038d8, 0xffb8f0], spelllock: [0x60d030, 0xf0ffc0],
   frostshock: [0x58d4ff, 0xf4ffff], flameshock: [0xff6010, 0xffe090], earthshock: [0xb8b040, 0xffffd8], chainlightning: [0x80c0ff, 0xffffff], windshear: [0x90d8ff, 0xffffff],
   judgement: [0xffa226, 0xfffbe0], exorcism: [0xffb43c, 0xfffbe0], gravegrip: [0x7fa86a, 0xe4f0d0], hoarblast: [0x70ccff, 0xffffff], throttle: [0x70ccff, 0xf4ffff],
 };
@@ -152,8 +155,11 @@ type Lasts = 'fire' | 'blood' | 'poison' | 'shadow' | 'curse';
 /** What each class's first damage over time looks like on whom it's on (its twin of Rend or Serpent Sting). */
 const FIRST_DOT: Partial<Record<ClassId, Lasts>> = { knight: 'blood', rogue: 'blood', druid: 'blood', archer: 'poison', mage: 'fire', priest: 'shadow', warlock: 'poison', shaman: 'fire', dreadknight: 'poison' };
 const LASTS: Partial<Record<AbilityId, Lasts>> = { rip: 'blood', thrash: 'blood', flamestrike: 'fire', immolate: 'fire', devouringplague: 'poison', curseofagony: 'curse', seedofcorruption: 'poison', plaguebolt: 'poison' };
-/** What's round you while your next blows hit harder: its colour and its light. */
-const AURA: Partial<Record<AbilityId, [number, number]>> = { avengingwrath: [0xffa226, 0xfffbe0], powerinfusion: [0xffa226, 0xffe080], presence: [0xa048ff, 0xe0b0ff], windfury: [0x70c8ff, 0xf0fcff], savageroar: [0xff7818, 0xffd080] };
+/** Which of what you've readied shows round you (one at a time). */
+const readied = (p: State['player']): AbilityId | undefined =>
+  p.surge?.id ?? p.boost?.id ?? (p.now ? 'presence' : p.sureNext ? 'elemastery' : p.again ? 'windfury' : p.frenzy ? 'berserk' : p.bones ? 'boneward' : p.seal ? 'sealcommand' : undefined);
+/** Its colour and its light. */
+const AURA: Partial<Record<AbilityId, [number, number]>> = { avengingwrath: [0xffa226, 0xfffbe0], powerinfusion: [0xffa226, 0xffe080], presence: [0xa048ff, 0xe0b0ff], windfury: [0x70c8ff, 0xf0fcff], savageroar: [0xff7818, 0xffd080], elemastery: [0x60a8ff, 0xf0f8ff], berserk: [0xff5028, 0xffd0a0], boneward: [0xe8e0c8, 0xffffff], sealcommand: [0xffa226, 0xfffbe0] };
 
 type Cast = (l: SkillLooks, me: Spot, to: Spot | null, all: Spot[]) => void;
 const CAST: Partial<Record<AbilityId, Cast>> = {
@@ -165,7 +171,7 @@ const CAST: Partial<Record<AbilityId, Cast>> = {
   // The Death Knight's.
   gravegrip: (l, _me, to) => { if (to) { l.fx.beams.add('drain', l.chest(to), l.hand, 0x7fa86a, 0xe4f0d0, 0.45, 0.7); l.mark('void', to, 1.1, 0x7fa86a, { life: 0.4, grow: 0.3 }); } },
   // The Hunter's.
-  rapidfire: (l, me) => l.star({ ...me, x: me.x }, 0xffd838, 0.6), killshot: (l, me) => l.star(me, 0xff4020, 0.8), aimedshot: (l, me) => l.star(me, GOLD, 0.8), chimerashot: (l, me) => l.star(me, 0x70e050, 0.9),
+  killshot: (l, me) => l.star(me, 0xff4020, 0.8), aimedshot: (l, me) => l.star(me, GOLD, 0.8), chimerashot: (l, me) => l.star(me, 0x70e050, 0.9),
   disengage: (l, me) => { l.fx.smoke.puff(me.x, me.z, 0.5, 5, l.fx.rubble.dust(), { size: 0.95, out: 1.2, alpha: 0.5 }); l.mark('gust', me, 1.2, 0xc8e8f0, { y: 0.3, flat: true, life: 0.45 }); },
   // The Mage's.
   pyroblast: (l, me) => l.flames(me, 4, 0xff5a10, 0xffe8a0, 0.7, 0.6),
@@ -209,7 +215,7 @@ const LAND: Partial<Record<AbilityId, Land>> = {
   concussive: (l, o) => { l.star(o, 0xff9a30, 1); l.mark('wave', o, 1.1, 0xffc070, { life: 0.4 }); },
   multishot: (l, o) => l.star(o, 0x58d890, 0.75),
   sting: (l, o) => { l.star(o, 0x60c820, 0.7); l.bubbles(o, 7, 0x70d020); },
-  rapidfire: (l, o) => { l.star(o, 0xffd838, 0.9); l.star(o, 0xffe880, 0.6, WHITE, 0.07); },
+  rapidfire: (l) => { const m = { ...l.me(), k: 1 }; l.ready(0xffd838); l.mark('gust', m, 1.7, 0xffe060, { life: 0.7, spin: 7 }); },
   killshot: (l, o) => { l.star(o, 0xff3020, 1.6, 0xffe8d0); l.blood(o, 1.4, 0.03); },
   scatter: (l, o) => { l.star(o, 0xffc050, 1); l.fx.smoke.puff(o.x, o.z, 0.3, 3, 0xb8a888, { size: 0.7, alpha: 0.4 }); l.broken(o, 0xffc860); },
   aimedshot: (l, o) => { l.star(o, GOLD, 1.7); l.blood(o, 1, 0.04); },
@@ -230,7 +236,8 @@ const LAND: Partial<Record<AbilityId, Land>> = {
   coneofcold: (l, o, r) => { l.ring(o, r, 0x90dcff, 0.45, 0.35); l.fx.rubble.ring(o.x, o.z, r * 0.5, 0.9, true); l.fx.smoke.puff(o.x, o.z, r * 0.55, 9, 0xc8e8f8, { size: 1.5, out: 2.4, up: 0.35, alpha: 0.5 }); l.mark('crystal', { ...o, k: 1 }, r * 0.75, FROST, { y: 0.15, flat: true, life: 0.55, core: 0xf4fdff, alpha: 0.85 }); },
   manashield: (l, o) => { l.mark('rune', o, 1.2, 0xa070ff, { life: 0.5 }); l.ring(o, 3, 0xa070ff, 0.5, 0.25); l.sparks(o, 12, 0xc8a0ff); },
   blizzard: () => {},
-  blink: (l, o) => { l.star(o, 0xc080ff, 1.1); l.sparks(o, 8, 0xd8a8ff); },
+  blink: (l, o) => l.sparks(o, 8, 0xd8a8ff),
+  scorch: (l, o) => { l.flames(o, 5, 0xff7a20, 0xfff0b0, 0.45, 0.55); l.star(o, 0xff8a30, 1); l.fx.scorch(o.x, o.z, 1, 0xff6a18); },
   flamestrike: (l, o, r) => { l.pillar(o, 0xff6a10, 7, r * 0.42, 0.6, 0xffe8a0); l.flames({ ...o, k: 1 }, 14, 0xff6010, 0xffe090, r * 0.7, 1.05); l.fx.scorch(o.x, o.z, r * 0.8, 0xff6a18); l.ring(o, r, 0xff7a20, 0.45, 0.35); },
   presence: (l) => l.ready(0xb060ff, 0xf4e0ff),
   meteor: (l, o, r) => { l.ring(o, r, 0xff7a20, 0.45, 0.35); l.star({ ...o, k: 1 }, 0xff6a10, 3, 0xfff0b0); l.flames({ ...o, k: 1 }, 10, 0xff5a10, 0xffe090, r * 0.55, 1.1); l.sparks(o, 26, 0xff8030, 0.5); l.fx.scorch(o.x, o.z, r * 0.8, 0xff5a18); },
@@ -252,7 +259,8 @@ const LAND: Partial<Record<AbilityId, Land>> = {
   // ---- the Priest's ----
   smite: (l, o) => { l.pillar(o, 0xffa226, 6.5, 0.75, 0.5, 0xfffbe0); l.star(o, 0xffb43c, 1.5, WHITE); l.mark('sun', o, 1.25, 0xffa226, { life: 0.5, delay: 0.03 }); l.sparks(o, 10, 0xffe890); }, // (light on the spot itself: nothing flies to it)
   mindblast: (l, o) => { l.mark('void', o, 1.5, VIOLET, { core: 0xf4d8ff, life: 0.5, y: 1.3 }); l.star(o, 0xb060ff, 1.2); },
-  holynova: (l, o) => { l.mark('sun', o, 1.05, 0xffa226, { life: 0.5 }); l.sparks(o, 5, 0xffe890); },
+  holynova: (l, o, r) => { const m = { ...o, k: 1 }; l.ring(o, r, 0xffa226, 0.5, 0.45); l.mark('sun', m, r * 0.8, 0xffa226, { y: 0.2, flat: true, life: 0.6 }); l.mark('sun', o, 1.6, 0xffb43c, { life: 0.5 }); l.sparks(o, 22, 0xffe890, 0.4); l.heal(l.me(), 0xffb43c, 'star', 5); },
+  pwshield: (l, o) => { l.pillar(o, 0xffc050, 5, 1, 0.5); l.mark('sun', { ...o, k: 1 }, 1.4, 0xffb43c, { life: 0.5, y: 1.1 }); l.sparks(o, 10, 0xffe890); },
   swpain: (l, o) => { l.mark('void', o, 1.1, 0x8a34d8, { core: 0xe8c8ff, life: 0.55 }); },
   mindflay: (l, o) => { l.mark('void', o, 1, VIOLET, { core: 0xf0d8ff, life: 0.5, y: 1.4 }); },
   holyfire: (l, o) => { l.pillar(o, 0xffb020, 7, 0.95, 0.6, 0xfffbe0); l.flames(o, 8, 0xffa020, 0xfffbd0, 0.7, 0.95); l.mark('sun', o, 1.5, 0xffb830, { life: 0.5 }); l.fx.scorch(o.x, o.z, 1.4, 0xffb030); },
@@ -266,7 +274,7 @@ const LAND: Partial<Record<AbilityId, Land>> = {
   halo: (l, o, r) => { const m = { ...o, k: 1 }; l.ring(o, r, 0xffa226, 0.7, 0.5); l.ring(o, r * 0.7, 0xffe890, 0.55, 0.4); l.mark('sun', m, r * 0.8, 0xffa226, { y: 0.2, flat: true, life: 0.7, alpha: 0.85 }); l.pillar(o, 0xffb43c, 6, 1, 0.6); l.fx.embers(o.x, o.z, r * 0.8, 18, 0xffb43c); l.heal(o, 0xffe890); },
   // ---- the Warlock's ----
   shadowbolt: (l, o) => { l.mark('void', o, 1.4, 0x8a34e8, { core: 0xf0ccff, life: 0.45 }); l.star(o, 0xa050ff, 1); },
-  deathcoil: (l, o) => { l.mark('void', o, 1.2, 0x48c028, { core: 0xf0ffc0, life: 0.5 }); l.mark('skull', o, 0.9, 0xb0ff80, { core: 0xffffd0, y: 1.7, life: 0.7, vy: 0.8, delay: 0.05 }); },
+  deathcoil: (l, o) => { l.mark('void', o, 1.2, 0x48c028, { core: 0xf0ffc0, life: 0.5 }); l.mark('skull', o, 0.9, 0xb0ff80, { core: 0xffffd0, y: 1.7, life: 0.7, vy: 0.8, delay: 0.05 }); l.heal(l.me(), 0x70f050, 'star', 5); },
   corruption: (l, o) => { l.mark('void', o, 1.1, 0x58a028, { core: 0xe0ffa0, life: 0.55 }); l.bubbles(o, 7, 0x68b828); },
   shadowburn: (l, o) => { l.flames(o, 7, 0xa030ff, 0xffd8ff, 0.6, 0.9); l.star(o, 0xc050ff, 1.3); },
   drainsoul: (l, o) => { l.mark('void', o, 1.4, 0x6a50f0, { core: 0xe8e4ff, life: 0.6 }); l.mark('skull', o, 1, 0xc8bcff, { core: WHITE, y: 1.6, life: 0.8, vy: 0.9 }); },
@@ -284,7 +292,8 @@ const LAND: Partial<Record<AbilityId, Land>> = {
   chainlightning: (l, o) => l.star(o, 0x80c0ff, 1),
   flameshock: (l, o) => { l.flames(o, 8, 0xff6010, 0xffe890, 0.55, 0.85); l.ring(o, 2.4, 0xff7a20, 0.35); },
   earthshock: (l, o) => { l.star(o, 0xc8b840, 1.2, 0xffffd8); l.fx.rubble.chips(o.x, o.z, 0.7, 10); l.fx.smoke.puff(o.x, o.z, 0.4, 3, l.fx.rubble.dust(), { size: 0.8, alpha: 0.45 }); },
-  elemastery: (l, o) => { l.sky(o, 0x4a90ff, 1.3); l.sky(o, 0x80c0ff, 0.8, 0.09); l.star(o, 0x60a8ff, 1.9); l.fx.scorch(o.x, o.z, 1.5, 0x60a8ff); },
+  elemastery: (l, o) => { l.sky(o, 0x4a90ff, 1.1); l.ring(o, 3, 0x60a8ff, 0.45, 0.3); l.ready(0x60a8ff, 0xe8f4ff); },
+  stormstrike: (l, o) => { l.sky(o, 0x4a90ff, 1.2); l.cut(o, 0x80b8ff, 1.5, -0.7, WHITE); l.cut(o, 0x80b8ff, 1.5, 0.8, WHITE, 0.08); l.star(o, 0x60a8ff, 1.5); l.sparks(o, 12, 0xb8dcff); },
   windshear: (l, o) => { l.mark('gust', o, 1.4, 0x90d8ff, { life: 0.5, spin: 8 }); l.broken(o, 0x90d0ff); },
   lavaburst: (l, o) => { l.star(o, 0xff6a10, 1.7, 0xfff0a0); l.flames(o, 6, 0xff5a10, 0xffe090, 0.7, 0.8); l.fx.rubble.chips(o.x, o.z, 0.8, 9); l.fx.scorch(o.x, o.z, 1.6, 0xff6010); },
   windfury: (l) => { const m = { ...l.me(), k: 1 }; l.mark('gust', m, 1.7, 0xa0e4ff, { life: 0.8, spin: 5 }); l.mark('gust', m, 2, 0xc8f0ff, { y: 0.25, flat: true, life: 0.9, spin: -6 }); l.ready(0x90dcff); },
@@ -296,6 +305,7 @@ const LAND: Partial<Record<AbilityId, Land>> = {
   // ---- the Paladin's ----
   judgement: (l, o) => { l.mark('hammer', o, 1, 0xffa226, { core: 0xfffbe0, y: 1.9, life: 0.55, vy: -1.6, turn: 0.25 }); l.mark('sun', o, 1.15, 0xffa226, { life: 0.45, delay: 0.06 }); },
   hammerjustice: (l, o) => { l.mark('hammer', o, 1.05, 0xffa226, { core: 0xfffbe0, y: 2, life: 0.8 }); l.star(o, 0xffa226, 1.3); },
+  sealcommand: (l, o) => { l.pillar(o, 0xffa226, 5, 0.9, 0.5); l.mark('hammer', { ...o, k: 1 }, 1, 0xffa226, { core: 0xfffbe0, y: 2, life: 0.7 }); l.ready(0xffa226); },
   reckoning: (l, o) => { l.cut(o, 0xffa226, 1.6, -0.6); l.mark('sun', o, 1.2, 0xffa226, { life: 0.45 }); },
   hammerwrath: (l, o) => { l.star(o, 0xffc040, 2, WHITE); l.mark('sun', o, 1.6, 0xffa226, { life: 0.5 }); l.pillar(o, 0xffa226, 5, 0.9, 0.5, 0xfffbe0); l.sparks(o, 14, 0xffe890); l.ring(o, 3, 0xffa226, 0.4, 0.25); l.fx.scorch(o.x, o.z, 1.4, 0xffc040); },
   rebuke: (l, o) => { l.star(o, 0xffb43c, 0.9); l.broken(o, 0xffa226); },
@@ -342,7 +352,7 @@ const LAND: Partial<Record<AbilityId, Land>> = {
   runebreaker: (l, o) => { l.cut(o, 0x60c8f0, 1.8, -0.8); l.mark('rune', o, 1.3, 0x60c8f0, { life: 0.55, delay: 0.05 }); l.fx.rubble.chips(o.x, o.z, 0.5, 6); },
   plaguebolt: (l, o) => { l.mark('void', o, 1.1, 0x7aa030, { core: 0xe8ffb0, life: 0.45 }); l.bubbles(o, 10, 0x9ac840); },
   barrowlegion: (l, o, r) => { l.roar(o, r, 0x90a860, 0xe8f0c8); l.skulls(o, r, 8, 0xa8b878, 0xd0ff80); l.fx.rubble.ring(o.x, o.z, r * 0.6, 0.7); },
-  berserk: (l, o, r) => { l.roar(o, r, 0xff4020, 0xffd0a0); },
+  berserk: (l, o) => { l.roar(o, 4.5, 0xff4020, 0xffd0a0); l.ready(0xff5028, 0xffd0a0); },
 };
 /** Every ability with a look of its own as it lands (the test asks that none's left out: skillLooks.test.ts). */
 export const looksOf = (id: AbilityId) => id in LAND || id in CAST;

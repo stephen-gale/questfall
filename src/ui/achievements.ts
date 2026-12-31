@@ -7,6 +7,7 @@
 // new zone has its achievements by being there.
 // Each asks for real progress, and none hangs on not falling (Steve 2026-12-30: "There should be no pressure when playing. It's all steady progress") (Steve 2026-12-27, having them held against WoW's: "Make all the cuts"): no first of a count, no
 // single zone boss or lesser raid boss, no hundred of one family. A new one should take hours, or be one of WoW's own.
+import { DEMONS, UNDEAD } from '../engine/creatures';
 import { GARRISON, GARRISON_TYPES, isGarrison, sideHeld } from '../engine/garrison';
 import { isRival, RIVAL_TYPES } from '../engine/rivals';
 import { GUARDIANS, GUARDIAN_IDS, guardianIn, metBy, type GuardianId } from '../engine/guardians';
@@ -70,7 +71,7 @@ export const FAMILIES: { id: string; plural: string; types: EnemyType[] }[] = [
   { id: 'pirates', plural: 'pirates', types: ['buccaneer', 'magus'] },
   { id: 'tauren', plural: 'Tauren', types: ['tauren', 'taurencaster'] },
   { id: 'quillbacks', plural: 'quillbacks', types: ['quilboar', 'earthcaller'] },
-  { id: 'undead', plural: 'undead', types: ['convertedhero', 'orcspirit', 'shade', 'deathknight', 'geist', 'valkyr', 'zombie', 'ghoul', 'cryptfiend', 'abomination', 'abomspewer', 'gargoyle', 'banshee', 'apparition', 'minion', 'brute', 'skelmage', 'lich'] },
+  { id: 'undead', plural: 'undead', types: UNDEAD },
   { id: 'monsters', plural: 'ogres, yetis, harpies and other monsters', types: ['magnataur', 'ogre', 'ogremage', 'yeti', 'harpy', 'harpycaster'] },
   { id: 'elementals', plural: 'elementals, golems, giants, oozes, tar beasts and moss flayers', types: ['frostwarder', 'slaglord', 'moltengiant', 'shardling', 'runeconstruct', 'irongiant', 'centrifuge', 'ironvrykul', 'tempestgolem', 'boglurker', 'stormrevenant', 'stonerevenant', 'flamerevenant', 'waterrevenant', 'anubisath', 'fungalgiant', 'colossus', 'frostgiant', 'iceelemental', 'bogbeast', 'tarbeast', 'golemling', 'golem', 'wargolem', 'gnometank', 'gnomestrider', 'gnomebot', 'earthen', 'seagiant', 'arcaneelemental', 'airelemental', 'waterelemental', 'rockelemental', 'giant', 'ooze', 'tarooze', 'fencreeper', 'jadeooze'] },
   { id: 'sea', plural: 'naga, gorlocs and creatures of the sea', types: ['frenzy', 'shark', 'eel', 'seal', 'tuskarr', 'bogstrok', 'gorloc', 'naga', 'nagacaster', 'murloc', 'tideseer', 'makrura', 'makrurabrute'] },
@@ -79,7 +80,7 @@ export const FAMILIES: { id: string; plural: string; types: EnemyType[] }[] = [
   { id: 'duskhammer', plural: 'Twilight\'s Hammer cultists', types: ['duskzealot', 'duskdoomsayer'] },
   { id: 'ebonpact', plural: 'Shadow Council cultists', types: ['pactwarlock', 'pactenforcer'] },
   { id: 'satyrs', plural: 'satyrs', types: ['satyr', 'satyrcaster', 'satyrrogue'] },
-  { id: 'demons', plural: 'demons of the Legion', types: ['beholder', 'shivarra', 'doomguard', 'deathwatcher', 'proteanhorror', 'eredar', 'ganarg', 'moarg', 'terrorfiend', 'voidwraith', 'demonhunter', 'dreadlord', 'infernal', 'voidwalker', 'succubus', 'felguard', 'felhound', 'imp'] },
+  { id: 'demons', plural: 'demons of the Legion', types: DEMONS },
   { id: 'worgen', plural: 'worgen', types: ['worgen', 'worgencaster'] },
   { id: 'furbolgs', plural: 'furbolgs', types: ['furbolg', 'furbolgshaman', 'deadfurbolg'] },
   { id: 'sandhive', plural: 'Silithid silithids', types: ['silithidcolossus', 'silithid', 'silithidreaver', 'silithidwasp'] },

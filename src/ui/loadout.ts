@@ -1,6 +1,6 @@
 // Which skills are on the buttons (Steve 2026-12-23: "many skills to unlock but the player selects their load out"): one
 // on the big button (one of the class's two builders) and four round it, from everything learnt. The three that pop up
-// (the proc, the finisher, the interrupt) take no slot. The Druid keeps one set for each form.
+// (after a dodge or a kill, on the nearly dead, the interrupt) take no slot. The Druid keeps one set for each form.
 import { ABILITIES, type AbilityId } from '../engine/tuning';
 import type { ClassId, Style } from '../engine/loot';
 import { arcOf, bigsOf, slotSkillsOf } from './classes';
@@ -37,18 +37,18 @@ export function withSkill(l: Loadout, cls: ClassId, id: AbilityId, k: number): L
  *  tests use these: the game no longer offers them (Steve 2026-12-27). */
 export const SUGGESTED: Record<ClassId, { big: AbilityId; slots: AbilityId[] }> = {
   knight: { big: 'heroicleap', slots: ['bladestorm', 'mortalstrike', 'whirlwind', 'cleave', 'heroic', 'rend', 'thunderclap'] },
-  archer: { big: 'disengage', slots: ['chimerashot', 'killcommand', 'explosiveshot', 'multishot', 'aimedshot', 'sting', 'arcane', 'trap'] },
-  mage: { big: 'blink', slots: ['meteor', 'flamestrike', 'blizzard', 'fireblast', 'missiles', 'coneofcold', 'ignite', 'nova'] },
-  rogue: { big: 'shadowstep', slots: ['killingspree', 'envenom', 'sliceanddice', 'instantpoison', 'garrote', 'bladeflurry', 'sinister'] },
-  priest: { big: 'penance', slots: ['halo', 'mindsear', 'swdeath', 'devouringplague', 'holynova', 'mindblast', 'swpain'] },
+  archer: { big: 'disengage', slots: ['chimerashot', 'killcommand', 'explosiveshot', 'multishot', 'rapidfire', 'aimedshot', 'sting', 'arcane', 'trap'] },
+  mage: { big: 'scorch', slots: ['meteor', 'pyroblast', 'flamestrike', 'blizzard', 'fireblast', 'missiles', 'coneofcold', 'ignite', 'nova'] },
+  rogue: { big: 'shadowstep', slots: ['killingspree', 'envenom', 'sliceanddice', 'instantpoison', 'garrote', 'eviscerate', 'bladeflurry', 'sinister'] },
+  priest: { big: 'penance', slots: ['halo', 'mindsear', 'swdeath', 'devouringplague', 'pwshield', 'holynova', 'mindblast', 'swpain'] },
   warlock: { big: 'chaosbolt', slots: ['inferno', 'seedofcorruption', 'curseofagony', 'immolate', 'rainoffire', 'corruption', 'shadowbolt', 'drainlife'] },
   paladin: { big: 'crusaderstrike', slots: ['avengingwrath', 'divinestorm', 'exorcism', 'avengersshield', 'sealcommand', 'consecration', 'judgement', 'flashoflight'] },
-  shaman: { big: 'thunderstorm', slots: ['earthquake', 'lavaburst', 'flameshock', 'chainlightning', 'magmatotem', 'lightningbolt', 'healingstream'] },
-  druid: { big: 'wildcharge', slots: ['berserk', 'thrash', 'mangle', 'swipe', 'claw', 'rake', 'roar'] },
+  shaman: { big: 'thunderstorm', slots: ['earthquake', 'lavaburst', 'flameshock', 'chainlightning', 'stormstrike', 'magmatotem', 'lightningbolt', 'healingstream'] },
+  druid: { big: 'wildcharge', slots: ['berserk', 'thrash', 'mangle', 'swipe', 'rake', 'claw', 'roar'] },
   dreadknight: { big: 'runebreaker', slots: ['barrowlegion', 'hoarblast', 'gravehunger', 'plaguebolt', 'marrowcleave', 'rimestrike', 'blightstrike', 'defiledground'] },
 };
 /** The Druid's as a cat. */
-export const SUGGESTED_CAT = { big: 'wildcharge' as AbilityId, slots: ['berserk', 'mangle', 'rip', 'thrash', 'rake', 'swipe', 'claw'] as AbilityId[] };
+export const SUGGESTED_CAT = { big: 'wildcharge' as AbilityId, slots: ['berserk', 'mangle', 'rip', 'shred', 'thrash', 'rake', 'swipe', 'claw'] as AbilityId[] };
 export function suggested(cls: ClassId, set: 'main' | 'cat', knows: (id: AbilityId) => boolean): Loadout {
   const want = set === 'cat' ? SUGGESTED_CAT : SUGGESTED[cls];
   return loadoutOf(cls, { [set]: { big: want.big, slots: want.slots.filter(knows) } }, set, knows);

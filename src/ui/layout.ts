@@ -40,7 +40,7 @@ export const ARCHER_GLYPH: Partial<Record<AbilityId, [string, string]>> = {
   // The later skills (skills.ts), a line a class; what each does in the world is drawn in the same colour (skillFx.ts)
   whirlwind: ['#e8d8b0', '#2e2b23'], victoryrush: ['#ff9040', '#331c0c'], mortalstrike: ['#ff3a2a', '#330b08'], heroicleap: ['#ffb050', '#332310'], intimidatingshout: ['#d0a060', '#292013'], concussionblow: ['#ffe080', '#332c19'], bladestorm: ['#ff6030', '#331309'],
   aimedshot: ['#ffe070', '#332c16'], explosiveshot: ['#ff8030', '#331909'], killcommand: ['#ff5030', '#331009'], volley: ['#d8c070', '#2b2616'], disengage: ['#70d8ff', '#162b33'], bestialwrath: ['#ff4030', '#330c09'], chimerashot: ['#90e040', '#1c2c0c'],
-  coneofcold: ['#90dcff', '#1c2c33'], manashield: ['#a070ff', '#201633'], blizzard: ['#70c8ff', '#162833'], blink: ['#c080ff', '#261933'], flamestrike: ['#ff7020', '#331606'], presence: ['#d090ff', '#291c33'], meteor: ['#ff5a18', '#331204'],
+  coneofcold: ['#90dcff', '#1c2c33'], manashield: ['#a070ff', '#201633'], blizzard: ['#70c8ff', '#162833'], scorch: ['#ff8a40', '#33190c'], blink: ['#c080ff', '#261933'], flamestrike: ['#ff7020', '#331606'], presence: ['#d090ff', '#291c33'], meteor: ['#ff5a18', '#331204'],
   vanish: ['#8a90b8', '#141624'], instantpoison: ['#a0e040', '#18260a'], ambush: ['#a080e0', '#20192c'], envenom: ['#80d030', '#192909'], gouge: ['#e0b060', '#2c2313'], shadowstep: ['#8050d0', '#191029'], sliceanddice: ['#f0d850', '#302b10'], killingspree: ['#ff4040', '#330c0c'],
   devouringplague: ['#8a50d0', '#1b1029'], flashheal: ['#fff0a0', '#333020'], swdeath: ['#b040f0', '#230c30'], mindsear: ['#9050e8', '#1c102e'], penance: ['#ffe890', '#332e1c'], powerinfusion: ['#f0c0ff', '#302633'], halo: ['#ffe070', '#332c16'],
   immolate: ['#ff6a20', '#331506'], drainlife: ['#70e050', '#162c10'], curseofagony: ['#b050e0', '#23102c'], seedofcorruption: ['#90d040', '#1c290c'], chaosbolt: ['#60f040', '#13300c'], soulfire: ['#ff5020', '#331006'], inferno: ['#60e030', '#132c09'],
@@ -100,15 +100,13 @@ export const fan = (ids: ArcAbility[]): Partial<Record<ArcAbility, { x: number; 
   return Object.fromEntries(ids.map((id, i) => [id, at(r, FAN.mid + ((ids.length - 1) / 2 - i) * step)]));
 };
 /** The Archer's: Concussive Shot big in the corner (her first move, as Charge is the Knight's), the rest in the fan,
- *  Rapid Fire and Kill Shot popping up. */
+ *  Kill Shot popping up. */
 export const ARCHER_ARC: ArcAbility[] = ['arcane', 'multishot', 'sting', 'trap'];
-export const ARCHER_POPUPS = ['rapidfire', 'killshot', 'scatter'] as const;
-/** The Mage's, the Archer's twins in their places: Frostbolt big, Ice Lance and Pyroblast popping up. */
+export const ARCHER_POPUPS = ['killshot'] as const;
+/** The Mage's, the Archer's twins in their places: Frostbolt big. */
 export const MAGE_ARC: ArcAbility[] = ['fireblast', 'missiles', 'ignite', 'nova'];
-export const MAGE_POPUPS = ['icelance', 'pyroblast', 'counterspell'] as const;
-/** The Rogue's, the Warrior's twins in their places: Cheap Shot big (Charge's), Riposte and Eviscerate popping up. */
-export const ROGUE_ARC: ArcAbility[] = ['sinister', 'bladeflurry', 'garrote', 'fanofknives'];
-export const ROGUE_POPUPS = ['riposte', 'eviscerate', 'kick'] as const;
+/** The Rogue's, the Warrior's twins in their places: Cheap Shot big (Charge's). */
+export const ROGUE_ARC: ArcAbility[] = ['sinister', 'bladeflurry', 'garrote'];
 /** All four learned. */
 export const SLOTS = fan(ARC_IDS) as Record<ArcAbility, { x: number; y: number }>;
 /** The pop-ups: a second arc round the big button, outside the fan (Steve 2026-12-28), `gap` px off its rims and `apart` px

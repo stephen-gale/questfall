@@ -51,8 +51,6 @@ export interface Effects {
   concCd?: number; // −fraction Concussive Shot cooldown (Improved Charge's)
   concDamage?: number; // +fraction Concussive Shot damage (Momentum's)
   trapStun?: number; // per rank: Frost Trap also stuns what it catches for this many seconds (Shockwave's)
-  rapidfire?: number; // +fraction Rapid Fire damage (Improved Overpower's)
-  barrage?: number; // 1: Rapid Fire hits everything near the target (Sweeping Strikes')
   trapHeal?: number; // Frost Trap springing heals this fraction of max health (Fervour's)
   // The class trees' own (talentTrees.ts)
   killCd?: number; // a kill takes this many seconds off every cooldown
@@ -80,6 +78,7 @@ export interface Effects {
   healing?: number; // +fraction health from your own healing
   drink?: number; // this share of the damage you deal heals you
   killHeal?: number; // a kill gives back this share of your health
+  reckon?: number; // + this chance that a blow taken readies the Paladin's double swings (IDENTITY.reckoning)
   counter?: number; // dodging, parrying or blocking a blow strikes back for this share of a normal swing
   spikes?: number; // a blow that lands on you hurts whoever dealt it, a share of a normal swing
   slowCrit?: number; // +chance to crit slowed enemies
@@ -796,7 +795,7 @@ export function skillMod(s: Pick<State, 'talents' | 'cls' | 'works'>, own: Abili
 /** A move that waits on a cooldown (a glyph shortens it), or doesn't (a glyph makes it hit harder). */
 export const COOLS = (own: AbilityId) => { const k = skillOf(own); return k ? !k.damage && !k.dot && !k.ground && !!k.cooldown : (TWIN[own] ?? own) === 'trap'; };
 /** The moves a glyph can be made for: all but the interrupt. */
-export const glyphable = (cls: ClassId) => CLASS_ABILITIES[cls].filter(id => !['pummel', 'scatter'].includes(TWIN[id] ?? id));
+export const glyphable = (cls: ClassId) => CLASS_ABILITIES[cls].filter(id => !['pummel', 'counterspell'].includes(TWIN[id] ?? id));
 /** Everything on you at once: talents, gear, and what your professions have made. */
 export const allFx = (s: Pick<State, 'talents' | 'cls' | 'gear' | 'works'> & { style?: Style }): Effects => addFx(talentFx(s.talents, s.cls ?? 'knight', s.style), s.gear, worksFx(s.works));
 const MODS = Object.fromEntries(Object.entries(CLASS_TALENTS).map(([c, t]) => [c, new Map(t.filter(x => x.mod).map(x => [x.id, x.mod!]))])) as Record<ClassId, Map<string, NonNullable<Talent['mod']>>>;
@@ -823,12 +822,15 @@ const ownWait = (id: AbilityId) => (ABILITIES[id] as { cooldown?: number }).cool
 export const moreOf = (id: AbilityId): number => (ABILITIES[id] as { more?: number }).more ?? 1;
 /** Every effect, in one place. */
 /** Whether a free move (Effects.clear) can be this one: anything that costs, but an interrupt. */
-export const freed = (id: AbilityId) => ABILITIES[id].rage > 0 && !['pummel', 'scatter'].includes(TWIN[id] ?? id);
+export const freed = (id: AbilityId) => ABILITIES[id].rage > 0 && !['pummel', 'counterspell'].includes(TWIN[id] ?? id);
+/** Whether a frenzy you're in (Skill.frenzy) is for this move. */
+const frenzied = (s: State, id: AbilityId) => FRENZY.get(id) === (s.cls ?? 'knight');
+const FRENZY = new Map(Object.entries(CLASS_ABILITIES).flatMap(([c, ids]) => ids.flatMap(i => { const z = skillOf(i)?.frenzy; return z ? [[z.skill, c] as const] : []; })));
 /** With the global cooldown (not in Diablo mode) the classes of many quick casts hit harder (GCD.power). */
 const paced = (s: State) => { const row = !s.diablo && s.cls && GCD.power[s.cls]; return row ? between(row, s.level) : 1; };
 export const mods = (s: State) => {
   const style: Style = s.style ?? 'shield', close = s.level >= IDENTITY.close.level ? s.cls ?? 'knight' : undefined, kit = s.kit?.styles?.[style], weapon = kit?.weapon ?? 'sword', wt = WEAPON_TYPES[weapon];
-  const speed = (1 + f(s, 'haste')) * ((s.player?.flurry ?? 0) > 0 ? 1 + f(s, 'flurry') : 1) * (1 + (s.player?.quick?.haste ?? 0)), auto = AUTO[style];
+  const speed = (1 + f(s, 'haste')) * ((s.player?.flurry ?? 0) > 0 ? 1 + f(s, 'flurry') : 1) * (1 + (s.player?.quick?.haste ?? 0)) * (1 + (s.player?.surge?.haste ?? 0)), auto = AUTO[style];
   const maxHp = Math.round((PLAYER.hp + f(s, 'hp') + lv(s, 'hp')) * (1 + f(s, 'vigour')) * (close === 'druid' && style === 'shield' ? 1 + IDENTITY.close.hide : 1));
   return {
     style, weapon, off: kit?.off,
@@ -836,7 +838,7 @@ export const mods = (s: State) => {
      *  everything you take by `taken`. */
     out: (1 + f(s, 'might')) * (1 + f(s, 'damage') + lv(s, 'damage')) * levelPower(s.level, s.cls ?? 'knight') * weaponFactor(kit?.rating ?? OWN_RATING, s.level) * paced(s)
       * ((s.player?.rage ?? 0) >= (RAGE.max + f(s, 'rageMax')) / 2 ? 1 + f(s, 'rageDamage') : 1) * STYLE_RISK[style].dealt
-      * ((s.player?.enraged ?? 0) > 0 ? 1 + f(s, 'enrage') : 1),
+      * ((s.player?.enraged ?? 0) > 0 ? 1 + f(s, 'enrage') : 1) * (1 + (s.player?.surge?.more ?? 0)),
     taken: (1 - Math.min(0.5, f(s, 'wards'))) * (s.player && s.player.hp < s.player.maxHp * LOW ? 1 - f(s, 'lowTaken') : 1) * STYLE_RISK[style].taken * (close === 'knight' && s.player ? 1 - IDENTITY.close.grit - (IDENTITY.close.hurt - IDENTITY.close.grit) * (1 - clamp01(1, s.player.hp / s.player.maxHp)) : close === 'paladin' ? 1 - IDENTITY.close.faith : close === 'dreadknight' ? 1 - IDENTITY.close.pall : 1),
     speed,
     /** Auto attack: seconds between main-hand (and off-hand) swings, their damage, reach, and the weapon's extras. */
@@ -849,14 +851,15 @@ export const mods = (s: State) => {
     /** A move's cooldown, s (0: none), and how many times it can be used before that matters (Skill.charges). */
     cooldown: (id: AbilityId): number => {
       if (s.diablo) return DIABLO.cooldown; // (every move the same, each its own: Steve 2026-12-31)
+      if (s.player?.frenzy && skillOf(id) && frenzied(s, id)) return 0; // (Berserk: Mangle)
       const own = ownMove(s.cls ?? 'knight', id), base = TWIN[id] ?? id, k = skillOf(base), t = 1 - skillMod(s, own).cooldown, r = isRanged(s.cls);
       const quick = (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, r ? 'concCd' : 'chargeCd')));
       return t * (k ? (k.cooldown ?? 0) * (k.rage < 0 ? quick : 1) : base === 'charge' ? CHARGE.cooldown * quick : base === 'concussive' ? ABILITIES.concussive.cooldown * quick : base === 'thunderclap' || base === 'trap' ? ownWait(own) ?? ABILITIES[base].cooldown : 0);
     },
     charges: (id: AbilityId): number => s.diablo ? 1 : (skillOf(TWIN[id] ?? id)?.charges ?? 1) + skillMod(s, ownMove(s.cls ?? 'knight', id)).charges,
     /** What your talents do to a move (Talent.mod), added up. */
-    skill: (id: AbilityId) => skillMod(s, ownMove(s.cls ?? 'knight', id)),
-    cost: (id: AbilityId) => s.diablo || ABILITIES[id].rage <= 0 ? 0 : s.player?.free && freed(id) ? 0 : Math.max(0, ABILITIES[id].rage - f(s, 'rageCost') - skillMod(s, ownMove(s.cls ?? 'knight', id)).cost),
+    skill: (id: AbilityId) => { const x = skillMod(s, ownMove(s.cls ?? 'knight', id)); return s.player?.crits && s.player.crits === (TWIN[id] ?? id) ? { ...x, crit: x.crit + 1 } : x; }, // (`crits`: Elemental Mastery's)
+    cost: (id: AbilityId) => s.diablo || ABILITIES[id].rage <= 0 ? 0 : s.player?.free && freed(id) || s.player?.primed === id ? 0 : Math.max(0, Math.round((ABILITIES[id].rage - f(s, 'rageCost') - skillMod(s, ownMove(s.cls ?? 'knight', id)).cost) * (1 - (s.player?.surge?.cheap ?? 0)) * (s.player?.frenzy && frenzied(s, id) ? 0.5 : 1) * 10) / 10),
     /** The share of an ability's damage its rank lets through (`id`: the Warrior's or Hunter's move it runs as). As WoW's,
      *  the rank carries the growth, not your level (Steve 2026-12-18: a rank you haven't trained should clearly fall
      *  behind): each rank hits as everything does halfway to the next (RANK.every ÷ 2 levels on), whatever your level,
@@ -891,7 +894,6 @@ export const mods = (s: State) => {
     move: 1 + f(s, 'move'),
     concCd: s.diablo ? DIABLO.cooldown : ABILITIES.concussive.cooldown * (s.level === 1 ? CHARGE.first : 1) * (1 - Math.min(0.6, f(s, 'concCd'))), concDamage: ABILITIES.concussive.damage * (1 + f(s, 'concDamage')),
     multiTargets: ABILITIES.multishot.targets + f(s, 'multishot'),
-    rapidfire: ABILITIES.rapidfire.damage * (1 + f(s, 'rapidfire')), barrage: f(s, 'barrage') > 0,
     trapStun: f(s, 'trapStun') + holds(ownMove(s.cls ?? 'knight', 'trap')), clapStun: holds(ownMove(s.cls ?? 'knight', 'thunderclap')), trapHeal: f(s, 'trapHeal'),
     maxHp,
     crit: Math.min(1, f(s, 'crit') + lv(s, 'crit')), critMult: 2 + f(s, 'critDamage') + Math.max(0, f(s, 'crit') + lv(s, 'crit') - 1), // (chance past certain goes to a crit's damage: the late sets')
@@ -910,7 +912,7 @@ export const mods = (s: State) => {
     blockReduce: DEFENCE.blockReduce,
     overpower: ABILITIES.overpower.damage * (1 + f(s, 'overpower')),
     autos: AUTOS * (1 + f(s, 'autos')), flurry: f(s, 'flurry'), enrage: f(s, 'enrage'), wound: f(s, 'wound'), clear: f(s, 'clear'), extra: f(s, 'extra'), stunChance: f(s, 'stunChance'),
-    cheat: f(s, 'cheat'), healing: 1 + f(s, 'healing'), drink: f(s, 'drink'), killHeal: f(s, 'killHeal'), counter: f(s, 'counter'), spikes: f(s, 'spikes'),
+    cheat: f(s, 'cheat'), healing: (1 + f(s, 'healing')) * (1 + (s.player?.surge?.more ?? 0)), drink: f(s, 'drink'), killHeal: f(s, 'killHeal'), counter: f(s, 'counter'), reckon: f(s, 'reckon'), spikes: f(s, 'spikes'),
     slowCrit: f(s, 'slowCrit'), stunCrit: f(s, 'stunCrit'), dotCrit: f(s, 'dotCrit'), perDot: f(s, 'perDot'), petHaste: 1 + f(s, 'petHaste'), petCrit: f(s, 'petCrit'), petHeal: f(s, 'petHeal'),
     /** Gear's armour (against an attacker's level). */
     armour: f(s, 'armour') * (1 + f(s, 'plating')),
@@ -947,7 +949,7 @@ export const abilityFigure = (s: State, id: AbilityId, rank?: number): { amount:
   const hit = (x: number) => Math.max(1, Math.round(x * m.out * k0));
   const dot = (per: number, d: { ticks: number; every: number }) => ({ amount: hit(per) * d.ticks, over: d.ticks * d.every });
   const c = CHANNELS[own]; // (channelled: all its ticks together)
-  if (c) { const k = skillOf(base), n = c.ticks * c.each; return { amount: hit((k ? m.shotUnit * k.damage! : base === 'multishot' ? m.shotDamage * A.multishot.share : m.shotUnit * (base === 'rapidfire' ? m.rapidfire : A.killshot.damage)) * r * n), over: Math.round(c.ticks * c.every * 10) / 10 }; }
+  if (c) { const k = skillOf(base), n = c.ticks * c.each; return { amount: hit((k ? m.shotUnit * k.damage! : base === 'multishot' ? m.shotDamage * A.multishot.share : m.shotUnit * A.killshot.damage) * r * n), over: Math.round(c.ticks * c.every * 10) / 10 }; }
   switch (base) {
     case 'charge': return { amount: hit(m.chargeDamage * r), each: true };
     case 'heroic': return { amount: hit(m.unit * A.heroic.bonus * r) };
@@ -958,14 +960,14 @@ export const abilityFigure = (s: State, id: AbilityId, rank?: number): { amount:
     case 'execute': return { amount: hit(m.unit * A.execute.damage * r) };
     case 'arcane': return { amount: hit(m.shotUnit * A.arcane.bonus * r) };
     case 'multishot': return { amount: hit(m.shotDamage * A.multishot.share * r), each: true };
-    case 'sting': { const d = ownBleed(s.cls) ?? A.sting; return dot(m.shotUnit * d.damage * r, d); }
+    case 'sting': { const d: { ticks: number; every: number; damage: number; hit?: number } = ownBleed(s.cls) ?? A.sting; const n = dot(m.shotUnit * d.damage * r, d); return d.hit ? { ...n, amount: n.amount + hit(m.shotUnit * d.hit * r) } : n; }
     case 'concussive': return { amount: hit(m.shotUnit * m.concDamage * r) };
-    case 'rapidfire': return { amount: hit(m.shotUnit * m.rapidfire * r) };
     case 'killshot': return { amount: hit(m.shotUnit * A.killshot.damage * r) };
     default: {
       const k = skillOf(base);
       if (!k || !strikes(k)) return null;
       const u = m.archer ? m.shotUnit : m.unit, g = k.ground;
+      if (k.seal) return { amount: hit(u * k.seal.damage * r), each: true };
       if (k.damage) return { amount: hit(u * k.damage * r), ...(k.radius ? { each: true as const } : {}) };
       if (k.dot) return dot(u * k.dot.damage * r, k.dot);
       return { amount: hit(u * g!.damage! * r) * g!.ticks, over: Math.round(g!.ticks * g!.every * 10) / 10 };

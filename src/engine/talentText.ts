@@ -34,7 +34,7 @@ const SAID: Partial<Record<keyof Effects, Line>> = {
   flurry: n => `After a crit, your next ${FLURRY} auto attacks come ${pc(n)} faster`, enrage: n => `Being hit makes your next ${ENRAGE} hits do ${pc(n)} more`,
   wound: n => `Crits do ${pc(n)} of their damage again over time`, clear: n => `Auto attacks have ${a(n)} chance to make your next ability free`,
   extra: n => `Auto attacks have ${a(n)} chance to strike twice`, stunChance: n => `Auto attacks have ${a(n)} chance to stun`,
-  cheat: n => `Once a fight, a killing blow leaves you at ${pc(n)} health`, counter: n => `Avoiding or blocking an attack strikes back for ${pc(n)} of an auto attack`,
+  cheat: n => `Once a fight, a killing blow leaves you at ${pc(n)} health`, reckon: n => `+${pc(n)} chance for Reckoning when you're hit`, counter: n => `Avoiding or blocking an attack strikes back for ${pc(n)} of an auto attack`,
   spikes: n => `Whatever hits you takes ${pc(n)} of an auto attack`, perDot: n => `+${pc(n)} damage for each of your afflictions on an enemy`,
   pet: (n, _, pet) => `${pet} deals ${pc(n)} more`, petHp: (n, _, pet) => `${pet} has ${pc(n)} more health`, petHaste: (n, _, pet) => `${pet} attacks ${pc(n)} faster`,
   petCrit: (n, _, pet) => `${pet} has ${a(n)} chance to crit`, petHeal: (n, _, pet) => `${pet} heals you for ${pc(n)} of its damage`,

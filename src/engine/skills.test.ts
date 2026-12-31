@@ -35,16 +35,16 @@ const spot = (cls: ClassId, id: SkillId): [number, number] => { const k = skillO
 describe('what hits one, and what hits a crowd (Steve 2026-12-27: "We need the aoe abilities to mean something")', () => {
   /** The moves made for a crowd: all else is for the one enemy. */
   const CROWD: Record<ClassId, readonly AbilityId[]> = {
-    knight: ['cleave', 'thunderclap', 'whirlwind', 'heroicleap', 'bladestorm'], archer: ['trap', 'multishot', 'explosiveshot', 'volley', 'disengage'],
-    mage: ['nova', 'coneofcold', 'blizzard', 'flamestrike', 'meteor'], rogue: ['bladeflurry', 'fanofknives', 'killingspree'], priest: ['holynova', 'psychicscream', 'mindsear', 'halo'],
-    warlock: ['rainoffire', 'howl', 'seedofcorruption', 'inferno'], paladin: ['consecration', 'sealcommand', 'holywrath', 'divinestorm', 'avengersshield'],
-    shaman: ['magmatotem', 'chainlightning', 'earthbind', 'thunderstorm', 'earthquake'], druid: ['swipe', 'roar', 'thrash', 'berserk'], dreadknight: ['marrowcleave', 'gravechill', 'defiledground', 'hoarblast', 'barrowlegion'],
+    knight: ['cleave', 'thunderclap', 'whirlwind', 'heroicleap', 'bladestorm'], archer: ['trap', 'multishot', 'volley', 'disengage'],
+    mage: ['nova', 'coneofcold', 'blizzard', 'flamestrike', 'meteor'], rogue: ['bladeflurry', 'fanofknives', 'killingspree'], priest: ['holynova', 'mindsear', 'halo'],
+    warlock: ['rainoffire', 'seedofcorruption', 'inferno'], paladin: ['consecration', 'holywrath', 'divinestorm', 'avengersshield'],
+    shaman: ['magmatotem', 'chainlightning', 'thunderstorm', 'earthquake'], druid: ['swipe', 'thrash'], dreadknight: ['marrowcleave', 'gravechill', 'defiledground', 'hoarblast', 'barrowlegion'],
   };
   /** How many of a crowd standing close about the target a move (none: auto attacks alone) hurts; the pet's bites aside. */
   const caught = (cls: ClassId, id: AbilityId | null, style: Style = 'shield') => {
     const z = isRanged(cls) && !CROWD[cls].includes(id!) ? -6 : -1.6, s = fight(cls, 60, [[0, z], [0.9, z], [-0.9, z], [0.6, z - 1], [-0.6, z - 1]], style), low = !!id && ['execute', 'killshot'].includes(TWIN[id] ?? id);
     if (low) for (const e of s.enemies) e.hp = e.maxHp * 0.1;
-    s.player.overpowerT = s.player.rapidT = 9; if (id) s.player.swingT = s.player.offT = s.player.shotT = 99;
+    s.player.overpowerT = 9; s.player.victory = true; if (id) s.player.swingT = s.player.offT = s.player.shotT = 99;
     return new Set(hits(run(s, id ? 2.4 : 4, id).events).filter(h => h.kind !== 'pet').map(h => h.id)).size;
   };
   for (const cls of CLASSES) it(`${cls}: only the moves made for a crowd hit more than one, and one is learnt before level 20`, () => {
@@ -53,7 +53,7 @@ describe('what hits one, and what hits a crowd (Steve 2026-12-27: "We need the a
     expect(CROWD[cls].some(id => ABILITIES[id].level < 20 && caught(cls, id) > 2)).toBe(true);
   });
   // (Steve 2026-12-28, of Blade Flurry on two mobs: "it's not worth it. May as well sinister strike spam the first".)
-  for (const cls of CLASSES) if (cls !== 'mage') it(`${cls}: Cleave, Multi-Shot or its twin: for what it costs, well over the single-target move on two enemies, and under it on one`, () => { // (Arcane Missiles are for one)
+  for (const cls of CLASSES) if (cls !== 'mage' && cls !== 'priest' && cls !== 'paladin') it(`${cls}: Cleave, Multi-Shot or its twin: for what it costs, well over the single-target move on two enemies, and under it on one`, () => { // (Arcane Missiles are for one; the Priest's and Paladin's are bursts round them)
     for (const level of [18, 60]) for (const style of (isRanged(cls) ? ['shield'] : ['shield', 'dual', 'two']) as Style[]) {
       const [crowd, single] = (isRanged(cls) ? ['multishot', 'arcane'] : ['cleave', 'heroic']).map(b => ownMove(cls, b as AbilityId));
       const worth = (id: AbilityId, n: number) => {
@@ -71,15 +71,15 @@ describe('every ability has a job of its own in its class (Steve 2026-12-30: "En
   const besides = (id: AbilityId): string[] => {
     const k = skillOf(id), base = TWIN[id] ?? id;
     if (!k) return [...(base === 'trap' || base === 'thunderclap' ? ['slow'] : []), ...((ABILITIES[id] as { stun?: number }).stun ? ['stun all'] : []), ...(base === 'heroic' || base === 'arcane' ? ['mark'] : []), ...(base === 'trap' || base === 'thunderclap' ? [] : ['far'])];
-    return [...(k.aim === 'target' ? ['far'] : []), ...(k.stun ? [k.radius ? 'stun all' : 'stun'] : []), ...(k.slow || k.ground?.slow ? ['slow'] : []), ...(['vanish', 'next', 'quick', 'poison', 'petNext', 'renew'] as const).filter(x => k[x])];
+    return [...(k.aim === 'target' ? ['far'] : []), ...(k.stun ? [k.radius ? 'stun all' : 'stun'] : []), ...(k.slow || k.ground?.slow ? ['slow'] : []), ...(['vanish', 'next', 'quick', 'poison', 'petNext', 'renew', 'fear', 'breaks', 'weaken', 'marks', 'stunKind', 'after', 'surge', 'ready', 'seal', 'again', 'immune', 'bones', 'frenzy', 'primes', 'move'] as const).filter(x => k[x])];
   };
   const mends = (id: AbilityId) => { const k = skillOf(id), g = id === 'consecration' ? IDENTITY.ground : k?.ground; return (k?.heal ?? 0) + (g?.heal ?? 0) * (g?.ticks ?? 0) + (k?.dot?.leech ? 0.02 : 0); };
   for (const cls of CLASSES) it(`${cls}: no move is beaten by another at everything`, () => {
     /** What a press does to three close together, set up for whatever it works with: to the first in all, to the three, and to the first at once. */
     const did = (id: AbilityId) => {
       const z = isRanged(cls) && besides(id).includes('far') ? -6 : -1.6, w = fight(cls, 60, [[0, z], [0.9, z], [-0.9, z]]); if (cls === 'archer') w.petFamily = 'wolf' as never;
-      const s = run(w, 0.1).s; s.player.swingT = s.player.offT = s.player.shotT = 99; s.player.rage = 100; s.player.poison = 9;
-      for (const e of s.enemies) { e.hp = e.maxHp; e.slow = 30; e.bleed = 30; e.bleedT = 1; e.bleedDmg = 0; if (cls === 'warlock' && id !== 'immolate') e.dots = [{ id: 'immolate', n: 30, t: 1, dmg: 0 }]; }
+      const s = run(w, 0.1).s; s.player.swingT = s.player.offT = s.player.shotT = 99; s.player.rage = 100; s.player.poison = 9; s.player.victory = true;
+      for (const e of s.enemies) { e.hp = e.maxHp; e.slow = 30; e.bleed = 30; e.bleedT = 1; e.bleedDmg = 0; e.sunderT = e.markT = 30; e.stacks = 5; if (cls === 'warlock' && id !== 'immolate') e.dots = [{ id: 'immolate', n: 30, t: 1, dmg: 0 }]; }
       const a = run(s, 1.2, id), h = hits(a.events), all = [...h, ...hits(run(a.s, 9.5).events)].filter(x => x.kind !== 'pet' || skillOf(id)?.pet), sum = (l: typeof h) => l.reduce((n, x) => n + x.damage, 0);
       return { one: sum(all.filter(x => x.id === 100)), three: sum(all), now: sum(h.filter(x => x.id === 100 && (x.kind !== 'pet' || !!skillOf(id)?.pet))) };
     };
@@ -89,21 +89,20 @@ describe('every ability has a job of its own in its class (Steve 2026-12-30: "En
 });
 
 describe('the later skills', () => {
-  it('seven a class (the Rogue eight), learnt at even levels to 50, one of them a builder for the big button, all told apart by level', () => {
+  it('learnt at even levels to 50, in order, all told apart by level; every class has two builders for the big button', () => {
     for (const cls of CLASSES) {
       const ids = CLASS_SKILLS[cls] as readonly SkillId[];
-      expect(ids).toHaveLength(cls === 'rogue' ? 8 : 7);
-      expect(ids.filter(id => ABILITIES[id].rage < 0)).toHaveLength(1);
+      expect(CLASS_ABILITIES[cls].filter(id => ABILITIES[id].rage < 0), cls).toHaveLength(2);
       expect(ids.map(id => ABILITIES[id].level)).toEqual([...ids.map(id => ABILITIES[id].level)].sort((a, b) => a - b));
       for (const id of ids) { expect(ABILITIES[id].level % 2, id).toBe(0); expect(ABILITIES[id].level).toBeLessThanOrEqual(50); expect(rankLevels(id).length > 1, id).toBe(strikes(SKILLS[id])); }
     }
   });
   for (const cls of CLASSES) it(`${cls}: each goes off, costs what it says, waits out its cooldown, and does what it's made of`, () => {
-    for (const id of CLASS_SKILLS[cls] as readonly SkillId[]) {
+    for (const id of CLASS_ABILITIES[cls].filter((i): i is SkillId => !!skillOf(i))) {
       const k = skillOf(id)!, s = fight(cls, 60, [spot(cls, id)]);
       s.player.hp = 20; if (cls === 'archer') { s.petFamily = 'wolf' as never; }
       s.player.swingT = s.player.shotT = 9; s.player.shield = 0;
-      const w = run(s, 0.1).s; w.player.shotT = 9; w.player.swingT = 9; w.player.rage = k.rage < 0 ? 0 : 100; w.player.hp = 20; if (cls === 'priest') w.player.shield = 0;
+      const w = run(s, 0.1).s; w.player.shotT = 9; w.player.swingT = 9; w.player.rage = k.rage < 0 ? 0 : 100; w.player.hp = 20; w.player.shield = 0; w.player.victory = true;
       expect(inRangeFor(w, id), id).toBe(true);
       const one = run(w, 0, id);
       expect(one.events.some(e => e.type === 'ability' && e.id === id), id).toBe(true);
@@ -175,7 +174,7 @@ describe('the later skills', () => {
     const v = run(fight('rogue', 60), 0.1, 'vanish').s; v.enemies[0].camp = 1; v.player.pos = { x: v.player.pos.x, z: v.player.pos.z + 12 };
     expect(run(v, SKILLS.vanish.vanish).s.enemies[0].state).not.toBe('chase');
   });
-  it('Blink springs away from the target; Shadowstep comes up behind it; Heroic Leap closes in', () => {
+  it('Blink takes her away from the target; Shadowstep comes up behind it; Heroic Leap closes in', () => {
     const d = (s: State) => Math.hypot(s.enemies[0].pos.x - s.player.pos.x, s.enemies[0].pos.z - s.player.pos.z);
     expect(d(run(fight('mage', 60, [[0, -5]]), 0.6, 'blink').s)).toBeGreaterThan(9);
     const r = run(fight('rogue', 60, [[0, -7]]), 0, 'shadowstep').s; expect(r.player.pos.z).toBeLessThan(r.enemies[0].pos.z);
@@ -199,7 +198,7 @@ describe('what sets the classes apart', () => {
     expect(dmg[1]).toBe(dmg[0]); expect(s.enemies[1].bleed).toBe(0);
   });
   for (const [cls, y] of Object.entries(SYNERGY)) it(`${cls}: ${ownMove(cls as ClassId, y!.move)} hits harder on an enemy set up for it`, () => {
-    const blow = (on: boolean) => { const s = fight(cls as ClassId, 60, [[0, isRanged(cls as ClassId) ? -6 : -1.6]]), e = s.enemies[0]; e.hp = e.maxHp = 1e7; s.player.swingT = s.player.offT = s.player.shotT = 9; s.player.rapidT = 1; s.player.rage = 100;
+    const blow = (on: boolean) => { const s = fight(cls as ClassId, 60, [[0, isRanged(cls as ClassId) ? -6 : -1.6]]), e = s.enemies[0]; e.hp = e.maxHp = 1e7; s.player.swingT = s.player.offT = s.player.shotT = 9; s.player.rage = 100;
       e.state = 'recover'; e.t = 9; if (on) { if (y!.on === 'slow') e.slow = 9; else if (y!.on === 'stun') e.state = 'stunned'; else { e.bleed = 9; e.bleedT = 9; e.bleedDmg = 1; } }
       return hits(run(s, 1, ownMove(cls as ClassId, y!.move)).events).find(h => h.kind !== 'bleed' && !h.crit)?.damage; };
     const plain = blow(false), set = blow(true); if (plain && set) expect(set / plain).toBeCloseTo(1 + y!.more, 1); else expect([plain, set]).not.toEqual([undefined, undefined]);
@@ -209,7 +208,10 @@ describe('what sets the classes apart', () => {
     for (let k = 0; k < 12; k++) { s.player.rage = 100; s.player.swingT = s.player.offT = 9; s.player.overpowerT = 0; s.player.hp = s.player.maxHp; s.enemies[0].state = 'stunned'; s.enemies[0].t = 9; const r = run(s, 4, 'rend'); s = r.s; n += r.events.filter(e => e.type === 'proc' && e.what === 'ready').length; }
     expect(n).toBeGreaterThan(0); expect(n).toBeLessThan(24);
   });
-  for (const cls of CLASSES) it(`${cls}: the main attack stacks its mark on an enemy, up to ${ABILITIES.sunder.stacks}, and it all goes together`, () => {
+  it('the Shaman: Stormstrike lays the whole mark at once', () => {
+    const r = run(fight('shaman', 60, [[0, -6]]), 0.6, 'stormstrike'); expect(r.events.flatMap(e => (e.type === 'sunder' ? [e.n] : []))).toEqual([1, 2, 3, 4, 5]); expect(r.s.enemies[0].stacks).toBe(5);
+  });
+  for (const cls of CLASSES) if (cls !== 'shaman') it(`${cls}: the main attack stacks its mark on an enemy, up to ${ABILITIES.sunder.stacks}, and it all goes together`, () => {
     let s = fight(cls, 60, [[0, isRanged(cls) ? -8 : -1.6]]); s.enemies[0].hp = s.enemies[0].maxHp = 1e7; const from = { ...s.enemies[0].pos }, still = (s: State) => { s.enemies[0].pos = { ...from }; s.enemies[0].knock = { x: 0, z: 0 }; }; // (knocked back, it's set where it stood)
     const id = ownMove(cls, isRanged(cls) ? 'arcane' : 'heroic'), on: number[] = [];
     for (let k = 0; k < 40 && (on.at(-1) ?? 0) < ABILITIES.sunder.stacks; k++) { s.player.rage = 100; still(s); s.enemies[0].hp = s.enemies[0].maxHp; s.player.hp = s.player.maxHp; const r = run(s, 1.5, id); s = r.s; for (const e of r.events) if (e.type === 'sunder') on.push(e.n); }
