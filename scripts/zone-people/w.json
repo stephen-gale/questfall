@@ -1,0 +1,425 @@
+{
+ "Sa'at": {
+  "cls": "knight",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 11,
+   "dye": 1,
+   "hair": "Long Bangs",
+   "face": "Soul Patch"
+  },
+  "worn": {
+   "chest": "plate938",
+   "waist": "plate938",
+   "hands": "plate938",
+   "wrists": "plate938",
+   "legs": "plate938",
+   "feet": "plate938",
+   "shoulders": "plate938",
+   "head": "plate938"
+  },
+  "plain": {},
+  "_sheet": 938,
+  "_wow": {
+   "place": "blackmorass",
+   "holds": [],
+   "items": [],
+   "race": "bloodelf",
+   "display": 19411,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  },
+  "eyes": 3721448,
+  "covers": "h",
+  "empty": true,
+  "skin": 15254696
+ },
+ "Harkor": {
+  "cls": "rogue",
+  "race": "dwarf",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 6,
+   "hair": "Receding",
+   "face": "Double-Braided"
+  },
+  "worn": {
+   "chest": "leather939",
+   "waist": "leather939",
+   "hands": "leather939",
+   "legs": "leather939",
+   "feet": "leather939"
+  },
+  "plain": {
+   "wrists": "bare",
+   "shoulders": "bare"
+  },
+  "_sheet": 939,
+  "_wow": {
+   "place": "zulaman",
+   "holds": [
+    "Commanding Mallet"
+   ],
+   "items": [
+    40824
+   ],
+   "race": "dwarf",
+   "display": 21970,
+   "slots": [
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Ashli": {
+  "cls": "mage",
+  "race": "gnome",
+  "sex": "she",
+  "look": {
+   "skin": 0,
+   "dye": 3,
+   "hair": "Boar Tails",
+   "face": "Earrings"
+  },
+  "worn": {
+   "chest": "cloth940",
+   "waist": "cloth940",
+   "feet": "cloth940"
+  },
+  "plain": {
+   "wrists": "bare",
+   "hands": "bare",
+   "shoulders": "bare"
+  },
+  "_sheet": 940,
+  "_wow": {
+   "place": "zulaman",
+   "holds": [],
+   "items": [],
+   "race": "gnome",
+   "display": 21972,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true
+ },
+ "Anveena": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 3,
+   "dye": 5,
+   "hair": "Loose",
+   "face": "Unpierced"
+  },
+  "worn": {
+   "chest": "cloth941",
+   "waist": "cloth941",
+   "feet": "cloth941"
+  },
+  "plain": {
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 941,
+  "_wow": {
+   "place": "sunwell",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 23503,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true
+ },
+ "Tyrith": {
+  "cls": "mage",
+  "race": "bloodelf",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 4,
+   "hair": "Mane",
+   "face": "Soul Patch"
+  },
+  "worn": {
+   "chest": "cloth942",
+   "waist": "cloth942",
+   "feet": "cloth942",
+   "shoulders": "cloth942"
+  },
+  "plain": {
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 942,
+  "_wow": {
+   "place": "magisters",
+   "holds": [],
+   "items": [],
+   "race": "bloodelf",
+   "display": 22586,
+   "slots": [
+    "shoulder",
+    "chest",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true
+ },
+ "Belgaristrasz": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 3,
+   "hair": "Foxtail",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "cloth943",
+   "waist": "cloth943",
+   "hands": "cloth943",
+   "feet": "cloth943",
+   "shoulders": "cloth943"
+  },
+  "plain": {},
+  "_sheet": 943,
+  "_wow": {
+   "place": "oculus",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 24759,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true
+ },
+ "Eternos": {
+  "cls": "mage",
+  "race": "gnome",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0,
+   "hair": "Bald",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "cloth944",
+   "waist": "cloth944",
+   "hands": "cloth944",
+   "feet": "cloth944",
+   "shoulders": "cloth944"
+  },
+  "plain": {
+   "wrists": "bare"
+  },
+  "_sheet": 944,
+  "_wow": {
+   "place": "oculus",
+   "holds": [],
+   "items": [],
+   "race": "gnome",
+   "display": 24746,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true
+ },
+ "Verdisa": {
+  "cls": "mage",
+  "race": "bloodelf",
+  "sex": "she",
+  "look": {
+   "skin": 0,
+   "dye": 0,
+   "hair": "High Tail"
+  },
+  "worn": {
+   "chest": "cloth945",
+   "wrists": "cloth945",
+   "waist": "cloth945"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare"
+  },
+  "_sheet": 945,
+  "_wow": {
+   "place": "oculus",
+   "holds": [],
+   "items": [],
+   "race": "bloodelf",
+   "display": 24742,
+   "slots": [
+    "shirt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "eyes": 3713260,
+  "skin": 15517348
+ },
+ "Lieutenant Sinclari": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 3,
+   "dye": 6,
+   "hair": "Flipped",
+   "face": "Unpierced"
+  },
+  "worn": {
+   "chest": "cloth946",
+   "waist": "cloth946",
+   "hands": "cloth946",
+   "feet": "cloth946",
+   "shoulders": "cloth946"
+  },
+  "plain": {},
+  "_sheet": 946,
+  "_wow": {
+   "place": "violethold",
+   "holds": [
+    "Monster - Staff, Dalaran"
+   ],
+   "items": [
+    54100
+   ],
+   "race": "human",
+   "display": 27214,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  }
+ },
+ "Sanctum Guardian Xerestrasza": {
+  "cls": "rogue",
+  "race": "bloodelf",
+  "sex": "she",
+  "look": {
+   "skin": 12,
+   "dye": 0,
+   "hair": "High Tail"
+  },
+  "worn": {
+   "chest": "leather947",
+   "waist": "leather947",
+   "hands": "leather947",
+   "legs": "leather947",
+   "feet": "leather947",
+   "shoulders": "leather947"
+  },
+  "plain": {},
+  "_sheet": 947,
+  "_wow": {
+   "place": "rubysanctum",
+   "holds": [],
+   "items": [],
+   "race": "bloodelf",
+   "display": 31962,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  },
+  "empty": true,
+  "eyes": 3713260,
+  "skin": 15254692
+ },
+ "Millhouse Manastorm": {
+  "cls": "mage",
+  "race": "gnome",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 4,
+   "hair": "Mohawk",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "cloth948",
+   "waist": "cloth948",
+   "feet": "cloth948"
+  },
+  "plain": {
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 948,
+  "_wow": {
+   "place": "",
+   "holds": [],
+   "items": [],
+   "race": "gnome",
+   "display": 19942,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true
+ }
+}

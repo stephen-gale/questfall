@@ -1161,6 +1161,15 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { packFile, save } from './pack.mjs';
 import { split } from './wear.mjs';
 mkdirSync('public/models/props', { recursive: true });
+// Triangles taken from a figure, none from round its eyes: gltf-transform's `simplify` would have their pupils too.
+function slimRound(doc, ratio, error, [x0, x1, y0, y1]) {
+  for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) {
+    const at = p.getAttribute('POSITION'), n = at.getCount(), pos = new Float32Array(n * 3), lock = new Uint8Array(n), v = [];
+    for (let i = 0; i < n; i++) { at.getElement(i, v); pos.set(v, i * 3); lock[i] = v[2] > 0 && Math.abs(v[0]) > x0 && Math.abs(v[0]) < x1 && v[1] > y0 && v[1] < y1 ? 1 : 0; }
+    const idx = new Uint32Array(p.getIndices().getArray()), [out] = MeshoptSimplifier.simplifyWithAttributes(idx, pos, 3, new Float32Array(0), 0, [], lock, Math.floor(idx.length * ratio / 3) * 3, error, []);
+    p.getIndices().setArray(out);
+  }
+}
 for (const [key, src] of Object.entries(PROPS)) {
   if (only.length && !only.includes(key) && !only.includes('props')) continue; // `props` builds all scenery
   if (!existsSync(src)) throw new Error(`${key}: ${src} not found`);
@@ -1241,8 +1250,10 @@ const CITYFOLK = [...readFileSync('src/engine/cityPeople.ts', 'utf8').matchAll(/
 for (const k of CITYFOLK) MODELS[`folk_${k}`] = { src: `${process.env.MOBS ?? 'mobs'}/cityfolk/folk_${k}.glb`, clips: k === 'jonathan_human' ? ['Idle'] : ['Idle', 'Walking_A'] };
 MODELS.folk_geras_naaru = { src: `${process.env.MOBS ?? 'mobs'}/cityfolk/folk_geras_naaru.glb`, clips: ['Idle'] };
 // WoW's famous people of the zones who aren't of a race players can be (scripts/blender/zonefolk.py; who they are: scripts/zone-people/n.json): mobs/zp_<name>/zp_<name>.glb, only to stand about. Each cut to about 6,000 triangles: the share kept.
-const ZONEFOLK = { gazlowe: 0.52, revilgaz: 0.62, noggenfogger: 0.28, fuselage: 0.52, ricket: 0.52, umi: 0.7, akama: 0.35, kumisha: 0.3, remulos: 0.27, orfus: 0.5, mrglmrgl: 0.46, haramad: 0.56, loklira: 0.4, pamela: 0.68, thorim: 0.2, freya: 0.27, onu: 0.45 };
-for (const [k, share] of Object.entries(ZONEFOLK)) MODELS[`zp_${k}`] = { src: mob(`zp_${k}`), clips: ['Idle', { orfus: 'Run', onu: 'Running_A' }[k] ?? 'Walking_A'], ...(share < 1 ? { simplify: share } : {}) };
+const ZONEFOLK = { gazlowe: 0.52, revilgaz: 0.62, noggenfogger: 0.28, fuselage: 0.52, ricket: 0.52, umi: 0.7, akama: 0.35, kumisha: 0.3, remulos: 0.27, orfus: 0.5, mrglmrgl: 0.46, haramad: 0.56, loklira: 0.4, pamela: 0.68, thorim: 0.2, freya: 0.27, onu: 0.45,
+  willix: 0.49, kernobee: 0.53, weegli: 0.46, bijou: 0.49, knot: 0.53, blastwrench: 0.46 }; // (the goblins inside the dungeons)
+const EYED = ['willix', 'kernobee', 'weegli', 'bijou', 'knot', 'blastwrench']; // (their pupils kept: `eyes`, a box round either eye that nothing's taken from, x and y (up) from and to)
+for (const [k, share] of Object.entries(ZONEFOLK)) MODELS[`zp_${k}`] = { src: mob(`zp_${k}`), clips: ['Idle', { orfus: 'Run', onu: 'Running_A' }[k] ?? 'Walking_A'], ...(share < 1 ? { simplify: share } : {}), ...(['weegli', 'bijou', 'blastwrench'].includes(k) ? { loss: 0.0075 } : {}), ...(EYED.includes(k) ? { eyes: [0.08, 0.215, 1.42, 1.55] } : {}) };
 MODELS.folk_guard_broken = { src: mob('broken'), clips: ['Idle', 'Walking_A'] }; // (Telaar's watchers)
 // The rare elites' bodies (scripts/blender/rares.py): each built as the mob it's of, with its clips. Only rarehyena is
 // in the game of that file's (rareogre, rareogrelord and rareogresage are oldhides.py's, rareyetiram yeti.py's, rarevrykulqueen vrykul.py's, raregoblinminer and raregoblincaptain goblin.py's); the rest are kept aside (docs/rares.md). The second lot, all in the game, are new models
@@ -1337,7 +1348,8 @@ for (const [key, m] of Object.entries(MODELS)) {
   // at it), retargeted onto a KayKit-rigged model by what it already does (scripts/ual.mjs).
   const extra = isKayKit(doc) ? ualFor(m.like ?? key, m.clips) : [];
   if (extra.length) { ual ??= await io.read(`${process.env.UAL ?? 'universal_animation'}/Unreal-Godot/UAL1_Standard.glb`); addUal(doc, ual, extra); }
-  if (m.simplify) { await MeshoptSimplifier.ready; await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: m.simplify, error: 0.005 })); } // (the Pirate Kit's people: 10,000–15,000 triangles each)
+  if (m.simplify && m.eyes) { await MeshoptSimplifier.ready; await doc.transform(weld()); slimRound(doc, m.simplify, m.loss ?? 0.005, m.eyes); }
+  else if (m.simplify) { await MeshoptSimplifier.ready; await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: m.simplify, error: m.loss ?? 0.005 })); } // (the Pirate Kit's people: 10,000–15,000 triangles each)
   await doc.transform(resample(), prune(), dedup(), weld(),
     // (the armour sets' painted atlases, plate_N, leather_N and cloth_N, are finer than the rest and grained, so not lossless: 1024 across, under 100 KB)
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], ...(m.lossy || m.like ? { quality: 90 } : { lossless: true }), pattern: /^(?!(plate|leather|cloth)_)/ }),

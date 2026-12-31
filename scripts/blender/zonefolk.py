@@ -12,7 +12,7 @@ from cityfolk import *
 from cityfolk import c, shine, hair, man as cman, D, FORMS, _D
 import herokit, elemkit as K, northkit as N
 FORMS.clear()
-KIT = 73; NAMES['KIT'] = KIT
+KIT = 73; NAMES['KIT'] = KIT; IRIS, PUPIL, GLINT = 87, 88, 89; NAMES.update(IRIS=IRIS, PUPIL=PUPIL, GLINT=GLINT)
 GOBLINS = []
 D.coat = lambda *a, **k: coat(*a, **k)
 
@@ -70,12 +70,27 @@ def reshape(m, topknot=True, nose=1.0, flat=False):      # a goblin made ready t
             if nose != 1 and abs(q.x) < 0.03 and q.y < -0.1 and -0.08 < q.z < 0.02: q.y = -0.17 + (q.y + 0.17) * nose
             v.co = m.HC + q * m.hs
         isles(m, lambda lo, hi: not topknot and lo.z > 0.17)
-def goblin(name, fig, wear, body, topknot=True, nose=1.0, face=None, flat=False, **q):      # a goblin of cityfolk.py's, by this file's own name; only his Idle and his walk kept
+def mended(m, pid):      # faces of the head too small on the atlas to have been painted (they came out as black specks) take the nearest painted one's colour
+    me = m.headm.data; uv = next(l for l in me.uv_layers if l.name != 'orig').data; R = pid.shape[0]; good, bad = [], []
+    for f in me.polygons:
+        q = [uv[l].uv.copy() for l in f.loop_indices]; c_ = sum(q, V((0, 0)).to_2d()) / len(q); P = [c_] + [c_.lerp(x, 0.6) for x in q]; area = sum(abs((q[i] - q[0]).cross(q[i + 1] - q[0])) / 2 for i in range(1, len(q) - 1)) * R * R; (good if all(int(round(float(pid[min(R - 1, int(x.y * R)), min(R - 1, int(x.x * R))]))) == HEAD for x in P) and area > 2 else bad if area < 8 or area < 60 and -0.045 < (f.center.z - m.HC.z) / m.hs < -0.011 and abs(f.center.x) < 0.11 * m.hs and f.center.y < m.HC.y else []).append((f, c_))
+    for f, _c in bad:
+        e = (f.center - m.HC) / m.hs
+        if math.hypot((abs(e.x) - 0.064) / 0.03, e.z / (0.02 if e.z > 0 else 0.013)) < 1: continue      # (his eyes keep their own)
+        k = min(good, key=lambda g: (g[0].center - f.center).length + (9 if g[0].normal.dot(f.normal) < 0.2 else 0))[1]
+        for l in f.loop_indices: uv[l].uv = k
+def goblin(name, fig, wear, body, topknot=True, nose=1.0, face=None, flat=False, mark=None, chin_=(0.7, 0.7, 0.52), **q):      # a goblin of cityfolk.py's, by this file's own name; only his Idle and his walk kept
     def last(b, m, whole):      # the face: a paler chin, a warm tip to his nose, dark lips and brows, brown-edged ears
         x, y, z = ((b.pos[..., i:i + 1] - m.HC[i]) / m.hs for i in range(3)); w = np.ones(b.pos.shape[:-1] + (3,), np.float32); k = lambda c, t: np.where(b.pid[..., None] == HEAD, t, 0) * (np.array(c, np.float32) - 1); on = ss(0.16, 0.13, np.abs(x)) * ss(-0.02, -0.07, y); kn = fig == 'knight'
         tip = ss(-0.2, -0.24, y) if kn else ss(-0.205, -0.235, y); w = w + k(face or (1, 1, 1), on * ss(-0.085, -0.12, z)) + k((1.45, 0.95, 0.7), tip) + k((0.62, 0.55, 0.6), on * ss(0.008, 0.003, np.abs(z + (0.092 if kn else 0.1) - 0.15 * x * x)) * ss(0.06, 0.045, np.abs(x)))
-        w = w + k((1.05, 0.85, 0.7), ss(0.2, 0.32, np.abs(x))) + k((0.72, 0.72, 0.72), ss(0.02, 0.09, y) * ss(0.13, 0.1, np.abs(x)) * kn) ; chin = on * ss(-0.07, -0.125, z) * (0.62 if kn else 0) * (b.pid[..., None] == HEAD); w = mix(w, np.array((0.7, 0.7, 0.52), np.float32) * (0.8 + 0.4 * b.occ) / np.maximum(b.src, 0.06), chin); m.wash = np.clip(w, 0.3, 9); return whole
-    def dress(m): reshape(m, topknot, nose, flat); wear(m)
+        w = w + k((1.05, 0.85, 0.7), ss(0.2, 0.32, np.abs(x))) + k((0.72, 0.72, 0.72), ss(0.02, 0.09, y) * ss(0.13, 0.1, np.abs(x)) * kn) ; w = w if mark is None else np.where(b.pid[..., None] == HEAD, w * mark(m, b, x, y, z), w); chin = on * ss(-0.07, -0.125, z) * (0.62 if kn else 0) * (b.pid[..., None] == HEAD); w = mix(w, np.array(chin_, np.float32) * (0.8 + 0.4 * b.occ) / np.maximum(b.src, 0.06), chin); m.wash = np.clip(w, 0.15 if mark else 0.3, 9); mark and mended(m, b.pid); return whole
+    iris = q.pop('iris', None)
+    def dress(m):
+        reshape(m, topknot, nose, flat); wear(m)
+        for s in (1, -1) if iris else ():      # his eyes, round in their sockets: iris, pupil, a glint (build-models.mjs keeps them whole)
+            ex, ez, k = (0.0715, 0.005, 1.3 * m.hs) if fig == 'mage' else (0.0555, 0.0065, m.hs); p = m.htree.ray_cast(m.hp(ex * s, -1, ez), V((0, 1, 0)))[0] or m.hp(ex * s, -0.15, ez); [K.ellipsoid(m.bits, p + V((dx * k, -o, dz * k)), (r * k, th, r * k), pid, 'head', g=0.5, seg=n, rings=6) for pid, r, th, o, dx, dz, n in ((IRIS, 0.0102, 0.004, 0.001, 0, 0, 12), (PUPIL, 0.0052, 0.004, 0.003, 0, 0, 10), (GLINT, 0.0019, 0.002, 0.0068, 0.003, 0.003, 6))]
+    if iris: q.update(IRIS=lambda b: rgb(*iris) * one(b), PUPIL=lambda b: rgb(14, 12, 16) * one(b), GLINT=lambda b: rgb(240, 240, 245) * one(b))
+    mark and q.setdefault('EARS', lambda b: flesh(b) * np.array((1.12, 0.74, 0.4), np.float32))
     cman(name, 'goblin', fig, dress, body, last=last, **q); FORMS[f'zp_{name}'] = FORMS.pop(f'folk_{name}_goblin'); GOBLINS.append(f'zp_{name}')
 def bone_x(n): return abs(bh(n).x)
 def arm(b, *cuts):      # an arm in lengths: (bone.x fraction from shoulder 0 to elbow 1 to wrist 2, colour from there on)
@@ -212,6 +227,290 @@ def _worked(b, front=True):
     z = b.z - m.SP.z; scr = ss(0.011, 0.006, np.abs(np.abs(b.ax - w - 0.09) - 0.035 * np.cos(z * 26))) * up * (b.ax < 0.24) * (b.z < m.CH.z + 0.12); q = np.maximum(q, scr * fr)
     low = b.z < 0.3; a = np.abs(np.arctan2(b.x, -b.y)); e = 0.1 + 0.075 * (0.5 - 0.5 * np.cos(a * 2)); band = ss(0.012, 0.007, np.abs(b.z - e)) + ss(0.011, 0.006, np.abs(b.z - e - 0.035)); v = np.where(low & (b.z < e) & (b.ax > w + 0.03), cloth(b, c(128, 52, 22)), v); q = np.maximum(q, np.clip(band, 0, 1) * low * (b.ax > w)); q = np.maximum(q, ss(0.013, 0.008, np.abs(b.z - 0.06))); return mix(v, g, np.clip(q, 0, 1))
 goblin('umi', 'mage', _, (lambda b: cloth(b, c(218, 214, 208)), _worked, c(60, 38, 28), None), bare=True, nose=2.3, dye=dict(skin=((58, 82, 2), (170, 200, 24)), hair=((30, 9, 14), (92, 32, 36)), eyes=((90, 20, 90), (230, 90, 220))), HAIR=c(82, 28, 34), CLOTH=_worked, CUFF=lambda b: mix(cloth(b, c(134, 122, 108)) * (0.85 + 0.2 * np.sin(b.ax * 70)), cloth(b, c(170, 124, 72)), ss(0.012, 0.006, np.abs(np.abs(b.ax - bone_x('lowerarm.l') - 0.13) - 0.025))), FUR=c(206, 196, 180), STRAP=c(74, 60, 58), CORD=c(110, 70, 50), TRIM=shine(226, 170, 60), SOLE=c(60, 38, 28))
+
+# ---- The goblins inside the dungeons (Steve, 2026-12-31) ----
+_fbm, _kept = N.fbm, {}
+def fbm_(pos, scale=4.0, octaves=3, seed=0):      # (the same noise asked for again and again, worked out once)
+    if _kept.get('of') is not pos: _kept.clear(); _kept['of'] = pos
+    k = (scale, octaves, seed); _kept[k] = _kept[k] if k in _kept else _fbm(pos, scale, octaves, seed); return _kept[k]
+N.fbm = fbm_
+def zz(u): return np.abs(np.mod(u, 1) - 0.5) * 2      # a zigzag, 0 to 1
+def line(d, w, s=0.005): return ss(w + s, w, np.abs(d))
+def grain(b):
+    if not hasattr(b, 'grain_'): b.grain_ = b.noise(7.0, 3, 9)
+    return b.grain_
+def tone(b, col, k=0.0, f=26.0): return cloth(b, col) * (0.86 + 0.24 * grain(b) + k * np.sin(b.z * f + 4 * np.sin(b.ax * 15 + b.y * 7)))      # cloth or hide with its creases
+def pyr(m, p, q, r, h, pid, bone, k=1.0, up=(0, 0, 1)):      # a stud, square and pointed, standing off along q
+    q = V(q).normalized(); u = V(up).cross(q).normalized(); w = q.cross(u); P = [p + (u * a + w * b * k) * r for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; m.bits.add([v - q * 0.012 for v in P] + [v + q * 0.006 for v in P] + [p + q * h], [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4 + i, 4 + (i + 1) % 4, 8) for i in range(4)], pid, [0.2] * 4 + [0.45] * 4 + [1.0], bone)
+def strip(m, P, Q, w, pid, bone, th=0.018, lift=0.0, g=0.6):      # a strap through points P, Q the way out at each, w half its width
+    vs = []; n = len(P); wd = w if callable(w) else (lambda t: w)
+    for i, (p, q) in enumerate(zip(P, Q)): t = (P[min(n - 1, i + 1)] - P[max(0, i - 1)]).normalized(); s = t.cross(q).normalized() * wd(i / (n - 1)); vs += [p - s - q * 0.01, p - s + q * (lift + th), p + s + q * (lift + th), p + s - q * 0.01]
+    m.bits.add(vs, [(i * 4 + j, i * 4 + (j + 1) % 4, i * 4 + 4 + (j + 1) % 4, i * 4 + 4 + j)[::-1] for i in range(n - 1) for j in range(4)] + [(0, 1, 2, 3), tuple(n * 4 - 1 - j for j in range(4))], pid, g, bone)
+def flat_on(m, pts, w, pid, side=-1, th=0.018, n=9, bone='chest', **k):      # a strap laid on his breast (side -1) or back through (x, z)
+    P = []; L = [V((x, 0, z)) for x, z in pts]
+    for t in np.linspace(0, len(L) - 1, n):
+        i = min(int(t), len(L) - 2); a, b, c_, d = L[max(0, i - 1)], L[i], L[i + 1], L[min(len(L) - 1, i + 2)]; f = t - i; v = 0.5 * ((2 * b) + (c_ - a) * f + (2 * a - 5 * b + 4 * c_ - d) * f * f + (3 * b - a - 3 * c_ + d) * f ** 3); h = K.hit(m.btree, V((v.x, 4 * side, v.z)), V((0, -side, 0)))[0]
+        if h: P.append(h)
+    Q = [V((p.x * 1.3, side * 0.35, 0)).normalized() for p in P]; strip(m, P, Q, w, pid, bone, th, **k) if len(P) > 1 else None; return P
+def over(m, x, a0, a1, w, pid, th=0.02, n=9, z=0.86):      # a strap over the shoulder at x, from a0 degrees (0 before, 90 above, 180 behind) to a1
+    P, Q = [], []
+    for a in np.radians(np.linspace(a0, a1, n)):
+        d = V((0, -math.cos(a), math.sin(a))); h = K.hit(m.btree, V((x, 0, z)) + d * 1.2, -d)[0]
+        if h: P.append(h); Q.append(d)
+    strip(m, P, Q, w, pid, 'chest', th); return P, Q
+def on_arm(m, bone, t, a, out): o, d, r = m.on(bone, t); q = V((0, -math.sin(a), math.cos(a))); return o + q * (r + out), q      # a spot on a limb held out: a round it from above, to the front
+def rag(m, bone, t, out, L, n, pid, way=1, flare=0.25):      # a torn edge: teeth standing round a limb
+    o, d, r = m.on(bone, t); d = d.normalized() * way; a_ = d.orthogonal().normalized(); b_ = d.cross(a_); r += out; vs, fs = [], []
+    for i in range(n):
+        q = lambda a: a_ * math.cos(a) + b_ * math.sin(a); a0, a1 = (i - 0.08) * math.tau / n, (i + 1.08) * math.tau / n; k = L * (0.7 + 0.5 * ((i * 5) % 3) / 2); j = len(vs); vs += [o + q(a0) * r, o + q(a1) * r, o + q((a0 + a1) / 2) * (r + flare * k) + d * k, o + q((a0 + a1) / 2) * (r - 0.02)]; fs += [(j, j + 1, j + 2), (j + 1, j, j + 3), (j + 1, j + 3, j + 2), (j + 3, j, j + 2)]
+    m.bits.add(vs, fs, pid, 0.5, bone)
+def brawn(b):      # the muscles of a bare arm, shaded
+    t = arm(b); g = np.arctan2(b.y, b.z - 0.965); f = flesh(b); d = line(t - 0.42 - 0.13 * np.cos(2 * g), 0.012, 0.07) + 0.8 * line(t - 0.98 - 0.05 * np.cos(3 * g), 0.012, 0.06) + 0.6 * line(np.abs(np.mod(g + 0.6, 2.094) - 1.047), 0.03, 0.14) * ((t > 0.5) & (t < 0.95) | (t > 1.1)); return f * (1 - 0.34 * np.clip(d, 0, 1)) * (0.97 + 0.05 * np.sin(b.ax * 110 + 3 * g))
+def ears_(m, turn, L=1.0, w=1.0, y=0.0, hook=0):      # his ears cut finer and bent along their length: turn(t) the way they go at t, in degrees up from level
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(m.headm.data); lay = bm.verts.layers.int.new('ear'); far = lambda v: abs((v.co.x - m.HC.x) / m.hs); at = {}; [at.setdefault(tuple(round(c_, 4) for c_ in v.co), []).append(v) for v in bm.verts]; todo, ear = [v for v in bm.verts if far(v) > 0.25], set()
+    while todo:
+        a = todo.pop()
+        if a not in ear: ear.add(a); todo += [e.other_vert(a) for e in a.link_edges] + at[tuple(round(c_, 4) for c_ in a.co)]
+    for v in ear: v[lay] = 1
+    E = [e for e in bm.edges if e.verts[0] in ear and abs(far(e.verts[0]) - far(e.verts[1])) > 0.04]; bmesh.ops.subdivide_edges(bm, edges=E, cuts=5, use_grid_fill=True); Q = [(v, (v.co - m.HC) / m.hs) for v in {v for f in bm.faces if any(w[lay] for w in f.verts) for v in f.verts}]
+    tip = max((q for v, q in Q), key=lambda q: abs(q.x)); root = [q for v, q in Q if 0.15 < abs(q.x) < 0.2]; R0 = V((0.15, sum(q.y for q in root) / len(root), (min(q.z for q in root) + max(q.z for q in root)) / 2)); T = V((abs(tip.x), tip.y, tip.z)); ax = T - R0; N_ = ax.length; ax = ax / N_; a0 = math.atan2(ax.z, ax.x); st = [(0.0, 0.0)]
+    for i in range(60): a = math.radians(turn((i + 0.5) / 60)); st.append((st[-1][0] + math.cos(a) * N_ * L / 60, st[-1][1] + math.sin(a) * N_ * L / 60))
+    for v, q in Q:
+        s = 1 if q.x > 0 else -1; p = V((abs(q.x), q.y, q.z)) - R0; t = max(0, min(1, p.x * math.cos(a0) + p.z * math.sin(a0)) / N_) if True else 0; t = max(0, min(1, (p.x * math.cos(a0) + p.z * math.sin(a0)) / N_)); u = (-p.x * math.sin(a0) + p.z * math.cos(a0)) * w; i = min(59, int(t * 60)); f = t * 60 - i; o = (st[i][0] + (st[i + 1][0] - st[i][0]) * f, st[i][1] + (st[i + 1][1] - st[i][1]) * f); a = math.radians(turn(t)); k = float(K.ss(0.08, 0.17, abs(q.x))); N1 = V((R0.x + o[0] - math.sin(a) * u, q.y + y * t * t, R0.z + o[1] + math.cos(a) * u)); q2 = V((abs(q.x), q.y, q.z)).lerp(N1, k); v.co = m.HC + V((q2.x * s, q2.y, q2.z)) * m.hs
+    bm.verts.layers.int.remove(lay); bm.to_mesh(m.headm.data); bm.free(); m.htree = K.surface([m.headm])
+    if hook:      # the tips, curled over
+        a = math.radians(turn(0.94)); i = 55; o = m.HC + V(((R0.x + st[i][0]), T.y + y * 0.92, R0.z + st[i][1])) * m.hs; [m.tg((o.x * s, o.y, o.z), (math.cos(a) * s, -0.05, math.sin(a)), 0.1 if hook < 0 else 0.13, 0.021, EARS, 'head', flat=0.6, rings=9, sides=6, bend=V((-hook * s, -0.25, -0.75)), bendk=3.2 if hook > 0 else 2.2, profile=lambda t: 1 - 0.92 * t ** 0.8) for s in (1, -1)]
+EARS = 86; NAMES['EARS'] = EARS
+UPEARS = lambda t: 46 + 44 * t      # tall
+SIDEEARS = lambda t: 34 - 42 * t      # out to the sides
+def faced(eye=None, more=None, lit=1.0):      # his face in his own skin's colour, his eyes in theirs (the figure's head keeps its green and amber through the dye)
+    def fn(m, b, x, y, z):
+        hole = (b.pid == HEAD) & ((b.src.max(-1) < 0.13) | (b.src.max(-1) < 0.5) & (b.src[..., 1] < 1.05 * b.src[..., 0])) & (np.hypot((np.abs(x[..., 0]) - 0.062) / 0.029, z[..., 0] / 0.016) > 1); b.src[hole] = np.array((0.58, 0.72, 0.28), np.float32); src = np.maximum(b.src, 0.03); L = src.max(-1, keepdims=True); sk = ss(1.02, 1.12, src[..., 1:2] / src[..., :1]); t = np.array(K.SKIN[2], np.float32); w = mix(np.ones_like(src), t / t.max() * L * lit / src, sk)
+        if eye is not None: ir = (1 - sk) * ss(0.13, 0.11, np.abs(x)) * ss(0.045, 0.03, np.abs(z)) * ss(0.35, 0.5, 1 - src[..., 2:3] / L); w = mix(w, np.array(eye, np.float32) / 255 * L / src, ir)
+        return w if more is None else w * more(m, b, x, y, z)
+    return fn
+def earpaint(edge=(1.15, 0.8, 0.45), deep=0.72): return lambda m, b, x, y, z: 1 + ss(0.15, 0.2, np.abs(x)) * (np.array(edge, np.float32) * (1 - (1 - deep) * ss(0.2, 1.0, np.sin((z * 1.0 + np.abs(x) * 0.6) * 62)) * ss(0.0, 0.4, b.front)) - 1)      # yellow-brown ears, ridged inside
+def tail(m, band=CORD, rim=SASH, k=1.0, at=(0, 0.05, 0.135)):      # the hair bound up on the crown, a full tail falling back from it
+    o = m.hp(*at); ax = V((0, 0.4, 1)).normalized(); lathe(m, o - ax * 0.03, ax, [(0, 0.058), (0.04, 0.046), (0.1, 0.043), (0.15, 0.05)], band, 'head', 11); [ring(m.bits, o + ax * z, ax, 0.044, 0.02, 0.012, rim, 'head', sides=11) for z in (0.015, 0.1)]; K.ellipsoid(m.hair, o - ax * 0.015, (0.07, 0.07, 0.03), HAIR, 'head', g=0.3)
+    pr = lambda t: 0.62 + 1.5 * t - 2.1 * t ** 2.4
+    for x, up, L, w in ((0, 1.0, 0.44, 0.085), (0.75, 0.9, 0.38, 0.062), (-0.75, 0.9, 0.38, 0.062), (0.4, 1.35, 0.41, 0.065), (-0.4, 1.35, 0.41, 0.065), (0.05, 0.5, 0.34, 0.075)): m.tg(o + ax * 0.1 + V((0.05 * x, 0, 0)), (x * 0.1, 0.55, up), L * k, w * k, HAIR, part=m.hair, flat=0.6, rings=8, bend=V((-0.1 * x, 0.35, -1.5)), bendk=2.7, profile=pr)
+    [m.tg(o + ax * 0.12, (x, 0.5, 1.5), 0.3 * k, 0.03 * k, HAIR, part=m.hair, rings=5, bend=V((0, 0.8, -1)), bendk=1.8) for x in (-0.25, 0.1, 0.4)]
+def tied(m, bone, t0, t1, out, pid, n=3, flare=0.0):      # wrappings, each turn a little askew
+    for i, t in enumerate(np.linspace(t0, t1, n)): o, d, r = m.on(bone, t); ring(m.bits, o, (d + V((0.1 * (-1) ** i, 0.09, 0.08 * (-1) ** i)) * 1.0).normalized(), r + out + flare * i, (m.on(bone, t1)[0] - m.on(bone, t0)[0]).length / max(1, n - 1) * 1.06 if n > 1 else 0.05, 0.014, pid, bone, sides=14, bulge=0.008)
+def boots_(m, pid, z0=-0.25, z1=0.75, out0=0.07, out1=0.03): [m.cuff(f'lowerleg.{x}', z0, z1, out0, out1, pid, th=0.028, sides=16) for s, x in SIDES]
+GNAVY, GOLIVE = c(38, 34, 60), c(96, 90, 56)
+
+def _(m):      # Willix the Importer: a red leather harness on a teal shirt, olive bands set with steel points, great studded gauntlets and knees
+    CH, HP = m.CH, m.HP; tail(m); ears_(m, UPEARS, 1.25, 0.92, hook=1)
+    for s in (1, -1):      # the harness over his shoulders, torn along its inner edge, points before and behind
+        P, Q = over(m, 0.135 * s, 8, 172, 0.036, VEST, 0.024, 11)
+        for i, r in ((1, 0.022), (3, 0.018), (9, 0.022), (7, 0.018)): pyr(m, P[i] + Q[i] * 0.024, Q[i], r, 0.024, METAL, 'chest', 1.4, up=(0, 0.3, 1))
+        for i in range(1, 10): p, q = P[i], Q[i]; t = (P[min(10, i + 1)] - P[i - 1]).normalized(); a = p + V((-0.03 * s, 0, 0)) + q * 0.016; m.bits.add([a - t * 0.02, a + t * 0.02, a + V((-(0.02 + 0.012 * (i % 2)) * s, 0, 0)) - q * 0.006, a - q * 0.02], [(0, 1, 2), (1, 0, 3), (1, 3, 2), (3, 0, 2)], VEST, 0.7, 'chest')
+    flat_on(m, [(0, 0.86), (0, 0.76), (0, 0.66), (0, 0.55)], 0.05, SASH, th=0.016, n=8)
+    P = flat_on(m, [(-0.125, 0.905), (-0.07, 0.855), (0, 0.84), (0.07, 0.855), (0.125, 0.905)], 0.021, SASH, th=0.032, n=11); [m.ball(p + V((0, -0.034, 0)), (0.011, 0.008, 0.011), METAL, 'chest', g=1, seg=5, rings=3) for p in P[3:8]]
+    for z, x in ((0.735, 0.155), (0.61, 0.175)):
+        P = flat_on(m, [(-x, z - 0.006), (-x * 0.5, z + 0.008), (0, z + 0.012), (x * 0.5, z + 0.008), (x, z - 0.006)], 0.021, SASH, th=0.032, n=9); [m.ball(p + V((0, -0.034, 0)), (0.011, 0.008, 0.011), METAL, 'chest', g=1, seg=5, rings=3) for p in P[3:6]]; [pyr(m, P[i] + V((0.012 * s, -0.036, -0.002)), V((0.55 * s, -1, 0)), 0.03, 0.034, METAL, 'chest', 1.1) for i, s in ((0, -1), (-1, 1))]
+    flat_on(m, [(-0.17, 0.93), (-0.08, 0.885), (0, 0.875), (0.08, 0.885), (0.17, 0.93)], 0.022, SASH, 1, 0.022, 11); flat_on(m, [(-0.2, 0.6), (0, 0.6), (0.2, 0.6)], 0.03, SASH, 1, 0.016, 7)
+    m.belt(0.215, 0.115, SASH, th=0.04); f = (m.front(0, HP.z + 0.215) or HP) + V((0, -0.052, 0)); P = [f + V((a * 0.068, 0, z * 0.05)) for a, z in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]; [cord(m, [P[i], P[i].lerp(P[i + 1], 0.5), P[i + 1]], 0.015, KIT, 'hips', n=3, sides=5) for i in range(4)]; m.ball(f + V((0, 0.008, 0)), (0.05, 0.012, 0.034), STRAP, 'hips', g=0.4); m.ball(f + V((0, -0.008, 0)), (0.026, 0.01, 0.012), METAL, 'hips', g=0.9)
+    [pyr(m, p + q * 0.042, q, 0.014, 0.018, METAL, 'hips', 2.2) for a in (0.75, 0.9, -0.75, -0.9, 1.75, 1.9, -1.75, -1.9, math.pi - 0.075, math.pi + 0.075) for p, q in (m.at(a, HP.z + 0.215),) if p]
+    p, q = m.at(math.pi, HP.z + 0.215); p and m.bits.add([p + q * h + V((x, 0, z)) for h in (0.0, 0.05) for x, z in ((-0.07, -0.065), (0.07, -0.065), (0.07, 0.065), (-0.07, 0.065))], [(4, 5, 6, 7)[::-1], (0, 1, 5, 4)[::-1], (1, 2, 6, 5)[::-1], (2, 3, 7, 6)[::-1], (3, 0, 4, 7)[::-1]], SASH, 0.9, 'hips')
+    for s, x in SIDES:
+        L = f'lowerarm.{x}'; m.cuff(L, 0.02, 0.5, 0.095, 0.05, CUFF, th=0.028, sides=16); rings(m, L, (-0.01,), 0.088, 0.055, 0.03, CLOTH, 16); rag(m, L, 0.46, 0.04, 0.06, 13, CLOTH, 1, 0.15); m.cuff(L, 0.48, 1.04, 0.035, 0.03, STRAP, th=0.02, sides=14); rings(m, L, (0.72, 0.94), 0.03, 0.04, 0.016, SASH, 14)
+        for t, a, r in ((0.24, 0.25, 0.034), (0.3, 1.15, 0.024), (0.3, -0.75, 0.024), (0.24, 2.0, 0.024)): p, q = on_arm(m, L, t, a, 0.078); pyr(m, p, q, r, r * 1.1, METAL, L, 1.1, up=(1, 0, 0))
+        G = f'lowerleg.{x}'; rings(m, f'upperleg.{x}', (0.72,), 0.012, 0.025, 0.02, FIN, 14); m.cuff(G, -0.45, 0.4, 0.08, 0.036, CUFF, th=0.028, sides=16); rings(m, G, (0.12,), 0.054, 0.018, 0.016, STRAP, 16); m.cuff(G, 0.36, 0.72, 0.03, 0.04, VEST, th=0.02, sides=15); rag(m, G, 0.7, 0.03, 0.03, 13, VEST, 1, 0.2); rings(m, G, (0.86,), 0.024, 0.034, 0.018, SASH, 15)
+        o, d, r = m.on(G, -0.18); [pyr(m, o + q * (r + 0.076), q, 0.028, 0.032, METAL, G, 1.0) for a in (-0.35, 0.75, 2.0, -1.5) for q in (V((math.sin(a) * s, -math.cos(a), 0)),)]; o, d, r = m.on(G, 0.86); [m.ball(o + V((math.sin(a), -math.cos(a), 0)) * (r + 0.044), 0.012, METAL, G, g=1, seg=5, rings=3) for a in np.linspace(0, math.tau, 10)[:-1]]
+WRED, TEAL2 = c(118, 42, 24), c(22, 76, 100)
+def _wtrunk(b):
+    m = b.man; red = tone(b, WRED, 0.05); teal = tone(b, TEAL2, 0.04); bib = b.ax < 0.165 + 0.05 * ss(0.8, 0.6, b.z); v = np.where(bib | (b.z < 0.7 + 0.12 * (b.y > 0)), red, teal); neck = (b.y < 0) & (b.z > 0.85 + 9 * b.ax ** 2 * 0.6) & (b.ax < 0.115); back = (b.y > 0) & (b.z > 0.97 + 0.03 * zz(b.x * 11)); v = np.where(neck | back, flesh(b), v); v = mix(v, v * 0.45, line(b.ax - 0.17 - 0.05 * ss(0.8, 0.6, b.z), 0.006) * (b.z > 0.6)); v = np.where((b.z > 1.0) & (b.ax < 0.12), flesh(b), v); return np.where(b.z < m.HP.z + 0.2, _wlegs(b), v)
+def _wlegs(b): v = tone(b, c(140, 50, 24), 0.07, 40); d = b.z - 0.3 - 0.45 * (b.ax - 0.17) ; sl = np.maximum(ss(0.013, 0.007, np.abs(d)), ss(0.012, 0.006, np.abs(d - 0.05 - 0.1 * (b.ax - 0.17)))) * (b.ax > 0.12) * (b.y < 0.1); return mix(v, cloth(b, c(40, 38, 32)), sl)
+def _wfoot(b): f = bh('foot.l'); y = b.y - f.y; toe = y + 0.1 + 0.25 * (b.z - 0.05); v = np.where(toe < 0, tone(b, c(72, 68, 42), 0.03), tone(b, c(122, 54, 32), 0.03)); return mix(v, v * 0.35, line(toe, 0.008) + ss(0.02, 0.012, b.z))
+def _whand(b): x0 = bone_x('hand.l'); v = tone(b, c(156, 56, 22), 0.04, 50); u = b.ax - x0; v = np.where((u < 0.055 + 0.02 * zz(b.y * 9)) & (b.z > 0.95), cloth(b, c(66, 62, 40)), v); return np.where(u > 0.15, cloth(b, c(74, 70, 44)), mix(v, v * 0.4, line(u - 0.15, 0.006)))
+goblin('willix', 'knight', _, (lambda b: np.where(arm(b) > 1.45, np.where(b.ax > bone_x('hand.l') - 0.05, cloth(b, c(66, 62, 40)), tone(b, c(48, 44, 30))), brawn(b)), _wtrunk, booted(_wlegs, _wfoot, 0.2), _whand), iris=(112, 120, 200), mark=faced((188, 132, 52), earpaint()), bare=True, bald=True, without=('Hair',), dye=dict(skin=((54, 84, 12), (158, 206, 52)), eyes=((30, 30, 70), (130, 140, 215))), HAIR=c(74, 26, 34), VEST=lambda b: tone(b, WRED), CLOTH=lambda b: tone(b, c(148, 54, 26)), SASH=lambda b: tone(b, c(88, 82, 48)) * (0.75 + 0.35 * ss(0.012, 0.018, np.abs(np.mod(b.z, 0.075) - 0.0375))), CUFF=lambda b: tone(b, c(104, 96, 62)), FIN=c(44, 44, 110), KIT=shine(214, 208, 196), STRAP=c(48, 44, 30), METAL=shine(168, 172, 190), CORD=c(98, 66, 52), SOLE=c(74, 70, 44))
+
+def _(m):      # Kernobee: poisoned and bandaged, bare to the belt, torn shorts, boots gone at the toes
+    CH, HP = m.CH, m.HP; tail(m); ears_(m, UPEARS, 1.25, 0.92, hook=1)
+    for z, h, tl in ((0.93, 0.05, 0.02), (0.885, 0.055, -0.015), (0.84, 0.05, 0.02), (0.795, 0.05, -0.012), (0.71, 0.055, 0.012)): m.band(z, h, KIT, 'chest', off=-0.006, th=0.016, most=0.3, n=22, tilt=tl)
+    m.belt(0.2, 0.125, STRAP, th=0.04); f = (m.front(0, HP.z + 0.2) or HP) + V((0, -0.05, 0)); P = [f + V((a * 0.066, 0, z * 0.036)) for a, z in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]; [cord(m, [P[i], P[i].lerp(P[i + 1], 0.5), P[i + 1]], 0.013, TRIM, 'hips', n=3, sides=5) for i in range(4)]; m.ball(f, (0.05, 0.012, 0.022), CORD, 'hips', g=0.6); m.ball(f + V((0.03, -0.006, 0)), (0.05, 0.01, 0.009), TRIM, 'hips', g=0.9)
+    for a in (0.62, 0.98, 1.34, 1.9, 2.3, 2.7):      # crossed stitches round it, three tall ones behind
+        for s in (1, -1):
+            p, q = m.at(a * s, HP.z + 0.2)
+            if p: e = V((q.y, -q.x, 0)); [cord(m, [p + q * 0.044 + (e * 0.022 + V((0, 0, 0.032 * k))), p + q * 0.044 - (e * 0.022 + V((0, 0, 0.032 * k)))], 0.007, FIN, 'hips', n=3, sides=4) for k in (1, -1)]
+    [cord(m, [p + q * 0.046 + V((0, 0, 0.04)), p + q * 0.046 - V((0, 0, 0.04))], 0.008, FIN, 'hips', n=3, sides=4) for a in (math.pi - 0.12, math.pi, math.pi + 0.12) for p, q in (m.at(a, HP.z + 0.2),) if p]
+    for s, x in SIDES:
+        tied(m, f'upperarm.{x}', 0.45, 0.9, -0.004, KIT, 3); L = f'lowerarm.{x}'; tied(m, L, 0.86, 0.98, 0.0, KIT, 2); G = f'lowerleg.{x}'; 
+        m.cuff(G, 0.0, 0.95, 0.028, 0.02, VEST, th=0.02, sides=15); rag(m, G, 0.04, 0.02, 0.04, 11, VEST, -1, 0.05); fx = bh(f'foot.{x}')
+        for i, t in enumerate((0.2, 0.5, 0.8)): o, d, r = m.on(G, t); [cord(m, [o + V((0.045 * k, -r - 0.024, 0.02)), o + V((-0.045 * k, -r - 0.026, -0.025))], 0.007, CORD, G, n=3, sides=4) for k in (1, -1)]
+def bandage(b):
+    st = b.noise(5.0, 3, 21); u = np.where(b.ax > 0.33, b.ax, b.z); v = cloth(b, c(196, 190, 176)) * (0.72 + 0.34 * ss(-0.5, 0.8, np.sin(u * 130 + 5 * st))); return mix(v, cloth(b, c(150, 92, 78)), ss(0.52, 0.66, st) * 0.75)
+def _kskin(b):      # his belly's muscles; a green shade below
+    f = flesh(b); m = b.man; ab = (line(b.ax, 0.004, 0.012) + (line(b.z - 0.65 + 0.4 * b.ax, 0.003, 0.012) + line(b.z - 0.585 + 0.3 * b.ax, 0.003, 0.012)) * (b.ax < 0.11) + line(b.ax - 0.125, 0.003, 0.02)) * (b.y < 0) * (b.z < 0.69) + (b.y > 0) * line(b.ax, 0.005, 0.02) * (b.z > 0.5); pc = (b.y < 0) * line(b.z - 0.985 - 0.12 * b.ax, 0.004, 0.014) * (b.ax > 0.03) * (b.ax < 0.2); return mix(f, f * np.array((0.66, 0.68, 0.4), np.float32), np.clip(ab + pc, 0, 1) * 0.55)
+def _kshort(b): v = tone(b, c(112, 98, 44), 0.09, 34); sm = line(b.y - 0.015 * np.sign(np.sin(b.z * 120)), 0.007) * (b.ax > 0.2); return mix(v, cloth(b, c(66, 44, 30)), sm)
+def _ktrunk(b): w = (np.abs(b.z - 0.865) < 0.095) | (np.abs(b.z - 0.71) < 0.026); e = line(np.abs(b.z - 0.865) - 0.095, 0.006, 0.01) + line(np.abs(b.z - 0.71) - 0.026, 0.005, 0.01); v = np.where(w, bandage(b), _kskin(b)); return np.where(b.z < b.man.HP.z + 0.2, _kshort(b), mix(v, v * 0.5, np.clip(e, 0, 1)))
+def _kleg(b): h = 0.235 + 0.03 * zz(np.arctan2(b.y, b.ax - 0.171) * 1.6); return np.where((b.z > h) | (b.pid[..., None] == 1), _kshort(b), flesh(b) * 0.92)
+def _kfoot(b):      # brown leather, torn off round the toes and along the sole
+    y = b.y - bh('foot.l').y; cut = -0.31 + 0.05 * zz((b.ax - 0.171) * 17) + 0.02 * zz(b.z * 21); low = 0.03 + 0.022 * zz(b.y * 14); v = tone(b, c(106, 62, 36), 0.06, 50); on = (y > cut) & (b.z > low); v = mix(v, v * 0.4, line(y - cut, 0.008) + line(b.z - low, 0.005)); sk = flesh(b) * np.array((0.72, 0.9, 0.8), np.float32); toe = line(np.mod((b.ax - 0.171) * 13 + 0.5, 1) - 0.5, 0.05, 0.05) * (y < -0.27); return np.where(on, v, mix(sk, sk * 0.5, toe))
+def _khand(b): u = b.ax - bone_x('hand.l'); v = cloth(b, c(128, 112, 108)) * (0.84 + 0.22 * ss(-0.9, 0.7, np.sin((b.ax + 0.4 * b.z) * 130 + 4 * b.noise(5.0, 2, 6)))); return np.where(u > 0.12 + 0.025 * zz(b.y * 10), flesh(b), mix(v, v * 0.4, line(u - 0.12 - 0.025 * zz(b.y * 10), 0.006)))
+goblin('kernobee', 'knight', _, (lambda b: np.where((arm(b) > 0.38) & (arm(b) < 0.97), bandage(b), brawn(b)), _ktrunk, booted(_kleg, _kfoot, 0.16), _khand), iris=(225, 60, 215), mark=faced((188, 132, 52), lambda m, b, x, y, z: earpaint((1.0, 1.02, 1.0))(m, b, x, y, z) * (1 - ss(-0.19, -0.23, y) * np.array((0.3, 0.05, 0.0), np.float32))), face=(0.95, 1.0, 1.1), EARS=lambda b: flesh(b) * np.array((0.85, 0.72, 0.6), np.float32), bare=True, bald=True, without=('Hair',), dye=dict(skin=((84, 72, 4), (218, 164, 28)), eyes=((90, 10, 90), (225, 80, 215))), HAIR=GNAVY, KIT=bandage, STRAP=lambda b: tone(b, c(96, 56, 32)) * (1 - 0.5 * ss(0.014, 0.008, np.hypot(np.mod(b.x + 0.02, 0.09) - 0.045, b.z - b.man.HP.z - 0.2))), TRIM=shine(204, 160, 70), CORD=c(70, 44, 32), SASH=c(150, 156, 176), FIN=c(122, 120, 40), CLOTH=_kshort, VEST=lambda b: tone(b, c(106, 62, 36), 0.06, 50), SOLE=c(106, 62, 36))
+
+def _(m):      # Weegli Blastfuse: red leather strapped in studded tan, an X of it on his back, ringed sleeves, red cuffs over ragged ankles
+    CH, HP = m.CH, m.HP; tail(m); ears_(m, SIDEEARS, 0.9, 0.95, hook=-1)
+    n = 13; o = m.HD + V((0, 0.02, -0.085)); [m.tg(o + V((0.13 * math.sin(a), -0.125 * math.cos(a), 0)), (0.5 * math.sin(a), -0.5 * math.cos(a), 1), 0.085 + 0.02 * (i % 2), 0.06, VEST, 'chest', flat=0.35, rings=3, sides=4) for i, a in enumerate(np.linspace(0.5, math.tau - 0.5, n))]      # the torn collar, open at his throat
+    for s in (1, -1):
+        P, Q = over(m, 0.14 * s, 22, 118, 0.03, LEATHER, 0.022, 7); [m.ball(P[i] + Q[i] * 0.024, 0.011, METAL, 'chest', g=1, seg=6, rings=3) for i in (0, 2, 4)]
+        P = flat_on(m, [(0.14 * s, 1.0), (0.08 * s, 0.93), (0, 0.86)], 0.032, LEATHER, 1, 0.022, 7); [m.ball(P[i] + V((0, 0.024, 0)), 0.011, METAL, 'chest', g=1, seg=6, rings=3) for i in (1, 3, 5) if i < len(P)]      # behind, a V to the middle of his back and out again to the waist
+        P = flat_on(m, [(0, 0.86), (0.05 * s, 0.77), (0.15 * s, 0.67), (0.2 * s, 0.62)], 0.024, LEATHER, 1, 0.022, 7); [m.ball(P[i] + V((0, 0.024, 0)), 0.01, METAL, 'chest', g=1, seg=6, rings=3) for i in (2, 4) if i < len(P)]
+    P = flat_on(m, [(-0.15, 0.925), (-0.1, 0.885), (0, 0.88), (0.1, 0.885), (0.15, 0.925)], 0.027, LEATHER, -1, 0.024, 11); [m.ball(p + V((0, -0.026, 0)), 0.011, METAL, 'chest', g=1, seg=6, rings=3) for p in P[1::2]]
+    [flat_on(m, [(-0.075, z), (0, z - 0.008), (0.075, z)], 0.013, CORD, -1, 0.024, 5) for z in (0.945, 0.985)]; [flat_on(m, [(0.055 * s, 0.99), (0.05 * s, 0.9)], 0.012, LEATHER, -1, 0.03, 4) for s in (1, -1)]
+    P = flat_on(m, [(-0.22, 0.655), (-0.12, 0.695), (0, 0.71), (0.12, 0.695), (0.22, 0.655)], 0.024, LEATHER, -1, 0.024, 13); [m.ball(p + V((0, -0.026, 0)), 0.011, METAL, 'chest', g=1, seg=6, rings=3) for p in P[2:11:2]]
+    [flat_on(m, [(x, 0.7), (x * 0.8, 0.54)], 0.017, LEATHER, -1, 0.02, 5) for x in (-0.055, 0.055)]
+    m.belt(0.215, 0.105, STRAP, th=0.042); m.belt(0.27, 0.02, CORD, th=0.048); m.belt(0.162, 0.02, CORD, th=0.048); f = (m.front(0, HP.z + 0.215) or HP) + V((0, -0.055, 0)); P = [f + V((a * 0.086, 0, z * 0.05)) for a, z in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]; [cord(m, [P[i], P[i].lerp(P[i + 1], 0.5), P[i + 1]], 0.018, METAL, 'hips', n=3, sides=5) for i in range(4)]; m.ball(f + V((0, 0.006, 0)), (0.066, 0.012, 0.034), STRAP, 'hips', g=0.6)
+    for a in (0.72, -0.72): p, q = m.at(a, HP.z + 0.215); p and (ring(m.bits, p + q * 0.05, q, 0.024, 0.014, 0.01, METAL, 'hips', sides=9), m.ball(p + q * 0.05 + V((0.03 * a, 0, 0)), (0.03, 0.014, 0.008), METAL, 'hips', g=1, seg=6, rings=3))
+    for i in range(20):      # white teeth above the belt
+        a = 0.45 + (math.tau - 0.9) * i / 19 if i < 20 else 0; p, q = m.at(a, HP.z + 0.285)
+        if p and not 2.3 < a < 4.0: e = V((q.y, -q.x, 0)) * 0.024; k = p + q * 0.02; m.tg(k, (0, 0, 1), 0.06, 0.028, KIT, 'hips', flat=0.5, rings=2, sides=4, profile=lambda t: 1 - t)
+    for s, x in SIDES:
+        U, L, G = f'upperarm.{x}', f'lowerarm.{x}', f'lowerleg.{x}'
+        rings(m, U, (0.66, 0.96), 0.006, 0.022, 0.018, CLOTH, 11); m.cuff(U, 0.68, 0.94, 0.012, 0.012, LEATHER, th=0.016, sides=11); [m.ball(p, 0.013, METAL, U, g=1, seg=5, rings=3) for a in (-1.2, 0, 1.2) for p, q in (on_arm(m, U, 0.81, a, 0.016),)]
+        m.cuff(L, 0.1, 0.3, 0.016, 0.018, LEATHER, th=0.018, sides=11); rings(m, L, (0.1, 0.3), 0.01, 0.024, 0.018, CLOTH, 11); [m.ball(p, 0.013, METAL, L, g=1, seg=5, rings=3) for a in (-1.0, 0.1, 1.2, 2.3) for p, q in (on_arm(m, L, 0.2, a, 0.02),)]
+        rings(m, L, (0.66,), 0.018, 0.024, 0.016, LEATHER, 11); m.cuff(L, 0.72, 1.0, 0.024, 0.024, VEST, th=0.02, sides=11); [m.ball(p, 0.013, METAL, L, g=1, seg=5, rings=3) for a in (-1.0, 0.1, 1.2, 2.3) for p, q in (on_arm(m, L, 0.86, a, 0.026),)]
+        m.cuff(G, -0.5, 0.5, 0.085, 0.034, FIN, th=0.028, sides=11); rings(m, G, (-0.46,), 0.078, 0.035, 0.022, FIN, 11); rings(m, G, (-0.05, 0.3), 0.05, 0.014, 0.014, STRAP, 11); m.cuff(G, 0.46, 0.8, 0.052, 0.03, FUR, th=0.02, sides=14, wob=lambda a, t: 1 + 0.05 * math.cos(a * 7)); m.cuff(G, 0.76, 1.15, 0.03, 0.062, FUR, th=0.02, sides=14, wob=lambda a, t: 1 + 0.06 * math.cos(a * 7)); rings(m, G, (0.78,), 0.028, 0.02, 0.016, CORD, 11)
+        o, d, r = m.on(G, -0.2); a = 0.75 * (1 if s < 0 else -1); q = V((math.sin(a), -math.cos(a), 0)); [ring(m.bits, o + q * (r + 0.075) + V((0, 0, 0)) + V((q.y, -q.x, 0)) * k, q, 0.018, 0.014, 0.01, TRIM, G, sides=9) for k in ((0.03, -0.03) if s < 0 else ())]
+    hl = m.staff(-0.15, 0.1, 0.03, WOOD); m.ball(hl(0, -0.17, 0), (0.04, 0.04, 0.04), TRIM, 'hand.r', g=0.9, seg=8, rings=5); m.blade(hl, [(-0.1, 0.1, 0.1), (-0.1, 0.1, 0.135)], TRIM, th=0.035); m.blade(hl, [(-0.045, 0.05, 0.135), (-0.045, 0.058, 0.25), (-0.045, 0.066, 0.4), (-0.045, 0.066, 0.46), (-0.012, 0.055, 0.55), (0.02, 0.026, 0.64)], METAL, th=0.02); [ring(m.bits, hl(0, y, 0), hl(0, 1, 0) - hl(0, 0, 0), 0.03, 0.02, 0.01, CORD, 'hand.r', sides=8) for y in (-0.1, -0.03, 0.04)]      # his bowie knife
+BLRED, TANL = c(122, 30, 26), c(150, 100, 64)
+def _btrunk(b):
+    m = b.man; v = tone(b, BLRED, 0.07, 22); a = np.arctan2(b.x, -b.y); up = 0.655 + 0.055 * np.cos(np.clip(a * 1.1, -1.57, 1.57)); lo = tone(b, c(92, 78, 72), 0.05, 50); lo = mix(lo, cloth(b, c(150, 48, 28)), (b.ax < 0.045) * (b.y < 0)); lo = mix(lo, lo * 0.45, line(np.mod(b.ax, 0.055) - 0.027, 0.004) * (b.y < 0) * (b.ax > 0.07)); bk = tone(b, c(124, 80, 58)) * (0.7 + 0.4 * ss(-0.5, 0.5, np.sin(b.z * 150))); v = np.where((b.z < up) & (b.y < 0.04), lo, v); v = np.where((b.y >= 0.04) & (b.z < 0.62), bk, v); v = np.where((b.y < 0) & (b.z > 0.93) & (b.ax < 0.1), tone(b, c(120, 88, 84), 0.08, 90), v)
+    v = np.where((b.z > 1.0) & (b.ax < 0.09) & (b.y < 0), flesh(b), v); return np.where(b.z < m.HP.z + 0.2, _blegs(b), v)
+def _blegs(b):      # red breeches with tan let in, the inner thighs bound in violet grey
+    v = tone(b, c(146, 44, 40), 0.07, 40); a = np.abs(np.arctan2(b.x, -b.y)); d = np.minimum(np.abs(a - 0.95), np.abs(a - 2.25)) - 0.3 - 0.13 * np.sin(b.z * 44) * np.cos(b.z * 19); v = mix(v, tone(b, c(180, 124, 76), 0.04), ss(0.02, -0.02, d) * (b.z > 0.27)); v = mix(v, v * 0.45, line(d, 0.02, 0.03) * (b.z > 0.27)); v = mix(v, v * 0.6, line(np.minimum(np.abs(a - 0.95), np.abs(a - 2.25)) - 0.1 - 0.07 * np.sin(b.z * 44), 0.012, 0.03) * (b.z > 0.27)); wr = (b.ax < 0.25) & (b.z < 0.33) & (np.abs(b.y) < 0.4) & (b.ax > 0.03); return np.where(wr, cloth(b, c(100, 82, 104)) * (0.7 + 0.45 * ss(-0.4, 0.6, np.sin((b.z + 0.35 * b.ax) * 130))), v)
+def _bsleeve(b):      # red at the shoulder, chevrons of ochre and olive, white teeth, grey scale; below the elbow an olive panel
+    t = arm(b); g = np.arctan2(b.y, b.z - 0.965); q = t + 0.05 * np.abs(np.mod(g * 1.9099, 2) - 1); v = tone(b, BLRED, 0.05); v = np.where(q > 0.2, tone(b, c(204, 140, 62)), v); v = np.where((q > 0.29) & (q < 0.36), tone(b, c(112, 96, 46)), v); w = (t > 0.44) & (t < 0.63); v = np.where(w, cloth(b, c(206, 208, 198)) * (0.45 + 0.6 * ss(0.05, 0.25, zz(g * 1.9 + 3 * t * (np.sin(g * 6) > 0)))), v); v = mix(v, cloth(b, c(150, 26, 22)), line(t - 0.43, 0.025, 0.01)); v = np.where(t > 1.2, tone(b, BLRED), v); pn = (np.abs(np.mod(g + 0.9 + 3.14, 2.09) - 1.05) < 0.62) & (t > 1.24) & (t < 1.64); v = np.where(pn, tone(b, c(104, 92, 50)), v); d = np.abs(np.abs(np.mod(g + 0.9 + 3.14, 2.09) - 1.05) - 0.62); v = np.where((d < 0.12) & (t > 1.22) & (t < 1.66), cloth(b, TANL), v); return v
+def _bfoot(b): y = b.y - bh('foot.l').y; toe = y + 0.13 + 0.2 * (b.z - 0.05); wrp = tone(b, c(110, 88, 58), 0.1, 60); wrp = mix(wrp, cloth(b, c(140, 26, 20)), ss(0.52, 0.6, b.noise(7.0, 2, 5)) + ss(0.03, 0.02, b.z)); v = np.where(toe < 0, tone(b, c(126, 72, 46), 0.03), wrp); return mix(v, v * 0.35, line(toe, 0.007))
+goblin('weegli', 'knight', _, (_bsleeve, _btrunk, booted(_blegs, _bfoot, 0.18), None), iris=(112, 116, 150), mark=faced((188, 132, 52), earpaint((1.1, 0.86, 0.6))), chin_=(0.42, 0.5, 0.32), bare=True, bald=True, without=('Hair',), dye=dict(skin=((42, 74, 10), (118, 166, 50)), eyes=((110, 50, 0), (235, 140, 30))), HAIR=c(34, 32, 48), VEST=lambda b: tone(b, c(118, 34, 26)), LEATHER=lambda b: tone(b, TANL), CLOTH=lambda b: cloth(b, c(150, 28, 24)), FIN=lambda b: tone(b, c(178, 22, 18), 0.06, 60), KIT=c(212, 208, 188), FUR=c(150, 128, 92), STRAP=lambda b: tone(b, c(84, 50, 36)) * (0.75 + 0.35 * zz(b.x * 14 + 2 * np.abs(b.z - b.man.HP.z - 0.215) * 9)), CORD=c(110, 70, 48), METAL=shine(196, 198, 204), TRIM=shine(196, 150, 80), SASH=c(120, 130, 156), WOOD=c(84, 52, 34), SOLE=c(126, 72, 46))
+
+def lock(m, P, w, th=0.016, n=9):      # a flat lock of hair lying on the head through points in its own units, to a point
+    L = [m.hp(*p) for p in P]; vs = []; C = m.hp(0, 0.03, 0.03)
+    for t in np.linspace(0, len(L) - 1, n):
+        i = min(int(t), len(L) - 2); a, b, c_, d = L[max(0, i - 1)], L[i], L[i + 1], L[min(len(L) - 1, i + 2)]; f = t - i; v = 0.5 * ((2 * b) + (c_ - a) * f + (2 * a - 5 * b + 4 * c_ - d) * f * f + (3 * b - a - 3 * c_ + d) * f ** 3); g = ((c_ - a) * (1 - f) + (d - b) * f).normalized(); q = V((v.x - C.x, v.y - C.y, (v.z - C.z) * 0.5)); q = (q - g * q.dot(g)).normalized(); e = g.cross(q); u = t / (len(L) - 1); k = w * (0.6 + 1.3 * u - 1.85 * u ** 3); vs += [v - e * k, v + q * th, v + e * k, v - q * th * 0.6]
+    m.hair.add(vs, [(i * 4 + j, i * 4 + (j + 1) % 4, i * 4 + 4 + (j + 1) % 4, i * 4 + 4 + j) for i in range(n - 1) for j in range(4)] + [(3, 2, 1, 0), tuple(n * 4 - 4 + j for j in range(4))], HAIR, [0.3 + 0.5 * (i // 4) / n + 0.2 * (i % 4 == 1) for i in range(n * 4)], 'head')
+def _(m):      # Bijou: a corset of dark leather laced at the sides, plates of bronze set with pearls, her hair pinned up and swept over one eye
+    CH, HP, hp = m.CH, m.HP, m.hp; m.btree = trunk(m, CH.z + 0.0, HP.z + 0.1, 0.235, 0.19, SASH2, 0.78); isles(m, lambda lo, hi: lo.x * hi.x > 0 and max(hi.x, -lo.x) < 0.24 and min(abs(hi.x), abs(lo.x)) > 0.12); ears_(m, lambda t: 50 + 25 * t, 0.85, 0.85)
+    K.ellipsoid(m.hair, hp(0, 0.042, 0.05), (0.168 * m.hs, 0.172 * m.hs, 0.172 * m.hs), HAIR, 'head', g=0.4, seg=15, rings=9); K.ellipsoid(m.hair, hp(0, 0.125, -0.05), (0.12 * m.hs, 0.085 * m.hs, 0.1 * m.hs), HAIR, 'head', g=0.3, seg=11, rings=6)
+    [lock(m, P, w) for P, w in ((((0.09, -0.02, 0.225), (0.02, -0.14, 0.18), (-0.06, -0.205, 0.09), (-0.115, -0.2, -0.035)), 0.05), (((0.1, -0.06, 0.205), (0.05, -0.165, 0.15), (-0.03, -0.215, 0.075), (-0.075, -0.222, -0.02)), 0.045), (((0.06, 0.02, 0.235), (-0.04, -0.11, 0.19), (-0.125, -0.165, 0.08), (-0.15, -0.155, -0.075)), 0.055), (((0.03, 0.04, 0.235), (-0.08, -0.06, 0.19), (-0.165, -0.09, 0.07), (-0.178, -0.085, -0.095)), 0.055), (((0.11, -0.08, 0.19), (0.08, -0.175, 0.13), (0.02, -0.212, 0.085), (-0.02, -0.218, 0.03)), 0.034),
+        (((0.08, -0.04, 0.215), (0.14, -0.13, 0.13), (0.172, -0.135, 0.0), (0.165, -0.13, -0.26)), 0.042), (((0.08, 0.0, 0.22), (0.165, -0.08, 0.12), (0.186, -0.085, 0.0), (0.18, -0.08, -0.15)), 0.045))]      # swept from her left across her right eye, a long lock before her left ear
+    o = hp(-0.075, 0.1, 0.2); ax = V((-0.4, 0.35, 1)).normalized(); ring(m.bits, o, ax, 0.06, 0.035, 0.016, KIT, 'head', sides=12); K.ellipsoid(m.hair, o + ax * 0.075, (0.085, 0.085, 0.075), HAIR, 'head', g=0.4, seg=12, rings=8); K.ellipsoid(m.hair, o + ax * 0.13, (0.055, 0.055, 0.05), HAIR, 'head', g=0.4, seg=10, rings=6)
+    [m.tg(o + ax * 0.09 + V((math.sin(a), math.cos(a), 0)) * 0.05, V((math.sin(a), math.cos(a), u)), L, 0.02, HAIR, part=m.hair, rings=5, bend=V((0.4, 0, -0.6)), bendk=1.0) for a, u, L in ((0.3, 1.2, 0.15), (1.5, 0.5, 0.13), (2.6, 1.6, 0.14), (3.9, 0.6, 0.15), (5.2, 0.8, 0.16), (4.6, 0.1, 0.12))]; [m.tg(hp(x, 0.05, 0.19), (x * 4, 0.3, 1), 0.12, 0.022, HAIR, part=m.hair, rings=4) for x in (0.06, 0.09, 0.02)]
+    H = K.surface([m.headm])      # rings through her left ear, a plug and two dark stones in both
+    for s in (1, -1):
+        for x, z, r, pid in ((0.19, -0.045, 0.026, FUR), (0.21, -0.012, 0.014, FIN), (0.228, 0.012, 0.014, FIN)):
+            h = K.hit(H, hp(x * s, -2, z), V((0, 1, 0)))[0]; h and m.ball(h + V((0, -0.012, 0)), (r, r * 0.7, r), pid, 'head', g=0.9, seg=8, rings=5)
+    for x, z in ((0.262, 0.115), (0.252, 0.16)): ring(m.bits, hp(x, 0.02, z), V((0, 0, 1)) + V((0.5, 0.2, 0)), 0.026, 0.012, 0.009, KIT, 'head', sides=10)
+    lathe(m, m.HD + V((0, 0.02, -0.075)), V((0, 0, 1)), [(0, 0.15), (0.02, 0.125), (0.075, 0.115), (0.075, 0.1)], SASH, 'chest', 14); ring(m.bits, m.HD + V((0, 0.02, -0.06)), V((0, 0, 1)), 0.13, 0.018, 0.012, FUR, 'chest', sides=14)
+    for s in (1, -1):
+        p = m.front(0.085 * s, 0.87) or CH; m.ball(p + V((0, 0.04, 0)), (0.092, 0.09, 0.08), VEST, 'chest', g=0.6, seg=12, rings=8); cord(m, [p + V((0.09 * s, 0.0, 0.05)), p + V((0.075 * s, -0.045, -0.03)), p + V((0, -0.055, -0.055)), p + V((-0.07 * s, -0.035, -0.03)), V((0, p.y - 0.02, 0.9))], 0.008, FUR, 'chest', n=9, sides=4)
+        for i, z in enumerate(np.linspace(0.75, 0.53, 5)):      # laces down her sides
+            p, q = m.at(0.95 * s, z)
+            if p: e = V((q.y, -q.x, 0)); [cord(m, [p + q * 0.02 + e * 0.035 * k + V((0, 0, 0.022)), p + q * 0.02 - e * 0.035 * k - V((0, 0, 0.022))], 0.007, FUR, 'chest', n=3, sides=4) for k in (1, -1)]
+        p = K.hit(m.btree, V((0.13 * s, 4, 0.95)), V((0, -1, 0)))[0]; p and buckle_at(m, p + V((0, 0.018, 0)), METAL, 'chest'); flat_on(m, [(0.12 * s, 0.965), (0.125 * s, 0.9), (0.12 * s, 0.82)], 0.022, STRAP, 1, 0.012, 5)
+    m.belt(0.16, 0.05, STRAP, th=0.036)
+    for i in range(22):      # a cord plaited over the belt
+        a = math.tau * i / 22; p, q = m.at(a, HP.z + 0.16)
+        if p: e = V((q.y, -q.x, 0)); cord(m, [p + q * 0.04 + e * 0.03 + V((0, 0, 0.018 * (-1) ** i)), p + q * 0.046 - e * 0.03 - V((0, 0, 0.018 * (-1) ** i))], 0.009, FUR, 'hips', n=2, sides=4)
+    for s, x in SIDES:
+        u = bh(f'upperarm.{x}')
+        for (cx, cz, tz), rr, pp in (((0.08, 0.13, 0.5), (0.18, 0.225), ((0.0, 5, 0.03), (0.1, 3, 0.022))), ((0.19, 0.035, 0.85), (0.15, 0.195), ((0.075, 4, 0.026),))):      # two plates a shoulder, pearls along each
+            o = u + V((cx * s, 0, cz)); d = V((math.sin(tz) * s, 0, math.cos(tz))); t = V((math.cos(tz) * s, 0, -math.sin(tz))); y = V((0, 1, 0)); vs = []; n = 7
+            for h, k in ((-0.03, 1.0), (0.0, 1.03), (0.055, 0.72), (0.075, 0.3)): vs += [o + d * (h - 0.05 * (b * b)) + t * (a * rr[0] * k) + y * (b * rr[1] * k) for a, b in ((-0.85, -0.7), (-0.85, 0.7), (0.0, 1.0), (0.75, 0.75), (1.0, 0.0), (0.75, -0.75), (0.0, -1.0))]
+            m.bits.add(vs, [(i * n + j, i * n + (j + 1) % n, i * n + n + (j + 1) % n, i * n + n + j)[::-s] for i in range(3) for j in range(n)] + [tuple(range(3 * n, 4 * n))[::-s], tuple(range(n))[::s]], VEST2, [0.1] * n + [0.35] * n + [0.8] * n + [1.0] * n, 'chest')
+            T = K.surface([(lambda P_: (P_.add(vs, [(i * n + j, i * n + (j + 1) % n, i * n + n + (j + 1) % n, i * n + n + j) for i in range(3) for j in range(n)] + [tuple(range(3 * n, 4 * n))], 1, 0.5, 'chest'), P_.build())[1])(K.Part('_t'))])
+            for a, k, r in pp:
+                for b_ in np.linspace(-0.68, 0.68, k):
+                    h = K.hit(T, o + t * (a * 0.95 + 0.02 - 0.05 * b_ * b_) + y * (b_ * rr[1]) + d * 0.5, -d)[0]; h and m.ball(h, (r, r, r * 0.6), KIT, 'chest', d.to_track_quat('Z', 'Y'), 0.95, 6, 4)
+            bpy.data.objects.remove(bpy.data.objects['_t'])
+        U, L, G = f'upperarm.{x}', f'lowerarm.{x}', f'lowerleg.{x}'; rings(m, U, (0.66,), 0.01, 0.03, 0.018, SASH, 11); rag(m, U, 0.68, 0.014, 0.045, 13, CREST, 1, 0.1)
+        m.cuff(L, -0.06, 0.12, 0.03, 0.026, LEATHER, th=0.02, sides=11); rag(m, L, 0.1, 0.02, 0.03, 12, LEATHER, 1, 0.2); tied(m, L, 0.24, 0.6, 0.012, STRAP, 3); [cord(m, [p + V((0.03, 0, 0)), p + V((0.03, -0.035, -0.01)), p + V((-0.03, -0.035, -0.01)), p + V((-0.03, 0, 0)), p + V((0.03, 0, 0))], 0.006, METAL, L, n=5, sides=4) for t in (0.3, 0.42, 0.54) for p, q in (on_arm(m, L, t, 0.5, 0.034),)]
+        m.cuff(L, 0.68, 0.84, 0.024, 0.026, SASH, th=0.02, sides=11); H_ = f'hand.{x}'; [m.tg(m.on(L, 0.8)[0] + V((0.0, 0.04 * j, m.on(L, 0.8)[2] + 0.026)), (s, 0.22 * j, 0.0), 0.18, 0.026, CREST, H_, flat=0.6, rings=3, bend=V((0, 0, -1)), bendk=0.5, profile=lambda t: 1 - 0.6 * t) for j in (-1.5, -0.5, 0.5, 1.5)]      # pale quills over the back of the hand
+        W = f'upperleg.{x}'; o = V((0.171 * s, 0, 0)); [rings(m, W, (t,), 0.014, 0.034, 0.016, STRAP, 14) for t in (0.15, 0.6)]
+        for t in (0.15, 0.6): o, d, r = m.on(W, t); a = 0.5; q = V((math.sin(a) * s, -math.cos(a), 0)); e = V((q.y, -q.x, 0)); p = o + q * (r + 0.034); P = [p + e * (0.028 * i) + V((0, 0, 0.024 * j)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]; [cord(m, [P[i], P[i + 1]], 0.008, METAL, W, n=2, sides=4) for i in range(4)]
+        m.cuff(G, -0.3, 0.1, 0.075, 0.04, LEATHER, th=0.026, sides=11); m.cuff(G, 0.05, 0.92, 0.035, 0.022, VEST, th=0.022, sides=11); rings(m, G, (0.28, 0.6), 0.032, 0.026, 0.016, STRAP, 11); [cord(m, [o + V((k * 0.03, -r - 0.05, 0.012)), o + V((k * 0.03, -r - 0.05, -0.012))], 0.007, METAL, G, n=2, sides=4) for t in (0.28, 0.6) for o, d, r in (m.on(G, t),) for k in (1, -1)]
+VEST2 = 84; NAMES['VEST2'] = VEST2
+BJBR, BJDK = c(66, 52, 42), c(40, 34, 32)
+def _jt(b):
+    m = b.man; a = np.abs(np.arctan2(b.x, -b.y)); v = tone(b, c(58, 46, 38), 0.04, 30); v = mix(v, v * 0.5, line(np.mod(b.ax, 0.07) - 0.035, 0.004) * (b.y < 0) * (b.z < 0.82)); bk = tone(b, c(88, 74, 62)) * (0.88 + 0.14 * ss(-0.6, 0.6, np.sin((b.z - 2.5 * b.ax * b.ax) * 75))); v = np.where((b.y > 0.03) & (b.ax < 0.15), bk, v); v = mix(v, tone(b, c(36, 36, 56)), line(a - 1.35, 0.17, 0.02) * (b.z > 0.45)); v = mix(v, cloth(b, c(24, 20, 20)), line(a - 0.95, 0.11, 0.02) * (b.z < 0.8) * (b.z > 0.45)); sk = (b.y < 0) & (b.z > 0.93 - 0.03 * np.abs(np.sin(b.ax * 24))) & (b.ax < 0.105); v = np.where(sk, flesh(b), v); return np.where(b.z < m.HP.z + 0.15, _jl(b), v)
+def _jl(b):
+    v = tone(b, c(62, 52, 36), 0.05, 44); sd = (b.ax > 0.2) & (np.abs(b.y) < 0.1); v = np.where(sd, cloth(b, c(30, 26, 24)), v); la = np.minimum(np.abs(b.y - 0.06 * (2 * np.mod(b.z * 22, 1) - 1)), np.abs(b.y + 0.06 * (2 * np.mod(b.z * 22, 1) - 1))); v = mix(v, cloth(b, c(176, 156, 124)), line(la, 0.007) * sd * (np.abs(b.y) < 0.075)); return mix(v, v * 0.4, line(np.abs(b.y) - 0.1, 0.006) * (b.ax > 0.18))
+def _jh(b): u = b.ax - bone_x('hand.l'); return np.where(u > 0.1, cloth(b, c(206, 128, 24)), mix(tone(b, c(58, 50, 50), 0.03), cloth(b, c(28, 24, 26)), line(u - 0.1, 0.008) + line(np.mod(b.y * 16, 1) - 0.5, 0.06, 0.05) * (u > 0.03)))
+def _js(b): t = arm(b); return np.where(t < 0.68, tone(b, c(58, 46, 38), 0.04), np.where(t > 1.6, tone(b, c(58, 50, 50)), flesh(b)))
+def _jf(b): y = b.y - bh('foot.l').y; v = tone(b, c(64, 44, 34), 0.04, 50); st = (line(y + 0.1, 0.006) + line(b.z - 0.035, 0.005) + line(b.ax - 0.171, 0.005) * (y < -0.1)); return mix(v, cloth(b, c(118, 84, 60)), np.clip(st, 0, 1) * (np.sin((b.x + b.y + b.z) * 190) > -0.2) * 0.9)
+def _jmark(m, b, x, y, z):      # plum lips, an orange tip to her nose, orange lids
+    e = earpaint((1.15, 0.92, 0.55), 0.75)(m, b, x, y, z); lip = ss(1, 0.75, np.hypot(x / 0.05, (z + 0.098) / 0.021)) * ss(-0.05, -0.08, y); sk = ss(1.02, 1.12, b.src[..., 1:2] / np.maximum(b.src[..., :1], 0.03)); lid = 0.6 * sk * ss(1.35, 0.8, np.hypot((np.abs(x) - 0.066) / 0.05, (z - 0.006) / 0.034)) * ss(-0.05, -0.08, y); w = e * (1 + lid * (np.array((1.35, 0.8, 0.35), np.float32) - 1)) * (1 - lip) + lip * np.array((0.55, 0.13, 4.0), np.float32)
+    d = np.hypot(np.abs(x) - 0.067, z + 0.004); eye = (b.src[..., 2:3] > 0.4 * b.src[..., 1:2]) * (b.src.max(-1, keepdims=True) > 0.16) * (y < -0.1) * (d < 0.026) * (z < 0.009); c_ = np.array((226, 220, 204), np.float32) / 255; c_ = mix(c_, np.array((96, 150, 140), np.float32) / 255, ss(0.0125, 0.011, d)); c_ = mix(c_, np.array((14, 14, 18), np.float32) / 255, np.maximum(ss(0.006, 0.005, d), 0.6 * line(d - 0.012, 0.001, 0.001))); return mix(w, c_ / np.maximum(b.src, 0.03), eye)      # (grey-green eyes)
+goblin('bijou', 'mage', _, (_js, _jt, booted(_jl, _jf, 0.15), _jh), topknot=False, nose=1.7, flat=True, bare=True, iris=(104, 146, 160), mark=_jmark, dye=dict(skin=((66, 88, 2), (176, 200, 20)), hair=((18, 14, 26), (62, 52, 78)), eyes=((40, 60, 50), (140, 180, 160))), HAIR=c(42, 34, 54), SASH2=_jt, VEST=lambda b: tone(b, c(56, 44, 36)), VEST2=lambda b: tone(b, c(88, 74, 28)) * (0.6 + 0.6 * b.g), KIT=((90, 96, 96), (190, 200, 196), (250, 255, 250)), SASH=lambda b: tone(b, c(78, 64, 58)), STRAP=c(38, 36, 44), LEATHER=lambda b: tone(b, c(128, 100, 66)), FUR=c(190, 164, 122), CREST=c(128, 140, 118), FIN=c(74, 20, 44), METAL=shine(150, 150, 158), CORD=c(120, 96, 70), SOLE=c(64, 44, 34))
+
+def _(m):      # Knot Thimblejack: a navy waistcoat edged in gold on a pink shirt front, white sleeves, plum breeches, a violet stone at his belt
+    CH, HP = m.CH, m.HP; ears_(m, UPEARS, 1.25, 0.92, hook=1)
+    for s in (1, -1):      # the gold edge, worked in curls at the top
+        P = flat_on(m, [(0.1 * s, 0.985), (0.082 * s, 0.9), (0.07 * s, 0.8), (0.062 * s, 0.66), (0.062 * s, 0.53)], 0.016, TRIM, -1, 0.026, 11); [m.ball(P[i] + V((dx * s, -0.018, dz)), (r, 0.014, r), TRIM, 'chest', g=0.9, seg=7, rings=4) for i, dx, dz, r in ((0, 0.018, 0.03, 0.02), (0, -0.012, 0.012, 0.014), (1, 0.026, 0.0, 0.022), (2, 0.02, 0.0, 0.016), (4, 0.0, 0.0, 0.02)) if i < len(P)]; m.tg(P[0] + V((0, -0.016, 0.02)), (0.6 * s, 0, 1), 0.07, 0.02, TRIM, 'chest', rings=4)
+        for z in (0.68, 0.6): p, q = m.at(1.12 * s, z); p and m.ball(p + q * 0.012, 0.014, TRIM, 'chest', g=1, seg=7, rings=4)
+        for z in (0.68, 0.6): p, q = m.at(1.5 * s, z); p and m.ball(p + q * 0.012, 0.014, TRIM, 'chest', g=1, seg=7, rings=4)
+    for z, dz in ((0.89, 0.04), (0.78, 0.035)): [m.ball((m.front(x, z - dz * (1 - (x / 0.08) ** 2)) or CH) + V((0, -0.022, 0)), 0.0105, TRIM, 'chest', g=0.9, seg=5, rings=4) for x in np.linspace(-0.075, 0.075, 9)]      # two chains across
+    [m.tg(m.HD + V((0.075 * s, -0.12, -0.05)), (-0.42 * s, -0.12, -1), 0.13, 0.04, KIT, 'chest', flat=0.35, rings=4) for s in (1, -1)]
+    m.belt(0.205, 0.13, STRAP, th=0.042); f = (m.front(0, HP.z + 0.2) or HP) + V((0, -0.05, 0)); m.ball(f, (0.105, 0.022, 0.066), TRIM, 'hips', g=0.35, seg=18, rings=8); cord(m, [f + V((0.092 * math.sin(a), -0.016, 0.055 * math.cos(a))) for a in np.linspace(0, math.tau, 13)], 0.013, TRIM, 'hips', n=22, sides=5); m.ball(f + V((0, -0.016, 0)), (0.062, 0.022, 0.034), FIN, 'hips', g=0.9)
+    for a in (0.8, -0.8): p, q = m.at(a, HP.z + 0.205); p and ring(m.bits, p + q * 0.05, q, 0.03, 0.016, 0.014, TRIM, 'hips', sides=13)
+    for a in np.linspace(0.8, math.tau - 0.8, 13):      # the waistcoat's tails under the belt, open before, ragged
+        p, q = m.at(a, HP.z + 0.13)
+        if p: e = V((q.y, -q.x, 0)) * 0.085; k = 0.05 + 0.016 * (int(a * 7) % 2) + 0.03 * abs(math.sin(a / 2)); vs = [p + q * 0.012 - e, p + q * 0.012 + e, p + q * 0.05 + e * 1.08 - V((0, 0, k)), p + q * 0.055 - e * 1.08 - V((0, 0, k * 0.86))]; m.bits.add(vs + [v - q * 0.016 for v in vs], [(0, 1, 2, 3)[::-1], (4, 5, 6, 7), (3, 2, 6, 7)[::-1], (0, 3, 7, 4)[::-1], (2, 1, 5, 6)[::-1]], VEST, 0.6, 'hips')
+    for s, x in SIDES:
+        U, L, G = f'upperarm.{x}', f'lowerarm.{x}', f'lowerleg.{x}'; m.cuff(L, 0.05, 0.62, 0.022, 0.04, CLOTH, th=0.02, sides=15); m.cuff(L, 0.6, 0.78, 0.042, 0.02, CLOTH, th=0.02, sides=15); m.cuff(L, 0.76, 1.02, 0.026, 0.036, KIT, th=0.022, sides=16)
+        for t in (0.84, 0.94): p, q = on_arm(m, L, t, -1.0, 0.034); e = V((0, q.z, -q.y)); cord(m, [p - e * 0.04 + V((0.01 * s, 0, 0)), p - e * 0.015 - V((0.014 * s, 0, 0)), p + e * 0.012 + V((0.012 * s, 0, 0)), p + e * 0.04 - V((0.01 * s, 0, 0))], 0.0075, TRIM, L, n=8, sides=4)
+        m.cuff(G, -0.3, 0.75, 0.075, 0.03, SOLE, th=0.03, sides=17); rings(m, G, (-0.22,), 0.066, 0.036, 0.02, LEATHER, 17); rings(m, G, (-0.07,), 0.062, 0.012, 0.018, TRIM, 17); rings(m, G, (-0.37,), 0.074, 0.013, 0.018, TRIM, 17)
+KNAVY = c(22, 42, 78)
+def _nt(b):
+    m = b.man; a = np.abs(np.arctan2(b.x, -b.y)); v = tone(b, KNAVY, 0.09, 40); e = 0.062 + 0.03 * ss(0.75, 1.0, b.z); sh = tone(b, c(190, 152, 136)) * (0.76 + 0.32 * ss(-0.7, 0.4, np.sin(b.x * 150))); v = np.where((b.ax < e + 0.01) & (b.y < 0), sh, v); gap = line(a - 1.31, 0.1 + 0.22 * ss(0.7, 0.86, b.z), 0.01) * (b.z > 0.5) * (b.ax < 0.34); rung = (np.abs(b.z - 0.68) < 0.016) | (np.abs(b.z - 0.6) < 0.016) | (np.abs(b.z - 0.53) < 0.012); v = mix(v, np.where(rung, v, sh), gap); v = mix(v, v * 0.35, line(np.abs(a - 1.31) - 0.11 - 0.22 * ss(0.7, 0.86, b.z), 0.012, 0.02) * (b.z > 0.5)); v = np.where((b.y < 0) & (b.z > 0.925 + 1.5 * b.ax) & (b.ax < 0.09), flesh(b), v); return np.where(b.z < m.HP.z + 0.19, _nl(b), v)
+def _nl(b):
+    v = tone(b, c(140, 62, 82), 0.13, 46); pk = (b.ax > 0.2) & (np.abs(b.y) < 0.11) & (b.z < 0.4) & (b.z > 0.27); v = np.where(pk, v * (0.55 + 0.6 * ss(-0.4, 0.6, np.sin(b.z * 160))), v); return mix(v, MT(b, *shine(204, 134, 50)), line(np.abs(b.y) - 0.11, 0.007) * (b.ax > 0.2) * (b.z < 0.4) * (b.z > 0.27))
+def _nf(b): v = tone(b, c(132, 78, 32), 0.06, 40); return mix(v, v * 0.4, ss(0.03, 0.02, b.z) + 0.6 * line(b.y - bh('foot.l').y + 0.1 - 0.6 * (b.z - 0.1), 0.004, 0.012))
+WHITEL = lambda b: cloth(b, c(206, 200, 186)) * (0.84 + 0.18 * np.sin(b.ax * 58 + 4 * np.sin(b.z * 13 + b.y * 9)))
+goblin('knot', 'knight', _, (WHITEL, _nt, booted(_nl, _nf, 0.2), lambda b: np.where(b.ax < bone_x('hand.l') + 0.12, mix(tone(b, c(98, 60, 112), 0.05, 50), cloth(b, c(50, 28, 60)), line(b.ax - bone_x('hand.l') - 0.115, 0.006)), flesh(b))), iris=(118, 112, 205), mark=faced((188, 132, 52), earpaint()), chin_=(0.46, 0.55, 0.36), face=(0.9, 0.92, 0.95), bare=True, bald=True, without=('Hair',), dye=dict(skin=((44, 78, 8), (128, 180, 34)), eyes=((40, 30, 90), (140, 130, 220))), VEST=lambda b: tone(b, KNAVY, 0.05, 40), CLOTH=WHITEL, KIT=c(222, 218, 208), STRAP=lambda b: tone(b, c(56, 58, 56)) * (1 - 0.5 * line(np.abs(b.z - b.man.HP.z - 0.205) - 0.045, 0.004)), SASH=c(34, 36, 38), TRIM=shine(210, 146, 54), FIN=((50, 20, 110), (130, 90, 210), (220, 190, 255)), LEATHER=c(104, 28, 44), SOLE=lambda b: tone(b, c(140, 84, 36), 0.05, 50))
+
+BEAM = 85; NAMES['BEAM'] = BEAM
+def _(m):      # Demolisher Engineer Blastwrench: a white leather waistcoat hooked in bronze, bronze plate to his fingertips, a green eyeglass that throws a beam, a ring in his nose, a wrench
+    CH, HP, hp = m.CH, m.HP, m.hp; tail(m, CORD, CORD); ears_(m, lambda t: 27 + 14 * t, 1.12, 1.0)
+    ring(m.bits, hp(0, 0.0, 0.075), V((0, -0.12, 1)), 0.146 * m.hs, 0.034, 0.016, SASH, 'head', sides=20)
+    d = V((-0.12, -1, 0.0)).normalized(); o = hp(-0.068, -0.12, 0.012); lathe(m, o, d, [(0, 0.062), (0.05, 0.068), (0.075, 0.074), (0.1, 0.072), (0.1, 0.055), (0.085, 0.05)], SASH, 'head', 14); m.ball(o + d * 0.088, (0.054, 0.02, 0.054), GLOW, 'head', d.to_track_quat('-Y', 'Z'), 0.9, 12, 8); lathe(m, o + d * 0.1, d, [(0, 0.05), (0.09, 0.056), (0.2, 0.064)], BEAM, 'head', 12); cord(m, [o + V((0.05, -0.02, 0.03)), hp(0.03, -0.17, 0.05), hp(0.1, -0.135, 0.055)], 0.013, SASH, 'head', n=6, sides=5); [m.ball(o + d * 0.05 + V((0.068 * math.sin(a), 0, 0.068 * math.cos(a))), 0.01, STRAP, 'head', g=1, seg=5, rings=3) for a in (0.6, 2.2, 3.8, 5.4)]
+    ring(m.bits, hp(0, -0.225, -0.062), V((0.1, -1, 0.35)), 0.026, 0.012, 0.01, METAL, 'head', sides=12)
+    o = m.HD + V((0, 0.03, -0.075)); n = 15; vs = []      # his collar, standing behind, open before
+    for h, r in ((0, 0.155), (0.085, 0.165)):
+        for i in range(n): a = 0.75 + (math.tau - 1.5) * i / (n - 1); k = h * (1 + 0.35 * abs(math.sin(a / 2)) + 0.18 * (i % 2 if h else 0)); vs += [o + V((r * math.sin(a), -r * math.cos(a), k)), o + V(((r - 0.016) * math.sin(a), -(r - 0.016) * math.cos(a), k))]
+    q = 2 * n; m.bits.add(vs, [(i * 2, i * 2 + 2, q + i * 2 + 2, q + i * 2) for i in range(n - 1)] + [(i * 2 + 3, i * 2 + 1, q + i * 2 + 1, q + i * 2 + 3) for i in range(n - 1)] + [(q + i * 2, q + i * 2 + 2, q + i * 2 + 3, q + i * 2 + 1) for i in range(n - 1)] + [(0, q, q + 1, 1), (2 * n - 2, 2 * n - 1, 2 * q - 1, 2 * q - 2)], VEST, [0.2] * q + [1.0] * q, 'chest')
+    for z in np.linspace(0.93, 0.565, 7):      # hooks and eyes down the front
+        p = m.front(0, z)
+        if p: m.ball(p + V((0, -0.016, 0)), (0.012, 0.012, 0.016), TRIM, 'chest', g=1, seg=5, rings=3); [m.tg(p + V((0.006 * s, -0.016, 0)), (s, -0.1, 0.35), 0.045, 0.012, TRIM, 'chest', rings=3, sides=4, bend=V((-s, 0, 1)), bendk=1.0) for s in (1, -1)]
+    flat_on(m, [(0, 0.96), (0, 0.75), (0, 0.53)], 0.007, TRIM, -1, 0.012, 9)
+    for s in (1, -1):      # bronze worked in knots at the collar, the seams
+        [cord(m, [(m.front((0.1 + a) * s, 0.965 + z) or CH) + V((0, -0.016, 0)) for a, z in L], 0.0075, TRIM, 'chest', n=9, sides=4) for L in (((-0.025, 0.03), (0.02, 0.02), (0.035, -0.015), (0.0, -0.025), (-0.01, 0.0), (0.02, 0.03)), ((0.045, 0.025), (0.005, -0.005), (-0.025, -0.04), (0.01, -0.05), (0.035, -0.03)))]
+        for i, z in enumerate((0.76, 0.71, 0.66, 0.61)): p, q = m.at(1.5 * s, z); p and m.ball(p + q * 0.008, (0.008, 0.03, 0.008), TRIM, 'chest', g=0.4, seg=5, rings=3)
+    m.belt(0.2, 0.125, STRAP, th=0.038); [m.belt(z, 0.012, CORD, th=0.043) for z in (0.143, 0.257)]; f = (m.front(0, HP.z + 0.2) or HP) + V((0, -0.05, 0)); m.ball(f, (0.094, 0.026, 0.06), FIN, 'hips', g=0.75, seg=14, rings=6); ring(m.bits, f + V((0, -0.01, 0)), V((0, -1, 0)), 0.05, 0.012, 0.01, FIN, 'hips', sides=12); [cord(m, [f + V((-0.05, -0.022, z)), f + V((0, -0.03, z * 1.2)), f + V((0.05, -0.022, z))], 0.007, TRIM, 'hips', n=5, sides=4) for z in (-0.02, 0.0, 0.02)]
+    for s, x in SIDES:
+        U, L, G, H = f'upperarm.{x}', f'lowerarm.{x}', f'lowerleg.{x}', f'hand.{x}'; u = bh(U)
+        m.shell(s, x, (0.05, 0, 0.03), (0.15, 0.17, 0.11), LEATHER, 0.5, 0.7, bone='chest', seg=12, rings=6); ring(m.bits, u + V((0.09 * s, 0, 0.01)), V((1 * s, 0, -0.35)), 0.15, 0.026, 0.018, METAL, 'chest', sides=11); m.cuff(U, 0.42, 0.7, 0.045, 0.04, LEATHER, th=0.022, sides=11); rings(m, U, (0.72,), 0.032, 0.024, 0.018, METAL, 11); m.cuff(U, 0.74, 1.0, 0.026, 0.02, LEATHER, th=0.02, sides=11)
+        m.cuff(L, 0.0, 0.85, 0.11, 0.062, LEATHER, th=0.028, sides=11); rings(m, L, (-0.02,), 0.1, 0.05, 0.026, LEATHER, 11); rings(m, L, (0.07, 0.86), 0.104, 0.022, 0.018, METAL, 11) if False else (rings(m, L, (0.09,), 0.098, 0.022, 0.018, METAL, 11), rings(m, L, (0.84,), 0.052, 0.024, 0.018, METAL, 17)); [m.ball(p, 0.014, METAL, L, g=1, seg=5, rings=3) for a in (-1.3, 1.3, 0.0) for p, q in (on_arm(m, L, 0.76, a, 0.07),)]
+        P = [on_arm(m, L, t, a, 0.1 - 0.03 * (t - 0.3)) for t, a in ((0.78, -0.75), (0.55, -0.72), (0.42, -0.4), (0.38, 0.0), (0.42, 0.4), (0.55, 0.72), (0.78, 0.75))]; cord(m, [p for p, q in P], 0.013, METAL, L, n=15, sides=5)      # the silver arch on the back of each gauntlet
+        h0, h1 = bh(H), bt(H); [m.ball(h0 + V((0.17 * s, 0.045 * j, 0.045)), (0.055, 0.021, 0.03), LEATHER, H, g=0.8, seg=6, rings=4) for j in (-1.4, -0.45, 0.5, 1.4)]; [m.ball(h0 + V((0.225 * s, 0.045 * j, 0.0)), (0.028, 0.021, 0.045), LEATHER, H, g=0.95, seg=6, rings=4) for j in (-1.4, -0.45, 0.5, 1.4)]
+        m.cuff(G, -0.32, 0.75, 0.07, 0.03, SOLE, th=0.03, sides=11); m.cuff(G, -0.4, 0.05, 0.082, 0.088, CLOTH, th=0.024, sides=11)
+    hl = m.staff(-0.24, 0.38, 0.032, METAL); [cord(m, [hl(0, 0.36, 0), hl(0.09 * s, 0.41, 0), hl(0.125 * s, 0.52, 0), hl(0.075 * s, 0.63, 0), hl(0.05 * s, 0.64, 0)], lambda t: 0.042 - 0.012 * t, METAL, 'hand.r', n=7, sides=5, flat=0.7) for s in (1, -1)]; ring(m.bits, hl(0, -0.29, 0), hl(0, 0, 1) - hl(0, 0, 0), 0.04, 0.035, 0.03, METAL, 'hand.r', sides=9); [ring(m.bits, hl(0, y, 0), hl(0, 1, 0) - hl(0, 0, 0), 0.032, 0.02, 0.008, STRAP, 'hand.r', sides=8) for y in (-0.14, -0.06, 0.02, 0.1)]
+    old = K.materials
+    def mats(form, parts, tex, kinds): K.materials = old; return old(form, parts, tex, {**kinds, '_beam_glow': ([BEAM], 0.7, 0.1)})      # (light is see-through)
+    K.materials = mats
+WLEA, BRZ = c(176, 180, 190), ((104, 44, 18), (206, 138, 72), (255, 226, 164))
+def _bronze(b): v = cloth(b, BRZ); n = b.noise(6.0, 2, 8); k = np.sin(b.ax * 24 + 5 * n + 2 * np.arctan2(b.y, b.z - 0.965)); return mix(v * (0.62 + 0.5 * ss(-0.7, 0.8, k)), rgb(255, 232, 178) * b.occ, ss(0.8, 1.0, k) * 0.55)
+def _et(b):
+    m = b.man; a = np.abs(np.arctan2(b.x, -b.y)); v = tone(b, WLEA, 0.0) * (0.92 + 0.09 * np.sin(b.z * 36 + 2.5 * np.cos(b.x * 13) + (b.y > 0) * 12 * b.ax + 5 * b.noise(4.0, 2, 7))); sd = line(a - 1.45, 0.3, 0.012) * (b.z < 0.86); v = mix(v, tone(b, c(138, 156, 170), 0.06, 40), sd); v = mix(v, cloth(b, c(172, 112, 50)), line(a - 1.14 - 0.02 * np.sin(b.z * 60), 0.016, 0.01) + line(a - 1.76 - 0.4 * (b.z > 0.86) * (b.z - 0.86) * 3, 0.016, 0.01)); nk = (b.y < 0) & (b.z > 0.935 + 0.9 * b.ax) & (b.ax < 0.09); e = line(b.z - 0.935 - 0.9 * b.ax, 0.009) * (b.y < 0) * (b.ax < 0.1); v = mix(np.where(nk, flesh(b), v), cloth(b, c(176, 114, 48)), e); return np.where(b.z < m.HP.z + 0.2, _el(b), v)
+def _el(b): v = tone(b, c(168, 170, 192), 0.12, 46); sl = line(b.y - 0.02, 0.014 * ss(0.0, 0.3, zz(b.z * 12))) * (b.ax > 0.2); return mix(v, cloth(b, c(76, 78, 98)), sl)
+def _earm(b): t = arm(b); g = np.arctan2(b.y, b.z - 0.965); v = _bronze(b); return np.where((t > 0.66) & (t < 1.05) & (np.abs(g) > 1.9), cloth(b, c(30, 34, 50)), v)
+def _ehand(b): u = b.ax - bone_x('hand.l'); v = _bronze(b); v = np.where(u < 0.06, cloth(b, c(150, 146, 156)), v); return mix(v, cloth(b, c(60, 28, 16)), line(np.mod(b.y * 21 + 0.5, 1) - 0.5, 0.06, 0.06) * (u > 0.1) + line(u - 0.06, 0.006) + line(u - 0.15, 0.007) + line(u - 0.21, 0.007))
+def _ef(b): v = tone(b, c(66, 68, 74), 0.08, 40); return mix(v, v * 0.4, ss(0.03, 0.02, b.z) + 0.6 * line(b.y - bh('foot.l').y + 0.1 - 0.6 * (b.z - 0.1), 0.004, 0.012))
+goblin('blastwrench', 'knight', _, (_earm, _et, booted(_el, _ef, 0.2), _ehand), iris=(230, 70, 215), mark=faced((188, 132, 52), earpaint((1.05, 0.85, 0.6))), face=(1.0, 0.95, 0.95), bare=True, bald=True, without=('Hair',), glow=(GLOW,), dye=dict(skin=((36, 58, 6), (108, 140, 34)), eyes=((90, 20, 90), (230, 90, 220))), HAIR=c(74, 26, 28), GLOW=lambda b: mix(rgb(50, 190, 5), rgb(130, 245, 50), ss(0.4, 1.0, b.g)) * one(b), BEAM=((70, 200, 30), (120, 250, 60), (190, 255, 130)), LEATHER=_bronze, CLOTH=lambda b: tone(b, c(138, 92, 30)), VEST=lambda b: mix(tone(b, WLEA), cloth(b, c(170, 104, 48)), ss(0.7, 0.9, b.g + 0.2 * b.noise(9.0, 2, 4))), SASH=lambda b: tone(b, c(136, 142, 150)), STRAP=lambda b: tone(b, c(98, 86, 72), 0.04, 60), CORD=c(80, 62, 50), METAL=shine(176, 182, 194), TRIM=shine(196, 128, 54), FIN=shine(206, 134, 40), SOLE=lambda b: tone(b, c(70, 72, 78), 0.06, 50))
 
 def _(m):      # Pamela Redpath, a child: a pinafore with a sunflower worked on it over a white blouse, a rope for a belt, two red bunches, barefoot
     import bmesh; CH, HP, HD, hp = m.CH, m.HP, m.HD, m.hp
@@ -678,6 +977,399 @@ def onu():      # Onu, on the body Tendris has: an ancient of Darkshore in autum
         return p.layer(bk, ((M.SHELL, cut), (M.FUR, lf), (M.SPIKE, wd), (M.LEG, wd * 0.9), (RUST, mix(rgb(52, 50, 16), rgb(118, 114, 44), p.g) * (0.55 + 0.45 * p.occ)), (SKULLS, rgb(200, 184, 130) * one(p)), (GEMS, rgb(60, 38, 66) * (0.6 + 0.4 * p.occ)), (TABARD, rgb(122, 100, 84) * (0.55 + 0.45 * p.occ)), (LAMP, mix(rgb(70, 170, 200), rgb(24, 40, 50), ss(0.3, 0.0, np.abs(np.sin(28 * np.hypot((p.ax - 1.33), (p.z - 2.66)) + np.arctan2(p.z - 2.66, p.ax - 1.33)))) * 0.8)), (M.MOUTH, rgb(12, 9, 9) * one(p)), (EYE, rgb(90, 220, 255) * one(p))))
     vary('lairbeasts', lambda M: M.tendris(), dress, paint, drop, ('EYE', LAMP), 0.6, outfliers.Own)
 LAMP = 81
+
+# ---- Inside the dungeons and raids (scripts/zone-people/z.json) ----
+def stood(f):      # one who only stands and walks: his kind's other clips are let go before they're written
+    def make():
+        fin = K.export
+        def export(*a, **k): [bpy.data.actions.remove(x) for x in list(bpy.data.actions) if x.name.split('.')[0] not in CLIPS]; return fin(*a, **k)
+        K.export = export
+        try: f()
+        finally: K.export = fin
+    FORMS[f'zp_{f.__name__}'] = make; return f
+def seerbody(name, hood=False):      # a Broken as Akama is built: his long face, crest and ears, the feelers at his chin and down his back, banded in turquoise, spurs at his elbows, three toes and three claws
+    from kinds import stand
+    m = stand('broken', name); tg, HP, CH, HD = m.tg, m.HP, m.CH, m.HD
+    def sculpt(hb):
+        hb(0, 0.03, 0.06, 0.15, 0.92, 1.1, 1.05); hb(0, -0.08, -0.05, 0.11, 0.95, 1.0, 1.0); hb(0, -0.13, -0.09, 0.085, 1.05, 1.0, 0.75); hb(0, -0.17, 0.0, 0.03, 1, 1, 1.7); hb(0, -0.09, 0.15, 0.085, 1.1, 0.8, 1.0)
+        for s in (1, -1): hb(0.065 * s, -0.14, 0.055, 0.042, 1.5, 0.9, 0.6, rot=rot((0, 1, 0), 0.25 * s)); hb(0.065 * s, -0.185, 0.02, 0.032, neg=True, stiff=3)
+        hb(0, -0.215, -0.095, 0.045, 1.5, 1.0, 0.4, neg=True, stiff=4)
+    m.head((0, -0.14, 0.13), sculpt, 1.12); hp = m.hp; m.eyes(0.066, 0.02, (0.034, 0.015, 0.018), -0.25)
+    for s in (1, -1):
+        tg(hp(0.15 * s, 0.02, 0.03), (0.85 * s, 0.4, 0.6), 0.2, 0.06, HEAD, flat=0.4, rings=6, bend=V((0, 0.2, 0.8)), bendk=0.5)
+        if not hood: [tg(hp(0.055 * s, 0.03 + 0.05 * i, 0.17 - 0.03 * i), (0.2 * s, 1, 0.45 - 0.2 * i), 0.15, 0.05, HEAD, flat=0.5, rings=4) for i in range(3)]
+    if not hood: [tg(hp(0, -0.02 + 0.07 * i, 0.19 - 0.035 * i), (0, 1, 0.45 - 0.2 * i), 0.19, 0.055, HEAD, flat=0.6, rings=5) for i in range(3)]
+    for x, y, L, bend in ((0.035, -0.17, 0.27, 0.1), (0.13, -0.09, 0.68, 0.4), (-0.035, -0.17, 0.27, -0.1), (-0.13, -0.09, 0.68, -0.4)):
+        o = hp(x, y, -0.13); tg(o, (bend, -0.3, -1), L, 0.034, FIN, bend=V((-bend * 0.75, -0.15, 0)), bendk=0.6, rings=9, profile=lambda t: 1 - 0.65 * t); [ring(m.bits, o + V((bend * t * L * 0.8, -0.3 * t * L, -t * L * 0.93)), V((bend, -0.3, -1)), 0.032, w, 0.012, q, 'head', sides=8) for t, w, q in (((0.2, 0.035, GEMS), (0.27, 0.014, TRIM), (0.55, 0.018, GEMS)) if L > 0.4 else ((0.3, 0.03, GEMS),))]
+    b_ = m.at(math.pi, CH.z + 0.0)[0] or CH
+    for x, L in ((-0.15, 0.9), (0.0, 1.08), (0.15, 1.0)):
+        o = b_ + V((x, 0.0, -0.02)); tg(o + V((0, -0.04, -0.03)), (0.6 * x, 1, 0.35), 0.15, 0.075, FIN, 'chest', rings=4, sides=5); tg(o, (0.5 * x, 0.6, -1), L, 0.05, FIN, 'chest', rings=11, bend=V((0.5 * x, 0.75, -0.1)), bendk=0.6, profile=lambda t: 1 - 0.75 * t); [ring(m.bits, o + V((0.5 * x, 0.65, -0.92)) * L * t * 0.93, V((0.5 * x, 0.65, -1)), 0.05 * (1 - 0.5 * t), w, 0.013, q, 'chest', sides=8) for t, w, q in ((0.09, 0.045, GEMS), (0.14, 0.018, TRIM), (0.045, 0.018, TRIM), (0.42, 0.035, GEMS), (0.47, 0.014, TRIM))]
+    for s, x in SIDES: c_, d, r_ = m.on(f'lowerarm.{x}', 0.02); tg(c_ + V((0, r_ * 0.6, 0.01)), (0, 0.8, 0.75), 0.24, 0.085, HEAD, f'lowerarm.{x}', rings=5)
+    m.claws(0.15, 0.055, 3, 0.1); m.toeclaws(0.1, 0.06, 3); return m
+def seerskin(m, b):      # lilac above, deep purple at the hands, the feet and down the back, the muscles of his breast and belly shaded
+    lo, hi = C3(b, ((40, 20, 56), (84, 51, 104), (126, 88, 146)), 4.0), C3(b, ((96, 70, 108), (164, 134, 168), (208, 184, 208)), 4.0); k = ss(bh('lowerarm.l').x - 0.12, bh('lowerarm.l').x + 0.14, b.ax) * 0.95 + ss(m.CH.z - 0.05, m.HP.z + 0.1, b.z) * (0.45 + 0.5 * (b.y > 0.05)) * (b.ax < 0.5) + 0.3 * ss(m.HD.z + 0.05, m.CH.z, b.z) * (b.y > 0.1) * (b.ax < 0.5); k = np.where(b.z < m.HP.z - 0.1, 1.0, k); sk = mix(hi, lo, np.clip(k, 0, 1))
+    z = b.z - m.CH.z; f = (b.y < 0) * (b.ax < 0.34); d = line(b.x, 0.004, 0.03) * ss(0.12, 0.05, z) * 0.7 + line(z + 0.07 - 0.35 * b.ax ** 2 + 0.02 * np.cos(b.ax * 20), 0.006, 0.035) * (b.ax < 0.27) + 0.55 * sum(line(z + q + 0.1 * b.ax, 0.004, 0.025) for q in (0.18, 0.27, 0.36)) * ss(0.15, 0.1, b.ax); sk = sk * (1 - 0.3 * np.clip(d * f, 0, 1))
+    return sk, lo, hi
+def seerlayers(m, b, sk, lo, hi): z = (b.z - m.HC.z) / m.hs; hd = mix(hi * 0.97, lo * 1.15, ss(0.02, -0.13, z) * 0.6 + 0.6 * ss(0.14, 0.22, b.ax)); hd = mix(hd, lo * 0.5, np.clip(1.4 * np.exp(-(((b.ax - 0.074) / 0.05) ** 2 + ((z - 0.02) / 0.032) ** 2)), 0, 1) * (b.front > 0.1) * 0.8); hd = mix(hd, lo * 0.55, line(z + 0.096, 0.006, 0.008) * (b.ax < 0.09) * (b.front > 0)); return ((LEGS, lo), (HEAD, hd), (FIN, lo * 0.86), (GEMS, C3(b, ((20, 92, 96), (80, 186, 190), (176, 240, 236)))), (CLAW, mix(lo, b.horn(rgb(110, 58, 26), rgb(196, 126, 70), rgb(236, 190, 130)), ss(0.35, 0.6, b.g))), (EYE, rgb(90, 225, 255) * one(b)))
+def vein(b, f, dark, lit, hot, seed=3): v = np.abs(b.noise(f, 2, seed) - 0.5); w = ss(0.055, 0.02, v); return mix(mix(C3(b, dark, 7.0), rgb(*lit) * one(b), w), rgb(*hot) * one(b), ss(0.022, 0.006, v))      # rock split by light
+def gauntlet(m, rim, band, seam):      # the great drum of a bracer: a rolled mouth wide of the elbow, a waist of split stone, a second roll at the wrist
+    for s, x in SIDES:
+        a, b = f'lowerarm.{x}', 14; m.cuff(a, 0.12, 0.95, 0.08, 0.075, band, th=0.05, sides=b); [rings(m, a, (t,), o, h, 0.04, rim, b) for t, o, h in ((0.1, 0.085, 0.1), (0.98, 0.07, 0.085))]; rings(m, a, (0.2, 0.88), 0.088, 0.022, 0.012, seam, b); rings(m, a, (0.0,), 0.075, 0.03, 0.02, rim, b)
+def kilted(m, b): a = np.arctan2(b.x, -(b.y - m.HP.y)); return a, np.abs(a), np.clip(b.g, 0, 1)      # where on the kilt: round it, and up it from the hem
+def threeply(m, wood, tape, end):      # a staff of three crooked lengths of wood, the ends lapped and bound in blue tape, more of it at the foot
+    hl = N.slot('r'); ax = hl(0, 1, 0) - hl(0, 0, 0); P = [((-0.02, -0.9), (0.0, -0.6), (0.03, -0.3)), ((-0.015, -0.42), (0.015, 0.0), (-0.01, 0.42)), ((0.03, 0.3), (0.012, 0.7), (0.035, 1.08))]
+    [cord(m, [hl(x, y, 0) for x, y in q], lambda t, k=k: 0.031 - 0.004 * t * (k == 2), wood, 'hand.r', n=8, sides=7) for k, q in enumerate(P)]
+    for y0, n in ((-0.43, 4), (0.29, 4)): [ring(m.bits, hl(0.008, y0 + 0.045 * i, 0), ax + V((0.03 * (-1) ** i, 0, 0.03)), 0.036, 0.04, 0.016, tape, 'hand.r', sides=9, bulge=0.004) for i in range(n)]
+    [ring(m.bits, hl(-0.018, -0.88 + 0.045 * i, 0), ax, 0.028, 0.038, 0.01, tape, 'hand.r', sides=8) for i in range(3)]; m.ball(hl(0.035, 1.08, 0), (0.028, 0.028, 0.02), end, 'hand.r', g=0.8, seg=7, rings=4)
+
+@stood
+def olum():      # Seer Olum of the Ashtongue, held in Serpentshrine Cavern: bare-breasted, a dome of blue crystal in bronze on either shoulder, bound wrists, a kilt hung with chains and garnets, its hem furred
+    m = seerbody('Olum'); tg, HP = m.tg, m.HP
+    for s, x in SIDES:
+        u = bh(f'upperarm.{x}'); w = lambda a, y, z: u + V((a * s, y, z)); n = 11      # the plate standing by his neck, arched, a rolled edge to it
+        A = [(-0.3, -0.06), (-0.34, 0.1), (-0.27, 0.27), (-0.13, 0.4), (0.0, 0.47), (0.13, 0.4), (0.27, 0.27), (0.34, 0.1), (0.3, -0.06)]; out = [w(-0.03 - 0.1 * z, y, z) for y, z in A]; mid = [w(0.07 - 0.02 * z, y * 0.72, 0.02 + z * 0.74) for y, z in A]; bk = [p - V((0.05 * s, 0, 0)) for p in out]; k = len(A)
+        m.bits.add(out + mid + bk + [w(0.05, 0, 0.12)], [f if s > 0 else f[::-1] for i in range(k - 1) for f in ((i, i + 1, k + i + 1, k + i), (2 * k + i + 1, 2 * k + i, i, i + 1)[::-1] if False else (i + 1, i, 2 * k + i, 2 * k + i + 1), (k + i, k + i + 1, 3 * k))] + [tuple(range(2 * k, 3 * k)) if s < 0 else tuple(range(3 * k - 1, 2 * k - 1, -1))], PLATE, 0.55, 'chest'); cord(m, out, 0.026, TRIM, 'chest', n=17, sides=5); cord(m, mid, 0.017, TRIM, 'chest', n=13, sides=5)
+        K.ellipsoid(m.bits, w(0.14, 0, 0.19), (0.19, 0.24, 0.215), LAMP, 'chest', rot=rot((0, 1, 0), 0.35 * s), seg=9, rings=6, g=0.8)
+        for a in np.linspace(-1.35, 1.35, 9): tg(w(0.16 + 0.17 * math.cos(a), 0.25 * math.sin(a), 0.12), (0.5 * math.cos(a) * s, 0.5 * math.sin(a), 1), 0.1, 0.055, STRAP, 'chest', rings=3, sides=4)      # the dark teeth that hold it
+        m.shell(s, x, (0.13, 0, -0.03), (0.28, 0.33, 0.12), PLATE, 0.3, 0.45, bone='chest', seg=16, rings=7); m.shell(s, x, (0.17, 0, -0.085), (0.285, 0.31, 0.1), RUST, 0.38, 0.6, bone='chest', seg=16, rings=6); q_ = [w(0.1 + 0.29 * math.cos(a), 0.34 * math.sin(a), 0.055 - 0.1 * math.cos(a)) for a in np.linspace(-1.7, 1.7, 9)]; cord(m, q_, 0.02, TRIM, 'chest', n=17, sides=5)
+        [tg(w(0.27, 0.2 * j, -0.02), (0.9 * s, 0.75 * j, -0.05), 0.24, 0.1, PLATE, 'chest', flat=0.4, rings=5, bend=V((0, 0, 1)), bendk=0.8) for j in (-1, 0, 1)]; tg(w(0.03, -0.29, -0.02), (0.1 * s, -0.5, -1), 0.2, 0.08, TRIM, 'chest', rings=5); tg(w(0.03, 0.3, -0.02), (0.1 * s, 0.4, -1), 0.17, 0.08, PLATE, 'chest', rings=5)
+        m.cuff(f'lowerarm.{x}', 0.3, 1.0, 0.03, 0.03, VEST, th=0.028, sides=16); [rings(m, f'lowerarm.{x}', (t,), 0.036, h, 0.016, q, 16) for t, h, q in ((0.33, 0.045, VEST), (0.42, 0.016, TRIM), (0.86, 0.016, TRIM), (0.96, 0.045, VEST))]
+    m.belt(0.12, 0.13, SASH, th=0.045); f = m.front(0, HP.z + 0.12) or HP; m.bits.add([f + V((a * 0.11, -0.065 - 0.012 * (abs(a) < 1), z * 0.08)) for z in (-1, 1) for a in (-1, -0.8, 0.8, 1)], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6)], BONE, 0.7, 'hips'); [m.ball(f + V((0.03 * s, -0.08, 0.01)), (0.02, 0.012, 0.034), LEATHER, 'hips', seg=7, rings=5) for s in (1, -1)]
+    m.skirt(HP.z + 0.1, 0.19, 0.3, 0.425, CLOTH, wave=0.035, folds=11, legs=0.8, rows=9, n=36)      # the fur at its hem, tuft by tuft
+    for i in range(46): a = math.tau * i / 46; k = 0.425 * (1 + 0.035 * math.sin(a * 11)); tg(V((math.sin(a) * k, -math.cos(a) * k, 0.25)), (0.3 * math.sin(a) + 0.2 * (-1) ** i, -0.3 * math.cos(a), -1), 0.095 + 0.015 * (i % 3), 0.085, FUR, 'hips', rings=3, sides=5, flat=0.6, profile=lambda t: 1 - 0.75 * t * t)
+    rr = lambda z: 0.3 + 0.125 * (HP.z + 0.1 - z) / (HP.z - 0.09); c = lambda t, z, o=0.02: V((math.sin(t) * (rr(z) + o), -math.cos(t) * (rr(z) + o), z))      # two chains slung across the front
+    for z0, sag, r, n in ((HP.z - 0.2, 0.07, 0.036, 11), (HP.z - 0.25, 0.14, 0.018, 17)):
+        for i in range(n): t = -0.95 + 1.9 * i / (n - 1); p = c(t, z0 + sag * (t / 0.95) ** 2 - sag * 0.5); q = c(t + 0.05, z0 + sag * ((t + 0.05) / 0.95) ** 2 - sag * 0.5) - p; e = q.normalized().cross(V((math.sin(t), -math.cos(t), 0))) if i % 2 else V((math.sin(t), -math.cos(t), 0)); ring(m.bits, p, e, r, r * 0.55, r * 0.5, METAL, 'hips', sides=6)
+    N.panel(m.bits, [c(0, HP.z + 0.08, 0.02), c(0, HP.z - 0.04, 0.02), c(0, HP.z - 0.17, 0.025)], 0.1, 0.014, LEATHER, 'hips', taper=0.95); [m.ball(c(a, HP.z + dz, o), (k, 0.022, k * 1.4), q, 'hips', rot((0, 0, 1), a), g=0.9, seg=8, rings=5) for a, dz in ((-0.68, 0.0), (0.68, 0.0), (-0.52, -0.13), (0.52, -0.13)) for q, k, o in ((METAL, 0.042, 0.0), (GLOW, 0.028, 0.009))]
+    def paint(b):
+        sk, lo, hi = seerskin(m, b); a, aa, t = kilted(m, b); front = aa < 1.15
+        blue = C3(b, ((20, 18, 32), (54, 50, 78), (92, 88, 120)), 4.0) * (0.72 + 0.35 * (np.abs(np.sin(a * 9)) > 0.2)); red = C3(b, ((40, 10, 12), (92, 27, 27), (134, 58, 52)), 5.0); brown = C3(b, ((34, 26, 22), (82, 66, 56), (124, 104, 90)), 5.0) * (0.8 + 0.25 * np.sin(t * 90 + 3 * np.sin(a * 4)))
+        up = np.where(front, mix(np.where(aa > 0.36 + 0.55 * (1 - t), red, blue), C3(b, ((60, 50, 44), (120, 106, 94), (170, 156, 140)), 9.0), (b.noise(5.0, 2, 4) > 0.52) * (t < 0.72) * (aa < 0.8) * 0.75), np.where(np.sin(t * 19 - 1.2) > 0.25, red, brown)); cl = np.where(t > 0.44, up, blue); cl = mix(cl, rgb(120, 150, 196) * b.occ, line(t - 0.4, 0.006, 0.008) * 0.8 + line(t - 0.26, 0.008, 0.008)); cl = np.where((np.abs(t - 0.46) < 0.025) & ~front, red, cl)
+        band = t < 0.235; cl = np.where(band, C3(b, ((34, 26, 24), (80, 64, 56), (118, 98, 86)), 6.0), cl); u = np.mod(a / math.tau * 14, 2); lx, lz = (np.mod(a / math.tau * 14, 1) - 0.5) * 1.0, (t - 0.145) * 5.6; di = np.where(u < 1, np.abs(lx) * 1.25 + np.abs(lz), np.hypot(lx * 1.5, lz)); cl = np.where(band & (di < 0.42), rgb(200, 176, 150) * b.occ, cl); cl = np.where(band & (di < 0.31), rgb(150, 34, 40) * b.occ, cl); cl = np.where(band & (di < 0.13), rgb(236, 128, 116) * b.occ, cl)
+        w = b.z * 0 + np.sin(np.arctan2(b.x, -b.y) * 26 + 2.4 * np.sin((b.z - m.HP.z) * 70)); w = (b.z - m.HP.z - 0.12) / 0.05; ph = np.arctan2(b.x, -b.y) * 11; w = np.minimum(np.abs(w - 0.7 * np.sin(ph)), np.abs(w + 0.7 * np.sin(ph * 1.0 + 0.6 * np.sin(ph * 2)))); sash = mix(C3(b, ((66, 12, 5), (138, 34, 12), (186, 70, 30))), rgb(234, 138, 40) * b.occ, ss(0.32, 0.14, w) * 0.9); ga = np.arctan2(b.y, b.z - 1.0); q0 = (b.ax - bh('lowerarm.l').x) / (bh('hand.l').x - bh('lowerarm.l').x); sw = np.minimum(np.abs((q0 - 0.64) / 0.16 - 0.75 * np.sin(ga * 6)), np.abs((q0 - 0.64) / 0.16 + 0.75 * np.sin(ga * 6))); scroll = mix(C3(b, ((62, 8, 12), (132, 26, 30), (176, 62, 54))), rgb(214, 92, 58) * b.occ, ss(0.32, 0.12, sw)); L_ = bh('lowerarm.l').x; W_ = bh('hand.l').x; q = (b.ax - L_) / (W_ - L_); wr = np.where((q > 0.44) & (q < 0.84), scroll, C3(b, ((86, 48, 14), (184, 122, 50), (228, 176, 94))))
+        pl = mix(MT(b, (34, 26, 12), (134, 100, 44)), rgb(52, 34, 14) * b.occ, ss(0.12, 0.05, np.abs(np.sin(b.y * 16) * np.cos(b.z * 19 + 6 * b.ax))) * 0.55); ice = mix(rgb(40, 108, 190), rgb(208, 240, 255), ss(0.35, 0.75, b.noise(6.0, 2, 5)) * 0.8 + 0.3 * ss(0.3, 0.9, b.up)); ice = mix(ice, rgb(240, 252, 255), ss(0.05, 0.015, np.abs(b.noise(5.0, 1, 9) - 0.5)) * 0.8)
+        return b.layer(sk, (*seerlayers(m, b, sk, lo, hi), (CLOTH, cl), (SASH, sash), (VEST, wr), (PLATE, pl), (TRIM, MT(b, (74, 62, 32), (212, 192, 130))), (RUST, C3(b, ((44, 8, 6), (112, 26, 20), (160, 60, 46)))), (STRAP, C3(b, ((12, 12, 14), (34, 34, 38), (70, 70, 76)))), (LAMP, ice * one(b)), (BONE, C3(b, ((84, 74, 58), (152, 138, 110), (196, 184, 156)))), (LEATHER, C3(b, ((40, 34, 30), (92, 82, 72), (136, 122, 108)))), (METAL, MT(b, (60, 62, 70), (196, 200, 210))), (FUR, HR3(b, ((62, 52, 42), (128, 112, 92), (182, 166, 142)))), (GLOW, mix(rgb(120, 22, 14), rgb(255, 130, 84), b.up * 0.5 + 0.5) * one(b))))
+    m.paint(form_(), paint, glow=[EYE, LAMP], strength=0.7)
+
+@stood
+def kanai():      # Seer Kanai: a hood worked in rose-pink runes, a dark tunic set with teeth, shoulders and drums of bracers of rock split by fire, great teeth round the hem of his kilt
+    m = seerbody('Kanai', True); tg, HP, CH, HD, hp = m.tg, m.HP, m.CH, m.HD, m.hp
+    vs, gs, fs = [], [], []; n = 15; Z = ((-0.2, 0.19), (-0.1, 0.19), (0.0, 0.186), (0.09, 0.178), (0.165, 0.135), (0.215, 0.05))
+    for k in (1.0, 0.9):
+        for i, (z, r_) in enumerate(Z):
+            o = 0.62 * (1 - 0.38 * max(0, i - 2))
+            for j in range(n): a = o + (math.tau - 2 * o) * j / (n - 1); vs.append(hp(math.sin(a) * r_ * k, 0.0 - math.cos(a) * r_ * k * 1.16 - (0.03 if i > 3 else 0), z * (1 if k == 1 else 0.96))); gs.append(0.5)
+    q = n * 6; m.bits.add(vs, [f for i in range(5) for j in range(n - 1) for a, b_ in ((i * n + j, (i + 1) * n + j),) for f in ((a, a + 1, b_ + 1, b_), (q + a, q + b_, q + b_ + 1, q + a + 1))] + [(i * n + j, (i + 1) * n + j, q + (i + 1) * n + j, q + i * n + j) for i in range(5) for j in (0, n - 1)] + [(75 + j, 76 + j, q + 76 + j, q + 75 + j) for j in range(n - 1)], KIT, gs, 'head'); tg(hp(0, 0.15, 0.16), (0, 1, 0.1), 0.15, 0.13, KIT, 'head', flat=0.5, rings=4)
+    m.ball(hp(0, 0.02, 0.165), (0.135 * m.hs, 0.15 * m.hs, 0.075 * m.hs), KIT, 'head', g=0.5, seg=14, rings=8); [cord(m, [hp(math.sin(a) * 0.186 * s, -math.cos(a) * 0.218, z) for a, z in ((0.0, 0.12), (0.45, 0.075), (0.75, 0.0), (0.85, -0.1), (0.85, -0.2))], 0.017, STRAP, 'head', n=11, sides=5) for s in (1, -1)]
+    lathe(m, HD + V((0, -0.03, -0.14)), (0, -0.3, 1), [(0, 0.37), (0.06, 0.355), (0.17, 0.25), (0.25, 0.19), (0.21, 0.14)], CUFF, 'chest', 18); tg((m.front(0, CH.z + 0.12) or CH) + V((0, -0.01, 0.06)), (0, -0.05, -1), 0.27, 0.26, CUFF, 'chest', flat=0.2, rings=5); tg((m.at(math.pi, CH.z + 0.12)[0] or CH) + V((0, 0.02, 0.06)), (0, 0.05, -1), 0.24, 0.24, CUFF, 'chest', flat=0.2, rings=5)
+    for z in (0.06, -0.06, -0.18, -0.3):      # the teeth sewn on his tunic
+        for a in (0.42, 0.95, math.pi - 0.95, math.pi - 0.45) if z != -0.3 else (0.5, math.pi - 0.5):
+            for s in (1, -1): p, w = m.at(a * s, CH.z + z); p and abs(p.x) < 0.36 and tg(p, V((w.x * 0.5 - 0.6 * s * (a < 1.5), w.y * 0.5, -0.75)), 0.1, 0.034, BONE, 'chest' if z > -0.2 else 'spine', rings=4, sides=5, bend=V((-0.5 * s, 0, 0.4)), bendk=0.8)
+    for s, x in SIDES:
+        u = bh(f'upperarm.{x}'); w = lambda a, y, z: u + V((a * s, y, z)); m.shell(s, x, (0.13, 0, 0.09), (0.25, 0.3, 0.18), PLATE, 0.45, 0.5, bone='chest', seg=11, rings=7); m.shell(s, x, (0.22, 0, -0.02), (0.22, 0.29, 0.13), PLATE, 0.6, 0.5, bone='chest', seg=11, rings=6)
+        for a, y, z, dx, dy, dz, L, wd in ((0.12, 0.02, 0.2, 0.15, 0, 1, 0.32, 0.12), (0.22, -0.15, 0.13, 0.45, -0.3, 1, 0.24, 0.1), (0.22, 0.17, 0.13, 0.45, 0.35, 1, 0.24, 0.1), (0.34, 0.0, 0.08, 1, 0, 0.7, 0.28, 0.11), (0.36, -0.18, -0.02, 1, -0.4, 0.1, 0.2, 0.1), (0.36, 0.18, -0.02, 1, 0.4, 0.1, 0.2, 0.1)): tg(w(a, y, z), (dx * s, dy, dz), L, wd, BASKET, 'chest', rings=4, sides=5, profile=lambda t: 1 - t)
+        A = [w(-0.13, y, z) for y, z in ((-0.23, -0.1), (-0.25, 0.14), (-0.13, 0.27), (0.13, 0.27), (0.25, 0.14), (0.23, -0.1))]; B = [p + V((0.13 * s, 0, 0)) for p in A]; k = 6; m.bits.add(A + B, [f if s > 0 else f[::-1] for i in range(5) for f in ((i, k + i, k + i + 1, i + 1),)] + [tuple(range(6))[::s] if s > 0 else tuple(range(6))[::-1], tuple(range(6, 12))[::-1] if s > 0 else tuple(range(6, 12))], TRIM, 0.6, 'chest'); [cord(m, [p + V((o_ * s, 0, 0.004)) for p in A], 0.016, TRIM, 'chest', n=11, sides=5) for o_ in (0.0, 0.065, 0.13)]      # the scrolled stone it's set in
+    gauntlet(m, TRIM, WRAPS, SASH); m.belt(0.12, 0.1, LEATHER, th=0.04); [m.belt(z, 0.022, SASH, th=0.055) for z in (0.07, 0.17)]
+    for a0 in (0, math.pi):      # the arch of gold at the belt's middle, before and behind
+        p, w_ = m.at(a0, HP.z + 0.13); p = (p or HP) + w_ * 0.05; r_ = V((w_.y, -w_.x, 0)); cord(m, [p + r_ * (0.15 * math.cos(t)) + V((0, 0, -0.05 + 0.17 * math.sin(t))) for t in np.linspace(0, math.pi, 9)], 0.02, SASH, 'hips', n=17, sides=5); m.ball(p + V((0, 0, 0.03)), (0.11, 0.02, 0.09) , LEATHER, 'hips', g=0.5); [cord(m, [p + w_ * 0.02 + r_ * a + V((0, 0, z)) for a, z in P], 0.011, SASH, 'hips', n=7, sides=4) for P in (((-0.07, -0.04), (-0.03, 0.05), (0, 0.09)), ((0.07, -0.04), (0.03, 0.05), (0, 0.09)), ((-0.05, 0.0), (0, -0.03), (0.05, 0.0)))]; tg(p + V((0, 0, -0.06)), w_ * 0.4 + V((0, 0, -1)), 0.22, 0.1, RUST, 'hips', flat=0.35, rings=4)
+    m.skirt(HP.z + 0.1, 0.17, 0.3, 0.425, CLOTH, wave=0.03, folds=9, legs=0.8, rows=9, n=36)
+    for i in range(15):      # the great teeth, laid flat on it, points up, the greatest before
+        a = math.tau * i / 15; O_, T_ = V((math.sin(a), -math.cos(a), 0)), V((math.cos(a), math.sin(a), 0)); w = 0.115 if i == 0 else 0.072; L = 0.2 if i % 2 == 0 else 0.165; q = lambda u, z, o: O_ * (0.432 - 0.12 * z + o) + T_ * u + V((0, 0, 0.195 + z)); E_ = [(-w * 0.6, 0.0), (w * 0.6, 0.0), (w, 0.07), (w * 0.62, L * 0.7), (0.0, L), (-w * 0.62, L * 0.7), (-w, 0.07)]
+        m.bits.add([q(u, z, 0.0) for u, z in E_] + [q(u * 0.55, 0.02 + z * 0.8, 0.034) for u, z in E_], [(j, (j + 1) % 7, 7 + (j + 1) % 7, 7 + j) for j in range(7)] + [tuple(range(7, 14))], BONE, [0.2 + z * 2 for u, z in E_] + [0.6] * 7, 'hips')
+    threeply(m, WOOD, SHELL_, METAL)
+    def paint(b):
+        sk, lo, hi = seerskin(m, b); a, aa, t = kilted(m, b); LAVA = ((22, 8, 8), (62, 24, 20), (104, 50, 40)); navy = C3(b, ((9, 10, 20), (28, 28, 50), (58, 58, 84)), 4.0); navy = navy * (0.72 + 0.4 * np.abs(np.sin(np.arctan2(b.x, -b.y) * 11 + 2 * np.sin(b.z * 8))) ** 0.6)
+        tunic = (b.z > m.HP.z) & (b.z < HD.z + 0.02) & (b.ax < bh('upperarm.l').x + 0.03); body = np.where(tunic, mix(navy, C3(b, ((30, 34, 48), (72, 78, 98), (112, 118, 138))), line(b.x, 0.05, 0.03) * (np.sin(b.z * 60) > 0) * 0.6), sk)
+        fire = vein(b, 7.5, LAVA, (208, 74, 12), (255, 196, 60)); cl = np.where(t > 0.62 + 0.03 * np.sin(a * 6), navy, fire); cl = np.where(t < 0.36 + 0.02 * np.sin(a * 9), C3(b, ((24, 6, 8), (64, 22, 22), (100, 44, 40)), 7.0), cl); shape = np.abs(aa - 0.0) < 0.1 * ss(0.95, 0.7, t); cl = np.where((t > 0.6) & (np.abs(aa - 0.17) < 0.07 * np.sin(np.clip((t - 0.6) / 0.26, 0, 1) * math.pi)), rgb(176, 158, 74) * b.occ, cl)
+        rune = ss(0.35, 0.15, np.abs(np.sin(b.z * 46 + 3 * np.sin(np.arctan2(b.x, -b.y) * 9)))) * (np.abs(np.arctan2(b.x, -(b.y - m.HC.y))) < 1.25) * (b.y < m.HC.y); hood = mix(C3(b, ((26, 14, 24), (70, 44, 62), (108, 78, 96)), 4.0), rgb(236, 120, 214) * one(b), rune * 0.85); L_ = bh('lowerarm.l').x; W_ = bh('hand.l').x; stone = mix(C3(b, ((62, 60, 50), (138, 134, 114), (190, 186, 164)), 6.0), rgb(172, 156, 60) * b.occ, (np.sin(np.arctan2(b.y, b.z - 1.0) * 20) > 0) * (np.abs(b.ax - L_ - 0.02) < 0.05) * 0.7); stone = mix(stone, stone * 0.5, line(np.sin(b.y * 22 + 2 * np.sin(b.z * 24)), 0.12, 0.1) * (b.ax < L_ - 0.1) * 0.6)
+        tip = ss(0.45, 0.9, b.g); rock = vein(b, 7.0, LAVA, (206, 84, 14), (255, 206, 60), 7); spk = mix(vein(b, 5.0, LAVA, (206, 84, 14), (255, 206, 60), 8), rgb(214, 196, 52) * (0.6 + 0.4 * b.occ), tip)
+        return b.layer(body, (*seerlayers(m, b, sk, lo, hi), (CLOTH, cl), (KIT, hood), (STRAP, C3(b, ((16, 10, 16), (46, 30, 44), (82, 60, 76)))), (CUFF, C3(b, ((14, 14, 18), (38, 38, 44), (72, 72, 80)), 4.0)), (BONE, b.horn(rgb(104, 88, 40), rgb(192, 174, 104), rgb(230, 216, 156))), (PLATE, rock), (BASKET, spk), (TRIM, stone), (WRAPS, vein(b, 7.0, LAVA, (214, 90, 14), (255, 206, 60), 5)), (LEATHER, C3(b, ((30, 22, 14), (76, 58, 34), (118, 94, 60)))), (SASH, MT(b, (92, 64, 14), (232, 190, 72))), (RUST, vein(b, 6.0, LAVA, (208, 74, 12), (255, 196, 60))), *STAFF3(b)))
+    m.paint(form_(), paint, glow=[EYE], strength=0.7)
+SHELL_ = 90
+def STAFF3(b): return ((WOOD, C3(b, ((44, 20, 12), (104, 54, 34), (150, 92, 62)), 6.0)), (SHELL_, C3(b, ((8, 48, 66), (26, 106, 136), (76, 164, 190)))), (METAL, MT(b, (64, 60, 58), (184, 178, 170))))
+
+@stood
+def okuno():      # Okuno, keeper of the way up in the Black Temple: bare to the waist, drums of bracers split by violet light, a purple kilt with an eye worked on it under a yoke of fur
+    m = seerbody('Okuno'); tg, HP = m.tg, m.HP; gauntlet(m, TRIM, WRAPS, SASH)
+    m.belt(0.12, 0.12, LEATHER, th=0.045); [tg((p or HP) + w * 0.04 + V((0, 0, 0.065)), w * 0.3 + V((w.y * 0.8, -w.x * 0.8, -0.8)), 0.13, 0.05, BONE, 'hips', flat=0.5, rings=4) for a in np.linspace(0, math.tau, 13)[:-1] for p, w in (m.at(a, HP.z + 0.12),)]
+    m.skirt(HP.z + 0.1, 0.17, 0.3, 0.425, CLOTH, wave=0.03, folds=9, legs=0.8, rows=9, n=36)
+    rr = lambda z: 0.3 + 0.125 * (HP.z + 0.1 - z) / (HP.z - 0.07); c = lambda t, z, o=0.02: V((math.sin(t) * (rr(z) + o), -math.cos(t) * (rr(z) + o), z)); Y = lambda a: HP.z - 0.02 - 0.2 * ss(1.25, 0.12, abs(a))      # the yoke of fur, down to a point before, and the band behind
+    for i in range(23): a = -1.25 + 2.5 * i / 22; tg(c(a, Y(a), 0.012), (0.25 * math.sin(a) - 0.5 * np.sign(a), -0.4 * math.cos(a), -1), 0.13, 0.07, FUR, 'hips', flat=0.5, rings=4, sides=5)
+    for i in range(15): a = math.pi + (-1.5 + 3.0 * i / 14); tg(c(a, HP.z - 0.22 + 0.04 * math.cos(a), 0.012), (0.25 * math.sin(a), -0.4 * math.cos(a), -1), 0.09, 0.06, FUR, 'hips', flat=0.5, rings=3, sides=5)
+    p = [c(math.pi, z, 0.03 + 0.02 * i) for i, z in enumerate((HP.z + 0.06, HP.z - 0.06, HP.z - 0.18, HP.z - 0.3))]; N.panel(m.bits, p, 0.17, 0.014, RUST, 'hips', taper=0.9); [cord(m, [p[0] + V((0.17 * s, 0.015, 0)), p[2] + V((0.075 * s, 0.03, 0)), p[3] + V((0, 0.03, -0.02))], 0.013, TRIM, 'hips', n=7, sides=4) for s in (1, -1)]
+    for s in (1, -1):
+        P = [c(math.pi - 0.75 * s, HP.z + 0.02, 0.05), c(math.pi - 0.55 * s, HP.z - 0.2, 0.06), c(math.pi - 0.25 * s, HP.z - 0.36, 0.07), c(math.pi, HP.z - 0.42, 0.08)]
+        for i in range(11): t = i / 10 * 3; j = min(2, int(t)); q = P[j].lerp(P[j + 1], t - j); d = (P[j + 1] - P[j]).normalized(); ring(m.bits, q, d.cross(V((0, 1, 0))) if i % 2 else V((0, 1, 0.2)), 0.028, 0.017, 0.014, METAL, 'hips', sides=6)
+    tg(p[3] + V((0, 0.05, -0.1)), (0, 0.1, -1), 0.17, 0.09, METAL, 'hips', flat=0.3, rings=4); threeply(m, WOOD, SHELL_, METAL)
+    def paint(b):
+        sk, lo, hi = seerskin(m, b); a, aa, t = kilted(m, b); f = aa < 1.15; pur = C3(b, ((14, 8, 28), (42, 26, 72), (78, 56, 112)), 4.0) * (0.75 + 0.3 * np.abs(np.sin(a * 8 + 2 * t))); dk = C3(b, ((10, 6, 12), (32, 20, 34), (60, 44, 60)), 5.0); cl = mix(pur, dk, ss(0.5, 0.35, t) * ~f); ember = mix(C3(b, ((40, 14, 10), (110, 50, 30), (158, 90, 58)), 5.0), dk, ss(0.28, 0.08, t))
+        yk = 0.74 - 0.28 * ss(1.25, 0.12, aa) + 0.02; cl = np.where(f & (t < yk + 0.05) & (aa < 0.95), ember, cl); cl = np.where(f & (np.abs(aa - 0.98 - 0.12 * np.sin(t * 5)) < 0.04) & (t < 0.62) & (t > 0.1), rgb(206, 176, 128) * b.occ, cl); cl = np.where(f & (t > 0.8) & (aa < 0.32) & (np.sin(t * 150) > 0.1), rgb(196, 176, 134) * b.occ, cl)
+        x, z = a / 0.74, (t - 0.32) / 0.2; e = np.hypot(x, z * (0.85 if True else 1)); cr = f & (z < 0.1 - 0.0 * x) & (np.abs(x) < 1) & (z > -1.6 + 1.6 * np.abs(x)); cl = np.where(cr, rgb(196, 152, 92) * b.occ, cl); cl = np.where(f & (z < -0.02) & (z > -1.25 + 1.6 * np.abs(x)), C3(b, ((22, 14, 44), (62, 44, 104), (104, 82, 148))), cl); cl = np.where(f & (e < 0.92) & (z > -0.28 + 0.2 * np.abs(x)), rgb(222, 204, 172) * b.occ, cl); cl = np.where(f & (np.hypot(x / 0.55, (z - 0.05) / 0.34) < 1), rgb(112, 120, 112) * b.occ, cl); cl = np.where(f & (np.hypot(x / 0.46, (z - 0.05) / 0.25) < 1), rgb(196, 214, 158) * b.occ, cl); cl = np.where(f & (np.abs(np.abs(x) - 0.62) < 0.05) & (np.abs(z - 0.42) < 0.05), rgb(150, 74, 44) * b.occ, cl)
+        L_ = bh('lowerarm.l').x; rim = mix(MT(b, (72, 44, 18), (206, 150, 76)), C3(b, ((60, 76, 100), (128, 148, 176), (184, 200, 218))), (np.sin(np.arctan2(b.y, b.z - 1.0) * 22) > 0.1) * (np.abs(b.ax - L_ - 0.02) < 0.05) * 0.85)
+        return b.layer(sk, (*seerlayers(m, b, sk, lo, hi), (CLOTH, cl), (TRIM, rim), (WRAPS, vein(b, 7.0, ((20, 12, 28), (56, 40, 66), (96, 78, 104)), (150, 40, 226), (236, 130, 255), 5)), (SASH, MT(b, (72, 44, 18), (196, 140, 70))), (LEATHER, C3(b, ((22, 22, 12), (60, 58, 36), (98, 94, 64)))), (BONE, C3(b, ((60, 60, 42), (124, 120, 90), (172, 168, 134)))), (FUR, HR3(b, ((84, 56, 28), (166, 124, 74), (216, 182, 126)))), (RUST, C3(b, ((60, 24, 12), (140, 66, 36), (190, 112, 70)))), *STAFF3(b)))
+    m.paint(form_(), paint, glow=[EYE], strength=0.7)
+
+# ---- The children of Old Hillsbrad: WoW's human boy and girl, on Pamela's own trick of a small figure ----
+KBELT, KBUCKLE, KSHOE, KSOLE, KSOCK, KHAFT, KGOLD, KSTEEL, KGRIP, KCAP, KTIE, BOW_ = range(91, 103); NAMES.update({k: globals()[k] for k in ('KBELT', 'KBUCKLE', 'KSHOE', 'KSOLE', 'KSOCK', 'KHAFT', 'KGOLD', 'KSTEEL', 'KGRIP', 'KCAP', 'KTIE', 'BOW_')})
+BRAID_ = 106; NAMES['BRAID_'] = BRAID_
+def lift(b, v, k=0.76): return v * np.maximum(b.occ, k) / np.maximum(b.occ, 0.04)      # (cloth lying on cloth isn't black where they touch)
+def waistcoat(col, edge, shirt, lace, old=False):      # painted on the trunk: a waistcoat open on a laced shirt, its edges piped, a seam and a half belt behind (old: the first model's, plain blue)
+    def fn(b):
+        m = b.man; x, z, f = b.ax, (b.z - m.CH.z) / 1.6, b.y < 0; e = (0.098 + 0.02 * np.cos(z * 13 + 0.6)) if not old else 0.07 + 0.035 * np.cos(z * 11); w = tone(b, col, 0.05, 30); sh = tone(b, shirt, 0.03, 22); pipe_ = cloth(b, edge)
+        sh = mix(sh, sh * 0.55, line(b.x, 0.004, 0.004) * (z < 0.03)); neck = 0.03 + 1.0 * x; sh = mix(sh, sh * 0.6, line(z - neck, 0.005) * (x < 0.09)); sh = np.where((z > neck + 0.012) & (x < 0.05), flesh(b) if old else sh * 0.86, sh)
+        if not old: sc = np.abs(np.mod(z * 9.5, 1) - 0.5) * 2; sh = mix(sh, sh * 0.72, line(x - 0.052 - 0.03 * np.sqrt(np.clip(1 - sc ** 2, 0, 1)), 0.0035, 0.004) * (z < 0.02)); sh = mix(sh, sh * 0.72, line(z + 0.235 + 0.35 * (0.09 - x), 0.004, 0.005) * (x < 0.09))
+        la = cloth(b, lace)
+        for zz_ in ((-0.02, -0.095, -0.17) if not old else (0.0, -0.045, -0.09, -0.135, -0.18, -0.225)): k = 0.022 if not old else 0.016; sh = np.where((np.abs(np.abs(z - zz_) - 0.72 * x) < 0.0065) & (x < k), la, sh); sh = np.where(np.hypot(x - k - 0.004, np.abs(z - zz_) - 0.016) < 0.0075, cloth(b, c(216, 164, 72)), sh)
+        v = np.where(f & (x < e), sh, w); v = np.where(f, mix(v, pipe_, line(x - e - 0.009, 0.0075, 0.004)), v); v = np.where(f & ~np.zeros_like(f) if False else f, mix(v, v * 0.6, line(x - e - 0.052, 0.003, 0.004) * (not old)), v)
+        bk = mix(w, w * 0.6, line(b.x, 0.004, 0.006)); hb = line(z + 0.17 - 0.12 * x, 0.02, 0.004) * (x < 0.15); bk = mix(bk, pipe_ * (0.6 if old else 1), hb * (0.35 if old else line(np.abs(z + 0.17 - 0.12 * x) - 0.017, 0.0055, 0.004))); bk = bk if old else mix(bk, pipe_, line(z + 0.05 + 0.5 * (0.12 - x), 0.005, 0.005) * (x < 0.12) * 0.7); v = np.where(f, v, bk)
+        lo = z + 0.255 - 0.25 * np.clip(x - 0.12, 0, 1); v = np.where(~f | (x > e), mix(v, pipe_, line(lo, 0.007, 0.004)), v); return lift(b, v)
+    return fn
+def boy(name, wool, edge, shirt, sleeve, breeches, stripe, belt, shoe, sole, sock, hairs, skin, lace, light=None, old=False, hammer=False, crop=False):
+    def wear(m):
+        CH, HP, HD, hp = m.CH, m.HP, m.HD, m.hp
+        for v in m.body.data.vertices:      # (the clothes' collar laid down)
+            if v.co.z > 1.0 and abs(v.co.x) < 0.27: v.co.z = 1.0 + (v.co.z - 1.0) * 0.3
+        m.body.data.update(); rebuild(m); n0 = len(m.bits.faces); trunk(m, CH.z + 0.05, 0.5, 0.215, 0.185, KIT); T = BVHTree.FromPolygons([V(v) for v in m.bits.verts], m.bits.faces[n0:])
+        for s, x in SIDES:
+            u, e = bh(f'upperarm.{x}'), bt(f'upperarm.{x}'); d = (e - u).normalized(); r = m.on(f'upperarm.{x}', 0.5)[2]; K.lathe(m.bits, u - d * 0.03, d, [(0, 0.0), (0, r * 0.9), (0.04, r + 0.026), (0.1, r + 0.036), (0.165, r + 0.03), (0.19, r + 0.022), (0.193, r + 0.03), (0.225, r + 0.033), (0.224, r * 0.85), (0.19, r * 0.8)], VEST, f'upperarm.{x}', sides=16, wob=lambda a, t: 1 + 0.015 * math.cos(a * 5))
+            m.cuff(f'upperleg.{x}', 0.05, 0.93, 0.026, 0.05, CLOTH, th=0.024, sides=18); rings(m, f'upperleg.{x}', (0.89,), 0.048, 0.035, 0.008, CLOTH, 18)
+        for (s, x), leg in zip(SIDES, m.legs):      # his shin drawn slim under the breeches; the sock's turned top, the shoe laced on a thick sole
+            P = [v.co for v in leg.data.vertices if 0.14 < v.co.z < 0.27]; cx, cy = ((max(q[i] for q in P) + min(q[i] for q in P)) / 2 for i in (0, 1)); f_ = bh(f'foot.{x}')
+            for v in leg.data.vertices:
+                t = 1 - 0.34 * float(K.ss(0.13, 0.17, v.co.z)) * float(K.ss(0.42, 0.33, v.co.z)); v.co.x, v.co.y = cx + (v.co.x - cx) * t, cy + (v.co.y - cy) * t
+                if old: t = 1 + 0.2 * float(K.ss(0.14, 0.1, v.co.z)); v.co.x, v.co.y = f_.x + (v.co.x - f_.x) * t, f_.y + (v.co.y - f_.y) * t
+            leg.data.update(); L_ = K.surface([leg]); q = [(L_.ray_cast(V((cx + math.sin(a), cy - math.cos(a), 0.185)), V((-math.sin(a), math.cos(a), 0)))[0] or V((cx, cy, 0.185))) for a in np.linspace(0, math.tau, 13)[:-1]]; k = max((V((p.x - cx, p.y - cy, 0))).length for p in q); ring(m.bits, V((cx, cy, 0.187)), V((0, 0, 1)), k - 0.004, 0.028, 0.014, KSOCK, f'lowerleg.{x}', sides=14)
+            if not old:
+                Q = [v.co for v in leg.data.vertices if v.co.z < 0.08]; fx, fy = ((max(q[i] for q in Q) + min(q[i] for q in Q)) / 2 for i in (0, 1)); rx, ry = ((max(q[i] for q in Q) - min(q[i] for q in Q)) / 2 + 0.012 for i in (0, 1)); m.ball((fx, fy, 0.036), (rx, ry, 0.022), KSOLE, f'foot.{x}', g=0.5, seg=16, rings=5)
+                at = lambda dx, z: (L_.ray_cast(V((cx + dx, cy - 0.6, z)), V((0, 1, -0.0)))[0] or V((cx + dx, cy - 0.12, z))) + V((0, -0.004, 0)); [cord(m, [at(0.045 * j, z), at(0, z - 0.011), at(-0.045 * j, z - 0.022)], 0.0065, KSOLE, f'foot.{x}', n=5, sides=4) for z in (0.142, 0.118) for j in (1, -1)]; [m.ball(at(0.05 * j, z), 0.0095, KBUCKLE, f'foot.{x}', g=1, seg=6, rings=4) for j in (1, -1) for z in (0.142, 0.119)]
+        fr = lambda x, z, o=0.008: (T.ray_cast(V((x, -3, z)), V((0, 1, 0)))[0] or V((x, -0.2, z))) + V((0, -o, 0)); [m.ball(fr((0.146 if not old else 0.125) * s, 0.965 - 0.082 * i), (0.0135, 0.009, 0.0135), KBUCKLE, 'chest' if i < 1 else 'spine', g=1, seg=8, rings=5) for s in (1, -1) for i in range(5)]
+        zb = 0.548; N.girdle(m.bits, T, zb, -0.002, 0.075, 0.022, KBELT, 'hips', far=1.4)
+        for a in (0.5, 1.15, 2.0, 2.75, -0.5, -1.15, -2.0, -2.75): w_ = V((math.sin(a), -math.cos(a), 0)); p = (T.ray_cast(w_ + V((0, 0, zb)), -w_)[0] or w_ * 0.2 + V((0, 0, zb))) + w_ * 0.018; r_ = V((w_.y, -w_.x, 0)); m.bits.add([p + r_ * i * 0.012 + V((0, 0, j)) + w_ * o for o in (0, 0.014) for j in (-0.052, 0.052) for i in (-1, 1)], [(4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)], CLOTH, 0.8, 'hips')
+        f = fr(0, zb, 0.034); W, H = 0.058, 0.05; q = [V((W, 0, H)), V((-W, 0, H)), V((-W, 0, -H)), V((W, 0, -H))]; [cord(m, [f + q[i], f + q[(i + 1) % 4]], 0.0135, KBUCKLE, 'hips', n=3, sides=6) for i in range(4)]; cord(m, [f + V((-W * 0.4, -0.004, 0)), f + V((W * 0.4, -0.004, 0))], 0.012, KBUCKLE, 'hips', n=3, sides=5)
+        if old:      # his cap: a flat crown full at the sides, a peak, a button; white at the front
+            lathe(m, hp(0, 0.03, 0.095), (0, 0.06, 1), [(0, 0.168 * m.hs), (0.03 * m.hs, 0.178 * m.hs), (0.075 * m.hs, 0.165 * m.hs), (0.115 * m.hs, 0.1 * m.hs), (0.125 * m.hs, 0.0)], KCAP, 'head', 16); m.ball(hp(0, 0.035, 0.225), (0.02, 0.02, 0.014), KCAP, 'head', g=1); N.panel(m.bits, [hp(0, -0.11, 0.125), hp(0, -0.18, 0.118), hp(0, -0.235, 0.095)], 0.13 * m.hs, 0.012, KCAP, 'head', taper=0.35)
+        if hammer:      # Tirion's: a great waisted head of steel banded in gold, a spike before it, gold collars down a haft bound in red. As tall as he is
+            hl = N.slot('r'); ax = hl(0, 1, 0) - hl(0, 0, 0); sd = hl(0, 0, 1) - hl(0, 0, 0); q = lambda y0, pr, pid: K.lathe(m.bits, hl(0, y0, 0), ax, pr, pid, 'hand.r', sides=9)
+            q(-0.34, [(0, 0.0), (0.0, 0.03), (0.05, 0.04), (0.07, 0.03)], KSTEEL); q(-0.27, [(0, 0.03), (0.035, 0.052), (0.07, 0.03)], KGOLD); q(-0.2, [(0, 0.029), (0.3, 0.029)], KGRIP); q(0.1, [(0, 0.032), (0.02, 0.055), (0.05, 0.055), (0.08, 0.032)], KGOLD); q(0.18, [(0, 0.034), (0.28, 0.034)], KSTEEL); [q(y, [(0, 0.035), (0.0, 0.044), (0.026, 0.044), (0.026, 0.035)], KGOLD) for y in (0.2, 0.255, 0.31, 0.365)]; q(0.42, [(0, 0.034), (0.03, 0.062), (0.09, 0.05), (0.11, 0.03)], KGOLD)
+            c_ = hl(0, 0.66, 0); L = 0.25; K.lathe(m.bits, c_ - sd * L, sd, [(0, 0.0), (0.02, 0.1), (0.03, 0.142), (0.085, 0.136), (L, 0.112), (2 * L - 0.085, 0.136), (2 * L - 0.03, 0.142), (2 * L - 0.02, 0.1), (2 * L, 0.0)], KSTEEL, 'hand.r', sides=8); [K.lathe(m.bits, c_ + sd * (j * (L - 0.06) - 0.022), sd, [(0, 0.13), (0, 0.15), (0.044, 0.15), (0.044, 0.13)], KGOLD, 'hand.r', sides=8) for j in (1, -1)]
+            q(0.76, [(0, 0.05), (0.03, 0.062), (0.07, 0.03)], KGOLD); m.tg(hl(0, 0.81, 0), ax, 0.13, 0.03, KSTEEL, 'hand.r', rings=4)
+    br = lambda b: mix(tone(b, breeches, 0.05, 20), cloth(b, stripe), ss(0.86, 0.95, np.sin(np.arctan2(b.y, b.ax - abs(bh('upperleg.l').x)) * 9)) * 0.55 * (not old)) * (1 - 0.25 * line(b.z - 0.345, 0.004, 0.005))
+    shoe_, sock_ = (lambda b: tone(b, shoe, 0.1, 60)), (lambda b: cloth(b, sock) * (0.8 + 0.25 * np.abs(np.sin(np.arctan2(b.y, b.ax - 0.171) * 9)))); legs_ = lambda b: np.where(b.z > 0.31, br(b), np.where(b.z > 0.196, flesh(b), np.where(b.z > 0.152, sock_(b), np.where(b.z > 0.04, shoe_(b), cloth(b, sole))))); q = {'light': light} if light else {}
+    cman(name, 'human', 'knight', wear, (lambda b: np.where(b.ax < bone_x('upperarm.l') + 0.15, lift(b, cloth(b, sleeve)), flesh(b)), waistcoat(wool, edge, shirt, lace, old), lambda b: lift(b, legs_(b)), lambda b: flesh(b)), bare=True, hairs=hairs, skin=skin, HAIR=c(*hairs), KIT=waistcoat(wool, edge, shirt, lace, old), VEST=lambda b: lift(b, cloth(b, sleeve)), KTIE=c(120, 84, 48), CLOTH=br, KBELT=belt, KBUCKLE=shine(214, 150, 50), KSHOE=shoe_, KSOLE=sole, KSOCK=sock_,
+        KGOLD=shine(206, 156, 40), KSTEEL=lambda b: MT(b, (74, 86, 104), (188, 200, 214)) * (0.8 + 0.35 * b.noise(7.0, 2, 3)), KGRIP=lambda b: mix(cloth(b, c(150, 64, 36)), cloth(b, c(226, 196, 150)), ss(0.8, 0.95, np.sin(b.z * 60 + b.x * 70))), KCAP=lambda b: np.where((b.y < m_front(b)) & (np.abs(b.x) < 0.07), cloth(b, c(226, 226, 224)), cloth(b, c(24, 112, 176)) * (0.85 + 0.2 * np.abs(np.cos(np.arctan2(b.x, b.y) * 4)))), **q); FORMS[f'zp_{name}'] = FORMS.pop(f'folk_{name}_human')
+def m_front(b): return b.man.HC.y - 0.02
+BLOND = dict(hairs=(196, 154, 80), skin=(206, 132, 96)); KID = dict(wool=c(34, 62, 128), edge=c(158, 112, 68), shirt=c(214, 206, 184), sleeve=c(178, 164, 142), breeches=c(122, 74, 32), stripe=c(70, 40, 16), belt=c(56, 34, 22), shoe=c(66, 44, 34), sole=c(104, 74, 54), sock=c(178, 170, 154), lace=c(150, 112, 62))
+boy('taelan', hammer=True, **BLOND, **KID)      # Taelan Fordring, his father's hammer in his hand
+boy('herod', **BLOND, **KID)      # Herod the Bully, dressed as Taelan is
+boy('vishas', hairs=(44, 30, 26), skin=(96, 52, 40), crop=True, **{**KID, 'wool': c(34, 92, 40), 'edge': c(196, 150, 56), 'shirt': c(204, 184, 154), 'sleeve': c(158, 134, 104), 'breeches': c(178, 146, 116), 'stripe': c(124, 94, 70), 'belt': c(32, 28, 28), 'shoe': c(38, 34, 34), 'sole': c(112, 82, 62), 'sock': c(176, 158, 140)})      # Little Jimmy Vishas
+boy('renault', hairs=(206, 160, 56), skin=(220, 172, 112), old=True, **{**KID, 'wool': c(20, 100, 160), 'edge': c(70, 140, 188), 'shirt': c(216, 212, 208), 'sleeve': c(220, 218, 216), 'breeches': c(98, 74, 34), 'stripe': c(98, 74, 34), 'belt': c(56, 50, 46), 'shoe': c(84, 72, 34), 'sole': c(84, 72, 34), 'sock': c(220, 216, 210), 'lace': c(170, 130, 60)})      # Renault Mograine, in a blue cap
+
+def _(m):      # Sally Whitemane: a pink pinafore stitched with dark ribbon over a white blouse, two fair plaits in pink bows
+    import bmesh; CH, HP, HD, hp = m.CH, m.HP, m.HD, m.hp
+    for v in m.body.data.vertices:
+        if 0.36 < v.co.z < 0.86 and v.co.y < -0.1 and abs(v.co.x) < 0.27: v.co.y = -0.2 * math.sqrt(max(0.1, 1 - (v.co.x / 0.31) ** 2))
+    m.body.data.update(); rebuild(m); bm = bmesh.new(); bm.from_mesh(m.headm.data); u = bm.loops.layers.uv['orig']; bmesh.ops.delete(bm, geom=[f for f in bm.faces if (int((1 - sum(l[u].uv.y for l in f.loops) / len(f.loops)) * 4), int(sum(l[u].uv.x for l in f.loops) / len(f.loops) * 8)) == (1, 1)], context='FACES'); bm.to_mesh(m.headm.data); bm.free()
+    for v in m.headm.data.vertices:
+        q = (v.co - m.HC) / m.hs
+        if q.y > 0.12 and q.z < 0.1 and abs(q.x) < 0.09 or q.y > 0.17 and q.z < 0.1: q.y, q.x = 0.09, q.x * 0.5; v.co = m.HC + q * m.hs
+    for v in m.body.data.vertices:
+        if v.co.z > 1.0 and abs(v.co.x) < 0.27: v.co.z = 1.0 + (v.co.z - 1.0) * 0.45
+    m.body.data.update(); m.ball(hp(0, 0.05, 0.03), (0.164 * m.hs, 0.176 * m.hs, 0.185 * m.hs), BRAID_, 'head', g=0.4, seg=20, rings=12)
+    for s in (1, -1):      # each plait: three strands' worth of knots, a bow, the loose end
+        o, d = hp(0.165 * s, 0.05, 0.0), V((0.42 * s, 0.05, -1)).normalized()
+        for i in range(5): m.ball(o + d * (0.045 * i) + V((0.012 * (-1) ** i, -0.012 * (-1) ** i, 0)), (0.052 - 0.003 * i, 0.049 - 0.003 * i, 0.037), BRAID_, 'head', rot((0, 1, 0), 0.5 * (-1) ** i), g=0.4 + 0.1 * (i % 2), seg=8, rings=6)
+        e = o + d * 0.225; ring(m.bits, e, d, 0.02, 0.03, 0.014, BOW_, 'head', sides=9); [m.tg(e + V((0, -0.028, 0)), (j, -0.15, 0.35), 0.085, 0.036, BOW_, 'head', flat=0.45, rings=5, sides=6, profile=lambda t: 0.35 + 0.8 * t if t < 0.75 else 1.0 - 0.9 * (t - 0.75)) for j in (1, -1)]; [m.tg(e + V((0, -0.028, 0)), (0.5 * j, -0.15, -1), 0.075, 0.018, BOW_, 'head', flat=0.4, rings=3, sides=5, profile=lambda t: 1) for j in (1, -1)]; m.ball(e + V((0, -0.034, 0)), 0.016, BOW_, 'head', g=0.8, seg=7, rings=5)
+        [m.tg(e + d * 0.012, d * 0.9 + V((0.2 * math.cos(a), 0.2 * math.sin(a), 0)), 0.13, 0.034, BRAID_, 'head', rings=5, bend=V((0, 0, -1)), bendk=0.8) for a in (0.5, 2.6, 4.7)]
+    for s, x in SIDES:
+        u, e = bh(f'upperarm.{x}'), bt(f'upperarm.{x}'); d = (e - u).normalized(); r = m.on(f'upperarm.{x}', 0.5)[2]; K.lathe(m.bits, u - d * 0.01, d, [(0, r * 0.8), (0.03, r + 0.035), (0.09, r + 0.055), (0.15, r + 0.04), (0.185, r + 0.016), (0.195, r + 0.016), (0.235, r + 0.036), (0.232, r * 0.85), (0.19, r * 0.8)], VEST, f'upperarm.{x}', sides=18, wob=lambda a, t: 1 + 0.035 * math.cos(a * 9))
+        f = lambda px, z, o=0.012: (m.front(px * s, z) or V((px * s, CH.y - 0.14, z))) + V((0, -o, 0))
+        m.tg(HD + V((0.03 * s, -0.115, -0.035)), (0.75 * s, -0.3, -0.62), 0.105, 0.05, VEST, 'chest', flat=0.3, rings=4, profile=lambda t: 1.1 - 0.75 * t); cord(m, [f(0.0, CH.z + 0.115, 0.035), f(0.03, CH.z + 0.1, 0.04), f(0.035, CH.z + 0.065, 0.035)], 0.011, KSOCK, 'chest', n=6, sides=5)
+        b_ = f(0.118, CH.z + 0.052, 0.022); m.ball(b_, (0.029, 0.012, 0.029), KSHOE, 'chest', g=1, seg=10, rings=5); ring(m.bits, b_ + V((0, -0.006, 0)), V((0, -1, 0)), 0.016, 0.01, 0.007, KSOLE, 'chest', sides=9)
+    trunk(m, CH.z + 0.03, HP.z + 0.08, 0.235, 0.205, KIT); nape(m, 0.1)
+    for (s, x), leg in zip(SIDES, m.legs):
+        P = [v.co for v in leg.data.vertices if 0.16 < v.co.z < 0.27]; cx, cy = ((max(q[i] for q in P) + min(q[i] for q in P)) / 2 for i in (0, 1))
+        for v in leg.data.vertices: t = 1 - 0.4 * float(K.ss(0.15, 0.2, v.co.z)); v.co.x, v.co.y = cx + (v.co.x - cx) * t, cy + (v.co.y - cy) * t
+        leg.data.update(); L_ = K.surface([leg]); q = [(L_.ray_cast(V((cx + math.sin(a), cy - math.cos(a), 0.185)), V((-math.sin(a), math.cos(a), 0)))[0] or V((cx, cy, 0.185))) for a in np.linspace(0, math.tau, 13)[:-1]]; k = max(V((p.x - cx, p.y - cy, 0)).length for p in q); ring(m.bits, V((cx, cy, 0.18)), V((0, 0, 1)), k - 0.004, 0.026, 0.013, KSOCK, f'lowerleg.{x}', sides=14)
+        f_ = bh(f'foot.{x}'); S = [(L_.ray_cast(V((f_.x + 0.4 * math.sin(a), f_.y - 0.09, 0.03 + 0.4 * math.cos(a))), V((-math.sin(a), 0, -math.cos(a))))[0] or V((f_.x + 0.08 * math.sin(a), f_.y - 0.09, 0.03 + 0.08 * math.cos(a)))) for a in np.linspace(-1.5, 1.5, 9)]; cord(m, [p + V((0, 0, 0.003)) for p in S], 0.013, KSHOE, f'foot.{x}', n=13, sides=5); m.ball(S[1 if s < 0 else 7] + V((0.006 * s, -0.002, 0.004)), 0.014, KBUCKLE, f'foot.{x}', g=1, seg=7, rings=4)
+    m.btree = K.surface([m.body]); cord(m, [V((math.sin(a) * 0.246, -math.cos(a) * 0.216, HP.z + 0.13)) for a in np.linspace(0, math.tau, 25)], 0.013, CORD, 'hips', n=49, sides=5)
+    m.skirt(HP.z + 0.13, 0.155, 0.24, 0.285, CLOTH, folds=11, wave=0.022, legs=0.8, rows=9, n=36, y0=HP.y)
+def dashes(v, q, d, w, ph): return mix(mix(v, v * 0.72, line(d, w + 0.004, 0.003)), cloth(q, c(112, 20, 52)), line(d, w, 0.002) * (np.sin(ph) > -0.35))
+def _pinny(b):      # its bib: square before, high behind between the shoulders, the blouse at its sides, ribbon stitched along each edge
+    m = b.man; x, z, f = b.ax, b.z - m.CH.z, b.y < 0; pk = tone(b, c(190, 86, 138), 0.04, 18); wh = tone(b, c(206, 202, 192), 0.03); side = np.where(f, 0.135 + 0.35 * np.clip(-0.02 - z, 0, 1), 0.105 + 0.6 * np.clip(0.02 - z, 0, 1)); top = np.where(f, 0.035, 0.135); strap_ = (x > 0.09) & (x < 0.15) & f; inn = ((x < side) & (z < top)) | strap_ | (z < -0.12); v = np.where(inn, pk, wh)
+    v = np.where(inn & (x < 0.14), dashes(v, b, z - top + 0.013, 0.006, b.x * 170), v); v = np.where(inn & (z > -0.1) & ~strap_, dashes(v, b, x - side + 0.013, 0.006, z * 170), v); return lift(b, v) * (1 - 0.1 * ss(-0.12, -0.2, z) * np.abs(np.sin(np.arctan2(b.x, -b.y) * 15)))
+def _pinks(b): v = cloth(b, c(186, 82, 136)); a = np.arctan2(b.x, -b.y); v = v * (0.76 + 0.34 * (0.5 + 0.5 * np.cos(a * 11 + 0.8 * np.sin(b.z * 5)))) * (0.92 + 0.1 * ss(0.2, 0.6, b.z)); v = mix(v, v * 0.62, line(b.z - 0.285, 0.004) + line(b.z - 0.195, 0.004)); return dashes(v, b, b.z - 0.24, 0.0105, a * 44)
+def _sleg(b): y = b.y - bh('foot.l').y; sh = lift(b, tone(b, c(104, 66, 44), 0.05, 50)); so = lift(b, cloth(b, c(214, 214, 212))); low = 0.062 + 0.06 * ss(-0.12, -0.19, y) + 0.05 * ss(0.03, 0.09, y); return np.where(b.z > 0.185, flesh(b), np.where(b.z > low, so, mix(sh, sh * 0.5, ss(0.028, 0.02, b.z))))
+cman('sally', 'human', 'mage', _, (lambda b: np.where(b.ax < bone_x('upperarm.l') + 0.19, lift(b, cloth(b, c(214, 210, 202))), flesh(b)), _pinny, _sleg, lambda b: flesh(b)), bare=True, hairs=(196, 156, 84), skin=(208, 136, 100), HAIR=c(196, 156, 84), BRAID_=c(196, 156, 84), KBUCKLE=shine(200, 160, 80), VEST=lambda b: lift(b, cloth(b, c(220, 216, 208))), CORD=c(140, 52, 98), KIT=_pinny, CLOTH=_pinks, BOW_=c(206, 96, 158), KSHOE=c(104, 66, 44), KSOLE=c(60, 36, 24), KSOCK=c(214, 214, 212)); FORMS['zp_sally'] = FORMS.pop('folk_sally_human')
+
+def collarcape(m, P, side, hem, pid, rim=None, n=26, th=0.024, cy=0.86, bone='chest', open_=0.0):      # a cape of rows (radius, height from the neck) round the shoulders; side(sin a) widens it, hem(a) lets its foot down
+    k = len(P); vs, gs = [], []
+    for t_ in (0, th):
+        for i, (r, z) in enumerate(P):
+            for j in range(n): a = open_ + (math.tau - 2 * open_) * j / (n - 1 if open_ else n); q = side(math.sin(a)); h = hem(a) if i == k - 1 else hem(a) * 0.45 if i == k - 2 else 0; vs.append(m.HD + V((math.sin(a) * (r * q - t_), -math.cos(a) * (r * (0.55 + 0.45 * q) - t_) * cy + 0.015, z - h - t_ * 0.6))); gs.append(1 - i / (k - 1))
+    q = n * k; J = range(n - 1) if open_ else range(n); f = [g for i in range(k - 1) for j in J for a, b_, c_, d in ((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j),) for g in ((d, c_, b_, a), (q + a, q + b_, q + c_, q + d))] + [((k - 1) * n + j, q + (k - 1) * n + j, q + (k - 1) * n + (j + 1) % n, (k - 1) * n + (j + 1) % n) for j in J]
+    m.bits.add(vs, f, pid, gs, bone)
+    if rim: cord(m, [V(vs[(k - 1) * n + j % n]) + V((0, 0, 0.008)) for j in range(n + (0 if open_ else 1))], 0.019, rim, bone, n=2 * n - 1, sides=4)
+
+@stood
+def ythyar():      # Ythyar, the ethereal in Karazhan: wound in pale bandage with violet-white light between, a purple mantle scrolled in gold over his left shoulder, tall pointed greaves and gauntlets, a rose sash
+    def drop(M, m): return lambda p, bone, c: p in (M.METAL, M.GLOW, M.LEATHER, M.FUR)
+    def dress(M, m):
+        HP, HD, CH, hp = m.HP, m.HD, m.CH, m.hp; m.eyes(0.045, 0.012, (0.06, 0.02, 0.014), -0.1); jag = lambda a: 0.05 * (0.5 + 0.5 * math.cos(a * 5)) + 0.03
+        collarcape(m, ((0.15, 0.03), (0.23, 0.0), (0.33, -0.07), (0.4, -0.2)), lambda q: 1.0 + (0.3 if q > 0 else -0.24) * abs(q), lambda a: jag(a) + 0.12 * max(0, math.sin(a)), PLATE, SASH2)
+        n = 17; J = [math.radians(35 + 235 * j / (n - 1)) for j in range(n)]; hc = lambda j: 0.13 + 0.2 * math.sin(math.pi * j / (n - 1)) ** 0.7 + 0.035 * (j % 4 == 2)      # the collar: one plate standing from before his left ear round to behind the right, highest at the back
+        P = [[HD + V((math.sin(a) * (r_ + o), -math.cos(a) * (r_ + o) * 0.92 + 0.015, z)) for j, a in enumerate(J) for r_, z in ((r0 + (r1 - r0) * f, -0.04 + (hc(j) + 0.04) * f),)] for o in (0.0, -0.022) for f, r0, r1 in ((0.0, 0.17, 0.27), (0.5, 0.17, 0.27), (1.0, 0.17, 0.27))]; vs = [q for L in P for q in L]
+        m.bits.add(vs, [f_ for i in (0, 1) for j in range(n - 1) for a in (i * n + j,) for f_ in ((a, a + 1, a + n + 1, a + n), (3 * n + a, 3 * n + a + n, 3 * n + a + n + 1, 3 * n + a + 1))] + [(2 * n + j, 2 * n + j + 1, 5 * n + j + 1, 5 * n + j) for j in range(n - 1)], PLATE, 0.6, 'chest'); cord(m, [P[0][0], P[1][0]] + P[2] + [P[1][-1], P[0][-1]], 0.016, SASH2, 'chest', n=33, sides=4)
+        u = bh('upperarm.l'); m.shell(1, 'l', (0.15, 0, -0.06), (0.17, 0.2, 0.1), PLATE, 0.7, 0.5, bone='upperarm.l'); m.tg(u + V((0.12, 0.0, 0.12)), (0.85, 0.0, 0.6), 0.32, 0.13, PLATE, 'upperarm.l', flat=0.35, rings=6, bend=V((0, 0, 1)), bendk=0.5)
+        for s, x in SIDES:
+            for limb, t0, o0, L, w in (('lowerarm', 0.3, 0.055, 0.26, 0.085), ('lowerleg', 0.12, 0.05, 0.3, 0.1)):
+                b_ = f'{limb}.{x}'; m.cuff(b_, t0, 1.0, o0, 0.028, PLATE, th=0.026, sides=14); rings(m, b_, (t0 + 0.02,), o0 + 0.004, 0.028, 0.012, SASH2, 14); rings(m, b_, (0.97,), 0.034, 0.03, 0.012, SASH2, 14); o, d, r = m.on(b_, t0 + 0.08); f = V((0.15 * s, -1, 0)) if limb == 'lowerleg' else V((0, 0.35, 1)); f = (f - d * f.dot(d)).normalized(); m.tg(o + f * (r + o0 - 0.012), d * -1 + f * 0.12, L, w, PLATE, b_, flat=0.3, rings=6, bend=f, bendk=0.1, profile=lambda t: 1.05 - t ** 1.7)
+            for bone, ts in ((f'hand.{x}', (0.25, 0.6)),): rings(m, bone, ts, 0.004, 0.04, 0.012, STRAP, 11)
+        m.belt(0.1, 0.12, SASH, th=0.04); m.belt(0.17, 0.025, SASH2, th=0.05); fz = lambda sg, z, o: V((0, (m.front(0, HP.z + 0.1) or HP).y - o if sg > 0 else HP.y + 0.17 + o, z))
+        for sg in (1, -1): P = [fz(sg, HP.z + 0.1, 0.03), fz(sg, HP.z - 0.12, 0.07), fz(sg, HP.z - 0.36, 0.08), fz(sg, 0.24, 0.06)]; N.panel(m.bits, P, 0.15, 0.014, SASH, 'hips', taper=0.72); [cord(m, [P[0] + V((0.15 * j, -0.008 * sg, 0)), P[1] + V((0.115 * j, -0.008 * sg, 0)), P[2] + V((0.075 * j, -0.008 * sg, 0)), P[3] + V((0.04 * j, -0.008 * sg, 0))], 0.011, SASH2, 'hips', n=9, sides=4) for j in (1, -1)]
+        m.tg(hp(-0.05, 0.14, 0.12), (-0.25, 1, 0.25), 0.5, 0.045, M.CLOTH, 'head', flat=0.2, rings=9, bend=V((-0.4, 0.4, -1)), bendk=0.7, profile=lambda t: 1 - 0.4 * t); [m.tg(o, d, L, 0.034, M.CLOTH, bn, flat=0.22, rings=7, bend=V((0, 0.5, -0.8)), bendk=0.8) for o, d, L, bn in ((V((-0.2, 0.13, HP.z + 0.12)), (-0.5, 0.7, -0.9), 0.42, 'hips'), (V((0.2, 0.13, HP.z + 0.1)), (0.5, 0.8, -0.8), 0.36, 'hips'), (bh('upperleg.r') + V((-0.1, 0.06, -0.12)), (-0.5, 0.5, -1), 0.3, 'upperleg.r'))]
+    def paint(M, m, b):
+        li = mix(rgb(120, 104, 232), rgb(222, 216, 255), ss(0.25, 0.65, b.noise(4.0))); wr = C3(b, ((62, 54, 58), (142, 128, 122), (202, 190, 178)), 9.0) * (0.82 + 0.25 * np.abs(np.sin(b.z * 70 + 5 * b.x))); dk = C3(b, ((22, 20, 26), (58, 52, 60), (96, 90, 98)), 7.0); z = b.z + 0.14 * b.x + 0.03 * np.sin(b.x * 9 + b.y * 6); g = np.sin(np.where(b.ax > bh('upperarm.l').x + 0.08, b.ax * 48, z * 50)); body = np.where(b.ax > bh('hand.l').x - 0.04, dk, mix(li, wr, ss(-0.25, 0.0, g)))
+        gd = MT(b, (112, 84, 44), (236, 208, 142)); scr = ss(0.24, 0.12, np.abs(np.sin(b.x * 11 + 2.6 * np.sin(b.y * 10 + b.z * 5)) * np.cos(b.z * 12 + 2.4 * np.sin(b.x * 10 + b.y * 7)))); pl = mix(C3(b, ((30, 14, 48), (86, 48, 118), (140, 98, 168)), 5.0), gd, scr * 0.85); rose = mix(C3(b, ((76, 26, 48), (168, 74, 84), (222, 128, 110)), 5.0), C3(b, ((40, 18, 58), (96, 48, 112), (146, 92, 150)), 5.0), ss(HP_(m) + 0.02, 0.3, b.z)); rose = rose * (0.72 + 0.4 * np.abs(np.sin(b.x * 34 + 1.6 * np.sin(b.z * 7))))
+        hd = np.where(np.sin((b.z + 0.25 * b.x) * 60) > -0.75, wr, li); return b.layer(body, ((LEGS, np.where(b.z < 0.2, dk * (0.7 + 0.5 * np.abs(np.sin(b.z * 45 + b.y * 28))), mix(li, wr, ss(-0.25, 0.0, g)))), (HEAD, hd), (M.CLOTH, wr), (PLATE, pl), (SASH, rose), (SASH2, MT(b, (128, 46, 34), (240, 138, 96))), (STRAP, dk), (EYE, rgb(214, 226, 255) * one(b))))
+    vary('outfolk', lambda M: M.ethereal(False), dress, paint, drop, (1, 'EYE', 'LEGS', 'HEAD'), 0.5)
+def HP_(m): return m.HP.z
+
+@stood
+def lakka():      # Lakka, the arakkoa held in Sethekk Halls: a ruff of gold feathers tipped magenta, a plum robe under a ragged shawl and a cape edged in orange, a fire-coloured tail, roses in her hand
+    def drop(M, m): return lambda p, bone, c: p in (M.METAL, M.GLOW, M.HAIR, M.FUR) or p == M.WING
+    def dress(M, m):
+        HP, HD, CH, hp = m.HP, m.HD, m.CH, m.hp; R = np.random.RandomState(4)
+        for row, (n, L, yy, zz, r, w) in enumerate(((13, 0.24, -0.03, 0.0, 0.155, 0.06), (13, 0.3, 0.05, -0.01, 0.16, 0.068), (11, 0.34, 0.12, -0.03, 0.14, 0.072), (9, 0.36, 0.16, -0.1, 0.1, 0.075))):      # the ruff, row behind row from the cheeks over the crown and down the nape
+            for k in range(n): a = -2.3 + 4.6 * k / (n - 1) + 0.08 * (row % 2); q = V((math.sin(a), 0, math.cos(a))); m.tg(hp(q.x * r, yy, zz + 0.02 + q.z * r), (q.x * 0.9, 0.55 + 0.3 * row, q.z * 0.9 + 0.15 - 0.12 * row), L * R.uniform(0.9, 1.12), w, M.HAIR, part=m.hair, flat=0.3, rings=5, bend=V((0, 0.8, -0.35)), bendk=0.6, profile=lambda t: 0.6 + 0.9 * t - 1.45 * t ** 3)
+        rag_ = lambda k, d, ph: lambda a: d * (0.5 + 0.5 * math.sin(a * k + ph)) + 0.03 * math.sin(a * 5 + ph)      # the shawls: tattered grey-plum lowest, the striped one, then the cape
+        collarcape(m, ((0.2, -0.1), (0.36, -0.2), (0.46, -0.4), (0.5, -0.58)), lambda q: 1 + 0.12 * abs(q), rag_(9, 0.12, 1.0), RUST, n=40); collarcape(m, ((0.18, -0.06), (0.33, -0.14), (0.44, -0.3), (0.49, -0.42)), lambda q: 1 + 0.14 * abs(q), rag_(12, 0.09, 0.0), TABARD, n=40); collarcape(m, ((0.15, 0.0), (0.24, -0.04), (0.36, -0.13), (0.43, -0.27)), lambda q: 1 + 0.14 * abs(q), lambda a: 0.025 * math.cos(a * 4), KIT, SASH2, n=28)
+        f = V((0, HD.y - 0.2, HD.z - 0.1)); m.ball(f + V((0, -0.05, -0.02)), (0.045, 0.03, 0.055), GEMS, 'chest', g=1); ring(m.bits, f + V((0, -0.05, -0.02)), V((0, -1, 0.2)), 0.045, 0.03, 0.012, SASH2, 'chest', sides=12)
+        for s, x in SIDES: m.cuff(f'lowerarm.{x}', 0.1, 0.85, 0.06, 0.16, M.CLOTH, th=0.022, sides=16, wob=lambda a, t: 1 + 0.07 * math.sin(a * 6) * (t > 0)); c_, d, r_ = m.on(f'lowerarm.{x}', 0.84); ring(m.bits, c_, d, r_ + 0.145, 0.03, 0.02, TABARD, f'lowerarm.{x}', sides=16)
+        for row, (n, L, dz) in enumerate(((9, 0.62, 0.0), (7, 0.5, 0.1))):      # the tail
+            for k in range(n): u = (k - (n - 1) / 2) / ((n - 1) / 2); m.tg(V((0.2 * u, 0.3 + 0.03 * row, HP.z + 0.06 + dz)), (0.42 * u, 0.62 + 0.1 * row, -1), L * (1 - 0.1 * abs(u)), 0.09, M.WING, 'hips', part=m.hair, bend=V((0, 0.3, -1)), bendk=0.35, flat=0.3, rings=6, profile=lambda t: 0.7 + 0.6 * t - 1.25 * t ** 3.5)
+        # the roses: three great red blooms, stems and leaves
+        hl = N.slot('r'); ax = (hl(0, 1, 0) - hl(0, 0, 0)).normalized(); X_, Z_ = hl(1, 0, 0) - hl(0, 0, 0), hl(0, 0, 1) - hl(0, 0, 0)
+        for i, (x_, y_, z_) in enumerate(((0.12, 0.44, 0.02), (-0.08, 0.5, 0.09), (-0.03, 0.4, -0.12))):
+            e = hl(x_, y_, z_); cord(m, [hl(-0.02 * i, -0.2, 0.01 * i), hl(0, 0, 0), hl(x_ * 0.45, 0.22, z_ * 0.45), e], 0.011, FIN, 'hand.r', n=8, sides=4); d = (e - hl(0, 0.05, 0)).normalized(); u_ = d.orthogonal().normalized(); w_ = d.cross(u_); m.ball(e + d * 0.05, (0.045, 0.045, 0.06), GLOW, 'hand.r', g=0.2, seg=7, rings=5)
+            for r_, n, L, o_ in ((0.028, 5, 0.12, 0.5), (0.03, 6, 0.13, 1.15)): [m.tg(e + (u_ * math.cos(a) + w_ * math.sin(a)) * r_, d + (u_ * math.cos(a) + w_ * math.sin(a)) * o_, L, 0.052, GLOW, 'hand.r', flat=0.35, rings=4, sides=6, bend=d, bendk=0.5, profile=lambda t: 0.6 + 1.0 * t - 1.5 * t ** 3) for a in np.linspace(o_, o_ + math.tau, n + 1)[:-1]]
+        for i in range(13): t = 0.04 + 0.27 * (i / 12); a = i * 2.4; m.tg(hl(0.05 * math.cos(a) * (0.3 + t * 3), t, 0.05 * math.sin(a) * (0.3 + t * 3)), ax * 0.6 + X_ * math.cos(a) + Z_ * math.sin(a), 0.11, 0.032, FIN, 'hand.r', flat=0.35, rings=4, sides=5, bend=ax * -1, bendk=0.6)
+    def paint(M, m, b):
+        plum = C3(b, ((26, 16, 34), (66, 42, 76), (108, 78, 116)), 5.0); a = np.arctan2(b.x, -b.y); robe = plum * (0.8 + 0.25 * np.abs(np.sin(a * 9))); vio = C3(b, ((22, 14, 40), (54, 38, 82), (92, 72, 122)), 5.0); rb = np.where((np.abs(a) < 0.62), vio, robe); band = line(b.g - 0.07, 0.022) + line(b.g - 0.15, 0.011); rb = mix(rb, rgb(214, 158, 150) * b.occ, np.clip(band, 0, 1) * (np.abs(a) < 1.2)); rb = np.where(b.pid[..., None] == M.CLOTH, np.where(b.z > m.HP.z + 0.25, robe, rb), robe)
+        gold = lambda tip, hot: mix(mix(C3(b, ((120, 62, 10), (222, 150, 34), (250, 206, 92)), 12.0), rgb(*hot) * one(b), ss(0.45, 0.75, b.g)), rgb(*tip) * one(b), ss(0.74, 0.95, b.g)) * (0.62 + 0.45 * ss(0.0, 0.5, b.g))
+        skin = C3(b, ((110, 46, 14), (204, 104, 38), (240, 164, 88)), 9.0); skin = mix(skin, skin * 0.6, ss(0.4, 0.9, np.sin(b.z * 120)) * 0.5); y_, z_ = b.y - m.HC.y, b.z - m.HC.z; pink = C3(b, ((132, 58, 62), (212, 128, 122), (244, 184, 170)), 5.0); hd = mix(gold((170, 40, 110), (226, 120, 60)), pink, ss(0.02, -0.06, y_)); hd = mix(hd, rgb(60, 22, 34) * one(b), np.exp(-(((b.ax - 0.09) / 0.045) ** 2 + ((z_ - 0.055) / 0.035) ** 2)) * 0.6)
+        st = np.sin(a * 26 + 3 * np.sin(b.z * 9)); sh = mix(C3(b, ((14, 14, 34), (38, 40, 78), (74, 78, 120)), 6.0), rgb(206, 104, 34) * b.occ, ss(0.72, 0.9, st) * 0.9); gr = C3(b, ((36, 28, 40), (88, 74, 92), (132, 118, 134)), 6.0) * (0.75 + 0.3 * np.abs(np.sin(a * 17))); cape = mix(plum * 1.05, plum * 0.6, line(np.sin(a * 6), 0.06, 0.06) * 0.6)
+        return b.layer(rb, ((HEAD, hd), (LEGS, skin), (M.HAIR, gold((190, 40, 128), (236, 116, 60))), (M.WING, gold((178, 26, 52), (232, 104, 30))), (M.BONE, b.horn(rgb(150, 74, 78), rgb(226, 150, 134), rgb(116, 60, 74))), (M.CLAW, mix(skin, b.horn(rgb(60, 40, 36), rgb(40, 28, 30), rgb(20, 14, 18)), ss(0.45, 0.7, b.g))), (RUST, gr), (TABARD, sh), (KIT, cape), (SASH2, MT(b, (140, 66, 20), (240, 168, 72))), (GEMS, mix(rgb(70, 20, 120), rgb(214, 140, 250), b.up * 0.5 + 0.5) * one(b)), (FIN, mix(rgb(40, 54, 10), rgb(142, 164, 50), b.g) * b.occ), (GLOW, mix(rgb(120, 6, 14), rgb(232, 62, 58), b.g) * (0.7 + 0.3 * b.occ)), (EYE, rgb(255, 214, 60) * one(b))))
+    vary('outfolk', lambda M: M.arakkoa(True), dress, paint, drop, ('EYE',), 0.5)
+
+@stood
+def goran():      # Goran Steelbreaker of the Earthen, in Ulduar: a dwarf of cobbled sandstone, a beard of black slabs lit from within, dark stone breeches, cuffs and boots with blue crystals breaking through, the Pacifier in his hand
+    from outkit import Man
+    m = Man(os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), 'Goran', leg=1.0, sh=0.4, arm=1.28, w=1.36, ak=1.42, lk=1.3, hk=1.35, fk=1.3, wide=1.35, belly=0.55, fingers=4, toes=0, bend={'chest': 5, 'head': -5}); tg, HP, CH, HD, SP = m.tg, m.HP, m.CH, m.HD, m.SP
+    def sculpt(hb):
+        hb(0, 0.02, 0.06, 0.17, 1.0, 1.05, 0.98); hb(0, -0.05, -0.07, 0.14, 1.08, 1.0, 0.9); hb(0, -0.185, -0.03, 0.045, 1.1, 1, 1.2); hb(0, -0.13, 0.085, 0.08, 1.7, 0.7, 0.5)
+        for s in (1, -1): hb(0.17 * s, 0.02, 0.0, 0.045, 0.6, 1, 1.3); hb(0.075 * s, -0.17, 0.022, 0.034, neg=True, stiff=3); hb(0.1 * s, -0.12, -0.05, 0.055)
+    m.head((0, -0.07, 0.17), sculpt, 1.15); hp = m.hp; m.eyes(0.074, 0.022, (0.036, 0.016, 0.022), 0.0)
+    crys = lambda p, d, L, w, bone: tg(p, d, L, w, GLOW, bone, sides=4, rings=3, profile=lambda t: 0.7 + 0.5 * t if t < 0.5 else 1.9 * (1 - t))
+    # the beard: slabs from the cheeks, the longest at the middle, a mouth of light left between
+    for x, y, z, dx, dz, L, w in ((0.17, -0.06, -0.02, 0.25, -1, 0.28, 0.085), (0.145, -0.12, -0.085, 0.2, -1, 0.34, 0.09), (0.09, -0.155, -0.13, 0.1, -1, 0.42, 0.09), (0.035, -0.165, -0.155, 0.04, -1, 0.5, 0.085), (0.115, -0.17, -0.055, 0.75, -0.45, 0.2, 0.05), (0.06, -0.185, -0.065, 0.95, -0.3, 0.17, 0.045)):
+        for s in (1, -1): tg(hp(x * s, y, z), (dx * s, -0.2, dz), L, w, HAIR, flat=0.5, rings=5, sides=5, bend=V((0, 0.15, -1)), bendk=0.25, profile=lambda t: 1.0 if t < 0.55 else 2.0 - 1.85 * t)
+    m.ball(hp(0, -0.17, -0.115), (0.055, 0.03, 0.02), LAMP, 'head', g=1, seg=8, rings=5); [tg(hp(0.05 * s, -0.17, 0.085), (0.95 * s, -0.1, 0.25), 0.15, 0.045, HAIR, flat=0.6, rings=4, sides=5) for s in (1, -1)]
+    for s, x in SIDES:
+        u = bh(f'upperarm.{x}'); [m.ball(u + V((ax_ * s, y_, z_)), (r_, r_, r_ * 0.8), TRUNK_, f'upperarm.{x}', g=0.6, seg=7, rings=5) for ax_, y_, z_, r_ in ((0.04, -0.08, 0.13, 0.12), (0.1, 0.09, 0.12, 0.115), (0.17, -0.02, 0.09, 0.11))]      # cobbles standing on the shoulder
+        for a_, y_, z_, d_, L in ((0.06, 0.02, 0.21, (0.3, 0.1, 1), 0.17), (0.16, -0.1, 0.14, (0.8, -0.5, 0.8), 0.12), (0.18, 0.1, 0.12, (0.9, 0.5, 0.6), 0.14)): crys(u + V((a_ * s, y_, z_)), (d_[0] * s, d_[1], d_[2]), L, 0.034, f'upperarm.{x}')
+        b_ = f'lowerarm.{x}'; m.cuff(b_, 0.18, 0.98, 0.1, 0.05, PLATE, th=0.05, sides=8); rings(m, b_, (0.2,), 0.085, 0.09, 0.045, PLATE, 8); rings(m, b_, (0.93,), 0.05, 0.06, 0.03, PLATE, 8)
+        for i, (t, a) in enumerate(((0.35, 0.3), (0.55, 1.5), (0.7, -0.4), (0.4, 2.4))): o, d, r = m.on(b_, t); q = V((0, -math.sin(a), math.cos(a))); crys(o + q * (r + 0.075), q + d * 0.3 * (-1) ** i, 0.12, 0.03, b_)
+        b_ = f'lowerleg.{x}'; m.cuff(b_, 0.1, 1.0, 0.11, 0.05, PLATE, th=0.05, sides=8); rings(m, b_, (0.1,), 0.095, 0.1, 0.05, PLATE, 8); f = bh(f'foot.{x}'); K.lathe(m.bits, V((f.x, f.y + 0.13, 0.075)), V((0, -1, -0.02)), [(0, 0.0), (0.02, 0.12), (0.18, 0.155), (0.36, 0.135), (0.44, 0.07), (0.45, 0.0)], PLATE, f'foot.{x}', sides=8, wob=lambda a, t: 0.86 if math.sin(a) < -0.5 else 1.0)
+        c_, d, r = m.on(b_, 0.12); [crys(c_ + V((math.sin(a) * (r + 0.11) , -math.cos(a) * (r + 0.11), 0)), (math.sin(a), -math.cos(a), 0.8), L, 0.034, b_) for a, L in ((0.5 * s, 0.15), (-0.5 * s, 0.11), (2.1 * s, 0.13))]; m.cuff(f'upperleg.{x}', 0.05, 0.95, 0.05, 0.05, LEATHER, th=0.03, sides=10)
+    # the waist: a high flared band of slabs, a crystal at the hip
+    for i in range(12): a = math.tau * (i + 0.5) / 12; p, w_ = m.at(a, HP.z + 0.1); p = p or HP; r_ = V((w_.y, -w_.x, 0)); h = 0.13 + 0.035 * (i % 2); w2 = 0.105; m.bits.add([p + w_ * o + r_ * w2 * k * j + V((0, 0, z)) for o, z, k in ((0.0, -h, 0.9), (0.055, -h * 0.9, 0.85), (0.09, h * 0.95, 0.9), (0.03, h, 0.95)) for j in (-1, 1)], [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2)[::-1] for j in range(3)] + [(6, 7, 1, 0)[::-1], (0, 2, 4, 6)[::-1], (1, 3, 5, 7)], PLATE, 0.5 + 0.2 * (i % 2), 'hips')
+    [crys(p + w_ * 0.09 + V((0, 0, 0.06)), w_ + V((0, 0, 0.7)), 0.13, 0.034, 'hips') for a in (0.9, -0.9, 2.3, -2.3) for p, w_ in (m.at(a, HP.z + 0.1),) if p]
+    # the Pacifier: a ball of iron set with spikes on a banded haft
+    hl = N.slot('r'); ax = hl(0, 1, 0) - hl(0, 0, 0); q = lambda y0, pr, pid, n=9: K.lathe(m.bits, hl(0, y0, 0), ax, pr, pid, 'hand.r', sides=n)
+    q(-0.36, [(0, 0.0), (0.03, 0.02), (0.09, 0.05), (0.13, 0.03)], METAL); q(-0.24, [(0, 0.028), (0.36, 0.028)], TRIM); [q(y, [(0, 0.03), (0, 0.04), (0.03, 0.04), (0.03, 0.03)], z_) for y, z_ in ((0.12, STRAP), (0.16, TRIM), (0.2, STRAP))]; q(0.22, [(0, 0.03), (0.36, 0.03)], METAL); q(0.55, [(0, 0.03), (0.04, 0.06), (0.07, 0.06)], TRIM); K.ellipsoid(m.bits, hl(0, 0.76, 0), (0.17, 0.17, 0.17), METAL, 'hand.r', seg=10, rings=8, g=0.6)
+    for d in [(0, 1, 0)] + [(math.cos(a), 0.12, math.sin(a)) for a in np.linspace(0, math.tau, 7)[:-1]]: e = (hl(*d) - hl(0, 0, 0)).normalized(); o = hl(0, 0.76, 0) + e * 0.15; tg(o, e, 0.15, 0.042, METAL, 'hand.r', rings=3, sides=6); ring(m.bits, o + e * 0.018, e, 0.036, 0.02, 0.014, TRIM, 'hand.r', sides=7)
+    # the Rifle of the Stoic Guardian across his back: a fat barrel, a drum of holes, a scrolled lock, a stock of red wood, the long blade beneath
+    bk = m.at(math.pi, CH.z - 0.04)[0] or V((0, 0.3, CH.z)); d = V((0.75, 0, 0.66)).normalized(); up = V((-0.66, 0, 0.75)); o = bk + V((0, 0.1, 0)); w = lambda t, h, y=0.0: o + d * t + up * h + V((0, y, 0)); L_ = lambda t, h, pr, pid, n=8: K.lathe(m.bits, w(t, h), d, pr, pid, 'chest', sides=n)
+    L_(0.2, 0.04, [(0, 0.05), (0, 0.065), (0.28, 0.065), (0.28, 0.045), (0.2, 0.0)], METAL); L_(-0.05, 0.04, [(0, 0.06), (0, 0.085), (0.24, 0.085), (0.24, 0.06)], METAL); [m.ball(w(0.0 + 0.055 * i, 0.04 + 0.04 * j, 0.078), (0.016, 0.01, 0.016), STRAP, 'chest', g=0, seg=6, rings=4) for i in range(4) for j in (-1, 0, 1)]; L_(-0.02, 0.15, [(0, 0.0), (0, 0.045), (0.18, 0.045), (0.18, 0.0)], METAL); L_(-0.2, 0.03, [(0, 0.03), (0.02, 0.07), (0.15, 0.075), (0.15, 0.03)], VEST)
+    for pid, E in ((WOOD, ((-0.16, 0.06), (-0.12, -0.03), (-0.3, -0.06), (-0.56, -0.13), (-0.58, 0.03), (-0.34, 0.04))), (METAL, ((0.05, -0.03), (0.3, -0.04), (0.62, 0.0), (0.3, -0.1), (-0.02, -0.1), (-0.12, -0.05)))): n = len(E); m.bits.add([w(a, b_, y) for y in (0.028, -0.028) for a, b_ in E], [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)], pid, 0.6, 'chest')
+    cord(m, [w(-0.32, 0.03, 0.02), V((-0.28, 0.0, HD.z - 0.02)), (m.front(-0.12, CH.z) or CH) + V((0, -0.03, 0)), (m.front(0.18, SP.z + 0.05) or CH) + V((0, -0.03, 0)), w(0.0, -0.07, 0.0)], 0.02, STRAP, 'chest', n=17, sides=4) if False else None
+    def paint(b):
+        cob = np.abs(b.noise(5.5, 1, 4) - 0.5); cell = ss(0.0, 0.045, cob); st = C3(b, ((92, 70, 42), (170, 138, 88), (220, 192, 136)), 6.0) * (0.85 + 0.3 * b.noise(3.0, 2, 8)); st = mix(rgb(52, 36, 22) * one(b), st, 0.25 + 0.75 * cell); st = mix(st, rgb(240, 216, 164) * b.occ, ss(0.06, 0.1, cob) * ss(0.0, 0.8, b.up) * 0.35); dk = C3(b, ((28, 24, 22), (76, 66, 58), (120, 108, 96)), 5.0) * (0.8 + 0.4 * b.noise(6.0, 2, 3)); dk = mix(dk, dk * 0.45, line(b.noise(4.0, 1, 11) - 0.5, 0.012, 0.02)); br = dk * 0.92
+        body = np.where(b.z < m.HP.z + 0.1, br, st); hd = mix(st, rgb(30, 20, 16) * one(b), np.clip(1.3 * np.exp(-(((b.ax - 0.085) / 0.05) ** 2 + ((b.z - m.HC.z - 0.027) / 0.036) ** 2)), 0, 1) * ss(0.1, 0.5, b.front) * 0.85); steel = MT(b, (50, 52, 58), (166, 172, 180)); return b.layer(body, ((LEGS, br), (HEAD, hd), (TRUNK_, st), (HAIR, C3(b, ((12, 10, 10), (40, 33, 30), (78, 68, 60)), 6.0) * (0.75 + 0.35 * b.g)), (PLATE, dk), (LEATHER, br), (GLOW, mix(rgb(60, 90, 232), rgb(196, 222, 255), ss(0.1, 0.9, b.g)) * one(b)), (LAMP, rgb(130, 200, 255) * one(b)), (METAL, steel), (TRIM, MT(b, (74, 50, 24), (206, 160, 92))), (STRAP, C3(b, ((16, 14, 14), (44, 38, 36), (76, 68, 62)))), (VEST, mix(steel, C3(b, ((40, 34, 60), (92, 84, 124), (140, 132, 170))), 0.6)), (WOOD, C3(b, ((44, 20, 10), (112, 58, 30), (160, 98, 58)), 6.0)), (CLAW, st), (EYE, rgb(120, 200, 255) * one(b))))
+    m.paint(form_(), paint, glow=[EYE, GLOW, LAMP], strength=0.7)
+TRUNK_ = 103; NAMES['TRUNK_'] = TRUNK_
+
+@ours
+def ironbark():      # Old Ironbark, the ancient of war in Dire Maul, on the body Tendris has: tusks of banded wood, a beard and ruff of moss, two carved stone pillars on his back, rings of stone faces at his ankles, vines all over
+    import outfliers; outfliers.OUT = os.path.abspath(sys.argv[2])
+    def drop(M, m): return lambda p, bone, c: p in (M.FUR, M.TOOTH, M.SHELL) or p == M.SPIKE and (bone or '').startswith(('jaw', 'chest', 'shin'))
+    def dress(M, m):
+        R = np.random.RandomState(6); tr = K.surface([m.body]); fr = lambda x, z: tr.ray_cast(V((x, -3, z)), V((0, 1, 0)))[0] or V((x, -0.4, z)); mt = lambda p, d, L, w, bone, **k: m.tg(p, d, L, w, **{'pid': M.FUR, 'bone': bone, 'flat': 0.45, 'rings': 4, 'sides': 5, **k})
+        for i in range(60): u = 2 * R.rand() - 1; t = R.rand() * (1 - 0.5 * abs(u)); mt((0.34 * u, -0.5 + 0.16 * u * u - 0.08 * t, 2.22 + 0.22 * u * u - 0.55 * t), (0.2 * u, -0.35, -1), 0.3 + 0.12 * R.rand(), 0.06, 'jaw' if t > 0.2 else 'chest', bend=V((0, 0.4, -1)), bendk=0.4)
+        for i in range(64):      # the moss about his crown and shoulders
+            a, q = R.rand() * 6.28, R.rand() ** 0.6
+            if math.cos(a) < -0.3 and q > 0.6: continue
+            mt((0.68 * math.sin(a) * q, 0.08 + 0.42 * math.cos(a) * q, 3.02 - 0.45 * q * q), (math.sin(a) * (0.5 + q), math.cos(a) * (0.5 + q), 0.75 - 1.4 * q), 0.32 + 0.14 * R.rand(), 0.085, 'chest')
+        h = tr.ray_cast(V((0, -3, 2.62)), V((0, 1, 0)))[0]
+        for s, x in SIDES:
+            # a bear's mask: ears, a brow plank; the tusk swept out and forward, bound
+            m.tg((0.27 * s, -0.3, 2.82), (0.7 * s, -0.25, 0.9), 0.24, 0.12, M.HEAD, 'head', flat=0.4, rings=5, profile=lambda t: 1.1 - t ** 2); e = fr(0.15 * s, 2.585); m.tg(e + V((-0.06 * s, -0.012, -0.01)), (s, 0.1, 0.2), 0.12, 0.03, EYE, 'head', flat=0.6, rings=5, profile=lambda t: math.sin(math.pi * min(1, t * 0.9 + 0.08)))
+            P = [V((0.26 * s, -0.42, 2.26)), V((0.46 * s, -0.72, 2.12)), V((0.6 * s, -1.08, 2.16)), V((0.56 * s, -1.36, 2.42))]; cord(m, P, lambda t: 0.115 * (1 - 0.82 * t ** 1.5), M.TOOTH, 'chest', n=16, sides=8); [ring(m.bits, P[0].lerp(P[1], t), P[1] - P[0], 0.1, 0.055, 0.035, RUST, 'chest', sides=9) for t in (0.35, 0.75)]; ring(m.bits, P[1].lerp(P[2], 0.35), P[2] - P[1], 0.085, 0.05, 0.03, RUST, 'chest', sides=9)
+            # the pillar: four-square, carved in bands, a cap; the stump of a bough beside it, twigs on it
+            a, d = V((0.3 * s, 0.3, 2.62)), V((0.2 * s, 0.22, 1)).normalized(); K.lathe(m.bits, a, d, [(0, 0.0), (0, 0.17), (0.12, 0.17), (0.14, 0.15), (0.34, 0.15), (0.36, 0.18), (0.46, 0.18), (0.48, 0.155), (0.72, 0.155), (0.74, 0.185), (0.84, 0.185), (0.86, 0.16), (1.06, 0.165), (1.08, 0.21), (1.2, 0.21), (1.26, 0.13), (1.26, 0.0)], STONE_, 'chest', sides=4)
+            a, d = V((0.62 * s, 0.1, 2.62)), V((0.85 * s, 0.1, 0.62)).normalized(); cord(m, [a, a + d * 0.3, a + d * 0.55], lambda t: 0.2 - 0.02 * t, M.LEG, 'chest', n=6, sides=8); [m.tg(a + d * 0.5 + V((0, 0.1 * math.cos(q), 0.1 * math.sin(q))), d + V((0, 0.35 * math.cos(q), 0.35 * math.sin(q))), 0.2 + 0.08 * (i % 3), 0.075, M.LEG, 'chest', flat=0.5, rings=3, sides=5) for i, q in enumerate(np.linspace(0, math.tau, 8)[:-1])]; [m.tg(a + d * (0.2 + 0.1 * i), (0.4 * s, 0.7 * (-1) ** i, 0.9), 0.34, 0.03, M.SPIKE, 'chest', rings=5) for i in range(3)]
+            # planks split over the forearm, twigs spurring from it
+            for i in range(9): q = math.tau * i / 9; c_ = V((1.17 * s, -0.04, 1.5)) + V((0.17 * math.sin(q), 0.17 * math.cos(q), 0)); m.tg(c_, V((0.18 * s + 0.2 * math.sin(q), 0.2 * math.cos(q), 1)), 0.42, 0.075, M.LEG, f'fore.{x}', flat=0.4, rings=4, sides=5)
+            [m.tg((1.24 * s, 0.1, 1.3 + 0.14 * i), (0.55 * s, 0.8, 0.5 + 0.2 * i), 0.36, 0.034, M.SPIKE, f'fore.{x}', rings=5) for i in range(3)]
+            # the ankles: moss, then a ring of carved stone faces, each with its eyes and a row of teeth
+            [mt(V((0.55 * s, 0.0, 0.78 + 0.1 * (i % 2))) + V((math.sin(q), math.cos(q), 0)) * 0.24, V((math.sin(q) * 0.5, math.cos(q) * 0.5, -1)), 0.34, 0.09, f'shin.{x}') for i, q in enumerate(np.linspace(0, math.tau, 15)[:-1])]
+            c_ = V((0.58 * s, 0.01, 0.2)); K.lathe(m.bits, c_, V((0, 0, 1)), [(0, 0.3), (0.0, 0.37), (0.05, 0.39), (0.24, 0.38), (0.31, 0.34), (0.31, 0.24)], STONE_, f'shin.{x}', sides=10)
+            for i in range(5):
+                q = math.tau * i / 5; O_, T_ = V((math.sin(q), -math.cos(q), 0)), V((math.cos(q), math.sin(q), 0)); f = c_ + O_ * 0.385; [m.ball(f + T_ * 0.075 * j + V((0, 0, 0.21)), (0.038, 0.038, 0.03), M.MOUTH, f'shin.{x}', g=0, seg=6, rings=4) for j in (1, -1)]; m.ball(f + V((0, 0, 0.1)), (0.11, 0.11, 0.045) if abs(O_.x) < 0.5 else (0.11, 0.11, 0.045), M.MOUTH, f'shin.{x}', g=0, seg=8, rings=4) if False else None
+                [m.tg(f + T_ * 0.045 * j + V((0, 0, 0.13)) + O_ * 0.008, V((0, 0, -1)), 0.075, 0.021, TABARD, f'shin.{x}', rings=2, sides=4, profile=lambda t: 1) for j in (-1.5, -0.5, 0.5, 1.5)]; m.tg(f + V((0, 0, 0.245)) - T_ * 0.12, T_, 0.24, 0.035, STONE_, f'shin.{x}', rings=3, sides=5, profile=lambda t: 1)
+        # vines wound over him, a few leaves on each
+        S_ = K.surface([m.body])
+        for pts in ([(0.34, -3, 2.05), (0.18, -3, 1.85), (-0.1, -3, 1.7), (-0.32, -3, 1.45)], [(-0.3, -3, 2.0), (-0.12, -3, 1.72), (0.12, -3, 1.5), (0.3, -3, 1.3)], [(0.4, 3, 2.5), (0.15, 3, 2.2), (-0.12, 3, 1.95), (-0.34, 3, 1.6)], [(-0.4, 3, 2.45), (-0.1, 3, 2.05), (0.2, 3, 1.75), (0.36, 3, 1.4)]):
+            Q = [(S_.ray_cast(V(p), V((0, -math.copysign(1, p[1]), 0)))[0] or V((p[0], 0.4 * math.copysign(1, p[1]), p[2]))) + V((0, 0.02 * math.copysign(1, p[1]), 0)) for p in pts]; cord(m, Q, 0.032, GREEN_, 'chest', n=14, sides=5); [mt(Q[0].lerp(Q[3], t), (math.sin(9 * t), math.copysign(0.8, pts[0][1]), -0.3), 0.17, 0.05, 'chest') for t in (0.15, 0.4, 0.62, 0.9)]
+        for s, x in SIDES: Q = [V((1.12 * s, 0, 1.8)) + V((math.sin(q) * 0.17 + 0.05 * q * 0.25 * s, math.cos(q) * 0.17, -0.09 * q)) for q in np.linspace(0, 7, 15)]; cord(m, Q, 0.026, GREEN_, f'fore.{x}', n=28, sides=5)
+    def paint(M, m, p):
+        n = p.noise(4.0, 3, 6); st = p.strands(8.0, 5, (1, 1, 0.14), 16); bk = mix(rgb(52, 38, 27), rgb(114, 88, 62), 0.35 + 0.65 * st); bk = mix(bk, rgb(158, 130, 96), ss(0.8, 0.96, st) * 0.5); bk = mix(bk, rgb(30, 20, 14), ss(0.1, 0.03, st) * 0.8); bk = mix(bk, rgb(74, 90, 34), ss(0.55, 0.68, n) * 0.55 * ss(-0.2, 0.6, p.up)) * (0.35 + 0.65 * p.occ)
+        fc = ss(-0.3, -0.42, p.y) * ss(0.42, 0.32, p.ax) * ss(2.05, 2.25, p.z) * ss(2.98, 2.82, p.z); bk = mix(bk, mix(rgb(34, 24, 20), rgb(84, 62, 48), st) * p.occ, fc * 0.8); soc = np.clip(1.5 * np.exp(-(((p.ax - 0.145) / 0.08) ** 2 + ((p.z - 2.59) / 0.05) ** 2)), 0, 1) * ss(-0.3, -0.42, p.y); bk = mix(bk, rgb(8, 6, 6) * one(p), soc * 0.9)
+        wd = mix(rgb(46, 32, 22), rgb(132, 104, 74), p.g) * (0.7 + 0.4 * st) * (0.5 + 0.5 * p.occ); lf = mix(rgb(28, 38, 12), rgb(112, 126, 48), ss(0, 0.9, p.g)) * (0.75 + 0.45 * n) * (0.5 + 0.5 * p.occ); sn = mix(rgb(74, 76, 72), rgb(158, 158, 146), 0.3 + 0.7 * n) * (0.4 + 0.6 * p.occ); gl = np.minimum(np.abs(np.mod(p.z * 6.0 + p.ax * 1.3, 1) - 0.5), np.abs(np.mod(p.x * 7 + p.y * 7, 1) - 0.5)); sn = mix(sn, sn * 0.45, ss(0.07, 0.03, gl) * (p.z > 1.0) * 0.8); sn = mix(sn, rgb(86, 98, 48), ss(0.6, 0.72, n) * 0.5)
+        return p.layer(bk, ((M.FUR, lf), (M.SPIKE, wd), (M.LEG, wd), (M.HEAD, mix(rgb(34, 24, 20), rgb(84, 62, 48), st) * p.occ), (M.TOOTH, mix(rgb(150, 122, 82), rgb(208, 186, 142), ss(0, 0.7, p.g)) * (0.7 + 0.35 * st) * (0.5 + 0.5 * p.occ)), (RUST, mix(rgb(56, 44, 30), rgb(112, 92, 62), p.g) * (0.5 + 0.5 * p.occ)), (STONE_, sn), (TABARD, rgb(186, 184, 166) * (0.5 + 0.5 * p.occ)), (GREEN_, mix(rgb(38, 58, 18), rgb(92, 126, 44), 0.4 + 0.6 * n) * (0.5 + 0.5 * p.occ)), (M.MOUTH, rgb(12, 9, 9) * one(p)), (EYE, rgb(226, 178, 84) * one(p))))
+    vary('lairbeasts', lambda M: M.tendris(), dress, paint, drop, ('EYE',), 0.4, outfliers.Own)
+STONE_, GREEN_ = 104, 105; NAMES.update(STONE_=STONE_, GREEN_=GREEN_)
+
+@stood
+def nagmara():      # Mistress Nagmara of the Grim Guzzler, a succubus: black-violet hair, navy corset and briefs edged in gold, flames of red up her thighs over scaled purple shins, great tattered purple wings, a coiled whip
+    def drop(M, m): return lambda p, bone, c: p in (M.SHANK, M.WING, M.BONE) or (bone or '').startswith('tail') or p == M.LEATHER and (bone or '').startswith('upperarm') or p == M.HAIR and c.y < m.HC.y - 0.055 * m.hs and c.z < m.HC.z + 0.12 * m.hs or p == M.CLAW and (bone or '').startswith('wing')
+    def dress(M, m):
+        HP, HD, CH, SP, hp = m.HP, m.HD, m.CH, m.SP, m.hp
+        for s, x in SIDES:      # her hair to the middle of her back, a lock before each ear
+            m.tg(hp(0.13 * s, -0.03, 0.05), (0.12 * s, -0.12, -1), 0.36, 0.055, M.HAIR, part=m.hair, flat=0.5, rings=7, bend=V((0, 0.1, -1)), bendk=0.4)
+            b_ = f'lowerleg.{x}'; o, d, r = m.on(b_, 0.32); m.tg(o + V((0, r * 0.8, 0)), (0, 0.8, 0.8), 0.26, 0.055, M.CLAW, b_, rings=5, bend=V((0, 0.2, 1)), bendk=0.6)      # the spur, the fringe down the back of the shin, the folds over her hooves
+            for i in range(12): o, d, r = m.on(b_, 0.5 + 0.045 * i); a = 0.7 * math.sin(i * 2.1); m.tg(o + V((math.sin(a) * r, math.cos(a) * r, 0)), (math.sin(a), math.cos(a) * 1.2, 0.35), 0.13 + 0.03 * (i % 3), 0.02, M.SHANK, b_, flat=0.5, rings=3, sides=4)
+            [rings(m, b_, (0.72 + 0.1 * i,), 0.012 + 0.014 * i, 0.075, 0.02, SASH2, 12) for i in range(3)]; f = bh(f'foot.{x}'); K.lathe(m.bits, V((f.x, f.y - 0.05, 0.17)), V((0, 0.12, -1)), [(0, 0.075), (0.02, 0.1), (0.09, 0.125), (0.1, 0.06)], SASH2, f'foot.{x}', sides=12)
+            # the wing: an arm to a clawed wrist, long spars, the web between them torn at its hem and holed near the edge
+            wb = f'wing.{x}'; a, t = bh(wb), bt(wb); m.tg(a, t - a, (t - a).length, 0.055, M.BONE, wb, sides=7, profile=lambda q: 1 - 0.35 * q); m.tg(t - V((0, 0, 0.03)), (0.25 * s, -0.15, 1), 0.3, 0.05, M.CLAW, wb, rings=6, bend=V((s, 0.2, 0.2)), bendk=0.9); m.tg(t, (-0.5 * s, -0.4, 0.6), 0.13, 0.03, M.CLAW, wb, rings=4)
+            T = [t + V((q[0] * s, q[1], q[2])) for q in ((0.98, 0.1, 0.02), (0.92, 0.12, -0.46), (0.62, 0.1, -0.86), (0.24, 0.05, -0.98))]; root = a + V((0.02 * s, 0.03, -0.3)); [(cord(m, [t, t.lerp(q, 0.5) + V((0, 0, 0.05)), q], lambda k: 0.03 * (1 - 0.8 * k), M.BONE, wb, n=8, sides=5), m.tg(q, q - t, 0.09, 0.02, M.CLAW, wb, rings=3, sides=5)) for q in T]; R = np.random.RandomState(3)
+            E = [t] + T + [root]; nu, nv = 5, 7
+            for k in range(1, 5):
+                A, B = E[k], E[k + 1]; G = {}
+                for i in range(nu + 1):
+                    for j in range(nv + 1): u, v = i / nu, j / nv; h = A.lerp(B, u); v2 = v * (1 - 0.24 * math.sin(math.pi * u) - (0.05 * R.rand() + 0.06 * (i % 2) if 0 < i < nu else 0)); G[i, j] = t.lerp(h, v2) + V((0, 0.025 * math.sin(math.pi * u) * v, 0.05 * (1 - (2 * u - 1) ** 2) * 0.0 + 0.2 * v * (1 - v) * 0.25))
+                hole = ({(1, 5), (3, 6)}, {(2, 5)}, {(3, 5), (1, 6)}, {(2, 6)})[k - 1]; ids = {q: i for i, q in enumerate(G)}; n0 = len(ids); fs = [(ids[i, j], ids[i + 1, j], ids[i + 1, j + 1], ids[i, j + 1]) for i in range(nu) for j in range(nv) if (i, j) not in hole]; m.bits.add([q for q in G.values()] + [q + V((0, 0.012, 0)) for q in G.values()], fs + [tuple(n0 + z for z in f_[::-1]) for f_ in fs], M.WING, [j / nv for i, j in G] * 2, wb)
+        [m.tg(hp(0.032 * (i - 3.5), 0.12 - 0.008 * abs(i - 3.5), 0.08), (0.05 * (i - 3.5), 0.45, -1), 0.72 - 0.03 * abs(i - 3.5), 0.062, M.HAIR, part=m.hair, flat=0.5, rings=9, bend=V((0, -0.15, -1)), bendk=0.5) for i in range(8)]
+        P = [HP + V((x_, y_, (z_ - 1) * HP.z)) for x_, y_, z_ in ((0, 0.1, 1.04), (0.05, 0.35, 0.85), (0.12, 0.5, 0.45), (0.2, 0.75, 0.16), (0.3, 1.1, 0.14))]; Q = [M.curve_(P, i / 19) for i in range(20)]; M.pipe(m, Q, lambda t: 0.045 * (1 - 0.7 * t), M.SHANK, [f'tail_{i}' for i in range(4)], sides=7)
+        for i in range(10, 20): d = (Q[i] - Q[i - 1]).normalized(); w_ = d.cross(V((0, 0, 1))).normalized(); u_ = w_.cross(d); [m.tg(Q[i], d * 0.75 + (w_ * math.cos(a) + u_ * math.sin(a)) * 0.8, 0.15, 0.016, M.SHANK, f'tail_{min(3, i // 5)}', flat=0.5, rings=3, sides=4) for a in ((0.3, 2.8, 1.6) if i % 2 else (0.9, 2.2, -0.2))]
+        for z, x0 in ((SP.z + 0.07, 0.0), (CH.z + 0.02, 0.0)): N.girdle(m.bits, m.btree, z, -0.004, 0.02, 0.016, M.TRIM, 'spine' if z < CH.z - 0.05 else 'chest', far=0.45)
+        [cord(m, [(m.at(a * s, z)[0] or HP) + m.at(a * s, z)[1] * 0.012 for a, z in ((0.05, HP.z - 0.05), (0.5, HP.z + 0.0), (1.1, HP.z + 0.06), (1.6, HP.z + 0.075))], 0.012, M.TRIM, 'hips', n=9, sides=5) for s in (1, -1)]
+    def paint(M, m, b):
+        HP, SP, CH = m.HP, m.SP, m.CH; sk = C3(b, ((104, 50, 76), (190, 122, 138), (228, 170, 178)), 5.0); nv_ = C3(b, ((8, 16, 34), (24, 52, 82), (54, 98, 128)), 5.0); gd = MT(b, (96, 60, 30), (206, 156, 96)); cor = mix(nv_, gd, np.clip(ss(0.014, 0.006, np.abs(np.abs(b.x) - 0.06 - 0.35 * np.abs(b.z - SP.z - 0.14))) * (b.z > SP.z + 0.05), 0, 1) * ss(0.0, 0.3, np.abs(b.front)) * 0.9); body = np.where((b.z > SP.z + 0.05) & (b.z < CH.z + 0.1) & (b.ax < 0.34), cor, sk); body = np.where((b.z < HP.z + 0.085) & (b.ax < 0.4) , nv_, body); mk = ss(0.1, 0.25, np.sin(b.ax * 70 + 3 * np.sin(b.y * 30 + b.z * 22))) * line(b.ax - bh('upperarm.l').x - 0.17, 0.045, 0.02); body = mix(body, rgb(168, 26, 40) * b.occ, mk * 0.85)
+        cut = HP.z - 0.03 - 0.0 * b.ax + 0.28 * (b.ax - 0.1); fl = b.z - (HP.z - 0.26 + 0.09 * np.sin(np.arctan2(b.x - np.sign(b.x) * 0.15, b.y) * 3 + 1.0)); scale = ss(0.15, 0.5, np.abs(np.sin(b.z * 62 + 1.57 * (np.sin(np.arctan2(b.ax - 0.15, b.y) * 12) > 0)))) ; pur = C3(b, ((24, 8, 34), (70, 28, 78), (118, 62, 118)), 6.0) * (0.72 + 0.4 * scale); red = C3(b, ((70, 8, 24), (150, 24, 46), (196, 58, 70)), 5.0); lg = np.where(fl > 0, sk, mix(red, pur, ss(HP.z - 0.42, HP.z - 0.72, b.z))); lg = np.where(b.z > cut, nv_, lg); lg = mix(lg, C3(b, ((10, 14, 40), (36, 44, 92), (72, 86, 140))), ss(0.3, 0.16, b.z))
+        fold = C3(b, ((12, 12, 40), (42, 38, 96), (82, 80, 146)), 5.0); hz = b.z > m.HC.z; wing_ = mix(C3(b, ((30, 8, 52), (86, 28, 126), (138, 68, 176)), 4.0), rgb(24, 8, 40) * one(b), 0.55 * ss(0.62, 0.45, b.noise(5.0, 2, 3)) + 0.35 * ss(0.3, 0.0, b.g)); clw = mix(b.horn(rgb(22, 26, 56), rgb(40, 50, 96), rgb(20, 22, 40)), b.horn(rgb(54, 20, 62), rgb(98, 50, 108), rgb(34, 18, 46)), hz & (b.ax < 0.3) & (b.y < m.HC.y + 0.2))
+        return b.layer(body, ((LEGS, lg), (HEAD, M.facepaint(b, m, sk, rgb(60, 24, 60), rgb(120, 24, 60))), (M.HAIR, HR3(b, ((12, 8, 20), (36, 26, 52), (84, 70, 110)))), (M.LEATHER, np.where((b.z < m.HP.z + 0.1) & (b.ax > 0.4) | (b.ax > 0.82), C3(b, ((18, 8, 20), (50, 28, 48), (88, 58, 80))), nv_)), (M.TRIM, gd), (M.SHANK, pur), (SASH2, fold), (M.WING, lift(b, wing_, 0.8)), (M.BONE, C3(b, ((40, 8, 36), (104, 28, 72), (156, 70, 112)))), (M.CLAW, clw), (EYE, rgb(90, 250, 236) * one(b))))
+    vary('oldwilds', lambda M: M.succubus(), dress, paint, drop, ('EYE',), 0.7)
 
 if __name__ == '__main__':
     import dungeonmen

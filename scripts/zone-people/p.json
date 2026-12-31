@@ -1,0 +1,2548 @@
+{
+ "Baelog": {
+  "cls": "rogue",
+  "race": "dwarf",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "hair": "Bald"
+  },
+  "worn": {
+   "chest": "leather865",
+   "waist": "leather865",
+   "legs": "leather865",
+   "feet": "leather865",
+   "head": "leather865",
+   "main": "green_broadsword"
+  },
+  "plain": {
+   "hands": "bare"
+  },
+  "facial": {
+   "shell": {
+    "lip": 0.05,
+    "join": true,
+    "chin": 15,
+    "cheeks": true,
+    "thick": 1.9,
+    "out": 0.6,
+    "hang": 0.9,
+    "point": 0.8,
+    "wide": 0.45
+   },
+   "locks": [
+    {
+     "p": [
+      [
+       0.6,
+       25.9,
+       0.035
+      ],
+      [
+       6,
+       26.5,
+       0.055
+      ],
+      [
+       12,
+       28,
+       0.055
+      ]
+     ],
+     "w": 0.09,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.8,
+     "d": 0.6
+    },
+    {
+     "p": [
+      [
+       0,
+       37,
+       0.1
+      ],
+      [
+       0,
+       38,
+       0.13,
+       0,
+       -0.14,
+       0.15
+      ],
+      [
+       0,
+       38,
+       0.13,
+       0,
+       -0.36,
+       0.2
+      ],
+      [
+       0,
+       38,
+       0.13,
+       0,
+       -0.62,
+       0.21
+      ]
+     ],
+     "w": 0.13,
+     "root": 0.9,
+     "tip": 0.05,
+     "d": 0.7
+    },
+    {
+     "p": [
+      [
+       9,
+       27.8,
+       0.07
+      ],
+      [
+       14,
+       30,
+       0.12,
+       0.02,
+       -0.04,
+       0.07
+      ],
+      [
+       16,
+       33,
+       0.12,
+       0.07,
+       -0.22,
+       0.13
+      ],
+      [
+       16,
+       34,
+       0.12,
+       0.13,
+       -0.46,
+       0.17
+      ],
+      [
+       16,
+       34,
+       0.12,
+       0.17,
+       -0.74,
+       0.15
+      ]
+     ],
+     "w": 0.12,
+     "both": true,
+     "tip": 0.05,
+     "d": 0.6
+    },
+    {
+     "p": [
+      [
+       5,
+       27.4,
+       0.07
+      ],
+      [
+       8,
+       30,
+       0.13,
+       0.01,
+       -0.05,
+       0.09
+      ],
+      [
+       9,
+       34,
+       0.13,
+       0.03,
+       -0.24,
+       0.15
+      ],
+      [
+       9,
+       34,
+       0.13,
+       0.07,
+       -0.48,
+       0.18
+      ],
+      [
+       9,
+       34,
+       0.13,
+       0.1,
+       -0.64,
+       0.17
+      ]
+     ],
+     "w": 0.085,
+     "both": true,
+     "tip": 0.05,
+     "d": 0.6
+    },
+    {
+     "p": [
+      [
+       26,
+       33,
+       0.06
+      ],
+      [
+       27,
+       36,
+       0.08,
+       0.05,
+       -0.06,
+       0.02
+      ],
+      [
+       27,
+       37,
+       0.08,
+       0.09,
+       -0.16,
+       0.02
+      ]
+     ],
+     "w": 0.06,
+     "both": true,
+     "tip": 0.1
+    }
+   ]
+  },
+  "hair": 10245144,
+  "covers": "he",
+  "_ranged": "worn_bow bow",
+  "beardout": 0.05,
+  "_verdict": "13 of 13 found: ivory wound helm, tall grey horns in cream sockets, rolled brow, auburn moustache in two falls over a pointed beard, brown jerkin with its sewn seams, buckled straps, gold laces, tan yoke, green sleeves with gold lines at the cuff, black belt, green breeches, turned-down brown boots, studs. Strays: the helm's face is opener than WoW's narrow eye slit; the straps sit half under his arms; the boots' bands run wavy over the instep.",
+  "_sheet": 865,
+  "_wow": {
+   "place": "uldaman",
+   "holds": [
+    "Monster - Sword, Broadsword Silver Hilt",
+    "Monster - Bow, Brown"
+   ],
+   "items": [
+    7526,
+    6233
+   ],
+   "race": "dwarf",
+   "display": 5710,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Eric \"The Swift\"": {
+  "cls": "rogue",
+  "race": "dwarf",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "hair": "Bald"
+  },
+  "worn": {
+   "chest": "leather866",
+   "wrists": "leather866",
+   "waist": "leather866",
+   "legs": "leather866",
+   "feet": "leather866",
+   "head": "leather866"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare",
+   "wrists": "bare"
+  },
+  "facial": {
+   "shell": {
+    "lip": 0.05,
+    "join": true,
+    "chin": 15,
+    "cheeks": true,
+    "thick": 1.9,
+    "out": 0.6,
+    "hang": 0.8,
+    "point": 0.75,
+    "wide": 0.62
+   },
+   "locks": [
+    {
+     "p": [
+      [
+       0.6,
+       25.9,
+       0.035
+      ],
+      [
+       6,
+       26.5,
+       0.055
+      ],
+      [
+       12,
+       28,
+       0.055
+      ]
+     ],
+     "w": 0.08,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.8,
+     "d": 0.6
+    },
+    {
+     "p": [
+      [
+       9,
+       27.8,
+       0.06
+      ],
+      [
+       15,
+       30,
+       0.1,
+       0.01,
+       -0.048,
+       0.05
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.06,
+       -0.16,
+       0.08
+      ]
+     ],
+     "w": 0.11,
+     "both": true,
+     "tip": 0.85,
+     "d": 0.7
+    },
+    {
+     "p": [
+      [
+       17,
+       32,
+       0.1,
+       0.06,
+       -0.15,
+       0.08
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.078,
+       -0.31,
+       0.1
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.09,
+       -0.46,
+       0.11
+      ]
+     ],
+     "w": 0.1,
+     "both": true,
+     "root": 1,
+     "tip": 0.9,
+     "braid": true
+    },
+    {
+     "p": [
+      [
+       17,
+       32,
+       0.1,
+       0.09,
+       -0.45,
+       0.11
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.09,
+       -0.56,
+       0.11
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.102,
+       -0.66,
+       0.1
+      ]
+     ],
+     "w": 0.1,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       27,
+       33,
+       0.05
+      ],
+      [
+       27,
+       37,
+       0.07,
+       0.12,
+       -0.06,
+       0.024
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.18,
+       -0.12,
+       0.04
+      ]
+     ],
+     "w": 0.089,
+     "both": true,
+     "tip": 0.85,
+     "d": 0.7
+    },
+    {
+     "p": [
+      [
+       27,
+       38,
+       0.07,
+       0.18,
+       -0.12,
+       0.04
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.195,
+       -0.24,
+       0.06
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.21,
+       -0.36,
+       0.08
+      ]
+     ],
+     "w": 0.089,
+     "both": true,
+     "root": 1,
+     "tip": 0.85,
+     "d": 0.8,
+     "braid": true
+    },
+    {
+     "p": [
+      [
+       27,
+       38,
+       0.07,
+       0.21,
+       -0.35,
+       0.08
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.21,
+       -0.45,
+       0.09
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.225,
+       -0.54,
+       0.09
+      ]
+     ],
+     "w": 0.089,
+     "both": true,
+     "root": 0.85,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.02,
+       0.08
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.24,
+       0.17
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.48,
+       0.235
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.68,
+       0.26
+      ]
+     ],
+     "w": 0.165,
+     "braid": true,
+     "root": 0.9,
+     "tip": 0.62
+    },
+    {
+     "p": [
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.68,
+       0.26
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.86,
+       0.27
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -1.0,
+       0.27
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -1.1,
+       0.26
+      ]
+     ],
+     "w": 0.09,
+     "root": 1,
+     "tip": 0.05,
+     "d": 1,
+     "dye": 12092988
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      17,
+      32,
+      0.1,
+      0.09,
+      -0.44,
+      0.11
+     ],
+     "way": [
+      17,
+      32,
+      0.1,
+      0.09,
+      -0.56,
+      0.11
+     ],
+     "r": 0.093,
+     "dye": 8011808,
+     "both": true
+    },
+    {
+     "at": [
+      17,
+      32,
+      0.1,
+      0.06,
+      -0.13,
+      0.08
+     ],
+     "way": [
+      17,
+      32,
+      0.1,
+      0.07,
+      -0.24,
+      0.085
+     ],
+     "r": 0.11,
+     "dye": 12092988,
+     "both": true
+    },
+    {
+     "at": [
+      17,
+      32,
+      0.1,
+      0.06,
+      -0.22,
+      0.085
+     ],
+     "way": [
+      17,
+      32,
+      0.1,
+      0.07,
+      -0.3,
+      0.09
+     ],
+     "r": 0.103,
+     "dye": 11052188,
+     "both": true
+    },
+    {
+     "at": [
+      27,
+      38,
+      0.07,
+      0.21,
+      -0.34,
+      0.08
+     ],
+     "way": [
+      27,
+      38,
+      0.07,
+      0.21,
+      -0.46,
+      0.09
+     ],
+     "r": 0.075,
+     "dye": 8011808,
+     "both": true
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.66,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.8,
+      0.265
+     ],
+     "r": 0.105,
+     "dye": 12092988
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.73,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.9,
+      0.265
+     ],
+     "r": 0.1,
+     "dye": 11052188
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.8,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.9,
+      0.265
+     ],
+     "r": 0.115,
+     "dye": 12092988
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.88,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -1.0,
+      0.265
+     ],
+     "r": 0.135,
+     "dye": 12092988
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.95,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -1.1,
+      0.265
+     ],
+     "r": 0.115,
+     "dye": 11052188
+    }
+   ]
+  },
+  "hair": 8138250,
+  "covers": "he",
+  "empty": true,
+  "beardout": 0.05,
+  "_verdict": "12 of 12 found: horned helm, red beard plaited to a gilt ferrule, two ringed braids a side, brick jerkin with its skirt standing out, crimson sash, olive studded band, winged steel clasp, rose arm bands, studded cuffs, blue breeches, tall crimson boots, olive ankle band. Strays: the arm bands lie close above the cuffs on so short an arm; the clasp is half behind his beard; the boots show only from the shin down.",
+  "_sheet": 866,
+  "_wow": {
+   "place": "uldaman",
+   "holds": [],
+   "items": [],
+   "race": "dwarf",
+   "display": 5708,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "wrist"
+   ]
+  }
+ },
+ "Olaf": {
+  "cls": "rogue",
+  "race": "dwarf",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "hair": "Bald"
+  },
+  "worn": {
+   "chest": "leather867",
+   "waist": "leather867",
+   "legs": "leather867",
+   "feet": "leather867",
+   "head": "leather867",
+   "shield": "bitten_round_shield"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare",
+   "wrists": "bare"
+  },
+  "facial": {
+   "shell": {
+    "lip": 0.05,
+    "join": true,
+    "chin": 15,
+    "cheeks": true,
+    "thick": 1.6,
+    "out": 0.56,
+    "hang": 0.14,
+    "point": 0.1
+   },
+   "locks": [
+    {
+     "p": [
+      [
+       0.6,
+       25.9,
+       0.035
+      ],
+      [
+       6,
+       26.5,
+       0.055
+      ],
+      [
+       12,
+       28,
+       0.055
+      ]
+     ],
+     "w": 0.09,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.8,
+     "d": 0.6
+    },
+    {
+     "p": [
+      [
+       10,
+       28,
+       0.07
+      ],
+      [
+       15,
+       29.5,
+       0.1,
+       0.03,
+       -0.05,
+       0.05
+      ],
+      [
+       17,
+       31,
+       0.1,
+       0.09,
+       -0.14,
+       0.07
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.15,
+       -0.24,
+       0.06
+      ]
+     ],
+     "w": 0.095,
+     "both": true,
+     "tip": 0.08,
+     "d": 0.6
+    },
+    {
+     "p": [
+      [
+       20,
+       32,
+       0.06
+      ],
+      [
+       23,
+       34,
+       0.08,
+       0.05,
+       -0.05,
+       0.03
+      ],
+      [
+       24,
+       35,
+       0.08,
+       0.12,
+       -0.12,
+       0.02
+      ]
+     ],
+     "w": 0.07,
+     "both": true,
+     "tip": 0.08
+    },
+    {
+     "p": [
+      [
+       8,
+       37,
+       0.07,
+       0,
+       0,
+       0.02
+      ],
+      [
+       8,
+       38,
+       0.07,
+       0.05,
+       -0.18,
+       0.13
+      ],
+      [
+       8,
+       38,
+       0.07,
+       0.075,
+       -0.36,
+       0.18
+      ]
+     ],
+     "w": 0.13,
+     "both": true,
+     "tip": 0.85
+    },
+    {
+     "p": [
+      [
+       8,
+       38,
+       0.07,
+       0.075,
+       -0.35,
+       0.18
+      ],
+      [
+       8,
+       38,
+       0.07,
+       0.09,
+       -0.54,
+       0.2
+      ],
+      [
+       8,
+       38,
+       0.07,
+       0.095,
+       -0.74,
+       0.2
+      ]
+     ],
+     "w": 0.11,
+     "both": true,
+     "root": 1,
+     "tip": 0.8,
+     "braid": true
+    },
+    {
+     "p": [
+      [
+       8,
+       38,
+       0.07,
+       0.095,
+       -0.73,
+       0.2
+      ],
+      [
+       8,
+       38,
+       0.07,
+       0.1,
+       -0.86,
+       0.2
+      ],
+      [
+       8,
+       38,
+       0.07,
+       0.12,
+       -1.04,
+       0.18
+      ]
+     ],
+     "w": 0.105,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.05
+    },
+    {
+     "p": [
+      [
+       0,
+       31,
+       0.12
+      ],
+      [
+       0,
+       36,
+       0.14,
+       0,
+       -0.05,
+       0.1
+      ],
+      [
+       0,
+       38,
+       0.14,
+       0,
+       -0.2,
+       0.18
+      ]
+     ],
+     "w": 0.05,
+     "braid": true,
+     "root": 0.7,
+     "tip": 0.9
+    },
+    {
+     "p": [
+      [
+       0,
+       38,
+       0.14,
+       0,
+       -0.19,
+       0.18
+      ],
+      [
+       0,
+       38,
+       0.14,
+       0,
+       -0.27,
+       0.2
+      ],
+      [
+       0,
+       38,
+       0.14,
+       0,
+       -0.36,
+       0.2
+      ]
+     ],
+     "w": 0.05,
+     "root": 0.7,
+     "tip": 0.1,
+     "dye": 12099720
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      8,
+      38,
+      0.07,
+      0.075,
+      -0.34,
+      0.18
+     ],
+     "way": [
+      8,
+      38,
+      0.07,
+      0.09,
+      -0.54,
+      0.2
+     ],
+     "r": 0.122,
+     "dye": 12092988,
+     "both": true
+    },
+    {
+     "at": [
+      8,
+      38,
+      0.07,
+      0.077,
+      -0.385,
+      0.182
+     ],
+     "way": [
+      8,
+      38,
+      0.07,
+      0.09,
+      -0.54,
+      0.2
+     ],
+     "r": 0.114,
+     "dye": 8022620,
+     "both": true
+    },
+    {
+     "at": [
+      8,
+      38,
+      0.07,
+      0.08,
+      -0.43,
+      0.186
+     ],
+     "way": [
+      8,
+      38,
+      0.07,
+      0.09,
+      -0.54,
+      0.2
+     ],
+     "r": 0.12,
+     "dye": 12092988,
+     "both": true
+    },
+    {
+     "at": [
+      8,
+      38,
+      0.07,
+      0.095,
+      -0.73,
+      0.2
+     ],
+     "way": [
+      8,
+      38,
+      0.07,
+      0.1,
+      -0.86,
+      0.2
+     ],
+     "r": 0.095,
+     "dye": 8011808,
+     "both": true
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.14,
+      0,
+      -0.19,
+      0.18
+     ],
+     "way": [
+      0,
+      38,
+      0.14,
+      0,
+      -0.3,
+      0.2
+     ],
+     "r": 0.05,
+     "dye": 6965812
+    }
+   ]
+  },
+  "hair": 10509336,
+  "covers": "he",
+  "beardout": 0.05,
+  "_verdict": "10 of 10 found: horned helm, two great plaits ringed in gold, moustache, open green waistcoat, bare belly, bare hairy arms, black belt with its buckle, green breeches, pale hide boots with a turned cuff, iron over the foot. Strays: the boots' iron is plain lames where WoW's is moulded; the beard hides most of the belly, as in WoW; the shield is all wood where WoW's has a steel rim and boss.",
+  "_sheet": 867,
+  "_wow": {
+   "place": "uldaman",
+   "holds": [
+    "Monster - Shield, B01 WoodSteelCap"
+   ],
+   "items": [
+    24695
+   ],
+   "race": "dwarf",
+   "display": 5709,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Blastmaster Emi Shortfuse": {
+  "cls": "rogue",
+  "race": "gnome",
+  "sex": "she",
+  "look": {
+   "skin": 1,
+   "hair": "Boar Tails",
+   "face": "Small Earrings"
+  },
+  "worn": {
+   "chest": "leather868",
+   "shoulders": "leather868",
+   "hands": "leather868",
+   "waist": "leather868",
+   "legs": "leather868",
+   "feet": "leather868"
+  },
+  "plain": {},
+  "hair": 15656652,
+  "empty": true,
+  "_verdict": "12 of 12 found: pale bunches, hoop earrings, slate shirt laced at the throat, quilted studded shoulders, studded sleeve pads, buckled cuffs, dark gloves, two belts, steel loops, navy breeches sewn before, dark boots, knee buckles. Strays: her bunches stand higher than WoW's; the shoulders cover the sleeve pads and cuffs from most sides; the house's gnome face has no dark eye paint.",
+  "_sheet": 868,
+  "_wow": {
+   "place": "gnomeregan",
+   "holds": [],
+   "items": [],
+   "race": "gnome",
+   "display": 7138,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Tink Sprocketwhistle": {
+  "cls": "rogue",
+  "race": "gnome",
+  "sex": "he",
+  "look": {
+   "hair": "Bald",
+   "face": "Mustachioed"
+  },
+  "worn": {
+   "chest": "leather869",
+   "wrists": "leather869",
+   "waist": "leather869",
+   "legs": "leather869",
+   "feet": "leather869",
+   "head": "leather869",
+   "main": "gizmo mace"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare",
+   "wrists": "bare"
+  },
+  "skin": 14395526,
+  "hair": 9053208,
+  "covers": "h",
+  "_verdict": "13 of 14 found: blue steel cap in its brass band, side vents, red stone, airscrew, blue-tipped aerial, gears, cropped red hair, moustache, pink vest, crimson braces with clasps, banded cuffs, studded belt, crimson breeches, maroon boots. Missing: the black and white spiral turning behind his neck, a spell's effect in WoW and not his clothes. Strays: the knee patches are under the hem; the moustache is shorter than WoW's.",
+  "_sheet": 869,
+  "_wow": {
+   "place": "gnomeregan",
+   "holds": [
+    "Monster - Item, Gizmo"
+   ],
+   "items": [
+    5569
+   ],
+   "race": "gnome",
+   "display": 9027,
+   "slots": [
+    "head",
+    "shirt",
+    "legs",
+    "boots",
+    "wrist"
+   ]
+  }
+ },
+ "Murta Grimgut": {
+  "cls": "rogue",
+  "race": "dwarf",
+  "sex": "she",
+  "look": {
+   "skin": 7,
+   "hair": "Short Braids",
+   "face": "Unpierced"
+  },
+  "worn": {
+   "chest": "leather870",
+   "shoulders": "leather870",
+   "hands": "leather870",
+   "waist": "leather870",
+   "feet": "leather870",
+   "main": "jeweled_club mace"
+  },
+  "plain": {
+   "hands": "bare"
+  },
+  "hair": 7093278,
+  "_verdict": "12 of 13 found: brown hair with small braids, red yoke edged in white, dark corset, silver clasps, slate sleeves, cuffs with white chevrons, fingerless gloves, ringed silver belt, red overskirt with white borders to a point at each side, charcoal skirt, banded hem, two tiers of bladed shoulders. Missing: her club. Strays: her braids are short and at the ears; the shoulders are larger than WoW's against so small a body; her hair comes out redder.",
+  "_sheet": 870,
+  "_wow": {
+   "place": "zulfarak",
+   "holds": [
+    "Monster - Mace, Jeweled Club"
+   ],
+   "items": [
+    5224
+   ],
+   "race": "dwarf",
+   "display": 6438,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  }
+ },
+ "Kharan Mighthammer": {
+  "cls": "rogue",
+  "race": "dwarf",
+  "sex": "he",
+  "look": {
+   "skin": 0
+  },
+  "worn": {
+   "chest": "leather871",
+   "legs": "leather871",
+   "feet": "leather871"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare",
+   "wrists": "bare"
+  },
+  "hairdo": {
+   "cap": [
+    42,
+    32,
+    12,
+    -4,
+    -18
+   ],
+   "thick": 0.06,
+   "part": 0,
+   "hang": [
+    0,
+    0.08,
+    0.34,
+    0.46,
+    0.5
+   ],
+   "flare": 0.12,
+   "ends": 0.3,
+   "locks": [
+    {
+     "p": [
+      [
+       60,
+       8,
+       0.05
+      ],
+      [
+       68,
+       -14,
+       0.12
+      ],
+      [
+       70,
+       -34,
+       0.2
+      ]
+     ],
+     "to": [
+      [
+       84,
+       6,
+       0.05
+      ],
+      [
+       86,
+       -14,
+       0.14
+      ],
+      [
+       86,
+       -34,
+       0.24
+      ]
+     ],
+     "n": 3,
+     "w": 0.07,
+     "both": true,
+     "rag": 0.2
+    },
+    {
+     "p": [
+      [
+       174,
+       36,
+       0.03
+      ],
+      [
+       170,
+       44,
+       0.24
+      ],
+      [
+       164,
+       24,
+       0.5
+      ],
+      [
+       166,
+       -8,
+       0.58
+      ],
+      [
+       170,
+       -30,
+       0.62
+      ]
+     ],
+     "to": [
+      [
+       186,
+       36,
+       0.03
+      ],
+      [
+       190,
+       44,
+       0.24
+      ],
+      [
+       196,
+       24,
+       0.5
+      ],
+      [
+       194,
+       -8,
+       0.58
+      ],
+      [
+       190,
+       -30,
+       0.62
+      ]
+     ],
+     "n": 5,
+     "w": 0.12,
+     "root": 0.4,
+     "rag": 0.12
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      180,
+      40,
+      0.08
+     ],
+     "way": [
+      180,
+      43,
+      0.2
+     ],
+     "r": 0.078,
+     "dye": 12092988
+    },
+    {
+     "at": [
+      180,
+      41,
+      0.12
+     ],
+     "way": [
+      180,
+      43,
+      0.22
+     ],
+     "r": 0.072,
+     "dye": 11052188
+    }
+   ]
+  },
+  "facial": {
+   "shell": {
+    "lip": 0.05,
+    "join": true,
+    "chin": 15,
+    "cheeks": true,
+    "thick": 1.9,
+    "out": 0.6,
+    "hang": 0.8,
+    "point": 0.75,
+    "wide": 0.62
+   },
+   "locks": [
+    {
+     "p": [
+      [
+       0.6,
+       25.9,
+       0.035
+      ],
+      [
+       6,
+       26.5,
+       0.055
+      ],
+      [
+       12,
+       28,
+       0.055
+      ]
+     ],
+     "w": 0.08,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.8,
+     "d": 0.6
+    },
+    {
+     "p": [
+      [
+       9,
+       27.8,
+       0.06
+      ],
+      [
+       15,
+       30,
+       0.1,
+       0.01,
+       -0.048,
+       0.05
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.06,
+       -0.16,
+       0.08
+      ]
+     ],
+     "w": 0.11,
+     "both": true,
+     "tip": 0.85,
+     "d": 0.7
+    },
+    {
+     "p": [
+      [
+       17,
+       32,
+       0.1,
+       0.06,
+       -0.15,
+       0.08
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.078,
+       -0.31,
+       0.1
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.09,
+       -0.46,
+       0.11
+      ]
+     ],
+     "w": 0.1,
+     "both": true,
+     "root": 1,
+     "tip": 0.9,
+     "braid": true
+    },
+    {
+     "p": [
+      [
+       17,
+       32,
+       0.1,
+       0.09,
+       -0.45,
+       0.11
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.09,
+       -0.56,
+       0.11
+      ],
+      [
+       17,
+       32,
+       0.1,
+       0.102,
+       -0.66,
+       0.1
+      ]
+     ],
+     "w": 0.1,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       27,
+       33,
+       0.05
+      ],
+      [
+       27,
+       37,
+       0.07,
+       0.12,
+       -0.06,
+       0.024
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.18,
+       -0.12,
+       0.04
+      ]
+     ],
+     "w": 0.089,
+     "both": true,
+     "tip": 0.85,
+     "d": 0.7
+    },
+    {
+     "p": [
+      [
+       27,
+       38,
+       0.07,
+       0.18,
+       -0.12,
+       0.04
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.195,
+       -0.24,
+       0.06
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.21,
+       -0.36,
+       0.08
+      ]
+     ],
+     "w": 0.089,
+     "both": true,
+     "root": 1,
+     "tip": 0.85,
+     "d": 0.8,
+     "braid": true
+    },
+    {
+     "p": [
+      [
+       27,
+       38,
+       0.07,
+       0.21,
+       -0.35,
+       0.08
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.21,
+       -0.45,
+       0.09
+      ],
+      [
+       27,
+       38,
+       0.07,
+       0.225,
+       -0.54,
+       0.09
+      ]
+     ],
+     "w": 0.089,
+     "both": true,
+     "root": 0.85,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.02,
+       0.08
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.24,
+       0.17
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.48,
+       0.235
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.68,
+       0.26
+      ]
+     ],
+     "w": 0.165,
+     "braid": true,
+     "root": 0.9,
+     "tip": 0.62
+    },
+    {
+     "p": [
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.68,
+       0.26
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -0.86,
+       0.27
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -1.0,
+       0.27
+      ],
+      [
+       0,
+       38,
+       0.07,
+       0,
+       -1.1,
+       0.26
+      ]
+     ],
+     "w": 0.09,
+     "root": 1,
+     "tip": 0.05,
+     "d": 1,
+     "dye": 12092988
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      17,
+      32,
+      0.1,
+      0.09,
+      -0.44,
+      0.11
+     ],
+     "way": [
+      17,
+      32,
+      0.1,
+      0.09,
+      -0.56,
+      0.11
+     ],
+     "r": 0.093,
+     "dye": 8011808,
+     "both": true
+    },
+    {
+     "at": [
+      17,
+      32,
+      0.1,
+      0.06,
+      -0.13,
+      0.08
+     ],
+     "way": [
+      17,
+      32,
+      0.1,
+      0.07,
+      -0.24,
+      0.085
+     ],
+     "r": 0.11,
+     "dye": 12092988,
+     "both": true
+    },
+    {
+     "at": [
+      17,
+      32,
+      0.1,
+      0.06,
+      -0.22,
+      0.085
+     ],
+     "way": [
+      17,
+      32,
+      0.1,
+      0.07,
+      -0.3,
+      0.09
+     ],
+     "r": 0.103,
+     "dye": 11052188,
+     "both": true
+    },
+    {
+     "at": [
+      27,
+      38,
+      0.07,
+      0.21,
+      -0.34,
+      0.08
+     ],
+     "way": [
+      27,
+      38,
+      0.07,
+      0.21,
+      -0.46,
+      0.09
+     ],
+     "r": 0.075,
+     "dye": 8011808,
+     "both": true
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.66,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.8,
+      0.265
+     ],
+     "r": 0.105,
+     "dye": 12092988
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.73,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.9,
+      0.265
+     ],
+     "r": 0.1,
+     "dye": 11052188
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.8,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.9,
+      0.265
+     ],
+     "r": 0.115,
+     "dye": 12092988
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.88,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -1.0,
+      0.265
+     ],
+     "r": 0.135,
+     "dye": 12092988
+    },
+    {
+     "at": [
+      0,
+      38,
+      0.07,
+      0,
+      -0.95,
+      0.265
+     ],
+     "way": [
+      0,
+      38,
+      0.07,
+      0,
+      -1.1,
+      0.265
+     ],
+     "r": 0.115,
+     "dye": 11052188
+    }
+   ]
+  },
+  "hair": 8667154,
+  "empty": true,
+  "_verdict": "10 of 10 found: auburn hair with its topknot in a gilt ring, plaited beard with ferrule and ringed braids, bare chest and back, hairy arms, studded waistband, red breeches, black calf straps, buckle, studs, bare feet. Strays: the grey knee patches are under the hem; his toes are only lines; the straps run wavy over the instep.",
+  "_sheet": 871,
+  "_wow": {
+   "place": "blackrockdepths",
+   "holds": [],
+   "items": [],
+   "race": "dwarf",
+   "display": 8708,
+   "slots": [
+    "head",
+    "legs"
+   ]
+  }
+ },
+ "Lokhtos Darkbargainer": {
+  "cls": "rogue",
+  "race": "dwarf",
+  "sex": "he",
+  "look": {},
+  "worn": {
+   "chest": "leather872",
+   "shoulders": "leather872",
+   "head": "leather872",
+   "wrists": "leather872",
+   "hands": "leather872",
+   "waist": "leather872",
+   "legs": "leather872",
+   "feet": "leather872",
+   "main": "crescent_hammer mace",
+   "off": "torch mace"
+  },
+  "plain": {},
+  "hairdo": {
+   "cap": [
+    95,
+    95,
+    -20,
+    -8,
+    -18
+   ],
+   "top": [
+    95,
+    95,
+    40,
+    30,
+    36
+   ],
+   "thick": 0.05,
+   "hang": [
+    0,
+    0,
+    0.1,
+    0.38,
+    0.42
+   ],
+   "flare": 0.08,
+   "ends": 0.35,
+   "locks": [
+    {
+     "p": [
+      [
+       172,
+       44,
+       0.03
+      ],
+      [
+       166,
+       56,
+       0.24
+      ],
+      [
+       160,
+       44,
+       0.44
+      ],
+      [
+       164,
+       12,
+       0.5
+      ],
+      [
+       170,
+       -14,
+       0.48
+      ]
+     ],
+     "to": [
+      [
+       188,
+       44,
+       0.03
+      ],
+      [
+       194,
+       56,
+       0.24
+      ],
+      [
+       200,
+       44,
+       0.44
+      ],
+      [
+       196,
+       12,
+       0.5
+      ],
+      [
+       190,
+       -14,
+       0.48
+      ]
+     ],
+     "n": 5,
+     "w": 0.13,
+     "root": 0.4,
+     "rag": 0.15
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      180,
+      46,
+      0.05
+     ],
+     "way": [
+      180,
+      52,
+      0.2
+     ],
+     "r": 0.075,
+     "dye": 10504736
+    }
+   ]
+  },
+  "facial": {
+   "shell": {
+    "lip": 0.05,
+    "join": true,
+    "chin": 15,
+    "cheeks": true,
+    "thick": 2.2,
+    "out": 0.6,
+    "hang": 0.95,
+    "point": 0.6,
+    "wide": 0.95
+   },
+   "locks": [
+    {
+     "p": [
+      [
+       0.6,
+       25.9,
+       0.035
+      ],
+      [
+       6,
+       26.5,
+       0.055
+      ],
+      [
+       12,
+       28,
+       0.055
+      ]
+     ],
+     "w": 0.09,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.8,
+     "d": 0.6
+    },
+    {
+     "p": [
+      [
+       10,
+       28,
+       0.07
+      ],
+      [
+       15,
+       28.6,
+       0.1,
+       0.05,
+       -0.05,
+       0.05
+      ],
+      [
+       17,
+       28,
+       0.1,
+       0.15,
+       -0.05,
+       0.05
+      ],
+      [
+       17,
+       27,
+       0.1,
+       0.22,
+       0.05,
+       0.03
+      ],
+      [
+       17,
+       26,
+       0.1,
+       0.18,
+       0.16,
+       0.02
+      ]
+     ],
+     "w": 0.085,
+     "both": true,
+     "tip": 0.05,
+     "d": 0.65
+    },
+    {
+     "p": [
+      [
+       0,
+       38,
+       0.1,
+       0,
+       -0.1,
+       0.14
+      ],
+      [
+       0,
+       38,
+       0.1,
+       0,
+       -0.3,
+       0.2
+      ],
+      [
+       0,
+       38,
+       0.1,
+       0,
+       -0.62,
+       0.2
+      ]
+     ],
+     "w": 0.12,
+     "root": 0.9,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       8,
+       38,
+       0.09,
+       0.02,
+       -0.08,
+       0.1
+      ],
+      [
+       8,
+       38,
+       0.09,
+       0.06,
+       -0.25,
+       0.16
+      ],
+      [
+       8,
+       38,
+       0.09,
+       0.05,
+       -0.52,
+       0.18
+      ]
+     ],
+     "w": 0.13,
+     "both": true,
+     "root": 0.9,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       20,
+       36,
+       0.07
+      ],
+      [
+       20,
+       38,
+       0.09,
+       0.04,
+       -0.08,
+       0.07
+      ],
+      [
+       20,
+       38,
+       0.09,
+       0.07,
+       -0.24,
+       0.12
+      ],
+      [
+       18,
+       38,
+       0.09,
+       0.05,
+       -0.42,
+       0.15
+      ]
+     ],
+     "w": 0.12,
+     "both": true,
+     "root": 0.9,
+     "tip": 0.1
+    }
+   ]
+  },
+  "covers": "",
+  "skin": 6446684,
+  "hair": 1315598,
+  "eyes": 16730640,
+  "beardout": 0.08,
+  "_verdict": "14 of 14 found: grey skin, burning eyes, figured violet headband, topknot, upswept moustache, long dark beard, plum tunic piped in magenta, studded band, fur at the elbows, steel-framed bracers and boots, clawed gauntlets, windowed belt, two-tier shoulders, two dark spikes on the left and one pale on the right. Strays: the beard is narrower and longer than WoW's; the shoulders and spikes stand wider; the boots' violet panels break up over the instep; the skin is darker than WoW's.",
+  "_sheet": 872,
+  "_wow": {
+   "place": "blackrockdepths",
+   "holds": [
+    "Monster - Mace, Standard B01 White",
+    "Monster - Torch, Offhand"
+   ],
+   "items": [
+    24634,
+    6537
+   ],
+   "race": "dwarf",
+   "display": 14666,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  }
+ },
+ "Private Rocknot": {
+  "cls": "rogue",
+  "race": "dwarf",
+  "sex": "he",
+  "look": {
+   "hair": "Long"
+  },
+  "worn": {
+   "chest": "leather873",
+   "waist": "leather873",
+   "legs": "leather873",
+   "feet": "leather873",
+   "main": "wooden_tankard mace",
+   "off": "copper_throwing_knife dagger"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare",
+   "wrists": "bare"
+  },
+  "facial": {
+   "shell": {
+    "chin": 15,
+    "top": 33.5,
+    "cheeks": true,
+    "hang": 0.42,
+    "point": 0.35,
+    "wide": 0.95,
+    "thick": 2.1,
+    "out": 0.55
+   },
+   "locks": [
+    {
+     "p": [
+      [
+       14,
+       35,
+       0.06
+      ],
+      [
+       14,
+       38,
+       0.08,
+       0.02,
+       -0.1,
+       0.07
+      ],
+      [
+       14,
+       38,
+       0.08,
+       0.03,
+       -0.28,
+       0.1
+      ]
+     ],
+     "w": 0.11,
+     "both": true,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       28,
+       34,
+       0.05
+      ],
+      [
+       28,
+       37,
+       0.07,
+       0.03,
+       -0.08,
+       0.04
+      ],
+      [
+       27,
+       38,
+       0.08,
+       0.03,
+       -0.2,
+       0.06
+      ]
+     ],
+     "w": 0.1,
+     "both": true,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       8,
+       29.5,
+       0.07
+      ],
+      [
+       14,
+       31,
+       0.1,
+       0.02,
+       -0.05,
+       0.05
+      ],
+      [
+       16,
+       33,
+       0.1,
+       0.04,
+       -0.14,
+       0.07
+      ]
+     ],
+     "w": 0.07,
+     "both": true,
+     "tip": 0.1
+    },
+    {
+     "p": [
+      [
+       0,
+       37,
+       0.08
+      ],
+      [
+       0,
+       38,
+       0.1,
+       0,
+       -0.12,
+       0.12
+      ],
+      [
+       0,
+       38,
+       0.1,
+       0,
+       -0.34,
+       0.16
+      ]
+     ],
+     "w": 0.09,
+     "tip": 0.1
+    }
+   ]
+  },
+  "skin": 6446684,
+  "hair": 658452,
+  "eyes": 16730640,
+  "_verdict": "12 of 12 found: grey skin, burning eyes, long black hair, full beard, glowing red breastplate, navy yoke, strapped black back, striped short sleeves, hairy forearms, crimson belt with navy lozenges and its crest, navy breeches lit red before, black boots piped and toed in red. Strays: his hair ends at the shoulder blades, WoW's reaches the waist; the glow is painted, not lit; the boots' chevrons are plain rings and the eyelet hardly shows; the tankard is metal where WoW's is wood.",
+  "_sheet": 873,
+  "_wow": {
+   "place": "blackrockdepths",
+   "holds": [
+    "Monster - Item, Tankard Wooden",
+    "Monster - Throwing Knife"
+   ],
+   "items": [
+    24596,
+    16752
+   ],
+   "race": "dwarf",
+   "display": 8654,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  }
+ },
+ "Princess Moira Bronzebeard": {
+  "cls": "rogue",
+  "race": "dwarf",
+  "sex": "she",
+  "look": {
+   "skin": 2,
+   "dye": 4,
+   "hair": "Braided Buns",
+   "face": "Earrings"
+  },
+  "worn": {
+   "chest": "leather874",
+   "wrists": "leather874",
+   "hands": "leather874",
+   "waist": "leather874",
+   "feet": "leather874"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare",
+   "wrists": "bare"
+  },
+  "empty": true,
+  "_verdict": "11 of 11 found: auburn braided buns with gold pins, hoop earrings, golden halter with gilt feathers and scrolls, collar round behind, thin back strap, bare back, leaf pendant, leafed girdle, amber skirt open at the hips with a white hem, bracers laced over dark hide, golden sandals. Strays: her bracers sit nearer the elbow; the hip openings are mostly behind her hands; WoW ties the buns with pale ribbons; the sandals barely show.",
+  "_sheet": 874,
+  "_wow": {
+   "place": "blackrockdepths",
+   "holds": [],
+   "items": [],
+   "race": "dwarf",
+   "display": 8705,
+   "slots": [
+    "shirt",
+    "legs",
+    "boots"
+   ]
+  }
+ }
+}

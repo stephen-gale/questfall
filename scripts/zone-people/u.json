@@ -1,0 +1,490 @@
+{
+ "Nathanos Marris": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 3,
+   "hair": "Bald",
+   "face": "Duelist"
+  },
+  "worn": {
+   "chest": "leather918",
+   "shoulders": "leather918",
+   "waist": "leather918",
+   "hands": "leather918",
+   "legs": "leather918",
+   "feet": "leather918",
+   "head": "leather918",
+   "wrists": "leather918"
+  },
+  "plain": {},
+  "_sheet": 918,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19552,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "covers": "he"
+ },
+ "Stalvan Mistmantle": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 3,
+   "hair": "Peasant",
+   "face": "Wizard"
+  },
+  "worn": {
+   "chest": "leather919",
+   "waist": "leather919",
+   "legs": "leather919",
+   "feet": "leather919",
+   "head": "leather919"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 14474460
+  },
+  "_sheet": 919,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19553,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "covers": "",
+  "facial": {
+   "shell": [
+    {
+     "lip": 0.06,
+     "join": true,
+     "chin": 13,
+     "hang": 0.035,
+     "point": 0.4,
+     "thick": 1.2
+    },
+    {
+     "burns": 33
+    }
+   ]
+  }
+ },
+ "Don Carlos": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 6,
+   "dye": 0,
+   "hair": "Loose",
+   "face": "Duelist"
+  },
+  "worn": {
+   "chest": "leather920",
+   "waist": "leather920",
+   "legs": "leather920",
+   "feet": "leather920",
+   "head": "leather920"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 4994104
+  },
+  "_sheet": 920,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [
+    "Defias Rapier",
+    "Wolfslayer Sniper Rifle"
+   ],
+   "items": [
+    20114,
+    41430
+   ],
+   "race": "human",
+   "display": 25124,
+   "slots": [
+    "head",
+    "chest",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "covers": "",
+  "hair": 1315343,
+  "skin": 12093274
+ },
+ "Raleigh the True": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 2,
+   "hair": "Courtier",
+   "face": "Goatee"
+  },
+  "worn": {
+   "chest": "plate921",
+   "shoulders": "plate921",
+   "waist": "plate921",
+   "hands": "plate921",
+   "legs": "plate921",
+   "feet": "plate921"
+  },
+  "plain": {},
+  "_sheet": 921,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19568,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  },
+  "empty": true,
+  "hair": 9192480,
+  "skin": 13804144,
+  "facial": {
+   "shell": [
+    {
+     "chin": 13,
+     "top": 34,
+     "hang": 0.05,
+     "point": 0.35,
+     "thick": 1.3
+    },
+    {
+     "burns": 34
+    }
+   ]
+  },
+  "hairdo": {
+   "cap": [
+    42,
+    32,
+    12,
+    0,
+    -10
+   ],
+   "thick": 0.06,
+   "part": 0,
+   "hang": [
+    0,
+    0.24,
+    0.36,
+    0.2,
+    0.14
+   ],
+   "flare": 0.03,
+   "ends": 0.12
+  }
+ },
+ "Jonathan Revah": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 8,
+   "hair": "Monk",
+   "face": "Goatee"
+  },
+  "worn": {
+   "chest": "cloth922",
+   "waist": "cloth922",
+   "feet": "cloth922",
+   "head": "cloth922"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 2499626
+  },
+  "_sheet": 922,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19561,
+   "slots": [
+    "head",
+    "shirt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "covers": "h",
+  "hair": 3421242,
+  "facial": {
+   "shell": [
+    {
+     "chin": 12,
+     "top": 34.5,
+     "hang": 0.06,
+     "point": 0.2,
+     "thick": 1.4
+    },
+    {
+     "burns": 34
+    }
+   ]
+  }
+ },
+ "Phin Odelic": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 6,
+   "hair": "Bald",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "cloth923",
+   "waist": "cloth923",
+   "feet": "cloth923",
+   "head": "cloth923",
+   "hands": "cloth923"
+  },
+  "plain": {
+   "wrists": "bare",
+   "shoulders": 4990072
+  },
+  "_sheet": 923,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19560,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard"
+   ]
+  },
+  "empty": true,
+  "covers": "",
+  "hair": 7097388,
+  "facial": {
+   "shell": {
+    "lip": 0.04,
+    "join": true,
+    "chin": 15,
+    "cheeks": true,
+    "hang": 0.02,
+    "thick": 0.55
+   }
+  }
+ },
+ "Captain Sanders": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 1,
+   "hair": "Soldier",
+   "face": "Colonel"
+  },
+  "worn": {
+   "chest": "leather924",
+   "waist": "leather924",
+   "legs": "leather924",
+   "feet": "leather924",
+   "head": "leather924",
+   "main": "metal_tankard mace"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 10763284
+  },
+  "_sheet": 924,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [
+    "Monster - Item, Tankard Dirty"
+   ],
+   "items": [
+    24594
+   ],
+   "race": "human",
+   "display": 19549,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "covers": "h",
+  "hair": 3942420
+ },
+ "Hal McAllister": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 6,
+   "dye": 3,
+   "hair": "Bald",
+   "face": "Colonel"
+  },
+  "worn": {
+   "chest": "leather925",
+   "waist": "leather925",
+   "legs": "leather925",
+   "feet": "leather925",
+   "head": "leather925",
+   "hands": "leather925"
+  },
+  "plain": {
+   "wrists": "bare",
+   "feet": "bare",
+   "shoulders": 9197580
+  },
+  "_sheet": 925,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19541,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "covers": "",
+  "skin": 11566168
+ },
+ "Barkeep Kelly": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 3,
+   "hair": "Spikes",
+   "face": "Van Dyke"
+  },
+  "worn": {
+   "chest": "leather926",
+   "waist": "leather926",
+   "legs": "leather926",
+   "feet": "leather926"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 14473940
+  },
+  "_sheet": 926,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 19565,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true
+ },
+ "Pit Announcer": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 2,
+   "dye": 7,
+   "hair": "Parted Short",
+   "face": "Unpierced"
+  },
+  "worn": {
+   "chest": "leather927",
+   "waist": "leather927",
+   "legs": "leather927",
+   "feet": "leather927"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 2909356
+  },
+  "_sheet": 927,
+  "_wow": {
+   "place": "oldhillsbrad",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 11898,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "hair": 6967360
+ }
+}

@@ -1,0 +1,976 @@
+{
+ "Brann Bronzebeard": {
+  "cls": "rogue",
+  "race": "dwarf",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 0,
+   "hair": "Bald"
+  },
+  "worn": {
+   "chest": "leather949",
+   "wrists": "leather949",
+   "waist": "leather949",
+   "legs": "leather949",
+   "feet": "leather949",
+   "head": "leather949"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare"
+  },
+  "_sheet": 949,
+  "_wow": {
+   "place": "hallsofstone",
+   "holds": [],
+   "items": [],
+   "race": "dwarf",
+   "display": 26353,
+   "slots": [
+    "head",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "hair": 9976836,
+  "covers": "",
+  "empty": true,
+  "beardout": 0.05,
+  "facial": {
+   "shell": {
+    "lip": 0.05,
+    "join": true,
+    "chin": 15,
+    "cheeks": true,
+    "thick": 2.0,
+    "out": 0.6,
+    "hang": 0.16,
+    "point": 0.3,
+    "wide": 0.9
+   },
+   "locks": [
+    {
+     "p": [
+      [
+       0.6,
+       25.9,
+       0.035
+      ],
+      [
+       6,
+       26.5,
+       0.055
+      ],
+      [
+       12,
+       28,
+       0.055
+      ]
+     ],
+     "w": 0.095,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.8,
+     "d": 0.6
+    },
+    {
+     "p": [
+      [
+       9,
+       27.8,
+       0.06
+      ],
+      [
+       16,
+       30,
+       0.1,
+       0.02,
+       -0.04,
+       0.05
+      ],
+      [
+       20,
+       32,
+       0.1,
+       0.09,
+       -0.16,
+       0.05
+      ],
+      [
+       20,
+       32,
+       0.1,
+       0.15,
+       -0.26,
+       0.03
+      ]
+     ],
+     "w": 0.11,
+     "both": true,
+     "tip": 0.15,
+     "d": 0.7
+    },
+    {
+     "p": [
+      [
+       24,
+       30,
+       0.05
+      ],
+      [
+       27,
+       34,
+       0.07,
+       0.05,
+       -0.05,
+       0.02
+      ],
+      [
+       27,
+       36,
+       0.07,
+       0.1,
+       -0.18,
+       0.02
+      ]
+     ],
+     "w": 0.11,
+     "both": true,
+     "tip": 0.15,
+     "d": 0.7
+    },
+    {
+     "p": [
+      [
+       8,
+       38,
+       0.06,
+       0.0,
+       0.0,
+       0.03
+      ],
+      [
+       9,
+       38,
+       0.07,
+       0.05,
+       -0.14,
+       0.15
+      ],
+      [
+       9,
+       38,
+       0.07,
+       0.075,
+       -0.28,
+       0.2
+      ],
+      [
+       9,
+       38,
+       0.07,
+       0.09,
+       -0.4,
+       0.22
+      ]
+     ],
+     "w": 0.155,
+     "both": true,
+     "root": 0.85,
+     "tip": 0.72,
+     "d": 0.8
+    },
+    {
+     "p": [
+      [
+       9,
+       38,
+       0.07,
+       0.09,
+       -0.4,
+       0.22
+      ],
+      [
+       9,
+       38,
+       0.07,
+       0.098,
+       -0.62,
+       0.25
+      ],
+      [
+       9,
+       38,
+       0.07,
+       0.105,
+       -0.86,
+       0.26
+      ]
+     ],
+     "w": 0.115,
+     "both": true,
+     "root": 1,
+     "tip": 0.85,
+     "braid": true
+    },
+    {
+     "p": [
+      [
+       9,
+       38,
+       0.07,
+       0.105,
+       -0.86,
+       0.26
+      ],
+      [
+       9,
+       38,
+       0.07,
+       0.11,
+       -0.98,
+       0.26
+      ],
+      [
+       9,
+       38,
+       0.07,
+       0.115,
+       -1.12,
+       0.25
+      ]
+     ],
+     "w": 0.1,
+     "both": true,
+     "root": 0.9,
+     "tip": 0.05
+    },
+    {
+     "p": [
+      [
+       0,
+       30,
+       0.07
+      ],
+      [
+       0,
+       33,
+       0.12,
+       0,
+       -0.06,
+       0.06
+      ],
+      [
+       0,
+       36,
+       0.12,
+       0,
+       -0.16,
+       0.1
+      ]
+     ],
+     "w": 0.05,
+     "braid": true,
+     "root": 0.8,
+     "tip": 0.8
+    },
+    {
+     "p": [
+      [
+       0,
+       36,
+       0.12,
+       0,
+       -0.16,
+       0.1
+      ],
+      [
+       0,
+       36,
+       0.12,
+       0,
+       -0.23,
+       0.11
+      ],
+      [
+       0,
+       36,
+       0.12,
+       0,
+       -0.32,
+       0.11
+      ]
+     ],
+     "w": 0.05,
+     "root": 0.9,
+     "tip": 0.1,
+     "dye": 8018512
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      9,
+      38,
+      0.07,
+      0.082,
+      -0.34,
+      0.215
+     ],
+     "way": [
+      9,
+      38,
+      0.07,
+      0.091,
+      -0.44,
+      0.225
+     ],
+     "r": 0.128,
+     "dye": 12618796,
+     "both": true
+    },
+    {
+     "at": [
+      9,
+      38,
+      0.07,
+      0.089,
+      -0.395,
+      0.225
+     ],
+     "way": [
+      9,
+      38,
+      0.07,
+      0.094,
+      -0.5,
+      0.235
+     ],
+     "r": 0.124,
+     "dye": 10259592,
+     "both": true
+    },
+    {
+     "at": [
+      9,
+      38,
+      0.07,
+      0.092,
+      -0.45,
+      0.23
+     ],
+     "way": [
+      9,
+      38,
+      0.07,
+      0.095,
+      -0.55,
+      0.24
+     ],
+     "r": 0.126,
+     "dye": 12618796,
+     "both": true
+    },
+    {
+     "at": [
+      9,
+      38,
+      0.07,
+      0.104,
+      -0.84,
+      0.26
+     ],
+     "way": [
+      9,
+      38,
+      0.07,
+      0.105,
+      -0.95,
+      0.26
+     ],
+     "r": 0.098,
+     "dye": 6040084,
+     "both": true
+    },
+    {
+     "at": [
+      0,
+      36,
+      0.12,
+      0,
+      -0.155,
+      0.1
+     ],
+     "way": [
+      0,
+      36,
+      0.12,
+      0,
+      -0.23,
+      0.11
+     ],
+     "r": 0.05,
+     "dye": 6040084
+    }
+   ]
+  }
+ },
+ "Brigg Smallshanks": {
+  "cls": "rogue",
+  "race": "dwarf",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 7,
+   "hair": "Short Tail"
+  },
+  "worn": {
+   "chest": "leather950",
+   "waist": "leather950",
+   "legs": "leather950",
+   "feet": "leather950",
+   "head": "leather950",
+   "main": "metal_tankard mace"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare",
+   "wrists": "bare"
+  },
+  "_sheet": 950,
+  "_wow": {
+   "place": "utgardepinnacle",
+   "holds": [
+    "Monster - Item, Tankard Dirty"
+   ],
+   "items": [
+    24594
+   ],
+   "race": "dwarf",
+   "display": 27375,
+   "slots": [
+    "head",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "covers": "",
+  "beardout": 0.05,
+  "facial": {
+   "shell": {
+    "lip": 0.05,
+    "join": true,
+    "chin": 15,
+    "cheeks": true,
+    "thick": 1.8,
+    "out": 0.55,
+    "hang": 0.1,
+    "point": 0.4,
+    "wide": 0.95
+   },
+   "locks": [
+    {
+     "p": [
+      [
+       0.6,
+       25.9,
+       0.035
+      ],
+      [
+       6,
+       26.5,
+       0.055
+      ],
+      [
+       12,
+       28,
+       0.055
+      ]
+     ],
+     "w": 0.08,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.8,
+     "d": 0.6
+    },
+    {
+     "p": [
+      [
+       9,
+       27.8,
+       0.06
+      ],
+      [
+       13,
+       30,
+       0.1,
+       0.01,
+       -0.04,
+       0.05
+      ],
+      [
+       14,
+       32,
+       0.1,
+       0.03,
+       -0.12,
+       0.08
+      ]
+     ],
+     "w": 0.085,
+     "both": true,
+     "tip": 0.85,
+     "d": 0.7
+    },
+    {
+     "p": [
+      [
+       14,
+       32,
+       0.1,
+       0.03,
+       -0.12,
+       0.08
+      ],
+      [
+       14,
+       32,
+       0.1,
+       0.045,
+       -0.26,
+       0.12
+      ],
+      [
+       14,
+       32,
+       0.1,
+       0.05,
+       -0.4,
+       0.14
+      ]
+     ],
+     "w": 0.07,
+     "both": true,
+     "root": 1,
+     "tip": 0.9,
+     "braid": true
+    },
+    {
+     "p": [
+      [
+       14,
+       32,
+       0.1,
+       0.05,
+       -0.4,
+       0.14
+      ],
+      [
+       14,
+       32,
+       0.1,
+       0.05,
+       -0.48,
+       0.14
+      ],
+      [
+       14,
+       32,
+       0.1,
+       0.06,
+       -0.57,
+       0.14
+      ]
+     ],
+     "w": 0.07,
+     "both": true,
+     "root": 0.8,
+     "tip": 0.1
+    }
+   ],
+   "ties": [
+    {
+     "at": [
+      14,
+      32,
+      0.1,
+      0.03,
+      -0.1,
+      0.08
+     ],
+     "way": [
+      14,
+      32,
+      0.1,
+      0.04,
+      -0.24,
+      0.11
+     ],
+     "r": 0.078,
+     "dye": 8011552,
+     "both": true
+    },
+    {
+     "at": [
+      14,
+      32,
+      0.1,
+      0.05,
+      -0.39,
+      0.14
+     ],
+     "way": [
+      14,
+      32,
+      0.1,
+      0.05,
+      -0.5,
+      0.14
+     ],
+     "r": 0.066,
+     "dye": 8011552,
+     "both": true
+    }
+   ]
+  }
+ },
+ "High Explorer Dellorah": {
+  "cls": "rogue",
+  "race": "dwarf",
+  "sex": "she",
+  "look": {
+   "skin": 3,
+   "hair": "Short Braids"
+  },
+  "worn": {
+   "chest": "leather951",
+   "waist": "leather951",
+   "legs": "leather951",
+   "feet": "leather951",
+   "head": "leather951"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare",
+   "wrists": "bare"
+  },
+  "_sheet": 951,
+  "_wow": {
+   "place": "ulduar",
+   "holds": [],
+   "items": [],
+   "race": "dwarf",
+   "display": 28826,
+   "slots": [
+    "head",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "hair": 6956032,
+  "covers": "",
+  "empty": true
+ },
+ "Archmage Rhydian": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 4,
+   "dye": 6,
+   "hair": "Pony Left"
+  },
+  "worn": {
+   "chest": "cloth952",
+   "wrists": "cloth952",
+   "hands": "cloth952",
+   "waist": "cloth952",
+   "feet": "cloth952",
+   "shoulders": "cloth952",
+   "legs": "cloth952"
+  },
+  "plain": {},
+  "_sheet": 952,
+  "_wow": {
+   "place": "ulduar",
+   "holds": [
+    "Monster - Staff, Sunwell D02 Purple (High Purple Glow)"
+   ],
+   "items": [
+    49096
+   ],
+   "race": "human",
+   "display": 27212,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  },
+  "_needs": "Monster - Staff, Sunwell D02 Purple (display 49096): a tall staff with a purple glowing head",
+  "empty": true
+ },
+ "Archmage Pentarus": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 4,
+   "hair": "Bald",
+   "face": "Van Dyke"
+  },
+  "worn": {
+   "chest": "cloth953",
+   "waist": "cloth953",
+   "feet": "cloth953",
+   "shoulders": "cloth953"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare"
+  },
+  "_sheet": 953,
+  "_wow": {
+   "place": "ulduar",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 25166,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true
+ },
+ "Weslex Quickwrench": {
+  "cls": "rogue",
+  "race": "gnome",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 1,
+   "hair": "Groomed",
+   "face": "Mustachioed"
+  },
+  "worn": {
+   "chest": "leather954",
+   "waist": "leather954",
+   "legs": "leather954",
+   "feet": "leather954"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare",
+   "wrists": "bare"
+  },
+  "_sheet": 954,
+  "_wow": {
+   "place": "ulduar",
+   "holds": [
+    "Monster - Work Wrench"
+   ],
+   "items": [
+    44548
+   ],
+   "race": "gnome",
+   "display": 25029,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "_needs": "Monster - Work Wrench (display 44548): a plain steel open-ended spanner about as long as his forearm"
+ },
+ "Barrett Ramsey": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 2,
+   "hair": "Courtier",
+   "face": "Goatee"
+  },
+  "worn": {
+   "chest": "plate955",
+   "wrists": "plate955",
+   "hands": "plate955",
+   "waist": "plate955",
+   "feet": "plate955",
+   "shoulders": "plate955",
+   "legs": "plate955"
+  },
+  "plain": {},
+  "_sheet": 955,
+  "_wow": {
+   "place": "",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 29888,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  },
+  "empty": true,
+  "hair": 7618604
+ },
+ "Archmage Koreln": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0,
+   "hair": "Bald",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "cloth956",
+   "wrists": "cloth956",
+   "hands": "cloth956",
+   "waist": "cloth956",
+   "feet": "cloth956",
+   "shoulders": "cloth956",
+   "head": "cloth956"
+  },
+  "plain": {},
+  "_sheet": 956,
+  "_wow": {
+   "place": "",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 30685,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  },
+  "covers": "hen",
+  "empty": true
+ },
+ "Archmage Elandra": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 0,
+   "dye": 0,
+   "hair": "Parted Short"
+  },
+  "worn": {
+   "chest": "cloth957",
+   "wrists": "cloth957",
+   "hands": "cloth957",
+   "waist": "cloth957",
+   "feet": "cloth957",
+   "shoulders": "cloth957",
+   "head": "cloth957"
+  },
+  "plain": {},
+  "_sheet": 957,
+  "_wow": {
+   "place": "",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 30684,
+   "slots": [
+    "head",
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves",
+    "tabard",
+    "cape"
+   ]
+  },
+  "covers": "hen",
+  "empty": true,
+  "hair": 1841176
+ },
+ "Martin Victus": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 0,
+   "hair": "Peasant",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "leather958",
+   "wrists": "leather958",
+   "waist": "leather958",
+   "legs": "leather958"
+  },
+  "plain": {
+   "hands": "bare",
+   "shoulders": "bare",
+   "feet": "bare"
+  },
+  "_sheet": 958,
+  "_wow": {
+   "place": "",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 30696,
+   "slots": [
+    "chest",
+    "legs",
+    "wrist"
+   ]
+  },
+  "empty": true,
+  "hair": 1579036
+ }
+}

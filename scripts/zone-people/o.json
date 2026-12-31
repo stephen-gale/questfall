@@ -1,0 +1,369 @@
+{
+ "Sorcerer Ashcrombe": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 9,
+   "hair": "Fabulous",
+   "face": "Van Dyke"
+  },
+  "worn": {
+   "chest": "cloth856",
+   "waist": "cloth856",
+   "hands": "cloth856",
+   "feet": "cloth856"
+  },
+  "plain": {},
+  "_sheet": 856,
+  "_wow": {
+   "place": "shadowfang",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 2005,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "hair": 7237240,
+  "_verdict": "14 of 14 found: grey hair over the shoulders, moustache and chin beard, white collar with its draped fall before and behind, brown coat, white shoulder caps, white cuffs, white and brown sash, green-grey buckle, olive skirt, white strip front and back, white hem, grey shoes, bare hands. Strays: his hair hangs straight and even, WoW's falls forward in parted locks; the white shoulder cap sits a little to the front of the arm; the ends of his hair pass into the collar behind; our light turns the white a little pink."
+ },
+ "Belnistrasz": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 3,
+   "hair": "Rogue",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "cloth857",
+   "shoulders": "cloth857",
+   "waist": "cloth857",
+   "hands": "cloth857",
+   "feet": "cloth857"
+  },
+  "plain": {},
+  "_sheet": 857,
+  "_wow": {
+   "place": "razorfendowns",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 7851,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "_verdict": "16 of 16 found: auburn hair tied behind with parted strands before, violet flange by the cheek, two violet plates with black and red traced panels a shoulder, navy collar, white buttoned shirt, brown lapels edged violet, navy back and sides, red-orange sleeves, navy cuffs with violet lines, dark red gloves, plum belt with a green stone between two rings, striped red skirt, brown hanging panels, their framed zigzags, banded hem, brown shoes. Strays: the navy cap at the top of the sleeve is hidden under the plates; the tail hangs from lower on the head than WoW's and is longer."
+ },
+ "Henry Stern": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 5,
+   "hair": "Samson",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather858",
+   "waist": "leather858",
+   "legs": "leather858",
+   "feet": "leather858"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 3154458
+  },
+  "_sheet": 858,
+  "_wow": {
+   "place": "razorfendowns",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 8029,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "_verdict": "14 of 14 found: long parted gold hair, bare chest under a dark laced collar, rose apron with its stitched pocket, olive braces with buttons and pale points, dark gold-edged yoke, red sleeves, black and gold scrolled cuffs, brown belt, gold oval buckle, flared tail of the tunic, torn olive shorts, red patch behind, bare knees, turned-down brown boots. Strays: the buckle's ends are cut to points; a sliver of the shorts shows under the belt at the front, and small dark specks at the knee where the boot begins; more hair hangs down his back, so the yoke behind is hidden."
+ },
+ "Sergeant Bly": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 2,
+   "hair": "Soldier",
+   "face": "Mustachioed"
+  },
+  "worn": {
+   "chest": "plate859",
+   "shoulders": "plate859",
+   "waist": "plate859",
+   "hands": "plate859",
+   "legs": "plate859",
+   "feet": "plate859",
+   "main": "ornate_shortsword",
+   "shield": "kite_shield"
+  },
+  "plain": {},
+  "_sheet": 859,
+  "_wow": {
+   "place": "zulfarak",
+   "holds": [
+    "Monster - Sword, Short Ornate",
+    "Monster - Shield, Kite Metal"
+   ],
+   "items": [
+    7486,
+    1705
+   ],
+   "race": "human",
+   "display": 6433,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "_verdict": "17 of 17 found: red brush-cut hair, moustache, round breastplate with its gorget, arched riveted belly plate, olive and navy waist, side straps and buckles, smooth backplate, padded sleeve with its plate, flared gauntlets lamed outside, brown and buckled inside, grey belt with ornate buckle and loops, ochre breeches studded down the sides, studded knee bands, steel greaves, strapped brown boots, layered leather shoulders with a mail strip laced on, sword, kite shield. Strays: the shoulders cover most of the sleeve and the bare elbow, as our arms are short; the moustache runs down past the mouth; the ochre is hardly seen below the knee; the greaves' chevrons are faint."
+ },
+ "Raven": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 8,
+   "dye": 0,
+   "hair": "Rushed",
+   "face": "Unpierced"
+  },
+  "worn": {
+   "chest": "leather860",
+   "shoulders": "leather860",
+   "waist": "leather860",
+   "wrists": "leather860",
+   "hands": "leather860",
+   "legs": "leather860",
+   "feet": "leather860",
+   "main": "cross_dagger dagger",
+   "off": "cross_dagger dagger"
+  },
+  "plain": {
+   "shoulders": "bare"
+  },
+  "_sheet": 860,
+  "_wow": {
+   "place": "zulfarak",
+   "holds": [
+    "Monster - Dagger, Broad/Flat Blade",
+    "Monster - Dagger, Broad/Flat Blade"
+   ],
+   "items": [
+    6443,
+    6443
+   ],
+   "race": "human",
+   "display": 6435,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "skin": 11828304,
+  "_verdict": "17 of 17 found: black swept hair, low tail, olive choker, open neck, olive panels between brown and gold straps, studded brown bodice, olive back with two buckles, studded arm guard, orange-rimmed studded bracers, fingerless gloves, dark belt with square buckle and grey loops, charcoal trousers, buckled thigh straps, olive knees, wide-topped brown boots with studs, three-tiered olive shoulders edged in gold, two daggers. Strays: the tie in her hair comes out bright pink (set in the hair kit, not here), WoW's is dark; the bare elbow is hidden by the bracers; her tail is thinner and shorter; the long stud on the shin is broken up by the bend of the boot."
+ },
+ "Marshal Windsor": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 7,
+   "hair": "Soldier",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "leather861",
+   "waist": "leather861",
+   "legs": "leather861",
+   "feet": "leather861"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": "bare",
+   "feet": "bare"
+  },
+  "_sheet": 861,
+  "_wow": {
+   "place": "blackrockdepths",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 8707,
+   "slots": [
+    "shirt",
+    "legs"
+   ]
+  },
+  "empty": true,
+  "hair": 7232584,
+  "_verdict": "9 of 9 found: brown brush-cut hair, full beard, soiled sleeveless shirt darker at the chest and pale at the hem, cord with gilt drops, bare arms, black shorts torn at the knee, dark blue patch, bare shins, bare feet with toes. Strays: a faint edge shows where the bare forearm and the foot begin, two tiny dark specks on each shin, a small dark mark under the tip of the foot; the beard is his hair's brown, WoW's is redder; the patch is hardly seen."
+ },
+ "Aurius": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 5,
+   "hair": "Samson",
+   "face": "Duelist"
+  },
+  "worn": {
+   "chest": "plate862",
+   "waist": "plate862",
+   "wrists": "plate862",
+   "hands": "plate862",
+   "legs": "plate862",
+   "feet": "plate862",
+   "main": "thaurissan_hammer mace",
+   "off": "blue_book mace"
+  },
+  "plain": {},
+  "_sheet": 862,
+  "_wow": {
+   "place": "stratholmeliving",
+   "holds": [
+    "Monster - Mace, Thaurissan Silver",
+    "Monster - Item, Book - Blue Offhand"
+   ],
+   "items": [
+    23357,
+    23177
+   ],
+   "race": "human",
+   "display": 10217,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  },
+  "hair": 11565088,
+  "_verdict": "18 of 18 worn parts found: long parted gold hair, moustache and chin tuft, black studded collar with gold, warm breastplate coming to a point, black and gold diamond at the belly, grey side plates, ivory scales at waist and arm, plated shoulder caps, studded elbow strap, black forearm with gold flames, elbow and forearm plates, steel-backed brown gloves, brown belt with great silver buckle, grey hips ending in gold flame on black, black thighs, crested knee plates strapped behind, steel greaves, strapped brown boots. NOT held: his hammer and his book, which have no model (see _needs). Strays: the black, gold and winged plates of his back are mostly under his hair; the scales are diamonds more than leaves; a dark line shows either side of the hair behind the collar."
+ },
+ "Kandrostrasz": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 3,
+   "hair": "Courtier",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "cloth863",
+   "shoulders": "cloth863",
+   "waist": "cloth863",
+   "hands": "cloth863",
+   "feet": "cloth863",
+   "main": "spiral_staff staff"
+  },
+  "plain": {},
+  "_sheet": 863,
+  "_wow": {
+   "place": "ahntemple",
+   "holds": [
+    "Monster - Staff, Wood w/ Spiral Head White Low Purple Glow"
+   ],
+   "items": [
+    24490
+   ],
+   "race": "human",
+   "display": 15481,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "legs",
+    "boots"
+   ]
+  },
+  "_verdict": "16 of 16 worn parts found: long auburn hair, full beard, gold flange by the cheek, gold shoulder plates with black and red traced panels and upturned points, black collar edged gold, white shirt front, black lacing through gilt eyes before and behind, crimson coat, its slit and gold edge, black full sleeves, scrolled cuffs, narrow gilt belt with black knot, white underskirt, black skirt, silver scrollwork down its front and round the hem, brown shoes. NOT held: his staff, which has no model (see _needs). Strays: the scrollwork is a run of curls, WoW's is a leafy vine; the shoulders stand a little further out."
+ },
+ "Master Craftsman Omarion": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0,
+   "hair": "Peasant",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather864",
+   "legs": "leather864",
+   "feet": "leather864"
+  },
+  "plain": {
+   "hands": "bare",
+   "wrists": "bare",
+   "shoulders": 8161376,
+   "feet": "bare"
+  },
+  "_sheet": 864,
+  "_wow": {
+   "place": "naxxramas",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 16129,
+   "slots": [
+    "shirt",
+    "legs"
+   ]
+  },
+  "empty": true,
+  "_verdict": "13 of 13 found: short black hair, bare chest, open russet waistcoat, its collar, green binding, stitched crosses and pockets, green sleeves turned up with their stitched patch, bare forearms, brown breeches with a stitched cross at the waist, green side patches sewn with crosses, green rolled cuffs, bare feet with toes. Strays: no strip of bare skin shows between waistcoat and breeches; a faint edge shows at the wrist, and a small dark mark under the tip of the foot; breeches a little redder below the knee."
+ }
+}

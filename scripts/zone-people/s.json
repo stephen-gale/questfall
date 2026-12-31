@@ -1,0 +1,497 @@
+{
+ "Medivh": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 0,
+   "hair": "Bald",
+   "face": "Van Dyke"
+  },
+  "worn": {
+   "head": "cloth896",
+   "shoulders": "cloth896",
+   "chest": "cloth896",
+   "waist": "cloth896",
+   "wrists": "cloth896",
+   "hands": "cloth896",
+   "feet": "cloth896",
+   "main": "atiesh staff"
+  },
+  "plain": {
+   "shoulders": 2894382,
+   "wrists": "bare",
+   "legs": "bare"
+  },
+  "_sheet": 896,
+  "_wow": {
+   "place": "blackmorass",
+   "holds": [
+    "Monster - Staff, Atiesh (Medivh's)"
+   ],
+   "items": [],
+   "race": "Medivh.mdx",
+   "display": 18718,
+   "slots": []
+  },
+  "covers": "he",
+  "_verdict": "14 of 14 found: peaked black hood; winged black collar trimmed in grey steel; red stone in a steel V; red undershirt; black stole running to a point over the belt; scrolled steel shoulders over raven's feathers; feathered upper sleeves; studded bracers with red facets; belt of red and black stones; pouch; red-rose book; feather skirt; red faceted coat with clawed border; torn red cape. WoW's model is black, blood red and steel, not a violet robe: the picture was followed. Strays: the shoulders lie down the arm rather than standing straight out; the collar is wider for the size of our head; the chin of the hood hides the top of the throat stone; Atiesh is missing. 15,556 triangles."
+ },
+ "Berthold": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 1,
+   "hair": "Monk",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather897",
+   "waist": "leather897",
+   "legs": "leather897",
+   "feet": "leather897"
+  },
+  "plain": {
+   "shoulders": 6844506,
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 897,
+  "_wow": {
+   "place": "karazhan",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 16042,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "_verdict": "9 of 9 found: olive coat with pale lapels, white shirt and black tie, frogged buttons, cuff buttons, dark breeches, thin belt with plain buckle, brown boots with ochre tops, half-bald brown hair. Solid in WoW's picture, not see-through. Strays: the green is a little brighter and the hands show more wrist."
+ },
+ "Barnes": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 6,
+   "hair": "Fabulous",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather898",
+   "waist": "leather898",
+   "legs": "leather898",
+   "feet": "leather898"
+  },
+  "plain": {
+   "shoulders": "bare",
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 898,
+  "_wow": {
+   "place": "karazhan",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 16616,
+   "slots": [
+    "chest",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "_verdict": "9 of 9 found: long fair hair, white torn-edged vest with chest hair, tan braces with buckles, studded brown belt, bare hairy arms, mustard breeches slit down the side, patched knees, tall black boots with two buckles, clean face. Solid in WoW's picture. Strays: the hair falls longer and is all blond, WoW's darkening at the ends; the buckles sit toward the outside of the boot"
+ },
+ "Koren": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 3,
+   "hair": "Bald",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather899",
+   "waist": "leather899",
+   "legs": "leather899",
+   "feet": "leather899",
+   "wrists": "leather899",
+   "hands": "leather899",
+   "main": "basic_metal_hammer mace"
+  },
+  "plain": {
+   "shoulders": "bare",
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 899,
+  "_wow": {
+   "place": "karazhan",
+   "holds": [
+    "Monster - Mace, Basic Metal Hammer"
+   ],
+   "items": [
+    7439
+   ],
+   "race": "human",
+   "display": 16165,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  },
+  "_verdict": "10 of 10 found: white vest with chest hair, braces with buckles, broad black belt with pouches, woven zigzag band, purple bracers, fingerless gloves, grey breeches with blue lacing, purple-topped brown boots, bald head, hammer. Solid in WoW's picture. Strays: the hammer is our plain steel one; the gloves come nearer the finger ends; the olive toe stripes are one band round the instep."
+ },
+ "Gradav": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 0,
+   "hair": "Bald",
+   "face": "Clean"
+  },
+  "worn": {
+   "head": "cloth900",
+   "shoulders": "cloth900",
+   "chest": "cloth900",
+   "waist": "cloth900",
+   "wrists": "cloth900",
+   "hands": "cloth900",
+   "feet": "cloth900"
+  },
+  "plain": {},
+  "_sheet": 900,
+  "_wow": {
+   "place": "karazhan",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 16618,
+   "slots": [
+    "head",
+    "shoulder",
+    "chest",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  },
+  "covers": "hen",
+  "empty": true,
+  "_verdict": "Dreadmist, 9 of 9 found: purple hood with burning eyes, horned crest behind, skull shoulders with tusks, wine and violet robe, skulls down the front and sides, skull cuffs, skull belt. The Dreadmist sheet's own shapes in WoW's colours here. Solid in WoW's picture. Strays: the shoulder skulls are larger; the purple is more vivid. 16,780 triangles, as that set's own."
+ },
+ "Kamsis": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 1,
+   "dye": 3,
+   "hair": "Tomboy",
+   "face": "Earrings"
+  },
+  "worn": {
+   "head": "cloth901",
+   "chest": "cloth901",
+   "waist": "cloth901",
+   "hands": "cloth901",
+   "feet": "cloth901"
+  },
+  "plain": {
+   "shoulders": "bare",
+   "wrists": "bare",
+   "legs": "bare"
+  },
+  "_sheet": 901,
+  "_wow": {
+   "place": "karazhan",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 16627,
+   "slots": [
+    "head",
+    "chest",
+    "legs",
+    "boots"
+   ]
+  },
+  "covers": "",
+  "empty": true,
+  "_verdict": "9 of 9 found: white witch's hat with copper band, cropped red hair, hoops, gold halter with ivory leaves, thin back strap and yoke, leaf stem and fan at the waist, gold skirt slit at both hips, ivory hem, dark sandals. Solid in WoW's picture. Strays: the hair covers more of the neck; the leaves are smaller and paler; the bare arms thicken at the wrist over the figure's own cuffs."
+ },
+ "Wravien": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 7,
+   "hair": "Slicked",
+   "face": "Mustachioed"
+  },
+  "worn": {
+   "shoulders": "cloth902",
+   "chest": "cloth902",
+   "waist": "cloth902",
+   "wrists": "cloth902",
+   "hands": "cloth902",
+   "feet": "cloth902"
+  },
+  "plain": {},
+  "_sheet": 902,
+  "_wow": {
+   "place": "karazhan",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 16620,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "_verdict": "Netherwind, 9 of 9 found: rune-cut shoulders lit from under, violet flames over them, robe with blue borders and cyan crest, rune belt, wide cuffs, runed hem, long fair hair and moustache. The Netherwind sheet without its crown. Solid in WoW's picture. Strays: the shoulders sit wider and the flames are rounder."
+ },
+ "Hastings": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 2,
+   "hair": "Dashing",
+   "face": "Mustachioed"
+  },
+  "worn": {
+   "chest": "leather903",
+   "waist": "leather903",
+   "legs": "leather903",
+   "feet": "leather903",
+   "off": "torch mace",
+   "main": "metal_bucket mace"
+  },
+  "plain": {
+   "shoulders": 11562032,
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 903,
+  "_wow": {
+   "place": "karazhan",
+   "holds": [
+    "Monster - Item, Bucket - Metal",
+    "Monster - Torch, Offhand"
+   ],
+   "items": [
+    24284,
+    6537
+   ],
+   "race": "human",
+   "display": 16166,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "_verdict": "9 of 9 found of what he wears: rust shirt with white collar and laced placket, yellow cuffs, red banded belt, tan breeches with side lacing, red and grey banded legs, olive shoes, red-brown hair and moustache, torch. Solid in WoW's picture. Strays: the shirt is a little redder; the bands crowd on short shins; no bucket."
+ },
+ "Calliard": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 4,
+   "dye": 8,
+   "hair": "Bald",
+   "face": "Van Dyke"
+  },
+  "worn": {
+   "chest": "leather904",
+   "waist": "leather904",
+   "legs": "leather904",
+   "feet": "leather904",
+   "wrists": "leather904",
+   "hands": "leather904",
+   "head": "leather904",
+   "off": "round_lantern mace"
+  },
+  "plain": {
+   "shoulders": 3948618,
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 904,
+  "_wow": {
+   "place": "karazhan",
+   "holds": [
+    "Monster - Item, Lantern - Round Offhand"
+   ],
+   "items": [
+    24293
+   ],
+   "race": "human",
+   "display": 16048,
+   "slots": [
+    "head",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  },
+  "covers": "he",
+  "_verdict": "10 of 10 found: tailed blue-black hood, laced and stitched jerkin, buckles before and behind, short capped sleeves, studded bracers, fingerless gloves, crossed belt, stitched breeches, scuffed laced boots, grey-streaked goatee. Solid in WoW's picture. Strays: the hood is rounder and a shade bluer; the light stitching stands out more; no lantern."
+ },
+ "Sebastian": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 8,
+   "hair": "Scholar",
+   "face": "Goatee"
+  },
+  "worn": {
+   "chest": "leather905",
+   "waist": "leather905",
+   "legs": "leather905",
+   "feet": "leather905"
+  },
+  "plain": {
+   "shoulders": 14736854,
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 905,
+  "_wow": {
+   "place": "karazhan",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 16617,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "hair": 4868170,
+  "_verdict": "8 of 8 found: laced blue waistcoat, white shirt, blue armbands with gold knots, cuff badges, rust belt with triangle buckle, black breeches, banded grey-green boots, balding grey hair and goatee. Solid in WoW's picture. Strays: the blue is brighter and the belt more orange."
+ },
+ "Bennett": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 0,
+   "hair": "Spikes",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "plate906",
+   "waist": "plate906",
+   "legs": "plate906",
+   "feet": "plate906",
+   "wrists": "plate906",
+   "hands": "plate906",
+   "shoulders": "plate906"
+  },
+  "plain": {},
+  "_sheet": 906,
+  "_wow": {
+   "place": "karazhan",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 16453,
+   "slots": [
+    "shoulder",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "hair": 1841692,
+  "_verdict": "11 of 11 found: spiked black hair, upright neck guards, lamed shoulders, gold-lined breastplate with slate drop, fur at the waist, gold bands on the arms, rimmed gauntlets, carved rust belt with bull buckle, gold V at the hips, banded knees, trimmed boots. Solid in WoW's picture. Strays: the shoulders cover the gauntlets' loops from the side; the fur collar is hidden by the head; the hair reaches lower behind."
+ },
+ "Ebonlocke": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 3,
+   "dye": 0,
+   "hair": "Slicked",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "leather907",
+   "waist": "leather907",
+   "legs": "leather907",
+   "feet": "leather907",
+   "hands": "leather907"
+  },
+  "plain": {
+   "shoulders": 15262422,
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 907,
+  "_wow": {
+   "place": "karazhan",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 16615,
+   "slots": [
+    "chest",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "hair": 1841692,
+  "_verdict": "9 of 9 found: black waistcoat with silver scrolls, white shirt with tan banded sleeves, gold chain, studs, dark waistband, navy breeches with piping, green at the knee, scrolled dark boots, long black hair and beard. Solid in WoW's picture. Strays: the hair is a little longer; the green shows only in front."
+ }
+}

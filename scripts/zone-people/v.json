@@ -1,0 +1,414 @@
+{
+ "Michael Belfast": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 7,
+   "hair": "Loose",
+   "face": "Chops"
+  },
+  "worn": {
+   "chest": "leather928",
+   "waist": "leather928",
+   "legs": "leather928",
+   "feet": "leather928"
+  },
+  "plain": {
+   "shoulders": "bare",
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 928,
+  "_wow": {
+   "place": "culling",
+   "holds": [
+    "Monster - Item, Mutton"
+   ],
+   "items": [
+    7462
+   ],
+   "race": "human",
+   "display": 27139,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "hair": 5125156,
+  "_verdict": "9 of 9 found: loose brown hair, chops, ragged green shirt with its buttons, olive dungarees with pocket and straps, waistband and loops, thigh bands, singed knee ends, bare arms and legs, sandals. Strays: his leg of mutton isn't held (we have no model); hair falls evenly to both sides where WoW's hangs over one eye.",
+  "_needs": [
+   "a leg of mutton (Monster - Item, Mutton, display 7462), held in the hand; his hand is empty meanwhile"
+  ]
+ },
+ "Fras Siabi": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 0,
+   "hair": "Scholar",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather929",
+   "waist": "leather929",
+   "legs": "leather929",
+   "feet": "leather929"
+  },
+  "plain": {
+   "shoulders": 15724264,
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 929,
+  "_wow": {
+   "place": "culling",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 27110,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "hair": 4996120,
+  "_verdict": "9 of 9 found: bald crown with long hair, brown waistcoat edged in gold, gold collar, red front, black tie, full white sleeves with buttoned cuffs, black belt with its buckle, russet breeches with ochre ends, turned boots. Strays: none beyond the figure's shorter legs."
+ },
+ "Postmaster Malown": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 9,
+   "dye": 0,
+   "hair": "Bald",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "leather930",
+   "waist": "leather930",
+   "legs": "leather930",
+   "feet": "leather930",
+   "wrists": "leather930",
+   "hands": "leather930"
+  },
+  "plain": {
+   "shoulders": 3679388
+  },
+  "_sheet": 930,
+  "_wow": {
+   "place": "culling",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 27104,
+   "slots": [
+    "shirt",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "_verdict": "10 of 10 found: bald dark head, blue jerkin with its white laced neck, gold battlements, cream shirt, banded sleeves, scrolled cuffs, blue and gold fingerless gloves, belt with its gold buckle, brown trousers with the side braid, tall ochre boots with violet fronts. Strays: a seam shows down the side of the bald skull (the shared head)."
+ },
+ "Hearthsinger Forresten": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 5,
+   "dye": 0,
+   "hair": "Loose",
+   "face": "Wizard"
+  },
+  "worn": {
+   "chest": "leather931",
+   "waist": "leather931",
+   "legs": "leather931",
+   "feet": "leather931",
+   "shoulders": "leather931",
+   "hands": "leather931",
+   "head": "leather931"
+  },
+  "plain": {
+   "wrists": 6042656
+  },
+  "_sheet": 931,
+  "_wow": {
+   "place": "culling",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 27109,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "covers": "",
+  "skin": 12819054,
+  "hair": 1052176,
+  "_verdict": "12 of 12 found: long black hair, two bound tails on his breast, moustache and beard, olive shoulders with plum panels, bright green breast, mail, green belt with its ring, olive studded trousers, plum knees, flared green and rust cuffs, green gloves, green boot falls over banded boots. Strays: the wide shoulders hide much of the cuffs; greens a little lighter than WoW's."
+ },
+ "Magistrate Barthilas": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 1,
+   "dye": 8,
+   "hair": "Scholar",
+   "face": "Van Dyke"
+  },
+  "worn": {
+   "chest": "leather932",
+   "waist": "leather932",
+   "legs": "leather932",
+   "feet": "leather932",
+   "hands": "leather932"
+  },
+  "plain": {
+   "shoulders": 15724264,
+   "wrists": 8680026,
+   "hands": "bare"
+  },
+  "_sheet": 932,
+  "_wow": {
+   "place": "culling",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 27425,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "wrist",
+    "gloves"
+   ]
+  },
+  "empty": true,
+  "hair": 3551792,
+  "_verdict": "10 of 10 found: bald crown with long dark hair, moustache and beard, blue and violet waistcoat edged in gold, white shirt with its buttons and chain, sleeves banded in brown, dark teal gloves, red sash with gold buckles, blue breeches striped in gold, red knees, gold-topped blue boots. Strays: gloves show as a cuff with bare fists where WoW's reach the knuckles."
+ },
+ "Joseph Redpath": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 2,
+   "hair": "Loose",
+   "face": "Van Dyke"
+  },
+  "worn": {
+   "chest": "leather933",
+   "waist": "leather933",
+   "legs": "leather933",
+   "feet": "leather933"
+  },
+  "plain": {
+   "shoulders": 15724264,
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 933,
+  "_wow": {
+   "place": "culling",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 27124,
+   "slots": [
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "hair": 6039576,
+  "_verdict": "9 of 9 found: loose red hair and beard, tan jerkin with its laces, black harness and buckle, full white sleeves with laced cuffs, black belt and buckle, brown breeches, ochre and grey thigh bands, turned boots, bare hands. Strays: the upper ochre band is partly under the breeches' skirt."
+ },
+ "Marlene Redpath": {
+  "cls": "mage",
+  "race": "human",
+  "sex": "she",
+  "look": {
+   "skin": 3,
+   "dye": 5,
+   "hair": "Parted Short",
+   "face": "Unpierced"
+  },
+  "worn": {
+   "chest": "cloth934",
+   "waist": "cloth934",
+   "feet": "cloth934"
+  },
+  "plain": {
+   "shoulders": 14175284,
+   "wrists": "bare",
+   "legs": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 934,
+  "_wow": {
+   "place": "culling",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 27119,
+   "slots": [
+    "shirt",
+    "chest",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "_verdict": "9 of 9 found: fair hair parted to one side, white gown, grey bodice with teal and blue at the breast, teal collar, coral sleeves, teal shoulders, blue cuffs, black sash with its bow and long ends, pleated skirt over dark shoes. Strays: the skirt's top shows as a step under the waist; the hair is a little shorter than WoW's."
+ },
+ "Carlin Redpath": {
+  "cls": "rogue",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 2,
+   "dye": 2,
+   "hair": "Monk",
+   "face": "Duelist"
+  },
+  "worn": {
+   "chest": "leather935",
+   "waist": "leather935",
+   "legs": "leather935",
+   "feet": "leather935"
+  },
+  "plain": {
+   "shoulders": 4996662,
+   "wrists": "bare",
+   "hands": "bare"
+  },
+  "_sheet": 935,
+  "_wow": {
+   "place": "culling",
+   "holds": [],
+   "items": [],
+   "race": "human",
+   "display": 27118,
+   "slots": [
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots"
+   ]
+  },
+  "empty": true,
+  "_verdict": "10 of 10 found: bald crown with short red hair, long moustache and chin beard, high brown collar, maroon panels with gold buttons, gold front edge, brown sleeves with gold piping, belt with its big steel buckle, ochre studded breeches, studded brown knees, dark buckled boots. Strays: the boots' green turn-down is narrower than WoW's."
+ },
+ "Arthas": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": null,
+   "dye": null,
+   "hair": "Prince",
+   "face": "Clean"
+  },
+  "worn": {
+   "chest": "plate936",
+   "shoulders": "plate936",
+   "wrists": "plate936",
+   "hands": "plate936",
+   "waist": "plate936",
+   "legs": "plate936",
+   "feet": "plate936",
+   "two": "grand_crusader mace"
+  },
+  "plain": {},
+  "_sheet": 936,
+  "_wow": {
+   "place": "",
+   "holds": [
+    "Light's Vengeance (great two-handed hammer)"
+   ],
+   "items": [],
+   "race": "Arthas.mdx",
+   "display": 24949,
+   "slots": []
+  },
+  "hair": 11833932,
+  "skin": 13674626,
+  "_verdict": "16 of 16 found: silver breast with its gold cross and chevrons, blue at the neck, cloak gathered over his right shoulder to the bronze L seal, long cloak and swagged hood, great blue left shoulder edged in gold, a shield on each forearm, strapped brown bracers and gloves, lion in a gold ring, gold and blue sashes, the book on its chain, silver breeches, knee shields, grey boots, fair hair. Strays: the hammer isn't Light's Vengeance (the white Hammer of the Grand Crusader stands in); hair stops at the jaw where WoW's touches the collar; blues a little brighter than WoW's; the shoulders cover the tops of the forearm shields.",
+  "_needs": [
+   "Light's Vengeance (display 63382): great two-handed hammer; the grand_crusader stands in"
+  ]
+ },
+ "Uther the Lightbringer": {
+  "cls": "knight",
+  "race": "human",
+  "sex": "he",
+  "look": {
+   "skin": 0,
+   "dye": 9,
+   "hair": "Courtier",
+   "face": "Bearded"
+  },
+  "worn": {
+   "chest": "plate937",
+   "shoulders": "plate937",
+   "hands": "plate937",
+   "waist": "plate937",
+   "legs": "plate937",
+   "feet": "plate937",
+   "two": "enchanted_battlehammer mace"
+  },
+  "plain": {},
+  "_sheet": 937,
+  "_wow": {
+   "place": "",
+   "holds": [
+    "one-handed hammer and the Silver Hand tome or shield, as pictured"
+   ],
+   "items": [],
+   "race": "human",
+   "display": 23889,
+   "slots": [
+    "shoulder",
+    "shirt",
+    "chest",
+    "belt",
+    "legs",
+    "boots",
+    "gloves",
+    "cape"
+   ]
+  },
+  "hair": 8422024,
+  "_verdict": "14 of 14 found: long grey hair and full beard, blue plated shoulders in pale steel with neck guards, two copper clasps, violet neck cloth, bronze breast with its crest and scrolls, navy sash, gold belt and buckle, blue hip cloth, gold flared gauntlets, grey fingers, steel and gold thighs, ochre boot tops, brown boots, blue cloak with its gold hem. Strays: WoW's picture shows no weapon, so the Enchanted Battlehammer is our choice; the hem's scrolls and the bronze are drawn sharper than WoW's faded ones; his shoulders hide most of the bare arm."
+ }
+}
