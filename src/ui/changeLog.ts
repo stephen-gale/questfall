@@ -12,6 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Forty more of WoW\'s armour suits to find, two at every level; what you hold drops far less',
     'Over 300 mobs in 107 zones and dungeons have WoW\'s own body, coat or clothes there',
     '208 more of WoW\'s small places: lone houses, camps, towers, ruins, cave mouths, islands',
+    '187 villains, Trial champions and gunship crew in WoW\'s own armour, hair and cloaks',
   ] },
   { day: '2026-12-30', lines: [
     'Levels from 10 take twice as long; dungeons open at their level, cleared till you reset',
