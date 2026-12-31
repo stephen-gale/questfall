@@ -146,7 +146,7 @@ export function hangShared(f: Figure, set: SharedSet, slot: GearSlot, race: stri
   const other = !!heroOf(f.key)?.other, from = sets.get(setKey(set, race, other));
   if (!from) return fetchShared(set, race, other);
   const piece = new THREE.Group(); piece.name = name; piece.visible = false; f.body.add(piece);
-  piece.add(...bind(f, pieceOf(f, from, name)));
+  const bits = bind(f, pieceOf(f, from, name)); if (bits.length) piece.add(...bits); // (some sheets have nothing for a slot)
   return null;
 }
 /** Fetch the sets a character wears, so they're on from the first frame. */

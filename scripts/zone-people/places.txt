@@ -1,5 +1,5 @@
 # WoW's well-known people out in the zones, and where each stands (docs/zone-people.md): who | per cent of WoW's own zone map | which way (WoW's, radians) | the place.
-# A spot after an = is in our own map's cells (Feathermoon Stronghold stands on the shore here, not on its island). Turned into the game's lists by make.py; how each looks: a.json to m.json (dressed on the players' own figures) and n.json (bodies of their own).
+# A spot after an = is in our own map's cells (Feathermoon Stronghold stands on the shore here, not on its island; Nighthaven's shore lies further north, so Rabine Saturna's own spot is in the lake; Darion Mograine is up in Acherus, so here he stands below it). Turned into the game's lists by make.py; how each looks: a.json to m.json (dressed on the players' own figures) and n.json (bodies of their own).
 
 [alterac]
 Lord Jorach Ravenholdt | 86.0,78.9 | 3.12 | Ravenholdt Manor
@@ -81,7 +81,7 @@ Nat Pagle | 58.8,60.2 | 5.04 | Nat's Landing
 "Swamp Eye" Jarl | 55.4,26.3 | 2.29 | Swamplight Manor
 Tabetha | 46.1,57.1 | 2.13 | Tabetha's Farm
 [enclave]
-Highlord Darion Mograine | 48.9,29.7 | 3.67 | Plaguelands: The Scarlet Enclave
+Highlord Darion Mograine | =12.5,24.5 | 3.67 | Plaguelands: The Scarlet Enclave
 Koltira Deathweaver | 49.8,32.8 | 2.62 | Death's Breach
 Thassarian | 56.3,80.2 | 5.48 | New Avalon
 The Lich King | 53.6,36.9 | 3.86 | Death's Breach
@@ -149,7 +149,7 @@ Chief Engineer Hinderweir VII | 46.0,13.6 | 2.83 | Stonewrought Dam
 Mountaineer Stormpike | 24.8,18.4 | 3.68 | Algaz Station
 [moonglade]
 Keeper Remulos | 36.2,41.8 | 3.91 | Shrine of Remulos
-Rabine Saturna | 51.7,45.1 | 0.02 | Nighthaven
+Rabine Saturna | =77,38.5 | 0.02 | Nighthaven
 [moonwood]
 Raene Wolfrunner | 36.6,49.6 | 2.09 | Astranaar
 [mulgore]

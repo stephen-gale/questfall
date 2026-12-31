@@ -12,7 +12,7 @@ Left out: anyone already a boss, villain or rare of ours; Brann and Muradin Bron
 **Where they stand.** `scripts/zone-people/places.txt`: per cent of WoW's own zone map, from its spawn tables, and the way each faces. `python3 scripts/zone-people/make.py` makes it into
 `src/engine/zonePeopleList.ts` and `src/ui/zonePeopleLooks.ts` (never edit those). `wellKnown` (`src/engine/zonePeople.ts`) puts each on the nearest free ground to that spot that can be seen
 from the south: never in rock, a wall or somebody else, nor under a tree or a tower's floor where there's room beside it. Nearly all are within 5 m; `zonePeople.test.ts` holds everyone to 9 m, but for six WoW has where
-nobody can walk here: Archmage Xylem's hilltop, Loramus Thalipedes' and Duke Hydraxis' islands (each on the shore nearest it), and three deep in caves. Shandris Feathermoon stands in Feathermoon Stronghold, which is on the shore here.
+nobody can walk here: Archmage Xylem's hilltop, Loramus Thalipedes' and Duke Hydraxis' islands (each on the shore nearest it), and three deep in caves. Shandris Feathermoon stands in Feathermoon Stronghold, which is on the shore here, and Rabine Saturna on Nighthaven's own shore; Darion Mograine, who is up in Acherus, stands below it.
 
 **How they look.** Those of a playable race are the players' own figure, dressed by the tailor (`scripts/suits/suits_zone_*.py`, sheets 700 to 855; what each wears: `scripts/zone-people/a.json` to `m.json`).
 The rest (`n.json`) have a body of their own (`zp_*`) on their kind's, or their kind's in their own colours (`coats.py`). Each was turned round in eight views under WoW's own model of them and moulded till it matched; the verdicts are below, with what still strays.

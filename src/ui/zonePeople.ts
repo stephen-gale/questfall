@@ -9,6 +9,7 @@ import type { Eye } from './cull';
 import { LIFE } from './folkLife';
 import { blobMesh } from './gfx';
 import { freeFigure, heightOf, loadFolk, loop, makeFigure, ready, requestMob, type Figure, type FolkKey, type ModelKey } from './models';
+import { sunk } from './terrain';
 import { ZONE_LOOKS } from './zonePeopleLooks';
 
 /** How near they're made, how far off they're let go, and how near they turn to you (m). */
@@ -52,7 +53,7 @@ export class ZonePeople {
         if (made || !ready(key)) continue;
         made = true; // (one a frame)
         const fig = o.fig = makeFigure(key, tallOf(name, look));
-        fig.root.position.set(at.x, 0, at.z); fig.root.rotation.y = o.yaw; fig.root.add(blobMesh(GREAT[name] ?? 0.4));
+        fig.root.position.set(at.x, -sunk(at.x, at.z, fig.tall), at.z); fig.root.rotation.y = o.yaw; fig.root.add(blobMesh(GREAT[name] ?? 0.4));
         if (!('model' in look)) dressPerson(fig, look);
         loop(fig, 'Idle', 0); fig.mixer.update((at.x * 7.3 + at.z * 3.1) % 2 + 2); this.group.add(fig.root);
         continue;
@@ -64,6 +65,9 @@ export class ZonePeople {
       if (o.fig.root.visible) o.fig.mixer.update(dt);
     }
   }
+
+  /** Who stands within `r` of you, not to be lost behind the scenery. */
+  near(me: Vec, r: number): Figure[] { return this.list.flatMap(o => (o.fig?.root.visible && Math.hypot(o.who.at.x - me.x, o.who.at.z - me.z) < r ? [o.fig] : [])); }
 
   cull(eye: Eye) { for (const o of this.list) if (o.fig) eye.figure(o.fig.root, o.fig.reach); }
 }

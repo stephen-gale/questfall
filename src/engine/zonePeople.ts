@@ -8,11 +8,11 @@ import { ZONE_PEOPLE } from './zonePeopleList';
 export interface Well { name: string; at: Vec; face: number; want: Vec }
 /** How far from their spot they may be put (m), how close to anything solid, to each other, to the townsfolk and to where you land they may stand; what
  *  standing north of it (behind whatever they'd stand before) or in water counts for, and how wide the biggest of them are. */
-export const STAND = { far: 26, shore: 120, room: 0.55, apart: 1.7, folk: 1.4, land: 3, board: 2.6, camp: 4, step: 0.5, north: 0.6, wet: 8, road: 0.8, hid: 3.5, post: 1.2, bough: 3 };
+export const STAND = { far: 26, shore: 120, room: 0.55, apart: 1.7, folk: 1.4, land: 3, board: 2.6, camp: 4, step: 0.5, north: 0.6, wet: 24, road: 0.8, hid: 5, post: 1.2, bough: 3 };
 /** The giants and dragons among them: how much room each wants (m). */
 export const GREAT: Record<string, number> = { Ysera: 3.2, Nozdormu: 2.4, Anachronos: 2.4, 'King Jokkum': 1.8, Thorim: 1.8, 'Avatar of Freya': 1.5, Onu: 1.8, 'The Lich King': 1.1, 'Keeper Remulos': 1.2, 'Kilix the Unraveler': 1.4 };
 
-const hides = (o: Vec, r: number, p: Vec) => o.z > p.z && o.z - p.z < r + 2.2 && Math.abs(o.x - p.x) < r + 0.5;
+const hides = (o: Vec, r: number, p: Vec, tall = 2.2, wide = 0.5) => o.z > p.z && o.z - p.z < r + tall && Math.abs(o.x - p.x) < r + wide;
 const kept = new Map<number, Well[]>();
 /** Everyone well known who stands in a zone. */
 export function wellKnown(seed: number): Well[] {
@@ -33,7 +33,7 @@ export function wellKnown(seed: number): Well[] {
         return obstaclesNear(seed, p.x, p.z).every(o => to(o, p) > o.r + wide);
       };
       // (Seen from the south: not tucked in behind a board, a well or a wall.)
-      const behind = (p: Vec) => towns.some(t => t.board && hides(t.board, 1.6, p)) || obstaclesNear(seed, p.x, p.z).some(o => o.r > 0.9 && hides(o, o.r, p));
+      const behind = (p: Vec) => towns.some(t => t.board && hides(t.board, 1.6, p, 5)) || obstaclesNear(seed, p.x, p.z).some(o => (o.kind === '_block' ? o.r > 0.5 && hides(o, o.r, p, 3.6, 1) : o.r > 0.9 && hides(o, o.r, p)));
       // (Nor under a tree's boughs, nor a tower's floor: between the posts of anything built.)
       const under = (p: Vec) => { let c = 0; for (const o of obstaclesNear(seed, p.x, p.z)) { const d = to(o, p) - o.r; if (o.kind === '_block' ? d < 1.7 : /tree|pine|oak|birch|maple|palm|willow/.test(o.kind) && d < 2.6) c += o.kind === '_block' ? STAND.post : STAND.bough; } return Math.min(c, 4.5); };
       let best: Vec | null = null, least = Infinity;

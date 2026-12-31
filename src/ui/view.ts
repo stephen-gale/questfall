@@ -1903,13 +1903,14 @@ export class View {
     this.seek(dt);
   }
 
-  /** Nobody lost behind the scenery: what hides you, a mob by you or a treasure chest turns to glass (behind.ts). */
+  /** Nobody lost behind the scenery: what hides you, a mob or one of WoW's well-known people by you, or a treasure chest turns to glass (behind.ts). */
   private seek(dt: number) {
     const seen: Seen[] = [], at = (this.form?.fig ?? this.player).root.position;
     const look = (p: THREE.Vector3, tall: number) => { const y = p.y + heightAt(p.x, p.z); for (const k of [0.15, 0.5, 0.9]) seen.push({ x: p.x, y: y + tall * k, z: p.z }); }; // (his shins, chest and head)
     if (this.alt < 1) { // (not up on the gryphon)
       look(at, 1.8);
       for (const c of this.chests.near(at, BEHIND.chest)) look(c, 0.9);
+      for (const f of this.wellKnown.near(at, BEHIND.fight)) look(f.root.position, Math.min(4, f.tall));
       let looked = 0;
       for (const v of this.enemies.values()) {
         if (this.diablo && v !== this.aimed && looked >= CROWD.seek) continue;
