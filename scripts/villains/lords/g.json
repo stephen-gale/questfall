@@ -11,7 +11,7 @@
    "hands": "cloth972",
    "waist": "cloth972",
    "feet": "cloth972",
-   "two": "nightstaff staff"
+   "main": "nightstaff staff"
   },
   "plain": {},
   "_wow": {
@@ -41,7 +41,9 @@
   },
   "_sheet": 972,
   "covers": "hen",
-  "skin": 9077904
+  "skin": 9077904,
+  "_verdict": "12 of 12 found: gilded ivory crown, antlers with prongs, dark cap behind, mauve veil, keyed steel shoulders in tiers, plated sleeves, ribbed breast, teal stripes before and behind, cartouches, eye-linked belt with its skull, waved hem, dark gloves. Strays: the veil stops at the chin, short of WoW's point on the chest; the keys on the shoulders are bolder than WoW's",
+  "_needs": "Gandling's staff: a dark skull held between two curved gold horn claws, violet bands with ribs below it, a dark shaft and foot; WoW display 24343 (nightstaff stands in)"
  },
  "helculer": {
   "cls": "mage",
@@ -78,7 +80,8 @@
   },
   "_sheet": 973,
   "covers": "e",
-  "empty": true
+  "empty": true,
+  "_verdict": "9 of 9 found: hood and its peak, brown waistcoat, red panel with two gold points, scarlet sleeves, scroll cuffs, scroll belt, pale cord, scroll band and red hem, boots, goatee. Strays: the scrollwork is larger than WoW's"
  },
  "nothh": {
   "cls": "mage",
@@ -116,7 +119,8 @@
   "_sheet": 974,
   "empty": true,
   "skin": 10128536,
-  "eyes": 13156576
+  "eyes": 13156576,
+  "_verdict": "11 of 11 found: hunched black shoulders in gilt filigree, horned skull on the breast, crest behind, violet and gold panel with its two faces, skull belt, wide banded cuffs, banded hem, long hair with two bound braids, bare hands, blue shafts, brown shoes. Strays: the violet of his upper sleeves is mostly under the shoulders"
  },
  "heigann": {
   "cls": "mage",
@@ -130,7 +134,7 @@
    "waist": "cloth420",
    "legs": "cloth420",
    "feet": "cloth420",
-   "two": "green_sphere_staff staff"
+   "main": "green_sphere_staff staff"
   },
   "plain": {
    "hands": "bare"
@@ -162,7 +166,9 @@
   "skin": 13154472,
   "cut": "long",
   "beard": "full",
-  "eyes": 6962431
+  "eyes": 6962431,
+  "_verdict": "All found: WoW's own model of him is the necrolords' robe, already drawn as cloth420, and matches from all eight sides",
+  "_needs": "WoW's Monster - Staff, Green Crystal Sphere is display 23590 (ours, green_sphere_staff, was made after 24473); WoW also has him with a gold-bladed scythe, display 39287"
  },
  "faerlinna": {
   "cls": "mage",
@@ -216,7 +222,8 @@
     -4
    ],
    "thick": 0.03
-  }
+  },
+  "_verdict": "12 of 12 found: shells with eyes before and behind, banded horns, neck guards, torn leaves, jewelled corset, knotwork behind, gauntlets, gloves with a gem, wrapped belt with its violet stone, painted skirt, amber haze, cropped hair; sword exact. Strays: the skirt's pattern is bolder and simpler than WoW's; the haze sits lower"
  },
  "moroess": {
   "cls": "rogue",
@@ -272,7 +279,9 @@
   "_sheet": 977,
   "skin": 13157588,
   "eyes": 16769088,
-  "hair": 1512730
+  "hair": 1512730,
+  "_verdict": "11 of 11 found: tiered steel shoulders, scarlet jacket torn at the elbow, gold bands and front, ribbed corset, rents at the ribs, red cuffs with studded rims, studded belt, breeches with a silver stripe, bare knees, violet shin guards, dark feet. Strays: the body's square hips hide much of the thighs",
+  "_needs": "Moroes's dagger: a broad curved blade flowing yellow to red like fire, torn along the back, black wood grain by the hilt, a red-ribboned ring at the pommel; WoW display 36154 (battle_knife stands in, near)"
  },
  "putricide": {
   "cls": "mage",
@@ -306,7 +315,8 @@
   "covers": "",
   "empty": true,
   "hair": 4857924,
-  "skin": 12108464
+  "skin": 12108464,
+  "_verdict": "12 of 12 found: goggles with one great blue lens and one small yellow, purple tufts, bald crown, open mouth, pointed collar, olive shirt, belt with loops, big buttons on cords, coat cut to points, torn sleeves and cuffs, bare bones, bare clawed hands and feet. Strays: his jaw is not WoW's tan bone; hair covers more of the back of his head"
  },
  "shadearan": {
   "cls": "mage",
@@ -324,8 +334,8 @@
    "hands": "cloth979",
    "waist": "cloth979",
    "feet": "cloth979",
-   "two": "crooked_staff staff",
-   "head": "cloth979"
+   "head": "cloth979",
+   "main": "crooked_staff staff"
   },
   "plain": {},
   "_wow": {
@@ -352,6 +362,7 @@
    "ours": "knight"
   },
   "_sheet": 979,
-  "covers": ""
+  "covers": "",
+  "_verdict": "12 of 12 found: three-pointed collar behind the head, two-tier crimson shoulders and thorn, stones at throat, belt and sleeve, flames on blue, scroll belt, apron with its scrollwork, wine hem rising behind, scroll cuffs, plum shoes, long grey hair with braids, beard; staff exact. Strays: scrollwork on the apron is sparser than WoW's; his braids cover part of the lapels"
  }
 }
