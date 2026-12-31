@@ -186,6 +186,7 @@ Nothing here can be won, missed or got in the way of (Steve 2026-12-27; who and 
 - **You coming by** (within 6 m): each has their own way, a glance, a nod, a turn or nothing. They step aside for you, further when you're mounted, and round one another. A guard salutes anyone of level 40 or more, fist to heart, at most every 45 s. Never a wave or a cheer.
 - **Leaders and well-known people** (Steve 2026-12-28): 60 of WoW's own stand in the ten cities, each in their own place and clothes: Varian, Thrall, Sylvanas, Magni, Tyrande, Velen and the rest (`docs/city-people.md`; `src/engine/cityPeople.ts`). Nobody's name is shown (Steve, the same day). They give no quests and never leave their place, rain or not, but for Ol' Emma, who walks to the well and back.
 - **Well-known people in the zones** (Steve 2026-12-30): 178 more, from Mankrik to the Lich King, each on WoW's own spot in 57 zones (`docs/zone-people.md`; `src/engine/zonePeople.ts`). Only for show, no name shown, as the cities'; the same in both sides' worlds.
+- **Well-known people inside dungeons and raids** (Steve 2026-12-31): 159 more in 176 places in 46 of them, from Brann Bronzebeard to the young Thrall (`docs/zone-people.md`). The same: only for show, no name shown. A few wait for one side alone: Jaina or Sylvanas in the Frozen Halls, Muradin or Saurfang in Icecrown Citadel.
 
 ## Critters (only for show)
 
