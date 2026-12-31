@@ -2,7 +2,7 @@
 #   worn   WoW's own model of it, worn and large: https://wow.zamimg.com/modelviewer/<live|wrath|classic>/webthumbs/item/<id % 256>/<id>.png
 #   near   the same, of a piece of WoW's nearest set to it (its own has no picture)
 #   style  WoW has no such piece, or no picture of one worn: made to go with the rest of its suit (pictures.test.ts counts these: never a new one so)
-# Further down, bosses' own armour: `boss <the sheet it's on>` for the suit; then the classes' own sets, `set <their sheet>`.
+# A level's other blues have no suit's name: `finds <the sheet they're on>`. Further down, bosses' own armour: `boss <the sheet it's on>` for the suit; then the classes' own sets, `set <their sheet>`.
 plate | Recruit's | head | Recruit's Helm | style
 plate | Recruit's | shoulders | Recruit's Pauldrons | style
 plate | Recruit's | chest | Recruit's Tunic | near 9891
@@ -323,6 +323,309 @@ mail | Green Dragonscale | hands | Green Dragonscale Gauntlets | worn 32762
 mail | Green Dragonscale | waist | Green Dragonscale Belt | style
 mail | Green Dragonscale | legs | Green Dragonscale Leggings | worn 25673
 mail | Green Dragonscale | feet | Green Dragonscale Boots | near 28760
+plate | Soldier's | chest | Soldier's Armor | worn 25755
+plate | Soldier's | wrists | Soldier's Wristguards | worn 25758
+plate | Soldier's | hands | Soldier's Gauntlets | worn 25756
+plate | Soldier's | waist | Soldier's Girdle | worn 25757
+plate | Soldier's | legs | Soldier's Leggings | worn 25759
+plate | Soldier's | feet | Soldier's Boots | worn 6931
+plate | Hulking | shoulders | Hulking Spaulders | worn 27014
+plate | Hulking | chest | Hulking Chestguard | worn 27010
+plate | Hulking | wrists | Hulking Bands | worn 27007
+plate | Hulking | hands | Hulking Gauntlets | worn 27012
+plate | Hulking | waist | Hulking Belt | worn 27008
+plate | Hulking | legs | Hulking Leggings | worn 27013
+plate | Hulking | feet | Hulking Boots | worn 27009
+plate | Phalanx | head | Phalanx Headguard | worn 30091
+plate | Phalanx | shoulders | Phalanx Spaulders | worn 26040
+plate | Phalanx | chest | Phalanx Breastplate | worn 26034
+plate | Phalanx | wrists | Phalanx Bracers | worn 26032
+plate | Phalanx | hands | Phalanx Gauntlets | worn 26036
+plate | Phalanx | waist | Phalanx Girdle | worn 26037
+plate | Phalanx | legs | Phalanx Leggings | worn 26039
+plate | Phalanx | feet | Phalanx Boots | worn 26030
+plate | Jouster's | head | Jouster's Visor | worn 27347
+plate | Jouster's | shoulders | Jouster's Pauldrons | worn 27346
+plate | Jouster's | chest | Jouster's Chestplate | worn 27340
+plate | Jouster's | wrists | Jouster's Wristguards | worn 27345
+plate | Jouster's | hands | Jouster's Gauntlets | worn 27341
+plate | Jouster's | waist | Jouster's Girdle | worn 27342
+plate | Jouster's | legs | Jouster's Legplates | worn 27344
+plate | Jouster's | feet | Jouster's Greaves | worn 27343
+plate | Jade | head | Jade Circlet | worn 27839
+plate | Jade | shoulders | Jade Epaulets | worn 26797
+plate | Jade | chest | Jade Breastplate | worn 26795
+plate | Jade | wrists | Jade Bracers | worn 26794
+plate | Jade | hands | Jade Gauntlets | worn 26798
+plate | Jade | waist | Jade Belt | worn 26792
+plate | Jade | legs | Jade Legplates | worn 26800
+plate | Jade | feet | Jade Greaves | worn 26799
+plate | Exalted | head | Exalted Helmet | worn 26893
+plate | Exalted | shoulders | Exalted Epaulets | worn 26894
+plate | Exalted | chest | Exalted Harness | worn 26890
+plate | Exalted | wrists | Exalted Armsplints | worn 26887
+plate | Exalted | hands | Exalted Gauntlets | worn 26888
+plate | Exalted | waist | Exalted Girdle | worn 26889
+plate | Exalted | legs | Exalted Legplates | worn 26891
+plate | Exalted | feet | Exalted Sabatons | worn 27832
+plate | finds 36 | head | Sunblaze Coif | worn 15810
+plate | finds 36 | chest | Martyr's Chain | worn 12971
+plate | finds 36 | wrists | Pugilist Bracers | worn 6977
+plate | finds 36 | hands | Thorbia's Gauntlets | worn 27778
+plate | finds 36 | waist | Stormbringer Belt | worn 28448
+plate | finds 36 | legs | Chausses of Westfall | worn 9742
+plate | finds 36 | feet | Silver-linked Footguards | worn 28452
+plate | finds 37 | head | Frostreaver Crown | worn 28440
+plate | finds 37 | shoulders | Sparkleshell Mantle | worn 28444
+plate | finds 37 | chest | Double Link Tunic | worn 12960
+plate | finds 37 | wrists | Yorgen Bracers | worn 28596
+plate | finds 37 | hands | Warsong Gauntlets | worn 28750
+plate | finds 37 | waist | Girdle of Golem Strength | worn 18283
+plate | finds 37 | legs | Dreamsinger Legguards | worn 28438
+plate | finds 37 | feet | Ravasaur Scale Boots | worn 28441
+plate | finds 38 | head | Braincage | worn 15501
+plate | finds 38 | shoulders | Skeletal Shoulders | worn 28443
+plate | finds 38 | chest | Polished Jazeraint Armor | worn 8683
+plate | finds 38 | wrists | Crushridge Bindings | worn 28436
+plate | finds 38 | hands | Plated Fist of Hakoo | worn 28354
+plate | finds 38 | waist | Enormous Ogre Belt | worn 28356
+plate | finds 38 | legs | Firemane Leggings | worn 28437
+plate | finds 38 | feet | Obsidian Greaves | worn 28362
+plate | finds 39 | head | Mugthol's Helm | worn 28360
+plate | finds 39 | shoulders | Wyrmslayer Spaulders | worn 28351
+plate | finds 39 | chest | Hydralick Armor | worn 28355
+plate | finds 39 | wrists | Giantslayer Bracers | worn 28357
+plate | finds 39 | hands | Stonegrip Gauntlets | worn 28352
+plate | finds 39 | waist | Girdle of Uther | worn 28364
+plate | finds 39 | legs | Golem Shard Leggings | worn 21961
+plate | finds 39 | feet | Sapphiron's Scale Boots | worn 28353
+leather | Bard's | chest | Bard's Tunic | worn 14731
+leather | Bard's | wrists | Bard's Bracers | worn 14728
+leather | Bard's | hands | Bard's Gloves | worn 14729
+leather | Bard's | waist | Bard's Belt | worn 17113
+leather | Bard's | legs | Bard's Trousers | worn 14730
+leather | Bard's | feet | Bard's Boots | worn 19184
+leather | Wrangler's | shoulders | Wrangler's Mantle | worn 28002
+leather | Wrangler's | chest | Wrangler's Wraps | worn 27683
+leather | Wrangler's | wrists | Wrangler's Wristbands | worn 28001
+leather | Wrangler's | hands | Wrangler's Gloves | worn 28005
+leather | Wrangler's | waist | Wrangler's Belt | worn 27998
+leather | Wrangler's | legs | Wrangler's Leggings | worn 28003
+leather | Wrangler's | feet | Wrangler's Boots | worn 27999
+leather | Cutthroat's | head | Cutthroat's Hat | worn 27711
+leather | Cutthroat's | shoulders | Cutthroat's Mantle | worn 27713
+leather | Cutthroat's | chest | Cutthroat's Vest | worn 9548
+leather | Cutthroat's | wrists | Cutthroat's Armguards | worn 27706
+leather | Cutthroat's | hands | Cutthroat's Mitts | worn 27715
+leather | Cutthroat's | waist | Cutthroat's Belt | worn 27708
+leather | Cutthroat's | legs | Cutthroat's Pants | worn 27712
+leather | Cutthroat's | feet | Cutthroat's Boots | worn 27710
+leather | Trickster's | head | Trickster's Headdress | worn 27959
+leather | Trickster's | shoulders | Trickster's Pauldrons | worn 12830
+leather | Trickster's | chest | Trickster's Vest | worn 27956
+leather | Trickster's | wrists | Trickster's Bindings | worn 27954
+leather | Trickster's | hands | Trickster's Handwraps | worn 27955
+leather | Trickster's | waist | Trickster's Sash | worn 27958
+leather | Trickster's | legs | Trickster's Leggings | worn 17155
+leather | Trickster's | feet | Trickster's Boots | worn 27957
+leather | Cabalist | head | Cabalist Helm | worn 21292
+leather | Cabalist | shoulders | Cabalist Spaulders | worn 15417
+leather | Cabalist | chest | Cabalist Chestpiece | worn 17094
+leather | Cabalist | wrists | Cabalist Bracers | worn 15413
+leather | Cabalist | hands | Cabalist Gloves | worn 15415
+leather | Cabalist | waist | Cabalist Belt | worn 15411
+leather | Cabalist | legs | Cabalist Leggings | worn 15416
+leather | Cabalist | feet | Cabalist Boots | worn 15412
+leather | Traveler's | head | Traveler's Helm | worn 17269
+leather | Traveler's | shoulders | Traveler's Spaulders | worn 17319
+leather | Traveler's | chest | Traveler's Jerkin | worn 17312
+leather | Traveler's | wrists | Traveler's Bracers | worn 17316
+leather | Traveler's | hands | Traveler's Gloves | worn 17314
+leather | Traveler's | waist | Traveler's Belt | worn 17318
+leather | Traveler's | legs | Traveler's Leggings | worn 17313
+leather | Traveler's | feet | Traveler's Boots | worn 17317
+leather | finds 36 | shoulders | Mantle of Thieves | worn 12830
+leather | finds 36 | chest | Starsight Tunic | worn 28375
+leather | finds 36 | wrists | Drakewing Bands | worn 28370
+leather | finds 36 | hands | Toughened Leather Gloves | worn 27881
+leather | finds 36 | waist | Deviate Scale Belt | worn 11960
+leather | finds 36 | legs | Petrolspill Leggings | worn 18429
+leather | finds 36 | feet | Feet of the Lynx | worn 703
+leather | finds 37 | head | Enduring Cap | worn 21294
+leather | finds 37 | shoulders | Forest Tracker Epaulets | worn 17190
+leather | finds 37 | chest | Spirewind Fetter | worn 18284
+leather | finds 37 | wrists | Unearthed Bands | worn 18331
+leather | finds 37 | hands | Brawler Gloves | worn 2368
+leather | finds 37 | waist | Silver-lined Belt | worn 28372
+leather | finds 37 | legs | Troll's Bane Leggings | worn 17031
+leather | finds 37 | feet | Harbinger Boots | worn 15889
+leather | finds 38 | head | Adventurer's Pith Helmet | worn 18322
+leather | finds 38 | shoulders | Sheepshear Mantle | worn 28745
+leather | finds 38 | chest | Wolffear Harness | worn 28368
+leather | finds 38 | wrists | Enchanted Kodo Bracers | worn 28735
+leather | finds 38 | hands | Shadowskin Gloves | worn 15753
+leather | finds 38 | waist | Ogron's Sash | worn 28802
+leather | finds 38 | legs | Basilisk Hide Pants | worn 17137
+leather | finds 38 | feet | Swampwalker Boots | worn 16996
+leather | finds 39 | head | Winged Helm | worn 28601
+leather | finds 39 | shoulders | Spaulders of the Unseen | worn 28709
+leather | finds 39 | chest | Cow King's Hide | worn 28700
+leather | finds 39 | wrists | Deepfury Bracers | worn 28373
+leather | finds 39 | hands | Elven Spirit Claws | worn 4485
+leather | finds 39 | waist | Serpentine Sash | worn 28369
+leather | finds 39 | legs | Earthborn Kilt | worn 21403
+leather | finds 39 | feet | Sandals of the Insurgent | worn 28664
+cloth | Willow | chest | Willow Vest | worn 14739
+cloth | Willow | wrists | Willow Bracers | worn 14736
+cloth | Willow | hands | Willow Gloves | worn 14737
+cloth | Willow | waist | Willow Belt | worn 14735
+cloth | Willow | legs | Willow Pants | worn 14738
+cloth | Willow | feet | Willow Boots | worn 12439
+cloth | Bright | shoulders | Bright Mantle | worn 27551
+cloth | Bright | chest | Bright Robe | worn 27554
+cloth | Bright | wrists | Bright Bracers | worn 14566
+cloth | Bright | hands | Bright Gloves | worn 27550
+cloth | Bright | waist | Bright Belt | worn 27545
+cloth | Bright | legs | Bright Pants | worn 3217
+cloth | Bright | feet | Bright Boots | worn 27547
+cloth | Elder's | head | Elder's Hat | worn 15906
+cloth | Elder's | shoulders | Elder's Mantle | worn 16606
+cloth | Elder's | chest | Elder's Robe | worn 16607
+cloth | Elder's | wrists | Elder's Bracers | worn 16604
+cloth | Elder's | hands | Elder's Gloves | worn 16601
+cloth | Elder's | waist | Elder's Sash | worn 16603
+cloth | Elder's | legs | Elder's Pants | worn 16600
+cloth | Elder's | feet | Elder's Boots | worn 16605
+cloth | Sorcerer | head | Sorcerer Hat | worn 28067
+cloth | Sorcerer | shoulders | Sorcerer Mantle | worn 28068
+cloth | Sorcerer | chest | Sorcerer Drape | worn 28064
+cloth | Sorcerer | wrists | Sorcerer Bracelets | worn 28057
+cloth | Sorcerer | hands | Sorcerer Gloves | worn 28062
+cloth | Sorcerer | waist | Sorcerer Sash | worn 26470
+cloth | Sorcerer | legs | Sorcerer Pants | worn 28061
+cloth | Sorcerer | feet | Sorcerer Slippers | worn 28088
+cloth | Bloodwoven | head | Bloodwoven Mask | worn 15308
+cloth | Bloodwoven | shoulders | Bloodwoven Pads | worn 26195
+cloth | Bloodwoven | chest | Bloodwoven Wraps | worn 26198
+cloth | Bloodwoven | wrists | Bloodwoven Bracers | worn 26187
+cloth | Bloodwoven | hands | Bloodwoven Mitts | worn 26193
+cloth | Bloodwoven | waist | Bloodwoven Cord | worn 26190
+cloth | Bloodwoven | legs | Bloodwoven Pants | worn 26196
+cloth | Bloodwoven | feet | Bloodwoven Boots | worn 26186
+cloth | Eternal | head | Eternal Crown | worn 26224
+cloth | Eternal | shoulders | Eternal Spaulders | worn 26229
+cloth | Eternal | chest | Eternal Chestguard | worn 26219
+cloth | Eternal | wrists | Eternal Bindings | worn 26216
+cloth | Eternal | hands | Eternal Gloves | worn 26222
+cloth | Eternal | waist | Eternal Cord | worn 26221
+cloth | Eternal | legs | Eternal Sarong | worn 26223
+cloth | Eternal | feet | Eternal Boots | worn 26225
+cloth | finds 56 | shoulders | Magician's Mantle | worn 28651
+cloth | finds 56 | chest | Tree Bark Jacket | worn 9889
+cloth | finds 56 | wrists | Mindthrust Bracers | worn 16901
+cloth | finds 56 | hands | Magefist Gloves | worn 16642
+cloth | finds 56 | waist | Keller's Girdle | worn 9898
+cloth | finds 56 | legs | Darkweave Breeches | worn 28648
+cloth | finds 56 | feet | Spidersilk Boots | worn 4301
+cloth | finds 57 | head | Holy Shroud | worn 16826
+cloth | finds 57 | shoulders | Darkcloth Shoulders | worn 5116
+cloth | finds 57 | chest | Black Velvet Robes | worn 21114
+cloth | finds 57 | wrists | Glowing Magical Bracelets | worn 28656
+cloth | finds 57 | hands | Gloves of Old | worn 18271
+cloth | finds 57 | waist | Warsong Sash | worn 28746
+cloth | finds 57 | legs | Necromancer Leggings | worn 3173
+cloth | finds 57 | feet | Moccasins of the White Hare | worn 28617
+cloth | finds 58 | head | Papal Fez | worn 18334
+cloth | finds 58 | shoulders | Pads of the Venom Spider | worn 28612
+cloth | finds 58 | chest | Robe of the Magi | worn 16667
+cloth | finds 58 | wrists | Forgotten Wraps | worn 18337
+cloth | finds 58 | hands | Dreamweave Gloves | worn 18999
+cloth | finds 58 | waist | Sutarn's Ring | worn 28657
+cloth | finds 58 | legs | Spellshock Leggings | worn 22426
+cloth | finds 58 | feet | Furen's Boots | worn 28645
+cloth | finds 59 | head | Cassandra's Grace | worn 28974
+cloth | finds 59 | shoulders | Elder Wizard's Mantle | worn 28643
+cloth | finds 59 | chest | Funeral Pyre Vestment | worn 26053
+cloth | finds 59 | wrists | Magiskull Cuffs | worn 28619
+cloth | finds 59 | hands | Atal'ai Gloves | worn 19796
+cloth | finds 59 | waist | Serenity Belt | worn 28649
+cloth | finds 59 | legs | Dalewind Trousers | worn 28646
+cloth | finds 59 | feet | Wolfrunner Shoes | worn 28597
+mail | Raider's | chest | Raider's Chestpiece | worn 13011
+mail | Raider's | wrists | Raider's Bracers | worn 25776
+mail | Raider's | hands | Raider's Gauntlets | worn 13484
+mail | Raider's | waist | Raider's Belt | worn 25775
+mail | Raider's | legs | Raider's Legguards | worn 3541
+mail | Raider's | feet | Raider's Boots | worn 6987
+mail | Defender | chest | Defender Tunic | worn 25763
+mail | Defender | wrists | Defender Bracers | worn 12456
+mail | Defender | hands | Defender Gauntlets | worn 25761
+mail | Defender | waist | Defender Girdle | worn 25762
+mail | Defender | legs | Defender Leggings | worn 12453
+mail | Defender | feet | Defender Boots | worn 25760
+mail | Glimmering Mail | head | Glimmering Mail Coif | worn 15517
+mail | Glimmering Mail | shoulders | Glimmering Mail Pauldrons | worn 25806
+mail | Glimmering Mail | chest | Glimmering Mail Breastplate | worn 25801
+mail | Glimmering Mail | wrists | Glimmering Mail Bracers | worn 25800
+mail | Glimmering Mail | hands | Glimmering Mail Gauntlets | worn 25802
+mail | Glimmering Mail | waist | Glimmering Mail Girdle | worn 25803
+mail | Glimmering Mail | legs | Glimmering Mail Legguards | worn 25805
+mail | Glimmering Mail | feet | Glimmering Mail Greaves | worn 25804
+mail | Chief Brigadier | head | Chief Brigadier Coif | worn 25904
+mail | Chief Brigadier | shoulders | Chief Brigadier Pauldrons | worn 25897
+mail | Chief Brigadier | chest | Chief Brigadier Armor | worn 25882
+mail | Chief Brigadier | wrists | Chief Brigadier Bracers | worn 25886
+mail | Chief Brigadier | hands | Chief Brigadier Gauntlets | worn 25892
+mail | Chief Brigadier | waist | Chief Brigadier Girdle | worn 25895
+mail | Chief Brigadier | legs | Chief Brigadier Leggings | worn 25896
+mail | Chief Brigadier | feet | Chief Brigadier Boots | worn 25883
+mail | Champion's | head | Champion's Helmet | worn 26098
+mail | Champion's | shoulders | Champion's Pauldrons | worn 26091
+mail | Champion's | chest | Champion's Armor | worn 26087
+mail | Champion's | wrists | Champion's Bracers | worn 26088
+mail | Champion's | hands | Champion's Gauntlets | worn 26089
+mail | Champion's | waist | Champion's Girdle | worn 6926
+mail | Champion's | legs | Champion's Leggings | worn 3193
+mail | Champion's | feet | Champion's Greaves | worn 26090
+mail | Ornate | head | Ornate Circlet | worn 26303
+mail | Ornate | shoulders | Ornate Pauldrons | worn 26301
+mail | Ornate | chest | Ornate Breastplate | worn 26291
+mail | Ornate | wrists | Ornate Bracers | worn 26289
+mail | Ornate | hands | Ornate Gauntlets | worn 26293
+mail | Ornate | waist | Ornate Girdle | worn 26295
+mail | Ornate | legs | Ornate Legguards | worn 19708
+mail | Ornate | feet | Ornate Greaves | worn 26297
+mail | finds 66 | head | Sunblaze Coif | worn 15810
+mail | finds 66 | chest | Martyr's Chain | worn 12971
+mail | finds 66 | wrists | Pugilist Bracers | worn 6977
+mail | finds 66 | hands | Thorbia's Gauntlets | worn 27778
+mail | finds 66 | waist | Stormbringer Belt | worn 28448
+mail | finds 66 | legs | Chausses of Westfall | worn 9742
+mail | finds 66 | feet | Silver-linked Footguards | worn 28452
+mail | finds 67 | head | Frostreaver Crown | worn 28440
+mail | finds 67 | shoulders | Sparkleshell Mantle | worn 28444
+mail | finds 67 | chest | Double Link Tunic | worn 12960
+mail | finds 67 | wrists | Yorgen Bracers | worn 28596
+mail | finds 67 | hands | Warsong Gauntlets | worn 28750
+mail | finds 67 | waist | Girdle of Golem Strength | worn 18283
+mail | finds 67 | legs | Dreamsinger Legguards | worn 28438
+mail | finds 67 | feet | Ravasaur Scale Boots | worn 28441
+mail | finds 68 | head | Braincage | worn 15501
+mail | finds 68 | shoulders | Skeletal Shoulders | worn 28443
+mail | finds 68 | chest | Polished Jazeraint Armor | worn 8683
+mail | finds 68 | wrists | Crushridge Bindings | worn 28436
+mail | finds 68 | hands | Reticulated Bone Gauntlets | worn 18339
+mail | finds 68 | waist | Stonefist Girdle | worn 12981
+mail | finds 68 | legs | Firemane Leggings | worn 28437
+mail | finds 68 | feet | Caverndeep Trudgers | worn 18431
+mail | finds 69 | head | High Bergg Helm | worn 28662
+mail | finds 69 | shoulders | Drakesfire Epaulets | worn 28665
+mail | finds 69 | chest | Dreamwalker Armor | worn 28663
+mail | finds 69 | wrists | Lordly Armguards | worn 28668
+mail | finds 69 | hands | Battlecaller Gauntlets | worn 28434
+mail | finds 69 | waist | Belt of the Gladiator | worn 28435
+mail | finds 69 | legs | Windrunner Legguards | worn 28447
+mail | finds 69 | feet | Elven Chain Boots | worn 28439
 plate | boss plate100 | chest | Mutant Scale Breastplate | worn 12595
 plate | boss plate100 | feet | Goblin Treekickers | style
 plate | boss plate100 | hands | Algae Fists | worn 13361
@@ -481,6 +784,23 @@ plate | boss plate121 | feet | Ancient Skeletal Boots | worn 64655
 plate | boss plate121 | waist | Ancient Aligned Girdle | style
 plate | boss plate120 | wrists | Bracers of the Shieldmaiden | style
 plate | boss plate122 | feet | Scourge Fanged Stompers | worn 64771
+plate | boss plate123 | head | Dark Iron Helm | worn 31671
+plate | boss plate123 | shoulders | Dark Iron Shoulders | worn 21574
+plate | boss plate123 | chest | Dark Iron Plate | worn 21580
+plate | boss plate123 | wrists | Dark Iron Bracers | worn 28844
+plate | boss plate123 | hands | Death Grips | worn 31173
+plate | boss plate123 | waist | Girdle of the Fallen Crusader | worn 31924
+plate | boss plate123 | legs | Wraithplate Leggings | worn 25226
+plate | boss plate123 | feet | Death Knight Sabatons | worn 31133
+plate | boss plate124 | head | Helm of Domination | worn 33822
+plate | boss plate124 | chest | Breastplate of the Chromatic Flight | worn 28335
+plate | boss plate124 | wrists | Dragonbone Wristguards | worn 18378
+plate | boss plate124 | hands | Gauntlets of the Shining Light | worn 33047
+plate | boss plate124 | legs | Legplates of Carnage | worn 35508
+plate | boss plate125 | head | Fel-Steel Warhelm | worn 46577
+plate | boss plate125 | chest | Krakken-Heart Breastplate | worn 46082
+plate | boss plate125 | hands | Icebane Gauntlets | worn 35277
+plate | boss plate125 | legs | Greaves of the Bloodwarder | worn 46074
 leather | boss leather100 | chest | Blackrock Harness | style
 leather | boss leather100 | feet | Chasm Walkers | style
 leather | boss leather100 | hands | Ebon Vise | worn 15753
@@ -1936,3 +2256,168 @@ plate | set plate252 | hands | Scourgelord Gauntlets | worn 64593
 plate | set plate252 | waist | Scourgelord Girdle | style
 plate | set plate252 | legs | Scourgelord Legplates | style
 plate | set plate252 | feet | Scourgelord Sabatons | style
+# People's own clothes (scripts/villains/people.txt, foes.txt): each sheet, who wears it, and WoW's model of the first of them, turned right round.
+cloth | people cloth300 | all | Kenata Dabyrie | npc 4025
+cloth | people cloth320 | all | Magistrate Burnside | npc 3637
+cloth | people cloth321 | all | Clerk Horrace Whitesteed | npc 3644
+cloth | people cloth322 | all | Squeeg Idolhunter | npc 22025
+cloth | people cloth323 | all | Mercutio Filthgorger | npc 11830
+cloth | people cloth340 | all | Nancy Vishas | npc 2047
+cloth | people cloth341 | all | Bishop Street | npc 24459
+cloth | people cloth342 | all | Captain Hartford | npc 26306
+cloth | people cloth343 | all | Archbishop Landgren | npc 26326
+cloth | people cloth360 | all | Surveyor Candress, Lisaile Fireweaver | npc 16249
+cloth | people cloth361 | all | Morbent Fel | npc 4272
+cloth | people cloth362 | all | Sarilus Foulborne | npc 3842
+cloth | people cloth363 | all | Rageclaw, Morganth | npc 6231
+cloth | people cloth364 | all | Balgaras the Foul | npc 1398
+cloth | people cloth365 | all | Rageclaw | npc 6231
+cloth | people cloth366 | all | Surena Caledon | npc 3321
+cloth | people cloth367 | all | Athrikus Narassin, Sarilus Foulborne | npc 4413
+cloth | people cloth368 | all | Anaya Dawnrunner | npc 1937
+cloth | people cloth369 | all | Ilkrud Magthrull | npc 2532
+cloth | people cloth370 | all | Taneel Darkwood | npc 4166
+cloth | people cloth371 | all | Yarrog Baneshadow | npc 1876
+cloth | people cloth372 | all | Marez Cowl | npc 4031
+cloth | people cloth373 | all | Hitah'ya the Keeper | npc 10659
+cloth | people cloth380 | all | Tyranis Malem | npc 3790
+cloth | people cloth381 | all | Jugkar Grim'rod, Twilight Keeper Havunth, Lady Sevine | npc 4696
+cloth | people cloth382 | all | Twilight Keeper Havunth | npc 11798
+cloth | people cloth383 | all | Trade Master Kovic | npc 7795
+cloth | people cloth384 | all | Lady Sevine | npc 6768
+cloth | people cloth385 | all | Twilight Keeper Mayna, Giselda the Crone | npc 15328
+cloth | people cloth386 | all | Twilight Prophet | npc 15373
+cloth | people cloth387 | all | Magus Rimtori | npc 18986
+cloth | people cloth388 | all | Arch Mage Xintor | npc 16522
+cloth | people cloth389 | all | Battle-Mage Dathric | npc 18971
+cloth | people cloth390 | all | Shadow Lord Fel'dan | npc 10198
+cloth | people cloth391 | all | Ambassador Malcin | npc 12909
+cloth | people cloth400 | all | Spellbinder Maryana | npc 19019
+cloth | people cloth401 | all | Spellreaver Marathelle | npc 19119
+cloth | people cloth402 | all | Summoner Kanthin | npc 19084
+cloth | people cloth403 | all | Shadowlord Deathwail | npc 20699
+cloth | people cloth404 | all | Grillok "Darkeye" | npc 19346
+cloth | people cloth405 | all | Chancellor Bloodleaf | npc 20702
+cloth | people cloth420 | all | Necro Overlord Mezhen, Necrolord X'avius | npc 16309
+cloth | people cloth421 | all | Necrolord Horus | npc 24084
+cloth | people cloth422 | all | Necrolord Amarion | npc 23276
+cloth | people cloth423 | all | Inquisitor Caleras | npc 23331
+cloth | people cloth424 | all | Captain Emmy Malin | npc 24024
+cloth | people cloth425 | all | Rothin the Decaying | npc 24580
+cloth | people cloth426 | all | Lieutenant Ta'zinni | npc 24046
+cloth | people cloth427 | all | Prince Navarius | npc 26574
+cloth | people cloth428 | all | Overseer Faedris | npc 27851
+cloth | people cloth430 | all | Overseer Jhaeqon, Overseer Veraj | npc 27884
+cloth | people cloth440 | all | Magregan Deepshadow | npc 4938
+cloth | people cloth441 | all | Overseer Maltorius | npc 14665
+cloth | people cloth460 | all | Gerenzo Wrenchwhistle | npc 3885
+cloth | people cloth461 | all | Captain Stillwater | npc 4873
+cloth | people cloth480 | all | Mogh the Undying | npc 4633
+cloth | people cloth481 | all | Nezzliok the Dire | npc 4584
+leather | people leather300 | all | Garrick Padfoot | npc 2073
+leather | people leather301 | all | Morgan the Collector | npc 2074
+leather | people leather302 | all | Valdred Moray | npc 3555
+leather | people leather303 | all | Fardel Dabyrie | npc 4021
+leather | people leather304 | all | Dalin Forgewright | npc 3981
+leather | people leather305 | all | Stalvan Mistmantle | npc 1562
+leather | people leather306 | all | Shade of Elura | npc 4958
+leather | people leather307 | all | Marcel Dabyrie | npc 4024
+leather | people leather308 | all | Farmer Ray | npc 3614
+leather | people leather309 | all | Farmer Getz | npc 3620
+leather | people leather310 | all | Rhonsus | npc 19602
+leather | people leather311 | all | Farmer Kalaba | npc 3630
+leather | people leather320 | all | Foreman Bonds | npc 3635
+leather | people leather321 | all | Miner Hackett | npc 3645
+leather | people leather322 | all | Ricter | npc 1838
+leather | people leather323 | all | Dermot | npc 1829
+leather | people leather324 | all | Kegan Darkmar | npc 1831
+leather | people leather325 | all | Alina | npc 1828
+leather | people leather326 | all | Baron Vardus | npc 1827
+leather | people leather327 | all | Mayor Quimby | npc 103
+leather | people leather328 | all | Jailor Borhuin | npc 1830
+leather | people leather329 | all | Harold Lane | npc 23389
+leather | people leather380 | all | Twilight Marauder Morna | npc 15551
+leather | people leather420 | all | Overseer Savryn | npc 27888
+leather | people leather440 | all | Lord Falconcrest | npc 3985
+leather | people leather441 | all | Otto | npc 3971
+leather | people leather460 | all | Uthil Mooncall | npc 4165
+leather | people leather461 | all | Mavoris Cloudsbreak | npc 4163
+leather | people leather462 | all | Theras | npc 20124
+leather | people leather463 | all | Varedis | npc 20130
+leather | people leather464 | all | Alandien | npc 20126
+leather | people leather465 | all | First Mate Snellig | npc 3512
+leather | people leather466 | all | Captain Halyndor | npc 3494
+leather | people leather467 | all | Karen "I Don't Caribou" the Culler | npc 23388
+leather | people leather468 | all | Netharel | npc 20122
+leather | people leather480 | all | Spearcrafter Otembe | npc 16425
+leather | people leather481 | all | Tazan | npc 5236
+leather | people leather482 | all | Grik'nir the Cold | npc 27505
+leather | people leather483 | all | Vejrek | npc 27506
+leather | people leather484 | all | Vladek | npc 23825
+plate | people plate320 | all | Prospector Khazgorm | npc 1400
+plate | people plate340 | all | Captain Perrine, Captain Vachon, Captain Melrache, Cavalier Durgen | npc 1738
+plate | people plate341 | all | Meven Korgal | npc 3531
+plate | people plate342 | all | Cavalier Durgen | npc 11459
+plate | people plate343 | all | Huntsman Radley | npc 11462
+plate | people plate344 | all | Torturer LeCraft | npc 24412
+plate | people plate345 | all | Blacksmith Goodman | npc 24435
+plate | people plate346 | all | Onslaught Commander Iustus | npc 24556
+plate | people plate347 | all | Captain Brightwater | npc 24681
+plate | people plate348 | all | Captain Olster | npc 21940
+plate | people plate349 | all | Lieutenant Benedict | npc 1276
+plate | people plate380 | all | Twilight Keeper Exeter | npc 11793
+plate | people plate381 | all | Vyral the Vile | npc 15411
+plate | people plate400 | all | Ruul the Darkener | npc 20218
+plate | people plate401 | all | Force-Commander Gorax | npc 18686
+plate | people plate402 | all | Drillmaster Zurok | npc 18725
+plate | people plate403 | all | Smith Gorlunk | npc 20743
+plate | people plate404 | all | Warlord Morkh | npc 16484
+plate | people plate405 | all | Warboss Nekrogg | npc 18679
+plate | people plate406 | all | Captain Arathyn | npc 19111
+plate | people plate407 | all | Val'zareq the Conqueror | npc 20674
+plate | people plate408 | all | Worg Master Kruush | npc 19345
+plate | people plate420 | all | Vanthryn the Merciless, Luthion the Vile | npc 24880
+plate | people plate440 | all | Tharil'zun | npc 6043
+plate | people plate441 | all | Lord Aliden Perenolde | npc 1833
+plate | people plate442 | all | Colonel Kurzen | npc 637
+plate | people plate443 | all | Lieutenant Commander Thalvos | npc 16523
+plate | people plate444 | all | Captain Fairmount | npc 1855
+plate | people plate445 | all | Baelok, Rokir, Sapph | npc 27409
+plate | people plate446 | all | Rokir, Sapph | npc 27410
+plate | people plate447 | all | Orbaz Bloodbane | npc 25448
+plate | people plate448 | all | Kaw the Mammoth Destroyer | npc 23387
+plate | people plate449 | all | Sergeant Bonesnap | npc 24679
+plate | people plate450 | all | Sapph | npc 27411
+plate | people plate451 | all | Myzrael | npc 1165
+plate | people plate460 | all | Nagaz | npc 1836
+plate | people plate461 | all | Ana'thek the Cruel | npc 4634
+plate | people plate462 | all | Gan'zulah | npc 4582
+plate | people plate480 | all | Drak'aguul, Prophet of Rhunok | npc 24452
+plate | people plate481 | all | Warlord Zol'Maz | npc 27863
+plate | people plate482 | all | Grundig Darkcloud | npc 11791
+plate | people plate483 | all | Captain Zorna | npc 24683
+cloth | people cloth500 | all | Thrakgar, Broln Stouthorn | npc 29788
+cloth | people cloth520 | all | Ginselle Blightslinger | npc 29787
+cloth | people cloth521 | all | Vivienne Blackwhisper | npc 29791
+cloth | people cloth522 | all | Harkzog | npc 29792
+cloth | people cloth523 | all | Caiphus the Stern | npc 30000
+cloth | people cloth540 | all | Kor'kron Battle-Mage | npc 30744
+cloth | people cloth541 | all | Skybreaker Sorcerer | npc 30469
+leather | people leather520 | all | Maz'dinah | npc 29790
+leather | people leather521 | all | Ruj'kah | npc 29786
+leather | people leather540 | all | Kor'kron Axethrower | npc 30739
+leather | people leather541 | all | Skybreaker Rifleman | npc 30603
+leather | people leather542 | all | Wushoolay | npc 15269
+plate | people plate500 | all | Gorgrim Shadowcleave | npc 29782
+plate | people plate501 | all | Liandra Suncaller, Narrhok Steelbreaker, Kor'kron Sergeant | npc 29785
+plate | people plate502 | all | Liandra Suncaller, Malithas Brightblade | npc 29785
+plate | people plate540 | all | High Overlord Saurfang | npc 23033
+plate | people plate541 | all | Kor'kron Reaver | npc 27328
+plate | people plate542 | all | Kor'kron Sergeant | npc 30745
+plate | people plate543 | all | Muradin Bronzebeard | npc 30582
+plate | people plate544 | all | Skybreaker Marine | npc 30598
+plate | people plate545 | all | Skybreaker Sergeant | npc 30608
+leather | people leather522 | all | Birana Stormhoof, Erin Misthoof | worn 61201
+plate | people plate550 | chest | Tyrius Duskblade, Velanaa, Baelnor Lightbearer, Shocuul: their cloak | npc 29765
+leather | people leather550 | chest | Alyssia Moonstalker, Irieth Shadowstep and the two Druids: their cloak | npc 29765
+cloth | people cloth550 | chest | Noozle Whizzlestick, Anthar Forgemender, Brienna Nightfell, Saamul, Shaabad, Serissa Grimdabbler: their cloak | npc 29765

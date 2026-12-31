@@ -106,8 +106,8 @@ describe('the start', () => {
   it('the arrow leads round what stands between, not into it', () => {
     const z = zone(zoneSeed(zoneSeed(27, 'town'), 'haunted')), clear = (a: { x: number; z: number }, b: { x: number; z: number }) => { for (let k = 1; k <= 40; k++) if (!standable(z, { x: a.x + (b.x - a.x) * k / 40, z: a.z + (b.z - a.z) * k / 40 })) return false; return true; };
     let bent = 0;
-    for (let k = 0; k < 40; k++) {
-      const from = { x: 62 - (k % 8), z: -36 - Math.floor(k / 8) * 2 }, to = { x: from.x - 6, z: from.z - 9 };
+    for (let k = 0; k < 400; k++) {
+      const from = { x: -190 + (k % 20) * 20, z: -190 + Math.floor(k / 20) * 20 }, to = { x: from.x - 6, z: from.z - 9 };
       if (!standable(z, from) || clear(from, to)) continue;
       const d = detour(z, from, to); if (d === to) continue;
       bent++; expect(clear(from, d)).toBe(true);

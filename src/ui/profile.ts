@@ -2,7 +2,7 @@ import { WAKING, risenGear } from '../engine/risen';
 import { DEFENCE, PLAYER, PROFESSIONS, ABILITIES, BAG, CLASS_ABILITIES, TRAINED, DEMON_IDS, demonLevel, MOUNT_LEVEL, MONEY, TWIN, XP_SCALE, LEVEL_CURVE, rankLevels, ranksAt, type AbilityId, type PetFamily, type RageAbility } from '../engine/tuning';
 // The character, kept between runs in the browser: level and XP, talents, gear worn and the bag (items go in as
 // they're picked up).
-import { CLASS_STAT_FX, PRIMARY, levelFx, levelScale, QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, toShot, setOf, setTier, epicItem, pieceKey, sharedOut, matching, SETS, type ClassId, type GearSlot, type Item, type SetTier, type ShotWith, type Stat, type Style } from '../engine/loot';
+import { CLASS_STAT_FX, PRIMARY, levelFx, levelScale, QUIVER_LEVEL, STYLES_OF, isRanged, styleLevel, ARMOUR_SLOTS, CLASSES, CLASS_NAMES, GEAR_SLOTS, armourType, haveOf, heldOf, handsOf, kitOf, starterGear, slotsFor, upgradeItem, usable, sellPrice, toShot, setOf, setTier, epicItem, pieceKey, sharedOut, matching, SETS, type ClassId, type GearSlot, type Item, type SetTier, type ShotWith, type Stat, type Style } from '../engine/loot';
 import { armOf } from '../engine/bossLoot';
 import { MAX_LEVEL, onNewCurve, validTalents, type Build, type Talents } from '../engine/talents';
 import type { Recent, State } from '../engine/types';
@@ -80,6 +80,7 @@ export interface Profile {
   title?: string; // the title worn: its achievement's id (titles.ts)
   recent?: Recent; // the zones flown to and quests taken lately, most recent first (quest offers lean away from them)
   pet?: PetFamily | null; // the Hunter's tamed beast (from level 10; tamed at the stable master by the archery range)
+  petLook?: string | null; // which beast it looks like (petLooks.ts; none: its family's plainest)
   looks?: string[]; // transmog: the class sets' armour looks collected (`slot:tN`, lookKey), kept for good even once the item's sold
   mog?: Partial<Record<GearSlot, SetTier>>; // transmog: the class set (its tier) whose look is shown in each armour slot over what's worn
   townSeed?: number; // their town's seed (kept from run to run till "Go to new town"; none yet: one's made at the first run)
@@ -226,7 +227,7 @@ export const worn = (p: Profile) => GEAR_SLOTS.map(s => p.worn[s]).filter((x): x
 export const startsIn = (p: Pick<Profile, 'level' | 'race' | 'asleep'>): ZoneKind => (p.asleep ? WAKING.zone : p.level === 1 ? RACE_HOME[raceOf(p)] : 'town');
 
 /** What the character takes into a run. */
-export const buildOf = (p: Profile): Build => ({ bounty: true, ...(p.asleep ? { risen: true } : {}), cls: p.cls, ...(p.cls === 'archer' ? { shot: shotOf(p) } : {}), level: p.level, xp: p.xp, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], looks: [...(p.looks ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight'), ...(PROFESSIONS.on && p.works ? { works: structuredClone(p.works) } : {}) }); // (newGame keeps it to the abilities you can use)
+export const buildOf = (p: Profile): Build => ({ bounty: true, ...(p.asleep ? { risen: true } : {}), cls: p.cls, ...(p.cls === 'archer' ? { shot: shotOf(p) } : {}), level: p.level, xp: p.xp, rageAbility: p.rageAbility, talents: p.talents, kit: kitOf(p.worn, p.cls, p.level, p.skills ?? []), style: p.style, recent: p.recent, pet: p.pet ?? null, petLook: p.petLook ?? null, trained: p.trained, ranks: p.ranks, rides: mounted(p), mount: p.mount, pets: [...(p.pets ?? [])], mounts: [...(p.mounts ?? [])], skills: [...(p.skills ?? [])], looks: [...(p.looks ?? [])], have: haveOf([...Object.values(p.worn), ...p.bag], p.cls ?? 'knight'), held: heldOf([...Object.values(p.worn), ...p.bag]), ...(PROFESSIONS.on && p.works ? { works: structuredClone(p.works) } : {}) }); // (newGame keeps it to the abilities you can use)
 
 /** A grey put on a stack of the same with room for it (BAG.stack); false if there's none. */
 function stackUp(bag: Item[], it: Item): boolean {

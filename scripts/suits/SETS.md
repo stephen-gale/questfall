@@ -5,8 +5,8 @@ Steve (2026-12-29): the tier sets are the centrepiece of the game, "so iconic, s
 One file a class for the Warrior, Paladin and Death Knight (done, and the standard to reach); the rest have three each, `suits_set_<class>_a.py` (Tiers 0 to 2.5), `_b` (3 to 6), `_c` (7 to 10). A `with suit('plate200', 'knight'):` a tier. Sheet numbers: plate 200 Warrior, 220 Paladin, 240 Death Knight; leather 200 Rogue, 220 Druid, 240 Hunter; cloth 200 Mage, 220 Priest, 240 Warlock, 260 Shaman; plus the tier's place in 0, 0.5, 1, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10. In the scripts' keys a class is its code's name: `knight paladin dreadknight rogue druid archer mage priest warlock shaman`, so `knight_2.5`.
 
 ## Looking
-- `/tmp/s/turn/<class>_<tier>-up.jpg` and `-low.jpg`: WoW's own model wearing the set, turned right round in 8 views. Make one with `NODE_PATH=$(npm root -g) node /tmp/s/turn.cjs 0 paladin_7 [head shoulders ...]` (only those pieces if named). A piece WoW's viewer has no model of is missing there: use its picture `/tmp/s/aw2/<display id>.png` (ids in `/tmp/s/tier2.json`), the whole set's `/tmp/s/tw/<class>_<tier>.png`, and a web search's pictures. Never take its absence for bareness.
-- `bash /tmp/s/look.sh paladin_7 [...]`: cuts yours, hangs it, and makes `/tmp/s/look/paladin_7-up.jpg` and `-low.jpg`: WoW's 8 views above, ours below. **Look at both with Read, every time, and crop in** (PIL, into /tmp) on a shoulder, a helm, a breastplate, a belt: judge nothing small. `RACE=orc`, `SEX=she` for another body. Four looks run at once on this machine and all the helpers share them, so **always pass all your sets in one go** (one costs 45 s, four together 60 s), and make every fix you can see before looking again.
+- **WoW's own model wearing the set, turned right round in 8 views**: `scripts/wow-look/turn.cjs` (`what: 'worn'`, the pieces' display ids from `pictures.txt`, `part: ['up', 'low']`; its README says how anything is looked at). A piece WoW's viewer has no model of is missing there: use its picture by display id, the whole set's, and a web search's pictures. Never take its absence for bareness.
+- **Ours under it**: cut the sheet (`sew.sh`), then `scripts/wow-look/ours.mjs` with `hero: { cls, race, sex, worn: { head: '=plate205', ... } }`. **Look every time, and crop in** on a shoulder, a helm, a breastplate, a belt: judge nothing small. An orc and a woman besides the human man. Make every fix you can see before looking again.
 - `WoW's` pictures stay in /tmp: never into the repo.
 
 ## Method, for each set
@@ -35,3 +35,7 @@ One file a class for the Warrior, Paladin and Death Knight (done, and the standa
 - Under about 22,000 triangles a set. Run no other browsers or renders, no test suites.
 - After each tier passes: `git commit -q -m "<Class> Tier N after WoW's model, all sides" -- scripts/suits/<your file>` (retry if git is locked), so nothing is lost if the work is cut off. No pushes.
 - Report: a line a set, what was changed, what still strays and why, and which helms cover hair (h), ears (e), nose and mouth (n).
+
+## Shoulders and sleeves (2026-12-31)
+- A big shoulder plate leans with the body it's on: an Orc's turned down at the outside, a Tauren's and a Dwarf's less (`TILT`, `LET_OUT`, `laid` in `tailor.py`). Level, a pair stood up round an Orc's head like a clam. Judge a new one on an Orc man, front and back.
+- The sleeve has a place of its own on the sheet (`arm`, `SHEET`). It used to share the boot's, so a suit with both had a dark patch behind the upper arm.

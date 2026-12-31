@@ -15,13 +15,13 @@ for (const set of new Set(files.filter(wants).map(f => f.split('_')[0]))) { cons
 /** How low and high the hero reaches as he rests, all he has on: the same for every set (wear.mjs), so the light on them all runs alike. */
 const spans = new Map(), spanOf = async (hero, r) => { const kind = { knight: 'plate4', rogue: 'leather4', mage: 'cloth4' }[hero], k = kind + r; if (!spans.has(k)) spans.set(k, (await io.read(`${OUT}/${kind}${r === 'h' ? '' : '_' + r}.glb`)).getRoot().getDefaultScene().getExtras().span); return spans.get(k); };
 for (const f of files.filter(wants)) {
-  const { set, hero, race, slots } = JSON.parse(readFileSync(`${dir}/${f}`)), at = `${M}/mobs/${hero}${race === 'h' ? '' : '_' + race}`, doc = await io.read(`${at}/${readdirSync(at).find(x => x.endsWith('.glb'))}`), root = doc.getRoot();
+  const { set, hero, race, slots, skirt } = JSON.parse(readFileSync(`${dir}/${f}`)), at = `${M}/mobs/${hero}${race === 'h' ? '' : '_' + race}`, doc = await io.read(`${at}/${readdirSync(at).find(x => x.endsWith('.glb'))}`), root = doc.getRoot();
   const skin = root.listNodes().find(n => /_Body$/.test(n.getName()) && n.getSkin()).getSkin(), joints = skin.listJoints().map(j => j.getName());
   for (const a of root.listAnimations()) { for (const c of a.listChannels()) c.dispose(); for (const s of a.listSamplers()) s.dispose(); a.dispose(); }
   const rig = root.listNodes().find(n => /_Body$/.test(n.getName()) && n.getSkin()).getParentNode();
   for (const n of root.listNodes()) if (n.getMesh()) { n.getMesh().dispose(); if (!n.listChildren().length) n.dispose(); }
   for (const s of root.listSkins()) if (s !== skin) s.dispose();
-  const buf = root.listBuffers()[0] ?? doc.createBuffer(), mat = doc.createMaterial('gw_painted').setMetallicFactor(0).setRoughnessFactor(0.75).setDoubleSided(false).setExtras({ atlas: ['map'] });
+  const buf = root.listBuffers()[0] ?? doc.createBuffer(), mat = doc.createMaterial('gw_painted').setMetallicFactor(0).setRoughnessFactor(0.75).setDoubleSided(false).setExtras({ atlas: ['map'], ...(skirt && { skirt }) });
   const acc = (type, arr) => doc.createAccessor().setType(type).setArray(arr).setBuffer(buf);
   for (const [slot, q] of Object.entries(slots)) {
     const to = q.names.map(n => { const i = joints.indexOf(n); if (i < 0) throw new Error(`${f}: no bone ${n}`); return i; });

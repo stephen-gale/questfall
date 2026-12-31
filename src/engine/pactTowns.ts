@@ -66,10 +66,10 @@ const camp = (fence = false): Kit => ({ ...ORC, heart: PIT, halls: ['barrack'], 
 /** The Horde's own towns in WoW, found by both sides (settlements.ts, SETTLES). */
 export const SHARED_KITS: Record<string, Kit> = {
   durotar: { ...ORC, ...STAKES, halls: ['inn', 'warhall'], homes: ['orcsmith', 'burrow', 'burrow', 'burrow'], watch: ['watch'], about: [pt('warcart', 1.8)] },
-  barrens: { ...ORC, ...STAKES, halls: ['inn', 'orcsmith'], homes: ['belltent', 'ttepee', 'belltent', 'chicken'], watch: ['watch'], about: [pt('warcart', 1.8)] },
+  barrens: { ...ORC, ...STAKES, halls: ['inn', 'orcsmith'], homes: ['belltentm', 'ttepee', 'belltent', 'chicken'], watch: ['watch'], about: [pt('warcart', 1.8)] },
   badlands: { ...ORC, ...STAKES, halls: ['tuskhall'], homes: ['bivouac', 'burrow', 'bivouac', 'bivouac'], watch: ['watch'], about: [pt('warcart', 1.8)] },
   swamp: { ...ORC, ...STAKES, halls: ['boggreat', 'boghall'], homes: ['bogsmith', 'burrow', 'burrow', 'burrow'], watch: ['watch'], about: [pt('warcart', 1.8)] },
-  mulgore: { ...TAUREN, halls: ['tepee', 'tlodge'], homes: ['druidtent', 'belltent', 'huta', 'ttepee', 'hutc', 'chicken'], about: [pt('eagle', 1.8)] },
+  mulgore: { ...TAUREN, halls: ['tepee', 'tlodge'], homes: ['druidtent', 'belltentm', 'huta', 'ttepee', 'hutc', 'chicken'], about: [pt('tmillsmall', 1.1)] },
   canyons: { ...TAUREN, halls: ['tlodge', 'druidtent'], homes: ['ttepee', 'ttepee', 'ttepee'], about: [pt('totem', 0.8), pt('eagle', 1.8)] },
   thousandneedles: { ...TAUREN, heart: pt('totem', 0.8), halls: ['roundtent', 'ttepee'], homes: ['ttepee', 'roundtent', 'ttepee'], about: [pt('drums', 2.2), pt('eagle', 1.8)] },
   forest: { ...TAUREN, ...HIDE, halls: ['tlodge', 'hutbig'], homes: ['roundtent', 'ttepee', 'huta'], about: [pt('eagle', 1.8)] },
@@ -105,12 +105,12 @@ export const HUMAN_KITS: Record<string, Kit> = {
   wetlands: { ...human('hulampe'), ...wallOf('m'), yard: ['hutorch', 'hustores', 'huarms', 'hulampe', 'hucasks', 'hutorch', 'hustores', 'hutorch'], heart: pt('huwell', 1.3), halls: ['menethilkeep', 'huinn'], homes: ['husmith', 'hutwo', 'hustable', 'hufarm', 'hufarm', 'hufarm'], about: [pt('huballista', 1.4)] },
   dustwallow: { ...human('hulampe'), ...wallOf(), yard: ['hucannon', 'hulampe', 'hustores', 'huarms', 'hutrain', 'hulampe', 'hucannon', 'hucannon'], heart: pt('hufountw', 2), halls: ['foothold', 'hutowerb'], homes: ['huinn', 'husmith', 'humill', 'hutwo', 'hufarm', 'hustable'], about: [pt('huballista', 1.4)] },
   arathi: { ...TENTS, yard: ['hutorch', 'huflag', 'hustores', 'huarms', 'hutorch', 'hutrain', 'hutorch', 'huflag'], halls: ['hurefuge', 'hutentl'], homes: ['hutent', 'hupavarm', 'hutent'], about: [pt('huwagon', 1.6)] },
-  alterac: { ...TENTS, yard: ['hutorch', 'huflag', 'hustores', 'huarms', 'hutorch', 'hutorch', 'huflag', 'hustores'], halls: ['hutentl', 'hupavarm'], homes: ['hutent', 'hutent', 'hutent'], about: [pt('huwaggonc', 1.7)] },
+  alterac: { ...TENTS, yard: ['hutorch', 'huflag', 'hustores', 'huarms', 'hutorch', 'hutorch', 'huflag', 'hustores'], halls: ['hurefugecave', 'hutentl', 'hupavarm'], homes: ['hutent', 'hutent', 'hutent'], about: [pt('huwaggonc', 1.7)] },
   plague: { ...TENTS, yard: ['hugraves', 'hutorch', 'huflag', 'hustores', 'hugraves', 'huarms', 'hutorch', 'hugraves'], heart: pt('huwellw', 1.3), halls: ['huburntd', 'hutentl'], homes: ['hutent', 'hushed'], about: [pt('hucauldron', 1.2), pt('huwaggont', 1.7)] },
   epl: { ...TENTS, yard: ['hutorch', 'hutrain', 'hugraves', 'hustores', 'hutorch', 'huarms', 'hugraves', 'hutorch'], heart: pt('hufount', 2), halls: ['lhchapel', 'hutentl'], homes: ['hutent', 'hupavarm'], about: [pt('huwell', 1.3), pt('huwaggon', 1.7)] },
   peaks: { ...TENTS, yard: ['hutorch', 'hustores', 'huarms', 'hutorch', 'huflag', 'hutorch', 'hustores', 'huarms'], halls: ['morganruin', 'huburntw'], homes: ['huburntd', 'hutentl', 'hushed', 'hutent'] },
   deadwind: { ...human('hulampd'), yard: ['hulampd', 'hufenced', 'hugraves', 'huhay', 'hufenced', 'hulampd', 'hufenced', 'hugraves'], heart: pt('huwellw', 1.3), halls: ['hufarmd', 'huburntd'], homes: ['hushed', 'hutent'], about: [pt('huwagon', 1.6), pt('huwaggonc', 1.7)] },
-  crater: { ...TENTS, yard: ['hustores', 'hutorch', 'hucasks', 'huarms', 'hustores', 'hustores', 'hutorch', 'hucasks'], halls: ['hutentl', 'hupavarm'], homes: ['hutent', 'hutent', 'hutent'], about: [pt('huwaggonc', 1.7)] },
+  crater: { ...TENTS, yard: ['hustores', 'hutorch', 'hucasks', 'huarms', 'hustores', 'hustores', 'hutorch', 'hucasks'], halls: ['hurefugecave', 'hutentl', 'hupavarm'], homes: ['hutent', 'hutent', 'hutent'], about: [pt('huwaggonc', 1.7)] },
   blastedlands: { ...human('hulampv'), ...wallOf('v'), yard: ['hutorch', 'huarms', 'huhay', 'hustores', 'hutorch', 'hutrain', 'hulampv', 'hutorch'], heart: pt('huoubliette', 1.4), halls: ['nethergarde', 'hutowerv'], homes: ['hubarv', 'husmithv', 'hustablev', 'hulanding'], about: [pt('huballista', 1.4), pt('huwaggon', 1.7)] },
   hellfire: { ...human('hulampv'), ...wallOf('h'), yard: ['hugravesv', 'huarms', 'hulampv', 'hustores', 'hutrain', 'hugravesv', 'hutorch', 'hugravesv'], heart: pt('humonument', 1.4), halls: ['honorhold', 'hubarhh'], homes: ['huinnv', 'husmithv', 'hustablev'], about: [pt('huballista', 1.4), pt('huwaggon', 1.7)] },
   terokkar: { ...human('hulampe'), ...wallOf('a'), ruined: 'huwatchda', yard: ['hulampe', 'huarms', 'hustores', 'hutrain', 'hulampe', 'hucasks', 'hulampe', 'huarms'], heart: pt('huwell', 1.3), halls: ['allerian', 'huallhall'], homes: ['husmith', 'huelf'], about: [pt('huballista', 1.4), pt('huwagon', 1.6)] },
@@ -166,7 +166,7 @@ export const PACT_KITS: Record<string, Kit> = {
 };
 
 /** The ones tall enough to hide what's behind them (over 6 m): only ever along the back of the town. */
-const TALL = new Set([...ALLIANCE_TALL, 'bbport', 'bbsailor', 'evobs', 'k3stack', 'a5rocket', 'inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch', 'fwinn', 'fwspire', 'trinn', 'trtower', 'bltower', 'ebdais',
+const TALL = new Set([...ALLIANCE_TALL, 'hurefugecave', 'bbport', 'bbsailor', 'evobs', 'k3stack', 'a5rocket', 'inn', 'warhall', 'tepee', 'zeptower', 'watch', 'brillhall', 'brillchapel', 'gothinn', 'gothtower', 'gothpost', 'ironhold', 'irontower', 'trolhall', 'cragden', 'campinn', 'campwatch', 'frostkeep', 'ogrewatch', 'fwinn', 'fwspire', 'trinn', 'trtower', 'bltower', 'ebdais',
   'senttower', 'lakehall', 'darkhall', 'southhall', 'menethilkeep', 'foothold', 'nethergarde', 'lhchapel', 'thoriumtower', 'morganruin', 'dolanaar', 'auberdine', 'nighthaven', 'astranaar', 'sanctuary', 'nijeltower', 'cenhold', 'cenrefuge', 'feathermoon', 'sylvanaar', 'thalanaar',
   'honorhold', 'allerian', 'telaar', 'amberpine', 'argentstand', 'violetcitadel',
   'magetower', 'twostorey', 'boggreat', 'chicken', 'hutbig', 'trolmall', 'zanghold', 'ironbarr', 'gothhouse', 'gothapoth', 'hubarv', 'hubarhh', 'hutowerb', 'hutowerv', 'huallhall', 'nhkeep', 'nhkeeps', 'nhalls', 'nhtower', 'nhtowers', 'agwatch']);

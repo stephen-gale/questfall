@@ -298,8 +298,8 @@
    "feet": "cloth791",
    "hands": "cloth791",
    "wrists": "cloth791",
-   "main": "blue_potion mace",
-   "off": "yellow_vial mace"
+   "main": "blue_potion dagger",
+   "off": "yellow_vial dagger"
   },
   "plain": {},
   "_sheet": 791,

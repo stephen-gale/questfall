@@ -16,8 +16,8 @@
    "hands": "plate700",
    "legs": "plate700",
    "feet": "plate700",
-   "main": "worn_sword",
-   "shield": "highguard_heater"
+   "main": "basic_longsword",
+   "shield": "stormwind_guard_shield"
   },
   "plain": {},
   "_sheet": 700,
@@ -178,8 +178,8 @@
    "hands": "plate704",
    "legs": "plate704",
    "feet": "plate704",
-   "main": "north_shortsword",
-   "shield": "highguard_heater"
+   "main": "green_broadsword",
+   "shield": "stormwind_guard_shield"
   },
   "plain": {},
   "_sheet": 704,
@@ -221,7 +221,7 @@
    "hands": "leather705",
    "legs": "leather705",
    "feet": "leather705",
-   "main": "raider_scimitar"
+   "main": "redmask_barb"
   },
   "plain": {},
   "_sheet": 705,
@@ -341,7 +341,7 @@
    "hands": "leather708",
    "legs": "leather708",
    "feet": "leather708",
-   "main": "raider_scimitar",
+   "main": "redmask_barb",
    "wrists": "leather708"
   },
   "plain": {},
@@ -384,7 +384,7 @@
    "legs": "leather709",
    "feet": "leather709",
    "wrists": "leather709",
-   "main": "deadly_kris dagger"
+   "main": "curved_blue_knife dagger"
   },
   "plain": {
    "hands": "bare",

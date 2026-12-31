@@ -11,7 +11,7 @@ Steve, 2026-12-28, of the ranked list of what Questfall was missing from WoW: "1
 
 ## The Faction Champions (Trial of the Crusader)
 
-The other side's fourteen, of whom six fight you at once: two healers, two who fight hand to hand and two of any but healers, another six each time. They stand in a line before their stand till you come. Slain, they stay down; those who heal mend whoever's worst off. Each wears his class's Tier 9 on the players' own figure, a third taller, by his WoW race and sex: the Alliance's the players' own Tier 9, the Horde's WoW's other Tier 9 (`<class>90`, `scripts/blender/tier9horde.py`), with his own hair and weapons (`src/ui/foePeople.ts`). The two druids fight as a moonkin and a tree; the Hunter has his cat and the Warlock his felhunter, who go when they do.
+The other side's fourteen, of whom six fight you at once: two healers, two who fight hand to hand and two of any but healers, another six each time. They stand in a line before their stand till you come. Slain, they stay down; those who heal mend whoever's worst off. Each wears his class's Tier 9 on the players' own figure, a third taller, by his WoW race and sex: the Alliance's the players' own Tier 9, the Horde's WoW's other Tier 9 (sheets 500 to 523, `scripts/suits/suits_people_i1.py`, `i2`; the druids' in `j`), with his own hair and weapons (`scripts/villains/foes.txt`). The two druids fight as a moonkin and a tree; the Hunter has his cat and the Warlock his felhunter, who go when they do.
 
 | Side | Who | What | Moves |
 |---|---|---|---|
@@ -48,7 +48,7 @@ The other side's fourteen, of whom six fight you at once: two healers, two who f
 
 You're on your side's ship, The Skybreaker or Orgrim's Hammer, and the other lies alongside. Three boarders at a time fall on your deck, and for each one slain your cannons answer: nine sink her. At two thirds and at one third their mage freezes your guns: take a rocket pack over, slay him, and take theirs home. Their captain is at you while you're there; he's beaten back at a quarter of his health and never killed, as in WoW. Nobody walks between the decks.
 
-Both crews and both captains are the players' own figures, dressed (`src/ui/foePeople.ts`; their armour `scripts/blender/crews.py`).
+Both crews and both captains are the players' own figures, dressed (`scripts/villains/foes.txt`; their clothes, sheets 540 to 545, `scripts/suits/suits_people_j.py`).
 
 | Who | Drawn as | Moves |
 |---|---|---|
@@ -82,7 +82,7 @@ She's a dragon of her own on the dragons' body (`dragon.py` valithria), breathin
 
 ## Wushoolay (Zul'Gurub)
 
-An ordinary boss, the fourth of the Edge of Madness: Forked Lightning, Lightning Cloud, Chain Lightning. He's the players' Troll in his own plum and green (`rogue96`, `crews.py`; dressed by `BOSS_PEOPLE`, `foePeople.ts`).
+An ordinary boss, the fourth of the Edge of Madness: Forked Lightning, Lightning Cloud, Chain Lightning. He's the players' Troll in his own plum and green (`leather542`, `suits_people_j.py`; dressed by `BOSS_PEOPLE`, `foePeople.ts`).
 
 ## The pictures
 
@@ -98,7 +98,7 @@ Forty-eight are listed: the twenty-eight champions, Zhaagrym and Cat, the two ca
 | The Horde's champions | Wore the Alliance's sets. Now in their own (`<class>90`); the robes have their bright panel low in front |
 | Kavina Grovesong, Birana Stormhoof | Were the ordinary moonkin. Now a Night Elf's (dark blue, antlers) and a Tauren's (white and orange, a bull's horns), each a body of its own (`oldhides.py`) |
 | Melador Valestrider, Erin Misthoof | Our treant in the Tree of Life's colours: right in colour and stance; its leaves are clumps where WoW's hang |
-| The captains and crews | Were bosses' and guards' models recoloured. Now the players' figures in their own armour (`crews.py`), with their beards. The Sorcerer had been a bareheaded Gnome woman in pale blue; WoW's are hooded, in navy and brown, the men with a great pink beard |
+| The captains and crews | Were bosses' and guards' models recoloured. Now the players' figures in their own armour (drawn again by the tailor 2026-12-31), with their beards. The Sorcerer had been a bareheaded Gnome woman in pale blue; WoW's are hooded, in navy and brown, the men with a great pink beard |
 | Valithria Dreamwalker | Was part of the room. Now a dragon of her own, asleep on the ring |
 | Wushoolay | Was the Drakkari oracle's body. Now the players' Troll in plum and green |
 | Risen Archmage, Suppresser, Blistering Zombie, Gluttonous Abomination | Match in shape and colour |

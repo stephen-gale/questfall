@@ -28,7 +28,7 @@ RACES = ['h', 'bloodelf', 'deathless', 'draenei', 'dwarf', 'gnome', 'nightelf', 
 # ── The sheet each is painted on ─────────────────────────────────────────────────────────────────────────────────────────
 # name: the part of the body, x0, x1, y0, y1, dots to a unit, its corner on the sheet
 SHEET = dict(torso=('torso', -200, 200, 0, 175, 2.56, 0, 0), belt=('torso', -200, 200, 100, 142, 2.56, 0, 448), collar=('torso', -200, 200, -40, 12, 2.0, 0, 556),
-             leg=('leg', -66, 66, 0, 88, 2.56, 0, 660), boot=('leg', -66, 66, 30, 155, 2.56, 338, 660), arm=('arm', -73, 73, 0, 60, 2.56, 0, 886), fore=('arm', -73, 73, 45, 115, 2.56, 374, 980), hand=('arm', -73, 73, 60, 172, 2.56, 676, 660),
+             leg=('leg', -66, 66, 0, 88, 2.56, 0, 660), boot=('leg', -66, 66, 30, 155, 2.56, 338, 660), arm=('arm', -73, 73, 0, 60, 2.56, 0, 1000), fore=('arm', -73, 73, 45, 115, 2.56, 374, 980), hand=('arm', -73, 73, 60, 172, 2.56, 676, 660),
              pad=('pad', -50, 50, -10, 90, 2.56, 750, 947), head=('head', -294, 294, 0, 270, 1.6, 0, 1210), extra=('pad', 0, 60, 0, 60, 1.3, 942, 1210), skirt=('skirt', -200, 200, 0, 130, 2.56, 0, 1650), gown=('arm', -73, 73, 0, 115, 2.56, 0, 1986))
 WIDE, TALL, TALL_ROBE = 1024, 1650, 2282
 
@@ -339,7 +339,7 @@ def pad_lattice(b, p):
     x, y = (np.sin(an) - math.sin(a0)) / k, (math.cos(a0) - np.cos(an)) / k; u = X / 50; n = np.stack([-np.sin(an), np.cos(an), an * 0], -1); w = q['wide'] * 0.59 * (1 + (q['spread'] - 1) * np.clip(Y / 80, 0, 1.2))
     Pt = np.array(q['at']) + np.stack([x, y, -u * w], -1) - n * (q['arch'] * np.abs(u) ** 2.0)[..., None]
     # on to this body: with the shoulder, let out for a broader arm
-    big = b.big = getattr(b, 'big', None) or shoulder(b); d = (Pt - np.array([0.212, 1.107, 0])) * big; Q = Rx(b.bend.get('upperarm.l', 0.0)); Pt = b.B['upperarm.l'] + d @ Q.T
+    big = b.big = getattr(b, 'big', None) or shoulder(b); d = (Pt - np.array([0.212, 1.107, 0])) * big; Q = laid(b); Pt = b.B['upperarm.l'] + d @ Q.T
     N = np.cross(np.gradient(Pt, axis=0), np.gradient(Pt, axis=1)); N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9); m = X * 0 + p.k.get('chest', 0.5); return xs, ys, Pt, N, {'upperarm.l': 1 - m, 'chest': m}
 def form_lattice(b, p):
     from scipy.interpolate import make_interp_spline
@@ -352,7 +352,7 @@ def form_lattice(b, p):
 def place(b, V, N, on):
     """Points in the air on the human, put on this body: with its shoulder, its head or the bone they're named for."""
     if on == 'head': sc, fwd, up = b.helm; Q = Rx(b.bend.get('head', 0.0)); V = b.B['head'] + ((V - REF['head']) * sc + np.array([0, up, fwd])) @ Q.T; w = {'head': np.ones(len(V))}
-    elif on == 'pad': b.big = getattr(b, 'big', None) or shoulder(b); Q = Rx(b.bend.get('upperarm.l', 0.0)); V = b.B['upperarm.l'] + ((V - REF['upperarm.l']) * b.big) @ Q.T; w = {'upperarm.l': np.full(len(V), 0.5), 'chest': np.full(len(V), 0.5)}
+    elif on == 'pad': b.big = getattr(b, 'big', None) or shoulder(b); Q = laid(b); V = b.B['upperarm.l'] + ((V - REF['upperarm.l']) * b.big) @ Q.T; w = {'upperarm.l': np.full(len(V), 0.5), 'chest': np.full(len(V), 0.5)}
     else: Q = Rx(b.bend.get(on, 0.0)); V = b.B[on] + (V - REF[on]) @ Q.T; w = {on: np.ones(len(V))}
     return V, N @ Q.T, w
 def lit(b, p):
@@ -371,12 +371,17 @@ def lit(b, p):
         for q in (u, v): sheet_(line[:, None] + (w[:, None] * k)[..., None] * q, al[:, None] * fall)
     V = np.concatenate(V); V, _, w = place(b, V, V * 0, p['on']); return V, np.concatenate([np.tile(c, (len(V), 1)), np.concatenate(A)[:, None]], 1), w, np.array(F_, int)
 HUMAN = {}
+def laid(b):
+    """How a shoulder plate is turned on this body: as the arm hangs, and laid down outwards on a broad one's."""
+    a = math.radians(TILT.get(b.race, 0.0)); c, s = math.cos(a), math.sin(a); return Rx(b.bend.get('upperarm.l', 0.0)) @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
 def shoulder(b):
     r = np.linalg.norm(lattice(b, 'arm')[2][8] - lattice(b, 'arm')[2][8].mean(0), axis=-1).mean(); k = HUMAN.setdefault(b.hero, None) or r
     if b.race == 'h': HUMAN[b.hero] = r
     return float(np.clip(r / k, 0.9, 1.35))
 
 # ── Cutting out ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+TILT = json.loads(os.environ.get('TILT', 'null')) or dict(orc=-25, tauren=-14, dwarf=-10)   # (degrees: a broad chest leans whatever hangs from it outwards, and an Orc's plates stood up either side of his head like an open clam)
+LET_OUT = dict(orc=0.0, tauren=0.3, dwarf=0.3)   # (how much of a broader arm the class sets' and people's great shoulders are let out for; else 0.6)
 STEP = dict(torso=(14.3, 11), belt=(10, 9), collar=(14, 10), leg=(12, 10), boot=(12, 8), arm=(13, 11), gown=(13, 12), fore=(12, 9), hand=(12, 8), pad=(10, 10), head=(17, 13), skirt=(8.5, 26))
 def polys(g): return [] if g.is_empty else [g] if g.geom_type == 'Polygon' else [q for h in getattr(g, 'geoms', []) for q in polys(h)]
 def cutout(shape, where):
@@ -460,7 +465,7 @@ def rod(s, b, p):
         V, N, T_ = V.reshape(-1, 3), N.reshape(-1, 3), T_.reshape(-1, 2); F_ = np.array([f for i in range(m - 1) for j in range(sd) for q in [i * (sd + 1) + j] for f in ((q, q + 1, q + sd + 2), (q, q + sd + 2, q + sd + 1))], int)
         g = np.cross(V[F_[:, 1]] - V[F_[:, 0]], V[F_[:, 2]] - V[F_[:, 0]]); F_ = F_[:, ::-1] if (g * N[F_[:, 0]]).sum() < 0 else F_
     if p['on'] == 'head': sc, fwd, up = b.helm; Q = Rx(b.bend.get('head', 0.0)); V = b.B['head'] + ((V - REF['head']) * sc + np.array([0, up, fwd])) @ Q.T; N = N @ Q.T; w = {'head': np.ones(len(V))}
-    elif p['on'] == 'pad': b.big = getattr(b, 'big', None) or shoulder(b); Q = Rx(b.bend.get('upperarm.l', 0.0)); V = b.B['upperarm.l'] + ((V - REF['upperarm.l']) * b.big) @ Q.T; N = N @ Q.T; w = {'upperarm.l': np.full(len(V), 0.5), 'chest': np.full(len(V), 0.5)}
+    elif p['on'] == 'pad': b.big = getattr(b, 'big', None) or shoulder(b); Q = laid(b); V = b.B['upperarm.l'] + ((V - REF['upperarm.l']) * b.big) @ Q.T; N = N @ Q.T; w = {'upperarm.l': np.full(len(V), 0.5), 'chest': np.full(len(V), 0.5)}
     else: Q = Rx(b.bend.get(p['on'], 0.0)); V = b.B[p['on']] + (V - REF[p['on']]) @ Q.T; N = N @ Q.T; w = {p['on']: np.ones(len(V))}
     return V, N, T_, w, F_
 def sgn(o, t): a, b, c = o[t[0]], o[t[1]], o[t[2]]; return (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
@@ -490,11 +495,13 @@ def make(s, b, at):
 
 # ── The class sets' (sheets numbered from 200) ────────────────────────────────────────────────────────────────────────────────
 def classset(n): return n[-3:].isdigit() and int(n[-3:]) >= 200
-_place, _sheet, _lit = {k: SHEET[k] for k in ('leg', 'boot', 'hand', 'fore')}, sheet, lit
+MORE = {f'{k}{i}' for k, a, b in (('leather', 30, 40), ('plate', 30, 40), ('cloth', 50, 70)) for i in range(a, b)}   # (the second suit of each level, 2026-12-30: the first two places also cured of the boots' paint on the back of the arms)
+_place, _sheet, _lit = {k: SHEET[k] for k in ('leg', 'boot', 'hand', 'fore', 'arm')}, sheet, lit
 def sheet(s):   # (their boots, gloves and bracers painted a hair smaller, each clear of the next: the older place runs the glove off the sheet's edge)
     q = dict(leg=(2.5, 3, 660), boot=(2.5, 342, 660), hand=(2.36, 678, 660), fore=(2.5, 379, 980))
-    for k, v in _place.items(): SHEET[k] = v[:5] + q[k] if classset(s.name) else v
-    return _sheet(s)
+    if s.name in MORE: q['arm'] = (2.56, 0, 980)
+    for k, v in _place.items(): SHEET[k] = v[:5] + q[k] if k in q and (classset(s.name) or s.name in MORE) else v
+    s.skirted = s.tall >= TALL_ROBE; return _sheet(s)
 def lit(b, p):   # (a light on the right shoulder alone, its place written as if for the left)
     if p['on'] != 'pad.r': return _lit(b, p)
     V, C, w, F_ = _lit(b, {**p, 'on': 'pad'}); return V * [-1, 1, 1], C, {n.replace('.l', '.r'): x for n, x in w.items()}, F_
@@ -535,9 +542,9 @@ def one(a):
         s = SUITS[name]; im, at = sheet(s); im.save(f'{out}/{name}.png'); n = {}
         for r in ['h'] + [r for r in races if r != 'h']:
             b = Body(dir, s.body, r)
-            if classset(name): b.big = shoulder(b) ** 0.6   # (their great shoulders let out less for a broad arm than an ordinary suit's: an Orc's stood over his head)
+            if classset(name): b.big = shoulder(b) ** LET_OUT.get(b.race, 0.6)   # (their great shoulders let out less for a broad arm than an ordinary suit's: an Orc's stood over his head)
             q = make(s, b, at)
-            if r in races: json.dump(dict(set=name, hero=s.body, race=r, slots=q), open(f'{out}/{name}_{r}.json', 'w')); n[r] = sum(len(x['F']) // 3 for x in q.values())
+            if r in races: json.dump(dict(set=name, hero=s.body, race=r, slots=q, **(dict(skirt=[1645 / s.tall, 1985 / s.tall]) if s.skirted else {})), open(f'{out}/{name}_{r}.json', 'w')); n[r] = sum(len(x['F']) // 3 for x in q.values())
         return f'{name} {max(n.values())} triangles'
     except Exception: import traceback; return f'!! {name} {traceback.format_exc()[-1500:]}'
 if __name__ == '__main__':

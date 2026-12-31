@@ -67,33 +67,35 @@ A boss leaves only what your class wears, and helms and shoulders only from leve
 | King Gordok (Dire Maul North) | **Crown of the Ogre King** (cloth head) |
 | Warchief Rend Blackhand (Upper Blackrock Spire) | Feralsurge Girdle (mail waist), **Eye of Rend** (leather head) |
 | General Drakkisath (Upper Blackrock Spire) | Brigam Girdle (plate waist), Spellweaver's Turban (cloth head) |
-| Jandice Barov (Scholomance) | Ghostwoven Legguards (leather legs) |
+| Jandice Barov (Scholomance) | Ghostwoven Legguards (leather legs), Wraithplate Leggings (plate legs) |
+| Marduk Blackpool (Scholomance) | Death Knight Sabatons (plate feet) |
 | Ras Frostwhisper (Scholomance) | Alanna's Embrace (cloth chest) |
 | Darkmaster Gandling (Scholomance) | Shoulderguards of Painful Lessons (plate shoulders), Detention Strap (mail waist) |
 | Balnazzar (Stratholme Main Gate) | Grand Crusader's Helm (plate head), Wyrmtongue Shoulders (leather shoulders), Fire Striders (cloth feet) |
 | Hearthsinger Forresten, a rare elite (Stratholme Main Gate) | Woollies of the Prancing Minstrel (mail legs) |
 | Baroness Anastari (Stratholme Service Entrance) | Windshrieker Pauldrons (mail shoulders) |
 | Nerub'enkan (Stratholme Service Entrance) | Acid-etched Pauldrons (plate shoulders), Crypt Stalker Leggings (leather legs) |
-| Magistrate Barthilas (Stratholme Service Entrance) | **Crimson Felt Hat** (cloth head) |
+| Magistrate Barthilas (Stratholme Service Entrance) | **Crimson Felt Hat** (cloth head), Death Grips (plate hands) |
 | Ramstein the Gorger (Stratholme Service Entrance) | **Soulstealer Mantle** (cloth shoulders) |
-| Garr (Molten Core) | Magma Tempered Boots (plate feet), Sabatons of the Flamewalker (mail feet), Aged Core Leather Gloves (leather hands), Mana Igniting Cord (cloth waist), Flamewaker Legplates (plate legs), Flameguard Gauntlets (plate hands) |
+| Garr (Molten Core) | Magma Tempered Boots (plate feet), Sabatons of the Flamewalker (mail feet), Aged Core Leather Gloves (leather hands), Mana Igniting Cord (cloth waist), Flamewaker Legplates (plate legs), Flameguard Gauntlets (plate hands), Dark Iron Helm (Death Knight only, plate head) |
 | Gehennas (Molten Core) | Flamewaker Legplates (plate legs), Helm of the Lifegiver (mail head), Wristguards of Stability (leather wrists), Manastorm Leggings (cloth legs), Salamander Scale Pants (leather legs) |
-| Baron Geddon (Molten Core) | Magma Tempered Boots (plate feet), Sabatons of the Flamewalker (mail feet), Aged Core Leather Gloves (leather hands), Mana Igniting Cord (cloth waist), Flamewaker Legplates (plate legs), Flameguard Gauntlets (plate hands) |
+| Baron Geddon (Molten Core) | Magma Tempered Boots (plate feet), Sabatons of the Flamewalker (mail feet), Aged Core Leather Gloves (leather hands), Mana Igniting Cord (cloth waist), Flamewaker Legplates (plate legs), Flameguard Gauntlets (plate hands), Dark Iron Shoulders (Death Knight only, plate shoulders) |
 | Shazzrah (Molten Core) | Flamewaker Legplates (plate legs), Helm of the Lifegiver (mail head), Wristguards of Stability (leather wrists), Manastorm Leggings (cloth legs), Salamander Scale Pants (leather legs) |
 | Lucifron (Molten Core) | Flamewaker Legplates (plate legs), Helm of the Lifegiver (mail head), Wristguards of Stability (leather wrists), Manastorm Leggings (cloth legs), Salamander Scale Pants (leather legs) |
 | Magmadar (Molten Core) | Magma Tempered Boots (plate feet), Sabatons of the Flamewalker (mail feet), Aged Core Leather Gloves (leather hands), Mana Igniting Cord (cloth waist), Flamewaker Legplates (plate legs), Flameguard Gauntlets (plate hands) |
-| Golemagg the Incinerator (Molten Core) | Magma Tempered Boots (plate feet), Sabatons of the Flamewalker (mail feet), Aged Core Leather Gloves (leather hands), Mana Igniting Cord (cloth waist), Flamewaker Legplates (plate legs), Flameguard Gauntlets (plate hands) |
+| Golemagg the Incinerator (Molten Core) | Magma Tempered Boots (plate feet), Sabatons of the Flamewalker (mail feet), Aged Core Leather Gloves (leather hands), Mana Igniting Cord (cloth waist), Flamewaker Legplates (plate legs), Flameguard Gauntlets (plate hands), Dark Iron Plate (Death Knight only, plate chest) |
 | Sulfuron Harbinger (Molten Core) | Flamewaker Legplates (plate legs), Helm of the Lifegiver (mail head), Wristguards of Stability (leather wrists), Manastorm Leggings (cloth legs), Salamander Scale Pants (leather legs) |
 | Majordomo Executus (Molten Core) | Core Forged Greaves (plate feet), Wristguards of True Flight (mail wrists), Fireguard Shoulders (leather shoulders), Gloves of the Hypnotic Flame (cloth hands) |
 | Ragnaros (Molten Core) | Onslaught Girdle (plate waist), **Crown of Destruction** (mail head) |
-| Razorgore the Untamed (Blackwing Lair) | Mantle of the Blackwing Cabal (cloth shoulders) |
+| Ordinary mobs (Molten Core) | Dark Iron Bracers (Death Knight only, plate wrists) |
+| Razorgore the Untamed (Blackwing Lair) | Mantle of the Blackwing Cabal (cloth shoulders), Dragonbone Wristguards (Death Knight only, plate wrists) |
 | Vaelastrasz the Corrupt (Blackwing Lair) | **Helm of Endless Rage** (plate head) |
 | Broodlord Lashlayer (Blackwing Lair) | **Black Brood Pauldrons** (mail shoulders), Bracers of Arcane Accuracy (cloth wrists) |
-| Firemaw (Blackwing Lair) | Legguards of the Fallen Crusader (plate legs), Primalist's Linked Legguards (mail legs), Taut Dragonhide Belt (leather waist), **Black Ash Robe** (cloth chest), Drake Talon Pauldrons (plate shoulders) |
-| Ebonroc (Blackwing Lair) | Taut Dragonhide Belt (leather waist), Drake Talon Pauldrons (plate shoulders), **Malfurion's Blessed Bulwark** (leather chest), Ebony Flame Gloves (cloth hands) |
-| Flamegor (Blackwing Lair) | Taut Dragonhide Belt (leather waist), Drake Talon Pauldrons (plate shoulders), Emberweave Leggings (mail legs) |
-| Chromaggus (Blackwing Lair) | Chromatic Boots (plate feet), Primalist's Linked Waistguard (mail waist), Taut Dragonhide Shoulderpads (leather shoulders), Shimmering Geta (cloth feet) |
-| Nefarian (Blackwing Lair) | Therazane's Link (mail waist), Boots of the Shadow Flame (leather feet), **Mish'undare, Circlet of the Mind Flayer** (cloth head) |
+| Firemaw (Blackwing Lair) | Legguards of the Fallen Crusader (plate legs), Primalist's Linked Legguards (mail legs), Taut Dragonhide Belt (leather waist), **Black Ash Robe** (cloth chest), Drake Talon Pauldrons (plate shoulders), Gauntlets of the Shining Light (Death Knight only, plate hands) |
+| Ebonroc (Blackwing Lair) | Taut Dragonhide Belt (leather waist), Drake Talon Pauldrons (plate shoulders), **Malfurion's Blessed Bulwark** (leather chest), Ebony Flame Gloves (cloth hands), Gauntlets of the Shining Light (Death Knight only, plate hands) |
+| Flamegor (Blackwing Lair) | Taut Dragonhide Belt (leather waist), Drake Talon Pauldrons (plate shoulders), Emberweave Leggings (mail legs), Gauntlets of the Shining Light (Death Knight only, plate hands) |
+| Chromaggus (Blackwing Lair) | Chromatic Boots (plate feet), Primalist's Linked Waistguard (mail waist), Taut Dragonhide Shoulderpads (leather shoulders), Shimmering Geta (cloth feet), Girdle of the Fallen Crusader (plate waist) |
+| Nefarian (Blackwing Lair) | Therazane's Link (mail waist), Boots of the Shadow Flame (leather feet), **Mish'undare, Circlet of the Mind Flayer** (cloth head), Breastplate of the Chromatic Flight (Death Knight only, plate chest) |
 | High Priest Venoxis (Zul'Gurub) | Coils of Hate (plate waist), Breastplate of Serenity (mail chest), Belt of Slithering Serpents (leather waist), Belt of Untapped Power (cloth waist), Zulian Headdress (cloth head), Sacrificial Gauntlets (plate hands), Blooddrenched Mask (leather head), Gloves of the Tormented (mail hands) |
 | High Priestess Jeklik (Zul'Gurub) | Belt of Untapped Power (cloth waist), Peacekeeper Boots (plate feet), Seafury Boots (mail feet), Animist's Spaulders (leather shoulders), Zulian Headdress (cloth head), Sacrificial Gauntlets (plate hands), Blooddrenched Mask (leather head), Gloves of the Tormented (mail hands) |
 | Gahz'ranka (Zul'Gurub) | **Lizardscale Eyepatch** (leather head) |
@@ -110,7 +112,7 @@ A boss leaves only what your class wears, and helms and shoulders only from leve
 | Kurinnaxx (Ruins of Ahn'Qiraj) | Belt of the Sand Reaver (plate waist), Sand Reaver Wristguards (mail wrists), Belt of the Inquisition (cloth waist) |
 | Moam (Ruins of Ahn'Qiraj) | Legplates of the Destroyer (plate legs), Obsidian Scaled Leggings (mail legs), Thick Silithid Chestguard (leather chest), Mantle of Maz'Nadir (cloth shoulders) |
 | Buru the Gorger (Ruins of Ahn'Qiraj) | Slime Kickers (plate feet), Slimy Scaled Gauntlets (mail hands), Scaled Bracers of the Gorger (leather wrists) |
-| Ossirian the Unscarred (Ruins of Ahn'Qiraj) | Bracers of Brutality (plate wrists), Ossirian's Binding (mail waist), Gauntlets of New Life (leather hands), Shackles of the Unscarred (cloth wrists) |
+| Ossirian the Unscarred (Ruins of Ahn'Qiraj) | Bracers of Brutality (plate wrists), Ossirian's Binding (mail waist), Gauntlets of New Life (leather hands), Shackles of the Unscarred (cloth wrists), Helm of Domination (plate head) |
 | The Prophet Skeram (Temple of Ahn'Qiraj) | Breastplate of Annihilation (plate chest), Barrage Shoulders (mail shoulders), Beetle Scaled Wristguards (leather wrists) |
 | Princess Yauj (Temple of Ahn'Qiraj) | Mantle of Phrenic Power (cloth shoulders), Mantle of the Desert's Fury (mail shoulders), Mantle of the Desert Crusade (plate shoulders), Bile-Covered Gauntlets (leather hands) |
 | Vem (Temple of Ahn'Qiraj) | Boots of the Fallen Hero (plate feet), Gloves of Ebru (leather hands) |
@@ -123,7 +125,7 @@ A boss leaves only what your class wears, and helms and shoulders only from leve
 | C'Thun (Temple of Ahn'Qiraj) | Gauntlets of Annihilation (plate hands), Belt of Never-Ending Agony (leather waist), Dark Storm Gauntlets (cloth hands) |
 | Anub'Rekhan (Naxxramas) | Wristguards of Vengeance (plate wrists), Arachnoid Gold Band (mail wrists), Swarm Bindings (leather wrists), Mantle of the Locusts (cloth shoulders) |
 | Grand Widow Faerlina (Naxxramas) | Bracers of Lost Sentiments (plate wrists), Cult's Chestguard (mail chest), Boots of the Follower (leather feet), Gloves of Token Respect (cloth hands) |
-| Maexxna (Naxxramas) | Bindings of the Hapless Prey (plate wrists), Spaulders of the Monstrosity (leather shoulders), Crystal Webbed Robe (cloth chest) |
+| Maexxna (Naxxramas) | Bindings of the Hapless Prey (plate wrists), Spaulders of the Monstrosity (leather shoulders), Crystal Webbed Robe (cloth chest), Icebane Gauntlets (Death Knight only, plate hands) |
 | Patchwerk (Naxxramas) | Abomination Shoulderblades (plate shoulders), Retcher's Shoulderpads (mail shoulders), Boots of Septic Wounds (leather feet), Sullen Cloth Boots (cloth feet) |
 | Grobbulus (Naxxramas) | Bracers of Liberation (plate wrists), Bands of Anxiety (mail wrists), Blistered Belt of Decay (leather waist), Handgrips of Turmoil (cloth hands) |
 | Thaddius (Naxxramas) | **Plated Abomination Ribcage** (plate chest), Pauldrons of the Abandoned (mail shoulders), Cover of Silence (leather head), Cincture of Polarity (cloth waist) |
@@ -134,7 +136,7 @@ A boss leaves only what your class wears, and helms and shoulders only from leve
 | Sir Zeliek (Naxxramas) | Pauldrons of Havoc (mail shoulders), Helm of the Executioner (plate head), Dracorian Gauntlets (mail hands), Thuzadin Mantle (cloth shoulders) |
 | Baron Rivendare (Naxxramas) | Pauldrons of Havoc (mail shoulders), Helm of the Executioner (plate head), Dracorian Gauntlets (mail hands), Thuzadin Mantle (cloth shoulders) |
 | Noth the Plaguebringer (Naxxramas) | Bone-Framed Bracers (plate wrists), Plague-Impervious Boots (plate feet), Crippled Treads (mail feet), Spaulders of Resumed Battle (leather shoulders), Bands of Impurity (cloth wrists) |
-| Heigan the Unclean (Naxxramas) | Breastplate of Tormented Rage (plate chest), Necrogenic Belt (mail waist), Cuffs of Dark Shadows (leather wrists), **Preceptor's Hat** (cloth head) |
+| Heigan the Unclean (Naxxramas) | Breastplate of Tormented Rage (plate chest), Necrogenic Belt (mail waist), Cuffs of Dark Shadows (leather wrists), **Preceptor's Hat** (cloth head), Legplates of Carnage (plate legs) |
 | Loatheb (Naxxramas) | Helm of the Corrupted Mind (plate head), Grotesque Handgrips (mail hands), Fungi-Stained Coverings (leather chest), Boots of Impetuous Ideals (cloth feet) |
 | Sapphiron (Naxxramas) | Helm of the Unsubmissive (plate head), Boots of the Great Construct (mail feet), Helm of the Vast Legions (leather head), Sympathy (cloth chest) |
 | Kel'Thuzad (Naxxramas) | Leggings of Mortal Arrogance (cloth legs) |
@@ -196,10 +198,10 @@ A boss leaves only what your class wears, and helms and shoulders only from leve
 | Leotheras the Blind (Serpentshrine Cavern) | Girdle of the Invulnerable (plate waist), True-Aim Stalker Bands (mail wrists), Orca-Hide Boots (leather feet) |
 | Fathom-Lord Karathress (Serpentshrine Cavern) | Bloodsea Brigand's Vest (leather chest), Soul-Strider Boots (cloth feet) |
 | Morogrim Tidewalker (Serpentshrine Cavern) | Pauldrons of the Argent Sentinel (plate shoulders), Mantle of the Tireless Tracker (mail shoulders), Gnarled Chestpiece of the Ancients (leather chest), Illidari Shoulderpads (cloth shoulders) |
-| Lady Vashj (Serpentshrine Cavern) | Glorious Gauntlets of Crestfall (plate hands), Cobra-Lash Boots (mail feet), Runetotem's Mantle (leather shoulders), Vestments of the Sea-Witch (cloth chest) |
+| Lady Vashj (Serpentshrine Cavern) | Glorious Gauntlets of Crestfall (plate hands), Cobra-Lash Boots (mail feet), Runetotem's Mantle (leather shoulders), Vestments of the Sea-Witch (cloth chest), Krakken-Heart Breastplate (plate chest) |
 | Al'ar (Tempest Keep) | Fire Crest Breastplate (mail chest), Gloves of the Searing Grip (leather hands), Mindstorm Wristbands (cloth wrists) |
-| Void Reaver (Tempest Keep) | Wristguards of Determination (plate wrists), Void Reaver Greaves (mail legs), Girdle of Zaetar (leather waist), Cowl of the Grand Engineer (cloth head) |
-| High Astromancer Solarian (Tempest Keep) | Boots of the Resilient (plate feet), Worldstorm Gauntlets (mail hands), Vambraces of Ending (leather wrists), Star-Soul Breeches (cloth legs) |
+| Void Reaver (Tempest Keep) | Wristguards of Determination (plate wrists), Void Reaver Greaves (mail legs), Girdle of Zaetar (leather waist), Cowl of the Grand Engineer (cloth head), Fel-Steel Warhelm (plate head) |
+| High Astromancer Solarian (Tempest Keep) | Boots of the Resilient (plate feet), Worldstorm Gauntlets (mail hands), Vambraces of Ending (leather wrists), Star-Soul Breeches (cloth legs), Greaves of the Bloodwarder (plate legs) |
 | Kael'thas Sunstrider (Tempest Keep) | Royal Gauntlets of Silvermoon (plate hands), Sunhawk Leggings (mail legs), Leggings of Murderous Intent (leather legs), Crown of the Sun (cloth head) |
 | Rage Winterchill (Hyjal Summit) | Blessed Adamantite Bracers (plate wrists), Bracers of the Pathfinder (mail wrists), Deadly Cuffs (leather wrists), Bracers of Martyrdom (cloth wrists) |
 | Anetheron (Hyjal Summit) | Glimmering Steel Mantle (plate shoulders), Quickstrider Moccasins (mail feet), Enchanted Leather Sandals (leather feet), Anetheron's Noose (cloth waist) |

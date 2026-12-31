@@ -13,9 +13,13 @@
 #   - a small hooked, beaked face with a fierce amber eye, under a big pointed cowl of shell that rises behind it;
 #   - two shell flaps on stalks at the cheeks, like mandibles.
 #
-#   python scripts/blender/borer.py <out dir> [borer | jormungar]
+#   python scripts/blender/borer.py <out dir> [borer | jormungar | sandworm]
 #
-# Writes <out>/borer.glb (Idle, Crawl, Strike, Hit, Death), <out>/borer.blend, <out>/borer_texture.png (slate and lilac)
+# `sandworm` is Outland's (WoW's `sandworm`: Marauding Crust Burster, Greater Crust Burster, Nethermine Burster, Bone Crawler): planted in the ground with no
+# tail, a breastplate of great keeled plates down the front, a smooth lapped back, a parrot's beak agape with a hooked jaw, a ruff of shell with one horn, and
+# four pairs of jointed feelers down the neck, two of them with ragged webs.
+#
+# Writes <out>/<form>.glb (Idle, Crawl, Strike, Hit, Death), <out>/borer.blend, <out>/borer_texture.png (slate and lilac)
 # and the other palettes on the same layout: borer-teal, borer-red and borer-green (_texture.png).
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -28,6 +32,7 @@ from dragonkit import Poser
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUT = os.path.abspath(args[0]); FORM = args[1] if len(args) > 1 else 'borer'
 JOR = FORM == 'jormungar'        # Northrend's: far longer and flatter, a maned back, crystal teeth down both flanks and a great maw between crystal hooks
+SAND = FORM == 'sandworm'
 os.makedirs(OUT, exist_ok=True)
 V = lambda *a: Vector(a[0]) if len(a) == 1 else Vector(a)
 rad = math.radians
@@ -44,6 +49,9 @@ KEYS = [(2.02, 0.2, 0.13), (1.75, 0.22, 0.2), (1.3, 0.27, 0.26), (0.8, 0.31, 0.3
 
 if JOR: KEYS = [(3.3, 0.1, 0.07), (2.9, 0.16, 0.13), (2.3, 0.2, 0.18), (1.6, 0.24, 0.23), (0.9, 0.28, 0.27), (0.3, 0.34, 0.31), (-0.14, 0.5, 0.35), (-0.4, 0.92, 0.37),
                 (-0.36, 1.4, 0.35), (-0.1, 1.84, 0.32), (0.14, 2.22, 0.3), (0.18, 2.58, 0.28), (-0.02, 2.88, 0.28), (-0.3, 3.0, 0.27)]
+
+
+if SAND: KEYS = [(0.0, -0.55, 0.5), (0.0, -0.3, 0.56), (0.0, 0.0, 0.58), (-0.05, 0.5, 0.51), (-0.07, 0.95, 0.45), (0.02, 1.36, 0.385), (0.15, 1.74, 0.335), (0.22, 2.08, 0.31), (0.17, 2.4, 0.31), (0.0, 2.62, 0.3)]
 
 
 def catmull(P, n):
@@ -65,7 +73,7 @@ def sp(u): y, z, _ = at(u); return V(0, y, z)
 def tangent(u): return (sp(min(1, u + 0.01)) - sp(max(0, u - 0.01))).normalized()
 def u_near(p):
     d = np.hypot(FINE[:, 0] - p[1], FINE[:, 1] - p[2]); return float(ARC[int(d.argmin())] / LEN)
-UB = u_near((0, -0.08, 0.5))                       # where the tail turns up into the reared body
+UB = u_near((0, -0.08, 0.5)) if not SAND else u_near((0, 0, -0.02))                       # where the tail turns up into the reared body
 print('length', LEN, 'bend at', UB)
 TAILN, BELLYN = (18, 9) if JOR else (13, 7)                              # rings round the tail, plates up the belly
 
@@ -94,6 +102,12 @@ def build_body():
                 m = plate(f) * bel + plate(fb) * (1 - bel); g = f * bel + fb * (1 - bel)
             rx, rf = r * (1.32 if JOR else 1.04), r * ((0.9 if ca > 0 else 1.0) if not JOR else 0.74)
             if u < UB and ca > 0: rf = r * 0.62                          # (flat on the ground)
+            if SAND and u >= UB:
+                uu = min(1.0, u + (0.035 * abs(sa) if ca > -0.05 else -0.012 * ca) * min(1, (1 - u) / 0.08)); c, t = sp(uu), tangent(uu); r = at(uu)[2]; front = side.cross(t).normalized()
+                w = (u - UB) / (1 - UB); fr = max(0.0, min(1.0, (ca + 0.02) / 0.1)); q = w ** 1.25 * 6.0     # the breastplates' lips dip to a point on the keel
+                f = 1 - q % 1.0; fb = 1 - (w ** 1.1 * 7.5) % 1.0
+                mf = (0.94 + 0.17 * f ** 1.3) * (1.0 + 0.10 * max(0, ca) ** 10) * (1.04 + 0.08 * max(0, 1 - abs(ca - 0.12) / 0.2)); mb_ = (0.86 + 0.10 * fb ** 1.4) * (1 - 0.05 * w)
+                m = mf * fr + mb_ * (1 - fr); g = f * fr + fb * (1 - fr); rx, rf = r * 0.98, r * 0.94
             verts.append(c + side * sa * rx * m + front * ca * rf * m); gs.append(g); us.append(u)
     for i in range(NR):
         for k in range(SIDES):
@@ -109,12 +123,15 @@ body = build_body()
 
 # ---------------------------------------------------------------- the head: a hooked, beaked face
 HC = V(0, -0.46, 2.84) if not JOR else V(0, -0.52, 3.02)                             # the skull's middle
+if SAND: HC = V(0, -0.22, 2.74)
 HF = V(0, -0.93, -0.36).normalized(); HU = V(0, -0.36, 0.93).normalized(); X = V(1, 0, 0)
 def hp(f, x, u): return HC + HF * f + X * x + HU * u
 HQ = V(0, 1, 0).rotation_difference(HF)
 
 
 def tag(o, pid, bone, g=0.5):
+    for k in ('pid', 'grad'):   # (a remeshed blob comes with its own, all hide: ours replace them)
+        if SAND and k in o.data.attributes: o.data.attributes.remove(o.data.attributes[k])
     for k, v in (('pid', pid), ('grad', g)):   # (one at a time: adding a second attribute moves the first)
         o.data.attributes.new(k, 'FLOAT', 'POINT').data.foreach_set('value', [float(v)] * len(o.data.vertices))
     ek.rigid(o, bone); return o
@@ -150,6 +167,67 @@ if JOR:
     for k in range(7):
         a = (k - 3) / 3
         for j in range(3): loc, n = ek.hit(tree, hp(0.3 - 0.2 * j - 0.1 * abs(a), 0.27 * a, 1.0), -HU); loc and T(loc - n * 0.02, HU * 0.9 - HF * 0.7 + X * a * 0.5, 0.26 + 0.05 * j, 0.05, MANE, 'head', flat=0.45, rings=4, profile=lambda t: 1 - t ** 1.6)
+    bits, shell = bits.build(), shell.build()
+elif SAND:
+    mb, mo = family('BorerHead', 0.028)
+    blob(mb, hp(-0.12, 0, 0.03), 0.31, 1.0, 1.15, 0.95, rot=HQ); blob(mb, hp(0.12, 0, 0.09), 0.23, 1.05, 1.3, 0.8, rot=HQ); blob(mb, hp(0.36, 0, 0.09), 0.16, 0.95, 1.4, 0.8, rot=HQ)
+    blob(mb, hp(0.53, 0, 0.01), 0.09, 0.8, 1.1, 1.3, rot=HQ); blob(mb, hp(0.58, 0, -0.09), 0.05, 0.7, 0.9, 1.7, rot=HQ)
+    for s in (1, -1): blob(mb, hp(0.16, 0.18 * s, 0.17), 0.085, 0.9, 2.3, 0.7, rot=HQ); blob(mb, hp(0.0, 0.21 * s, -0.06), 0.14, 1, 1.3, 1, rot=HQ)
+    head = tag(to_mesh(mo, 'Borer_Head', voxel=0.02, ratio=0.09, smooth_it=3), HEAD, 'head')
+    JD = HF * 0.86 - HU * 0.51                                     # the jaw hangs open, its tip hooked up
+    jp = lambda f, x, u: hp(-0.02, x, -0.2) + JD * f + HU * u
+    mb, mo = family('BorerJaw', 0.026)
+    blob(mb, jp(0.02, 0, 0), 0.14, 1.25, 1.2, 0.75, rot=HQ); blob(mb, jp(0.22, 0, -0.01), 0.105, 1.15, 1.6, 0.65, rot=HQ); blob(mb, jp(0.4, 0, 0.0), 0.075, 0.9, 1.4, 0.85, rot=HQ); blob(mb, jp(0.5, 0, 0.07), 0.045, 0.75, 0.9, 1.9, rot=HQ)
+    jaw = tag(to_mesh(mo, 'Borer_Jaw', voxel=0.018, ratio=0.1, smooth_it=3), HEAD, 'jaw')
+    tree = ek.surface([head]); bits, shell = Part('Borer_Bits'), Part('Borer_Shell')
+    T = lambda p, d, L, w, pid, bone, part=shell, **k: tongue(part, p, d, L, w, pid, bone, **{'sides': 6, 'rings': 5, **k})
+    ellipsoid(bits, hp(0.14, 0, -0.1), (0.15, 0.34, 0.055), MOUTH, 'head', rot=HQ, seg=10, rings=6); ellipsoid(bits, jp(0.18, 0, 0.05), (0.1, 0.24, 0.04), MOUTH, 'jaw', rot=HQ, seg=10, rings=6)
+    T(jp(0.1, 0, 0.07), JD * 0.9 + HU * 0.35, 0.3, 0.05, MOUTH, 'jaw', bits, flat=0.5)
+    for s in (1, -1):
+        loc, _ = ek.hit(tree, hp(0.23, 0.8 * s, 0.065), X * -s); c = loc - X * s * 0.012
+        ellipsoid(bits, c, (0.036, 0.07, 0.05), EYE, 'head', rot=HQ, seg=10, rings=6); ellipsoid(bits, c + X * s * 0.024 + HF * 0.02, (0.02, 0.018, 0.042), PUPIL, 'head', rot=HQ, seg=6, rings=5)
+        for k in range(5): f = 0.16 + 0.08 * k; T(hp(f, (0.15 - 0.018 * k) * s, -0.03), -HU, 0.1 - 0.008 * k, 0.022, TOOTH, 'head', bits, sides=5, rings=4)
+        for k in range(4): f = 0.16 + 0.075 * k; T(jp(f, (0.09 - 0.012 * k) * s, 0.04), HU, 0.075, 0.018, TOOTH, 'jaw', bits, sides=5, rings=4)
+
+    def sheet(grid, bone, th=0.03, pid=SHELL):
+        """A thick shell through a grid of points; its grade runs from the root row (0.15) to the lip (1)."""
+        R_, C_ = len(grid), len(grid[0]); vs, fs, gs = [], [], []
+        for sd in (0, 1):
+            for i in range(R_):
+                for j in range(C_):
+                    a = grid[min(i + 1, R_ - 1)][j] - grid[max(i - 1, 0)][j]; b = grid[i][min(j + 1, C_ - 1)] - grid[i][max(j - 1, 0)]; n = a.cross(b); n = n.normalized() if n.length > 1e-9 else V(0, 0, 1)
+                    vs.append(grid[i][j] - n * th * sd); gs.append((0.15 + 0.85 * i / (R_ - 1)) * (1 if not sd else 0.4))
+        I = lambda sd, i, j: sd * R_ * C_ + i * C_ + j
+        for i in range(R_ - 1):
+            for j in range(C_ - 1): fs += [(I(0, i, j), I(0, i + 1, j), I(0, i + 1, j + 1), I(0, i, j + 1)), (I(1, i, j), I(1, i, j + 1), I(1, i + 1, j + 1), I(1, i + 1, j))]
+            fs += [(I(0, i, 0), I(1, i, 0), I(1, i + 1, 0), I(0, i + 1, 0)), (I(0, i, C_ - 1), I(0, i + 1, C_ - 1), I(1, i + 1, C_ - 1), I(1, i, C_ - 1))]
+        for j in range(C_ - 1): fs += [(I(0, 0, j), I(0, 0, j + 1), I(1, 0, j + 1), I(1, 0, j)), (I(0, R_ - 1, j), I(1, R_ - 1, j), I(1, R_ - 1, j + 1), I(0, R_ - 1, j + 1))]
+        shell.add(vs, fs, pid, gs, bone)
+
+    # The ruff: three great plates lapped over the skull and nape, each scalloped at its lip, the last running into the back.
+    for f0, f1, wd, hu0, hu1, bn in ((0.24, -0.04, 0.37, 0.22, 0.34, 'head'), (0.02, -0.28, 0.42, 0.29, 0.38, 'head'), (-0.2, -0.64, 0.42, 0.32, 0.2, 'neck')):
+        rows = []
+        for i in range(4):
+            t = i / 3; rows.append([hp(f0 + (f1 - f0) * t + 0.10 * abs(q) ** 2 - (0.05 * (abs(math.sin(q * 7.5)) - 0.5) if i == 3 else 0), wd * (0.86 + 0.16 * t) * math.sin(q * 1.75), (hu0 + (hu1 - hu0) * t) * math.cos(q * 1.75) + 0.02) for q in [j / 6 - 1 for j in range(13)]])
+        sheet(rows, bn)
+    T(hp(0.02, 0, 0.32), HU * 1.0 - HF * 0.25, 0.27, 0.085, SHELL, 'head', flat=0.8)
+    for s in (1, -1): T(hp(-0.05, 0.4 * s, 0.13), X * s * 1.0 + HU * 0.45 - HF * 0.2, 0.17, 0.08, SHELL, 'head', flat=0.6)
+    # The feelers: jointed, each out from the flank, up, and stabbing forward; the second and fourth pairs carry webs.
+    own = lambda u: f'sp{max(0, min(4, int((u - UB) / (1 - UB) * 5)))}'
+    for f, L, web in ((0.97, 1.45, 0), (0.86, 0.55, 1), (0.82, 1.15, 0), (0.71, 0.8, 0), (0.55, 0.62, 1)):
+        u = UB + (1 - UB) * f; c = sp(u); rr = at(u)[2]; bn = own(u) if f < 0.95 else 'neck'
+        for s in (1, -1):
+            a = c + X * s * rr * 0.86 + V(0, 0.02 if web else -0.05, 0)
+            if web:
+                k1 = a + V(s * 0.2, 0.06, 0.18) * (L / 0.45); k2 = k1 + V(s * 0.05, 0.02, -0.62) * (L / 0.45)
+                T(a, k1 - a, (k1 - a).length * 1.08, 0.06, SHELL, bn, profile=lambda t: 1 - 0.35 * t); ellipsoid(shell, k1, (0.045, 0.045, 0.045), SHELL, bn, seg=7, rings=5)
+                T(k1, k2 - k1, (k2 - k1).length, 0.05, SHELL, bn, bend=V(-s * 0.06, 0, 0), profile=lambda t: 1 - t ** 1.6)
+                b0, b1 = a + V(0, 0, 0.02), a + V(0, 0.02, -0.34) * (L / 0.45)
+                sheet([[b0.lerp(k1, t) for t in (0, 0.33, 0.66, 1)], [b0.lerp(b1, 0.5).lerp(k1.lerp(k2, 0.4), t) for t in (0, 0.33, 0.66, 1)], [b1.lerp(k1.lerp(k2, 0.75), t) + V(0, 0, 0.09 * (j % 2)) for j, t in enumerate((0, 0.33, 0.66, 1))]], bn, th=0.015, pid=MANE)
+            else:
+                k1 = a + V(s * 0.22, -0.02, 0.16) * L; k2 = k1 + V(s * 0.1, -0.34, 0.12) * L; k3 = k2 + V(s * 0.04, -0.36, -0.1) * L
+                for p0, p1, w0, pr in ((a, k1, 0.055, lambda t: 1 - 0.3 * t), (k1, k2, 0.045, lambda t: 0.8 + 0.3 * t), (k2, k3, 0.042, lambda t: 1 - t ** 1.4)): T(p0, p1 - p0, (p1 - p0).length * 1.05, w0 * (0.7 + 0.4 * L), SHELL, bn, profile=pr)
+                for q in (k1, k2): ellipsoid(shell, q, (0.034 * (0.7 + 0.4 * L),) * 3, SHELL, bn, seg=7, rings=5)
     bits, shell = bits.build(), shell.build()
 else:
     mb, mo = family('BorerHead', 0.03)
@@ -304,7 +382,23 @@ def paint_jor(P):         # an orange belly in plates, a dark scaled back, a pur
 
 if JOR:
     PALS = {'jormungar': dict(back=rgb(46, 40, 84), backlight=rgb(98, 88, 158), belly=rgb(214, 112, 44), bellydark=rgb(122, 48, 26), hem=rgb(104, 36, 62), shell=rgb(108, 194, 218), shine=rgb(232, 250, 255), mane=rgb(206, 200, 240), eye=rgb(255, 196, 70))}
-for name, P in PALS.items(): save_tex((paint_jor if JOR else paint)(P), f'{OUT}/{name}_texture.png')
+def paint_sand(P):      # amber breastplates grained upright with pale lips; a back deepening from the neck's colour to the foot's; a head and feelers of the brightest
+    up = np.clip(nrm[..., 2], -1, 1); w = np.clip((U - UB) / (1 - UB), 0, 1); front = ss(0.0, 0.06, belly); print('PIDS', np.unique(np.round(pid, 2), return_counts=True))
+    grain = 0.5 + 0.5 * np.sin(pos[..., 0] * 52 + 2.5 * fine); lit = mix(P['bellydark'], P['belly'], np.clip(0.15 + 0.6 * grain * ss(0.2, 0.8, mott) + 0.35 * w + 0.2 * up, 0, 1)[..., None])
+    lip = np.maximum(ss(0.74, 0.88, grad), ss(0.07, 0.03, np.abs(pos[..., 0])) * 0.8); lit = mix(lit, P['shine'] * (0.72 + 0.28 * w)[..., None], (lip * 0.9)[..., None]); lit = mix(lit, P['bellydark'] * 0.45, (ss(0.12, 0.02, grad) * 0.85 + ss(0.06, 0.02, np.abs(np.abs(pos[..., 0]) - 0.17)) * ss(0.7, 0.6, grad) * 0.25)[..., None])
+    back = mix(P['back'], P['backlight'], ss(0.35, 1.0, w + (mott - 0.5) * 0.3)[..., None]) * (0.8 + 0.4 * mott)[..., None]; back = mix(back, P['face'], (ss(0.8, 0.98, grad) * (0.25 + 0.4 * w))[..., None]); back = mix(back, P['back'] * 0.5, (ss(0.1, 0.0, grad) * 0.8)[..., None])
+    hide = mix(back, lit, front[..., None]); fw = ((pos[..., 1] - HC.y) * HF.y + (pos[..., 2] - HC.z) * HF.z); hu = ((pos[..., 1] - HC.y) * HU.y + (pos[..., 2] - HC.z) * HU.z)
+    sh = mix(P['backlight'] * 0.75, P['shell'], ss(0.1, 0.8, grad + (mott - 0.5) * 0.5)[..., None]); sh = mix(sh, P['beak'], (ss(0.85, 1.0, grad) * 0.55 + ss(0.5, 1, up) * 0.12)[..., None])
+    hd = mix(P['backlight'], P['face'], np.clip(0.35 + 0.5 * up + 0.4 * (mott - 0.5) + 0.5 * ss(0.0, 0.4, fw), 0, 1)[..., None]); hd = mix(hd, P['beak'], (ss(0.32, 0.5, fw) * 0.75)[..., None]); hd = mix(hd, P['back'] * 0.4, (ss(0.13, 0.06, np.hypot(fw - 0.23, hu - 0.065)) * 0.85)[..., None])
+    web = mix(P['back'] * 0.7, P['backlight'], (0.4 * grain + 0.5 * mott)[..., None]); col = hide.astype(np.float32)
+    for k, c in ((SHELL, sh), (HEAD, hd), (MANE, web)): m = pid == k; col[m] = c[m]
+    for k, c in ((MOUTH, rgb(120, 22, 30)), (EYE, P['eye']), (PUPIL, rgb(14, 8, 6)), (TOOTH, rgb(240, 220, 170))): col[pid == k] = c
+    return col * np.where(pid == EYE, 1.0, 0.45 + 0.55 * ao)[..., None]
+
+
+if SAND:
+    PALS = {'sandworm': dict(back=rgb(58, 18, 84), backlight=rgb(126, 30, 92), shell=rgb(204, 62, 58), face=rgb(196, 40, 70), beak=rgb(240, 124, 100), belly=rgb(178, 104, 36), bellydark=rgb(84, 40, 12), shine=rgb(236, 184, 120), eye=rgb(255, 214, 80))}
+for name, P in PALS.items(): save_tex((paint_sand if SAND else paint_jor if JOR else paint)(P), f'{OUT}/{name}_texture.png')
 mats = materials(FORM, parts, f'{OUT}/{FORM}_texture.png', {'': ([HIDE, SHELL, MOUTH, HEAD, TOOTH, PUPIL, MANE], 0, None), '_glow': ([EYE], 0.6, None)})
 for m in mats:
     b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value = 0.55

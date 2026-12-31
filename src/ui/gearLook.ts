@@ -149,7 +149,7 @@ const heldBy = (race: string | undefined) => { const b = buildOf(race, false); r
 /** Whether it's one of the famous ones (a blue, an epic) or a plain green. */
 export const fineOf = (it: Item) => it.rarity === 'blue' || it.rarity === 'epic';
 /** The suit an armour piece belongs to (gearNames.ts), if it's no class's set nor a boss's own. */
-export const suitFor = (it: Item): Suit | undefined => { const m = armourType(it); return !m || classSet(it) || armOf(it) ? undefined : suitOf(m, bracketOf(it.level), fineOf(it), it.name.startsWith(ACHERUS.name)); };
+export const suitFor = (it: Item): Suit | undefined => { const m = armourType(it); return !m || classSet(it) || armOf(it) ? undefined : suitOf(m, bracketOf(it.level), fineOf(it), it.name.startsWith(ACHERUS.name), it.kind, it.name); };
 /** A piece of somebody's costume (costume.ts): its shape, a shared set's or a file of its own, and its colours if not its own. */
 const costumeOf = (it: Item | undefined) => (it as Costume | undefined)?.costume;
 const SHARED_SHAPE = /^(plate|leather|cloth)(\d+)$/;
@@ -278,7 +278,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   // Each plate piece shows its class's own set (leather or cloth on him shows only as the colours). No helm: his head
   // shows (a set's helm takes the place of his own helmet). No chest piece, or the Recruit's padded gambeson: no cape.
   const set = setOf(worn, 'plate', classOf(f, worn));
-  wearSet(f, 'plate', set, worn); unbelted(f, 'Knight_Body', (set.chest ?? 0) >= TAILORED.plate);
+  wearSet(f, 'plate', set, worn); unbelted(f, 'Knight_Body', (set.chest ?? 0) >= TAILORED.plate || !!f.body.userData.bareChest);
   const helm = f.body.getObjectByName('Knight_Helmet'), cape = f.body.getObjectByName('Knight_Cape');
   if (helm) helm.visible = !!worn.head && set.head === undefined;
   wearFace(f, 'plate', set.head, set.head === undefined && !!worn.head, !!worn.chest); // (his own helmet is a closed one)
@@ -386,7 +386,7 @@ function wearSet(f: Figure, kind: 'plate' | 'leather' | 'cloth', set: Partial<Re
   underHem(f);
   if (late.size) void Promise.all(late).then(again, () => { /* (offline: what he had on stays) */ });
 }
-/** Where a robe's or a kilt's skirt is on the tailor's taller sheets (scripts/suits/tailor.py, `SHEET`, `TALL_ROBE`), from its top. */
+/** Where a robe's or a kilt's skirt is on the tailor's taller sheets (scripts/suits/tailor.py, `SHEET`, `TALL_ROBE`), from its top; the later suits' files say it themselves (`skirt`, hang.mjs), whatever's painted below it. */
 const SKIRT = { sheet: 2282 / 1024, from: 1645 / 2282, to: 1985 / 2282 };
 /** Boots under a long skirt: only what's below its hem, as in WoW, where a wide cuff came out through it. */
 const cutBoots = new WeakMap<THREE.BufferGeometry, Map<number, THREE.BufferGeometry>>();
@@ -397,8 +397,9 @@ function underHem(f: Figure) {
   let hem = Infinity;
   for (const m of [...on('chest'), ...on('legs')]) {
     const map = (m.material as THREE.MeshStandardMaterial).map?.image as { width: number; height: number } | undefined, uv = m.geometry.getAttribute('uv');
-    if (!map || !uv || Math.abs(map.height / map.width - SKIRT.sheet) > 0.01) continue;
-    hem = Math.min(hem, (m.geometry.userData.hem ??= (() => { const y = heights(m); let low = Infinity; for (let i = 0; i < uv.count; i++) if (uv.getY(i) > SKIRT.from && uv.getY(i) < SKIRT.to) low = Math.min(low, y(i)); return low; })()) as number);
+    const said = (m.material as THREE.Material).userData.skirt as [number, number] | undefined, [from, to] = said ?? [SKIRT.from, SKIRT.to];
+    if (!map || !uv || !said && Math.abs(map.height / map.width - SKIRT.sheet) > 0.01) continue;
+    hem = Math.min(hem, (m.geometry.userData.hem ??= (() => { const y = heights(m); let low = Infinity; for (let i = 0; i < uv.count; i++) if (uv.getY(i) > from && uv.getY(i) < to) low = Math.min(low, y(i)); return low; })()) as number);
   }
   for (const m of on('feet')) {
     const whole = (m.userData.whole ??= m.geometry) as THREE.BufferGeometry, idx = whole.getIndex();
@@ -424,7 +425,7 @@ function coatOf(cls: ClassId, like: THREE.Texture): THREE.Texture {
   return t;
 }
 /** A piece in other paint (a class's first set's colours, a boss's own piece's), or as it comes. */
-function coat(f: Figure, o: THREE.Object3D | THREE.Mesh[], paint?: (own: THREE.Texture, piece: THREE.Mesh[]) => THREE.Texture) {
+export function coat(f: Figure, o: THREE.Object3D | THREE.Mesh[], paint?: (own: THREE.Texture, piece: THREE.Mesh[]) => THREE.Texture) {
   const piece: THREE.Mesh[] = Array.isArray(o) ? o : []; if (!Array.isArray(o)) o.traverse(x => { const m = x as THREE.Mesh; if (m.isMesh && !Array.isArray(m.material)) piece.push(m); });
   for (const m of piece) {
     if (!paint && !m.userData.coat) continue;
@@ -450,8 +451,10 @@ const COVERS: Record<'plate' | 'leather' | 'cloth', Covers> = {
  *  set that covers everything; `collar`: they wear a robe or breastplate, whose collar long hair is tucked into). Ears and nose are the gnomes': the elves' long ears stand out of a helm, as WoW's. */
 function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | undefined, closed = false, collar = false) {
   const own = f.body.userData.tierHelm as string | undefined; // (a helm of Tiers 2 to 3)
-  const covered = (what: keyof Covers) => closed || (own !== undefined ? own.includes(what[0]) : n !== undefined && (HELMS[`${kind}${n}`]?.includes(what[0]) ?? COVERS[kind][what].includes(n)));
-  const race = raceSkin(f).race, modelled = underHelm(f, race, covered('hair'), covered('ears'), covered('nose')); // (a player's own style, or what the figure was modelled with)
+  const hides = (what: keyof Covers) => closed || (own !== undefined ? own.includes(what[0]) : n !== undefined && (HELMS[`${kind}${n}`]?.includes(what[0]) ?? COVERS[kind][what].includes(n)));
+  const race = raceSkin(f).race, letters = own ?? HELMS[`${kind}${n}`] ?? '';
+  const covered = (what: keyof Covers) => hides(what) || (what === 'hair' && /^(troll|orc)$/.test(race ?? '') && letters.includes('t')); // (a hat, hair showing below it: but a Troll's and an Orc's stands straight up)
+  const modelled = underHelm(f, race, covered('hair'), covered('ears'), covered('nose')); // (a player's own style, or what the figure was modelled with)
   const show = (name: string, on: boolean) => { const o = f.body.getObjectByName(name); if (o) o.visible = on && (!o.userData.stowed || modelled && name === 'Race_Crest'); };
   if (race === 'dwarf' && covered('nose')) { const beard = f.body.getObjectByName('Facial'); if (beard) beard.visible = false; } // (his great beard came out over a mask)
   // (A blood elf's hair falls down the back: a helm that comes down over the ears has it inside. A gnome man's is his moustache, under a mask.)
@@ -651,7 +654,7 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
   plainly(f, d);
   // Her helm is her set's (her own hood stays off). No chest piece: no cape.
   const set = setOf(worn, 'leather', classOf(f, worn));
-  wearSet(f, 'leather', set, worn); unbelted(f, 'Rogue_Body', (set.chest ?? 0) >= TAILORED.leather);
+  wearSet(f, 'leather', set, worn); unbelted(f, 'Rogue_Body', (set.chest ?? 0) >= TAILORED.leather || !!f.body.userData.bareChest);
   wearFace(f, 'leather', set.head);
   const hood = f.body.getObjectByName('Rogue_Head_Hooded'), head = f.body.getObjectByName('Rogue_Head'), cape = f.body.getObjectByName('Rogue_Cape');
   if (hood) hood.visible = false;
@@ -688,7 +691,7 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   plainly(f, d);
   // Each cloth piece its class's own set (a set's helm in place of her own hat); no cape without a robe.
   const set = setOf(worn, 'cloth', classOf(f, worn));
-  wearSet(f, 'cloth', set, worn); unbelted(f, 'Mage_Body', (set.chest ?? 0) >= TAILORED.cloth);
+  wearSet(f, 'cloth', set, worn); unbelted(f, 'Mage_Body', (set.chest ?? 0) >= TAILORED.cloth || !!f.body.userData.bareChest);
   wearFace(f, 'cloth', set.head, false, !!worn.chest);
   const hat = f.body.getObjectByName('Mage_Hat'), cape = f.body.getObjectByName('Mage_Cape');
   if (hat) hat.visible = false;

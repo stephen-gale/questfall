@@ -202,6 +202,22 @@ const MODELS = {
   plaguehound: { src: mob('plaguehound'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   // Moonwood's felhound (a new smooth body on the wolf's rig, scripts/blender/oldhounds.py): parked by the satyrs' fel circle.
   felhound: { src: mob('felhound'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
+  // WoW's own bodies for mobs that had been lent another's (2026-12-31; which stands where: scripts/campcoats/bodies.txt).
+  saberworg: { src: mob('saberworg'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
+  northghoul: { src: mob('northghoul'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
+  sandworm: { src: mob('sandworm'), clips: ['Idle', 'Crawl', 'Strike', 'Hit', 'Death'] },
+  felimp: { src: mob('felimp'), clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
+  marshbasilisk: { src: mob('marshbasilisk'), clips: ['Basilisk_Idle', 'Basilisk_Walk', 'Basilisk_Attack', 'Basilisk_Hit', 'Basilisk_Death'] },
+  swarmer: { src: mob('swarmer'), clips: ['Idle', 'Run', 'Slash', 'Hit', 'Death'] },
+  firefly: { src: mob('firefly'), clips: ['Stinger_Fly', 'Stinger_Attack', 'Stinger_Hit', 'Stinger_Death'] },
+  direfurbolg: { src: mob('direfurbolg'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  taunka: { src: mob('taunka'), clips: ['Idle', 'Running_A', 'Walking_A', '2H_Melee_Attack_Chop', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  dragonguard: { src: mob('dragonguard'), clips: ['Idle', 'Running_A', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'] },
+  skelguard: { src: mob('skelguard'), clips: ['Idle_Combat', 'Walking_D_Skeletons', 'Running_C', '1H_Melee_Attack_Jump_Chop', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Hit_B', 'Block_Hit', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons'] },
+  bonesoldier_a: { src: mob('bonesoldier_a'), clips: ['Idle_Combat', 'Walking_D_Skeletons', 'Running_C', '1H_Melee_Attack_Jump_Chop', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Hit_B', 'Block_Hit', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons'] },
+  bonesoldier_b: { src: mob('bonesoldier_b'), clips: ['Idle_Combat', 'Walking_D_Skeletons', 'Running_C', '1H_Melee_Attack_Jump_Chop', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Hit_B', 'Block_Hit', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons'] },
+  bonesoldier_c: { src: mob('bonesoldier_c'), clips: ['Idle_Combat', 'Walking_D_Skeletons', 'Running_C', '1H_Melee_Attack_Jump_Chop', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Hit_B', 'Block_Hit', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons'] },
+  bonesoldier_d: { src: mob('bonesoldier_d'), clips: ['Idle_Combat', 'Walking_D_Skeletons', 'Running_C', '1H_Melee_Attack_Jump_Chop', '1H_Melee_Attack_Slice_Diagonal', 'Hit_A', 'Hit_B', 'Block_Hit', 'Death_C_Skeletons', 'Spawn_Ground_Skeletons'] },
   worg: { src: mob('worg'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   worgen: { src: mob('worgen'), clips: ['Idle', 'Running_A', 'Dualwield_Melee_Attack_Slice', 'Hit_A', 'Death_A'] },
   worgencaster: { src: `${process.env.MOBS ?? 'mobs'}/worgen/worgencaster.glb`, clips: ['Idle', 'Running_A', 'Spellcast_Shoot', 'Hit_A', 'Death_A'] },
@@ -231,6 +247,11 @@ const MODELS = {
   hyena: { src: mob('hyena'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   tiger: { src: mob('bigcat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['panther'] },
   // (The haunted woods' Diseased Grizzly: the bear's plagued atlas, bear-plagued, swapped in (TINTS); its sores and gashes by plaguekit.py.)
+  // The Druid's Bear and Cat Forms, each race's own, in WoW's five coats (scripts/blender/druidforms.py; which is worn: src/ui/druidForms.ts).
+  nebear: { src: mob('nebear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['nebear-29414', 'nebear-29415', 'nebear-29416', 'nebear-29417'] },
+  tabear: { src: mob('tabear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['tabear-29419', 'tabear-29420', 'tabear-29421', 'tabear-2289'] },
+  necat: { src: mob('necat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['necat-29405', 'necat-29406', 'necat-29407', 'necat-29408'] },
+  tacat: { src: mob('tacat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['tacat-29410', 'tacat-29411', 'tacat-29412', 'tacat-8571'] },
   bear: { src: mob('bear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['bear-plagued'] },
   wolf: { src: mob('wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['wolf-canyon', 'wolf-silvermane'] },
   // The cave's vermin.
@@ -724,11 +745,9 @@ const MODELS = {
   mount_sabre: { src: mob('mount_sabre'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['night', 'frost', 'spotted', 'mist', 'storm', 'snow', 'war', 'winter'].map(c => `mount-sabre-${c}`) },
   mount_wolf: { src: mob('mount_wolf'), clips: ['Idle', 'Gallop'], lossy: true, tints: ['timber', 'brown', 'silver', 'black'].map(c => `mount-wolf-${c}`) },
   // The companions that are WoW's own babies (scripts/blender/babies.py, frosty.py); the hatchlings' coats are pet-<name>.
-  baby_pig: { src: mob('baby_pig'), clips: ['Idle', 'Gallop'], lossy: true },
   baby_cub: { src: mob('baby_cub'), clips: ['Sit', 'Gallop'], lossy: true },
   baby_corepup: { src: mob('baby_corepup'), clips: ['Idle', 'Gallop'], lossy: true },
   baby_hatchling: { src: mob('baby_hatchling'), clips: ['Idle', 'Run'], lossy: true, tints: ['razormaw', 'leaping', 'deviate', 'darting', 'razzashi', 'ravasaur', 'gundrak'].map(c => `pet-${c}`) },
-  baby_toothy: { src: mob('baby_toothy'), clips: ['Idle', 'Run'], lossy: true },
   baby_bananas: { src: mob('baby_bananas'), clips: ['Knuckles', 'Running_A'], lossy: true },
   baby_oozeling: { src: mob('baby_oozeling'), clips: ['Idle', 'Walk'], lossy: true },
   baby_frosty: { src: mob('baby_frosty'), clips: ['Idle', 'Run'], lossy: true },

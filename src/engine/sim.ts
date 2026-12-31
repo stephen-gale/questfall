@@ -1,5 +1,6 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
+import { mild } from './temper';
 import { barred, WAKING } from './risen';
 import { earn, repAt, repsAt, repsFrom, type RepId } from './reputation';
 import { mountDrop, mountPace } from './mounts';
@@ -14,10 +15,11 @@ import {
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
   BOSS_CLASS,
-  PROFESSIONS, TRAINER_CALL, PROC_STUN, ENRAGE, FLURRY, WOUND } from './tuning';
+  PROFESSIONS, TRAINER_CALL, PROC_STUN, PET_STUN, ENRAGE, FLURRY, WOUND } from './tuning';
 import { GUARDIANS, type GuardianId, guardianIn, metBy, movesFor } from './guardians';
 import { DREAM, FIGHTS, FOES, foeOf, GUNSHIP, isFight, SHIPS, teamOf, WORK, type Fight, type FightId } from './encounters';
 import { villainsIn } from './villains';
+import { petLook } from './petLooks';
 import { ZONE_RARES, rareId, rareNamed, rareType, type ZoneRare } from './rares';
 import { rankAt, rankName, rollRival, typeOfRival } from './rivals';
 import { FRESH_OVER, IDENTITY, SYNERGY, ownBleed, SKILL_FALL, SKILLS, skillOf, type GroundDef, type Skill, type SkillId } from './skills';
@@ -28,13 +30,13 @@ import { gatherSpots } from './gather';
 import { leavings, mat, tierHere, type Mats } from './professions';
 import { allFx, freed, readies, talentBonuses, EASY, crushing, glancing, hitTable, outgrownXp, MOB, MAX_LEVEL, QUESTS, XP, killPay, killQuest, type QuestDef, type QuestId, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
-import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, SETS, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, styleIn, stylesOf, usable } from './loot';
+import { holds, BASE_OF, EPIC, LOOT, isCaster, heldBracket, heldOf, plainOf, SETS, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, styleIn, stylesOf, usable } from './loot';
 import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
 import { CITIES, cityOf, closedTo, otherSide, sideOf, withCity, type City } from './sides';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
-import { armKey, armOf, armsFrom, bossItem } from './bossLoot';
+import { armKey, armOf, armsFrom, bossItem, standIns, tierItem } from './bossLoot';
 import { piecesFrom } from './setDrops';
 import { hasQuests, isRaid, mapOf, isRift, lookOf, MAPS, WORLD_AT } from './maps';
 import { questsFor } from './maps/pact';
@@ -152,7 +154,7 @@ export function newGame(seed: number, worldSeed = WORLD_SEED, build: Build = { l
   const talents = validTalents(build.talents, level, cls);
   const s: State = { tick: 0, seed, worldSeed, townSeed: build.city ? withCity(runSeed(worldSeed), build.city) : runSeed(worldSeed), shots: [], phase: 'fight', player: { ...newPlayer(z.start), facing: landFacing(z) }, enemies: [], nextId: 1,
     camps: freshCamps(z),
-    level, xp: build.xp, xpRun: 0, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: allFx({ talents, cls, gear, works: PROFESSIONS.on ? build.works : undefined }), kit, style, cls, ...(build.shot ? { shot: build.shot } : {}), ...(PROFESSIONS.on && build.works ? { works: structuredClone(build.works) } : {}), ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.mount ? { mount: build.mount } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), ...(build.mounts ? { mounts: [...build.mounts] } : {}), petFamily: build.pet ?? null, pet: null, loot: [], found: [], looks: [...(build.looks ?? [])], have: { ...build.have },
+    level, xp: build.xp, xpRun: 0, rageAbility: RAGE_ABILITIES.includes(build.rageAbility ?? 'whirlwind') ? build.rageAbility ?? 'whirlwind' : RAGE_ABILITIES[0], talents, gear, fx: allFx({ talents, cls, gear, works: PROFESSIONS.on ? build.works : undefined }), kit, style, cls, ...(build.shot ? { shot: build.shot } : {}), ...(PROFESSIONS.on && build.works ? { works: structuredClone(build.works) } : {}), ...(build.trained ? { trained: [...build.trained] } : {}), ...(build.ranks ? { ranks: { ...build.ranks } } : {}), ...(build.rides !== undefined ? { rides: build.rides } : {}), ...(build.mount ? { mount: build.mount } : {}), ...(build.skills ? { skills: [...build.skills] } : {}), ...(build.pets ? { pets: [...build.pets] } : {}), ...(build.mounts ? { mounts: [...build.mounts] } : {}), petFamily: build.pet ?? null, petLook: build.petLook ?? null, pet: null, loot: [], found: [], looks: [...(build.looks ?? [])], have: { ...build.have }, held: [...(build.held ?? [])],
     kills: 0, killsBy: {}, givers: [], questZone: 'forest', quests: 0, boss: null, recent: { ...(build.recent?.honour ? { honour: build.recent.honour } : {}), ...(build.recent?.reps ? { reps: repsFrom(build.recent.reps, sideOf(worldSeed)) } : {}), zones: (build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)).slice(0, FRESH.zones), quests: (build.recent?.quests ?? []).filter(id => QUESTS.some(q => q.id === id)).slice(0, FRESH.quests), rifts: (build.recent?.rifts ?? []).filter(id => stepOf(id)), ...(build.recent?.tokens ? { tokens: { ...build.recent.tokens } } : {}), ...(build.recent?.arms ? { arms: [...build.recent.arms] } : {}), been: (build.recent?.been ?? build.recent?.zones ?? []).filter(k => (ZONES as string[]).includes(k)), done: Object.fromEntries(Object.entries(build.recent?.done ?? {}).filter(([k]) => (ZONES as string[]).includes(k))), paths: (build.recent?.paths ?? Object.keys(build.recent?.done ?? {}) as ZoneKind[]).filter(k => (ZONES as string[]).includes(k)), places: Object.fromEntries(Object.entries(build.recent?.places ?? {}).filter(([k]) => (ZONES as string[]).includes(k)).map(([k, v]) => [k, [...(v ?? [])]])), ...(build.recent?.home === 'town' || (ZONES as string[]).includes(build.recent?.home ?? '') ? { home: build.recent!.home } : {}) }, // (home: where the Hearthstone's set, kept with the character) // (paths: a character from before flight masters were found keeps the zones it's handed quests in) // (been: a character from before it was kept starts with the zones flown to lately)
     place: z.kind === 'town' ? 'town' : null, ...(build.bounty ? { bounty: true, boards: true as const } : {}) };
   s.player.hp = s.player.maxHp = mods(s).maxHp;
@@ -670,7 +672,7 @@ function rollRewards(s: State): Item[] {
   for (let n = 0; n < CHAIN.rewards; n++) {
     let item!: Item;
     for (let t = 0; t < 8; t++) {
-      [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId, 'green', s.level, s.cls ?? 'knight', s.have, s.level < LOOT.starterBelow, s.shot); // (below level 6: Recruit's pieces you're missing, the first set)
+      [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId, 'green', s.level, s.cls ?? 'knight', s.have, s.level < LOOT.starterBelow, s.shot, undefined, s.held); // (below level 6: Recruit's pieces you're missing, the first set)
       if (!out.some(o => o.kind === item.kind)) break;
     }
     s.nextId++; out.push(item);
@@ -1083,13 +1085,14 @@ function rollDrop(s: State, blueChance = 0, starter = false, b?: number, hands?:
   if (s.rift?.on && blueChance < 1) blueChance *= 1 + RIFT_LOOT.blue * (riftLootTier(hardIn(s)) - 1);
   const have = { ...s.have }; // (a set piece on the ground is as good as held)
   for (const { item: i } of [...s.loot, ...(s.lying?.loot ?? [])]) { const t = setTier(i); if (t !== undefined) have[i.kind] = Math.max(have[i.kind] ?? -1, heldBracket(i)); }
-  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', have, starter, s.shot, hands);
+  [item, s.seed] = rollItem(s.seed, gearBase(s), s.nextId++, b < blueChance * LOOT.epicShare ? 'epic' : b < blueChance ? 'blue' : 'green', s.level, s.cls ?? 'knight', have, starter, s.shot, hands, [...(s.held ?? []), ...heldOf([...s.loot, ...(s.lying?.loot ?? [])].map(l => l.item))]);
   return item;
 }
 
 /** An item yours: found this run, filling in what you have, and into the bag (the UI's pickup). */
 function take(s: State, item: Item, ev: GameEvent[], id = item.id, again = false) {
   s.found.push(item);
+  if (item.kind !== 'junk' && !(s.held ??= []).includes(plainOf(item))) s.held.push(plainOf(item));
   if (usable(s.cls ?? 'knight', item)) s.have[item.kind] = Math.max(s.have[item.kind] ?? -1, heldBracket(item));
   const tier = setTier(item); if (tier !== undefined) (s.looks ??= []).push(pieceKey(item.kind, tier));
   const arm = armOf(item), arms = s.recent.arms ??= []; if (arm && !arms.includes(armKey(arm))) arms.push(armKey(arm));
@@ -1297,25 +1300,23 @@ function setPiece(s: State, who: string, how?: 'always' | 'last', packs = 0): It
   const all = piecesFrom(st, who, cls).filter(d => !d.needs || stepReached(s.recent.rifts, d.needs, sideOf(s.townSeed))); if (!all.length) return null;
   const d = all[Math.floor(rnd(s) * all.length)], chance = Math.max(how === 'last' ? RIFT_LOOT.end : 0, SMALL.includes(d.kind) ? RIFT_LOOT.small : RIFT_LOOT.piece) * d.share * (packs ? all.length / packs : 1);
   if (how !== 'always' && rnd(s) >= chance) return null;
-  return epicItem(cls, d.kind, s.nextId++, d.set);
+  return tierItem(cls, d.kind, s.nextId++, d.set);
 }
 /** What a boss who isn't the last leaves: something of no set, and now and then his piece of one. */
 const bossLeaves = (s: State, body: Pick<Enemy, 'type'>): Item[] => {
   const set = leaves(s), piece = setPiece(s, body.type), own = ownArm(s, body, RIFT_LOOT.own) ?? (set !== null ? loneEpic(s, set) : rareOrEpic(s));
   return piece ? [piece, own] : [own];
 };
-/** An epic of no set. Where the place has one for your class it's something for the hands, which no set has, as good as the set; else as good as a piece of
- *  the set before, or as `worth`. */
-function loneEpic(s: State, set: SetTier, worth = Math.max(0, set - 1)): Item {
-  const hands = hasSet(s.cls ?? 'knight', set); if (hands) worth = set;
-  const it = rollDrop(s, 1, false, 0, hands), up = Math.max(1, EPIC.budget[worth] / LOOT.epic);
+/** An epic of no set: something for the hands, which no set has, as good as the set. */
+function loneEpic(s: State, set: SetTier): Item {
+  const it = rollDrop(s, 1, false, 0, true), up = Math.max(1, EPIC.budget[set] / LOOT.epic);
   return { ...it, stats: Object.fromEntries(Object.entries(it.stats).map(([k, v]) => [k, Math.round(v! * up)])) };
 }
 /** Where there's no set, what any boss leaves: a rare, now and then an epic. */
 const rareOrEpic = (s: State) => rollDrop(s, 1, false, rnd(s) < RIFT_LOOT.epic ? 0 : 0.999);
 /** One of a boss's own pieces, for your class, `chance` of the time (null: not this time, or he has none for you). */
 function ownArm(s: State, body: { type: string }, chance: number): Item | null {
-  const cls = s.cls ?? 'knight', arms = armsFrom(body.type, cls, s.level, s.shot), st = stepOf(s.rift?.id);
+  const cls = s.cls ?? 'knight', st = stepOf(s.rift?.id), tier = leaves(s), stand = tier === null ? [] : standIns(cls, tier).map(([, a]) => a), arms = armsFrom(body.type, cls, s.level, s.shot).filter(a => !stand.includes(a)); // (what stands in for a set piece is left as one: setPiece)
   if (!arms.length || !st || rnd(s) >= chance) return null;
   return bossItem(arms[Math.floor(rnd(s) * arms.length)], cls, s.nextId++, leaves(s) === null ? { ...st, set: null } : st);
 }
@@ -1327,9 +1328,10 @@ function giveToken(s: State, body: Enemy, set: SetTier, ev: GameEvent[]) {
 /** Tokens for a piece you choose, at the Meeting Stone. */
 function trade(s: State, { set, kind }: NonNullable<Input['trade']>, ev: GameEvent[]) {
   const at = stoneAt(s), t = s.recent.tokens ?? {}, cls = s.cls ?? 'knight';
-  if (!at || len(sub(at, s.player.pos)) > RIFT.tap + 1 || (t[set] ?? 0) < RIFT_LOOT.price || bagRoom <= 0 || !SETS[set]?.[cls].pieces[kind]) return;
-  t[set] -= RIFT_LOOT.price; bagRoom--;
-  ev.push({ type: 'traded', set }); take(s, epicItem(cls, kind, s.nextId++, set), ev);
+  if (!at || len(sub(at, s.player.pos)) > RIFT.tap + 1 || (t[set] ?? 0) < RIFT_LOOT.price || bagRoom <= 0 || !SETS[set]) return;
+  const it = tierItem(cls, kind, s.nextId, set); if (!it) return;
+  s.nextId++; t[set] -= RIFT_LOOT.price; bagRoom--;
+  ev.push({ type: 'traded', set }); take(s, it, ev);
 }
 /** The set whose pieces the step of the road you're on leaves, if any (Tier 0's only from EPIC.from). */
 const leaves = (s: State): SetTier | null => s.level >= EPIC.from ? stepOf(s.rift?.id)?.set ?? null : null;
@@ -1337,8 +1339,7 @@ const leaves = (s: State): SetTier | null => s.level >= EPIC.from ? stepOf(s.rif
 function endRift(s: State, body: Enemy, ev: GameEvent[]) {
   const r = s.rift!, set = leaves(s);
   if (set !== null) {
-    if (hasSet(s.cls ?? 'knight', set)) { const piece = setPiece(s, body.type, 'last'); if (piece) intoBody(s, body, piece, ev); giveToken(s, body, set, ev); }
-    else intoBody(s, body, loneEpic(s, set, set), ev); // (a class with no set of the tier: an epic as good as its pieces)
+    const piece = setPiece(s, body.type, 'last'); if (piece) intoBody(s, body, piece, ev); giveToken(s, body, set, ev);
     intoBody(s, body, ownArm(s, body, RIFT_LOOT.own) ?? loneEpic(s, set), ev); // (Steve 2026-12-24: "bosses should drop a set piece and a non set piece")
   } else intoBody(s, body, ownArm(s, body, RIFT_LOOT.own) ?? rareOrEpic(s), ev);
   r.home = spotBy(s, 1.2);
@@ -1521,7 +1522,7 @@ function updateRival(s: State, ev: GameEvent[]) {
   if (!s.rival) s.rival = { m: s.recent.honour === undefined ? RIVAL.first : RIVAL.every[0], who: rollRival(s.seed ^ 0x5bd1e995, s.level, undefined, sideOf(s.townSeed))[0] }; // (his own numbers: he shifts nothing else's)
   if (s.enemies.some(e => alive(e) && hostile(e))) return;
   s.rival.m -= len(p.vel) * TICK;
-  if (s.rival.m > 0 || s.tick % 30 || p.hp < p.maxHp * RIVAL.hp || sheltered(s) || s.boss !== null || s.enemies.some(e => alive(e) && !PASSIVE.includes(e.type) && len(sub(e.pos, p.pos)) < RIVAL.clear)) return;
+  if (s.rival.m > 0 || s.tick % 30 || p.hp < p.maxHp * RIVAL.hp || sheltered(s) || s.boss !== null || s.enemies.some(e => alive(e) && !mild(s, e) && len(sub(e.pos, p.pos)) < RIVAL.clear)) return;
   // From out of sight, with a clear run at you: ahead of you rather than behind.
   const z = zone(s.worldSeed), who = s.rival.who, type = typeOfRival(who), d = ENEMIES[type], way = len(p.vel) > 0.5 ? angleOf(p.vel) : p.facing;
   const at = [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 2, -2, 2.7, -2.7, Math.PI].map(a => ({ x: p.pos.x + Math.sin(way + a) * RIVAL.ahead, z: p.pos.z + Math.cos(way + a) * RIVAL.ahead }))
@@ -1869,7 +1870,7 @@ export function pickTarget(s: State, range: number, aim: number, ok: (e: Enemy) 
     if (!targetable(e) || !ok(e)) continue;
     const d = sub(e.pos, s.player.pos), dist = len(d);
     if (dist > range) continue;
-    const score = dist + Math.abs(wrap(angleOf(d) - aim)) * 1.6 + (PASSIVE.includes(e.type) && (e.state === 'idle' || e.state === 'home') ? 8 : 0); // (a grazing stag isn't struck by a swing meant for the wolf beside it)
+    const score = dist + Math.abs(wrap(angleOf(d) - aim)) * 1.6 + ((e.state === 'idle' || e.state === 'home') && mild(s, e) ? 8 : 0); // (a grazing stag isn't struck by a swing meant for the wolf beside it)
     if (score < bestScore) { bestScore = score; best = e; }
   }
   return best;
@@ -2672,10 +2673,11 @@ function updateShots(s: State, ev: GameEvent[]) {
           autoProcs(s, e, () => damageEnemy(s, e, sh.damage, norm(sh.vel), RANGED.knock, false, 'strike', 0, ev, { crit: m.shotCrit }), ev);
           continue;
         }
-        if (sh.owner === PET_SHOT) { // (the Imp's firebolt: its own target, a pet's blow, no taunt)
+        if (sh.owner === PET_SHOT) { // (the Imp's firebolt: its own target, a pet's blow, no taunt but a beast's)
           if (sh.target !== undefined && sh.target !== e.id && s.enemies.some(o => o.id === sh.target && targetable(o))) continue;
           gone = true; ev.push({ type: 'shotHit', kind: sh.kind, pos: { ...sh.pos } });
           damageEnemy(s, e, sh.damage, norm(sh.vel), 1, false, 'pet', 0, ev);
+          if (s.pet && s.cls === 'archer') { growl(e); bitten(s, s.pet, e, sh.damage, ev); } // (a beast's draws it, as its bite would)
           continue;
         }
         damageEnemy(s, e, sh.damage, norm(sh.vel), 4, true, 'strike', 0.08, ev);
@@ -3018,6 +3020,7 @@ function damageEnemy(s: State, e: Enemy, damage: number, dir: Vec, knock: number
   if (kind === 'bleed' && !extra.ground && m.dotLeech) heals(s, Math.min(damage, e.hp) * m.dotLeech);
   if (e.sunderT > 0) damage = Math.round(damage * (1 + ABILITIES.sunder.bonus * (e.stacks ?? 1)));
   if ((e.markT ?? 0) > 0) damage = Math.round(damage * (1 + ABILITIES.mark.bonus * (e.stacks ?? 1))); // (Hunter's Mark: the same, the Archer's) // (Sunder Armor: everything hits it harder)
+  if (e.soft) damage = Math.round(damage * (1 + e.soft.by));
   if (kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet' && m.leech) heals(s, m.leech);
   const mine = PROFESSIONS.on && kind !== 'thorns' && kind !== 'bleed' && kind !== 'pet';
   if (mine && m.rally && (s.rally ?? 0) < 0) damage = Math.round(damage * (1 + m.rally));
@@ -3171,10 +3174,11 @@ const followSpot = (p: Player): Vec => { const a = p.facing + Math.PI - 0.6; ret
 const petMaxHp = (s: State, family: PetFamily) => Math.round(mods(s).maxHp * mods(s).petHp * PET.hp * PET_FAMILIES[family].hp);
 
 /** A beast picked at the stable master: her pet from now on (only the Hunter, in the city). */
-function tame(s: State, family: PetFamily, ev: GameEvent[]) {
-  if (hereKind(s) !== 'town' || !PET_FAMILIES[family] || !(s.cls === 'archer' && !PET_FAMILIES[family].demon || s.cls === 'warlock' && PET_FAMILIES[family].demon && s.level >= demonLevel(family) && (demonLevel(family) <= 1 || holds(s.skills, family)))) return;
-  s.petFamily = family; s.pet = null;
-  ev.push({ type: 'tamed', family });
+function tame(s: State, which: string, ev: GameEvent[]) {
+  const look = petLook(which), family = PET_FAMILIES[which as PetFamily] ? which as PetFamily : look?.family;
+  if (!family || hereKind(s) !== 'town' || !(s.cls === 'archer' && !PET_FAMILIES[family].demon && s.level >= demonLevel(family) || s.cls === 'warlock' && PET_FAMILIES[family].demon && s.level >= demonLevel(family) && (demonLevel(family) <= 1 || holds(s.skills, family)))) return;
+  s.petFamily = family; s.petLook = look?.family === family ? look.id : null; s.pet = null;
+  ev.push({ type: 'tamed', family, ...(s.petLook ? { look: s.petLook } : {}) });
 }
 
 function petDown(s: State, pet: Pet, ev: GameEvent[]) {
@@ -3189,7 +3193,7 @@ function updatePet(s: State, ev: GameEvent[]) {
   const p = s.player, family = familyOf(s), f = PET_FAMILIES[family];
   if (!s.pet || s.pet.family !== family) {
     const hp = petMaxHp(s, family);
-    s.pet = { family, pos: followSpot(p), facing: p.facing, hp, maxHp: hp, state: 'follow', target: null, biteT: 0, calm: 99, charged: [] };
+    s.pet = { family, pos: followSpot(p), facing: p.facing, hp, maxHp: hp, state: 'follow', target: null, biteT: 0, calm: 99, charged: [], ...(s.petLook && petLook(s.petLook)?.family === family ? { look: s.petLook } : {}) };
   }
   const pet = s.pet, maxHp = petMaxHp(s, family);
   if (maxHp !== pet.maxHp) { pet.hp = pet.hp * maxHp / pet.maxHp; pet.maxHp = maxHp; } // (she levelled, or changed gear)
@@ -3217,6 +3221,10 @@ function updatePet(s: State, ev: GameEvent[]) {
   // Far behind (a flight, the Hearthstone, a gallop): at her side at once.
   const dp = len(sub(p.pos, pet.pos));
   if (dp > PET.teleport) pet.pos = followSpot(p);
+  if (tgt && f.does?.warps) { // (the Warp Stalker: beside what it's after at once)
+    const w = sub(pet.pos, tgt.pos), wl = len(w), at = f.radius + ENEMIES[tgt.type].radius + PET.reach * 0.6;
+    if (wl > at + 3) pet.pos = { x: tgt.pos.x + w.x / wl * at, z: tgt.pos.z + w.z / wl * at };
+  }
   const goal = tgt ? tgt.pos : followSpot(p), stop = tgt ? (f.ranged ?? f.radius + ENEMIES[tgt.type].radius + PET.reach * 0.8) : 0.3; // (the Imp keeps its distance)
   const g = sub(goal, pet.pos), gl = len(g);
   const sp = PET.speed * f.speed * (tgt ? 1 : Math.min(2, 1 + Math.max(0, dp - 4) / 6) * (p.mounted ? 1 + mountPace(s.mount) : 1));
@@ -3230,35 +3238,45 @@ function updatePet(s: State, ev: GameEvent[]) {
   if (tgt && gl <= stop + PET.reach && pet.biteT <= 0) bite(s, pet, tgt, ev);
 }
 
+/** Growl: what fights hand to hand turns on the pet. */
+const growl = (o: Enemy) => { if (alive(o) && !ENEMIES[o.type].ranged) o.onPet = true; };
 /** A bite: a share of her Auto Shot's damage a second, its family's trait, and Growl (what it bites turns on it). */
 function bite(s: State, pet: Pet, e: Enemy, ev: GameEvent[]) {
-  const f = PET_FAMILIES[pet.family], mm = mods(s);
+  const f = PET_FAMILIES[pet.family], does = f.does ?? {}, mm = mods(s);
   pet.biteT = PET.swing / mm.petHaste;
-  const caster = !!ENEMIES[e.type].ranged, lock = pet.family === 'felhound' && caster; // (the Felhunter's Spell Lock)
   const wild = pet.boost ? 1 + pet.boost.bonus : 1;
   if (pet.boost && --pet.boost.n <= 0) pet.boost = undefined;
+  if (does.ramp || does.every) pet.bites = pet.bites?.on === e.id ? { on: e.id, n: pet.bites.n + 1 } : { on: e.id, n: 0 };
+  const more = (does.caster && ENEMIES[e.type].ranged ? does.caster : 1) * (does.ramp ? 1 + does.ramp.by * Math.min(does.ramp.most, pet.bites!.n) : 1);
   const dmg = (isRanged(s.cls) ? mm.shotDamage / mm.shotTime : mm.swingDamage / mm.swingTime) / ((s.player.flurry ?? 0) > 0 ? 1 + mm.flurry : 1) * // (its owner's quickened blows aren't its)
-     PET.swing * PET.share * f.damage * mm.pet * (lock ? PET.spellLock : 1) * wild * ((e.markT ?? 0) > 0 ? 1 + IDENTITY.marked : 1), dir = norm(sub(e.pos, pet.pos));
+     PET.swing * PET.share * f.damage * mm.pet * more * wild * ((e.markT ?? 0) > 0 ? 1 + IDENTITY.marked : 1), dir = norm(sub(e.pos, pet.pos));
   ev.push({ type: 'petBite', target: e.id });
-  if (f.ranged) { fire(s, { kind: 'fireball', mine: true, owner: PET_SHOT, from: pet.pos, dir, speed: PET.bolt, damage: dmg, target: e.id }, ev); return; } // (the Imp's firebolt: lands in updateShots)
-  const first = !pet.charged.includes(e.id);
+  if (f.ranged) { fire(s, { kind: f.shot ?? 'fireball', mine: true, owner: PET_SHOT, from: pet.pos, dir, speed: PET.bolt, damage: dmg, target: e.id }, ev); return; } // (the Imp's firebolt, a Wind Serpent's lightning: lands in updateShots)
   damageEnemy(s, e, dmg, dir, 1, false, 'pet', 0, ev);
-  const growl = (o: Enemy) => { if (alive(o) && !ENEMIES[o.type].ranged) o.onPet = true; };
-  growl(e);
-  if (!alive(e)) return;
-  if ((pet.family === 'boar' || pet.family === 'succubus') && first) { // (the boar's charge stuns; the Succubus's Seduction holds it still longer)
-    pet.charged = [...pet.charged.slice(-15), e.id];
-    if (!isBoss(e.type)) { e.state = 'stunned'; e.t = pet.family === 'succubus' ? PET.seduce : PET.stun; e.token = false; }
-  }
-  if (lock && (e.state === 'windup' || e.state === 'strike')) { e.state = 'hurt'; e.t = ENEMIES[e.type].hurt; } // (poise or not)
-  if (pet.family === 'raptor' && e.bleed <= 0) { e.bleed = ABILITIES.rend.ticks; e.bleedT = ABILITIES.rend.every; e.bleedDmg = Math.round(dmg * PET.bleed * mm.out); e.poison = false; }
-  if (pet.family === 'spider') e.slow = Math.max(e.slow, PET.slow);
-  if (pet.family === 'bat') {
-    const o = s.enemies.find(o => o !== e && hostile(o) && targetable(o) && len(sub(o.pos, e.pos)) < 2);
-    if (o) { damageEnemy(s, o, dmg / 2, norm(sub(o.pos, pet.pos)), 1, false, 'pet', 0, ev); growl(o); }
-  }
-  if (pet.family === 'bear' || pet.family === 'voidwalker') for (const o of s.enemies) if (o !== e && hostile(o) && len(sub(o.pos, e.pos)) < PET.growl) growl(o);
+  growl(e); bitten(s, pet, e, dmg, ev);
 }
+/** What a pet's bite, or what it breathes, does besides (PetTrait). */
+function bitten(s: State, pet: Pet, e: Enemy, dmg: number, ev: GameEvent[]) {
+  const does = PET_FAMILIES[pet.family].does; if (!does) return;
+  const mm = mods(s), by = (m: number) => s.enemies.filter(o => o !== e && hostile(o) && targetable(o) && len(sub(o.pos, e.pos)) < m);
+  if (does.heals) heals(s, s.player.maxHp * does.heals);
+  for (const o of does.all ? by(PET.near) : does.splash ? by(2).slice(0, 1) : []) { damageEnemy(s, o, dmg * (does.all ?? does.splash!), norm(sub(o.pos, pet.pos)), 1, false, 'pet', 0, ev); growl(o); }
+  const on = [e, ...(does.wide ? by(PET.near) : [])].filter(alive);
+  for (const o of on) {
+    if (does.slows) o.slow = Math.max(o.slow, does.slows);
+    if (does.soften) o.soft = { by: does.soften, t: PET.mark };
+    if (does.weaken) o.meek = { by: does.weaken, t: PET.mark };
+    if (does.opens && !pet.charged.includes(o.id)) { pet.charged = [...pet.charged.slice(-15), o.id]; still(o, does.opens); } // (a boar's charge, the Succubus's Seduction)
+  }
+  if (!alive(e)) return;
+  if (does.every && (pet.bites!.n + 1) % does.every === 0) still(e, PET_STUN);
+  if (does.breaks && ENEMIES[e.type].ranged && (e.state === 'windup' || e.state === 'strike')) { e.state = 'hurt'; e.t = ENEMIES[e.type].hurt; } // (poise or not: the Felhunter's Spell Lock)
+  const over = does.bleeds ?? does.poisons;
+  if (over && e.bleed <= 0) { e.bleed = ABILITIES.rend.ticks; e.bleedT = ABILITIES.rend.every; e.bleedDmg = Math.round(dmg * over * mm.out); e.poison = !!does.poisons; }
+  if (does.growls) for (const o of s.enemies) if (o !== e && hostile(o) && len(sub(o.pos, e.pos)) < PET.growl) growl(o);
+}
+/** Held still a while; never a boss. */
+const still = (e: Enemy, t: number) => { if (!isBoss(e.type)) { e.state = 'stunned'; e.t = t; e.token = false; } };
 
 // --------------------------------------------------------------------------------------------------------------- enemies
 
@@ -3295,6 +3313,8 @@ function act(s: State, e: Enemy, ev: GameEvent[], place?: number) { // (place: i
   // Rend: a bleed ticking every few seconds.
   if (e.sunderT > 0) e.sunderT = Math.max(0, e.sunderT - TICK);
   if ((e.markT ?? 0) > 0) e.markT = Math.max(0, e.markT! - TICK);
+  if (e.soft && (e.soft.t -= TICK) <= 0) e.soft = undefined;
+  if (e.meek && (e.meek.t -= TICK) <= 0) e.meek = undefined;
   if (e.bleed > 0 && e.state !== 'dead') {
     e.bleedT -= TICK;
     if (e.bleedT <= 0) { e.bleed--; e.bleedT = ABILITIES.rend.every; damageEnemy(s, e, e.bleedDmg, { x: 0, z: 0 }, 0, false, 'bleed', 0, ev); if (s.cls === 'knight' && rnd(s) < IDENTITY.taste) readyUp(s, 'overpower', ev); if (!alive(e)) return; }
@@ -3345,7 +3365,7 @@ function act(s: State, e: Enemy, ev: GameEvent[], place?: number) { // (place: i
     case 'idle':
       if (e.rival) { hunt(s, e, to, dist, face, pace, ev); break; }
       // Waiting at camp until you come close, pacing about its spot (a boss waits still in his lair).
-      if (s.phase === 'fight' && !safe && !p.unseen && !PASSIVE.includes(e.type) && notices(s, e, dist)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
+      if (s.phase === 'fight' && !safe && !p.unseen && notices(s, e, dist) && !mild(s, e)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
       if (e.march) { // (on patrol: to its place in the walk, which moves on: `march`)
         const g = sub(e.home, e.pos), gl = len(g);
         if (gl < 0.002) break; // (well under a tick's walk, or it would stop and start)
@@ -3577,7 +3597,7 @@ const outBlow = (s: State, e: Enemy) => {
   return Math.max(1, between(FIELD.blow, mightOf(e)) * Math.min(1, FIELD.like / ENEMIES[e.type].damage) ** FIELD.close * (s.cls === 'druid' && s.style === 'shield' ? FIELD.bear : 1) / own);
 };
 /** What a mob's blow is worth against you, before your armour. */
-export const blowOf = (s: State, e: Enemy, shot = false) => (s.diablo && common(e) && !e.lead ? DIABLO.blow : 1) * fieldBlow(s, e, shot) * ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) * bossBlow(s) : bossFight(s, e) ? easeOf(s) : 1) * (isBossHere(s, e) ? bossClass(s)?.taken ?? 1 : 1) * (bossFight(s, e) ? BLOW_EASE[s.rift!.id] ?? 1 : 1);
+export const blowOf = (s: State, e: Enemy, shot = false) => (e.meek ? 1 - e.meek.by : 1) * (s.diablo && common(e) && !e.lead ? DIABLO.blow : 1) * fieldBlow(s, e, shot) * ENEMIES[e.type].damage * mobScale(mightOf(e)).damage * might(e) * takenFrom(mightOf(e), s.level) * riftHit(s) * (isBoss(e.type) ? raidEase(s, e.camp <= 0) * bossBlow(s) : bossFight(s, e) ? easeOf(s) : 1) * (isBossHere(s, e) ? bossClass(s)?.taken ?? 1 : 1) * (bossFight(s, e) ? BLOW_EASE[s.rift!.id] ?? 1 : 1);
 /** A guardian's move on you, for `share` of his blow: dodged or blocked as a shot would be, never parried. */
 function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
   const p = s.player, m = mods(s);
@@ -3593,9 +3613,12 @@ function moveHits(s: State, e: Enemy, share: number, ev: GameEvent[]) {
 }
 /** A mob's blow (`share` of it) on the Hunter's pet: her armour is its armour. */
 function hurtPet(s: State, pet: Pet, e: Enemy, share: number, ev: GameEvent[]) {
-  const dmg = Math.max(1, Math.round(blowOf(s, e) / fieldBlow(s, e) * share * defence(s, e.level) * PET_FAMILIES[pet.family].taken));
-  pet.hp -= dmg; pet.calm = 0;
+  const f = PET_FAMILIES[pet.family]; pet.calm = 0;
+  if (f.does?.dodges && rnd(s) < f.does.dodges) return;
+  const dmg = Math.max(1, Math.round(blowOf(s, e) / fieldBlow(s, e) * share * defence(s, e.level) * f.taken));
+  pet.hp -= dmg;
   ev.push({ type: 'petHurt', damage: dmg, by: e.id });
+  if (f.does?.spikes) damageEnemy(s, e, dmg * f.does.spikes, norm(sub(e.pos, pet.pos)), 0, false, 'thorns', 0, ev);
   if (pet.hp <= 0) petDown(s, pet, ev);
 }
 
@@ -4215,16 +4238,16 @@ function openChest(s: State, at: number, ev: GameEvent[], room = Infinity) {
   ev.push({ type: 'chest', zone: k, at, pos, item });
 }
 
-/** A camp's enemies all join in once one of them notices you or gets hit; the wild things that leave you be (PASSIVE)
- *  only once one of the camp is hit (`provoked`). */
+/** A camp's enemies all join in once one of them notices you or gets hit; those that leave you be (`mild`)
+ *  only once one of the camp is hit (`provoked`), or their boss is after you. */
 function aggroCamp(s: State, camp: number, provoked = true) {
   const def = camp ? campsOf(zone(s.worldSeed)).get(camp) : undefined, area = def?.area;
-  const pulled = s.enemies.filter(e => e.camp === camp && (e.state === 'idle' || e.state === 'home') && (provoked || !PASSIVE.includes(e.type)));
+  const pulled = s.enemies.filter(e => e.camp === camp && (e.state === 'idle' || e.state === 'home') && (provoked || !!def?.boss || !mild(s, e)));
   for (const e of pulled) e.state = 'chase';
   // A lone wanderer brings any of its area's that wandered close (WoW's social pull), and they theirs.
   if (area === undefined || !pulled.length) return;
   const defs = campsOf(zone(s.worldSeed));
-  for (const o of s.enemies) if (o.camp !== camp && o.state === 'idle' && !PASSIVE.includes(o.type) && defs.get(o.camp)?.area === area
+  for (const o of s.enemies) if (o.camp !== camp && o.state === 'idle' && !mild(s, o) && defs.get(o.camp)?.area === area
     && pulled.some(e => Math.hypot(o.pos.x - e.pos.x, o.pos.z - e.pos.z) < SPREAD.link)) aggroCamp(s, o.camp, provoked);
 }
 

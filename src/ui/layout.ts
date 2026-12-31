@@ -1,6 +1,5 @@
 import { ABILITIES, type AbilityId, type PetFamily, type Weapon } from '../engine/tuning';
 import { asset } from './asset';
-import type { ClassId } from '../engine/loot';
 // The button cluster, Diablo Immortal style: Charge big in the bottom-right corner, the other abilities in an arc
 // round it, and the fighting-style button. (Auto attack has no button: it starts by itself.)
 
@@ -60,6 +59,8 @@ export const ABILITY_ICON = (id: AbilityId, weapon?: Weapon) => {
 };
 export const iconFor = (id: AbilityId, weapon?: Weapon) => `<img class="paint" src="${ABILITY_ICON(id, weapon)}" alt="">`;
 /** A pet's or demon's portrait. */
+/** A beast as the stable master shows it (petLooks.ts), taken of its model. */
+export const petPicture = (id: string) => `<img src="${asset(`pets/looks/${id}.webp`)}" alt="" loading="lazy">`;
 export const petIcon = (f: PetFamily) => `<img class="paint" src="${asset(`pets/${f}.webp`)}" alt="">`;
 
 /** One padding round the screen (px, Steve 2026-12-26): everything at its edge lines up to it by what's seen, rims included
@@ -171,5 +172,3 @@ export const arrowSpots = (a: ArrowPad = ARROW_KEYS) => {
   return { left: { x: c(0), y: r(0) }, down: { x: c(1), y: r(0) }, right: { x: c(2), y: r(0) }, up: { x: c(1), y: r(1) },
     hearth: { x: c(0), y: r(1) }, autorun: { x: c(2), y: r(1) }, bagbtn: { x: c(0), y: r(2) } };
 };
-/** A class's emblem, painted in its colour (scripts/icons/classes.py). */
-export const classIcon = (c: ClassId) => `<img class="clsicon" src="${asset(`classes/${c}.webp`)}" alt="">`;

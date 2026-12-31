@@ -21,18 +21,6 @@ job() { # <kind> <race> [set ...]
 export -f job suffix
 sets() { for t in 2 25 3 4 5 6 7 8 9 10; do for c in "$@"; do echo "$c$t"; done; done; }
 own() { grep -ohE "^@?piece\('($1)_[a-z_]+" scripts/blender/iconic.py scripts/blender/iconic2.py | sed "s/.*'//"; } # (bosses' own pieces, by material)
-foes() { # what only the raid fights' people wear (src/ui/foePeople.ts): the Horde's own Tier 9 and the gunships' crews, on the races they are
-  case $1 in
-    h) echo knight h knight93 knight94 ;;
-    orc) echo knight orc knight90 dreadknight90 knight91 knight95 knight96; echo mage orc shaman90 warlock90 ;;
-    tauren) echo knight tauren knight90 knight95; echo rogue tauren druid90; echo mage tauren shaman90 ;;
-    bloodelf) echo knight bloodelf paladin90; echo mage bloodelf warlock90 mage95 ;;
-    deathless) echo mage deathless mage90 priest90 ;;
-    troll) echo rogue troll rogue90 archer90 rogue95 rogue96 ;;
-    dwarf) echo knight dwarf knight92; echo rogue dwarf rogue93 ;;
-    gnome) echo mage gnome mage93 ;;
-  esac
-}
 rm -f "$W"/log.*
 for r in $RACES; do
   for k in plate leather cloth; do echo "$k $r"; done
@@ -40,7 +28,6 @@ for r in $RACES; do
   { sets knight paladin; echo dreadknight0 dreadknight7 dreadknight8 dreadknight9 dreadknight10; } | xargs -n 10 echo knight "$r" # (the Death Knight's: dread.py)
   sets rogue archer druid | xargs -n 10 echo rogue "$r"
   sets mage priest warlock shaman | xargs -n 10 echo mage "$r"
-  foes "$r"
 done | xargs -P 4 -I{} bash -c 'job {}'
 if grep -l Traceback "$W"/log.*; then echo 'Not built: see those logs'; exit 1; fi
 # Into the game: the heroes, with the shared sets on them, and the tiers' own files (only the races a class may be).

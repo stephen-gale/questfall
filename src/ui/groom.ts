@@ -56,8 +56,8 @@ export function groom(f: Figure, look: Look | undefined): Figure {
 const BEARD = new Set(['dwarf', 'gnome']), BROW = new Set(['orc', 'troll']);
 const dyes = new Map<string, THREE.Texture>();
 /** Their hair (and skin) in colours of their own: the head's squares of the atlas painted over. `exact`: however little it differs from their people's. */
-export function dyed(f: Figure, p: { race: string; sex: string; hair?: number; skin?: number }, exact = false, again = false) {
-  if (p.hair === undefined && p.skin === undefined) return;
+export function dyed(f: Figure, p: { race: string; sex: string; hair?: number; skin?: number; eyes?: number; paint?: number }, exact = false, again = false) {
+  if (p.hair === undefined && p.skin === undefined && p.eyes === undefined) return;
   let skin: THREE.Texture | undefined; const faces: THREE.Mesh[] = [];
   f.body.traverse(o => {
     const m = o as THREE.Mesh, mat = m.material as THREE.MeshStandardMaterial;
@@ -65,20 +65,22 @@ export function dyed(f: Figure, p: { race: string; sex: string; hair?: number; s
     if (m.name === 'Hat' || m.name === 'Beard') return;
     if (!m.isMesh || Array.isArray(m.material) || !/_Head|^Race_|^Hairdo|^Facial|^Scalp/.test(m.name + (m.parent?.name ?? '')) || !mat.map || m.userData.dyed && !again) return;
     const src = mat.map, img = src.image as (CanvasImageSource & { width: number; height: number }) | undefined; if (!img?.width) return;
-    const key = `${src.uuid} ${p.hair} ${p.skin}`; let t = dyes.get(key);
+    const fur = /Tail/.test(m.name + (m.parent?.name ?? '')) ? p.skin : p.paint ?? p.skin; // (war paint is on his head alone)
+    const key = `${src.uuid} ${p.hair} ${fur}`; let t = dyes.get(key);
     if (!t) {
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d')!; g.drawImage(img, 0, 0);
       const w = c.width / 8, h = c.height / 4, css = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
       if (p.hair !== undefined) { g.fillStyle = css(p.hair); g.fillRect(w, 0, w, h); if (BEARD.has(p.race)) g.fillRect(0, h * 3, w * 2, h); }
-      if (p.skin !== undefined && p.race === 'tauren') furred(g, p.skin, w, h);
-      else if (p.skin !== undefined) { g.fillStyle = css(p.skin); g.fillRect(0, 0, w, h); if (BROW.has(p.race)) g.fillRect(0, h * 3, w, h); g.globalAlpha = 0.85; g.fillRect(w * 3, h * 3, w, h); g.globalAlpha = 1; }
+      if (fur !== undefined && p.race === 'tauren') furred(g, fur, w, h);
+      else if (fur !== undefined) { g.fillStyle = css(fur); g.fillRect(0, 0, w, h); if (BROW.has(p.race)) g.fillRect(0, h * 3, w, h); g.globalAlpha = 0.85; g.fillRect(w * 3, h * 3, w, h); g.globalAlpha = 1; }
       t = new THREE.CanvasTexture(c); t.flipY = src.flipY; t.colorSpace = src.colorSpace; t.magFilter = src.magFilter; t.minFilter = src.minFilter; t.wrapS = src.wrapS; t.wrapT = src.wrapT; dyes.set(key, t);
     }
     skin = t;
     const own = mat.clone(); own.map = t; own.userData.hair = mat.userData.hair; keepPaint(own); m.material = own; m.userData.dyed = true; f.materials.push(own);
   });
   if (skin) for (const m of faces) if (!m.userData.dyed || again) { // (his painted face, brought to that skin, and its brows to his hair)
-    const own = (m.material as THREE.MeshStandardMaterial).clone(); own.userData.face = { ...own.userData.face }; if (p.skin !== undefined) { if (p.race === 'tauren') { own.userData.face.own = new THREE.Color(p.skin).toArray().map(k => k / PAINTED); own.userData.face.by = undefined; } else complexion(own, skin, exact); } if (p.hair !== undefined) { const plate = p.race === 'draenei' && p.sex !== 'she'; own.userData.face.brow = (plate ? new THREE.Color(p.skin ?? 0x8c96cc).multiplyScalar(0.6) : new THREE.Color(p.hair)).toArray(); } // (a Draenei man has plates there, no hair)
+    const own = (m.material as THREE.MeshStandardMaterial).clone(); own.userData.face = { ...own.userData.face }; if (p.skin !== undefined) { if (p.race === 'tauren') { own.userData.face.own = new THREE.Color(p.paint ?? p.skin).toArray().map(k => k / PAINTED); own.userData.face.by = undefined; } else complexion(own, skin, exact); } if (p.hair !== undefined) { const plate = p.race === 'draenei' && p.sex !== 'she'; own.userData.face.brow = (plate ? new THREE.Color(p.skin ?? 0x8c96cc).multiplyScalar(0.6) : new THREE.Color(p.hair)).toArray(); } // (a Draenei man has plates there, no hair)
+    if (p.eyes !== undefined) { own.userData.face.shine = true; own.userData.face.eyes = new THREE.Color(p.eyes).toArray(); }
     keepPaint(own); m.material = own; m.userData.dyed = true; f.materials.push(own);
   }
 }

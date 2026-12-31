@@ -17,6 +17,7 @@ export const SKINS: Record<string, readonly [shape: string, colours?: string]> =
   chp0: ['plate113'], chp1: ['plate104'], chp2: ['plate109'], chp3: ['plate108'], chp4: ['plate100'], chp5: ['plate105'], chp6: ['plate102'],
   chp7: ['plate103'], chp8: ['plate112'], chp9: ['plate116'], chp10: ['plate115'], chp11: ['plate114'], chp12: ['plate111'], chp13: ['plate101'],
   chp14: ['plate106'], chp15: ['plate107'], chp16: ['plate110'], chp17: ['plate117'], chp18: ['plate118'],
+  chp19: ['plate125'], chp20: ['plate123'], chp21: ['plate124'],
   fec0: ['cloth104'], fec1: ['cloth101'], fec2: ['cloth102'], fec3: ['cloth100'], fec4: ['cloth108'], fec5: ['cloth109'], fec6: ['cloth105'],
   fec7: ['cloth103'], fec8: ['cloth106'], fec9: ['cloth107'], fec10: ['cloth119'], fec11: ['cloth115'], fec12: ['cloth120'], fec13: ['cloth121'],
   fec14: ['cloth111'], fec15: ['cloth116'], fec16: ['cloth110'], fec17: ['cloth112'], fec18: ['cloth113'], fec19: ['cloth114'], fec20: ['cloth117'],
@@ -33,6 +34,7 @@ export const SKINS: Record<string, readonly [shape: string, colours?: string]> =
   fep7: ['plate103'], fep8: ['plate118'], fep9: ['plate122'], fep10: ['plate121'], fep11: ['plate101'], fep12: ['plate106'], fep13: ['plate107'],
   fep14: ['plate110'], fep15: ['plate111'], fep16: ['plate112'], fep17: ['plate113'], fep18: ['plate114'], fep19: ['plate116'], fep20: ['plate117'],
   fep21: ['plate119'], fep22: ['plate120'],
+  fep23: ['plate123'],
   hac0: ['cloth102'], hac1: ['cloth107'], hac2: ['cloth113'], hac3: ['cloth101'], hac4: ['cloth105'], hac5: ['cloth110'], hac6: ['cloth116'],
   hac7: ['cloth100'], hac8: ['cloth103'], hac9: ['cloth108'], hac10: ['cloth120'], hac11: ['cloth119'], hac12: ['cloth117'], hac13: ['cloth114'],
   hac14: ['cloth121'], hac15: ['cloth122'], hac16: ['cloth109'], hac17: ['cloth104'], hac18: ['cloth106'], hac19: ['cloth111'], hac20: ['cloth112'],
@@ -48,6 +50,7 @@ export const SKINS: Record<string, readonly [shape: string, colours?: string]> =
   hap0: ['plate100'], hap1: ['plate102'], hap2: ['plate107'], hap3: ['plate112'], hap4: ['plate110'], hap5: ['plate101'], hap6: ['plate108'],
   hap7: ['plate113'], hap8: ['plate103'], hap9: ['plate114'], hap10: ['plate104'], hap11: ['plate115'], hap12: ['plate119'], hap13: ['plate105'],
   hap14: ['plate106'], hap15: ['plate109'], hap16: ['plate111'], hap17: ['plate116'], hap18: ['plate117'], hap19: ['plate118'], hap20: ['plate120'],
+  hap21: ['plate123'], hap22: ['plate124'], hap23: ['plate125'],
   hec0: ['cloth100'], hec3: ['cloth109'], hec4: ['cloth110'], hec5: ['cloth106'], hec6: ['cloth111'], hec7: ['cloth105'], hec9: ['cloth107'],
   hec13: ['cloth108'], hec14: ['cloth102'], hec15: ['cloth101'], hec16: ['cloth103'], hec17: ['cloth104'],
   hel0: ['leather110'], hel1: ['leather108'], hel2: ['leather102'], hel3: ['leather105'], hel4: ['leather106'], hel5: ['leather107'],
@@ -57,6 +60,7 @@ export const SKINS: Record<string, readonly [shape: string, colours?: string]> =
   hem10: ['cloth155'], hem11: ['cloth156'], hem13: ['cloth151'], hem14: ['cloth154'], hem15: ['cloth161'], hem16: ['cloth159'], hem17: ['cloth162'],
   hep0: ['plate102'], hep1: ['plate100'], hep2: ['plate101'], hep3: ['plate103'], hep4: ['plate105'], hep5: ['plate109'], hep6: ['plate107'],
   hep9: ['plate110'], hep12: ['plate108'], hep13: ['plate104'], hep14: ['plate106'],
+  hep15: ['plate124'], hep16: ['plate125'], hep17: ['plate123'],
   lec0: ['cloth102'], lec1: ['cloth100'], lec2: ['cloth110'], lec3: ['cloth107'], lec4: ['cloth114'], lec5: ['cloth108'], lec6: ['cloth115'],
   lec7: ['cloth103'], lec8: ['cloth109'], lec9: ['cloth113'], lec10: ['cloth105'], lec11: ['cloth104'], lec12: ['cloth106'], lec13: ['cloth101'],
   lec14: ['cloth111'], lec15: ['cloth112'], lec16: ['cloth116'], lec17: ['cloth117'],
@@ -70,6 +74,7 @@ export const SKINS: Record<string, readonly [shape: string, colours?: string]> =
   lep0: ['plate100'], lep1: ['plate103'], lep2: ['plate113'], lep3: ['plate102'], lep4: ['plate107'], lep5: ['plate104'], lep6: ['plate101'],
   lep7: ['plate109'], lep8: ['plate105'], lep9: ['plate111'], lep10: ['plate112'], lep11: ['plate110'], lep12: ['plate116'], lep13: ['plate106'],
   lep14: ['plate108'], lep15: ['plate114'], lep16: ['plate115'], lep17: ['plate117'],
+  lep18: ['plate123'], lep19: ['plate124'], lep20: ['plate125'],
   shc0: ['cloth107'], shc1: ['cloth100'], shc2: ['cloth119'], shc4: ['cloth118'], shc5: ['cloth102'], shc6: ['cloth108'], shc7: ['cloth111'],
   shc8: ['cloth105'], shc9: ['cloth104'], shc10: ['cloth117'], shc11: ['cloth114'], shc12: ['cloth116'], shc13: ['cloth101'], shc14: ['cloth103'],
   shc15: ['cloth106'], shc16: ['cloth109'], shc17: ['cloth110'], shc18: ['cloth112'], shc19: ['cloth113'], shc20: ['cloth115'],
@@ -83,6 +88,7 @@ export const SKINS: Record<string, readonly [shape: string, colours?: string]> =
   shp0: ['plate104'], shp1: ['plate111'], shp2: ['plate101'], shp3: ['plate105'], shp4: ['plate109'], shp5: ['plate102'], shp6: ['plate110'],
   shp7: ['plate103'], shp8: ['plate100'], shp9: ['plate108'], shp11: ['plate112'], shp12: ['plate117'], shp13: ['plate106'], shp14: ['plate114'],
   shp15: ['plate115'], shp16: ['plate116'], shp17: ['plate119'], shp18: ['plate113'], shp19: ['plate107'], shp20: ['plate118'],
+  shp21: ['plate123'],
   wac0: ['cloth102'], wac1: ['cloth106'], wac2: ['cloth103'], wac3: ['cloth108'], wac4: ['cloth100'], wac5: ['cloth101'], wac6: ['cloth105'],
   wac7: ['cloth118'], wac8: ['cloth119'], wac9: ['cloth117'], wac10: ['cloth104'], wac11: ['cloth107'], wac12: ['cloth109'], wac13: ['cloth110'],
   wac14: ['cloth111'], wac15: ['cloth112'], wac16: ['cloth113'], wac17: ['cloth114'], wac18: ['cloth115'], wac19: ['cloth116'],
@@ -97,6 +103,7 @@ export const SKINS: Record<string, readonly [shape: string, colours?: string]> =
   wap7: ['plate102'], wap8: ['plate107'], wap9: ['plate119'], wap10: ['plate120'], wap11: ['plate117'], wap12: ['plate118'], wap13: ['plate104'],
   wap14: ['plate105'], wap15: ['plate101'], wap16: ['plate111'], wap17: ['plate112'], wap18: ['plate113'], wap19: ['plate115'], wap20: ['plate116'],
   wap21: ['plate121'],
+  wap22: ['plate123'],
   wrc0: ['cloth103'], wrc1: ['cloth101'], wrc2: ['cloth107'], wrc3: ['cloth100'], wrc4: ['cloth106'], wrc5: ['cloth116'], wrc6: ['cloth117'],
   wrc7: ['cloth118'], wrc8: ['cloth119'], wrc9: ['cloth121'], wrc10: ['cloth102'], wrc11: ['cloth104'], wrc12: ['cloth105'], wrc13: ['cloth108'],
   wrc14: ['cloth109'], wrc15: ['cloth110'], wrc16: ['cloth111'], wrc17: ['cloth112'], wrc18: ['cloth113'], wrc19: ['cloth114'], wrc20: ['cloth115'],
@@ -112,16 +119,22 @@ export const SKINS: Record<string, readonly [shape: string, colours?: string]> =
   wrp0: ['plate103'], wrp1: ['plate115'], wrp2: ['plate100'], wrp3: ['plate108'], wrp4: ['plate106'], wrp5: ['plate105'], wrp6: ['plate104'],
   wrp7: ['plate101'], wrp8: ['plate102'], wrp9: ['plate118'], wrp10: ['plate120'], wrp11: ['plate119'], wrp12: ['plate117'], wrp13: ['plate107'],
   wrp14: ['plate109'], wrp15: ['plate110'], wrp16: ['plate111'], wrp17: ['plate112'], wrp18: ['plate113'], wrp19: ['plate114'], wrp20: ['plate116'],
+  wrp21: ['plate123'], wrp22: ['plate124'],
 };
-/** What the bosses' own helms (scripts/suits/suits_boss_*.py) cover: h the hair, e the ears, n the nose and mouth. */
+/** What the bosses' own helms (scripts/suits/suits_boss_*.py) cover: h the hair, e the ears, n the nose and mouth; t a hat, over only hair that stands up. */
 export const HELMS: Record<string, string> = {
   plate100: 'hen', plate101: 'hen', plate102: 'hen', plate103: 'hen', plate104: 'hen', plate105: 'hen', plate106: 'he', plate107: 'hen', plate108: 'hen',
-  plate109: 'n', plate110: 'e',
+  plate109: 'n', plate110: 'e', plate123: 'hen', plate124: 'hen', plate125: 'hen',
   leather100: 'e', leather101: 'n', leather102: 'hen', leather103: 'hen', leather104: 'hen', leather105: 'n', leather106: 'hen', leather107: 'hen', leather108: 'hen',
   leather109: 'hen', leather110: 'hen', leather111: 'hen', leather112: 'e',
   cloth100: '', cloth101: '', cloth102: '', cloth103: 'hen', cloth104: '', cloth105: 'he', cloth106: 'he', cloth107: 'hen', cloth108: 'he',
   cloth109: 'hen', cloth110: 'hen', cloth111: 'hen', cloth150: '', cloth151: 'hen', cloth152: 'e', cloth153: '', cloth154: '', cloth155: 'hen',
   cloth156: '', cloth157: 'e', cloth158: 'e', cloth159: 'he', cloth160: 'e', cloth161: 'e', cloth162: 'hen', cloth163: 'hen',
+  // (each level's second suit, scripts/suits/suits_more_*.py)
+  plate32: '', plate33: 'hen', plate34: '', plate35: 'hen', plate36: 'he', plate37: '', plate38: 'hen', plate39: 'he',
+  leather32: 'he', leather33: '', leather34: 'he', leather35: 'he', leather37: 'he', leather38: 't', leather39: '',
+  cloth52: 't', cloth53: 't', cloth54: 'n', cloth55: '', cloth57: 'he', cloth58: 't', cloth59: '',
+  cloth62: 'he', cloth63: 'he', cloth64: 'hen', cloth65: '', cloth66: 'he', cloth67: '', cloth68: 'hen', cloth69: 'hen',
   // (the classes' own sets')
   plate200: 'he', plate201: 'he', plate202: 'n', plate203: 'hen', plate204: 'he', plate205: 'hen', plate206: 'hen', plate207: 'hen', plate208: 'hen', plate209: 'hen', plate210: 'he', plate211: 'he', plate212: 'he',
   plate220: 'he', plate221: 'he', plate222: 'he', plate223: 'hen', plate224: 'he', plate225: 'hen', plate226: 'he', plate227: 'hen', plate228: '', plate229: 'hen', plate230: 'hen', plate231: 'he', plate232: 'he',
@@ -133,6 +146,13 @@ export const HELMS: Record<string, string> = {
   cloth220: '', cloth221: '', cloth222: '', cloth223: '', cloth224: '', cloth225: '', cloth226: '', cloth227: 'hen', cloth228: 'he', cloth229: '', cloth230: 'n', cloth231: 'he', cloth232: 'he',
   cloth240: 'hen', cloth241: 'hen', cloth242: '', cloth243: 'hen', cloth244: '', cloth245: 'hen', cloth246: 'hen', cloth247: 'hen', cloth248: 'hen', cloth249: 'hen', cloth250: 'hen', cloth251: 'he', cloth252: 'hen',
   cloth260: 'hen', cloth261: 'hen', cloth262: 'hen', cloth263: '', cloth264: 'e', cloth265: 'hen', cloth266: 'he', cloth267: 'hen', cloth268: 'hen', cloth269: 'hen', cloth270: 'hen', cloth271: 'hn', cloth272: 'hen',
+  // (people's: villains, champions and crews, scripts/villains/people.txt, foePeople.ts)
+  plate320: '', plate341: '', plate343: '', plate344: 'he', plate346: 'hen', plate347: '', plate380: 'he', plate400: '', plate440: 'e', plate441: '', plate442: 'hen', plate443: '', plate444: '', plate445: 'hen', plate446: 'hen', plate447: 'he',
+  plate449: 'he', plate450: '', plate451: '', plate460: '', plate461: 'h', plate483: 'h', plate500: 'hn', plate501: 'hn', plate502: 'hn', plate543: 'he', plate544: 'he', plate541: '', plate545: 'he', leather300: 'n', leather308: '', leather309: '', leather310: '',
+  leather327: '', leather380: '', leather440: 'n', leather441: 'n', leather462: '', leather463: '', leather464: '', leather465: '', leather466: 'h', leather468: '', leather484: 'he', leather520: 'hn', leather521: 'h', leather522: 'h', leather541: 'he', leather542: '', cloth322: '',
+  cloth342: '', cloth361: '', cloth364: 'he', cloth365: '', cloth382: 'h', cloth383: '', cloth385: 'he', cloth386: '', cloth387: '', cloth390: 'he', cloth401: '', cloth404: '', cloth405: '', cloth420: 'n', cloth421: 'n', cloth422: 'n',
+  cloth425: 'hen', cloth426: '', cloth427: '', cloth428: 'h', cloth430: 'hen', cloth440: '', cloth441: '', cloth460: '', cloth461: '', cloth480: 'n', cloth481: 'n', cloth500: 'h', cloth520: 'en', cloth521: 'en', cloth522: 'hen', cloth523: 'hen',
+  cloth541: 'he',
 };
 
 /** Which pieces of each class's own sets the tailor has drawn after WoW's (scripts/suits/suits_set_*.py), by tier (SETS in loot.ts): a letter

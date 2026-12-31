@@ -13,7 +13,7 @@
    "waist": "leather748",
    "legs": "leather748",
    "feet": "leather748",
-   "main": "gnarled_staff staff"
+   "main": "basic_staff staff"
   },
   "plain": {
    "hands": "bare"
@@ -273,7 +273,7 @@
    "waist": "leather752",
    "legs": "leather752",
    "feet": "leather752",
-   "main": "living_root staff"
+   "main": "crooked_staff staff"
   },
   "plain": {},
   "_sheet": 752,

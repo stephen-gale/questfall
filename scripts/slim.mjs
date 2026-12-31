@@ -22,7 +22,7 @@ import { save } from './pack.mjs';
 /** The most triangles a mob needs, and how far a part's surface may move (a share of the part's size). */
 const TARGET = 4500, ERROR = 0.02;
 /** One who lies alone in a room of her own and fills the screen is let keep more, and so are bosses all feathers and charms. */
-const MORE = { valithria: 9000, moonkin_nightelf: 8000, moonkin_tauren: 8000 };
+const MORE = { valithria: 9000, moonkin_nightelf: 8000, moonkin_tauren: 8000, nebear: 8500, tabear: 9000, necat: 8500, tacat: 9000 };
 /** How much a change of normal, of texture coordinate and of colour counts against one of shape. */
 const WEIGHT = { NORMAL: 0.5, TEXCOORD_0: 1, COLOR_0: 1 };
 const SKIP = /^(knight|rogue|mage|folk|mount|gryphon|blade|axe|crossbow|staff|arrow|rarefelsteed)(_|$)/;

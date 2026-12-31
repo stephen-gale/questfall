@@ -276,6 +276,18 @@ walked between: `scripts/wow-maps/villages.txt` lists them (the piece, and which
 - A new village: its row in `villages.txt`, `villages.mjs <id>`, its houses' solids (`solid.py`), then look at it in the game.
 - `solid.py` read a file the game's scripts had written wrongly (corners' numbers side by side), which gave a lamp post three metres of unseen wall. `villages.test.ts` caught it: gaps between houses are measured from what's solid.
 
+### Everything left: lone buildings, camps, caves and islands (2026-12-30; Steve on a card: "Yes, everything left")
+
+After the settlements and villages, what WoW builds that no list of ours had: 132 named places (`more`, `small`, `isle`) and 76 spots with no name of their own (a farm by the road, a watchtower, the Barrens' centaur tents), 208 in all, and
+Grizzly Hills' Arriga Footbridge (`bridges.ts`). `scripts/wow-maps/outposts.txt` has each at its measured spot in WoW and what stands there, with 90 models of their own (`lm_posts.py`, `lm_vh_*`; each set beside WoW's picture);
+`node scripts/wow-maps/outposts.mjs [zone]` seats them on the nearest ground clear of roads, towns, landmarks and deep water, and says which had to move. `villages.test.ts` holds each to within 14 m of WoW's spot, or to whose ground is in the way (`FURTHER`).
+
+- They were missed because the unnamed ones are on nobody's list: only WoW's own placements (`vmaps`) have them. A new zone: list its buildings from there, take off what stands in a town or landmark of ours, and the rest are its outposts.
+- A cave's place is not in the placements: the client's own table of buildings and areas (`WMOAreaTable`) names it.
+- No road goes to one, and no errand, scout or patrol: they are for finding.
+- Left out: what lies past the edge of our maps (Darkshore's troll village, Stranglethorn's eastern ogre mound), up a peak, under water, or with no spot in WoW's data (`places.txt` says which).
+- Islands brought in to our sea's edge: Tidus Stair, Jaguero Isle, the Isle of Dread, Solarsal and Ranazjar Isle (`isles.txt`), with the mobs WoW has on them.
+
 ### Where they stand (2026-12-30; Steve: "Don't guess where these new towns etc go. Ensure they match the zone maps")
 
 WoW's land says, every 33 m, which place it belongs to. `scripts/wow-maps/areas.py <data.zip>` holds every landmark of ours to that: of 1,071, 907 stood in their own place (or within 16 m), 92 have no land by their name (their

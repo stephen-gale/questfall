@@ -1,0 +1,1321 @@
+# <place> <kind> <body>[@how tall, m][/whose moves]  # WoW's name, its display id. A body is a model's, or a coat's of coats.txt; `!` is a person (campmen.txt).
+bladesedge infernal kraator@3.6/infernal  # Abyssal Flamebringer 18139
+karazhan infernal kraator@3.6/infernal  # Netherspite Infernal 18036
+magtheridonslair infernal kraator@3.6/infernal  # Burning Abyssal 16874
+grizzly wargolem lightningsentry  # Lightning Sentry 14502
+hallsoflightning stormrevenant stormingvortex  # Storming Vortex 8715
+bladesedge treant ravenswoodleafbeard@3.6  # Raven's Wood Leafbeard 20249
+borean bogbeast magicboundancient@3.6  # Magic-bound Ancient 27478
+nexus treant crystallineprotector@3.4  # Crystalline Protector 27472
+crystalsong treantcaster magicboundancient  # Unbound Ancient 27478
+violethold arakkoa erekemguard  # Erekem Guard 18628
+hellfire arakkoa haaleshitalonguard  # Haal'eshi Talonguard 16875
+bladesedge windroc vekhnirdreadhawk  # Vekh'nir Dreadhawk 17858
+borean vulture carrioncondor@2.4  # Carrion Condor 23483
+dragonblight vulture dragonbonecondor@2.4  # Dragonbone Condor 23962
+epl necromancer deathsinger  # Death Singer 8783
+diremaulwest apparition eldrethspirit  # Eldreth Spirit 10751
+terokkar apparition lostspirit  # Lost Spirit 17811
+terokkar windroc bonelasher  # Bonelasher 1192
+desolace necromancer outcastnecromancer  # Outcast Necromancer 9531
+maraudon centaur spiritofmaraudos  # Spirit of Maraudos 12370
+shadowmoon chimaera vilewingchimaera/chimaera  # Vilewing Chimaera 20571
+stormpeaks wargolem libraryguardian  # Library Guardian 26475
+pitofsaron brute wrathbonecoldwraith  # Wrathbone Coldwraith 26919
+icecrown skelmage wrathbonecoldwraith  # Skeletal Archmage 26919
+ahnkahet skelmage frostbringer  # Frostbringer 26941
+icecrown necromancer wrathbonecoldwraith  # Frostskull Magus 27538
+forgeofsouls necromancer wrathbonecoldwraith  # Soulguard Bonecaster 30270
+razorfendowns spider tombreaver  # Tomb Reaver 3004
+eversong nerubian tombreaver  # Nerubis Guard 11178
+ghostlands nerubian nerubiscenturion  # Nerubis Centurion 9758
+nexus treantcaster crystallinetender  # Crystalline Tender 27609
+crystalsong dryad unbounddryad  # Unbound Dryad 27572
+crystalsong satyr unboundtrickster  # Unbound Trickster 27358
+crystalsong iceelemental unboundseer  # Unbound Seer 28618
+tirisfal worg curseddarkhound  # Cursed Darkhound 9020
+maraudon crocolisk subterraneandiemetradon  # Subterranean Diemetradon 13209
+haunted wolf youngblackravager  # Young Black Ravager 246
+netherstorm doomguard felbladedoomguard@4.0  # Felblade Doomguard 16269
+nagrand felguard terrorguard@4.0  # Terrorguard 18373
+netherstorm apparition !  # Disembodied Protector 19099
+violethold scalebane azurecaptain  # Azure Captain 14356
+blackwinglair scalebane deathtalonoverseer  # Death Talon Overseer 14355
+nexus whelp azurecaptain  # Azure Enforcer 14886
+onyxiaslair dragonspawn scalebane_black  # Onyxian Warder 8711
+badlands dragonspawn scorchedguardian@3.2  # Scorched Guardian 9586
+silithus drake broodofnozdormu  # Brood of Nozdormu 6370
+borean whelp drake_azure@2.2  # Nexus Drake Hatchling 25256
+blacktemple bloodelfcaster illidarinightlord@3.6  # Illidari Nightlord 19991
+bladesedge frostsaber grovestalkerlynx@1.7  # Grovestalker Lynx 19705
+netherstorm frostsaber grovestalkerlynx@1.7  # Ripfang Lynx 19705
+searinggorge golemling rockelemental_slag  # Magma Elemental 2075
+ragefire golemling rockelemental_slag  # Molten Elemental 2075
+hallsoflightning golemling rockelemental_slag  # Slag 2170
+ulduar stonerevenant rubble  # Rubble 1108
+maraudon rockelemental deeprotstomper  # Deeprot Stomper 2079
+maraudon treantcaster deeprottangler  # Deeprot Tangler 13098
+nagrand brokenseer viraaniarcanist  # Vir'aani Arcanist 20988
+sholazar harpy frosthowlscreecher@2.4  # Frosthowl Screecher 16053
+shadowmoon orc !  # Dragonmaw Enforcer 21281
+shadowmoon orccaster !  # Dragonmaw Shaman 20499
+felwood voidwalker golemling_fel  # Entropic Beast 9449
+botanica lasher mutatefleshlasher  # Mutate Fleshlasher 19021
+shadowmoon terrorfiend mutanthorror  # Mutant Horror 18887
+hinterlands foresttroll vilebranchheadhunter  # Vilebranch Headhunter 28246
+hinterlands foresttrollhexer vilebranchwitchdoctor  # Vilebranch Witch Doctor 28256
+lowerblackrock troll smolderthornaxethrower  # Smolderthorn Axe Thrower 28267
+lowerblackrock trollhexer smolderthornwitchdoctor  # Smolderthorn Witch Doctor 28279
+underbog sapphirewasp frenzy  # Underbog Frenzy 14528
+sholazar frostsaber dreadsaber@1.7  # Dreadsaber 25005
+stormpeaks vrykulseer sifreldarrunekeeper/vrykulmaiden  # Sifreldar Runekeeper 26123
+grizzly vrykulseer dragonflayerflamebinder/vrykulmaiden  # Dragonflayer Flamebinder 25944
+icecrown whelp bonewhelp_frostbrood  # Frostbrood Whelp 25750
+icecrown wargolem aldurtharsentry  # Aldur'thar Sentry 26800
+haunted zombie rottedone  # Rotted One 137
+westfall zombie undeadexcavator  # Undead Excavator 10630
+jungle zombie zanzilzombie  # Zanzil Zombie 1065
+zuldrak spider trapdoorcrawler@1.5  # Trapdoor Crawler 18043
+bloodmyst spider mystspinner@1.4  # Myst Spinner 17346
+draktharon spiderlurker darkwebrecluse@1.4  # Darkweb Recluse 16462
+sholazar stag longneckgrazer  # Longneck Grazer 25121
+silverpine gnollbrute rothidesavage  # Rot Hide Savage 858
+wetlands gnollmystic mosshidemystic  # Mosshide Mystic 714
+plains gnoll riverpawoutrunner  # Riverpaw Outrunner 512
+redridge gnoll redridgebasher  # Redridge Basher 609
+tirisfal gnoll rothidegnoll  # Rot Hide Gnoll 10852
+silverpine zombie rothidebrute  # Rot Hide Brute 10851
+hillsbrad gnollmystic mudsnoutshaman  # Mudsnout Shaman 662
+mulgore gnollmystic mudsnoutshaman  # Palemane Skinner 1216
+steamvault gnome coilfangleper  # Coilfang Leper 6936
+blastedlands pactwarlock shadowsworncultist  # Shadowsworn Cultist 7838
+ulduar runeconstruct runeforgedsentry  # Runeforged Sentry 29122
+blackrockdepths wargolem ragereavergolem  # Ragereaver Golem 8177
+darkshore rockelemental wargolem_stone  # Stone Behemoth 473
+crater rockelemental wargolem_stone  # Stone Guardian 8395
+uldaman rockelemental wargolem_stone  # Stone Steward 2234
+teldrassil voidwalker shadowsprite  # Shadow Sprite 6809
+scarletlibrary wolf scarlettrackinghound  # Scarlet Tracking Hound 2709
+scarletarmoury wolf scarlettrackinghound  # Scarlet Tracking Hound 2709
+enclave warhound scarlettrackinghound  # Scarlet Hound 2709
+dragonblight wolf onslaughtbloodhound  # Onslaught Bloodhound 10271
+howlingfjord worg dragonflayerhuntinghound  # Dragonflayer Hunting Hound 10902
+zuldrak apparition drakkari  # Lost Drakkari Spirit 24454
+peaks golemling flamekintorcher  # Flamekin Torcher 10817
+moltencore imp flamekintorcher  # Flame Imp 12190
+howlingfjord ironguard ironrunelaborer  # Iron Rune Laborer 25952
+howlingfjord wargolem ironrunesage  # Iron Rune Destroyer 26213
+howlingfjord apparition ironrunesage  # Iron Rune Sage 25953
+ulduar irondwarf steelforgeddefender  # Steelforged Defender 28580
+hallsoflightning rockelemental ironvrykul  # Titanium Thunderer 25985
+canyons trogg goggergeomancer  # Gogger Geomancer 26
+botanica frayer lasher_green  # Frayer 19030
+sholazar treant servantoffreya  # Servant of Freya 25328
+dragonblight lasher emeraldlasher  # Emerald Lasher 24466
+ulduar lasher forestswarmer  # Forest Swarmer 28727
+netherstorm lasher farahlonlasher  # Farahlon Lasher 19775
+bloodmyst lasher farahlonlasher  # Thistle Lasher 17712
+karazhan apparition spellshade  # Spell Shade 16241
+netherstorm arcaneelemental manawraith  # Mana Wraith 19672
+eversong arcaneelemental manastalker  # Mana Stalker 15438
+bladesedge ethereal unboundethereal  # Unbound Ethereal 20894
+barrens lioness lion  # Savannah Prowler 1973
+nexus footpad mageslayer  # Mage Slayer 24906
+crystalsong arcaneelemental mageslayer  # Azure Manabeast 24910
+icecrown plaguehound hungeringplaguehound  # Hungering Plaguehound 24908
+stormpeaks vrykul garmwatcher@4.0  # Garm Watcher 24842
+ghostlands manawyrm arcaneelemental  # Arcane Devourer 14272
+plague spiderlurker venommistlurker  # Venom Mist Lurker 1087
+terokkar spiderlurker dreadfanglurker  # Dreadfang Lurker 8271
+naxxramas spiderlurker venomstalker  # Venom Stalker 15939
+stormpeaks spiderlurker dreadfanglurker  # Crystalweb Weaver 26198
+bladesedge moarg deathforgetechnician  # Deathforge Technician 19190
+ulduar flamerevenant moltengiant@4.8  # Molten Colossus 12233
+shadowmoon rockelemental sonofcorok@3.4  # Son of Corok 20750
+grizzly necromancer scourgedeathspeaker@2.1  # Scourge Deathspeaker 23277
+culling necromancer scourgedeathspeaker@2.1  # Dark Necromancer 25200
+pitofsaron necromancer deathwhispernecrolyte@2.1  # Deathwhisper Necrolyte 22196
+dragonblight vargul angratharnecrolord@2.3  # Angrathar Necrolord 23181
+ahnkahet spiderlurker ahnkaharwebwinder  # Ahn'kahar Web Winder 25768
+icecrowncitadel cryptfiend nerubarbroodkeeper  # Nerub'ar Broodkeeper 30885
+borean manawyrm arcaneserpent  # Arcane Serpent 23333
+dragonblight manawyrm arcanewyrm  # Arcane Wyrm 23747
+nexus manawyrm crazedmanawyrm  # Crazed Mana-Wyrm 23329
+zangarmarsh ravager marshfangripper  # Marshfang Ripper 19404
+stormpeaks bear hyldsmeetwarbear  # Hyldsmeet Warbear 26388
+ahnkahet geist decayingcolossus@4.4  # Bonegrinder 25012
+icecrowncitadel fleshgiant decayingcolossus@4.8  # Decaying Colossus 25218
+stormpeaks apparition niffelemforefather@4.6  # Niffelem Forefather 26680
+lochmodan ogremage mogroshshaman  # Mo'grosh Shaman 1045
+bladesedge ogre bladespirebrute/ogre  # Bladespire Brute 19762
+sholazar goblin bladespirebrute/ogre  # Venture Co. Ruffian 20017
+deadwind pactwarlock deadwindwarlock  # Deadwind Warlock 11538
+zangarmarsh ogremage warmaulwarlock/ogremage  # Warmaul Warlock 19909
+terokkar ogremage warmaulwarlock/ogremage  # Gordunni Elementalist 20173
+bladesedge ogremage bladespireshaman/ogremage  # Bladespire Shaman 19765
+nagrand ogre boulderfistwarrior/ogre  # Boulderfist Warrior 18356
+sethekk eagle aviandarkhawk  # Avian Darkhawk 20725
+sholazar drake primordialdrake  # Primordial Drake 26713
+thousandneedles earthcaller razorfenthornweaver  # Razorfen Thornweaver 1963
+razorfendowns quilboar deathsheadgeomancer  # Death's Head Geomancer 6100
+razorfendowns zombie witheredwarrior@2.4  # Withered Warrior 11386
+thousandneedles quilboar razorfenbattleguard@2.5  # Razorfen Battleguard 6108
+razorfenkraul quilboar razorfenwarrior@2.5  # Razorfen Warrior 6109
+bladesedge raptor bladespireraptor  # Bladespire Raptor 19758
+netherstorm raptor bladespireraptor  # Scythetooth Raptor 19758
+draktharon velociraptor drakkarigutripper  # Drakkari Gutripper 19734
+stormpeaks airelemental scionofstorm  # Scion of Storm 26380
+zuldrak iceelemental icetouchedearthrager  # Icetouched Earthrager 26177
+icecrown waterelemental waterterror  # Water Terror 27210
+wintergrasp waterelemental waterrevenant  # Water Revenant 27391
+shadowmoon rockflayer overmineflayer  # Overmine Flayer 21392
+shadowmoon felguard illidarioverseer  # Illidari Overseer 12334
+blacktemple bloodelf illidariboneslicer  # Illidari Boneslicer 21120
+barrens silithidreaver silithidcreeper  # Silithid Creeper 2730
+borean waterelemental steamrager  # Steam Rager 23313
+hallsoflightning waterelemental steamrager  # Blistering Steamrager 25654
+forest silithidreaver zukkashworker  # Zukk'ash Worker 157
+azjolnerub spiderlurker skitteringinfector  # Skittering Infector 25724
+thousandneedles silithidreaver silithidinvader  # Silithid Invader 11143
+desert silithidreaver hazzalitunneler  # Hazzali Tunneler 11094
+thousandneedles silithid silithidinvader  # Silithid Searcher 11144
+silithus silithid hazzalitunneler  # Hive'Ashi Worker 12151
+desert silithid silithidwasp  # Hazzali Wasp 482
+moonwood tideseer blackfathomoracle  # Blackfathom Oracle 4976
+razorfendowns skelmage splinterbonecaptain  # Splinterbone Captain 7847
+dragonblight zombie skelmage_cursed  # Risen Wintergarde Mage 1245
+epl mossflayer skelmage_cursed  # Dread Weaver 11396
+terokkar brute angeredskeleton  # Broken Skeleton 18824
+auchenai brute angeredskeleton  # Angered Skeleton 17970
+auchenai minion angeredskeleton  # Raging Skeleton 17991
+pitofsaron skelmage wrathbonesorcerer  # Wrathbone Sorcerer 30363
+desolace zombie undeadravager  # Undead Ravager 11369
+tirisfal skelmage undeadravager  # Darkeye Bonecaster 11398
+plague skelmage skeletalsorcerer  # Skeletal Sorcerer 11403
+stratholmeliving skelmage skeletalberserker  # Skeletal Berserker 9784
+netherstorm terrorfiend congealedvoidhorror  # Congealed Void Horror 15463
+grizzly ooze entropicooze@1.3  # Entropic Ooze 24506
+icecrowncitadel ooze volatileooze@1.6  # Volatile Ooze 30491
+hellfire ooze blisteringoozeling@1.2  # Blistering Oozeling 10029
+shadowmoon ooze blackbloodofdraenor@1.4  # Black Blood of Draenor 15380
+naxxramas ooze embalmingslime@1.4  # Embalming Slime 12349
+ahntemple ooze globofviscidus@1.4  # Glob of Viscidus 12349
+stormpeaks gnoll snowblinddigger  # Snowblind Digger 27183
+borean taurencaster bloodsporefirestarter  # Bloodspore Firestarter 27174
+shadowlab shivarra maidenofdiscipline  # Maiden of Discipline 159
+arcatraz shivarra skulkingwitch  # Skulking Witch 19947
+borean abomination warsongaberration@3.0  # Warsong Aberration 22181
+dragonblight abomination hulkingatrocity@3.0  # Hulking Atrocity 23681
+icecrown abomination hulkingatrocity@3.0  # Hulking Horror 23681
+borean brute hulkingatrocity@3.0  # Ziggurat Defender 23681
+pitofsaron fleshgiant hulkingatrocity  # Plagueborn Horror 23681
+silverpine fencreeper mistcreeper  # Mist Creeper 760
+plague grub carrionlurker  # Carrion Lurker 1091
+barrens snake deviatelurker@2.2  # Deviate Lurker 1752
+epl zombie mossflayer  # Mossflayer Zombie 4778
+zulfarak zombie zulfarrakzombie  # Zul'Farrak Zombie 6417
+sunkentemple troll atalaiwarrior@2.8  # Atal'ai Warrior 7709
+grizzly zombie famishedscourgetroll  # Famished Scourge Troll 26857
+zuldrak zombie famishedscourgetroll  # Withered Troll 26857
+draktharon brute famishedscourgetroll  # Risen Drakkari Soulmage 26857
+draktharon mossflayer risendrakkariwarrior  # Risen Drakkari Warrior 27058
+grizzly drakkari diseaseddrakkari  # Diseased Drakkari 26858
+sunwell voidwraith voidsentinel/voidwalker  # Void Sentinel 23372
+arcatraz voidwraith negatonwarpmaster/voidwalker  # Negaton Warp-Master 19952
+netherstorm felhound houndofculuthas@3.0  # Hound of Culuthas 19293
+utgardepinnacle vrykulseer dragonflayerseer  # Dragonflayer Seer 25657
+utgardekeep vrykulmaiden dragonflayerheartsplitter  # Dragonflayer Heartsplitter 22299
+netherstorm warpstalker warpchaser  # Warp Chaser 19979
+nagrand ooze muckspawn  # Muck Spawn 4907
+wintergrasp lasher glacialspirit  # Glacial Spirit 5450
+wintergrasp apparition glacialspirit  # Glacial Spirit 5450
+draktharon abomination hulkingcorpse@2.6  # Hulking Corpse 22337
+howlingfjord brute putridwight@2.6  # Putrid Wight 15297
+sholazar brute monstrouswight@2.6  # Monstrous Wight 25926
+sethekk windserpent cobaltserpent  # Cobalt Serpent 19788
+grizzly serpent cobaltserpent  # Ice Serpent 16901
+bladesedge serpent scalewingserpent  # Scalewing Serpent 20838
+haunted worg starvingdirewolf  # Starving Dire Wolf 801
+bladesedge worg bloodmauldirewolf  # Bloodmaul Dire Wolf 19347
+forest hyena rabidlongtooth  # Rabid Longtooth 3203
+shadowfang zombie lupinehorror  # Lupine Horror 2446
+netherstorm felguard wrathbringer/terrorfiend  # Wrathbringer 18448
+stormpeaks yeti icehowl@3.0  # Icemane Yeti 22486
+scarletgraveyard ghoul zombie  # Anguished Dead 10255
+ghostlands ghoul zombie  # Risen Hungerer 1201
+sholazar zombie risenreaver  # Risen Reaver 25940
+hallsofreflection mossflayer risenwitchdoctor  # Risen Witch Doctor 25245
+crypt abomination risenconstruct@3.0  # Risen Construct 12074
+dragonblight brute dreadboneconstruct@3.0  # Dreadbone Construct 14706
+sholazar ravager dreadboneconstruct@3.0  # Bonescythe Ravager 14706
+plague abomination rottingbehemoth  # Rotting Behemoth 8389
+zuldrak rockelemental rottingbehemoth  # Mossy Rampager 9013
+teldrassil treant timberlingbarkripper@2.0  # Timberling Bark Ripper 6817
+moonwood treant shadethicketbarkripper@2.2  # Shadethicket Bark Ripper 2024
+terokkar fungalgiant marshlurker  # Marsh Lurker 18313
+deadwind zombie !  # Unliving Caretaker 13951
+diremaulwest zombie !  # Eldreth Seether 11213
+scarletgraveyard minion !  # Fallen Champion 5230
+upperblackrock orccaster !  # Blackhand Summoner 9849
+icecrowncitadel orccaster !  # Kor'kron Battle-Mage 30741
+blackrockdepths firebinder !  # Twilight Emissary 8772
+blackrockdepths duskdoomsayer !  # Twilight Emissary 8772
+upperblackrock firebinder !  # Blackhand Incarcerator 9690
+borean wyrmkin !  # Coldarra Spellbinder 23332
+howlingfjord footpad !  # Deranged Explorer 21943
+bloodmyst naga !  # Bloodcursed Voyager 17556
+arathi buccaneer !  # Blackwater Deckhand 11357
+desert buccaneer !  # Southsea Freebooter 6948
+borean shadowmage !  # Beryl Reclaimer 23204
+oculus shadowmage !  # Ring-Lord Sorceress 25305
+alterac pactwarlock !  # Argus Shadow Mage 3723
+darkshore pactwarlock !  # Dark Strand Fanatic 4217
+moonwood pactwarlock !  # Dark Strand Cultist 4255
+nagrand pactwarlock !  # Kil'sorrow Deathsworn 17964
+tirisfal crusader !  # Scarlet Zealot 2483
+scarletgraveyard crusader !  # Scarlet Scryer 2518
+dragonblight crusader !  # Onslaught Footman 24404
+scarletarmoury inquisitor !  # Scarlet Evoker 2509
+dragonblight inquisitor !  # Onslaught Raven Priest 24398
+stratholmedead skelmage !  # Thuzadin Shadowcaster 10631
+forgeofsouls skelmage !  # Soulguard Animator 30168
+howlingfjord gargoyle !  # Wildervar Sentry 22026
+searinggorge duskzealot !  # Twilight Fire Guard 7825
+blackfathom duskzealot !  # Twilight Reaver 2898
+ahnkahet duskzealot !  # Twilight Worshipper 27386
+ulduar duskzealot !  # Twilight Guardian 29047
+bladesedge felguard !  # Wrath Corruptor 20202
+moonwood pactenforcer !  # Dark Strand Enforcer 21014
+barrens pactenforcer !  # Burning Blade Bruiser 4198
+terokkar pactenforcer !  # Shadowy Executioner 18111
+stormpeaks goblincaster !  # Copperpot Goon 28092
+silithus duskdoomsayer !  # Twilight Geolord 11819
+blackfathom duskdoomsayer !  # Twilight Aquamancer 2886
+ulduar duskdoomsayer !  # Twilight Frost Mage 29049
+karazhan succubus !  # Wanton Hostess 16543
+blacktemple succubus !  # Temple Concubine 21449
+forest taurencaster !  # Grimtotem Naturalist 6831
+icecrown apparition !  # Fallen Hero's Spirit 27776
+crystalsong apparition !  # Shandaral Warrior Spirit 27367
+hallsofreflection apparition !  # Tortured Rifleman 30980
+hellfire apparition !  # Ghostly Denizen 16519
+dragonblight deathknight !  # Onslaught Death Knight 24591
+zuldrak snobold !  # Mam'toth Disciple 25734
+botanica eagle !  # Bloodwarder Falconer 17777
+bloodfurnace felorc !  # Laughing Skull Rogue 17151
+terokkar bloodelfcaster !  # Firewing Bloodwarder 18200
+netherstorm bloodelfcaster !  # Sunfury Nethermancer 19511
+mechanar bloodelfcaster !  # Sunseeker Astromage 17916
+botanica bloodelfcaster !  # Sunseeker Botanist 17819
+terokkar bloodelf !  # Firewing Defender 18196
+azuremyst bloodelf !  # Blood Elf Scout 16247
+bloodfurnace felorccaster !  # Shadowmoon Warlock 17137
+blacktemple felorccaster !  # Shadowmoon Deathshaper 21373
+sunwell eredar !  # Shadowsword Deathbringer 23475
+borean wolf saberworg/worg  # Tundra Wolf 22044
+howlingfjord wolf fanggoreworg/worg  # Fanggore Worg 22003
+grizzly wolf fanggoreworg/worg  # Fanggore Worg 22003
+stormpeaks wolf frostworg/worg  # Frostworg 26331
+icecrown wolf fanggoreworg/worg  # Sentry Worg 22003
+crystalsong wolf saberworg/worg  # Sinewy Wolf 24235
+grizzly worg saberworg/worg  # Graymist Hunter 24235
+utgardekeep worg fanggoreworg/worg  # Savage Worg 22088
+utgardepinnacle worg frostworg/worg  # Bloodthirsty Tundra Wolf 22089
+grizzly frostsaber saberworg/worg  # Duskhowl Prowler 22042
+crypt zombie northghoul/ghoul  # Reanimated Corpse 25527
+borean ghoul enkilahghoul/ghoul  # En'kilah Ghoul 24992
+howlingfjord ghoul decomposingghoul/ghoul  # Decomposing Ghoul 24998
+dragonblight ghoul mindlessghoul/ghoul  # Mindless Ghoul 24994
+zuldrak ghoul mindlessghoul/ghoul  # Decaying Ghoul 28283
+utgardekeep ghoul enkilahghoul/ghoul  # Tunneling Ghoul 25399
+draktharon ghoul mindlessghoul/ghoul  # Ghoul Tormentor 24994
+culling ghoul northghoul/ghoul  # Ravenous Ghoul 24993
+pitofsaron ghoul enkilahghoul/ghoul  # Hungering Ghoul 24992
+hallsofreflection ghoul northghoul/ghoul  # Raging Ghoul 24993
+naxxramas ghoul decomposingghoul/ghoul  # Plagued Ghoul 24998
+silverpine brute skelguard/brute  # Ravenclaw Champion 732
+tirisfal brute skelguard/brute  # Cracked Skull Soldier 535
+epl brute scourgewarder/brute  # Scourge Warder 612
+razorfendowns brute skelguard/brute  # Splinterbone Centurion 7848
+silverpine minion ravenclawguard/minion  # Ravenclaw Guardian 370
+epl minion ravenclawguard/minion  # Scourge Champion 7847
+crypt minion skelguard/minion  # Risen Guard 7848
+dragonblight minion skelguard/minion  # Dreadbone Invader 7848
+ghostlands minion skelguard/minion  # Dreadbone Sentinel 733
+icecrown zombie bonesoldier_a/minion  # Reanimated Crusader 26851
+icecrown brute bonesoldier_b/brute  # Skeletal Footsoldier 27870
+icecrowncitadel brute bonesoldier_c/brute  # Ancient Skeletal Soldier 30616
+pitofsaron minion bonesoldier_d/minion  # Wrathbone Laborer 30364
+hellfire borer sandworm/borer  # Marauding Crust Burster 16395
+bladesedge borer sandworm/borer  # Greater Crust Burster 15774
+shadowmoon borer sandworm/borer  # Nethermine Burster 16395
+terokkar borer bonecrawlerworm/borer  # Bone Crawler 20617
+hellfire imp felimp/imp  # Flamewaker Imp 18878
+bladesedge imp scorchimp/imp  # Scorch Imp 16890
+shadowmoon imp cabalfamiliar/imp  # Deathforge Imp 16889
+bloodfurnace imp felimp/imp  # Hellfire Imp 16888
+shadowlab imp cabalfamiliar/imp  # Cabal Familiar 18038
+zangarmarsh basilisk gazerbasilisk/basilisk  # Ironspine Gazer 19163
+terokkar basilisk marshbasilisk/basilisk  # Dampscale Basilisk 16876
+bladesedge basilisk scaldedbasilisk/basilisk  # Scalded Basilisk 16877
+netherstorm basilisk craghidebasilisk/basilisk  # Craghide Basilisk 19695
+zangarmarsh threshadon gazerbasilisk/basilisk  # Marshrock Threshalisk 16879
+crystalsong scalebane dragonguard/dragonspawn  # Azure Scalebane 25195
+oculus dragonspawn dragonguard/dragonspawn  # Azure Inquisitor 25195
+violethold dragonspawn dragonguard/dragonspawn  # Azure Invader 25226
+dragonblight shadowmage dragonguard/dragonspawn  # Dragonblight Mage Hunter 25195
+azjolnerub scarab swarmer/scarab  # Skittering Swarmer 25656
+ahnkahet scarab goldenswarmer/scarab  # Ahn'kahar Swarmer 28078
+borean nerubian goldenswarmer/scarab  # Nerub'ar Skitterer 23819
+grizzly furbolg direfurbolg/furbolg  # Frostpaw Warrior 23774
+grizzly furbolgshaman direfurbolg/furbolg  # Frostpaw Shaman 23774
+zangarmarsh silithidwasp firefly/silithidwasp  # Umbraglow Stinger 18722
+underbog silithidwasp firefly/silithidwasp  # Lykul Wasp 18722
+borean zombie taunka/zombie  # Risen Longrunner 23173
+borean apparition vengefultaunka/zombie  # Vengeful Taunka Spirit 26702
+# The rest of the mobs, each set beside its picture (2026-12-31).
+utgardepinnacle abomination scourgehulk  # Scourge Hulk 12818
+culling abomination scourgehulk  # Patchwork Construct 25282
+hyjalsummit abomination scourgehulk  # Abomination 12818
+stratholmeliving abomination bilespewer  # Bile Spewer 9760
+stratholmedead abomination bilespewer  # Bile Spewer 9760
+razorfendowns abomination glutton  # Glutton 7864
+hallsofreflection abomination lumberingabomination  # Lumbering Abomination 30503
+icecrowncitadel abomination lumberingabomination  # Blighted Abomination 15961
+zuldrak abomination putridabomination  # Putrid Abomination 16159
+haunted abomination plaguespreader  # Plague Spreader 519
+culling abomspewer bilegolem  # Bile Golem 25281
+stratholmedead abomspewer venombelcher  # Venom Belcher 12819
+borean airelemental enragedtempest  # Enraged Tempest 5187
+thousandneedles airelemental swirlingvortex  # Swirling Vortex 8549
+desert airelemental swirlingvortex  # Gusting Vortex 8715
+silithus airelemental swirlingvortex  # Dust Stormer 8715
+nagrand airelemental swirlingvortex  # Dust Howler 14503
+desolace airelemental whirlwindshredder  # Whirlwind Shredder 11374
+dragonblight airelemental whirlwindshredder  # Whispering Wind 8716
+wintergrasp airelemental whirlwindshredder  # Whispering Wind 8716
+ahnkahet airelemental whirlwindshredder  # Bound Air Elemental 8714
+forgeofsouls apparition spitefulapparition  # Spiteful Apparition 1126
+eversong apparition angershade  # Angershade 4870
+ghostlands apparition phantasmalseeker  # Phantasmal Seeker 4629
+terokkar arakkoa shienortalonite  # Shienor Talonite 17006
+shadowmoon arakkoa darkconclavetalonite  # Dark Conclave Talonite 20278
+bladesedge arakkoa grishnafalconwing  # Grishna Falconwing 18485
+sethekk arakkoamage sethekkoracle  # Sethekk Oracle 17865
+hellfire arakkoamage haaleshiwindwalker  # Haal'eshi Windwalker 17005
+bladesedge arakkoamage ancientravenpriest  # Ancient Raven-Priest 21141
+blacktemple arcaneguard promenadesentinel  # Promenade Sentinel 21460
+eversong arcaneguard arcanepatroller  # Arcane Patroller 16350
+ghostlands arcaneguard arcanereaver  # Arcane Reaver 16347
+sunwell arcaneguard sunbladeprotector  # Sunblade Protector 23240
+hyjalsummit banshee bansheebanshee  # Banshee 8783
+tirisfal banshee wailingancestor  # Wailing Ancestor 10752
+stratholmedead banshee wailingancestor  # Shrieking Banshee 10728
+zuldrak banshee bansheesoulclaimer  # Banshee Soulclaimer 26404
+moonwood banshee highborneapparition  # Highborne Apparition 10702
+cove banshee highborneapparition  # Highborne Apparition 10702
+ghostlands banshee highborneapparition  # Wailer 10750
+jungle basilisk ironjawbasilisk  # Ironjaw Basilisk 2174
+canyons basilisk ironjawbasilisk  # Blackened Basilisk 2173
+zuldrak basilisk ironjawbasilisk  # Lurking Basilisk 2076
+uldaman basilisk jadespinebasilisk  # Jadespine Basilisk 4486
+blastedlands basilisk redstonecrystalhide  # Redstone Crystalhide 798
+zulfarak basilisk redstonecrystalhide  # Sul'lithuz Broodling 1075
+thousandneedles basilisk saltstonecrystalhide  # Saltstone Crystalhide 12341
+desolace basilisk gritjawbasilisk  # Gritjaw Basilisk 1074
+desert basilisk glasshidegazer  # Glasshide Gazer 7344
+epl bat noxiousplaguebat  # Noxious Plaguebat 7896
+razorfenkraul bat noxiousplaguebat  # Kraul Bat 1955
+uldaman bat noxiousplaguebat  # Shrike Bat 1954
+draktharon bat noxiousplaguebat  # Drakkari Bat 1955
+howlingfjord bat darkclawbat  # Darkclaw Bat 11032
+zulgurub bat darkclawbat  # Bloodseeker Bat 14562
+tirisfal bat vampiricduskbat  # Vampiric Duskbat 8808
+shadowfang bat vampiricduskbat  # Vile Bat 8808
+zuldrak bat zuldrakbat  # Zul'Drak Bat 16053
+naxxramas bat noxiousplaguebat  # Plagued Bat 1954
+eversong bat darkclawbat  # Mistbat 14562
+ghostlands bat darkclawbat  # Vampiric Mistbat 3956
+karazhan bat noxiousplaguebat  # Shadowbat 1954
+lochmodan bear elderblackbear  # Elder Black Bear 707
+dunmorogh bear iceclawbear  # Ice Claw Bear 8840
+forest bear iceclawbear  # Ironfur Bear 3201
+oldhillsbrad bear iceclawbear  # Vicious Gray Bear 1007
+plains bear youngforestbear  # Young Forest Bear 1006
+silverpine bear youngforestbear  # Ferocious Grizzled Bear 1006
+darkshore bear youngforestbear  # Thistle Bear 1006
+howlingfjord bear youngforestbear  # Rabid Brown Bear 21635
+grizzly bear youngforestbear  # Grizzly Bear 21635
+moonwood bear ashenvalebear  # Ashenvale Bear 820
+snow bear shardtoothbear  # Shardtooth Bear 865
+dragonblight bear shardtoothbear  # Arctic Grizzly 10618
+bloodmyst bear youngforestbear  # Grizzled Brown Bear 14316
+dunmorogh boar cragboar  # Crag Boar 607
+redridge boar greatgoretusk  # Great Goretusk 3035
+lochmodan boar greatgoretusk  # Mangy Mountain Boar 3027
+blastedlands boar greatgoretusk  # Ashmane Boar 3026
+mulgore boar greatgoretusk  # Bristleback Battleboar 6807
+plains boar stonetuskboar  # Stonetusk Boar 503
+durotar boar stonetuskboar  # Elder Mottled Boar 193
+westfall boar younggoretusk  # Young Goretusk 8871
+teldrassil boar younggoretusk  # Young Thistle Boar 8869
+serpentshrine boglurker serpentshrinelurker  # Serpentshrine Lurker 20560
+zangarmarsh bogstrok bogstrokclacker  # Bogstrok Clacker 17101
+icecrowncitadel bonyconstruct deathboundward/brute  # Deathbound Ward 30459
+maraudon borer deepborer  # Deep Borer 12333
+blackrockdepths borer dredgeworm  # Dredge Worm 8182
+silithus borer dredgestriker  # Dredge Striker 15386
+ragefire borer dredgeworm  # Earthborer 11010
+sunkentemple borer murkworm  # Murk Worm 7549
+shadowmoon broken ashtonguewarrior  # Ashtongue Warrior 20333
+hellfire broken dreghoodbrute  # Dreghood Brute 17823
+steamvault broken dreghoodslave  # Dreghood Slave 17691
+underbog broken murkbloodspearman  # Murkblood Spearman 17757
+slavepens broken wastewalkerworker  # Wastewalker Worker 18301
+blacktemple broken ashtonguestalker  # Ashtongue Stalker 21442
+serpentshrine broken greyhearttechnician  # Greyheart Technician 20639
+shadowmoon brokenseer ashtongueshaman  # Ashtongue Shaman 20334
+hellfire brokenseer dreghoodgeomancer  # Dreghood Geomancer 17824
+terokkar brokenseer wrektseer  # Wrekt Seer 17973
+blacktemple brokenseer ashtonguemystic  # Ashtongue Mystic 21116
+serpentshrine brokenseer greyheartshieldbearer  # Greyheart Shield-Bearer 20636
+forgeofsouls brute spectralwarden  # Spectral Warden 30283
+haunted brute skeletalhorror  # Skeletal Horror 9786
+plague brute skeletalexecutioner  # Skeletal Executioner 11401
+stratholmeliving brute skeletalexecutioner  # Skeletal Berserker 9784
+stratholmedead brute skeletalexecutioner  # Skeletal Berserker 9784
+crystalsong brute skeletalwoodcutter  # Skeletal Woodcutter 11078
+utgardepinnacle brute skeletalwoodcutter  # Mindless Servant 7869
+badlands canyonwolf cragcoyote  # Crag Coyote 161
+mulgore canyonwolf cragcoyote  # Prairie Wolf 1100
+durotar centaur kolkardrudge  # Kolkar Drudge 9442
+thousandneedles centaur galakwrangler  # Galak Wrangler 9414
+desolace centaur gelkisstamper  # Gelkis Stamper 9422
+barrens centaurbrute galakmauler  # Galak Mauler 9417
+thousandneedles centaurbrute galakmauler  # Galak Mauler 9417
+barrens centaurcaster kolkarstormer  # Kolkar Stormer 9443
+thousandneedles centaurcaster galakwindchaser  # Galak Windchaser 9412
+desolace centaurcaster galakwindchaser  # Gelkis Windchaser 9423
+canyons chimaera fledglingchimaera  # Fledgling Chimaera 8015
+cove chimaera fledglingchimaera  # Mistwing Rogue 12682
+snow chimaera chillwindravager  # Chillwind Ravager 10809
+howlingfjord chimaera chillwindravager  # Frostwing Chimaera 10808
+terokkar clefthoof decrepitclefthoof  # Decrepit Clefthoof 19582
+sunwell corehound cataclysmhound  # Cataclysm Hound 14173
+swamp crab siltcrawler  # Silt Crawler 9571
+azuremyst crab siltcrawler  # Skittering Crawler 641
+moonwood crab spinedcrawler  # Spined Crawler 1001
+desolace crab spinedcrawler  # Enraged Reef Crawler 1001
+blackfathom crab spinedcrawler  # Snapping Crustacean 1001
+borean crab spinedcrawler  # Landing Crawler 999
+howlingfjord crab spinedcrawler  # Fjord Crawler 22458
+darkshore crab tidecrawler  # Tide Crawler 979
+durotar crab surfcrawler  # Surf Crawler 1938
+wailingcaverns crocolisk deviatecrocolisk  # Deviate Crocolisk 2996
+netherstorm crocolisk deviatecrocolisk  # Barbscale Crocolisk 2850
+wetlands crocolisk wetlandscrocolisk  # Wetlands Crocolisk 1036
+barrens crocolisk dreadmawcrocolisk  # Dreadmaw Crocolisk 1250
+durotar crocolisk dreadmawcrocolisk  # Dreadmaw Crocolisk 1250
+sholazar crocolisk dreadmawcrocolisk  # Mangal Crocolisk 15145
+blackmorass crocolisk dreadmawcrocolisk  # Darkwater Crocolisk 18417
+zulaman crocolisk dreadmawcrocolisk  # Amani Crocolisk 834
+zulgurub crocolisk dreadmawcrocolisk  # Zulian Crocolisk 833
+lochmodan crocolisk lochcrocolisk  # Loch Crocolisk 1034
+swamp crocolisk lochcrocolisk  # Sawtooth Crocolisk 807
+dustwallow crocolisk lochcrocolisk  # Drywallow Snapper 814
+azjolnerub cryptfiend anubarcryptfiend  # Anub'ar Crypt Fiend 23102
+razorfendowns cryptfiend tombfiend  # Tomb Fiend 6842
+stratholmedead cryptfiend tombfiend  # Crypt Crawler 6841
+epl cryptfiend cryptslayer  # Crypt Slayer 9758
+naxxramas cryptfiend tombfiend  # Crypt Reaver 15941
+felwood deadfurbolg deadwoodavenger  # Deadwood Avenger 2003
+stratholmedead deathknight risenchampion/ghoul  # Risen Champion 24996
+sunwell deathwatcher chaosgazer  # Chaos Gazer 23266
+sunwell doomguard apocalypseguard  # Apocalypse Guard 20919
+blacktemple doomguard illidarifearbringer  # Illidari Fearbringer 18753
+zulaman dragonhawk amanidragonhawk  # Amani Dragonhawk 17547
+eversong dragonhawk crazeddragonhawk  # Crazed Dragonhawk 17545
+ghostlands dragonhawk crazeddragonhawk  # Crazed Dragonhawk 17545
+tempestkeep dragonhawk phoenixhawk  # Phoenix-Hawk 19299
+peaks dragonspawn flamescaledragonspawn  # Flamescale Dragonspawn 2554
+dustwallow dragonspawn flamescaledragonspawn  # Firemane Scout 143
+upperblackrock dragonspawn flamescaledragonspawn  # Rage Talon Dragonspawn 2554
+blackwinglair dragonspawn flamescaledragonspawn  # Death Talon Seether 12893
+cove dragonspawn bluedragonspawn  # Blue Dragonspawn 196
+hinterlands dragonspawn verdantinetreewarder  # Verdantine Tree Warder 625
+swamp dragonspawn verdantinetreewarder  # Elder Dragonkin 625
+moonwood dragonspawn verdantinetreewarder  # Emeraldon Tree Warder 625
+forest dragonspawn verdantinetreewarder  # Jademir Tree Warder 625
+nexus dragonspawn azurewarder  # Azure Warder 25251
+wetlands dragonspawn reddragonspawn  # Red Dragonspawn 363
+blacktemple dragonturtle leviathanakumei  # Leviathan 17528
+crystalsong drake crystalwyrm  # Crystal Wyrm 24176
+nexus drake azureskyrazor  # Azure Skyrazor 28080
+oculus drake azureskyrazor  # Azure Ring Guardian 28080
+draktharon drakkari drakkariguardian  # Drakkari Guardian 27077
+gundrak drakkari drakkarilancer  # Drakkari Lancer 27050
+zuldrak drakkari drakkariskullcrusher  # Drakkari Skullcrusher 27253
+dragonblight drakkari tormenteddrakkari  # Tormented Drakkari 24443
+gundrak drakkarioracle drakkarifireweaver  # Drakkari Fire Weaver 27047
+draktharon drakkarioracle drakkarishaman  # Drakkari Shaman 24443
+zuldrak drakkarioracle priestofrhunok  # Priest of Rhunok 27876
+upperblackrock drakonid chromaticeliteguard  # Chromatic Elite Guard 10116
+hellfire dreadlord dreadcaller  # Dreadcaller 8610
+shadowmoon dreadlord dreadcaller  # Dreadwarden 8611
+stormpeaks eagle stormcresteagle/eagle  # Stormcrest Eagle 26466
+sholazar eagle goretalonroc/eagle  # Goretalon Roc 22321
+howlingfjord eagle fjordhawk/eagle  # Fjord Hawk 22633
+razorfenkraul earthcaller razorfenearthbreaker  # Razorfen Earthbreaker 4647
+durotar earthcaller razormanedustrunner  # Razormane Dustrunner 6088
+razorfendowns earthcaller razormanedustrunner  # Death's Head Necromancer 11381
+barrens earthcaller bristlebackgeomancer  # Bristleback Geomancer 6091
+mulgore earthcaller bristlebackgeomancer  # Bristleback Shaman 6090
+grizzly earthen earthenwarrior  # Earthen Warrior 26091
+stormpeaks earthen earthenwarder  # Earthen Warder 26093
+arcatraz eredar eredarsouleater  # Eredar Soul-Eater 19950
+manatombs ethereal etherealcryptraider  # Ethereal Crypt Raider 20466
+magisters ethereal etherealcryptraider  # Ethereum Smuggler 20419
+karazhan ethereal etherealcryptraider  # Ethereal Thief 19097
+netherstorm ethereal zaxxisraider  # Zaxxis Raider 19650
+arcatraz ethereal zaxxisraider  # Ethereum Slayer 19889
+bladesedge etherealcaster bashirarcanist  # Bash'ir Arcanist 20989
+terokkar etherealcaster etherealarcanist  # Ethereal Arcanist 21113
+manatombs etherealcaster etherealarcanist  # Ethereal Spellbinder 20986
+arcatraz etherealcaster ethereumwavecaster  # Ethereum Wave-Caster 21021
+naxxramas eyetentacle eyestalk  # Eye Stalk 15788
+ulduar faceless facelesshorror  # Faceless Horror 28844
+blastedlands felguard felguardelite  # Felguard Elite 7970
+moonwood felguard roamingfelguard  # Roaming Felguard 5048
+felwood felguard roamingfelguard  # Jaedenar Legionnaire 9129
+bloodfurnace felguard roamingfelguard  # Felguard Brute 9129
+blacktemple felguard roamingfelguard  # Illidari Centurion 18251
+shadowlab felguard feloverseer  # Fel Overseer 18193
+desolace felguard doomwardercaptain  # Doomwarder Captain 9015
+hellfire felguard doomwardercaptain  # Forge Camp Legionnaire 18832
+bladesedge felhound felhounddefender/imp  # Felhound Defender 16480
+ramparts felorc bonechewerravener  # Bonechewer Ravener 17049
+hellfire felorc bonechewerscavenger  # Bonechewer Scavenger 18855
+shadowmoon felorc shadowmoonslayer  # Shadowmoon Slayer 20800
+shatteredhalls felorc shatteredhandbrawler  # Shattered Hand Brawler 16577
+blacktemple felorc bonechewertaskmaster  # Bonechewer Taskmaster 21538
+ramparts felorccaster bleedinghollowdarkcaster  # Bleeding Hollow Darkcaster 17044
+shatteredhalls felorccaster shadowmoondarkcaster  # Shadowmoon Darkcaster 17189
+shadowmoon felorccaster shadowmoondarkweaver  # Shadowmoon Darkweaver 20798
+desert fencreeper thistleshrubdewcollector  # Thistleshrub Dew Collector 3386
+maraudon fencreeper thistleshrubdewcollector  # Cavern Lurker 3386
+howlingfjord fencreeper thornvinecreeper  # Thornvine Creeper 1086
+swamp fencreeper tangledhorror  # Tangled Horror 697
+dustwallow fencreeper tangledhorror  # Withervine Rager 697
+slavepens fenray coilfangray  # Coilfang Ray 20098
+icecrown fleshgiant lumberingatrocity  # Lumbering Atrocity 7858
+naxxramas fleshgiant bilespewer  # Sludge Belcher 15962
+eversong foresttroll amaniberserker  # Amani Berserker 17303
+ghostlands foresttroll amaniberserker  # Shadowpine Catlord 592
+hinterlands foresttrollaxe vilebranchaxethrower  # Vilebranch Axe Thrower 28243
+ghostlands foresttrollaxe shadowpineheadhunter  # Shadowpine Headhunter 298
+eversong foresttrollaxe amaniaxethrower  # Amani Axe Thrower 17302
+eversong foresttrollhexer amanishadowpriest  # Amani Shadowpriest 17304
+ghostlands foresttrollhexer amanishadowpriest  # Shadowpine Hexxer 590
+ulduar frayer guardianlasher  # Guardian Lasher 19775
+nexus frayer crystallinefrayer  # Crystalline Frayer 25570
+dragonblight frostgiant crystallineicegiant  # Crystalline Ice Giant 12815
+darkshore frostsaber moonstalker  # Moonstalker 321
+shadowmoon frostsaber moonstalker  # Blackwind Sabercat 20424
+teldrassil frostsaber nightsaber  # Nightsaber 6805
+dunmorogh frostsaber snowleopard  # Snow Leopard 954
+zuldrak frostsaber snowleopard  # Male Frost Leopard 26165
+ahnkahet fungalgiant savagecavebeast  # Savage Cave Beast 26948
+serpentshrine fungalgiant underbogcolossus  # Underbog Colossus 20812
+darkshore furbolg blackwoodwarrior  # Blackwood Warrior 1011
+moonwood furbolg foulwealdwarrior  # Foulweald Warrior 6824
+teldrassil furbolg gnarlpinewarrior  # Gnarlpine Warrior 6800
+snow furbolg winterfalldenwatcher  # Winterfall Den Watcher 6828
+cove furbolg timbermawursa  # Timbermaw Ursa 6746
+felwood furbolg timbermawursa  # Deadwood Den Watcher 6825
+azuremyst furbolg blackwoodwarrior  # Bristlelimb Ursa 5773
+bloodmyst furbolg blackwoodwarrior  # Bristlelimb Warrior 5773
+teldrassil furbolgshaman gnarlpineshaman  # Gnarlpine Shaman 897
+cove furbolgshaman timbermawshaman  # Timbermaw Shaman 2000
+darkshore furbolgshaman blackwoodtotemic  # Blackwood Totemic 6821
+moonwood furbolgshaman blackwoodtotemic  # Foulweald Totemic 6821
+snow furbolgshaman blackwoodtotemic  # Winterfall Shaman 6830
+azuremyst furbolgshaman blackwoodtotemic  # Bristlelimb Windcaller 6821
+bloodmyst furbolgshaman blackwoodtotemic  # Bristlelimb Shaman 6822
+bladesedge ganarg felhounddefender/imp  # Gan'arg Underling 16480
+netherstorm ganarg ganargengineer  # Gan'arg Engineer 19189
+hellfire ganarg ganargservant  # Gan'arg Servant 18288
+mechanar ganarg ganargservant  # Mechanar Tinkerer 18288
+shadowmoon ganarg ganargtechnician  # Gan'arg Technician 18817
+icecrowncitadel gargoyle spiregargoyle  # Spire Gargoyle 14696
+epl gargoyle putridgargoyle  # Putrid Gargoyle 7854
+stratholmedead gargoyle putridgargoyle  # Rockwing Gargoyle 7533
+borean gargoyle putridgargoyle  # En'kilah Gargoyle 17311
+dragonblight gargoyle putridgargoyle  # Frenzied Gargoyle 17311
+pitofsaron gargoyle putridgargoyle  # Stonespine Gargoyle 30403
+hyjalsummit gargoyle putridgargoyle  # Gargoyle 17311
+ghostlands gargoyle putridgargoyle  # Stonewing Slayer 7533
+icecrown gargoyle iceskinsentry  # Iceskin Sentry 26804
+naxxramas geist maraudinggeist  # Marauding Geist 25627
+dragonblight geist vengefulgeist  # Vengeful Geist 24579
+utgardekeep geist vengefulgeist  # Frenzied Geist 25402
+zuldrak geist maraudinggeist  # Blight Geist 25664
+pitofsaron geist maraudinggeist  # Geist Ambusher 26577
+icecrowncitadel geist maraudinggeist  # Vengeful Fleshreaper 26577
+haunted ghoul flesheater  # Flesh Eater 987
+westfall ghoul rottenghoul  # Rotten Ghoul 646
+stratholmeliving ghoul rottenghoul  # Plague Ghoul 559
+stratholmedead ghoul rottenghoul  # Plague Ghoul 559
+sholazar ghoul rottenghoul  # Snowblind Ghoul 22496
+eversong ghoul rottenghoul  # Rotlimb Marauder 137
+plague ghoul searingghoul  # Searing Ghoul 414
+icecrown ghoul searingghoul  # Decomposed Ghoul 414
+epl ghoul cannibalghoul  # Cannibal Ghoul 10626
+razorfendowns ghoul cannibalghoul  # Boneflayer Ghoul 1065
+crypt ghoul cannibalghoul  # Diseased Ghoul 519
+hyjalsummit ghoul cannibalghoul  # Ghoul 571
+forest giant landwalker  # Land Walker 10037
+desert giant dunesmasher  # Dune Smasher 6910
+cove giant cliffwalker  # Cliff Walker 12813
+maraudon giant primordialbehemoth  # Primordial Behemoth 12309
+snow giant crystallineicegiant  # Frostmaul Giant 6209
+sholazar giraffe longneckgrazergiraffe  # Longneck Grazer 25121
+wetlands gnoll mosshidefenrunner  # Mosshide Fenrunner 714
+forest gnoll mosshidefenrunner  # Woodpaw Reaver 10795
+westfall gnoll riverpawmongrel  # Riverpaw Mongrel 383
+silverpine gnoll rothidegladerunner  # Rot Hide Gladerunner 848
+hillsbrad gnoll mudsnoutgnoll  # Mudsnout Gnoll 10643
+mulgore gnoll mudsnoutgnoll  # Palemane Tanner 550
+ghostlands gnoll rothidegladerunner  # Blackpaw Gnoll 848
+wetlands gnollbrute mosshidebrute  # Mosshide Brute 3196
+forest gnollbrute mosshidebrute  # Woodpaw Alpha 10793
+westfall gnollbrute riverpawtaskmaster  # Riverpaw Taskmaster 376
+redridge gnollbrute shadowhidewarrior  # Shadowhide Warrior 662
+forest gnollmystic woodpawmystic  # Woodpaw Mystic 10794
+redridge gnollmystic redridgemystic  # Redridge Mystic 10789
+silverpine gnollmystic woodpawmystic  # Rot Hide Mystic 10854
+ghostlands gnollmystic woodpawmystic  # Blackpaw Shaman 10854
+gnomeregan gnometank irradiatedmechanotank  # Irradiated Mechano-Tank 29115
+stormpeaks goblin goblinsapper  # Goblin Sapper 26250
+cave goblin goblinengineer  # Goblin Engineer 7109
+borean goblin goblinsiegeengineer  # Goblin Siege Engineer 23044
+canyons goblin venturecologger  # Venture Co. Logger 7228
+jungle goblin venturecominer  # Venture Co. Miner 7201
+azuremyst goblin venturecosaboteur  # Venture Co. Saboteur 16952
+grizzly goblin venturecostraggler  # Venture Co. Straggler 7196
+barrens goblin venturecologger  # Venture Co. Worker 7247
+mulgore goblin venturecologger  # Venture Co. Worker 7247
+cave goblincaster goblinengineergoblincaster  # Goblin Engineer 7109
+canyons goblincaster venturecodeforester  # Venture Co. Deforester 7226
+azuremyst goblincaster venturecogemologist  # Venture Co. Gemologist 16950
+jungle goblincaster venturecotinkerer  # Venture Co. Tinkerer 7204
+sholazar gorilla hardknuckleforager  # Hardknuckle Forager 26583
+forest gorilla groddocape  # Groddoc Ape 3186
+crater gorilla ungorostomper  # Un'Goro Stomper 5294
+sholazar gorloc sparktouchedwarrior  # Sparktouched Warrior 22607
+borean gorloc gorlocsteambelcher  # Gorloc Steam Belcher 23321
+maraudon grub vilelarva  # Vile Larva 12346
+barrens grub silithidgrub  # Silithid Grub 7572
+sunkentemple grub slimemaggot  # Slime Maggot 7571
+naxxramas grub rottingmaggot  # Rotting Maggot 15554
+ahnruins grub rottingmaggot  # Hive'Zara Larva 15554
+zulaman gurubashaxe amanishiaxethrower  # Amani'shi Axe Thrower 22273
+zulaman gurubashi amanishitribesman  # Amani'shi Tribesman 22271
+thousandneedles harpy screechingharpy  # Screeching Harpy 1352
+mulgore harpy windfurymatriarch  # Windfury Matriarch 10869
+dragonblight harpy windfurymatriarch  # Coldwind Witch 23912
+canyons harpy bloodfuryharpy  # Bloodfury Harpy 3022
+forest harpy northspringharpy  # Northspring Harpy 10872
+durotar harpy dustwindharpy  # Dustwind Harpy 3012
+mulgore harpycaster windfurysorceress  # Windfury Sorceress 1255
+forest harpycaster northspringwindcaller  # Northspring Windcaller 1352
+thousandneedles harpycaster screechingwindcaller  # Screeching Windcaller 10876
+canyons harpycaster bloodfurywindcaller  # Bloodfury Windcaller 10282
+durotar harpycaster dustwindstormwitch  # Dustwind Storm Witch 6815
+stormpeaks harpycaster dustwindstormwitch  # Frostfeather Witch 26552
+westfall harvestgolem harvestwatcherharvestgolem  # Harvest Watcher 378
+bladesedge helboar shardhideboar  # Shard-Hide Boar 20831
+shadowmoon helboar domesticatedfelboar  # Domesticated Felboar 20146
+howlingfjord hippogryph spottedhippogryph  # Spotted Hippogryph 10891
+cove hippogryph thunderheadhippogryph  # Thunderhead Hippogryph 6757
+jungle hobgoblin venturecoforeman  # Venture Co. Foreman 7196
+mulgore hobgoblin venturecotaskmaster  # Venture Co. Taskmaster 7246
+sunwell homunculus volatilefelfirefiend  # Volatile Felfire Fiend 19611
+sholazar hydra bittertidehydra  # Bittertide Hydra 2837
+maraudon hydra thessalahydra  # Thessala Hydra 6737
+desert hyena blisterpawhyena  # Blisterpaw Hyena 1536
+thousandneedles hyena pesterhidehyena  # Pesterhide Hyena 2713
+blastedlands hyena starvingsnickerfang  # Starving Snickerfang 8050
+desolace hyena starvingsnickerfang  # Magram Bonepaw 2716
+barrens hyena hecklefanghyena  # Hecklefang Hyena 2710
+diremaulnorth hyena hecklefanghyena  # Gordok Mastiff 12966
+borean iceelemental frozenelemental  # Frozen Elemental 22249
+dragonblight iceelemental frozenelemental  # Crystalline Ice Elemental 23349
+grizzly iceelemental frozenelemental  # Iceshard Elemental 22249
+ulduar iceelemental frozenelemental  # Winter Rumbler 23348
+maraudon imp poisonsprite  # Poison Sprite 2452
+durotar imp vilefamiliar  # Vile Familiar 1185
+darkshore imp wildgrell  # Wild Grell 1015
+diremauleast imp wildgrell  # Wildspawn Imp 911
+teldrassil imp grell  # Grell 6806
+zulgurub imp grell  # Mad Servant 6811
+grizzly irondwarf ironrunesmith  # Iron Rune-Smith 25748
+hallsofstone irondwarf ironrunesmith  # Dark Rune Warrior 25994
+hallsoflightning irondwarf ironrunesmith  # Stormforged Tactician 25759
+stormpeaks irondwarf ironrunesmith  # Stormforged Raider 26213
+hallsoflightning irongiant stormforgedgiant  # Stormforged Giant 27092
+grizzly ironrunner ironruneshaper  # Iron Rune-Shaper 25748
+hallsofstone ironrunner darkrunestormcaller  # Dark Rune Stormcaller 25987
+ulduar ironrunner darkrunestormcaller  # Dark Rune Acolyte 25990
+howlingfjord ironrunner ironruneshaper  # Iron Rune Binder 25757
+stormpeaks ironrunner ironruneshaper  # Stormforged Magus 26220
+hallsoflightning ironrunner ironruneshaper  # Stormforged Runeshaper 25756
+canyons jadeooze sapbeast  # Sap Beast 358
+shatteredhalls jadeooze sapbeast  # Creeping Ooze 358
+mulgore kodo kodobull  # Kodo Bull 1230
+desolace kodo kodobull  # Aged Kodo 1308
+diremauleast lasher whiplasher  # Whip Lasher 12962
+crater lasher bloodpetalflayer  # Bloodpetal Flayer 11635
+wailingcaverns lasher deviatelasher  # Deviate Lasher 8172
+maraudon leafent corruptforceofnature  # Corrupt Force of Nature 9593
+badlands lion ridgestalkerpatriarch  # Ridge Stalker Patriarch 917
+badlands lioness ridgestalkerpatriarch  # Ridge Huntress 1055
+zangarmarsh lostone feralfenhunter  # Feralfen Hunter 18423
+nagrand lostone windyreedwretch  # Windyreed Wretch 18350
+lochmodan spiderlurker clifflurker  # Cliff Lurker 827
+silverpine spiderlurker clifflurker  # Moss Stalker 827
+cove spiderlurker clifflurker  # Timberweb Recluse 8014
+ghostlands lynx ghostclawlynx  # Ghostclaw Lynx 16245
+eversong lynx springpawstalker  # Springpaw Stalker 15506
+dragonblight magnataur magnataurpatriarch  # Magnataur Patriarch 24857
+borean magnataur magnataurhuntress  # Magnataur Huntress 24848
+dustwallow makrura muckshellscrabbler  # Muckshell Scrabbler 2600
+cove makrura arkkoranclacker  # Arkkoran Clacker 2599
+desolace makrura drysnappincer  # Drysnap Pincer 3214
+cove makrurabrute makrinnirazorclaw  # Makrinni Razorclaw 1247
+dustwallow makrurabrute muckshellrazorclaw  # Muckshell Razorclaw 1817
+zuldrak mammoth enragedmammoth  # Enraged Mammoth 27270
+sholazar mammoth shattertuskmammoth  # Shattertusk Mammoth 26423
+dragonblight mammoth enragedmammoth  # Emaciated Mammoth 27275
+stormpeaks mammoth enragedmammoth  # Stoic Mammoth 27265
+netherstorm manawyrm phasehunter  # Phase Hunter 19435
+serpentshrine marshstrider coilfangstrider  # Coilfang Strider 18194
+ulduar mechagnome clockworksapper  # Clockwork Sapper 26474
+shadowlab minion skeletalhorror  # Tortured Skeleton 9786
+naxxramas minion skeletalhorror  # Skeletal Smith 26563
+westfall minion skeletalminer  # Skeletal Miner 11402
+borean minion skeletalminer  # Brittle Skeleton 11402
+diremaulwest minion rottinghighborne  # Rotting Highborne 14391
+stratholmeliving minion rottinghighborne  # Skeletal Guardian 9789
+stratholmedead minion rottinghighborne  # Skeletal Guardian 9789
+eversong minion rottinghighborne  # Plaguebone Pillager 9785
+razorfendowns minion skeletalwoodcutter  # Splinterbone Skeleton 7550
+karazhan minion skeletalwoodcutter  # Skeletal Waiter 7550
+tirisfal minion rattlecageskeleton  # Rattlecage Skeleton 11400
+plague minion rattlecageskeleton  # Skeletal Acolyte 9790
+mechanar moarg mechanarwrecker  # Mechanar Wrecker 18647
+tempestkeep moarg crystalcoremechanic  # Crystalcore Mechanic 19254
+hellfire moarg moargoverseer  # Mo'arg Overseer 18368
+nagrand moarg moargoverseer  # Mo'arg Engineer 18646
+netherstorm moarg moargoverseer  # Mo'arg Warp-Master 18646
+shadowmoon moarg moargoverseer  # Mo'arg Weaponsmith 18368
+darkshore moonkin ragingmoonkin  # Raging Moonkin 12237
+epl mosscannibal mossflayershadowhunter  # Mossflayer Shadowhunter 10438
+netherstorm moth shimmerwingmoth  # Shimmerwing Moth 19771
+bloodmyst moth shimmerwingmoth  # Royal Blue Flutterer 17711
+borean moth bloodsporemoth  # Bloodspore Moth 23316
+azuremyst moth valemoth  # Vale Moth 17574
+tirisfal murloc vilefinmuckdweller  # Vile Fin Muckdweller 346
+jungle murloc vilefinmuckdweller  # Murkgill Warrior 5243
+dustwallow murloc vilefinmuckdweller  # Mirefin Muckdweller 478
+howlingfjord murloc vilefinmuckdweller  # Unstable Mur'ghoul 5243
+serpentshrine murloc vilefinmuckdweller  # Tidewalker Warrior 5243
+bloodmyst murloc blacksiltshorestriker  # Blacksilt Shorestriker 6759
+eversong murloc grimscaleforager  # Grimscale Forager 1005
+slavepens naga coilfangdefender  # Coilfang Defender 18387
+steamvault naga coilfangmyrmidon  # Coilfang Myrmidon 18389
+shadowmoon naga coilskarmyrmidon  # Coilskar Myrmidon 19364
+zangarmarsh naga darkcrestslaver  # Darkcrest Slaver 17951
+underbog naga wrathfinwarrior  # Wrathfin Warrior 18401
+blackfathom naga blackfathommyrmidon  # Blackfathom Myrmidon 4762
+arathi naga daggerspineraider  # Daggerspine Raider 11254
+hillsbrad naga daggerspineraider  # Daggerspine Shorestalker 4763
+moonwood naga wrathtailmyrmidon  # Wrathtail Myrmidon 6747
+desolace naga wrathtailmyrmidon  # Slitherblade Myrmidon 6748
+cove naga wrathtailmyrmidon  # Spitelash Myrmidon 11265
+jungle naga nagaexplorer  # Naga Explorer 4923
+darkshore naga nagaexplorer  # Stormscale Myrmidon 4036
+blacktemple naga coilskarwrangler  # Coilskar Wrangler 21165
+azuremyst naga blackfathommyrmidon  # Wrathscale Myrmidon 5028
+slavepens nagacaster coilfangenchantress  # Coilfang Enchantress 18386
+steamvault nagacaster coilfangsorceress  # Coilfang Sorceress 18396
+blacktemple nagacaster coilskarseacaller  # Coilskar Sea-Caller 21162
+shadowmoon nagacaster coilskarsiren  # Coilskar Siren 19365
+zangarmarsh nagacaster coilskarsiren  # Darkcrest Sorceress 17952
+underbog nagacaster nagaexplorer  # Wrathfin Sentry 18400
+darkshore nagacaster wrathtailpriestess  # Wrathtail Priestess 6749
+moonwood nagacaster wrathtailpriestess  # Wrathtail Priestess 6749
+desolace nagacaster wrathtailpriestess  # Slitherblade Sea Witch 6749
+cove nagacaster wrathtailpriestess  # Spitelash Siren 11266
+arathi nagacaster daggerspinesorceress  # Daggerspine Sorceress 5765
+blackfathom nagacaster daggerspinesorceress  # Blackfathom Sea Witch 4982
+bloodmyst nagacaster bloodcursednaga  # Bloodcursed Naga 11263
+azuremyst nagacaster wrathscalesiren  # Wrathscale Siren 4972
+zuldrak nerubian hatharnecromagus  # Hath'ar Necromagus 25267
+icecrown nerubian forgottendepthsslayer  # Forgotten Depths Slayer 26945
+trialcrusader nerubian forgottendepthsslayer  # Nerubian Burrower 29325
+ahnkahet nerubian ahnkaharslasher  # Ahn'kahar Slasher 27324
+dragonblight nerubian hatharnecromagus  # Anub'ar Slayer 25239
+bladesedge netherray aetherray  # Aether Ray 21282
+shadowmoon netherray netherskate  # Netherskate 20596
+epl nightwing vampiricduskbat  # Monstrous Plaguebat 7897
+lochmodan ogre mogroshogre  # Mo'grosh Ogre 1122
+badlands ogre mogroshogre  # Dustbelcher Ogre 10704
+desert ogre mogroshogre  # Dunemaul Enforcer 11544
+diremauleast ogre gordokbrute  # Gordok Brute 12473
+diremaulnorth ogre gordokbrute  # Gordok Brute 12473
+deadwind ogre deadwindbrute  # Deadwind Brute 11533
+forest ogre deadwindbrute  # Gordunni Brute 11554
+zangarmarsh ogre deadwindbrute  # Ango'rosh Ogre 11559
+terokkar ogre deadwindbrute  # Gordunni Back-Breaker 11536
+blastedlands ogre dreadmaulogre  # Dreadmaul Ogre 14402
+peaks ogre firegutogre  # Firegut Ogre 11549
+alterac ogremage crushridgemage  # Crushridge Mage 6705
+deadwind ogremage deadwindogremage  # Deadwind Ogre Mage 11537
+forest ogremage deadwindogremage  # Gordunni Ogre Mage 11558
+diremaulnorth ogremage deadwindogremage  # Gordok Mage-Lord 11537
+badlands ogremage dustbelcherogremage  # Dustbelcher Ogre Mage 11546
+haunted ogremage dustbelcherogremage  # Splinter Fist Fire Weaver 326
+jungle ogremage dustbelcherogremage  # Mosh'Ogg Spellcrafter 6704
+peaks ogremage firegutogremage  # Firegut Ogre Mage 11550
+nagrand ogremage firegutogremage  # Boulderfist Mage 18333
+lowerblackrock ogremage spirestoneogremagus  # Spirestone Ogre Magus 11562
+blastedlands ogremage spirestoneogremagus  # Dreadmaul Ogre Mage 11542
+desert ogremage spirestoneogremagus  # Dunemaul Ogre Mage 12003
+wailingcaverns ooze evolvingectoplasm  # Evolving Ectoplasm 1751
+sunkentemple ooze evolvingectoplasm  # Saturated Ooze 682
+netherstorm ooze evolvingectoplasm  # Seeping Sludge 8834
+barrens ooze devouringectoplasm  # Devouring Ectoplasm 4266
+cove ooze devouringectoplasm  # Forest Ooze 1306
+plague ooze vileslime  # Vile Slime 681
+epl ooze vileslime  # Living Decay 681
+moonwood ooze vileslime  # Rotting Slime 2028
+felwood owl ironbeakhunter  # Ironbeak Hunter 10829
+shadowmoon owl ironbeakhunter  # Shadowwing Owl 10831
+snow owlbeast ragingmoonkin  # Crazed Owlbeast 12237
+bloodmyst owlbeast irradiatedwildkin  # Irradiated Wildkin 17058
+canyons panther moonstalker  # Twilight Runner 11453
+blackmorass panther moonstalker  # Sable Jaguar 18416
+felwood plaguebear angerclawbear  # Angerclaw Bear 9276
+razorfendowns plagueboar battleboarhorror  # Battle Boar Horror 6122
+karazhan plaguehound dreadbeast  # Dreadbeast 7893
+naxxramas plaguehound plagueddeathhound  # Plagued Deathhound 15964
+botanica proteanhorror mutatehorror  # Mutate Horror 18083
+utgardekeep protodrake enslavedprotodrake  # Enslaved Proto-Drake 24874
+icecrown protodrake savageprotodrake  # Savage Proto-Drake 26715
+crater pterrordax frenziedpterrordax  # Frenzied Pterrordax 8412
+barrens quilboar bristlebackhunter  # Bristleback Hunter 4745
+mulgore quilboar bristlebackhunter  # Bristleback Quilboar 1967
+durotar quilboar razormanebattleguard  # Razormane Battleguard 1964
+stormpeaks ram tundraram  # Tundra Ram 26661
+dragonblight ram arcticram  # Arctic Ram 13340
+wetlands raptor highlandrazormaw  # Highland Razormaw 180
+jungle raptor highlandrazormaw  # Stranglethorn Raptor 788
+durotar raptor bloodtalontaillasher  # Bloodtalon Taillasher 1960
+dustwallow raptor bloodtalontaillasher  # Bloodfen Raptor 2571
+arathi raptor highlandstrider  # Highland Strider 11316
+zulgurub spiderlurker razzashivenombrood  # Razzashi Venombrood 14950
+terokkar ravager razorthornravager  # Razorthorn Ravager 16631
+shadowmoon ravager nethermineravager  # Nethermine Ravager 20284
+bloodmyst ravager razorthornravager  # Enraged Ravager 17062
+bladesedge ravager gorescytheravager  # Gore-Scythe Ravager 20299
+azuremyst ravager nethermineravager  # Ravager Specimen 16885
+gundrak rhino drakkarirhino  # Drakkari Rhino 26265
+sholazar rhino shardhornrhino  # Shardhorn Rhino 26275
+stormpeaks rhino icestepperhino  # Ice Steppe Rhino 26267
+westfall roc greaterfleshripper  # Greater Fleshripper 1105
+arathi roc greaterfleshripper  # Elder Mesa Buzzard 388
+badlands roc greaterfleshripper  # Giant Buzzard 1106
+mulgore roc greaterfleshripper  # Swoop 1229
+desolace roc dreadripper  # Dread Ripper 14319
+thousandneedles roc saltflatsscavenger  # Salt Flats Scavenger 2305
+desolace rockelemental shadowshardrumbler  # Shadowshard Rumbler 11710
+netherstorm rockelemental shadowshardrumbler  # Sundered Rumbler 19662
+wintergrasp rockelemental frozenelemental  # Chilled Earth Elemental 21910
+canyons rockelemental enragedstonespirit  # Enraged Stone Spirit 2170
+hellfire rockflayer stonescytheambusher  # Stonescythe Ambusher 20069
+netherstorm rockflayer shaleskinflayer  # Shaleskin Flayer 17716
+shadowmoon sailback felfirediemetradon  # Felfire Diemetradon 13210
+searinggorge sailback incendosaur  # Incendosaur 8509
+darkshore satyr fallenrootsatyr  # Fallenroot Satyr 2012
+blackfathom satyr fallenrootsatyr  # Fallenroot Satyr 2012
+botanica satyr nethervinetrickster  # Nethervine Trickster 2019
+diremauleast satyr wildspawnsatyr  # Wildspawn Satyr 11345
+moonwood satyr bleakhearttrickster  # Bleakheart Trickster 2018
+maraudon satyr bleakhearttrickster  # Putridus Trickster 11338
+felwood satyr jadefirefelsworn  # Jadefire Felsworn 11334
+arcatraz satyr jadefirefelsworn  # Sargeron Hellcaller 11343
+shadowmoon satyr shadowhoofsummoner  # Shadowhoof Summoner 12334
+desolace satyr hatefurybetrayer  # Hatefury Betrayer 11331
+cove satyr legashisatyr  # Legashi Satyr 2878
+desolace satyrcaster hatefuryhellcaller  # Hatefury Hellcaller 2014
+blackfathom satyrcaster hatefuryhellcaller  # Fallenroot Hellcaller 2021
+maraudon satyrcaster hatefuryhellcaller  # Putridus Shadowstalker 2021
+felwood satyrcaster jadefirehellcaller  # Jadefire Hellcaller 11335
+moonwood satyrcaster xavianhellcaller  # Xavian Hellcaller 11345
+cove satyrcaster legashihellcaller  # Legashi Hellcaller 11338
+diremauleast satyrcaster legashihellcaller  # Wildspawn Hellcaller 11340
+botanica satyrcaster nethervineinciter  # Nethervine Inciter 11331
+bloodmyst satyrcaster axxarienhellcaller  # Axxarien Hellcaller 11344
+blackfathom satyrrogue fallenrootshadowstalker  # Fallenroot Shadowstalker 2014
+maraudon satyrrogue fallenrootshadowstalker  # Putridus Shadowstalker 2021
+diremauleast satyrrogue fallenrootshadowstalker  # Wildspawn Shadowstalker 2014
+bloodmyst satyrrogue fallenrootshadowstalker  # Nazzivus Rogue 2012
+felwood satyrrogue jadefirerogue  # Jadefire Rogue 8575
+cove satyrrogue legashirogue  # Legashi Rogue 6743
+botanica satyrrogue legashirogue  # Nethervine Reaper 2878
+dustwallow scalebane firemanescalebane  # Firemane Scalebane 8310
+upperblackrock scalebane firemanescalebane  # Rage Talon Dragon Guard 9753
+obsidiansanctum scalebane firemanescalebane  # Onyx Flight Captain 12891
+rubysanctum scalebane firemanescalebane  # Charscale Elite 12891
+onyxiaslair scalebane firemanescalebane  # Onyxian Warder 8711
+cove scalebane bluescalebane  # Blue Scalebane 6760
+snow scalebane bluescalebane  # Cobalt Scalebane 6760
+wetlands scalebane scalebaneroyalguard  # Scalebane Royal Guard 8315
+trialcrusader scarab swarmscarab  # Swarm Scarab 15464
+ahnruins scarab vilescarab  # Vile Scarab 13096
+durotar scorpid clatteringscorpid  # Clattering Scorpid 2486
+blastedlands scorpid scorpokstinger  # Scorpok Stinger 6068
+thousandneedles scorpid scorpokstinger  # Scorpid Terror 2491
+lowerblackrock scorpid scorpokstinger  # Spire Scorpid 2864
+shadowmoon scorpid scorpokstinger  # Scorchshell Pincer 15433
+desolace scorpid scorpashisnapper  # Scorpashi Snapper 2729
+uldaman scorpid cleftscorpid  # Cleft Scorpid 5985
+silithus scorpid stonelashflayer  # Stonelash Flayer 15385
+peaks scorpid deathlashscorpid  # Deathlash Scorpid 10984
+ahntemple scorpid scorpokstinger  # Qiraji Scorpion 9749
+gundrak serpent unyieldingconstrictor  # Unyielding Constrictor 4305
+shadowmoon serpent unyieldingconstrictor  # Coilskar Cobra 14559
+trialcrusader shivarra mistressofpain  # Mistress of Pain 29442
+forest silithid zukkashtunneler  # Zukk'ash Tunneler 2592
+ahntemple silithidreaver veknisswarrior  # Vekniss Warrior 15334
+crater silithidwasp gorishiwasp  # Gorishi Wasp 11090
+silithus silithidwasp gorishiwasp  # Hive'Zora Wasp 11088
+sholazar silverback hardknucklecharger  # Hardknuckle Charger 809
+forest silverback groddocthunderer  # Groddoc Thunderer 3188
+crater silverback ungorothunderer  # Un'Goro Thunderer 5244
+barrens skycoil thunderhawkcloudscraper  # Thunderhawk Cloudscraper 1975
+zulgurub snake razzashiadder  # Razzashi Adder 15150
+swamp snake murkspitter  # Murk Spitter 4768
+gundrak snake spittingcobra  # Spitting Cobra 14557
+wailingcaverns snake deviateviper  # Deviate Viper 4312
+stormpeaks snobold snowblindfollower  # Snowblind Follower 27172
+steamvault sparkwright coilfangengineer  # Coilfang Engineer 18388
+deadwind spectralpatron damnedsoul  # Damned Soul 146
+haunted spider venomwebspider  # Venom Web Spider 955
+karazhan spider coldmistwidow  # Coldmist Widow 16050
+searinggorge spider glasswebspider  # Glassweb Spider 4456
+lowerblackrock spider glasswebspider  # Spire Spider 9755
+plague spider plaguelurker  # Plague Lurker 1088
+archavon stonerevenant archavonwarder  # Archavon Warder 26693
+sholazar stormrevenant stormrevenantstormrevenant  # Storm Revenant 26382
+archavon stormrevenant stormrevenantstormrevenant  # Tempest Warder 26383
+darkshore strider foreststrider  # Foreststrider 178
+barrens strider foreststrider  # Greater Plainstrider 178
+azuremyst strider foreststrider  # Timberstrider 178
+hellfire succubus sisterofgrief  # Sister of Grief 10070
+arcatraz succubus sisterofgrief  # Spiteful Temptress 19948
+moonwood succubus mannoroclasher  # Mannoroc Lasher 2834
+desolace succubus mannoroclasher  # Nether Maiden 159
+snow succubus mannoroclasher  # Hederine Initiate 10924
+magisters succubus sisteroftorment  # Sister of Torment 10927
+ahntemple swarmguard veknissguardian  # Vekniss Guardian 14521
+netherstorm talbuk talbukdoe  # Talbuk Doe 19696
+obsidiansanctum talonwing onyxbroodgeneral  # Onyx Brood General 27226
+rubysanctum talonwing onyxbroodgeneral  # Charscale Commander 27226
+blackmorass tarantula blackfangtarantula  # Blackfang Tarantula 1104
+mechanar tempestgolem tempestforgedestroyer  # Tempest-Forge Destroyer 19165
+hellfire terrorfiend terrorfienddoomguard  # Terrorfiend 18373
+grizzly threshadon riverthresher  # River Thresher 2602
+sholazar threshadon riverthresher  # Stranded Thresher 2601
+darkshore threshadon darkshorethresher  # Darkshore Thresher 992
+dustwallow threshadon riverthresher  # Young Murk Thresher 2425
+canyons thunderlizard elderthunderlizard  # Elder Thunder Lizard 2764
+desolace thunderlizard elderthunderlizard  # Raging Thunder Lizard 2742
+crater thunderlizard elderthunderlizard  # Plated Stegodon 5287
+barrens thunderlizard cliffstormer  # Cliff Stormer 1537
+alterac tideseer vilefintidecaller  # Vile Fin Tidecaller 2597
+silverpine tideseer vilefintidecaller  # Vile Fin Tidecaller 2597
+tirisfal tideseer vilefintidecaller  # Vile Fin Minor Oracle 1005
+azuremyst panther nightsaber  # Infected Nightstalker Runt 6805
+forest treant cursedsycamore  # Cursed Sycamore 1988
+canyons treant corruptforceofnature  # Blackened Ancient 2168
+maraudon treant corruptforceofnature  # Deeprot Stomper 2079
+diremaulwest treant corruptforceofnature  # Petrified Treant 2078
+terokkar treant corruptforceofnature  # Infested Root-Walker 6351
+diremauleast treant warpwoodtreant  # Warpwood Treant 10621
+crystalsong treant warpwoodtreant  # Unbound Ent 10621
+bloodmyst treant warpwoodtreant  # Corrupted Treant 17057
+eversong treant feraltender  # Feral Tender 15485
+moonwood treantcaster shadethicketwoodshaper  # Shadethicket Wood Shaper 2022
+crater trex ironhidedevilsaur  # Ironhide Devilsaur 5238
+ragefire trogg ragefiretrogg  # Ragefire Trogg 11609
+gnomeregan trogg irradiatedpillager  # Irradiated Pillager 976
+badlands trogg stonevaultbonesnapper  # Stonevault Bonesnapper 1194
+uldaman trogg stonevaultbonesnapper  # Stonevault Brawler 11166
+dunmorogh trogg rockjawtrogg  # Rockjaw Trogg 606
+ragefire troggcaster ragefireshaman  # Ragefire Shaman 11610
+lochmodan troggcaster stonesplinterseer  # Stonesplinter Seer 764
+badlands troggcaster stonesplinterseer  # Stonevault Shaman 721
+uldaman troggcaster stonesplinterseer  # Stonevault Oracle 160
+gnomeregan troggcaster caverndeepreaver  # Caverndeep Reaver 10285
+lowerblackrock trollaxe smolderthornaxethrowertrollaxe  # Smolderthorn Axe Thrower 28267
+dustwallow turtle mudrockspikeshell  # Mudrock Spikeshell 7836
+hinterlands turtle saltwatersnapjaw  # Saltwater Snapjaw 5027
+blackfathom turtle saltwatersnapjaw  # Aku'mai Snapjaw 5026
+thousandneedles turtle sparkleshellsnapper  # Sparkleshell Snapper 2308
+cove turtle sparkleshellsnapper  # Coralshell Lurker 10947
+ghostlands turtle sparkleshellsnapper  # Plagued Snapper 28820
+howlingfjord vargul risenvrykulancestor/brute  # Risen Vrykul Ancestor 27850
+icecrown vargul valhalasvargul  # Valhalas Vargul 26614
+zuldrak velociraptor gundrakraptor  # Gundrak Raptor 8472
+shadowfang voidwalker arugalsvoidwalker  # Arugal's Voidwalker 1131
+bloodmyst voidwalker voidanomaly  # Void Anomaly 17081
+nagrand voidwalker voidanomaly  # Voidspawn 18366
+utgardepinnacle vrykul dragonflayerfanatic  # Dragonflayer Fanatic 28056
+grizzly vrykul dragonflayerhuscarl  # Dragonflayer Huscarl 24475
+utgardekeep vrykul dragonflayerfanatic  # Dragonflayer Ironhelm 22281
+icecrown vrykul dragonflayerhuscarl  # Jotunheim Warrior 26901
+stormpeaks vrykulmaiden brunnhildarchallenger  # Brunnhildar Challenger 25771
+utgardekeep vrykulseer dragonflayerrunecaster  # Dragonflayer Runecaster 22289
+icecrown vrykulseer mjordinwatermagus  # Mjordin Water Magus 27200
+deadwind vulture dreadripper  # Sky Shadow 10826
+desolace vulture dreadripper  # Dread Swoop 1192
+westfall vulture saltflatsscavenger  # Fleshripper 2305
+lochmodan vulture saltflatsscavenger  # Mountain Buzzard 410
+thousandneedles vulture saltflatsscavenger  # Salt Flats Vulture 10825
+icecrown vulture scourgebeakfleshripper  # Scourgebeak Fleshripper 26255
+searinggorge wargolem heavywargolem  # Heavy War Golem 10801
+bladesedge warpstalker ridgespinestalker  # Ridgespine Stalker 19785
+gundrak waterelemental livingmojo  # Living Mojo 27029
+arathi waterelemental crestingexile  # Cresting Exile 5561
+searinggorge waterelemental crestingexile  # Muck Splash 5561
+jungle waterelemental crestingexile  # Lesser Water Elemental 5561
+moonwood waterelemental crestingexile  # Befouled Water Elemental 525
+thousandneedles waterelemental crestingexile  # Boiling Elemental 5561
+forest waterelemental crestingexile  # Sea Spray 5562
+blackfathom waterelemental crestingexile  # Aku'mai Servant 110
+dragonblight waterelemental crestingexile  # Corrupted Rager 5562
+zuldrak waterelemental crestingexile  # Crazed Water Spirit 110
+sholazar waterelemental crestingexile  # Aqueous Spirit 23504
+ahnkahet waterelemental crestingexile  # Bound Water Elemental 525
+nagrand waterelemental crestingexile  # Lake Spirit 5561
+steamvault waterelemental crestingexile  # Steam Surger 5561
+crypt whelp plaguedhatchling  # Plagued Hatchling 10007
+hellfire windroc bonestripperbuzzard  # Bonestripper Buzzard 16880
+nagrand windroc ravenouswindroc  # Ravenous Windroc 18380
+barrens windserpent thunderhawkcloudscraper  # Greater Thunderhawk 1974
+wailingcaverns windserpent deviatedreadfang  # Deviate Dreadfang 3006
+zulgurub windserpent deviatedreadfang  # Soulflayer 7829
+forest windserpent roguevalescreecher  # Rogue Vale Screecher 3204
+thousandneedles windserpent eldercloudserpent  # Elder Cloud Serpent 2703
+sunkentemple windserpent eldercloudserpent  # Hakkari Frostwing 7569
+dunmorogh wolf raggedtimberwolf  # Ragged Timber Wolf 11416
+moonwood wolf raggedtimberwolf  # Ghostpaw Runner 802
+hinterlands wolf vilebranchraidingwolf  # Vilebranch Raiding Wolf 782
+oldhillsbrad wolf vilebranchraidingwolf  # Durnholde Tracking Hound 780
+plague wolf vilebranchraidingwolf  # Diseased Wolf 4124
+felwood wolf vilebranchraidingwolf  # Felpaw Wolf 4124
+sholazar wolvar frenzyhearthunter  # Frenzyheart Hunter 25387
+zuldrak wolvar rageclawberserker  # Rageclaw Berserker 25640
+howlingfjord wolvar howlingwolvarlookout  # Howling Wolvar Lookout 25381
+dragonblight wolvar howlingwolvarlookout  # Snowfall Glade Reaver 25381
+terokkar worg timberworg  # Timber Worg 11419
+peaks worg emberworg  # Ember Worg 9371
+silverpine worgen moonrageglutton  # Moonrage Glutton 1947
+moonwood worgencaster terrowulfshadowweaver  # Terrowulf Shadow Weaver 736
+silverpine worgencaster moonragewhitescalp  # Moonrage Whitescalp 11180
+shadowfang worgencaster moonragewhitescalp  # Shadowfang Moonwalker 729
+eversong wretched wretchedurchin  # Wretched Urchin 15513
+peaks wyrmkin flamescalewyrmkin  # Flamescale Wyrmkin 8309
+dustwallow wyrmkin flamescalewyrmkin  # Firemane Flamecaller 8309
+upperblackrock wyrmkin flamescalewyrmkin  # Rage Talon Flamescale 8249
+obsidiansanctum wyrmkin flamescalewyrmkin  # Onyx Blaze Mistress 27227
+rubysanctum wyrmkin flamescalewyrmkin  # Charscale Invoker 27227
+blackwinglair wyrmkin flamescalewyrmkin  # Death Talon Wyrmkin 12894
+cove wyrmkin draconicmageweaver  # Draconic Mageweaver 6761
+snow wyrmkin draconicmageweaver  # Cobalt Wyrmkin 6761
+crystalsong wyrmkin azurespellweaver  # Azure Spellweaver 25250
+nexus wyrmkin azurespellweaver  # Azure Scale-Binder 25250
+oculus wyrmkin azurespellweaver  # Azure Spellbinder 25250
+violethold wyrmkin azurespellweaver  # Azure Spellbreaker 25250
+wetlands wyrmkin redwyrmkin  # Red Wyrmkin 8312
+hillsbrad yeti caveyeti  # Cave Yeti 3206
+forest yeti caveyeti  # Feral Scar Yeti 3207
+icecrowncitadel ymirjar brunnhildarchallenger  # Ymirjar Battle-Maiden 27549
+icecrowncitadel ymirjarseer ymirjarfrostbinder  # Ymirjar Frostbinder 27548
+scarletgraveyard zombie anguisheddead  # Anguished Dead 10255
+stratholmeliving zombie anguisheddead  # Ravaged Cadaver 10974
+culling zombie anguisheddead  # Risen Zombie 25542
+plague zombie rottingcadaver  # Rotting Cadaver 4631
+stratholmedead zombie rottingcadaver  # Mangled Cadaver 10972
+naxxramas zombie zombiechow  # Zombie Chow 10976
+bladesedge manawyrm manawyrm_phase  # Phase Wyrm 20476
+karazhan manawyrm manawyrm_serpent  # Mana Feeder 19330
+eversong manawyrm manawyrm_arcane  # Mana Serpent 15934
+redridge murloc murloc_siltfin  # Murloc Flesheater 506
+wetlands murloc murloc_siltfin  # Bluegill Raider 391
+borean murloc murloc_siltfin  # Winterfin Warrior 506
+cove murloc murloc_blacksilt  # Arkkoran Muckdweller 5025
+hillsbrad murloc murloc_zombified  # Torn Fin Coastrunner 3617
+darkshore murloc murloc_zombified  # Greymist Coastrunner 3619
+moonwood murloc murloc_zombified  # Saltspittle Puddlejumper 3617
+blackfathom murloc murloc_zombified  # Blindlight Murloc 4920
+shadowmoon netherdrake netherdrake  # Mature Netherwing Drake 19980
+diremaulwest nightelfdruid faerie  # Eldreth Darter 8471
+hallsoflightning runeconstruct ironvrykul  # Hardened Steel Reaver 25984
+ahntemple silithid silithid_brown  # Vekniss Drone 15362
+ahnruins silithid silithid_teal  # Hive'Zara Drone 12153
+dragonblight stag stag_moongraze  # Snowfall Elk 23951
+swamp tideseer tideseer_depth  # Marsh Oracle 386
+hillsbrad tideseer tideseer_hydro  # Torn Fin Oracle 4920
+jungle tideseer tideseer_hydro  # Saltscale Oracle 11293
+darkshore tideseer tideseer_hydro  # Greymist Seer 3940
+dustwallow tideseer tideseer_hydro  # Mirefin Oracle 5286
+cove tideseer tideseer_hydro  # Arkkoran Oracle 11293
+blackfathom tideseer tideseer_hydro  # Blindlight Oracle 3617
+bloodmyst tideseer tideseer_hydro  # Blacksilt Seer 3617
+eversong tideseer tideseer_hydro  # Grimscale Seer 15926
+serpentshrine tideseer tideseer_shaman  # Tidewalker Shaman 1773
+azuremyst tideseer tideseer_hydro  # Siltfin Oracle 3619
+forgeofsouls voidwraith bonesoldier_b/brute  # Soulguard Watchman 30269
+redridge vulture roc  # Dire Condor 490
+desert vulture roc  # Fire Roc 7348
+ahntemple silithidwasp wasp_white  # Vekniss Stinger 15338
+ahnruins silithidwasp wasp_violet  # Hive'Zara Stinger 9229
+silverpine waterelemental waterelemental_aqueous  # Corrupt Water Spirit 5492
+epl waterelemental waterelemental_aqueous  # Blighted Surge 5497
+felwood waterelemental waterelemental_aqueous  # Toxic Horror 5498
+snow whelp azurewhelp  # Cobalt Broodling 10584
+sunkentemple whelp whelp_veridian  # Nightmare Whelp 621
+terokkar auchenai !  # Auchenai Initiate 20183
+terokkar auchenaipriest !  # Auchenai Death-Speaker 20165
+westfall banditmage !  # Defias Conjurer 2329
+haunted banditmage !  # Defias Enchanter 4281
+cave banditmage !  # Defias Evoker 2318
+stockade banditmage !  # Defias Insurgent 2147
+jungle banditmage !  # Kurzen Medicine Man 4436
+arcatraz bloodelf !  # Arcatraz Defender 19990
+botanica bloodelf !  # Bloodwarder Protector 17773
+mechanar bloodelf !  # Bloodwarder Protector 17773
+magisters bloodelf !  # Sunblade Blood Knight 22583
+bloodmyst bloodelf !  # Sunhawk Agent 17348
+tempestkeep bloodelf !  # Bloodwarder Legionnaire 19386
+shadowmoon bloodelf !  # Eclipsion Soldier 20716
+sunwell bloodelf !  # Sunblade Vindicator 23156
+magisters bloodelfcaster !  # Sunblade Magister 22584
+bloodmyst bloodelfcaster !  # Sunhawk Reclaimer 17356
+shadowmoon bloodelfcaster !  # Eclipsion Spellbinder 20720
+tempestkeep bloodelfcaster !  # Astromancer 19390
+sunwell bloodelfcaster !  # Sunblade Arch Mage 23154
+howlingfjord buccaneer !  # Crazed Northsea Slaver 22576
+borean buccaneer !  # Crazed Northsea Slaver 22576
+cave buccaneer !  # Defias Pirate 2347
+barrens buccaneer !  # Southsea Brigand 3829
+stratholmeliving crusader !  # Crimson Guardsman 10492
+icecrown crusader !  # Onslaught Harbor Guard 26170
+scarletcathedral crusader !  # Scarlet Centurion 2499
+scarletlibrary crusader !  # Scarlet Monk 2603
+plague crusader !  # Scarlet Paladin 10324
+epl crusader !  # Scarlet Praetorian 10395
+ahnkahet duskdoomsayer !  # Twilight Darkcaster 27373
+darkshore duskdoomsayer !  # Twilight Disciple 2873
+blackrockdepths duskzealot !  # Twilight Bodyguard 9346
+darkshore duskzealot !  # Twilight Thug 2869
+wetlands firebinder !  # Dark Iron Demolitionist 3487
+arathi firebinder !  # Dark Iron Shadowcaster 3970
+badlands firebinder !  # Shadowforge Chanter 4935
+uldaman firebinder !  # Shadowforge Darkcaster 6055
+lochmodan firebinder !  # Shadowforge Surveyor 6051
+peaks firebinder !  # Thaurissan Firewalker 8170
+stockade footpad !  # Defias Captive 2144
+grizzly footpad !  # Silverbrook Hunter 23812
+hillsbrad footpad !  # Syndicate Watchman 3623
+gnomeregan gnome !  # Leprous Defender 6982
+stratholmeliving inquisitor !  # Crimson Priest 10508
+scarletlibrary inquisitor !  # Scarlet Adept 5726
+epl inquisitor !  # Scarlet Cleric 10387
+tirisfal inquisitor !  # Scarlet Friar 2466
+plague inquisitor !  # Scarlet Invoker 10320
+enclave inquisitor !  # Scarlet Preacher 25545
+scarletgraveyard inquisitor !  # Scarlet Torturer 2607
+blackrockdepths ironguard !  # Anvilrage Guardsman 8750
+gnomeregan ironguard !  # Dark Iron Agent 3456
+stockade ironguard !  # Dark Iron Agent 3456
+arathi ironguard !  # Dark Iron Saboteur 3490
+searinggorge ironguard !  # Dark Iron Slaver 7789
+dunmorogh ironguard !  # Dark Iron Spy 4956
+wetlands ironguard !  # Dark Iron Spy 4956
+lochmodan ironguard !  # Shadowforge Digger 6052
+uldaman ironguard !  # Shadowforge Ruffian 6053
+badlands ironguard !  # Shadowforge Warrior 4936
+peaks ironguard !  # Thaurissan Spy 6649
+dragonblight necromancer !  # Burning Depths Necromancer 24584
+sholazar necromancer !  # Cultist Infiltrator 25342
+ghostlands necromancer !  # Deatholme Necromancer 10539
+razorfendowns necromancer !  # Deatholme Necromancer 10539
+stratholmedead necromancer !  # Deatholme Necromancer 10539
+howlingfjord necromancer !  # Necrotech 22527
+hyjalsummit necromancer !  # Shadowy Necromancer 17537
+diremaulwest nightelf !  # Eldreth Sorcerer 11205
+ghostlands nightelfdruid !  # Darnassian Druid 16782
+upperblackrock orc !  # Blackhand Elite 9734
+peaks orc !  # Blackrock Slayer 6047
+blackwinglair orc !  # Blackwing Legionnaire 12024
+grizzly orc !  # Conquest Hold Berserker 24675
+wetlands orc !  # Dragonmaw Raider 4916
+blacktemple orc !  # Dragonmaw Sky Stalker 21543
+icecrowncitadel orc !  # Kor'kron Reaver 27328
+oldhillsbrad orc !  # Orc Prisoner 18023
+searinggorge orc !  # Scarshield Grunt 8899
+lowerblackrock orc !  # Scarshield Legionnaire 9629
+wintergrasp orc !  # Warsong Champion 24073
+lowerblackrock orccaster !  # Blackhand Dreadweaver 9670
+blackwinglair orccaster !  # Blackwing Warlock 14292
+wetlands orccaster !  # Dragonmaw Shadowwarder 4924
+desolace pactenforcer !  # Burning Blade Reaver 4703
+durotar pactenforcer !  # Burning Blade Thug 4188
+shadowlab pactenforcer !  # Cabal Assassin 18583
+darkshore pactenforcer !  # Jaedenar Enforcer 6397
+felwood pactenforcer !  # Jaedenar Enforcer 6397
+ragefire pactenforcer !  # Searing Blade Enforcer 11430
+blastedlands pactenforcer !  # Shadowsworn Thug 6793
+durotar pactwarlock !  # Burning Blade Fanatic 4192
+desolace pactwarlock !  # Burning Blade Felsworn 4701
+terokkar pactwarlock !  # Cabal Skirmisher 20393
+shadowlab pactwarlock !  # Cabal Warlock 18609
+felwood pactwarlock !  # Jaedenar Darkweaver 6393
+ragefire pactwarlock !  # Searing Blade Cultist 11434
+shadowmoon pactwarlock !  # Shadow Council Felsworn 20451
+zulfarak sandtroll !  # Sandfury Blood Drinker 6423
+desert sandtroll !  # Sandfury Hideskinner 6413
+desert sandtrollhexer !  # Sandfury Firecaller 6415
+arathi shadowmage !  # Syndicate Conjuror 4014
+hillsbrad shadowmage !  # Syndicate Shadow Mage 3621
+alterac shadowmage !  # Syndicate Wizard 3712
+thousandneedles tauren !  # Grimtotem Bandit 10223
+forest tauren !  # Grimtotem Raider 6835
+canyons tauren !  # Grimtotem Ruffian 11878
+canyons taurencaster !  # Grimtotem Sorcerer 11886
+swamp troll !  # Cursed Atal'ai 4779
+swamp trollhexer !  # Atal'ai Priest 4776
+sunkentemple trollhexer !  # Atal'ai Witch Doctor 6670
+haunted woodbandit !  # Defias Night Runner 4276
+cave woodbandit !  # Defias Overseer 2316
+westfall woodbandit !  # Defias Pillager 2338
+stockade woodbandit !  # Defias Prisoner 2148
+jungle woodbandit !  # Kurzen Jungle Fighter 4443
+searinggorge woodbandit !  # Shadowsilk Poacher 7810
+sunkentemple mosscannibal mossflayer  # Atal'ai Corpse Eater 4778
+# The last two of all (2026-12-31).
+maraudon dryad celebriandryad  # Sister of Celebrian 11714
+naxxramas naxxcaptain !  # Deathknight Captain 26546
