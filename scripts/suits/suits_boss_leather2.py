@@ -1,12 +1,10 @@
 # The bosses' own leather, sheets 106 to 111.
 from bosshide import *
+from suits_boss_leather import *
 
 with suit('leather106', 'rogue'):
-    hood('leather:3c2838', 'cloth:1c4444', 'cloth:2c6c60')   # Grimgrin Faceguard: a horned hood, a long violet mask, tusks at the jaw, green eyes
-    with helm(off=0.034, bulge=lambda x, y: 0.05 * np.exp(-(x / 34) ** 2 - ((y - 190) / 44) ** 2)):
-        P('~-108,100! 0,92 108,100! 112,190 90,226! -90,226! -112,190', 'black:0a0c0a', t=1, b=1); [P(f'~{s*12},152! {s*44},138 {s*76},134! {s*66},154 {s*30},162!', 'glow:3cf05c', t=4, b=1) for s in (1, -1)]; P('~-40,166! 0,150 40,166! 60,200 44,254! 0,270 -44,254! -60,200', 'leather:4c2c4c', t=6, b=4, dome=True); [I(f'~{x},176 {x*1.2},214 {x},258', 2, 'leather:241424') for x in (-24, -8, 8, 24)]; P('~-44,158! 0,142 44,158! 40,172! 0,166 -40,172!', 'copper:8c4430', t=9, b=4); [P(f'~{s*46},238! {s*62},236! {s*66},212!', 'bone:e0d0b0', t=9, b=2.5) for s in (1, -1)]; [P(f'~{s*30},252! {s*42},248! {s*40},228!', 'bone:e0d0b0', t=9, b=2.5) for s in (1, -1)]; P('~-14,20! 14,20! 12,96! 0,108! -12,96!', 'leather:54303c', t=7, b=4)
-    horn('0.34,1.66,0.06 0.52,1.62,0.06 0.68,1.72,0.06 0.72,1.96,0.06', [0.085, 0.08, 0.06, 0.004], 'bone:c8a888'); horn('0.32,1.67,0.06 0.45,1.63,0.06', [0.11, 0.10], 'leather:4c2820')
-    drums('leather:4c3c34', 'cloth:243468', 'leather:8c7868')   # Spaulders of the Monstrosity
+    tuskhood('leather:483c58', 'cloth:2c5c50', 'leather:583c5c', 'leather:7c4c3c')
+    drum2('leather:5c4a3c', 'cloth:5864c0', 'steel:98a4a0', 'bone:746454', 'steel:8c8078')   # Spaulders of the Monstrosity
     SJ, SG = 'leather:4a2b10', 'gold:b07c1c'
     with ch(SJ, SG, SJ, 'leather:34200c'):   # Stonebough Jerkin: leaves of amber laid like bark
         [P2(f'~{x-9},{y}! {x+9},{y}! {x+7},{y+14} {x},{y+22}! {x-7},{y+14}', 'leather:7c5018' if (i + j) % 2 else 'leather:8c5c1c', t=8 - j * 0.7, b=3) for j, y in enumerate((14, 30, 46)) for i, x in enumerate((14, 34, 54, 74))]; P('-6,8 6,8 6,124 -6,124', 'leather:341c08', t=5, b=2); lace(0, 14, 118, 9, 'leather:aa6a22', 8); X('torso', 74, 84, 'leather:aa6a22', t=6, b=3); [O(x, 79, 3, SG) for x in range(-90, 100, 18) if x]; [S2(q, 9) for q in ('~16,92 40,96 80,90', '~16,108 40,112 74,106')]; I2('~14,124 40,118 70,122', 2.4, SG)
@@ -20,11 +18,8 @@ with suit('leather106', 'rogue'):
     with bt('leather:2d2226', 'leather:aca44f', 'leather:855c4c', CUFF): [X('boot', y, y + 6, 'leather:855c4c', t=4, b=2.5) for y in (70, 86)]; [P(f'{x-6},{y-1} {x+6},{y-1} {x+6},{y+7} {x-6},{y+7}', 'gold:aca44f', t=7, b=2) for x in (0,) for y in (70, 86)]; toe('leather:855c4c', 134, 4); stitch('~-40,128 0,120 40,128', 'leather:aca44f')   # Fask's Preserved Boots
 
 with suit('leather107', 'rogue'):
-    with helm(bulge=CAP(0.035, 20)):   # Cover of Ursol the Wise: a green dome with a light in it, copper brows, cheek guards to two points, the chin bare
-        X('head', -4, 112, 'steel:2c5c30', t=2, b=3); [S2(q, 9) for q in ('~40,20 60,60 60,100', '~120,20 130,60 120,100', '~200,20 210,60 200,100')]; P2('~200,100! 304,100! 304,220! 190,210 120,220! 110,100!', 'leather:4c1c20', t=2, b=3); X('head', 100, 114, 'copper:7c3c28', t=6, b=3); P('~-30,104! 0,24 30,104! 0,122', 'copper:7c3c28', t=7, b=3); P('~-20,98! 0,40 20,98! 0,108', 'glow:70d820', t=8, b=2)
-        P2('~0,116! 40,112 100,110! 104,150! 60,134 20,150! 0,142!', 'copper:8c4430', t=8, b=4); [P(f'~{s*16},156! {s*44},140 {s*78},142! {s*60},158 {s*30},164!', 'glow:90f020', t=3, b=1) for s in (1, -1)]; P2('~0,158! 30,168 84,154! 108,140! 116,190 96,240 70,284! 60,230 40,200! 0,186!', 'copper:7c3428', t=6, b=5); I2('~0,160 30,170 84,156', 2.4, 'copper:c08060'); I2('~70,282 60,230 40,202 0,188', 3, 'copper:b06c50'); P2('~78,176! 104,166! 104,200 82,240!', 'leather:541820', t=8, b=4)
-    horn('0,2.06,0.16 0,2.20,0.14 0,2.34,0.06', [0.06, 0.045, 0.003], 'copper:8c4430', both=False)
-    drums('leather:44302c', 'cloth:642430', 'leather:7c6458')   # Spaulders of Resumed Battle
+    ursol('steel:2c5440', 'copper:80503f', 'leather:64303c', 'leather:5c5428')
+    drum2('leather:3c3836', 'cloth:a85c68', 'steel:9c9ca4', 'bone:74524c', 'steel:949490')   # Spaulders of Resumed Battle
     BV, BR = 'leather:2e2f2e', 'cloth:932f22'
     with ch(BV, 'steel:aea6a0', BV, 'leather:1c1d1c'):   # Bloodsea Brigand's Vest: open over red cloth, a bandolier across
         P('~-34,-4! 34,-4! 22,60 26,126! -26,126! -22,60', BR, t=1.5, b=2); [S(q, 8) for q in ('~-14,20 0,60 -10,110', '~14,14 6,50 12,112')]; [I2(q, 2.4, 'steel:aea6a0') for q in ('~34,0 22,60 26,124',)]; [O2(31 - abs(y - 60) * 0.02, y, 3, 'gold:c8a050') for y in (24, 48, 72, 96)]; P('-76,20 -62,10 74,86 62,98', 'leather:5c3820', t=8, b=3); [P(f'{x-6},{y-4} {x+4},{y-10} {x+10},{y+6} {x},{y+12}', 'leather:7c5030', t=10, b=2.5) for x, y in ((-46, 30), (-22, 43), (2, 57), (26, 70), (48, 83))]; P2('~48,102! 74,98! 72,122! 48,124!', 'leather:3c3d3c', t=5, b=3)
@@ -38,8 +33,8 @@ with suit('leather107', 'rogue'):
     swirlboots('leather:94645c', 'leather:1c2018', 'leather:24143c', 'leather:5c3828')   # Boots of the Follower
 
 with suit('leather108', 'rogue'):
-    hornedmask('leather:24505c', 'leather:1c2c38', 'steel:7c9098', 'bone:a8a0a4', 'cloth:94908c')   # Hood of the Furtive Assassin
-    leaves('leather:2c1c60', 'cloth:5038a8', 'steel:7c7484')   # Mantle of the Dusk-Dweller
+    hornmask2('steel:487078', 'leather:5a4c3c', 'leather:485c2c', 'leather:a07c6c', 'bone:b4aaa8', 'cloth:a89c84', 'steel:5c80b0')   # Hood of the Furtive Assassin
+    leaves2('bone:a8a4a4', 'leather:443438', 'cloth:5c44b0', 'cloth:241c68')   # Mantle of the Dusk-Dweller
     GC, GG = 'leather:5e381d', 'gold:ac8647'
     with ch(GC, GG, GC, 'leather:442814'):   # Gnarled Chestpiece of the Ancients: roots knotted over bark
         P2('~6,8! 40,2 80,10! 84,50 54,64 6,70!', 'bark:6c4424', t=5, b=6, dome=True); [ln(q, 5, 'leather:8c6034') for q in ('~2,16 20,30 46,28 80,14', '~2,60 22,46 50,50 84,40', '~20,30 26,50 14,72 30,98 20,122', '~50,50 60,78 46,100 58,122', '~30,98 48,96')]; O(0, 40, 11, 'crystal:898279', set=GG); ring(0, 40, 6, GG, 2); [P2(f'~{x},{y}! {x+10},{y-4} {x+14},{y+5}! {x+4},{y+7}', 'cloth:5c7028', t=8, b=2) for x, y in ((30, 20), (62, 44), (36, 78), (58, 104))]; X('torso', 82, 88, GG, t=4, b=2)
@@ -54,8 +49,8 @@ with suit('leather108', 'rogue'):
     swirlboots('leather:6c6434', 'leather:14241c', 'leather:10301c', 'leather:2c2c18')   # Boots of Septic Wounds
 
 with suit('leather109', 'rogue'):
-    hornedmask('leather:8c4414', 'leather:54240c', 'gold:a07c34', 'bone:b8946c', 'cloth:988878')   # Mask of the Watcher
-    thorns('leather:14343c', 'leather:0c2030')   # Mantle of the Unforgiven
+    hornmask2('gold:94703c', 'leather:8c4414', 'leather:946818', 'leather:c08c3c', 'bone:c09c6c', 'cloth:b89c94', 'gold:c8a868')   # Mask of the Watcher
+    thornwing('leather:28484c', 'cloth:104c68', 'cloth:2c90b0')   # Mantle of the Unforgiven
     thornchest('leather:141a16', 'leather:341018', 'leather:1c7c48', 'steel:a8b4ac', 'crystal:1c8c44')   # Midnight Chestguard
     with br('cloth:1c1c40', 'steel:7c8494', y=(74, 109), w=9): [O(x, 92, 3.4, 'steel:a0a8b4') for x in range(-60, 73, 24)]   # Shackles of Quagmirran
     tongued('leather:3c1418', 'steel:848484', 'steel:c0b8b8', False)   # Mitts of the Treemender
@@ -67,11 +62,8 @@ with suit('leather109', 'rogue'):
         X('boot', 34, 68, 'leather:26262a', t=4, b=4); [ln(q, 2.8, 'leather:54545a') for q in ('~8,44 26,40 34,50 26,58 18,52 24,48', '~-8,44 -26,40 -34,50 -26,58 -18,52 -24,48', '~44,42 56,50 46,60')]; zig(68, 8, 'leather:26262a', 14, -66, 66, 6, t=4); X('boot', 98, 104, 'leather:3c2c20', t=4, b=2); toe('cloth:14402c', 134, 4)
 
 with suit('leather110', 'rogue'):
-    watcherface('leather:4c4668', 'cloth:40384c', 'glow:f0c040')   # Guise of the Midgard Serpent
-    with pads(at=(0.18, 1.28, 0), start=14, end=-30, long=0.38, wide=0.42):   # Lunar-Claw Pauldrons: bearskin, moons of amber, claws hanging
-        P('~-50,0 0,-8 50,0! 52,84! -52,84!', 'leather:4c3418', t=5, b=6, pat=('fur', 9)); zig(82, 8, 'leather:3c2810', 7, -52, 52, 6, t=5, pat=('fur', 8)); O(18, 14, 15, 'gold:d8b020', set='leather:6c4c1c'); [I(q, 1.6, 'gold:8c6410') for q in ('8,8 28,20', '26,4 14,26')]; [O(x, y, 6, 'gold:c89c20', set='leather:6c4c1c') for x, y in ((14, 44), (-18, 30), (0, 66))]
-    for x, z, y in ((0.30, 0.18, 1.18), (0.40, 0.19, 1.14), (0.52, 0.12, 1.12), (0.56, 0.0, 1.10), (0.52, -0.12, 1.12), (0.38, -0.18, 1.14)): horn(f'{x},{y},{z} {x+0.02},{y-0.10},{z*1.05} {x},{y-0.22},{z}', [0.04, 0.035, 0.003], 'bone:d0c8b8', slot='shoulders', on='upperarm.l')
-    for z in (0.10, -0.08): horn(f'0.44,1.32,{z} 0.52,1.40,{z*1.1}', [0.045, 0.004], 'gold:c89c20', slot='shoulders', on='upperarm.l')
+    deadwatcher('leather:6a6688', 'glow:f0c040', 'bone:b8a89c', 'cloth:5c5860', 'cloth:7c7070')   # Guise of the Midgard Serpent
+    lunarclaw('leather:4c3a20', 'gold:c08c20', 'gem:c8b010', 'bone:c4bcac')   # Lunar-Claw Pauldrons
     thornchest('leather:141c34', 'leather:4c1c74', 'steel:4c549c', 'cloth:8c5cb8', 'copper:c86c24')   # Nether Shadow Tunic
     featherguard('leather:20222c', 'leather:4c3018', 'steel:4c5468')   # Forestheart Bracers
     tongued('leather:3c1c20', 'steel:747478', 'steel:b0a8a8', True)   # Liar's Tongue Gloves
@@ -82,8 +74,8 @@ with suit('leather110', 'rogue'):
     wavecuffs('leather:14343c', 'leather:1c4c54', 'cloth:1470a0')   # Boots of the Unjust
 
 with suit('leather111', 'rogue'):
-    watcherface('leather:4a4a60', 'cloth:262634', 'glow:20e848', 'glow:20e848')   # Garona's Guise
-    thorns('leather:4c1c20', 'leather:341018')   # Forest Wind Shoulderpads
+    deadwatcher('leather:6c6888', 'glow:18d848', 'glow:18c040', 'cloth:3c3c54', 'cloth:484c5c')   # Garona's Guise
+    thornwing('leather:3c201c', 'leather:2c2c2c', 'steel:747878')   # Forest Wind Shoulderpads
     TB, TG = 'leather:403c1c', 'bone:a6ac53'
     with ch(TB, TG, TB, 'leather:2c2a14'):   # Shadowtooth Trollskin Breastplate: warty hide, a necklace of tusks
         [O2(x, y, r, 'leather:565224') for x, y, r in ((30, 60, 4), (50, 74, 3), (66, 58, 4), (26, 90, 3), (44, 104, 4), (68, 92, 3), (74, 112, 3))]; P2('~50,-4! 66,-4! 74,40! 60,66 54,30', 'leather:7e7533', t=5, b=3); ln('~-60,6 -34,26 0,32 34,26 60,6', 4, 'leather:7c5c30'); [P(f'~{x-6},{y}! {x+6},{y}! {x+k},{y+h}!', TG, t=8, b=3) for x, y, h, k in ((0, 32, 34, 0), (-17, 30, 26, -2), (17, 30, 26, 2), (-34, 24, 22, -4), (34, 24, 22, 4), (-50, 14, 18, -5), (50, 14, 18, 5))]; X('torso', 82, 90, 'leather:7e7533', t=5, b=3); stitch('~-70,98 0,104 70,98', TG); [S2(q, 9) for q in ('~10,74 40,70 80,76', '~14,112 40,108 70,116')]
