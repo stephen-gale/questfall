@@ -1,13 +1,18 @@
 {
  "gandling": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "human",
   "sex": "he",
-  "look": {
-   "skin": 11,
-   "dye": 0
+  "look": {},
+  "worn": {
+   "head": "cloth972",
+   "shoulders": "cloth972",
+   "chest": "cloth972",
+   "hands": "cloth972",
+   "waist": "cloth972",
+   "feet": "cloth972",
+   "two": "nightstaff staff"
   },
-  "worn": {},
   "plain": {},
   "_wow": {
    "name": "Darkmaster Gandling",
@@ -34,17 +39,27 @@
    ],
    "ours": "knight_deathless"
   },
-  "_sheet": 972
+  "_sheet": 972,
+  "covers": "hen",
+  "skin": 9077904
  },
  "helculer": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 9
+   "dye": 9,
+   "hair": "Bald",
+   "face": "Goatee"
   },
-  "worn": {},
+  "worn": {
+   "head": "cloth973",
+   "chest": "cloth973",
+   "hands": "cloth973",
+   "waist": "cloth973",
+   "feet": "cloth973"
+  },
   "plain": {},
   "_wow": {
    "name": "Helcular",
@@ -61,17 +76,27 @@
    ],
    "ours": "knight_deathless"
   },
-  "_sheet": 973
+  "_sheet": 973,
+  "covers": "e",
+  "empty": true
  },
  "nothh": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
-   "skin": 11,
-   "dye": 9
+   "dye": 9,
+   "hair": "Barbarian",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "cloth974",
+   "chest": "cloth974",
+   "hands": "cloth974",
+   "waist": "cloth974",
+   "legs": "cloth974",
+   "feet": "cloth974"
+  },
   "plain": {},
   "_wow": {
    "name": "Noth the Plaguebringer",
@@ -88,15 +113,28 @@
    ],
    "ours": "knight"
   },
-  "_sheet": 974
+  "_sheet": 974,
+  "empty": true,
+  "skin": 10128536,
+  "eyes": 13156576
  },
  "heigann": {
-  "cls": "knight",
-  "race": "deathless",
+  "cls": "mage",
+  "race": "human",
   "sex": "he",
   "look": {},
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "head": "cloth420",
+   "shoulders": "cloth420",
+   "chest": "cloth420",
+   "waist": "cloth420",
+   "legs": "cloth420",
+   "feet": "cloth420",
+   "two": "green_sphere_staff staff"
+  },
+  "plain": {
+   "hands": "bare"
+  },
   "_wow": {
    "name": "Heigan the Unclean",
    "display": 16309,
@@ -119,17 +157,27 @@
    "slots": null,
    "ours": "knight_deathless"
   },
-  "_sheet": 975
+  "_sheet": 975,
+  "hair": 13154448,
+  "skin": 13154472,
+  "cut": "long",
+  "beard": "full",
+  "eyes": 6962431
  },
  "faerlinna": {
   "cls": "mage",
   "race": "human",
   "sex": "she",
-  "look": {
-   "skin": 8,
-   "dye": 2
+  "worn": {
+   "shoulders": "cloth976",
+   "chest": "cloth976",
+   "wrists": "cloth976",
+   "hands": "cloth976",
+   "waist": "cloth976",
+   "legs": "cloth976",
+   "feet": "cloth976",
+   "main": "widows_remorse"
   },
-  "worn": {},
   "plain": {},
   "_wow": {
    "name": "Grand Widow Faerlina",
@@ -156,18 +204,41 @@
    ],
    "ours": "mage"
   },
-  "_sheet": 976
+  "_sheet": 976,
+  "hair": 4858390,
+  "skin": 9132337,
+  "hairdo": {
+   "cap": [
+    42,
+    38,
+    14,
+    4,
+    -4
+   ],
+   "thick": 0.03
+  }
  },
  "moroess": {
-  "cls": "knight",
+  "cls": "rogue",
   "race": "deathless",
   "sex": "he",
   "look": {
-   "skin": 5,
-   "dye": 9
+   "hair": "Long",
+   "face": "Intact"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "shoulders": "leather977",
+   "chest": "leather977",
+   "wrists": "leather977",
+   "waist": "leather977",
+   "legs": "leather977",
+   "feet": "leather977",
+   "main": "battle_knife dagger",
+   "off": "battle_knife dagger"
+  },
+  "plain": {
+   "hands": "bare"
+  },
   "_wow": {
    "name": "Moroes",
    "display": 16540,
@@ -198,15 +269,30 @@
    ],
    "ours": "knight_deathless"
   },
-  "_sheet": 977
+  "_sheet": 977,
+  "skin": 13157588,
+  "eyes": 16769088,
+  "hair": 1512730
  },
  "putricide": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "deathless",
   "sex": "he",
-  "look": {},
-  "worn": {},
-  "plain": {},
+  "look": {
+   "hair": "Wild",
+   "face": "Putrid Slackjaw"
+  },
+  "worn": {
+   "head": "cloth978",
+   "chest": "cloth978",
+   "wrists": "cloth978",
+   "waist": "cloth978",
+   "legs": "cloth978"
+  },
+  "plain": {
+   "hands": "bare",
+   "feet": "bare"
+  },
   "_wow": {
    "name": "Professor Putricide",
    "display": 30881,
@@ -216,17 +302,31 @@
    "slots": null,
    "ours": "knight_deathless"
   },
-  "_sheet": 978
+  "_sheet": 978,
+  "covers": "",
+  "empty": true,
+  "hair": 4857924,
+  "skin": 12108464
  },
  "shadearan": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "human",
   "sex": "he",
   "look": {
    "skin": 1,
-   "dye": 9
+   "dye": 9,
+   "hair": "Barbarian",
+   "face": "Van Dyke"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "cloth979",
+   "chest": "cloth979",
+   "hands": "cloth979",
+   "waist": "cloth979",
+   "feet": "cloth979",
+   "two": "crooked_staff staff",
+   "head": "cloth979"
+  },
   "plain": {},
   "_wow": {
    "name": "Shade of Aran",
@@ -251,6 +351,7 @@
    ],
    "ours": "knight"
   },
-  "_sheet": 979
+  "_sheet": 979,
+  "covers": ""
  }
 }
