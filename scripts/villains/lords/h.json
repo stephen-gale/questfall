@@ -1,14 +1,26 @@
 {
  "thaurisson": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "dwarf",
   "sex": "he",
   "look": {
-   "skin": 9,
+   "hair": "Tail",
+   "face": "Double-Braided",
    "dye": 9
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "head": "cloth984",
+   "shoulders": "cloth984",
+   "chest": "cloth984",
+   "waist": "cloth984",
+   "feet": "cloth984",
+   "main": "ornate_metal_hammer mace"
+  },
+  "plain": {
+   "wrists": 1841688,
+   "hands": "bare",
+   "legs": 1841688
+  },
   "_wow": {
    "name": "Emperor Dagran Thaurissan",
    "display": 8807,
@@ -31,7 +43,13 @@
    ],
    "ours": "knight_dwarf"
   },
-  "_sheet": 984
+  "_sheet": 984,
+  "skin": 4736074,
+  "eyes": 16723984,
+  "covers": "",
+  "beardout": 0.14,
+  "_needs": "a war hammer, display id 21751: a square blue-steel head inlaid with gold chevrons, a yellow band under it, a brown grip bound in diamonds, a steel pommel. The nearest is held: ornate_metal_hammer.",
+  "_verdict": "16 of 16 found: silver band and red stone, red coat corded in black and gold over white silk, belt, black skirts and sleeves worked in silver, two-tier shoulders with gilt points. Strays: his hair, beard and skin are his known look, WoW's picture leaves them black; the sleeves stop above the wrist on a Dwarf's short arm; the coat's a shade redder."
  },
  "tortheldrim": {
   "cls": "knight",
@@ -39,9 +57,21 @@
   "sex": "he",
   "look": {
    "skin": 4,
-   "dye": 4
+   "dye": 4,
+   "hair": "Long",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "head": "plate985",
+   "shoulders": "plate985",
+   "chest": "plate985",
+   "hands": "plate985",
+   "waist": "plate985",
+   "legs": "plate985",
+   "feet": "plate985",
+   "main": "demonhunter_glaive sword",
+   "off": "demonhunter_glaive sword"
+  },
   "plain": {},
   "_wow": {
    "name": "Prince Tortheldrin",
@@ -72,17 +102,30 @@
    ],
    "ours": "knight_nightelf"
   },
-  "_sheet": 985
+  "_sheet": 985,
+  "covers": "",
+  "eyes": 15267071,
+  "_needs": "two double-ended glaives, display id 30638: a short green grip between two flared green guards, a straight pale blade out of each. The nearest is held: demonhunter_glaive, which is curved and red.",
+  "_verdict": "18 of 18 found: wound band, gold gorget, the cage of gold bone before and behind, two-tier copper shoulders, bare upper arm, great gold rings, boned gloves, striped belt with its buckle and sash, thigh shields, flared boots. Strays: long hair covers half his back; little of the thigh shields shows between hip and boot."
  },
  "maladaar": {
   "cls": "knight",
   "race": "draenei",
   "sex": "he",
   "look": {
-   "skin": 13,
-   "dye": 3
+   "dye": 3,
+   "hair": "Bald",
+   "face": "Splayed Tendrils"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "plate986",
+   "chest": "plate986",
+   "hands": "plate986",
+   "waist": "plate986",
+   "legs": "plate986",
+   "feet": "plate986",
+   "two": "iblis sword"
+  },
   "plain": {},
   "_wow": {
    "name": "Exarch Maladaar",
@@ -109,15 +152,32 @@
    ],
    "ours": "knight_draenei"
   },
-  "_sheet": 986
+  "_sheet": 986,
+  "skin": 2894916,
+  "_verdict": "17 of 18 found: the red cage over iron, open neck, skull on the belt, ringed cuffs, red greaves, bare hooves, hemmed cloak, and at each shoulder a banded ring, tall hooked blade, two kinked blades and a spike. Strays: the red flames down his thighs are lost under the hips, so his thighs are plain iron; the kinked blades curve where WoW's are cut square; the cloak hangs straight, WoW's is blown back; no tan band on his tail; skin and tendrils are chosen, WoW's picture leaves them black."
  },
  "sjonnir": {
   "cls": "knight",
   "race": "dwarf",
   "sex": "he",
-  "look": {},
-  "worn": {},
-  "plain": {},
+  "look": {
+   "hair": "Short Tail",
+   "face": "Double-Braided"
+  },
+  "worn": {
+   "chest": "plate987",
+   "wrists": "plate987",
+   "hands": "plate987",
+   "waist": "plate987",
+   "legs": "plate987",
+   "feet": "plate987",
+   "head": "plate987"
+  },
+  "plain": {
+   "chest": "bare",
+   "wrists": "bare",
+   "legs": "bare"
+  },
   "_wow": {
    "name": "Sjonnir The Ironshaper",
    "display": 27483,
@@ -127,18 +187,40 @@
    "slots": null,
    "ours": "knight_dwarf"
   },
-  "_sheet": 987
+  "_sheet": 987,
+  "skin": 6450008,
+  "hair": 4859936,
+  "eyes": 4249855,
+  "empty": true,
+  "beardout": 0.12,
+  "covers": "",
+  "_verdict": "17 of 18 found: cracked stone skin, blue eyes, high tail and thorny nape, plaits, double beard, riveted girdle, link straps, brass belt and boss, plated kilt and its runes, eyed bracers with iron points, lit greaves, clawed boots. Strays: the beard hides much of the kilt's front rune; his bare thighs are under the kilt on so short a leg."
  },
  "gathilzog": {
   "cls": "knight",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 9,
-   "dye": 5
+   "dye": 5,
+   "hair": "Braided",
+   "face": "Clean"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "shoulders": "plate988",
+   "chest": "plate988",
+   "wrists": "plate988",
+   "hands": "plate988",
+   "waist": "plate988",
+   "legs": "plate988",
+   "feet": "plate988",
+   "main": "basic_longsword sword",
+   "shield": "small_metal_shield"
+  },
+  "plain": {
+   "chest": "bare",
+   "wrists": "bare",
+   "legs": "bare"
+  },
   "_wow": {
    "name": "Gath'Ilzogg",
    "display": 6050,
@@ -167,18 +249,36 @@
    ],
    "ours": "knight_orc"
   },
-  "_sheet": 988
+  "_sheet": 988,
+  "skin": 6055504,
+  "_needs": "a long sword, display id 7482: a straight steel blade stepped in near its point, a silver-green guard, an orange-bound grip with green rings, a diamond-shaped pommel. The nearest is held: basic_longsword. (His shield is the very one, 1755.)",
+  "_verdict": "17 of 17 found: hide domes in riveted iron, jagged bone chest bare below and behind, tiered sleeves, wound gold bracers and claws, dark gloves, diamond belt, scalloped breeks over ring mail, bossed copper knees, red straps, laced boots. Strays: the pads hide the upper sleeve from before; the laces sit on the instep, his shin being all foot. His skin and hair are chosen: WoW's picture leaves them black."
  },
  "nekrosk": {
   "cls": "knight",
   "race": "orc",
   "sex": "he",
   "look": {
-   "skin": 5,
-   "dye": 5
+   "dye": 5,
+   "hair": "Topknot",
+   "face": "Clean"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "head": "plate989",
+   "shoulders": "plate989",
+   "chest": "plate989",
+   "wrists": "plate989",
+   "hands": "plate989",
+   "waist": "plate989",
+   "legs": "plate989",
+   "feet": "plate989",
+   "two": "monstrous_glaive spear"
+  },
+  "plain": {
+   "chest": "bare",
+   "wrists": "bare",
+   "legs": "bare"
+  },
   "_wow": {
    "name": "Chieftain Nek'rosh",
    "display": 4915,
@@ -205,6 +305,10 @@
    ],
    "ours": "knight_orc"
   },
-  "_sheet": 989
+  "_sheet": 989,
+  "skin": 8160344,
+  "covers": "",
+  "_needs": "a glaive, display id 7437: a long blue-steel pole with a small orange binding, a round guard and one short curved blade. The nearest is held: monstrous_glaive.",
+  "_verdict": "18 of 18 found: carved green band, mottled hide pads fringed in fur, open mustard shirt, braces, breast studs, bib, laced girdle, studded belt and clasp, arm band, violet bossed cuffs, crossed green gloves, two-green breeks, brown knee bands, boots with teeth and a skull. Strays: the breeks' ragged ends barely show over the boots; the fur is whiter than WoW's. His skin and hair are chosen: WoW's picture leaves them black."
  }
 }
