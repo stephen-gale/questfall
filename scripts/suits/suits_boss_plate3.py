@@ -1,6 +1,29 @@
 # The bosses' own plate, sheets 111 to 116.
 from bosskit import *
 from suits_boss_plate2 import tall_boots, core_boots, talon_pads, notched, blessed, dignity
+from suits_set_paladin import tilt, around
+from suits_set_warrior import edge, scr, flat, fp, dish, ringed, half, leaf, R_
+
+# Shoulders written as they're seen worn, arms down (out, up, forward in metres: see SETS.md), and turned here to how the body is modelled, arms out.
+def wn(q, a=21, p=15, k=1.05):
+    """Points as they're worn ('out,up,forward ...', or a list of rows), carried back to the shoulder's own: the arm takes them outwards, forward and down, and the head sits lower than it's modelled."""
+    if isinstance(q, str): return wn([q], a, p, k)[0]
+    lo = [' '.join(f'{x-0.03:.4f},{1.15+(y-1.30)*0.86:.4f},{z:.4f}' for x, y, z in (tuple(map(float, w.split(','))) for w in r.split())) for r in q]
+    return [' '.join(f'{0.212+(x-0.212)*k:.3f},{1.107+(y-1.107)*k:.3f},{z:.3f}' for x, y, z in (tuple(map(float, w.split(','))) for w in r.split())) for r in tilt(lo, a, p)]
+def wf(*rows, **k): return form(*wn(rows), **k)
+def wh(q, r, m, **k): horn(wn(q), r, m, **{**dict(slot='shoulders', on='pad', sides=7, rings=5), **k})
+def wr(q, r, m, rm, **k): ringed(wn(q), r, m, rm, **{**dict(slot='shoulders', on='pad', sides=8, rings=11), **k})
+def wl(at, r, m, **k): halo(wn(at), r, m, **k)
+def wfl(at, h, w, m, lean='0,0,0', **k): flame(wn(at), h, w, m, lean=lean, **k)
+def wst(at, d, r, m, **k):
+    """A blunt stud standing off a plate at `at`, looking the way `d` goes."""
+    a, b = [np.array([float(v) for v in q.split(',')]) for q in (at, d)]; b = b / np.linalg.norm(b); j = lambda p: ','.join(f'{v:.3f}' for v in p); wh(' '.join(j(a + b * t) for t in (-r * .4, r * .5, r * .95)), [r, r * .92, r * .35], m, **{**dict(sides=7, rings=3), **k})
+def whole(m, t=5, b=6, **k): P('~-50,-3! 50,-3! 50,83! -50,83!', m, t=t, b=b, **k)
+E3 = lambda q, w, m, h=1.5: (I(q, w * 1.45, D(m, 0.3)), I(q, w, m), I(q, w * 0.32, D(m, h)))
+E4 = lambda q, w, m, h=1.5: (I2(q, w * 1.45, D(m, 0.3)), I2(q, w, m), I2(q, w * 0.32, D(m, h)))
+def shardof(at, d, l, r, m, **k):
+    """A cut crystal in the air: its middle, the way it points, half its length, its girth."""
+    a, b = [np.array([float(v) for v in q.split(',')]) for q in (at, d)]; b = b / np.linalg.norm(b) * l; j = lambda p: ','.join(f'{v:.3f}' for v in p); wh(' '.join(j(a + b * t) for t in (-1, -0.15, 0.25, 1)), [0.003, r, r * .9, 0.003], m, **{**dict(sides=5, rings=4, flat=0.6), **k})
 
 def wave_boots(m, cuff, hi, e, sole):
     """Tall, plain above, one lit sweep of leather down the shin with a pale edge (Glider's, Battlescar)."""
@@ -12,9 +35,17 @@ def coil_boots(m, hi, e, sole):
         pl('~-34,37! 34,37! 30,52 0,72! -30,52', D(m, 1.3), e, 6, 4, 3); pl('~-12,44! 0,40 12,44! 13,54 0,62 -13,54', hi, D(e, 1.2), 8, 4, 2.2); [ln(q, 2.4, e) for q in ('~32,56 24,74 26,98', '~10,74 14,84 8,100')]; pl('~-10,78! 0,74 10,78! 14,100 -14,100', D(m, 1.35), None, 6, 4); X('boot', 99, 105, D(m, 0.6), t=5, b=2); toe(D(m, 0.5), 134, 5); I('~-46,126 0,118 46,126', 2.4, e)
 
 with suit('plate111', 'knight'):
-    with pd('crystal:b4a4d8', 'gold:a88434', 1, 4.4, 'gold:7c6024', long=0.34, wide=0.36):   # Pauldrons of the Argent Sentinel: lilac crystal set in gold
-        zig(60, 8, 'gold:a88434', 7, -46, 46, 10, t=7); [l1(q, 2, 'crystal:f0e8ff') for q in ('-24,8 -8,26 -18,48', '10,4 2,28 22,46', '30,14 20,30')]
-    for q, r in (('0.36,1.32,0.0 0.44,1.54,0.02 0.50,1.68,0.03', 0.06), ('0.42,1.30,0.09 0.56,1.46,0.12 0.64,1.54,0.13', 0.05), ('0.42,1.30,-0.09 0.56,1.46,-0.12 0.62,1.58,-0.13', 0.05), ('0.48,1.24,0.0 0.64,1.32,0.0 0.76,1.34,0.0', 0.05), ('0.46,1.20,0.12 0.60,1.20,0.15 0.68,1.18,0.17', 0.04)): horn(q, [r * 0.7, r, 0.004], 'glow:c4a8ff' if r == 0.06 else 'crystal:c4b0ec', slot='shoulders', on='upperarm.l', sides=4, flat=0.7)
+    # Pauldrons of the Argent Sentinel: one long shield of lilac crystal in a stepped gold frame, a rose stone near its peak shining white, slivers of crystal hanging in the air round it
+    CR, GO, GD_ = 'blued:a48cc8', 'gold:c09430', 'gold:8c6420'
+    with wf(ar(.40, 1.24, 1.02, .25), ar(.56, 1.10, .96, .29), ar(.655, .93, .87, .25), thick=0.035): P('~-50,0! 50,0! 50,60! 40,72 0,84! -40,72 -50,60!', GD_, t=5, b=5); E3('~-50,58 -40,70 0,81 40,70 50,58', 5, GO); scr(-46, 20, 46, 70, GD_, 16, 3)
+    with wf(ar(.225, 1.69, 1.56, .035), ar(.33, 1.61, 1.27, .21), ar(.46, 1.44, 1.09, .285), ar(.585, 1.20, 1.02, .28), ar(.655, 1.00, .95, .235), thick=0.035, rise=0.7):
+        P('-50,-3! 50,-3! 50,40! 37,47! 37,82! 0,86! -37,82! -37,47! -50,40!', GO, t=5, b=6); P('~-40,10! 0,6 40,10! 41,37! 29,46! 29,71! 0,76! -29,71! -29,46! -41,37!', CR, t=6, b=6)
+        [P2(q, D(CR, k), t=7, b=3) for q, k in (('2,48! 16,46! 12,73! 2,75!', 1.22), ('17,46! 28,48! 28,69! 13,72!', 0.9), ('24,14! 39,14! 40,36! 30,42! 20,34!', 1.1), ('4,46! 19,38! 28,43! 18,46!', 1.3))]
+        [I2(q, .8, 'blued:cdbcec') for q in ('~2,47 10,46 18,45 28,46', '~17,45 15,58 12,72', '~24,34 30,26 37,16', '~22,34 30,41', '~6,52 9,62 5,72')]; E3('-50,0 -50,40 -37,47 -37,82 0,85 37,82 37,47 50,40 50,0', 4, GO); I('~-40,10 0,6 40,10 41,37 29,46 29,71 0,76 -29,71 -29,46 -41,37', 1.8, D(GO, 0.45), closed=True)
+        P('0,14! 19,30! 0,46! -19,30!', GO, t=11, b=4); P('0,20! 13,31! 0,41! -13,31!', 'gem:c03c84', t=13, b=6); P('0,23! 7,31! 0,37! -7,31!', 'glow:ffe0fa', t=14, b=2); scr(-34, 14, 34, 70, CR, 6, 5)
+    for at, d, l, r in (('.44,1.66,.02', '.25,1,.1', .10, .042), ('.62,1.62,.03', '.6,1,0', .12, .085), ('.68,1.44,.16', '1,-.25,.2', .09, .055), ('.60,1.40,-.16', '1,.4,-.4', .10, .055), ('.36,1.74,.05', '.6,1,0', .065, .03), ('.71,1.27,.02', '.7,-1,0', .11, .045), ('.52,1.44,.24', '.3,.5,1', .07, .036), ('.47,1.68,-.10', '-.2,1,-.3', .06, .03)): shardof(at, d, l, r, 'blued:cdb8ec')
+    wl('.47,1.47,0', .26, 'x:8070ff', alpha=.75); wl('.45,1.46,0', .11, 'x:ffffff', alpha=.9); [ray(wn('.45,1.46,0'), wn(b), .03, 'x:a090ff', alpha=.45) for b in ('.66,1.80,.05', '.82,1.52,.12', '.74,1.62,-.2', '.42,1.86,-.05')]
+    #--
     BD_, BO, TL = 'leather:2c1a12', 'bone:9c7a50', 'glow:1c9c8c'
     with ch(BD_, 'copper:7c4c28', BD_, 'leather:22140e'):   # Chestguard of the Warlord: a rib cage, a skull at its heart
         P2('~2,8! 40,2 78,10! 86,40 74,66 60,96 50,120! 4,124!', 'leather:4a2e1c', t=4, b=4); [ln(f'~4,{y+8} 30,{y+2} 60,{y-6} 82,{y+4}', 5, BO) for y in (20, 32, 46, 82, 94)]; [P(f'~-9,{y} 0,{y-6} 9,{y} 0,{y+7}', 'bone:b8986c', t=9, b=3) for y in (16, 28, 40, 90, 102, 114)]; P2('~14,104! 44,98 58,108! 44,122 18,120', BO, t=6, b=4); P('~-17,52! 0,46 17,52! 20,66 11,74 9,86! -9,86! -11,74 -20,66', 'bone:c4a878', t=11, b=6, dome=True); [O(s * 7, 64, 4, 'black:0a0604', set='bone:8c6c44') for s in (1, -1)]; P('-2.5,71 2.5,71 0,77', 'black', t=5, b=1); [I(f'{x},79 {x},86', 1.4, 'leather:4a2e1c') for x in (-5, 0, 5)]; [P2(q, TL, t=8, b=2) for q in ('~62,24! 74,26 72,40! 64,36!', '~70,46! 80,44 76,58!')]
@@ -32,11 +63,25 @@ with suit('plate111', 'knight'):
     coil_boots('leather:5c4834', 'steel:7c7484', 'copper:a08058', 'black:141216')   # Boots of Valiance
 
 with suit('plate112', 'knight'):
-    with pd('copper:a05424', 'copper:c4a080', 2, 3, 'copper:7c3c18', long=0.33, wide=0.36):   # Glimmering Steel Mantle: a bronze dragon's head, burning, on each shoulder
-        [P(f'~{x-6},{y} {x},{y-5} {x+6},{y} {x},{y+6}', 'crystal:1cb09c', t=9, b=2) for x, y in ((0, 58), (-26, 54), (26, 54))]; [ln(q, 2.4, 'copper:e08c3c') for q in ('~-30,20 -10,12 6,22 24,14', '~-24,36 0,28 24,38')]; P2('~34,0! 50,0! 50,30! 38,26!', 'cloth:7c60a0', t=8, b=3)
-    horn('0.22,1.26,0.02 0.26,1.44,0.0 0.28,1.66,-0.02 0.22,1.80,-0.02', [0.07, 0.065, 0.045, 0.006], 'horn:8c6450', slot='shoulders', on='upperarm.l'); horn('0.44,1.34,-0.10 0.48,1.46,0.0 0.52,1.48,0.12 0.54,1.42,0.24', [0.09, 0.12, 0.10, 0.05], 'copper:b4602c', slot='shoulders', on='upperarm.l', flat=0.85); horn('0.52,1.34,0.06 0.55,1.32,0.16 0.56,1.32,0.24', [0.05, 0.045, 0.02], 'copper:8c4420', slot='shoulders', on='upperarm.l')
-    for q in ('0.46,1.52,0.0 0.44,1.64,-0.08 0.40,1.70,-0.18', '0.54,1.50,-0.02 0.56,1.62,-0.10 0.58,1.66,-0.20', '0.50,1.54,0.12 0.51,1.60,0.10 0.52,1.64,0.05'): horn(q, [0.04, 0.03, 0.003], 'gold:e8a040', slot='shoulders', on='upperarm.l')
-    horn('0.53,1.38,0.14 0.55,1.37,0.20 0.56,1.36,0.23', [0.035, 0.03, 0.004], 'glow:ffb020', slot='shoulders', on='upperarm.l'); [horn(f'{0.475+k*0.09:.3f},1.485,0.135 {0.47+k*0.10:.3f},1.49,0.15', [0.022, 0.016], 'glow:40f0c0', slot='shoulders', on='upperarm.l', sides=5) for k in (0, 1)]
+    # Glimmering Steel Mantle: a bronze beast's head looks out from each shoulder with its mouth open on white fire, a crown of hooks and scrolls on its brow, a ribbed gorget with a curl under its jaw; a great ringed tusk before it and one behind, from beside the wearer's ear down round and out, a violet flap with a sea-green stone hung on each
+    BZ, BO_, GR = 'copper:a8581c', 'gold:d89a34', 'crystal:18a48c'; DZ = 'copper:6c2c14'
+    with wf(ar(.24, 1.50, 1.12, .20), ar(.36, 1.42, 1.02, .24), ar(.50, 1.22, .94, .23), ar(.56, .98, .86, .17), thick=0.03): whole(DZ); [S(q, 7) for q in ('~-40,20 0,14 40,20', '~-40,44 0,38 40,44')]
+    with wf(ar(.31, 1.94, 1.66, .13, .0), ar(.37, 1.86, 1.50, .19), ar(.48, 1.76, 1.42, .205), ar(.60, 1.60, 1.36, .19), ar(.70, 1.42, 1.30, .155), ar(.72, 1.36, 1.29, .15), thick=0.035, rise=0.9):
+        P('~-50,-2! -20,-2! 0,8! 20,-2! 50,-2! 50,80! 38,86! 30,79! 20,86! 12,80! 0,87! -12,80! -20,86! -30,79! -38,86! -50,80!', BZ, t=5, b=6); P('~-13,6! 0,12 13,6! 15,40 17,64! 0,72! -17,64! -15,40', D(BZ, 1.2), t=9, b=7, dome=True)
+        [E3(f'~-16,{y} 0,{y+5} 16,{y}', 2.4, BO_) for y in (18, 27, 36, 45, 54)]; [(P(f'~{s*20},30! {s*34},22 {s*46},28! {s*46},46! {s*32},50 {s*21},42!', D(BZ, 0.62), t=6, b=3), P(f'~{s*20},24! {s*34},14 {s*49},20! {s*49},30! {s*34},26 {s*22},36!', D(BZ, 1.25), t=11, b=5), O(s * 32, 39, 4.6, 'black:2c0c04', set=BO_), O(s * 32, 39, 2.2, 'glow:ffd070'), E3(f'~{s*20},52 {s*34},58 {s*48},52', 3.2, BO_), E3(f'~{s*19},66 {s*34},72 {s*48},68', 3.4, BO_), P(f'~{s*44},58! {s*50},58! {s*50},68! {s*43},66!', GR, t=8, b=3)) for s in (1, -1)]
+        E3('~-24,68 -12,62 0,74 12,62 24,68', 4, BO_); [S2(q, 5) for q in ('~22,60 34,66 46,62', '~22,10 32,4 44,8')]; [E4(q, 2.4, BO_) for q in ('~20,2 28,10 38,8 36,2 30,3',)]
+    for z in (-.12, -.08, -.03, .03, .08, .12): wh(f'.69,1.37,{z} .705,1.30,{z*1.04:.3f} .70,1.245,{z*1.05:.3f}', [.026, .024, .004], 'blued:d89838', sides=5, rings=3)
+    with wf(half(.56, 1.23, .17, r0=.34), half(.70, 1.20, .20, r0=.36), half(.70, 1.12, .20, r0=.36), half(.66, 1.00, .195, r0=.36), half(.57, .88, .13, r0=.36), thick=0.04, rise=0.8):
+        P('~-50,-2! 50,-2! 50,56! 26,72 6,80! 0,86! -6,80! -26,72 -50,56!', BZ, t=5, b=6); E3('~-49,8 0,6 49,8', 5, BO_); E3('~-49,20 0,20 49,20', 3, BO_); [P2(f'~{4},{y}! {18},{y-3} {40-i*5},{y-5}! {38-i*5},{y+1}! {18},{y+4} {5},{y+5}!', 'steel:2c1c30', t=4, b=1) for i, y in enumerate((30, 40, 50, 60))]; E3('0,24 0,82', 4, BO_); E3('~-49,54 -26,70 -6,78 0,84 6,78 26,70 49,54', 4, BO_)
+    for z in (-.12, -.075, -.025, .025, .075, .12): wh(f'.67,1.21,{z} .685,1.27,{z:.3f} .68,1.30,{z:.3f}', [.025, .023, .006], 'blued:c87c2c', sides=5, rings=3)
+    wh('.60,.93,0 .66,.86,0 .73,.87,0 .73,.94,0 .68,.94,0', [.036, .034, .028, .024, .012], 'blued:c88428', sides=6, rings=8)
+    [wh(q, r, 'blued:c88428', sides=6, rings=7) for q, r in (('.53,1.70,.0 .60,1.82,0 .57,1.92,0', [.05, .03, .002]), ('.60,1.58,.0 .68,1.68,0 .67,1.78,0', [.045, .028, .002]))]; [wh(f'.55,1.62,{s*.15} .60,1.72,{s*.18} .575,1.83,{s*.17}', [.045, .032, .002], 'blued:9c6420', sides=6, rings=6) for s in (1, -1)]; [wh(f'.32,1.82,{s*.10} .32,1.93,{s*.12} .39,1.97,{s*.13} .43,1.91,{s*.13} .39,1.88,{s*.13}', [.05, .044, .034, .026, .012], 'blued:c07a24', sides=6, rings=9) for s in (1, -1)]
+    for s in (1, -1):
+        wr(f'.31,1.95,{s*.19} .29,1.72,{s*.25} .30,1.46,{s*.30} .37,1.26,{s*.32} .50,1.17,{s*.32} .60,1.20,{s*.32} .72,1.34,{s*.31}', [.03, .066, .086, .094, .092, .074, .003], 'blued:a8845c', 'blued:4c2c20', n=8, t0=.10, t1=.46, w=.016, up=.007)
+        wr(f'.50,1.17,{s*.32} .55,1.18,{s*.32} .60,1.20,{s*.32}', [.08, .077, .07], 'blued:a8845c', 'blued:189c84', n=1, t0=.72, t1=.72, w=.05, up=.012, rings=3); wr(f'.50,1.17,{s*.32} .55,1.18,{s*.32} .60,1.20,{s*.32}', [.08, .077, .07], 'blued:a8845c', 'blued:d89a34', n=2, t0=.42, t1=1.0, w=.014, up=.017, rings=3)
+        with wf(f'.27,1.40,{s*.355} .36,1.32,{s*.385} .47,1.24,{s*.395}', f'.27,1.17,{s*.375} .36,1.13,{s*.405} .47,1.10,{s*.405}', f'.30,.94,{s*.36} .38,.92,{s*.375} .47,.94,{s*.37}', thick=0.022, step=(20, 16)): P('~-50,0! 50,0! 50,62! 0,82! -50,62!', BO_, t=5, b=4); P('~-38,4! 38,4! 38,56! 0,70! -38,56!', 'cloth:704c8c', t=6, b=3); [S(q, 7) for q in ('~-18,6 -14,30 -20,50', '~14,6 18,26 12,44')]; P('0,36! 15,50! 0,64! -15,50!', BO_, t=9, b=3); P('0,40! 11,50! 0,60! -11,50!', GR, t=11, b=5); I('-9,50 0,42 9,50', 1.6, 'crystal:a0ffe8')
+    wl('.62,1.27,0', .24, 'x:ffffff', alpha=1); wl('.70,1.27,0', .15, 'x:ffffff', alpha=1); wl('.63,1.27,0', .30, 'x:70b0ff', alpha=.5); wl('.42,1.78,0', .22, 'x:a8d0ff', alpha=.6); [wfl(f'{x},{y},{z}', h, w, m, lean=l, alpha=.6) for x, y, z, h, w, m, l in ((.44, 1.84, .06, .30, .16, 'ff9020', '.05,0,.03'), (.50, 1.76, -.07, .34, .18, 'ff7010', '.08,0,-.04'), (.60, 1.60, 0, .28, .15, 'ff9828', '.08,0,0'))]
+    #--
     HB, HG_ = 'leather:4a3018', 'gold:a07c28'
     with ch('leather:6c5a4c', HG_, HB, 'gold:6c4c14'):   # Heroic Judicator's Chestguard
         P2('~0,-4! 60,-4! 40,22 22,40 0,46!', HB, t=5, b=4); [ln(q, 4.4, HG_) for q in ('~62,-2 42,22 22,40 0,46', '~70,2 80,30 72,54 44,64 22,60')]; pl('0,28 12,44 0,64 -12,44', 'gold:8c6418', 'gold:d8b04c', 10, 3); gem(0, 45, 4.4, 'gem:7cc020', 'gold:d8b04c'); P2('~2,66! 30,60 62,70! 74,96 60,120! 4,122!', 'gold:7c5414', t=6, b=6, dome=True); [ln(q, 3.6, 'gold:c09838') for q in ('~2,70 18,84 6,104', '~26,66 40,84 34,104 18,118', '~56,72 60,92 50,114')]; P('~-7,74! 7,74! 5,100 0,112! -5,100', 'gold:c8a040', t=9, b=4); [gem(s * 34, 92, 2.6, 'gem:6cb020', 'gold:c8a040') for s in (1, -1)]
@@ -55,10 +100,18 @@ with suit('plate112', 'knight'):
     wave_boots('leather:4a1c18', 'leather:2a1614', 'leather:6c2c20', 'steel:9c7c80', 'leather:1a0e0e')   # Glider's Greaves
 
 with suit('plate113', 'knight'):
-    with pd('leather:241c10', 'gold:8c6c24', 1, 5, 'leather:1c160c', long=0.33, wide=0.38, start=34, end=-40):   # Pauldrons of Abyssal Fury: black wings framed in old gold
-        [ln(q, 3, 'gold:a88430') for q in ('~-26,14 -10,10 -4,24 -14,30 -18,22', '~26,14 10,10 4,24 14,30 18,22', '~-20,44 0,36 20,44')]
-    blade('-0.16,1.26 0.14,1.26 0.10,1.42 0.0,1.56 -0.08,1.42', 'gold:7c6020', slot='shoulders', on='upperarm.l', both=True, x=0.20)
-    for k, (a, h) in enumerate(((0.44, 1.56), (0.58, 1.52), (0.70, 1.42), (0.74, 1.26))): horn(f'0.40,{1.28 if k<3 else 1.22},0.0 {(0.40+a)/2+0.03:.2f},{(1.28+h)/2-0.01:.2f},0.0 {a},{h},0.0', [0.12, 0.10, 0.006], 'gold:8c6c24' if k % 2 else 'leather:3a2e14', slot='shoulders', on='upperarm.l', flat=0.3, sides=5)
+    # Pauldrons of Abyssal Fury: black plate in heavy old gold with curling horns worked on it, a gold blade of a collar by the neck, spines along the hem, a black fin rayed with gold standing up at the outside
+    AG, AK = 'gold:6c5216', 'steel:241f18'; AH = 'blued:664c14'
+    with wf(ar(.17, 1.44, 1.13, .29, .02), ar(.30, 1.42, 1.04, .33, .02), ar(.47, 1.34, 1.02, .33), ar(.59, 1.21, 1.05, .27), ar(.625, 1.12, 1.02, .24), thick=0.045, rise=0.75):
+        whole(AG); P('~-41,16! 0,18 41,16! 42,56! 0,60 -42,56!', AK, t=6, b=4); [E3(q, 2.4, AG) for q in ('~-41,16 0,18 41,16', '~-42,56 0,60 42,56')]; E3('~-49,2 0,2 49,2', 4, AG); E3('~-49,78 0,80 49,78', 5, AG); [S2(q, 6) for q in ('~2,68 20,66 46,70',)]
+        for s in (1, -1): E3(f'~{s*4},22! {s*14},30 {s*24},26 {s*27},36 {s*19},41 {s*15},35', 4.4, AG); E3(f'~{s*33},52! {s*30},44 {s*36},38 {s*39},28', 4, AG); E3(f'~{s*8},56! {s*12},46 {s*22},50 {s*27},46', 3.6, AG); P(f'~{s*2},20! {s*10},26 {s*6},40 {s*2},54!', D(AG, 0.85), t=9, b=4)
+        [I2(f'{x},0 {x+2},12', 1.4, D(AG, 0.4)) for x in (8, 20, 33)]; [I2(f'{x},64 {x-2},76', 1.4, D(AG, 0.4)) for x in (14, 28, 40)]; scr(-46, 60, 46, 80, AG, 20, 3); scr(-46, 0, 46, 14, AG, 14, 4)
+    with wf(ar(.27, 1.44, 1.05, .32, -.07, sq=.9), ar(.335, 1.58, 1.12, .28, -.08, sq=1.1), ar(.41, 1.72, 1.30, .15, -.06, sq=1.3), thick=0.05): whole(AG); I('~-48,4 0,6 48,4', 3, D(AG, 0.4)); E3('~-48,76 0,79 48,76', 4, AG); [S2(q, 7) for q in ('~8,10 12,40 6,74', '~26,8 28,40 20,72')]; [I2(f'{x},8 {x*.9:.0f},76', 1.6, D(AG, 0.45)) for x in (18, 36)]; scr(-44, 6, 44, 74, AG, 26, 6)
+    f = fp(.42, .78, 1.78, 1.18)
+    with form(*wn([' '.join(f'{x+(u-1.35)*.16:.3f},{u:.3f},{-0.02-(x-.42)*.18:.3f}' for x in np.linspace(.42, .78, 4)) for u in np.linspace(1.78, 1.18, 4)]), thick=0.05, step=(17, 14)):
+        q = '~.47,1.24! .49,1.45 .52,1.62! .55,1.76! .575,1.65! .645,1.75! .645,1.60! .75,1.63! .70,1.51! .775,1.45! .70,1.41! .75,1.31! .67,1.31! .64,1.20!'; P(f(q), AG, t=6, b=6); P(f('~.50,1.24! .515,1.45 .535,1.57! .60,1.56 .645,1.49 .655,1.40 .63,1.29! .60,1.24!'), AK, t=7, b=3); E3(f('~.535,1.57 .60,1.56 .645,1.49 .655,1.40 .63,1.29'), 3.4, AG); [S(f(q), 5) for q in ('~.52,1.30 .545,1.42 .57,1.52', '~.56,1.28 .585,1.38 .62,1.44')]
+    for s in (1, -1): [wh(f'{x},{y},{s*z} {x+dx},{y-.10},{s*(z+dz)}', [.028, .002], AH, sides=5, rings=2) for x, y, z, dx, dz in ((.30, 1.07, .34, -.01, .03), (.40, 1.04, .34, .01, .02), (.50, 1.05, .31, .02, .03), (.62, 1.05, .20, .06, .02))]; wh(f'.36,1.06,{s*.335} .37,.98,{s*.35} .37,.88,{s*.33}', [.055, .04, .002], AH, sides=5, flat=.5); wh(f'.18,1.17,{s*.29} .16,1.06,{s*.32} .13,.97,{s*.31}', [.05, .036, .002], AH, sides=5, flat=.5)
+    #--
     ED, EC, ES_ = 'leather:221c22', 'copper:7c5434', 'steel:6c6c7c'
     with ch(ED, EC, 'leather:2a2229', 'steel:3c3a46'):   # Eregos' Ornamented Chestguard: steel plates strapped in crossed bronze
         plates(['~8,14! 40,8 72,16! 78,40 50,52 20,44!', '~4,74! 40,70 60,74! 58,92! 4,92!', '~4,98! 56,96! 52,118! 4,118!'], ES_, 'steel:9898a8', 5, 5); [P(q, EC, t=8, b=3) for q in ('-70,14 -58,6 68,66 60,78', '70,14 58,6 -68,66 -60,78')]; [I(q, 1.6, 'copper:b48458') for q in ('-64,12 62,70', '64,12 -62,70')]; O(0, 42, 11, 'steel:8c8c9c', set='copper:a07040'); O(0, 42, 5, 'copper:a87c4c'); [P(f'~-52,{y}! 52,{y}! 50,{y+9}! -50,{y+9}!', EC, t=7, b=3) for y in (80, 100)]; [O(x, y, 2.4, 'copper:c49c6c') for x in (-40, -14, 14, 40) for y in (84.5, 104.5)]; [O2(x, y, 2.6, 'copper:c49c6c') for x, y in ((50, 18), (30, 28), (50, 62))]
@@ -96,9 +149,22 @@ with suit('plate114', 'knight'):
     coil_boots('leather:34202c', 'cloth:9c3c14', 'copper:94542c', 'black:100a10')   # Boots of the Resilient
 
 with suit('plate115', 'knight'):
-    with pd('cloth:5a1c14', 'steel:5c7470', 2, 3.4, 'steel:3c5450', long=0.34, wide=0.38):   # Pauldrons of Perseverance: black fangs over red steel, a green fume
-        P('~-51,-6 0,-11 51,-6! 51,6! 0,1 -51,6!', 'steel:44544f', t=9, b=3); [O(x, 24, 4, 'glow:78e020', set='steel:2a3a34') for x in (-18, 0, 18)]; P('~-44,72! -20,80 0,74 20,80 44,72! 44,84! -44,84!', 'steel:a8d0c8', t=7, b=3)
-    horn('0.22,1.28,0.0 0.26,1.46,0.02 0.34,1.60,0.04', [0.10, 0.08, 0.004], 'steel:3c4a46', slot='shoulders', on='upperarm.l', flat=0.35, sides=5); [horn(f'0.44,1.34,{z} 0.58,1.40,{z*1.2} 0.68,1.34,{z*1.4}', [0.05, 0.045, 0.003], 'steel:4c6460', slot='shoulders', on='upperarm.l', flat=0.6) for z in (0.11, -0.11)]; horn('0.36,1.42,-0.02 0.38,1.54,-0.02 0.44,1.62,-0.02', [0.045, 0.035, 0.003], 'glow:8cf02c', slot='shoulders', on='upperarm.l')
+    # Pauldrons of Perseverance: red iron studded with steel between ragged grey-green rims, a dead bird's head with a hooked beak lying on top, steel horns curling up at its corners, a tall double collar by the neck with a long scalloped blade hung before and behind, two stepped bands on the arm; green fume behind it all
+    PR, PG, PB = 'cloth:6e2410', 'steel:5c6a62', 'steel:3c2c2c'; PH = 'blued:5c6660'
+    with wf(ar(.44, 1.18, 1.03, .25), ar(.55, 1.10, .98, .265), ar(.61, 1.00, .92, .25), ar(.655, .90, .84, .27), thick=0.035, rise=.8):
+        whole('leather:3c1a16'); [E3(f'~-50,{y} 0,{y+3} 50,{y}', w, PG) for y, w in ((8, 8), (52, 9), (74, 11))]; [O(x, 33, 5, D(PB, .6)) for x in (-38, -22, -7, 7, 22, 38)]; [O(x, 33, 3.3, 'steel:8c8c88', ry=4.4) for x in (-38, -22, -7, 7, 22, 38)]; [I(f'{x},70 {x+4},82', 1.4, D(PG, .4)) for x in (-40, -22, -3, 14, 31)]; scr(-46, 50, 46, 80, PG, 18, 3)
+    with wf(ar(.25, 1.56, 1.22, .26), ar(.36, 1.62, 1.14, .30), ar(.50, 1.46, 1.09, .30), ar(.60, 1.26, 1.08, .275), ar(.64, 1.16, 1.06, .265), thick=0.035, rise=.8):
+        whole(PR); Z('~-24,20 24,20 30,48 -30,48', 1.3, 8); [S2(q, 7) for q in ('~8,56 20,50 34,54', '~30,14 34,34 46,42')]; [Z2(q, .7, 6) for q in ('~40,10 50,10 50,60 40,60',)]; E3('~-50,75 -20,72 0,80 20,72 50,75', 9, PG); [E4(q, 4.5, PG) for q in ('~36,58 25,56 21,45 29,37 40,42',)]; [(O2(x, y, 4.4, D(PR, .4)), O2(x, y, 2.9, 'steel:9c9c98')) for x, y in ((9, 58), (21, 62), (43, 60), (45, 24))]; [I(f'{x},66 {x+3},79', 1.3, D(PG, .4)) for x in (-38, -25, -12, 10, 24, 40)]; scr(-44, 10, 44, 64, PR, 20, 5)
+    with wf(ar(.44, 1.77, 1.62, .05), ar(.50, 1.735, 1.50, .10), ar(.575, 1.61, 1.42, .105), ar(.64, 1.47, 1.36, .085), ar(.68, 1.34, 1.26, .045), ar(.685, 1.20, 1.18, .015), thick=0.035, rise=.9):   # (the bird's head)
+        whole(D(PG, .8)); P('~-16,0! 16,0! 12,36 8,80! -8,80! -12,36', D(PG, 1.05), t=8, b=6); [S(f'~-12,{y} 0,{y+3} 12,{y}', 4) for y in (12, 20)]; [(P(f'~{s*15},24! {s*30},18 {s*46},24! {s*42},38 {s*24},40!', 'black:0c1408', t=6, b=1), P(f'~{s*20},27! {s*31},23 {s*42},27! {s*37},35 {s*25},36!', 'glow:a8f028', t=7, b=1), P(f'~{s*11},22! {s*30},9 {s*50},16! {s*50},22! {s*30},18 {s*15},29!', D(PG, 1.2), t=11, b=5), E3(f'~{s*46},42 {s*28},48 {s*20},58 {s*26},72', 3, D(PG, .5)), S(f'~{s*40},46 {s*34},58', 5)) for s in (1, -1)]
+    wh('.44,1.68,0 .48,1.80,0 .53,1.86,0', [.045, .03, .002], PH, sides=5, flat=1.4)
+    with wf(ar(.20, 1.44, 1.18, .27, .02), ar(.255, 1.62, 1.20, .28, .0), ar(.31, 1.78, 1.36, .22, .0, sq=.5), thick=0.045): whole(D(PG, .72)); E3('~-48,75 0,78 48,75', 6, PG); E3('~-50,3 0,4 50,3', 5, PG); [S2(q, 6) for q in ('~10,16 14,56', '~30,14 32,60')]; scr(-44, 8, 44, 70, PG, 18, 8)
+    for s in (1, -1):
+        with form(*wn([f'.355,1.86,{s*.04} .37,1.86,{s*.075} .385,1.84,{s*.11}', f'.32,1.62,{s*.13} .38,1.62,{s*.20} .45,1.58,{s*.22}', f'.25,1.38,{s*.27} .34,1.36,{s*.335} .44,1.32,{s*.33}', f'.22,1.16,{s*.31} .29,1.12,{s*.355} .38,1.12,{s*.35}', f'.25,.95,{s*.335} .26,.94,{s*.345} .27,.95,{s*.345}']), thick=0.03, step=(17, 9)):
+            whole(PG); P('~-26,14! 26,14! 30,40 22,62 0,72! -22,62 -30,40', D(PG, .66), t=6, b=3); [E4(q, 2.6, D(PG, 1.25)) for q in ('~0,22 14,24 9,32', '~0,36 18,38 10,46', '~0,50 14,52 7,59')]; E4('~47,0 47,80', 4, D(PG, 1.1)); scr(-44, 4, 44, 76, PG, 16, 6)
+        wh(f'.60,1.10,{s*.24} .68,1.14,{s*.29} .73,1.25,{s*.32} .72,1.40,{s*.32}', [.055, .045, .03, .002], PH, sides=6, rings=6, flat=.7); wh(f'.60,1.08,{s*.10} .67,1.14,{s*.12} .70,1.24,{s*.13} .69,1.34,{s*.125}', [.05, .04, .026, .002], PH, sides=6, rings=6, flat=.7)
+    wl('.40,1.80,0', .26, 'x:80e010', alpha=.75); wl('.62,1.48,0', .26, 'x:80e010', alpha=.6); wl('.64,1.60,0', .10, 'x:d8ff60', alpha=.8); [wfl(f'{x},{y},{z}', h, .16, '90f020', lean=l, alpha=.55) for x, y, z, h, l in ((.34, 1.74, .05, .30, '.02,0,.04'), (.36, 1.74, -.07, .34, '.03,0,-.04'), (.55, 1.72, 0, .28, '.06,0,0'))]
+    #--
     BL, BZ = 'steel:4c6ca4', 'gold:6c5830'
     with ch(BL, BZ, BL, 'steel:3c5484'):   # Chestpiece of High Treason: blue steel, bronze edged, layer over layer
         [pl(q, 'steel:5a7cb4', BZ, 5 + i * 0.5, 5, 3.4) for i, q in enumerate(('~-56,104! 0,112 56,104! 54,122! 0,128 -54,122!', '~-58,84! 0,94 58,84! 58,102! 0,110 -58,102!', '~-60,66! 0,78 60,66! 60,82! 0,92 -60,82!'))]; plates(['~2,40! 30,30 78,28! 84,52 50,66 4,74!'], 'steel:5a7cb4', BZ, 7, 7, 3.4); P2('~0,14! 36,6 74,-4! 88,10 80,24! 40,26 14,34 0,46!', 'steel:4a6494', t=9, b=5); I2('~0,46 14,34 40,26 80,24 88,10', 3.4, BZ); [S2(q, 5, 0.35, 0.5) for q in ('~10,50 40,44 70,42', '~6,20 36,14 66,6')]
@@ -118,9 +184,24 @@ with suit('plate115', 'knight'):
         pl('~-30,40! -8,46 0,38 8,46 30,40! 28,64 22,92 0,102! -22,92 -28,64', 'cloth:343468', 'gold:8c7024', 6, 3, 3.4); [P(q, 'steel:a8a8b8', t=8, b=3) for q in ('0,44 7,62 0,72 -7,62', '-22,52 -8,66 -10,72', '22,52 8,66 10,72', '-16,92 -4,76 0,80', '16,92 4,76 0,80')]; O(0, 72, 7.5, 'gold:a08430', ry=9.5); O(0, 72, 4.6, 'crystal:e8e4f4', ry=6.4); rim('boot', 100, 106, 'gold:8c7024', 6); pl('~-20,116! 0,112 20,116! 16,128 -16,128', 'steel:5c5a64', 'gold:8c7024', 6, 3, 2.4); toe('steel:3c3a42', 138, 4)
 
 with suit('plate116', 'knight'):
-    with pd('steel:5c545c', 'copper:7c5834', 2, 5, 'leather:4a2c1c', long=0.34, wide=0.40, start=30, end=-62):   # Discarded Silver Hand Spaulders: battered steel in riveted bronze, spiked
-        P('~-51,-6 0,-11 51,-6! 51,8! 0,3 -51,8!', 'leather:5c3420', t=9, b=3); [O(x, y, 3, 'copper:b08c5c') for x, y in ((-44, 18), (44, 18), (-42, 38), (42, 38), (-16, 58), (16, 58), (0, 60))]; [I(f'~{x-6},84 {x},92 {x+6},84', 3, 'copper:8c6034') for x in (-24, 0, 24)]
-    for q in ('0.30,1.36,0.06 0.34,1.50,0.08 0.38,1.62,0.10', '0.38,1.36,-0.04 0.46,1.48,-0.06 0.54,1.58,-0.08', '0.44,1.30,0.08 0.56,1.38,0.11 0.66,1.44,0.13', '0.28,1.36,-0.10 0.30,1.48,-0.13 0.32,1.58,-0.16'): horn(q, [0.05, 0.03, 0.003], 'steel:a4acb8', slot='shoulders', on='upperarm.l', sides=5)
+    # Discarded Silver Hand Spaulders: a dome of blue-grey stone in a thick brass yoke set with rivets, a leather roll strapped over it and five steel spikes standing out of it; under it a brass plate and a padded roll in leather straps with round brass studs, straps hanging in brass shoes over a skirt of dark hide sewn with crosses
+    ST_, BR_, LE_, LD = 'stone:62626e', 'gold:86683a', 'leather:42271e', 'leather:2a1814'; SK = 'blued:747a9c'
+    with wf(ar(.44, 1.08, .97, .27), ar(.53, .97, .87, .27), ar(.60, .86, .78, .23), thick=0.02): P('~-50,-3! 50,-3! 50,46! 38,64! 22,74! 0,80! -22,74! -38,64! -50,46!', 'leather:5a4a1c', t=4, b=4); E3('~-49,46 -38,63 -22,73 0,79 22,73 38,63 49,46', 3, 'gold:7c661c'); [(I(f'{x-4},{y-4} {x+4},{y+4}', 1.8, 'cloth:c8b060'), I(f'{x+4},{y-4} {x-4},{y+4}', 1.8, 'cloth:c8b060')) for x, y in ((-36, 46), (-13, 58), (13, 58), (36, 46), (0, 38))]
+    with wf(ar(.38, 1.28, 1.03, .28), ar(.52, 1.20, .98, .30), ar(.61, 1.04, .92, .28), ar(.62, .95, .88, .26), thick=0.045, rise=.8):
+        P('~-50,-3! 50,-3! 50,62! 30,80! -30,80! -50,62!', BR_, t=5, b=6); Z('~-22,0 22,0 22,80 -22,80', .5, 5); [S2(q, 7) for q in ('~32,20 40,40 34,66',)]; E4('~50,60 30,78', 5, BR_); scr(-48, 4, 48, 70, BR_, 26, 4)
+        [P(f'~{x-6},-3! {x+6},-3! {x+7},80! {x-7},80!', LD, t=9, b=4) for x in (-30, 30, -11, 11)]; [I2(f'~{x-4.5},0 {x-5},78', 1.2, D(LE_, 1.5)) for x in (30, 11)]
+    with wf(ar(.50, 1.27, 1.04, .33), ar(.62, 1.22, 1.01, .345), ar(.67, 1.12, .98, .33), ar(.62, 1.04, .94, .31), thick=0.05, rise=.9): P('~-40,0! 40,0! 42,40 40,80! -40,80! -42,40', LE_, t=6, b=9); [S(q, 9) for q in ('~-36,22 0,16 36,22', '~-36,58 0,64 36,58')]; [P(f'~{x-5.5},-3! {x+5.5},-3! {x+5.5},83! {x-5.5},83!', LD, t=9, b=4) for x in (-29, -12, 12, 29)]; [(O(x, 40, 6, D(BR_, .4)), O(x, 40, 4.6, 'gold:c8842c')) for x in (-29, 29)]; scr(-36, 4, 36, 76, LE_, 14, 5)
+    with wf(ar(.20, 1.60, 1.24, .30, .02), ar(.33, 1.62, 1.16, .36, .02), ar(.47, 1.50, 1.12, .36, .01), ar(.56, 1.34, 1.10, .31), thick=0.055, rise=.9):
+        P('~-50,-3! 50,-3! 50,62! 34,83! -34,83! -50,62!', BR_, t=6, b=6); P('~-33,12! 33,12! 35,44! 22,62! -22,62! -35,44!', LD, t=5, b=2); P('~-29,16! 29,16! 31,42! 19,58! -19,58! -31,42!', ST_, t=8, b=9, dome=True); [S2(q, 7, .4, .4) for q in ('~8,20 20,30 30,26', '~6,50 18,56 28,48')]; scr(-32, 12, 32, 64, ST_, 26, 7)
+        [(O2(x, y, 5, D(BR_, .42)), O2(x, y, 3.7, D(BR_, 1.15))) for x, y in ((42, 6), (42, 30), (41, 53), (28, 71))]; scr(-50, 0, -38, 60, BR_, 10, 8); scr(38, 0, 50, 60, BR_, 10, 9)
+    with wf(ar(.40, 1.66, 1.17, .37, .02), ar(.475, 1.64, 1.14, .375, .01), ar(.545, 1.55, 1.12, .355), thick=0.05, rise=.9): P('~-38,0! -20,-3 20,-3 38,0! 38,80! 20,83 -20,83 -38,80!', LE_, t=6, b=8); [S(q, 6) for q in ('~-34,24 -10,18 10,20', '~10,56 24,60 36,54')]; E3('~-36,76 0,79 36,76', 2.4, D(LE_, 1.5)); scr(-34, 4, 34, 76, LE_, 14, 2)
+    [wh(q, r, SK, sides=4, rings=3) for q, r in (('.35,1.58,0 .37,1.72,0 .40,1.96,0', [.095, .08, .002]), ('.38,1.48,.20 .41,1.58,.27 .45,1.78,.40', [.085, .07, .002]), ('.38,1.48,-.20 .41,1.58,-.27 .45,1.78,-.40', [.085, .07, .002]), ('.56,1.32,.07 .64,1.40,.09 .74,1.56,.12', [.075, .06, .002]), ('.50,1.40,-.12 .59,1.50,-.15 .69,1.66,-.20', [.075, .06, .002]))]
+    for s in (1, -1):
+        for x, z, dx, dz, L_ in ((.52, .285, .02, .02, .30), (.65, .15, .05, .04, .26)):
+            p = lambda t, o=0: f'{x+dx*t+o:.3f},{1.02-L_*t:.3f},{s*(z+dz*t-(o*.5)):.3f}'
+            with wf(f'{p(0,-.045)} {p(0)} {p(0,.045)}', f'{p(.6,-.045)} {p(.6)} {p(.6,.045)}', f'{p(1,-.045)} {p(1)} {p(1,.045)}', thick=0.022, step=(34, 20)): P('~-46,0! 46,0! 50,80! -50,80!', LE_, t=5, b=5); S('~0,4 4,70', 8); E4('43,0 47,80', 3, D(LE_, 1.4))
+            with wf(f'{p(.9,-.065)} {p(.9)} {p(.9,.065)}', f'{p(1.15,-.065)} {p(1.15)} {p(1.15,.065)}', f'{p(1.4,-.055)} {p(1.4)} {p(1.4,.055)}', thick=0.028, step=(25, 20)): P('-50,0! 50,0! 50,46! 0,82! -50,46!', 'gold:c8842c', t=6, b=5); P('-22,16! 22,16! 22,38! 0,54! -22,38!', 'black:180c06', t=7, b=1); I('-46,3 46,3 46,45 0,78 -46,45 -46,3', 2, 'gold:f0b858')
+    #--
     TF, TP, TC = 'copper:4c2c20', 'copper:8c6a5c', 'copper:b07c5c'
     with ch(TF, TC, 'copper:5c382a', 'copper:3c221a'):   # Chestplate of Titanic Fury: a titan's face in old copper
         plates(['~14,10! 50,2 84,14! 92,44 72,64 40,56 22,34!'], TP, TC, 6, 7, 2.6, dome=True); pl('~-20,14! 0,8 20,14! 24,40 18,70 0,84! -18,70 -24,40', 'copper:9c7868', TC, 9, 6, 2.6); [P2(q, 'copper:3c2018', t=5, b=2) for q in ('~4,34! 18,28 18,36 8,40!',)]; [P2('~6,35 15,31 14,35 8,38', 'glow:f0b060', t=7, b=1)]; P('-3,38 3,38 4,54 -4,54', TP, t=11, b=2); I('~-10,64 0,60 10,64', 2.4, 'copper:3c2018'); [P(f'~{x-4},68! {x+4},68! {x},{92-abs(x)*0.7:.0f}!', TP, t=8, b=2.5) for x in (-12, -4, 4, 12)]; [pl(f'~-58,{y}! 0,{y+8} 58,{y}! 56,{y+12}! 0,{y+20} -56,{y+12}!', D(TP, 0.8), TC, 5, 4) for y in (108, 92)] if 0 else plates([f'~22,{y}! 60,{y-6}! 58,{y+10}! 18,{y+16}!' for y in (88, 104)], D(TP, 0.8), TC, 5, 4)
