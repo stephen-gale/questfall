@@ -1,8 +1,9 @@
 // Bosses' own armour of no set (Steve 2026-12-24: "Names, plus the iconic pieces modelled"): one piece at least for each kind
 // of armour WoW's boss leaves, under its WoW name. Its look is a
 // skin in src/ui/armourSkins.ts, by the third word where it shares one, or else a model of its own by its name. Read by bossLoot.ts.
-/** What it is (kind, material, its look if shared), its name and who leaves it. */
-export type ArmourRow = readonly [what: string, name: string, from: string];
+import type { ClassId } from './loot';
+/** What it is (kind, material, its look if shared), its name and who leaves it (`only`: to this class alone). */
+export type ArmourRow = readonly [what: string, name: string, from: string, only?: ClassId];
 export const ARMOUR_ROWS: readonly ArmourRow[] = [
   ['wrists mail wrm1', 'Cavedweller Bracers', 'jergosh'],
   ['feet leather fel1', 'Chasm Walkers', 'bazzalan'],
@@ -699,4 +700,23 @@ export const ARMOUR_ROWS: readonly ArmourRow[] = [
   ['chest mail chm12', 'Chestguard of Siphoned Elements', 'lanathel'],
   ['legs leather lel11', 'Ivory-Inlaid Leggings', 'lanathel'],
   ['head cloth hec6', 'Cowl of Malefic Repose', 'lanathel'],
+  // The Death Knight's, to have every slot in plate in each tier he has no set of (PLATE, bossLoot.ts; Steve 2026-12-30: "Yes, every slot in every tier").
+  ['hands plate hap21', 'Death Grips', 'barthilas'],
+  ['legs plate lep18', 'Wraithplate Leggings', 'jandice'],
+  ['feet plate fep23', 'Death Knight Sabatons', 'marduk'],
+  ['waist plate wap22', 'Girdle of the Fallen Crusader', 'chromaggos'],
+  ['head plate hep15', 'Helm of Domination', 'ossiriann'],
+  ['legs plate lep19', 'Legplates of Carnage', 'heigann'],
+  ['head plate hep16', 'Fel-Steel Warhelm', 'voidreaver'],
+  ['chest plate chp19', 'Krakken-Heart Breastplate', 'vashj'],
+  ['legs plate lep20', 'Greaves of the Bloodwarder', 'solarian'],
+  // (WoW's raid has no such plate but the classes' own: made by its smiths there, or left by a dragon of the same days. Here from whoever leaves the others that slot, and only to him.)
+  ['head plate hep17', 'Dark Iron Helm', 'gharr', 'dreadknight'],
+  ['shoulders plate shp21', 'Dark Iron Shoulders', 'geddonn', 'dreadknight'],
+  ['chest plate chp20', 'Dark Iron Plate', 'golemmag', 'dreadknight'],
+  ['wrists plate wrp21', 'Dark Iron Bracers', 'trash:moltencore', 'dreadknight'],
+  ['chest plate chp21', 'Breastplate of the Chromatic Flight', 'nefarion', 'dreadknight'],
+  ['wrists plate wrp22', 'Dragonbone Wristguards', 'razorgorr', 'dreadknight'],
+  ['hands plate hap22', 'Gauntlets of the Shining Light', 'firemawe ebonrocc flamegorr', 'dreadknight'],
+  ['hands plate hap23', 'Icebane Gauntlets', 'maexna', 'dreadknight'],
 ];

@@ -36,7 +36,7 @@ import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions
 import { companionIcon } from './ui/companion';
 import { KIND_ORDER, soldAt, soldIn, repFor, wouldSell, RACE_MOUNTS, classMount, isClassMount, ridingLevel, ridingPrice, mountsFor, RARE_MOUNT, mountDef, mountPace, mountPrice, type MountId } from './engine/mounts';
 import { mountIcon } from './ui/mounts';
-import { armKey, bossItem } from './engine/bossLoot';
+import { armKey, bossItem, standIns, tierItem } from './engine/bossLoot';
 import { leaversOf } from './engine/setDrops';
 import { rareId, ZONE_RARES } from './engine/rares';
 import { ownMounts, ownPets, addCompanion, openStacks, addMount, buyMount, buyRiding, canLearnRiding, mounted, canRide, bagSize, nextBag, skillsFor, skillsToBuy, canTrain, skillPrice, buySkill, toTrain, trainPrice, rankOf, trainable, trainNext, sell, spend, NAME_MAX, absorb, addItem, buildOf, startsIn, bagNews, wornNews, cleanName, compare, discard, equip, loadProfile, nameOf, parseProfile, saveProfile, sellJunk, junkOf, against, hasLook, shownWorn, type Profile } from './ui/profile';
@@ -64,7 +64,8 @@ import { matsLine, professionsScreen, readyCount } from './ui/professions';
 import { loadStore, takeIn } from './ui/materials';
 import { disenchant, type MatId, type Mats } from './engine/professions';
 import { gatherSpots } from './engine/gather';
-import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, classIcon, FRAMES_CLEAR, PROCS, CORNER, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
+import { classMark } from './ui/classMark';
+import { EDGE, ABILITY_ICON, ARCHER_GLYPH, NAMES, iconFor, petIcon, FRAMES_CLEAR, PROCS, CORNER, procSpots, SLOT_SIZE, STRIKE, REACH, STYLE_BTN, TARGET_BTNS, fan, PAD, PAD_PHONE, padArc, isTablet, ARROW_KEYS, ARROW_KEYS_TABLET, arrowSpots } from './ui/layout';
 import { CLASS_COLOUR, CLASS_UI, arcOf, barOf, bigsOf, hallOf, popsOf, slotSkillsOf } from './ui/classes';
 import { hintDue, keepHints, loadHints, runOn, type HintId, type Straight } from './ui/hints';
 import { SLOTS_HELD, loadoutOf, setFor, withSkill, type Loadout } from './ui/loadout';
@@ -1455,7 +1456,7 @@ async function start() {
     state.bounty = true; // (Last Stand: bounties, whatever the save)
     fixCounts(state); tidyBounties(state); // (an old save's Questfall quests gone: three bounties, one a zone)
     fitCamps(state); // (camps from an older layout started afresh)
-    { const { rifts, tokens, arms } = profile.recent!; Object.assign(state.recent, { rifts: [...(rifts ?? [])], tokens: { ...tokens }, arms: [...(arms ?? [])] }); } // (the character's own, whatever the save)
+    { const { rifts, tokens, arms } = profile.recent ?? ({} as Partial<State['recent']>); Object.assign(state.recent, { rifts: [...(rifts ?? [])], tokens: { ...tokens }, arms: [...(arms ?? [])] }); } // (the character's own, whatever the save)
     state.looks = [...(profile.looks ?? [])]; state.talents = { ...profile.talents }; state.rageAbility = profile.rageAbility ?? state.rageAbility;
     state.cls = profile.cls; state.trained = [...(profile.trained ?? [])]; state.ranks = { ...profile.ranks }; state.rides = mounted(profile); state.mount = profile.mount; state.pets = [...(profile.pets ?? [])]; state.mounts = [...(profile.mounts ?? [])]; state.player.shotT ??= 0;
     state.skills = [...(profile.skills ?? [])]; state.kit = kitOf(profile.worn, profile.cls, profile.level, state.skills); state.style = styleIn(state.kit, state.style, state.level, state.skills);
@@ -1556,7 +1557,7 @@ async function start() {
       const p = heroes[k].profile, l = heroLine(heroes[k]);
       return `<div class="dashrow" data-id="${r.id}" role="button" aria-label="${esc(nameOf(p))}" style="--cc:${CLASS_COLOUR[p.cls]}">
         <button class="dashface" aria-label="View ${esc(nameOf(p))}"><canvas></canvas><em>${p.level}</em></button>
-        <div class="dashwho">${classIcon(p.cls)}<b>${esc(nameOf(p))}</b></div>
+        <div class="dashwho">${classMark(p.cls)}<b>${esc(nameOf(p))}</b></div>
         <button class="dashedit" aria-label="Edit ${esc(nameOf(p))}">${gameIcon('edit')}</button>
         <div class="dashfigs">${fig('Achievements', `${of(l.achievements)} <i>(${share(l.achievements[0], l.achievements[1])})</i>`)}${fig('Coins', money(purse(p.gold ?? 0)))}${fig('Played', hhmm(l.played))}</div></div>`;
     };
@@ -2143,11 +2144,13 @@ async function start() {
     if (state.phase === 'fight' && hereKind(state) === k && bountiesReady(state)) openBoard(true); else closeQuest();
   };
   /** Whether a piece of a set of yours has been found (a weapon: whether you hold it, or better). */
-  const gotPiece = (k: ItemKind, set: SetTier) => ARMOUR_KINDS.includes(k) ? !!state.looks?.includes(pieceKey(k, set)) : (state.have[k] ?? -1) >= EPIC.bracket[set];
+  const gotPiece = (k: ItemKind, set: SetTier) => standIns(profile.cls, set).length ? standIns(profile.cls, set).some(([o, a]) => o === k && !!state.recent.arms?.includes(armKey(a))) : ARMOUR_KINDS.includes(k) ? !!state.looks?.includes(pieceKey(k, set)) : (state.have[k] ?? -1) >= EPIC.bracket[set];
+  /** What a tier has for you: your class set's pieces, or the plate that stands in for one. */
+  const kindsIn = (set: SetTier) => hasSet(profile.cls, set) ? Object.keys(SETS[set][profile.cls].pieces) as ItemKind[] : standIns(profile.cls, set).map(([k]) => k);
   /** A class set of yours: its name, and how many of its pieces you've found. */
   const setGot = (set: SetTier) => {
-    const def = SETS[set][profile.cls], all = Object.keys(def.pieces) as ItemKind[];
-    return { name: esc(def.name), n: `${all.filter(k => gotPiece(k, set)).length} / ${all.length}` };
+    const all = kindsIn(set);
+    return { name: esc(SETS[set][profile.cls].name || `Tier ${TIER_NAMES[set]} plate`), n: `${all.filter(k => gotPiece(k, set)).length} / ${all.length}` };
   };
   /** A boss's token: a gold coin with the stone's curl on it. */
   const TOKEN = '<svg class="token" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#8a5a14"/><circle cx="12" cy="12" r="9" fill="#f0c860"/><circle cx="12" cy="12" r="7" fill="#c98f2c"/><path d="M8.2 9.6a4.6 4.6 0 1 0 7.4 0c-.2 2.6-1.7 3.9-3.5 3.9s-2.6-1.2-2.3-2.7" fill="none" stroke="#fff0b8" stroke-width="1.7" stroke-linecap="round"/></svg>';
@@ -2204,7 +2207,7 @@ async function start() {
       + '<div class="top"><div class="art"></div><button class="tolore"><span></span><b>Read more</b></button></div><div class="left"></div><button class="alt toarms">Drops</button><h3 class="setline"></h3><div class="tokens"><span></span><button class="alt"></button></div><div class="list"></div><button class="ok go"></button><button class="all again">Reset instance</button><button class="all back">Back</button></div>';
     const q = <T extends HTMLElement>(sel: string) => questCard.querySelector<T>(sel)!;
     const show = () => {
-      const st = ROAD[at], set = st.set !== null && hasSet(profile.cls, st.set) ? st.set : null, ok = open(st), one = face === 'dungeon', list = q('.list');
+      const st = ROAD[at], set = st.set !== null && kindsIn(st.set).length ? st.set : null, ok = open(st), one = face === 'dungeon', list = q('.list');
       if (one) fetchPicture(st.zone); // (its loading screen's)
       q('.tens').hidden = face === 'all'; q('.which b').textContent = BIOME_LABEL[st.zone]; q('.which span').textContent = under(st);
       questCard.querySelectorAll<HTMLButtonElement>('[data-page]').forEach(b => { b.disabled = beside(+b.dataset.page!) === undefined; });
@@ -2220,7 +2223,7 @@ async function start() {
       q('.setline').hidden = !got || face === 'all' || face === 'lore' || face === 'arms'; q('.setline').innerHTML = got ? `${got.name}<span>${got.n}</span>` : '';
       // His tokens of the set, and what they buy (Steve 2026-12-24: "Trade X tokens for a set piece. So always progressing").
       const has = state.recent.tokens?.[set ?? -1] ?? 0, price = RIFT_LOOT.price, go = q<HTMLButtonElement>('.go');
-      q('.tokens').hidden = set === null || face === 'all' || face === 'lore' || face === 'arms'; q('.tokens span').innerHTML = `${TOKEN}Tokens <b>${has} / ${price}</b>`; q('.tokens button').textContent = one ? 'Set pieces' : 'Back';
+      q('.tokens').hidden = set === null || face === 'all' || face === 'lore' || face === 'arms'; q('.tokens span').innerHTML = `${TOKEN}Tokens <b>${has} / ${price}</b>`; q('.tokens button').textContent = one ? hasSet(profile.cls, set ?? 0) ? 'Set pieces' : 'Pieces' : 'Back';
       const mine = heldRift(state, st.id); go.hidden = !one; go.disabled = !ok && !mine; go.textContent = mine ? 'Continue' : ok ? 'Enter' : stepLock(at);
       q('.back').hidden = face === 'pieces' || face === 'all'; q('.again').hidden = !one || !mine;
       if (r && !r.home) q('.deep').hidden = q('.in').hidden = face !== 'all'; // (on its own page, Enter goes on with it)
@@ -2240,7 +2243,7 @@ async function start() {
         const group = (who: string, html: string) => `<section class="drops"><h3>${who}</h3>${html}</section>`, any = st.set === null ? 'A random rare or epic' : 'A random epic';
         const others = all.filter(l => l.as === 'boss' && l.who !== last && !l.arms.length && !l.pieces.length);
         list.innerHTML = all.filter(l => !others.includes(l)).map(l => {
-          const cells = [...l.pieces.map(d => cell(epicItem(profile.cls, d.kind, items.length, d.set), gotPiece(d.kind, d.set))), ...l.arms.map(a => cell(bossItem(a, profile.cls, items.length, st), !!state.recent.arms?.includes(armKey(a))))].join('');
+          const cells = [...l.pieces.map(d => cell(tierItem(profile.cls, d.kind, items.length, d.set)!, gotPiece(d.kind, d.set))), ...l.arms.filter(a => st.set === null || !standIns(profile.cls, st.set).some(([, o]) => o === a)).map(a => cell(bossItem(a, profile.cls, items.length, st), !!state.recent.arms?.includes(armKey(a))))].join('');
           return group(esc(l.as === 'boss' ? ENEMY_NAMES[l.who as EnemyType] : l.as === 'rare' ? l.who : 'Other enemies'), (cells ? `<div class="rewards">${cells}</div>` : '')
             + (l.as === 'boss' && !l.arms.length ? `<p>${any}</p>` : '') + (l.who === last && got ? `<p>${got.name} token</p>` : ''));
         }).join('') + (others.length ? group(any, `<p>${others.map(l => esc(ENEMY_NAMES[l.who as EnemyType])).join(', ')}</p>`) : '');
@@ -2251,11 +2254,11 @@ async function start() {
           info.innerHTML = itemCard(it) + versus(it); b.parentElement!.after(info); info.scrollIntoView({ block: 'nearest' });
         });
       } else if (face === 'pieces' && set !== null) {
-        const kinds = Object.keys(SETS[set][profile.cls].pieces) as ItemKind[], full = profile.bag.length >= bagSize(profile);
-        list.innerHTML = `<div class="rewards">${kinds.map(k => { const it = epicItem(profile.cls, k, 0, set); return `<button class="rw" data-piece="${k}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${gotPiece(k, set) ? '<i class="up">✓</i>' : ''}</button>`; }).join('')}</div><div class="rwinfo"></div><div class="foot"><button class="ok trade" disabled>${full ? 'Bag full' : `Trade ${price} tokens`}</button></div>`;
+        const kinds = kindsIn(set), full = profile.bag.length >= bagSize(profile);
+        list.innerHTML = `<div class="rewards">${kinds.map(k => { const it = tierItem(profile.cls, k, 0, set)!; return `<button class="rw" data-piece="${k}" aria-label="${esc(it.name)}">${itemIcon(it, 38)}${gotPiece(k, set) ? '<i class="up">✓</i>' : ''}</button>`; }).join('')}</div><div class="rwinfo"></div><div class="foot"><button class="ok trade" disabled>${full ? 'Bag full' : `Trade ${price} tokens`}</button></div>`;
         let kind: ItemKind | null = null;
         for (const b of list.querySelectorAll<HTMLElement>('[data-piece]')) b.addEventListener('click', () => {
-          kind = b.dataset.piece as ItemKind; const it = epicItem(profile.cls, kind, 0, set); sfx.pick();
+          kind = b.dataset.piece as ItemKind; const it = tierItem(profile.cls, kind, 0, set)!; sfx.pick();
           list.querySelectorAll('.rw').forEach(o => o.classList.toggle('sel', o === b)); list.querySelector('.rwinfo')!.innerHTML = leftBy(set, kind) + itemCard(it) + versus(it);
           list.querySelector<HTMLButtonElement>('.trade')!.disabled = full || has < price;
         });
@@ -2713,7 +2716,7 @@ async function start() {
     const BLURB: Record<ClassId, string> = Object.fromEntries(CLASSES.map(c => [c, CLASS_UI[c].blurb])) as Record<ClassId, string>;
     const first = untouched(); // (a first-time player: the first screen there is)
     if (first) { document.body.classList.add('menu'); controls.setAutoRun(false); }
-    show(`${first ? `<button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1 class="dashtitle">Questfall</h1><h2>Choose a class</h2>` : '<h1>New character</h1>'}<div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt" data-cls="${c}">${classIcon(c)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div>${first ? '' : '<button id="back">Back</button>'}`, !first);
+    show(`${first ? `<button id="hset" class="corner right" aria-label="Settings">${SETTINGS_ICON}</button><h1 class="dashtitle">Questfall</h1><h2>Choose a class</h2>` : '<h1>New character</h1>'}<div class="classes">${OPEN_CLASSES.filter(c => racesFor(c).length).sort((a, b) => CLASS_NAMES[a].localeCompare(CLASS_NAMES[b])).map(c => `<button class="classpick alt" data-cls="${c}">${classMark(c)}<b>${CLASS_NAMES[c]}</b><small>${BLURB[c]}</small></button>`).join('')}</div>${first ? '' : '<button id="back">Back</button>'}`, !first);
     $(first ? 'hset' : 'back').addEventListener('click', () => first ? settingsScreen() : title());
     for (const el of overlay.querySelectorAll<HTMLElement>('.classpick')) el.addEventListener('click', () => raceScreen(el.dataset.cls as ClassId));
   };
