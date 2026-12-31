@@ -70,7 +70,7 @@
   "ironforge": ["square s"],
   "jungle": ["town bbport", 40, 5, 0, 0, {"lens": 36, "high": 5}],
   "karazhan": ["The Opera Hall", 0, -1],
-  "kingsreach": ["start s", 14, 22, 2.5, 0, {"lens": 27}],
+  "kingsreach": ["start s", 0, 18, 5, 0, {"lens": 22}],
   "lochmodan": ["Stonewrought Dam", -20, 3],
   "lowerblackrock": ["Overlord's Seat", 0, 0, 2, 0, {"who": [["wyrmthalak", 0, 4]]}],
   "magisters": ["Grand Magister's Asylum", 0, -6],

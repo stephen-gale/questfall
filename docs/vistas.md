@@ -172,7 +172,7 @@ Steve, 2026-12-28, of Redridge's (a waterfall whose water came out of nowhere): 
 | Darnassus | the Temple of the Moon |
 | The Exodar | O'ros among his crystals |
 | Ironforge | the Great Forge |
-| Stormwind | the Valley of Heroes: two of its statues, the gate behind |
+| Stormwind | the Valley of Heroes: the knight before the gate, in the middle (Steve 2026-12-31: "The center should be on the main statue in the center") |
 | Orgrimmar | its tower houses under the red cliffs |
 | Shattrath | the Terrace of Light |
 | Silvermoon City | Sunfury Spire |
