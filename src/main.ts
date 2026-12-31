@@ -14,6 +14,7 @@ import { holds, MAX_LEVEL, TALENT_LEVEL, abilityFigure, moreOf, withRank, rankGa
 import { BONUSES, setCount } from './engine/sets';
 import { ARMOUR_KINDS, hasSet, pieceKey, TIER_NAMES, tiersOf, type ItemKind, SETS, setOf, setTier, sellPrice, ARMOUR_SLOTS, EPIC, epicItem, CLASS_NAMES, CLASS_STATS, QUIVER_LEVEL, CLASSES, OPEN_CLASSES, isRanged, isCaster, styleIn, styleLevel, styleName, STYLES_OF, KIND_NAMES, SLOT_NAMES, STAT_NAMES, armourType, baseLine, baseStat, gearFxOf, handsOf, kitOf, onlyFor, statLine, statText, stylesOf, usable, type ClassId, type GearSlot, type Item, type SetTier, type Stat, type Style } from './engine/loot';
 import { chestSpots } from './engine/chests';
+import { mild } from './engine/temper';
 import { layDown, mightOf, heldRift, debuffTime, allDone, campsOf, capitals, questMats, wayToBoard, wayToTrainer, rareSeen, villainsSeen, bossesUp, zoneLevelOf, boardCalls, chargesLeft, cooling, newMove, fitCamps, fixCounts, boardAt, stoneAt, bountiesReady, isErrand, bountyZones, tidyBounties, castName, casting, finishable, questLevelIn, questsOn, awayAt, chestNear, nodeNear, atQuests, giverHere, giverXp, canLoot, canRevive, byHealer, cycleTargets, exploredIn, flights, hereKind, homeOf, homeTown, knowsPath, zoneOpen, zoneLock, giverAt, inRangeFor, opensNow, setStyle, newGame, carryOver, objective, objectives, questSpots, questWay, questDef, step, townOf } from './engine/sim';
 import { DebuffRow, runningOut, type Debuffed } from './ui/debuffRow';
 import { placeAt, placesOf } from './engine/explore';
@@ -30,7 +31,7 @@ import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { SHIPS, fightName, isFight } from './engine/encounters';
 import { GUARDIANS, guardianIn } from './engine/guardians';
-import { shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, ZONE_TOP, RIFT_LOOT, RANK, BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVE, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, ZONE_TOP, RIFT_LOOT, RANK, BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -2858,7 +2859,7 @@ async function start() {
     tgtQuest.hidden = !questMob(state, e); // (one you need for a quest: the quest sword over its portrait's top left, as by its health bar)
     const c = con(e.level, state.level);
     write(tgtLvl, c === 'skull' ? '??' : String(e.level)); tgtLvl.className = `con ${c}`;
-    tgtName.className = `${PASSIVE.includes(e.type) ? 'neutral' : e.rival ? 'rival' : `con ${c}`}${foeName(e).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's; a rival's always red)
+    tgtName.className = `${mild(state, e) ? 'neutral' : e.rival ? 'rival' : `con ${c}`}${foeName(e).length > 13 ? ' long' : ''}`; // (its name in its level's colour, as the level: white in range, green below, red above; yellow for those that leave you be, as WoW's; a rival's always red)
     tgtFill.style.width = `${Math.max(0, e.hp / e.maxHp) * 100}%`; drawBite(tgtBite, biteOf(`${e.id} target`, Math.max(0, e.hp / e.maxHp), performance.now() / 1000));
     write(tgtHp, shownHealth(e.hp, e.maxHp, mightOf(e)).join(' / '));
     // Its debuffs under its health, as over its bar (Rend, Sunder Armor; the Archer's Serpent Sting, Hunter's Mark).
@@ -2974,7 +2975,7 @@ async function start() {
       if (k !== pl.key) {
         pl.key = k; pl.nm.textContent = name;
         pl.lv.className = `lv ${c}`; pl.lv.innerHTML = c === 'skull' ? gameIcon('skull') : String(e.level);
-        pl.el.classList.toggle('neutral', PASSIVE.includes(e.type)); pl.el.classList.toggle('rival', !!e.rival);
+        pl.el.classList.toggle('neutral', mild(state, e)); pl.el.classList.toggle('rival', !!e.rival);
         pl.el.classList.toggle('elite', !e.rare && !e.named && isElite(e)); pl.el.classList.toggle('rare', !!e.rare || !!e.named);
         pl.el.classList.toggle('tgt', e === tgt);
       }
