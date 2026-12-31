@@ -3,9 +3,9 @@
 import { expect, it } from 'vitest';
 // @ts-expect-error (the game has no Node types; only this test reads files)
 import { readFileSync, readdirSync } from 'node:fs';
-import { BLUE_SUITS, GREEN_SUITS } from '../engine/gearNames';
+import { BLUE_SUITS, GREEN_SUITS, MORE_BLUE, MORE_GREEN, pieceName } from '../engine/gearNames';
 import { BOSS_ARMS } from '../engine/bossLoot';
-import { ARMOUR_SLOTS, type ClassId, type SetTier } from '../engine/loot';
+import { ARMOUR_SLOTS, type ClassId, type ItemKind, type SetTier } from '../engine/loot';
 import { HELMS, PIECE, SET_SHEETS, SKINS, setSheet } from './armourSkins';
 const rows = (f: string) => (readFileSync(f, 'utf8') as string).split('\n').filter(l => l && l[0] !== '#').map(l => l.split(' | '));
 /** The few with no picture but an icon, or Blizzard's painting: looked at by eye, and never to be added to. */
@@ -19,8 +19,10 @@ it("draws every weapon and shield after WoW's own model", () => {
 });
 it("paints every piece of the shared suits after WoW's own, worn", () => {
   const list = rows('scripts/suits/pictures.txt').filter(r => !/^(boss|set) /.test(r[1])), from = new Map(list.map(([mat, suit, slot, name, pic]) => [`${mat} ${suit} ${slot}`, { name, pic }])), missing: string[] = [];
-  for (const suits of [GREEN_SUITS, BLUE_SUITS]) for (const [mat, six] of Object.entries(suits)) for (const s of new Set(six)) for (const slot of ARMOUR_SLOTS)
-    if (!/^(worn \d+|near \d+|style)$/.test(from.get(`${mat} ${s.name} ${slot}`)?.pic ?? '')) missing.push(`${mat} ${s.name} ${slot}`);
+  for (const suits of [GREEN_SUITS, BLUE_SUITS, MORE_GREEN, MORE_BLUE]) for (const [mat, six] of Object.entries(suits)) for (const s of new Set(six)) for (const slot of ARMOUR_SLOTS) {
+    const name = pieceName(s, slot as ItemKind), its = `${mat} ${s.name || `finds ${s.set}`} ${slot}`; if (!name) continue; // (WoW has none)
+    const r = from.get(its); if (!/^(worn \d+|near \d+|style)$/.test(r?.pic ?? '') || (!s.name && r!.name !== name)) missing.push(its);
+  }
   expect(missing, 'a piece with no picture recorded in scripts/suits/pictures.txt').toEqual([]);
   expect(list.filter(r => r[4] === 'style').length, 'pieces made to go with their suit, with no picture').toBeLessThanOrEqual(STYLED);
 });

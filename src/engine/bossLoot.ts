@@ -4,10 +4,10 @@
 // leaves what the others there do in WoW. The old world's are here, Outland's and Northrend's in bossLootFar.ts. How often: RIFT_LOOT.own; how good: `bossItem`.
 import { ARMOUR_ROWS } from './bossArmour';
 import { FAR_ROWS, type ArmRow } from './bossLootFar';
-import { ARMOUR_OF, CLASS_GEAR, EPIC, KIND_LEVEL, LOOT, PRIMARY, armourFor, ratingFor, suits, type ArmourType, type ClassId, type Item, type ItemKind, type ShotWith, type WeaponType } from './loot';
+import { ARMOUR_OF, CLASS_GEAR, EPIC, KIND_LEVEL, LOOT, PRIMARY, armourFor, epicItem, hasSet, ratingFor, SETS, suits, type SetTier, type ArmourType, type ClassId, type Item, type ItemKind, type ShotWith, type WeaponType } from './loot';
 import type { Step } from './rifts';
 
-export interface BossArm { look: string; name: string; kind: ItemKind; weapon?: WeaponType; both?: true; material?: ArmourType; skin?: string; from: readonly string[] }
+export interface BossArm { look: string; name: string; kind: ItemKind; weapon?: WeaponType; both?: true; material?: ArmourType; skin?: string; from: readonly string[]; only?: ClassId }
 /** Armour (rows in bossArmour.ts) has its material, and its `skin`: which of armourSkins.ts it's drawn in, or a model of its own (its `look`). */
 /** `both`: a staff made for fighting, which a Druid takes in both hands as the casters take it for their spells. */
 /** Its model (gw_<look>) and picture (w_<look>), its name, what it is, and who leaves it. */
@@ -298,11 +298,33 @@ const idOf = (name: string) => name.toLowerCase().replace(/'/g, '').replace(/[^a
 export const BOSS_ARMS: readonly BossArm[] = [...[...ROWS, ...FAR_ROWS].map(([look, name, what, from]): BossArm => {
   const [kind, weapon, both] = what.split(' ');
   return { look, name, kind: kind as ItemKind, ...(weapon ? { weapon: weapon as WeaponType } : {}), ...(both ? { both: true } : {}), from: from.split(' ') };
-}), ...ARMOUR_ROWS.map(([what, name, from]): BossArm => {
+}), ...ARMOUR_ROWS.map(([what, name, from, only]): BossArm => {
   const [kind, material, skin] = what.split(' '), look = idOf(name);
-  return { look, name, kind: kind as ItemKind, material: material as ArmourType, skin: skin ?? look, from: from.split(' ') };
+  return { look, name, kind: kind as ItemKind, material: material as ArmourType, skin: skin ?? look, from: from.split(' '), ...(only ? { only } : {}) };
 })];
 const BY_NAME = new Map(BOSS_ARMS.map(a => [a.name, a]));
+/** What stands in for a set where a class has none (Steve 2026-12-30, of the Death Knight before Tier 7: "Is there non class plate that we could guarantee drops for him the same way
+ *  a set piece is"; he picked "Yes, every slot in every tier"): a piece of WoW's plate for each slot, as good as a set's, left as often (setDrops.ts), a token's worth too. */
+const EIGHT: readonly ItemKind[] = ['head', 'shoulders', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet'];
+const ZERO_PLATE = ['Grand Crusader\'s Helm', 'Shoulderguards of Painful Lessons', 'Plate of the Shaman King', 'Magically Sealed Bracers', 'Death Grips', 'Brigam Girdle', 'Wraithplate Leggings', 'Death Knight Sabatons'];
+const PLATE: readonly (readonly string[])[] = [
+  ZERO_PLATE, ZERO_PLATE,
+  ['Dark Iron Helm', 'Dark Iron Shoulders', 'Dark Iron Plate', 'Dark Iron Bracers', 'Flameguard Gauntlets', 'Onslaught Girdle', 'Flamewaker Legplates', 'Core Forged Greaves'],
+  ['Helm of Endless Rage', 'Drake Talon Pauldrons', 'Breastplate of the Chromatic Flight', 'Dragonbone Wristguards', 'Gauntlets of the Shining Light', 'Girdle of the Fallen Crusader', 'Legguards of the Fallen Crusader', 'Chromatic Boots'],
+  ['Helm of Domination', 'Mantle of the Desert Crusade', 'Breastplate of Annihilation', 'Hive Defiler Wristguards', 'Gauntlets of Annihilation', 'Belt of the Sand Reaver', 'Legplates of the Destroyer', 'Boots of the Fallen Hero'],
+  ['Helm of the Unsubmissive', 'Abomination Shoulderblades', 'Plated Abomination Ribcage', 'Wristguards of Vengeance', 'Icebane Gauntlets', 'Girdle of Razuvious', 'Legplates of Carnage', 'Plague-Impervious Boots'],
+  ['Thundering Greathelm', 'Pauldrons of the Justice-Seeker', 'Jade-Skull Breastplate', 'Bladespire Warbands', 'Gauntlets of Martial Perfection', 'Girdle of Truth', 'Wrynn Dynasty Greaves', 'Battlescar Boots'],
+  ['Fel-Steel Warhelm', 'Pauldrons of the Wardancer', 'Krakken-Heart Breastplate', 'Bracers of Eradication', 'Royal Gauntlets of Silvermoon', 'Girdle of the Invulnerable', 'Greaves of the Bloodwarder', 'Boots of the Resilient'],
+  ['Faceplate of the Impenetrable', 'Pauldrons of Abyssal Fury', 'Heartshatter Breastplate', 'Blessed Adamantite Bracers', 'Gauntlets of Enforcement', 'Belt of Seething Fury', 'Legguards of Endless Rage', 'Dreadboots of the Legion'],
+];
+const STAND_INS = PLATE.map(names => names.map((n, i): readonly [ItemKind, BossArm] => { const a = BY_NAME.get(n); if (a?.kind !== EIGHT[i]) throw new Error(n); return [EIGHT[i], a]; }));
+/** The pieces that stand in for a class's set of a tier, if it has none (none of any class but the Death Knight). */
+export const standIns = (cls: ClassId, set: SetTier): readonly (readonly [ItemKind, BossArm])[] => cls === 'dreadknight' && !hasSet(cls, set) ? STAND_INS[set] ?? [] : [];
+/** What a tier has for a class in a slot: its set's piece, or what stands in for it. */
+export const tierItem = (cls: ClassId, kind: ItemKind, id: number, set: SetTier): Item | null => {
+  if (SETS[set][cls].pieces[kind]) return epicItem(cls, kind, id, set);
+  const a = standIns(cls, set).find(([k]) => k === kind)?.[1]; return a ? bossItem(a, cls, id, { level: EPIC.level, set }) : null;
+};
 /** What an arm is kept under once had (`Recent.arms`): its look, or its name if another of the same look is before it (WoW's orbs share a few pictures). */
 export const armKey = (a: BossArm) => (BOSS_ARMS.find(o => o.look === a.look) === a ? a.look : a.name);
 /** The boss's own piece an item is, if it's one. */
@@ -310,7 +332,7 @@ export const armOf = (it: Pick<Item, 'name' | 'rarity'> & { suffixes?: string[] 
 
 /** What kind of piece it is in a class's hands. */
 const kindFor = (cls: ClassId, a: BossArm): ItemKind => a.both && !CLASS_GEAR[cls].kinds.includes(a.kind) ? 'two' : a.kind;
-const uses = (cls: ClassId, a: BossArm, shot?: ShotWith) => suits(a.weapon, shot) && CLASS_GEAR[cls].kinds.includes(kindFor(cls, a)) && (!a.weapon || CLASS_GEAR[cls].weapons.includes(a.weapon)) && (!a.material || a.material === ARMOUR_OF[cls]);
+const uses = (cls: ClassId, a: BossArm, shot?: ShotWith) => (!a.only || a.only === cls) && suits(a.weapon, shot) && CLASS_GEAR[cls].kinds.includes(kindFor(cls, a)) && (!a.weapon || CLASS_GEAR[cls].weapons.includes(a.weapon)) && (!a.material || a.material === ARMOUR_OF[cls]);
 /** What a boss leaves that `cls` can use (a Hunter who shoots with `shot`), at `level` (no helms or shoulders before KIND_LEVEL). */
 export const armsFrom = (boss: string, cls: ClassId, level = 60, shot?: ShotWith): BossArm[] => BOSS_ARMS.filter(a => a.from.includes(boss) && uses(cls, a, shot) && level >= (KIND_LEVEL[a.kind] ?? 0));
 /** And all of a place's bosses, each once. */
@@ -319,8 +341,8 @@ export const armsAt = (bosses: readonly string[], cls: ClassId, shot?: ShotWith)
 /** One as it's left at a step of the road: a rare where the place leaves no set, or Tier 0; an epic past that: what goes in the hands, which no
  *  set has, as good as the place's set, armour between it and the set before. Its points are in the class's main attribute and Stamina, as a set piece's. */
 export function bossItem(a: BossArm, cls: ClassId, id: number, st: Pick<Step, 'level' | 'set'>): Item {
-  const kind = kindFor(cls, a), epic = !!st.set, level = st.set === null ? Math.min(EPIC.level, st.level + 5) : EPIC.level;
-  const up = !epic ? LOOT.blue : a.material ? Math.sqrt(EPIC.budget[st.set! - 1] * EPIC.budget[st.set!]) : EPIC.budget[st.set!];
+  const whole = st.set !== null && standIns(cls, st.set).some(([, o]) => o === a), kind = kindFor(cls, a), epic = !!st.set, level = whole ? EPIC.level : st.set === null ? Math.min(EPIC.level, st.level + 5) : EPIC.level;
+  const up = whole ? EPIC.budget[st.set!] : !epic ? LOOT.blue : a.material ? Math.sqrt(EPIC.budget[st.set! - 1] * EPIC.budget[st.set!]) : EPIC.budget[st.set!];
   const points = Math.max(2, Math.round(LOOT.budget(level) * (LOOT.weight[kind] ?? 1) * up)), main = Math.round(points * 0.6);
   const item: Item = { id, kind, name: a.name, level, rarity: epic ? 'epic' : 'blue', suffixes: [], stats: { [PRIMARY[cls]]: main, sta: points - main } };
   if (a.weapon) { item.weapon = a.weapon; item.damage = ratingFor(level); } else { if (a.material) item.material = a.material; item.armour = armourFor(a.kind, level, a.material); }

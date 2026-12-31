@@ -21,9 +21,10 @@ if (!process.env.PART) { // (four at once: each takes some seconds)
   await Promise.all(Array.from({ length: N }, (_, i) => new Promise((ok, no) => { const mine = todo.filter((_, j) => j % N === i); if (!mine.length) return ok(); execFile('node', [process.argv[1], ...mine], { env: { ...process.env, PART: '1' }, maxBuffer: 1e8 }, (e, out, err) => { if (e) return no(new Error(err)); for (const l of out.split('\n')) { const m = l.match(/^  (\w+): \{.*\},$/); if (m) old[m[1]] = l; else if (l) console.log(l); } ok(); }); })));
   writeFileSync(OUT, `/** The villages with every house WoW has in them (Steve 2026-12-30), laid out by scripts/wow-maps/villages.mjs from villages.txt there: never edit
  *  by hand. \`at\` is the zone, the kind of landmark and which of that kind there it is; a piece is its model, how far east and south of the
- *  middle (m), its turn from the south and its size. */
-export interface Village { r: number; at: string; pieces: [model: string, x: number, z: number, turn: number, scale: number][] }
-export const VILLAGES: Record<string, Village> = {\n${list.map(v => old[v.id]).filter(Boolean).join('\n')}\n};\n`);
+ *  middle (m), its turn from the south and its size. Those at \`<zone>/outpost/<n>\` are the lone buildings, camps, caves and islands of outposts.txt (outposts.mjs):
+ *  a \`spot\` (cells) is one with no name in WoW, so it's on no list of places. */
+export interface Village { r: number; at: string; spot?: [number, number]; pieces: [model: string, x: number, z: number, turn: number, scale: number][] }
+export const VILLAGES: Record<string, Village> = {\n${[...list.map(v => old[v.id]).filter(Boolean), ...Object.values(old).filter(l => l.includes('/outpost/'))].join('\n')}\n};\n`);
   process.exit(0);
 }
 await MeshoptDecoder.ready;

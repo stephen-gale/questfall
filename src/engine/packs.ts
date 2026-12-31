@@ -5,7 +5,8 @@ import { guardianIn } from './guardians';
 import { alongOf, MAPS } from './maps';
 import { route } from './nav';
 import { inTown } from './town';
-import { PASSIVE, PLAYER, RIFT } from './tuning';
+import { leavesBe } from './temper';
+import { PLAYER, RIFT } from './tuning';
 import type { Vec } from './types';
 import { BY_WATER, collide, standable, type CampDef, type Zone, type ZoneKind } from './world';
 
@@ -20,7 +21,7 @@ const byTents = (z: Zone, p: Vec) => !!z.town && inTown(z.town, p, RIFT.clear);
 /** On a bridge, or at its foot: they wait past it. */
 const onBridge = (z: Zone, p: Vec) => !!z.bridges?.some(b => { const { t, s } = alongOf(b, p.x, p.z); return Math.abs(t) < b.long / 2 + 4 && Math.abs(s) < b.wide + 4; });
 /** A pack that fights you. */
-const pack = (c: CampDef) => !c.boss && c.enemies.some(t => !PASSIVE.includes(t));
+const pack = (k: ZoneKind, c: CampDef) => !c.boss && c.enemies.some(t => !leavesBe(t, k));
 /** One of the small camps set where WoW has them (`bands`): never moved, nor left out while others can be. */
 const own = (z: Zone, c: CampDef) => z.kind !== 'town' && (c.area ?? 0) >= MAPS[z.kind].pockets.length;
 /** Whether a raid has a string of bosses on the way to its last (not Onyxia's, Gruul's or Magtheridon's lairs). */
@@ -94,11 +95,11 @@ function round(z: Zone): Vec[] {
 const spareOf = new WeakMap<Zone, Set<number>>();
 export function sparePacks(z: Zone): Set<number> {
   let out = spareOf.get(z); if (out) return out;
-  spareOf.set(z, out = new Set(z.camps.filter(c => pack(c) && byTents(z, c)).map(c => c.id)));
+  spareOf.set(z, out = new Set(z.camps.filter(c => pack(z.kind, c) && byTents(z, c)).map(c => c.id)));
   const thin = (way: Vec[], most: number, keep: (c: CampDef) => boolean) => {
     const far: number[] = []; way.forEach((p, k) => far.push(k ? far[k - 1] + apart(p, way[k - 1]) : 0));
     // How far along the way each stands, in order.
-    const on = z.camps.filter(c => pack(c) && !out!.has(c.id) && beside(way, c))
+    const on = z.camps.filter(c => pack(z.kind, c) && !out!.has(c.id) && beside(way, c))
       .map(c => ({ c, at: far[way.reduce((a, p, k) => (apart(p, c) < apart(way[a], c) ? k : a), 0)] })).sort((a, b) => a.at - b.at);
     while (on.length > most) {
       const gap = (k: number) => (on[k + 1]?.at ?? far[far.length - 1]) - (on[k - 1]?.at ?? 0);
@@ -122,9 +123,9 @@ export function standInWay(z: Zone) {
   let run = 0;
   for (let k = 1; k < way.length; k++) {
     const p = way[k];
-    run = z.camps.some(c => pack(c) && apart(c, p) < RIFT.beside) ? 0 : run + apart(p, way[k - 1]);
+    run = z.camps.some(c => pack(z.kind, c) && apart(c, p) < RIFT.beside) ? 0 : run + apart(p, way[k - 1]);
     if (run < RIFT.bare || apart(p, way[0]) < RIFT.clear + 3 || apart(p, room) < RIFT.clear || z.camps.some(c => c.boss && apart(c, p) < RIFT.clear) || byTents(z, p) || onBridge(z, p) || !roomy(z, p, 1.6)) continue;
-    const from = z.camps.filter(c => pack(c) && !own(z, c) && !moved.has(c) && !beside(way, c) && !c.enemies.some(e => BY_WATER.includes(e))).sort((a, b) => apart(a, p) - apart(b, p))[0];
+    const from = z.camps.filter(c => pack(z.kind, c) && !own(z, c) && !moved.has(c) && !beside(way, c) && !c.enemies.some(e => BY_WATER.includes(e))).sort((a, b) => apart(a, p) - apart(b, p))[0];
     if (!from) return;
     from.x = p.x; from.z = p.z; from.was = from.area; delete from.area; moved.add(from); run = 0; // (no longer one of its area's)
   }

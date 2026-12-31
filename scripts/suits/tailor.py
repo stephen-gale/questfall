@@ -490,11 +490,13 @@ def make(s, b, at):
 
 # ── The class sets' (sheets numbered from 200) ────────────────────────────────────────────────────────────────────────────────
 def classset(n): return n[-3:].isdigit() and int(n[-3:]) >= 200
-_place, _sheet, _lit = {k: SHEET[k] for k in ('leg', 'boot', 'hand', 'fore')}, sheet, lit
+MORE = {f'{k}{i}' for k, a, b in (('leather', 30, 40), ('plate', 30, 40), ('cloth', 50, 70)) for i in range(a, b)}   # (the second suit of each level, 2026-12-30: the first two places also cured of the boots' paint on the back of the arms)
+_place, _sheet, _lit = {k: SHEET[k] for k in ('leg', 'boot', 'hand', 'fore', 'arm')}, sheet, lit
 def sheet(s):   # (their boots, gloves and bracers painted a hair smaller, each clear of the next: the older place runs the glove off the sheet's edge)
     q = dict(leg=(2.5, 3, 660), boot=(2.5, 342, 660), hand=(2.36, 678, 660), fore=(2.5, 379, 980))
-    for k, v in _place.items(): SHEET[k] = v[:5] + q[k] if classset(s.name) else v
-    return _sheet(s)
+    if s.name in MORE: q['arm'] = (2.56, 0, 980)
+    for k, v in _place.items(): SHEET[k] = v[:5] + q[k] if k in q and (classset(s.name) or s.name in MORE) else v
+    s.skirted = s.tall >= TALL_ROBE; return _sheet(s)
 def lit(b, p):   # (a light on the right shoulder alone, its place written as if for the left)
     if p['on'] != 'pad.r': return _lit(b, p)
     V, C, w, F_ = _lit(b, {**p, 'on': 'pad'}); return V * [-1, 1, 1], C, {n.replace('.l', '.r'): x for n, x in w.items()}, F_
@@ -537,7 +539,7 @@ def one(a):
             b = Body(dir, s.body, r)
             if classset(name): b.big = shoulder(b) ** 0.6   # (their great shoulders let out less for a broad arm than an ordinary suit's: an Orc's stood over his head)
             q = make(s, b, at)
-            if r in races: json.dump(dict(set=name, hero=s.body, race=r, slots=q), open(f'{out}/{name}_{r}.json', 'w')); n[r] = sum(len(x['F']) // 3 for x in q.values())
+            if r in races: json.dump(dict(set=name, hero=s.body, race=r, slots=q, **(dict(skirt=[1645 / s.tall, 1985 / s.tall]) if s.skirted else {})), open(f'{out}/{name}_{r}.json', 'w')); n[r] = sum(len(x['F']) // 3 for x in q.values())
         return f'{name} {max(n.values())} triangles'
     except Exception: import traceback; return f'!! {name} {traceback.format_exc()[-1500:]}'
 if __name__ == '__main__':
