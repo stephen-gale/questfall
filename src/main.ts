@@ -93,6 +93,7 @@ import { fetchRound } from './ui/world';
 import { MiniMap, SUB_BOSS, VILLAIN, type Goal, type Mark } from './ui/minimap';
 import { ZoneMap, QUEST_COLOURS, type PinKind } from './ui/zoneMap';
 import { mapIcons, pinOf } from './ui/mapPins';
+import type { UsablePiece } from './ui/usable';
 import { FLIGHT_NEW, MARK, markScale, markTexture, type GiverMark } from './ui/folk';
 import { GIVER_SPOTS, inTown, offWalls } from './engine/town';
 import { applyBundle, isNewer, lastPushedAt, onSync, pullBundle, pushNow, type SyncResult } from './ui/cloud';
@@ -376,6 +377,8 @@ async function start() {
       ...state.givers.flatMap((g, k) => awayAt(g) && giverHere(state, k) && g.status !== 'turned' ? [{ ...giverAt(state, k), kind: 'giver' as const, glyph: g.status === 'offer' ? '!' : '?', colour: g.status === 'taken' ? '#a8a8a8' : '#ffd200' }] : []),
       // (In the city, your class's building in orange, whenever it glows: Steve 2026-12-31. Past the mini map's window, at its edge.)
       ...(trainer() && trainWorthIt() ? [{ x: trainer()!.x, z: trainer()!.z, name: hall().name, kind: 'giver' as const, colour: '#ff9a2a', glyph: '+', edge: true }] : []),
+      // (The market, blacksmith and library while they glow: Steve 2026-12-31. In a city at the mini map's edge when further; a settlement's market only close by.)
+      ...glowing().flatMap(({ at, mark }) => mark ? [{ x: at.x, z: at.z, kind: 'building' as const, ...mark, edge: inCity() }] : []),
       ...(stoneInUse() ? [{ ...stoneInUse()!, name: 'Meeting Stone', kind: 'giver' as const, colour: '#5cb8ff', glyph: '◆' }] : []), // (the Meeting Stone)
       ...(state.rift?.on && state.rift.home ? [{ ...state.rift.home, kind: 'giver' as const, colour: '#7fc4ff', glyph: '◆' }] : []), // (in one, done: the portal home)
       ...(boardFirst() ? [] : [{ ...z.flight.at, name: 'Flight master', kind: 'flight' as const, colour: knowsPath(state, hereKind(state)) ? '#ffd200' : FLIGHT_NEW[1] }]), // (the flight master: green till you've learnt his flight path)
@@ -466,7 +469,7 @@ async function start() {
     const quests = mapQuests(), flight = zone(state.worldSeed).flight.at, same = (a: Goal, b: Goal) => a.x === b.x && a.z === b.z;
     listGoals(quests);
     // (The rest there is to go to: what the quests' own pictures and the flight master's wing don't show.)
-    zoneMap.draw(state.worldSeed, zone(state.worldSeed), state.player.pos, state.player.facing, mapGoals().filter(o => o.glyph || !same(o, flight) && !quests.some(q => q.spots.some(p => same(p, o)))), mapMarks(), quests, mapPick, fogOf());
+    zoneMap.draw(state.worldSeed, zone(state.worldSeed), state.player.pos, state.player.facing, mapGoals().filter(o => o.glyph || !same(o, flight) && !quests.some(q => q.spots.some(p => same(p, o)))), mapMarks().filter(m => m.kind !== 'building' || inCity()), quests, mapPick, fogOf());
   };
   const openMap = () => {
     if (paused || state.phase !== 'fight' || !worldmap.hidden) return;
@@ -2302,6 +2305,12 @@ async function start() {
   /** Whether the merchant has anything for you: something in your bag to sell, and in a city the next bag, affordable at your level, or a first mount, then a first swift one, once you can ride it. */
   const noMount = () => !!profile.rides && !profile.mounts?.some(id => canRide(profile, id));
   const inCity = () => hereKind(state) === 'town'; // (only a city's market sells anything: Steve 2026-12-28, "Settlement markets are only to sell to")
+  /** The buildings that glow now, each with its mark on the maps (your trainer's and the Meeting Stone have theirs in `mapMarks`). */
+  const glowing = (): { at: UsablePiece; mark?: Pick<Mark, 'icon' | 'colour' | 'name'> }[] => {
+    const one = (lit: unknown, at: UsablePiece | null, mark?: Pick<Mark, 'icon' | 'colour' | 'name'>) => lit && at ? [{ at, mark }] : [];
+    return [...one(trainWorthIt(), trainer()), ...one(profile.looks?.length && !profile.hints?.includes('wardrobe'), smithy(), { icon: 'smithy', colour: '#d0603c', name: 'Blacksmith' }),
+      ...one(shopWorthIt(), merchant(), { icon: 'market', colour: '#35a894', name: 'Market' }), ...one(stoneFresh(), stone()), ...one(library() && libraryLit(), library(), { icon: 'library', colour: '#9a78e0', name: 'Lore Library' })];
+  };
   /** Where your own people's mounts are sold. */
   const ownStall = () => Object.values(RACE_MOUNTS).find(m => m.race === raceOf(profile))!.city;
   const shopWorthIt = () => { const nb = nextBag(profile); return profile.bag.length > 0 || inCity() && ((!!nb && profile.level >= nb.level && (profile.gold ?? 0) >= nb.price)
@@ -3334,7 +3343,7 @@ async function start() {
     // to spend; Steve, 2026-12-18).
     // The blacksmith from your first set look till you've been to it (Steve 2026-12-23). The library while there's lore you haven't looked in for.
     placeBoard(); placeRift();
-    view.usableBuildings([...new Set([trainWorthIt() ? trainer() : null, profile.looks?.length && !profile.hints?.includes('wardrobe') ? smithy() : null, shopWorthIt() ? merchant() : null, stoneFresh() ? stone() : null, library() && libraryLit() ? library() : null])].filter(b => !!b));
+    view.usableBuildings([...new Set(glowing().map(b => b.at))]);
     // Those out in the zone by its landmarks (a delivery's someone, and the quests they give), their marks over them.
     view.contacts(state.givers.flatMap((g, k) => { const m = awayAt(g); return m && giverHere(state, k) ? [{ giver: k, at: giverAt(state, k), look: contactOf(g.where, m, side()).look, mark: glyphOf(g) }] : []; }));
     // The Hearthstone: out of town; its cast bar while casting.

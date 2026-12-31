@@ -11,10 +11,10 @@ import { CAPITAL_LOOKS } from './capitalLook';
 import type { Vec } from '../engine/types';
 import { GAME_ICONS } from './gameIcons';
 import { markTexture } from './folk';
-import { pinOf, soft } from './mapPins';
+import { pinOf, soft, type MapIcon } from './mapPins';
 
 /** Something else worth going to: loot lying about (its rarity's colour), a quest giver, the bounty board with a quest to hand in, a flight master, a rare elite, a named villain or one of a dungeon's bosses before its last (both 'boss', told by colour). */
-export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'board' | 'flight' | 'rare' | 'boss' | 'gather'; colour: string; glyph?: string; name?: string; edge?: boolean } // (edge: past the mini map's window, it sits at its edge; name: what a tap on the zone's map says)
+export interface Mark { x: number; z: number; kind: 'loot' | 'giver' | 'board' | 'flight' | 'rare' | 'boss' | 'gather' | 'building'; colour: string; glyph?: string; icon?: MapIcon; name?: string; edge?: boolean } // (edge: past the mini map's window, it sits at its edge; icon: a building's picture, on a medal; name: what a tap on the zone's map says)
 /** An objective: where to go (a quest giver's shows their ! or ? in place of the sword). */
 export type Goal = Vec & { glyph?: string; name?: string }; // (name: a dungeon's last boss's)
 /** The medals of a zone's named villains, and of a dungeon's bosses: those before its last, and the last. */
@@ -189,7 +189,7 @@ export class MiniMap {
       if (o.glyph) glyphMark(g, r + x, r + y, 19 * S / 100, o.glyph); else if (o.name) mark(g, r + x, r + y, 12 * S / 100, { ...o, kind: 'boss', colour: LAST_BOSS }); else questMark(g, r + x, r + y, 14 * S / 100);
       if (far) pointer(g, S, x / Math.hypot(x, y), y / Math.hypot(x, y), o.name ? LAST_BOSS : '#ffd24a');
     }
-    // The bounty board with a quest to hand in and your trainer with something to learn, however far (Steve 2026-12-28 and 31): over all the rest.
+    // The bounty board with a quest to hand in and the city's buildings with something for you, however far (Steve 2026-12-28 and 31): over all the rest.
     for (const m of marks) if (m.kind === 'board' || m.edge) { const b = beyond(m); if (b) atEdge(m, b); else inWindow(m); }
     arrow(g, r, r, S / 100, facing, turn);
     // N on the rim, wherever north is.
@@ -282,7 +282,7 @@ export function mark(g: CanvasRenderingContext2D, x: number, y: number, size: nu
     for (const [a, l] of fs) { feather(a, l); g.fill(); g.stroke(); }
     g.restore(); return;
   }
-  if (m.kind === 'boss') { const S = Math.round(size * 1.7); g.drawImage(pinOf('boss', m.colour, S), Math.round(x - S / 2), Math.round(y - S / 2)); return; }
+  if (m.kind === 'boss' || m.icon) { const S = Math.round(size * 1.7); g.drawImage(pinOf(m.icon ?? 'boss', m.colour, S), Math.round(x - S / 2), Math.round(y - S / 2)); return; }
   if (m.kind === 'gather') { g.fillStyle = m.colour; g.strokeStyle = '#20160a'; g.lineWidth = Math.max(1, size * 0.12); g.beginPath(); g.arc(x, y, size * 0.36, 0, Math.PI * 2); g.fill(); g.stroke(); return; } // (as WoW's: a small gold dot)
   if (m.kind === 'rare') { const S = size * 2.35; g.imageSmoothingEnabled = true; g.drawImage(rareStar(Math.round(S)), x - S / 2, y - S / 2, S, S); return; }
   const h = size / 2;

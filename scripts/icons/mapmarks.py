@@ -31,6 +31,24 @@ def book(p):
     x, y, z = p.T; s = np.abs(x); lie = .16 * np.sin(np.clip(s / .95, 0, 1) * 2.6)
     return [(np.maximum(np.maximum(s - .98, np.abs(y) - .7), np.abs(z - lie + .1) - .07) * .7, COVER), (np.maximum(np.maximum(np.maximum(s - .88, np.abs(y) - .6), .03 - s), np.abs(z - lie - .06) - .1) * .7, PAGE), (np.maximum(np.maximum(np.abs(s - .46) - .28, np.abs(np.abs(y) - .2) - .055), np.abs(z - lie - .15) - .05) * .7, stuff('#8a5a2c', 0, 8, 'none'))]
 
+def coins(p):
+    x, y, z = p.T; out = 9.
+    for cx, cy, n in ((-.42, -.72, 3), (.46, -.72, 2)):
+        for i in range(n): out = np.minimum(out, np.maximum(np.hypot(x - cx - .05 * (-1) ** i, z) - .44 + .03 * np.cos(np.arctan2(z, x - cx) * 14), np.abs(y - cy - i * .27) - .1))
+    q = rot(p - V(.1, .5, .2), z=.2); R = np.hypot(q[:, 0], q[:, 1]); face = np.maximum(R - .56, np.abs(q[:, 2]) - .1 + .05 * smooth(.46, .4, R))
+    return [(out * .7, BRASS), (face * .8, BRASS), (hoop(p, (.1, .5, .32), .5, .06), BRASS)]
+def anvil(p):
+    x, y, z = p.T; top = np.maximum(np.maximum(np.abs(x - .18) - .62, np.abs(y - .34) - .2), np.abs(z) - .3); nose = horn(p, [(-.4, .36, 0), (-.8, .4, 0), (-1.08, .5, 0)], .2, .03)
+    w = .3 + .34 * np.clip((-.1 - y) / .6, 0, 1) ** 2; waist = np.maximum(np.maximum(np.abs(x - .08) - w, np.abs(y + .22) - .4), np.abs(z) - .24); foot = np.maximum(np.maximum(np.abs(x - .08) - .72, np.abs(y + .68) - .13), np.abs(z) - .34)
+    return [(np.minimum(np.minimum(top, nose), np.minimum(waist * .7, foot)) * .8 - .02, IRON)]
+def scroll(p):
+    x, y, z = p.T; sheet = np.maximum(np.maximum(np.abs(x) - .56, np.abs(y) - .74), np.abs(z - .07 * np.sin(y * 3)) - .06); rolls = np.minimum(rod(p, (-.66, .78, .06), (.66, .78, .06), .19), rod(p, (-.66, -.78, .06), (.66, -.78, .06), .19))
+    knobs = 9.
+    for sx in (-1, 1):
+        for sy in (-1, 1): knobs = np.minimum(knobs, ball(p, (sx * .8, sy * .78, .06), .15))
+    ink = np.maximum(np.maximum(np.abs(x) - .38, np.abs(np.abs(y) - .24) - .055), np.abs(z - .07 * np.sin(y * 3) - .07) - .04); mid = np.maximum(np.maximum(np.abs(x + .06) - .32, np.abs(y) - .055), np.abs(z - .07) - .05)
+    return [(np.minimum(sheet, rolls) * .75, PAGE), (knobs, BRASS), (np.minimum(ink, mid) * .75, stuff('#7a3a1c', 0, 8, 'none'))]
+
 
 class Cut:
     """A subject on nothing: its colours as `Pic.done` leaves them, and how much of it there is."""
@@ -43,4 +61,5 @@ class Cut:
 def _m(parts, **k): return lambda: Cut(parts, **k)
 ICONS = {f'map/{k}': f for k, f in dict(
     slay=_m(blade, zoom=.96, at=(.03, -.03), spin=45), loot=_m(sack, zoom=.92, at=(0, -.02), tilt=(-8, 0)), use=_m(cog, zoom=.98, spin=11, tilt=(-14, 18)), find=_m(glass, zoom=.94, at=(-.06, .04), spin=-42),
-    boss=_m(skull(IVORY, eyes='#ff3a14'), zoom=1.05, at=(0, .0), tilt=(4, 0)), flight=_m(wing, zoom=.98, at=(0, -.12)), stone=_m(stone, zoom=.88, tilt=(0, 14)), learn=_m(book, zoom=.92, tilt=(-28, 0))).items()}
+    boss=_m(skull(IVORY, eyes='#ff3a14'), zoom=1.05, at=(0, .0), tilt=(4, 0)), flight=_m(wing, zoom=.98, at=(0, -.12)), stone=_m(stone, zoom=.88, tilt=(0, 14)), learn=_m(book, zoom=.92, tilt=(-28, 0)),
+    market=_m(coins, zoom=.82, at=(0, -.04), tilt=(-14, 0)), smithy=_m(anvil, zoom=.86, at=(.06, 0), tilt=(-10, 14)), library=_m(scroll, zoom=.82, spin=-14)).items()}

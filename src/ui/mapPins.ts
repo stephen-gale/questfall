@@ -1,4 +1,4 @@
-// The maps' pictures on their medals: a quest's places, the flight master, a dungeon's bosses (zoneMap.ts, minimap.ts).
+// The maps' pictures on their medals: a quest's places, the flight master, a dungeon's bosses, a city's buildings (zoneMap.ts, minimap.ts).
 import { asset } from './asset';
 
 export const rgb = (h: string) => { const n = parseInt(h.slice(1, 7), 16); return [n >> 16, n >> 8 & 255, n & 255] as const; };
@@ -9,7 +9,7 @@ export const canvas = (w: number, h: number) => { const c = document.createEleme
 export function soft(g: CanvasRenderingContext2D, blur: number) { g.shadowColor = '#000000d8'; g.shadowBlur = blur; g.shadowOffsetX = 0; g.shadowOffsetY = blur * 0.25; }
 
 /** The painted pictures (public/map/, scripts/icons/mapmarks.py), asked for as the map's first made. */
-export const MAP_ICONS = ['slay', 'loot', 'use', 'find', 'boss', 'flight', 'stone', 'learn'] as const;
+export const MAP_ICONS = ['slay', 'loot', 'use', 'find', 'boss', 'flight', 'stone', 'learn', 'market', 'smithy', 'library'] as const;
 export type MapIcon = (typeof MAP_ICONS)[number];
 const pictures = new Map<MapIcon, HTMLImageElement>();
 /** Once they're all here (the list under the map keeps copies of its medals). */

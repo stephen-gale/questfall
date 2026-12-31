@@ -154,6 +154,7 @@ export class ZoneMap {
     for (const o of goals) if (o.name) boxed.push([X(o.x) - PIN * 0.4, Y(o.z) - PIN * 0.4, X(o.x) + PIN * 0.4, Y(o.z) + PIN * 0.4]);
     for (const m of marks) {
       if (m.kind === 'boss') { const [x, y] = clear(m, SUB); g.drawImage(pinOf('boss', m.colour, Math.round(SUB * dpr)), x - SUB / 2, y - SUB / 2, SUB, SUB); this.spots.push({ x, y, mark: m }); continue; }
+      if (m.icon) { const [x, y] = clear(m, PIN); put(m.icon, m.colour, x, y); this.spots.push({ x, y, mark: m }); continue; }
       let x = X(m.x), y = Y(m.z);
       if (m.kind === 'board') { // (a hand-in's ?: bigger, and clear of the flight master's medal, which stands a few px off)
         const f = marks.find(o => o.kind === 'flight'), dx = f ? x - X(f.x) : 0, dy = f ? y - Y(f.z) : 0, clear = PIN * 0.85;
