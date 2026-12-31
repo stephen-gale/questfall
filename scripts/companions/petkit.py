@@ -401,7 +401,7 @@ class Pet:
             for i,pc_ in enumerate(pc):
                 m=pi==i
                 if not m.any():continue
-                c=C(P=p_[m],N=n_[m],uv=u_[m],L=nrm(l_[m]),S=s.grain,flat=pc_['flat'])
+                c=C(P=p_[m],N=n_[m],uv=u_[m],L=nrm(l_[m]),S=s.grain,flat=pc_['flat'],old=pc_['old'](l_[m]) if pc_.get('old') else None)
                 if pc_['g'] is None:col[m]=coat[pc_['m']](c);share.setdefault(pc_['m'],np.zeros(len(p_)))[m]=1;continue
                 sol=[q for q in pc_['g']['l'] if not q['cut']];D=s.field(pc_['g'],c.P,True);w=np.exp(-(D-D.min(0))/(pc_['g']['melt']*.4+.002));w/=w.sum(0);tot={}
                 for q,k in zip(sol,w):tot[q['m']]=tot.get(q['m'],0)+k

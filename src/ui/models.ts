@@ -1,5 +1,6 @@
 // Loads the GLB models once, then hands out animated copies: each with its own mixer, clip actions and materials
 // (so one enemy can flash white without the others).
+import moulded from './moulded.json';
 import { FORM_COATS, type FormKey } from './druidForms';
 import type { People } from '../engine/peoples';
 import * as THREE from 'three';
@@ -318,6 +319,10 @@ type EbonFolk = `folk_ebon_${People}`;
 /** How tall each race's townsfolk stand (m): their heroes' heights. */
 /** How tall a model stands in the game (m). */
 export const heightOf = (k: ModelKey) => HEIGHT[k];
+/** The bosses moulded after WoW's own models (scripts/bosses/): each one's body, models/m_<body>.glb, shared by those who differ only in colours, models/m-<id>.webp.
+ *  Their faces, hair and proportions are their own, sculpted with them. */
+export const MOULDED: Record<string, string> = moulded;
+for (const [id, body] of Object.entries(MOULDED)) TINTS[id as ModelKey] = { from: `m_${body}` as ModelKey, tex: id === body ? undefined : `m-${id}` };
 /** The rare elites' models (src/engine/rares.ts): their kind's, its atlas swapped for models/r-<name>.webp (scripts/rares/coats.py).
  *  Fetched only when one's about. */
 const RARE_KINDS = new Map<ModelKey, ModelKey>();
