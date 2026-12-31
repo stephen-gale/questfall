@@ -142,7 +142,7 @@ const TIPS_KEY = 'laststand-tips';
 const tipsOn = () => localStorage.getItem(TIPS_KEY) !== '0';
 /** Diablo mode (DIABLO): packs of twenty, weaker, and blows you step out of. Never with the global cooldown. */
 const DIABLO_KEY = 'laststand-diablo', diabloOn = () => localStorage.getItem(DIABLO_KEY) === '1';
-/** Camera zoom (more is closer: the camera's distance is divided by it), 50–160% in steps of 10; kept in the browser.
+/** Camera zoom (more is closer: the camera's distance is divided by it), 50–160%, in steps of 10 in Settings and anything between by a pinch; kept in the browser.
  *  `far`: past this the haze goes out with the camera. */
 const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.5, far: 0.7, max: 1.6, step: 0.1 };
 const zoomKey = () => (cameraMode() === 'behind' ? `${ZOOM_KEY}-behind` : ZOOM_KEY); // (each view keeps its own)
@@ -722,11 +722,11 @@ async function start() {
     const close = () => { learnEl.hidden = true; learnArt?.dispose(); learnArt = null; if (learnQueue.length) { learnOpen = false; paused = false; showLearned(); return; } learnOpen = false; paused = false; last = performance.now(); };
     learnEl.querySelector('.x')!.addEventListener('click', close); learnEl.querySelector('.ok')!.addEventListener('click', close);
   }
+  const sightAt = (z: number) => (cameraMode() === 'behind' ? BEHIND.sight : TOP_SIGHT * Math.max(1, ZOOM.far / z));
   /** The view chosen in Settings, put into effect. */
   const setView = () => {
-    const behind = cameraMode() === 'behind';
     view.setCamera(cameraMode()); view.zoom = 1 / zoomLevel();
-    view.setSight(behind ? BEHIND.sight : TOP_SIGHT * Math.max(1, ZOOM.far / zoomLevel())); // (past 70% the haze and what's built go out with the camera, or you'd be in the mist yourself)
+    view.setSight(sightAt(zoomLevel())); // (past 70% the haze and what's built go out with the camera, or you'd be in the mist yourself)
   };
   setView(); fpsEl.hidden = !fpsOn();
   /** The stick pushes relative to the camera: up the screen is the way it looks (north, top-down). The camera's way is
@@ -792,6 +792,10 @@ async function start() {
   };
   addEventListener('resize', fitPad); fitPad();
   controls.onFirstTouch = unlockAudio;
+  // A pinch (Steve 2026-12-31): the zoom follows your fingers, and is kept as they lift, for Settings too.
+  let pinchFrom = 1, pinched: number | null = null;
+  controls.onPinch = (times, first) => { if (first) pinchFrom = zoomLevel(); if (paused) return; pinched = Math.min(ZOOM.max, Math.max(ZOOM.min, pinchFrom * times)); view.pinchTo(1 / pinched, sightAt(pinched)); };
+  controls.onPinchEnd = () => { if (pinched === null) return; localStorage.setItem(zoomKey(), String(Math.round(pinched * 100) / 100)); pinched = null; setView(); };
   controls.onHold = (name, el) => { if (state.phase === 'fight' && !paused) showTip(abilityTip(name === 'big' ? BIG : name as AbilityId), el); };
   controls.onHoldEnd = hideTip;
   controls.fighting = () => state.phase === 'fight' && !paused && (state.player.auto || state.enemies.some(e => e.state === 'chase' || e.state === 'windup'));

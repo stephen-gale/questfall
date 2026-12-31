@@ -650,7 +650,7 @@ export class CoverView {
   constructor(private seed: number) { this.z = zone(seed); }
   update(x: number, z: number, now: number) {
     TIME.value = now / 1000;
-    const key = `${Math.floor(x / CHUNK)}:${Math.floor(z / CHUNK)}`;
+    const key = `${Math.floor(x / CHUNK)}:${Math.floor(z / CHUNK)}:${Math.ceil(further() / 4)}`; // (and as you zoom out)
     if (key !== this.last) {
       this.last = key;
       const more = further(), up = z - more, r = Math.ceil((LOAD + more * 2) / CHUNK) + 1, ci0 = Math.floor(x / CHUNK), cj0 = Math.floor(z / CHUNK), want: [number, number, string, number][] = [];

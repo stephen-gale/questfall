@@ -11,6 +11,7 @@
 // Hearthstone is cast; a swipe anywhere steers it: swipe right and he heads right.
 // In a fight a swipe left or right off the buttons (Steve 2026-12-31) is the previous or next target, as those buttons are;
 // on auto-run it steers as ever.
+// Two fingers on the world, off the buttons (Steve 2026-12-31), pinch the view nearer or further, and do nothing else till both have lifted.
 // Arrows (Settings → Movement, Steve 2026-12-19: WoW's WASD on a phone): four arrow keys bottom left, ↑ runs the way he
 // faces, ↓ backs off, ← and → turn him (a thumb slid from ↑ into a top corner does both); a drag anywhere else turns the
 // camera round him (left and right, up and down) without turning him, as holding WoW's left mouse button. The keyboard's
@@ -29,6 +30,10 @@ export const HOLD_MS = 420;
 /** The way a stroke of the thumb goes round the targets, if it's a swipe: right the next, left the previous. */
 export const swipeOf = (dx: number, dy: number, ms: number): 1 | -1 | null =>
   ms <= SWIPE.ms && Math.abs(dx) >= SWIPE.px && Math.abs(dx) >= Math.abs(dy) * SWIPE.slope ? (dx > 0 ? 1 : -1) : null;
+
+/** Two fingers must part or close by this much (px) before it's a pinch, so two resting don't zoom; and a finger that has been moving you for `walk` ms
+ *  goes on doing so whatever a second one does. */
+const PINCH = { px: 10, walk: 250 };
 
 export type Arrow = 'up' | 'down' | 'left' | 'right';
 
@@ -68,6 +73,12 @@ export class Controls {
   private arrowTouch = new Map<number, Arrow[]>();
   private arrowKeys: Partial<Record<Arrow, HTMLElement>> = {};
   private lookY = 0;
+  /** The fingers on the world, and a pinch between two of them: how far apart they were as it began (0: not yet far enough moved to be one). */
+  private fingers = new Map<number, { x: number; y: number }>();
+  private pinch: { a: number; b: number; from: number; on: boolean } | null = null;
+  /** A pinch: how many times as far apart the fingers are as when it began (`first`: it's just begun), and its end. */
+  onPinch: (times: number, first: boolean) => void = () => {};
+  onPinchEnd: () => void = () => {};
   /** Whether a drag is turning the camera now. */
   get lookingNow() { return this.looking; }
   private looking = false; private lookX = 0;
@@ -281,8 +292,16 @@ export class Controls {
     return was;
   }
 
+  private apart(p: { a: number; b: number }) { const a = this.fingers.get(p.a)!, b = this.fingers.get(p.b)!; return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)); }
+  private endPinch() { const p = this.pinch; this.pinch = null; if (p?.on) this.onPinchEnd(); }
+
   private stickDown(e: PointerEvent) {
-    if (this.stickId !== null) return;
+    this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (this.fingers.size === 2 && !this.pinch && !(this.stickId !== null && (this.move.x || this.move.z) && e.timeStamp - this.tapAt.t > PINCH.walk)) {
+      const [a, b] = this.fingers.keys(), p = { a, b }; this.release(); // (neither finger's a tap, a swipe or the stick now)
+      this.pinch = { ...p, from: this.apart(p), on: false }; return;
+    }
+    if (this.stickId !== null || this.fingers.size > 1) return;
     this.onFirstTouch();
     this.stickId = e.pointerId;
     this.origin = { x: e.clientX, y: e.clientY };
@@ -302,6 +321,12 @@ export class Controls {
   }
 
   private stickMove(e: PointerEvent) {
+    const f = this.fingers.get(e.pointerId), p = this.pinch; if (f) { f.x = e.clientX; f.y = e.clientY; }
+    if (p && (e.pointerId === p.a || e.pointerId === p.b)) {
+      const now = this.apart(p), first = !p.on;
+      if (first) { if (Math.abs(now - p.from) < PINCH.px) return; p.on = true; p.from = now; }
+      this.onPinch(now / p.from, first); return;
+    }
     if (e.pointerId !== this.stickId || this.swiped) return;
     if (this.tapOnly) { this.trySwipe(e); return; } // (only the big button moves you: a swipe's told as soon as it's far enough)
     if (this.looking) {
@@ -343,6 +368,7 @@ export class Controls {
   }
 
   private stickUp(e: PointerEvent) {
+    this.fingers.delete(e.pointerId); if (this.pinch && (e.pointerId === this.pinch.a || e.pointerId === this.pinch.b)) this.endPinch();
     if (e.pointerId !== this.stickId) return;
     if (this.bigOnly && this.autoRun) this.flick(e.clientX - this.tapAt.x, e.clientY - this.tapAt.y, this.tapAt.t, e.timeStamp);
     // A swipe: all in one go by the lift, or a flick where a longer drag would move you.
@@ -364,7 +390,7 @@ export class Controls {
   /** Let go of everything: the stick, a drag on Strike, held buttons and keys (the window lost focus, or the app went
    *  to the background, so no lift or key-up will come). */
   private releaseAll() {
-    this.keys.clear(); this.held.strike = false; this.bigTapDue = 0; this.release(); this.setAutoRun(false);
+    this.keys.clear(); this.held.strike = false; this.bigTapDue = 0; this.release(); this.fingers.clear(); this.endPinch(); this.setAutoRun(false);
     this.wheel = null; this.holding = null; this.wheelMove = { x: 0, z: 0 }; this.endHold(); this.releasePad(); this.arrowTouch.clear(); this.lightArrows();
     document.querySelectorAll('#buttons .down, #buttons .steer').forEach(el => el.classList.remove('down', 'steer'));
   }

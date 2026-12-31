@@ -1399,7 +1399,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   when it started until you let go, so he runs straight while the camera comes round; the stick pushes relative to the view (up is the way the camera looks). **Top-down**: the original high
   view, always looking north. With the behind camera, scenery standing between it and him dithers away round the line
   to him, so he's never hidden. Settings → Gameplay switches between them (kept in the browser, `warrior-camera`); Settings → Gameplay → Zoom brings either closer
-  or further out, 50–160%, more is closer (`laststand-zoom`; to 50% since 2026-12-31): past 70% the haze and the scenery built go out with it, and at any zoom
+  or further out, 50–160%, more is closer (`laststand-zoom`; to 50% since 2026-12-31), as does pinching with two fingers anywhere off the buttons (not a finger already moving you; `PINCH`, `input.ts`): past 70% the haze and the scenery built go out with it, and at any zoom
   the rain, grass, shadows, birds and critters reach the screen's edge (`OUT`, `src/ui/gfx.ts`). Settings → View distance: Normal (1.5×: the haze from 72 to 150 m
   from the camera, scenery built round him to 102 m), Far (the default, 2×) or Farthest (2.5×), all times the original
   view (the haze from 48 to 100 m, scenery to 68 m): the haze, the scenery built round him, the townsfolk shown round

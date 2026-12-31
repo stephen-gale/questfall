@@ -1476,6 +1476,13 @@ export class View {
     this.world.refresh();
   }
 
+  /** The camera and the haze, moved a little as you pinch: the light and all else as they are; the scenery follows a few pieces a frame. */
+  pinchTo(zoom: number, k: number) {
+    this.zoom = zoom; const r = k / SIGHT.k, fog = this.scene.fog as THREE.Fog; if (r === 1) return;
+    SIGHT.k = k; this.haze.near *= r; this.haze.far *= r; fog.near = this.haze.near; fog.far = this.haze.far; this.mist = -1; // (past the edge in the air, put back on it as it's drawn)
+    this.camera.far = Math.max(140, 118 * k + 30); this.camera.updateProjectionMatrix();
+  }
+
   /** The models this zone's mobs are drawn with fetched ahead of meeting them, and those of zones left behind let go, this
    *  one's and the last one's kept (you may fly back). */
   private stock(s: State) {
