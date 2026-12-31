@@ -27,7 +27,7 @@ const FLIGHT: Partial<Record<AbilityId, Thrown>> = {
   fireblast: f('fire', 0xff6a10, 0xfff0a0, 0.6), missiles: f('dart', 0xb060ff, 0xfaf0ff, 0.42, 6), frostbolt: f('ice', 0x48b4ff, 0xf0fcff, 0.52), ignite: f('fire', 0xff4a10, 0xffd080, 0.42),
   icelance: f('ice', 0x78d8ff, 0xffffff, 0.75, 7), pyroblast: f('fire', 0xff4a10, 0xffe8b0, 1.05), blink: f('dart', 0xc070ff, 0xfaf0ff, 0.5, 6),
   // The Priest's.
-  smite: f('holy', 0xffa226, 0xffffff, 0.6, 5), mindblast: f('shadow', 0x9040f0, 0xf0d8ff, 0.62), holynova: f('holy', 0xffa226, 0xffffff, 0.4, 4), swpain: f('shadow', 0x7a2ad0, 0xe0c0ff, 0.45), mindflay: f('dart', 0x8a40e0, 0xf0dcff, 0.3, 4),
+  mindblast: f('shadow', 0x9040f0, 0xf0d8ff, 0.62), holynova: f('holy', 0xffa226, 0xffffff, 0.4, 4), swpain: f('shadow', 0x7a2ad0, 0xe0c0ff, 0.45), mindflay: f('dart', 0x8a40e0, 0xf0dcff, 0.3, 4),
   holyfire: f('fire', 0xffb020, 0xffffe0, 0.85), devouringplague: f('shadow', 0x7a3ac0, 0xb8f070, 0.6), swdeath: f('shadow', 0xa028f0, 0xffffff, 0.75), penance: f('holy', 0xffb43c, 0xffffff, 0.5, 6),
   // The Warlock's.
   shadowbolt: f('shadow', 0x8a34e8, 0xf0ccff, 0.75), deathcoil: f('shadow', 0x48c028, 0xe4ffb8, 0.68), corruption: f('shadow', 0x58a028, 0xd0ff90, 0.42), shadowburn: f('fire', 0xa030ff, 0xffd8ff, 0.68), drainsoul: f('shadow', 0x7a5aff, 0xe4dcff, 0.42),
@@ -101,6 +101,13 @@ export class SkillLooks {
     for (const r of [2.3, 2.9, 3.4]) this.fx.slash(me, facing, 2.8, r, 0x3cff70); all.forEach(o => this.star(o, 0x60ff90, 0.7));
   }
 
+  /** The light held in the hand a spell's cast from, `t` s into it, at `at`. */
+  palm(id: AbilityId, t: number, at: THREE.Vector3) {
+    const c = PALM[id], life = 0.55; if (!c || t > life) return;
+    const u = t / life, a = Math.min(1, (1 - u) * 1.6);
+    this.fx.marks.put('star', at.x, at.y, at.z, 0.34 + 0.16 * Math.sin(Math.PI * Math.min(1, u * 2)), c[0], c[1], 0.2 + u * 0.4, a, t * 2, 0, false, 1, 0.12); // (in the hand itself: her head hides it, when it's in the way)
+  }
+
   // ---- what lasts ----
   private worn = 0;
   /** Before the frame's enemies: how many show what's on them starts again. */
@@ -129,6 +136,9 @@ export class SkillLooks {
     if (Math.random() < dt * 6) this.fx.embers(x, z, 0.7, 1, a[0]);
   }
 }
+
+/** What shines in the hand of each spell cast from it: its colour and its light (WoW's Holy_Precast_Low_Hand and the like). */
+const PALM: Partial<Record<AbilityId, [number, number]>> = { smite: [0xffa226, 0xfffbe0] };
 
 type Lasts = 'fire' | 'blood' | 'poison' | 'shadow' | 'curse';
 /** What each class's first damage over time looks like on whom it's on (its twin of Rend or Serpent Sting). */
@@ -236,7 +246,7 @@ const LAND: Partial<Record<AbilityId, Land>> = {
   sliceanddice: (l) => { const m = { ...l.me(), k: 1 }; l.ready(0xf0d040); l.cut(m, 0xf0d850, 1.5, -0.7); l.cut(m, 0xf0d850, 1.5, 0.8, WHITE, 0.08); },
   killingspree: (l, _o, _r, to) => { let from = l.hand(); to.forEach((o, i) => { const t = l.chest(o)(); l.fx.streak(from, t, 0xff4040); from = t; l.cut(o, 0xff3028, 1.7, -0.7, 0xffe8e0, i * 0.03); l.cut(o, STEEL, 1.5, 0.9, WHITE, 0.05 + i * 0.03); l.blood(o, 1.3, 0.06); }); },
   // ---- the Priest's ----
-  smite: (l, o) => { l.mark('sun', o, 1.1, 0xffa226, { life: 0.45 }); l.pillar(o, 0xffa226, 5, 0.5, 0.35); },
+  smite: (l, o) => { l.pillar(o, 0xffa226, 6.5, 0.75, 0.5, 0xfffbe0); l.star(o, 0xffb43c, 1.5, WHITE); l.mark('sun', o, 1.25, 0xffa226, { life: 0.5, delay: 0.03 }); l.sparks(o, 10, 0xffe890); }, // (light on the spot itself: nothing flies to it)
   mindblast: (l, o) => { l.mark('void', o, 1.5, VIOLET, { core: 0xf4d8ff, life: 0.5, y: 1.3 }); l.star(o, 0xb060ff, 1.2); },
   holynova: (l, o) => { l.mark('sun', o, 1.05, 0xffa226, { life: 0.5 }); l.sparks(o, 5, 0xffe890); },
   swpain: (l, o) => { l.mark('void', o, 1.1, 0x8a34d8, { core: 0xe8c8ff, life: 0.55 }); },

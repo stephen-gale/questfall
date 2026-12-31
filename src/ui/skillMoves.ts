@@ -14,6 +14,8 @@ const of = (clip: keyof typeof BEATS, time = 0.6, over: Partial<Act> = {}): Act 
 // A caster's: a bolt off the hand, one thrown with the whole arm, hands raised to the sky or in prayer, and a crouch that
 // bursts open (a ring of frost, a scream).
 const bolt = of('Spellcast_Shoot', 0.55, { from: 0.16, lean: 0.1 }), hurl = of('Throw', 0.6, { from: 0.56 });
+/** A spell from the empty hand, held out at its target a moment: what's struck where it stands, not thrown at. */
+const palm = of('Cast_Hand', 0.7, { from: 0.16, lean: 0.1 });
 const raise = of('Spellcast_Raise', 0.95, { from: 0.2, to: 1.5, slow: true }), burst: Act = { clip: 'Summon', from: 2.6, impact: 3.05, to: 3.7, time: 0.7 };
 // The melee classes': their style's blows, and a few of the body's own.
 const SLASH: Record<Style, Act> = { shield: of('1H_Melee_Attack_Slice_Horizontal'), two: of('2H_Melee_Attack_Slice'), dual: of('Dualwield_Melee_Attack_Slice') };
@@ -38,7 +40,7 @@ const MOVES: Partial<Record<AbilityId, Move>> = {
   // The Mage.
   frostbolt: hurl, pyroblast: hurl, nova: burst, counterspell: bolt, coneofcold: burst, manashield: raise, blizzard: raise, flamestrike: raise, presence: raise, meteor: raise, blink: bolt,
   // The Priest.
-  holyfire: hurl, holynova: raise, psychicscream: burst, flashheal: raise, mindsear: raise, swdeath: hurl, powerinfusion: raise, halo: burst,
+  smite: palm, holyfire: hurl, holynova: raise, psychicscream: burst, flashheal: raise, mindsear: raise, swdeath: hurl, powerinfusion: raise, halo: burst,
   // The Warlock.
   shadowbolt: hurl, rainoffire: raise, howl: burst, drainsoul: raise, seedofcorruption: hurl, chaosbolt: hurl, soulfire: hurl, inferno: raise,
   // The Shaman.

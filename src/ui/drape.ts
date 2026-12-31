@@ -18,6 +18,8 @@ const DRAPE = {
   root: 3,
   /** How much of a lock's tip may be left resting in a shoulder. */
   rest: 0.4,
+  /** Any that would come out further than `most`, to get over a towering shoulder, hangs up to `aside` nearer the middle instead. */
+  most: 0.4, aside: 0.4,
   /** How far above the top of the collar behind hair begins to go with the chest, and how far below that it does so wholly. */
   from: 0.12, full: 0.3,
 } as const;
@@ -106,7 +108,7 @@ export function drape(f: Figure) {
   for (const m of hairs) { if (m.userData.over === key || headOf(m) < 0 || chestOf(m) < 0) continue; m.userData.over = key; lay(m, shapeOf(f, m, on, key)); }
 }
 function lay(m: THREE.SkinnedMesh, s: Shape) {
-  const g = m.geometry, p = g.getAttribute('position') as THREE.BufferAttribute, flat = (m.userData.flat ??= Float32Array.from(p.array)) as Float32Array, n = p.count, at = new Float32Array(n * 3), out = new Float32Array(n), hang = new Float32Array(n), v = new THREE.Vector3(), facial = m.name === 'Facial', { chin = 0, strands } = m.userData as { chin?: number; strands: Strand[] };
+  const g = m.geometry, p = g.getAttribute('position') as THREE.BufferAttribute, flat = (m.userData.flat ??= Float32Array.from(p.array)) as Float32Array, n = p.count, at = new Float32Array(n * 3), out = new Float32Array(n), hang = new Float32Array(n), slid = new Float32Array(n), v = new THREE.Vector3(), facial = m.name === 'Facial', { chin = 0, strands } = m.userData as { chin?: number; strands: Strand[] };
   for (let i = 0; i < n; i++) v.fromArray(flat, i * 3).applyMatrix4(s.head).toArray(at, i * 3);
   let high = 0; while (high < H - 1 && s.back[high * W + (W >> 1)] > 8) high++;
   const start = facial ? chin - 0.02 : Math.min(0.32, TOP - high * C + DRAPE.from), bound = (y: number) => smooth(start, start - DRAPE.full, y), ties: Strand[] = [], moved: number[] = [];
@@ -121,7 +123,17 @@ function lay(m: THREE.SkinnedMesh, s: Shape) {
   }
   // (the last of a chain says which way the whole of it goes)
   for (const l of locks.slice().reverse()) if (l.on !== undefined && l.mid[l.mid.length - 1].z > 0.05) locks[l.on].side = l.side = 1;
-  for (const l of locks) { if (l.on !== undefined) l.side = locks[l.on].side; l.z = l.mid.map(c => c.z * l.side); l.far = l.mid.map((_, r) => { let most = 0; for (let i = l.t.from + r * l.ring; i < Math.min(l.t.to, l.t.from + (r + 1) * l.ring); i++) most = Math.max(most, needs(s, at[i * 3], at[i * 3 + 1], at[i * 3 + 2], l.side, bound(l.mid[r].y))); return most; }); }
+  type Lock = typeof locks[number];
+  /** How far across a ring goes when its lock hangs `by` nearer the middle: not where it grows, nor past the middle. */
+  const across = (l: Lock, r: number, by: number) => { const x = l.mid[r].x; return -Math.sign(x) * Math.min(Math.abs(x), by * (l.on === undefined ? smooth(0, 0.35, l.long[r]) : 1)); };
+  const outs = (l: Lock, by: number) => l.mid.map((c, r) => { const dx = by && across(l, r, by); let most = 0; for (let i = l.t.from + r * l.ring; i < Math.min(l.t.to, l.t.from + (r + 1) * l.ring); i++) most = Math.max(most, needs(s, at[i * 3] + dx, at[i * 3 + 1], at[i * 3 + 2], l.side, bound(c.y))); return most; });
+  for (const l of locks) { if (l.on !== undefined) l.side = locks[l.on].side; l.z = l.mid.map(c => c.z * l.side); l.far = outs(l, 0); }
+  const first = (j: number): number => locks[j].on === undefined ? j : first(locks[j].on!), whole = new Map<number, Lock[]>(); locks.forEach((l, j) => { const k = first(j); whole.set(k, [...whole.get(k) ?? [], l]); });
+  for (const all of whole.values()) {
+    const worst = (by: number) => Math.max(...all.flatMap(l => outs(l, by))); let best = Math.max(...all.flatMap(l => l.far)), go = 0; if (best <= DRAPE.most) continue;
+    for (let by = 0.05; by <= DRAPE.aside; by += 0.05) { const w = worst(by) + by * 0.5; if (w < best) { best = w; go = by; } }
+    if (go) for (const l of all) { l.far = outs(l, go); l.mid.forEach((_, r) => { const dx = across(l, r, go); for (let i = l.t.from + r * l.ring; i < Math.min(l.t.to, l.t.from + (r + 1) * l.ring); i++) { at[i * 3] += dx; slid[i] = dx; } }); }
+  }
   // (one that only just meets a shoulder with its tip rests on it: brought right out in front, it stuck out in the air)
   const grown = new Set(locks.map(l => l.on)); locks.forEach((l, j) => { if (facial || grown.has(j) || l.on !== undefined) return; let r = l.far.length; while (r > 0 && l.far[r - 1] > 0) r--; if (r > 0 && l.long[l.long.length - 1] - l.long[r] < DRAPE.rest && Math.max(...l.far.slice(r)) > 0.15) l.far.fill(0, r); });
   for (const l of locks.slice().reverse()) if (l.on !== undefined) { const p = locks[l.on]; p.far[l.at] = Math.max(p.far[l.at], ...l.far.slice(0, 2)); }
@@ -148,9 +160,9 @@ function lay(m: THREE.SkinnedMesh, s: Shape) {
     } else ties.push(t);
   }
   for (const t of ties) { // (with the nearest of the hair it's on)
-    const c = new THREE.Vector3(); for (let i = t.from; i < t.to; i++) c.add(v.fromArray(at, i * 3)); c.divideScalar(t.to - t.from); let best = 0.25, go = 0;
-    for (let k = 0; k < moved.length; k += 2) for (let i = moved[k]; i < moved[k + 1]; i++) { const d = v.fromArray(at, i * 3).distanceTo(c); if (d < best) { best = d; go = out[i]; } }
-    out.fill(go, t.from, t.to); hang.fill(bound(c.y), t.from, t.to);
+    const c = new THREE.Vector3(); for (let i = t.from; i < t.to; i++) c.add(v.fromArray(at, i * 3)); c.divideScalar(t.to - t.from); let best = 0.25, go = 0, dx = 0;
+    for (let k = 0; k < moved.length; k += 2) for (let i = moved[k]; i < moved[k + 1]; i++) { v.fromArray(at, i * 3).x -= slid[i]; const d = v.distanceTo(c); if (d < best) { best = d; go = out[i]; dx = slid[i]; } }
+    for (let i = t.from; i < t.to; i++) at[i * 3] += dx; out.fill(go, t.from, t.to); hang.fill(bound(c.y), t.from, t.to);
   }
   // How it's lit goes by how it hangs, not by how it's kept in the file.
   for (let i = 0; i < n; i++) p.setXYZ(i, at[i * 3], at[i * 3 + 1], at[i * 3 + 2] + out[i]);

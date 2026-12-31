@@ -62,7 +62,7 @@ export const stepsOpen = (level: number, side: Faction) => ROADS[side].filter(st
 export const stepReached = (rifts: readonly string[] | undefined, id: string, side: Faction) => !!rifts?.includes(id) || !!rifts?.includes(stepBefore(id, side)?.id ?? '');
 
 import { manyBosses } from './packs';
-export { bossRoom, riftSpot, sparePacks, type RiftSpot } from './packs';
+export { bossRoom, riftSpot, sparePacks, standDown, type RiftSpot } from './packs';
 
 const fightable = (t: EnemyType) => !PASSIVE.includes(t);
 /** (`tier` in these: how hard it is, Step.hard.) How many times the health of a mob outside a tier's have, and how many times as hard they hit. */

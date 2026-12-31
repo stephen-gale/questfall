@@ -1,4 +1,4 @@
-// How each ability looks: node cast.cjs <dist> <outdir> <class,..> [ability,..|all] [scale] [zone] [frames between pictures,..]. WIDE=1 the whole width; X, Y, W, H the part of the screen.
+// How each ability looks: node cast.cjs <dist> <outdir> <class,..> [ability,..|all] [scale] [zone] [frames between pictures,..]. WIDE=1 the whole width; TURN=<rad> how far round to the right of straight up the screen they stand; X, Y, W, H the part of the screen.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const [dist, out, clsL, idsL, dprA, zoneA, stepsA] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
 const T = { '.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.glb':'model/gltf-binary','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.svg':'image/svg+xml','.mp3':'audio/mpeg','.ogg':'audio/ogg' };
@@ -38,7 +38,7 @@ const STEPS = (stepsA || '3,4,4,6,8').split(',').map(Number);
     const ranged = ['archer', 'mage', 'priest', 'warlock', 'shaman'].includes(cls);
     for (const id of ids) {
       const know = await pg.evaluate(id => __moves.includes(id), id); if (!know) continue;
-      await pg.evaluate(([id, ranged]) => {
+      await pg.evaluate(([id, ranged, turn]) => {
         __seed(4242);
         __set(s => {
           const p = s.player, live = s.enemies.filter(e => e.state !== 'dead' && !e.owner); s.shots = []; s.grounds = []; s.trap = null; p.pos = { ...__spot }; p.vel = { x: 0, z: 0 }; p.shield = 0; p.boost = undefined; p.hp = p.maxHp = 1e7;
@@ -47,11 +47,11 @@ const STEPS = (stepsA || '3,4,4,6,8').split(',').map(Number);
           const far = ranged && !['coneofcold', 'thunderstorm', 'nova', 'halo', 'psychicscream', 'howl', 'earthbind', 'trap'].includes(id) ? 6 : rush ? 7 : 1.7;
           const c = far > 3 ? { x: p.pos.x, z: p.pos.z - far } : p.pos, spots = far > 3 ? [[0, 0], [-2, -.6], [2, -.4], [-1, -2.2], [1.3, -2.4]] : [[0, -far], [-1.9, -.7], [1.9, -.7], [-1.3, 1.6], [1.4, 1.6]];
           live.sort((a, b) => Math.hypot(a.home.x - __spot.x, a.home.z - __spot.z) - Math.hypot(b.home.x - __spot.x, b.home.z - __spot.z));
-          s.enemies = live.slice(0, 5); s.enemies.forEach((e, k) => { e.pos = { x: c.x + spots[k][0], z: c.z + spots[k][1] }; e.home = { ...e.pos }; e.knock = { x: 0, z: 0 }; e.maxHp = 1e7; e.hp = ['execute','eviscerate','killshot','pyroblast','holyfire','drainsoul','elemastery','hammerwrath','bite','reap'].includes(id) ? 1.5e6 : 1e7; e.state = 'circle'; e.t = 9; e.cd = 9; e.token = false; e.dots = []; e.bleed = 0; e.slow = 0; e.sunderT = 0; e.markT = 0; });
-          p.target = s.enemies[0].id; p.facing = Math.PI; p.swingT = 9; p.shotT = 9; p.auto = false;
+          const round = (x, z) => ({ x: p.pos.x + x * Math.cos(turn) - z * Math.sin(turn), z: p.pos.z + x * Math.sin(turn) + z * Math.cos(turn) }); s.enemies = live.slice(0, 5); s.enemies.forEach((e, k) => { e.pos = round(c.x - p.pos.x + spots[k][0], c.z - p.pos.z + spots[k][1]); e.home = { ...e.pos }; e.knock = { x: 0, z: 0 }; e.maxHp = 1e7; e.hp = ['execute','eviscerate','killshot','pyroblast','holyfire','drainsoul','elemastery','hammerwrath','bite','reap'].includes(id) ? 1.5e6 : 1e7; e.state = 'circle'; e.t = 9; e.cd = 9; e.token = false; e.dots = []; e.bleed = 0; e.slow = 0; e.sunderT = 0; e.markT = 0; });
+          p.target = s.enemies[0].id; p.facing = Math.PI - turn; p.swingT = 9; p.shotT = 9; p.auto = false;
           if (['pummel','kick','rebuke','bash','scatter','counterspell','silence','spelllock','windshear','throttle'].includes(id)) { const e = s.enemies[0]; e.state = 'windup'; e.t = 2; e.bolting = true; e.castT = 2; }
         });
-      }, [id, ranged]);
+      }, [id, ranged, +(process.env.TURN || 0)]);
       await q(14); // (the last one's effects gone)
       await q(70); await pg.evaluate(id => { __set(s => { s.player.target = s.enemies[0]?.id ?? null; s.player.swingT = s.player.shotT = 9; s.shots = []; for (const e of s.enemies) { e.cd = 9; } if (['pummel','kick','rebuke','bash','scatter','counterspell','silence','spelllock','windshear','throttle'].includes(id)) { const e = s.enemies[0]; e.state = 'windup'; e.t = 2; e.bolting = true; e.castT = 2; } }); __cast(id); }, id);
       for (const [i, n] of STEPS.entries()) {

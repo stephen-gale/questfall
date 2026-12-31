@@ -2,11 +2,11 @@
 // run but risk pulling too many mobs, or clear them out as they go"). `standInWay` puts packs on the way in to him as the zone's
 // made, where too few stand by it; `sparePacks` leaves out those that are too many.
 import { guardianIn } from './guardians';
-import { alongOf, MAPS } from './maps';
+import { alongOf, isRift, MAPS } from './maps';
 import { route } from './nav';
 import { inTown } from './town';
 import { leavesBe } from './temper';
-import { PLAYER, RIFT } from './tuning';
+import { DIABLO, PLAYER, RIFT, VARIANTS, type EnemyType } from './tuning';
 import type { Vec } from './types';
 import { BY_WATER, collide, standable, type CampDef, type Zone, type ZoneKind } from './world';
 
@@ -114,6 +114,28 @@ export function sparePacks(z: Zone): Set<number> {
   if (many) thin(round(z), RIFT.packs[2], c => beside(way, c) || own(z, c));
   return out;
 }
+
+/** The camps that stand down in Diablo mode: at twenty strong, a zone's camps stood where they do ran into one crowd of hundreds. None that's left
+ *  is within DIABLO.apart m of another (or of its own kind, the second number); every kind keeps DIABLO.keep camps, as does each place that's held. */
+const crowdOf = new WeakMap<Zone, Set<number>>();
+export function standDown(z: Zone): Set<number> {
+  const got = crowdOf.get(z); if (got) return got;
+  const spare = isRift(z.kind) ? sparePacks(z) : null, all = z.camps.filter(c => !c.boss && !c.who && !c.rare && !spare?.has(c.id)), kept: CampDef[] = [];
+  const kinds = new Map(all.map(c => [c, new Set(c.enemies.map(familyOf))])), kin = (a: CampDef, b: CampDef) => [...kinds.get(a)!].some(k => kinds.get(b)!.has(k));
+  for (const c of all) if (!kept.some(o => { const d = apart(o, c); return d < DIABLO.apart[0] || d < DIABLO.apart[1] && kin(o, c); })) kept.push(c);
+  // (A kind, or a place that's held, left with too few: as many more of its camps as it needs, those furthest from the rest first.)
+  const back = (its: CampDef[]) => {
+    const left = its.filter(c => !kept.includes(c)); let n = its.length - left.length;
+    for (; n < DIABLO.keep && left.length; n++) {
+      const clear = left.map(c => Math.min(...kept.map(o => apart(o, c)))), k = clear.indexOf(Math.max(...clear)); kept.push(...left.splice(k, 1));
+    }
+  };
+  for (const t of new Set(all.flatMap(c => c.enemies))) back(all.filter(c => c.enemies.includes(t)));
+  for (const h of new Set(all.flatMap(c => c.held ?? []))) back(all.filter(c => c.held === h));
+  const on = new Set(kept), out = new Set(all.filter(c => !on.has(c)).map(c => c.id)); crowdOf.set(z, out); return out;
+}
+/** What it's one of: its family of variants, else itself. */
+const familyOf = (t: EnemyType): number | EnemyType => { const k = VARIANTS.findIndex(v => v.kinds.includes(t) || !!v.lead?.includes(t)); return k < 0 ? t : k; };
 
 /** A dungeon just laid out: wherever the way in to its boss runs RIFT.bare m with no pack by it, the nearest pack from off the way
  *  stands on it instead, so there's no walking up to him. (Some places had their boss a few strides from the door, or their packs

@@ -4,7 +4,7 @@ import { setStyle, step } from './sim';
 import { moreOf, mods, validTalents } from './talents';
 import { CLASSES, itemFx, kitOf, ratingFor, rollItem, styleIn, stylesOf, usable, type Item } from './loot';
 import { zoneSeed } from './world';
-import { GCD, between, ABILITIES, CAMP, ENEMIES, STEALTH, PET_FAMILIES, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { DIRECT, GCD, between, ABILITIES, CAMP, ENEMIES, STEALTH, PET_FAMILIES, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { State, GameEvent } from './types';
 import { lv, newGame, idle, C3, CI, run, secs, sure, at, press } from './testkit';
 /** How much harder a class hits for the global cooldown at `lv(18)` (GCD.power). */
@@ -206,6 +206,14 @@ describe('the Priest', () => {
       return run(t, secs(2), press(id)).events.filter(e => e.type === 'hit').reduce((a, e) => a + (e as { damage: number }).damage, 0);
     };
     for (const [m, a] of [['mindblast', 'arcane'], ['smite', 'concussive'], ['holynova', 'multishot']] as const) { const r = dealt('priest', m) / dealt('archer', a) / (power('priest') / power('archer')); expect(r, m).toBeGreaterThan(0.99); expect(r, m).toBeLessThan(moreOf(m) + 0.01); }
+  });
+  it('Smite strikes its target where it stands, nothing flying to it, as fast from far off as close up', () => {
+    for (const far of [4, 14]) {
+      const s = priest(4, ['brute', 0, -far]); s.enemies[0].hp = 99999; s.enemies[0].state = 'stunned'; s.enemies[0].t = 9;
+      let r = run(s, 2, press('smite')); const sh = r.s.shots.find(o => o.ability === 'concussive')!;
+      expect(sh.direct).toBe(true); expect(sh.pos).toEqual(r.s.enemies[0].pos); expect(r.events.some(e => e.type === 'shotHit')).toBe(false);
+      r = run(r.s, Math.ceil(secs(DIRECT.after)) + 1, idle); expect(r.events.some(e => e.type === 'shotHit' && e.ability === 'concussive')).toBe(true); expect(r.events.some(e => e.type === 'daze')).toBe(true);
+    }
   });
   it('Psychic Scream goes off round her at once, as Frost Nova', () => {
     const s = priest(14, ['brute', 0, -3], ['goblin', 1, -3], ['goblin', 0, -14]); s.player.rage = 100;
