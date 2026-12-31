@@ -40,7 +40,7 @@ function posed(f: Figure, clip: string, run: () => void) {
   f.body.updateMatrixWorld(true);
 }
 /** What hair lies on: all that's worn or bare on the trunk and upper arms. */
-const bodies = (f: Figure) => { const l: THREE.SkinnedMesh[] = []; for (const part of f.body.children) part.traverseVisible(o => { /* (someone being dressed is hidden till they're done) */ const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && !/^(Face|Beard|Locks|Scalp|Hairdo|Facial|Horns)$/.test(m.name) && !/_Head|_Leg|_Cape|_Hat|^Race_/.test(m.name + (m.parent?.name ?? ''))) l.push(m); }); return l; };
+const bodies = (f: Figure) => { const l: THREE.SkinnedMesh[] = []; for (const part of f.body.children) part.traverseVisible(o => { /* (someone being dressed is hidden till they're done) */ const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && !(m.material as THREE.Material).transparent /* (light on armour) */ && !/^(Face|Beard|Locks|Scalp|Hairdo|Facial|Horns)$/.test(m.name) && !/_Head|_Leg|_Cape|_Hat|^Race_/.test(m.name + (m.parent?.name ?? ''))) l.push(m); }); return l; };
 const NOT = /^(head|lowerarm|wrist|hand|upperleg|lowerleg|foot|toes)/, shapes = new Map<string, Shape>();
 function shapeOf(f: Figure, hair: THREE.SkinnedMesh, on: THREE.SkinnedMesh[], key: string): Shape {
   const had = shapes.get(key); if (had) return had;

@@ -2611,3 +2611,64 @@ leather | people leather852 | all | Sasha | npc 24705
 cloth | people cloth853 | all | "Silvermoon" Harry | npc 22525
 leather | people leather854 | all | Shakes O'Breen | npc 11358
 leather | people leather855 | all | Captain Hecklebury Smotts | npc 797
+plate | people plate900 | all | The Lich King | npc 30721
+cloth | people cloth901 | all | Teron Gorefiend | npc 21254
+plate | people plate902 | all | Marwyn | npc 30973
+plate | people plate903 | all | The Black Knight | npc 29837
+plate | people plate904 | all | Instructor Razuvious | npc 16582
+cloth | people cloth905 | all | High Inquisitor Valroth | npc 25842
+plate | people plate906 | all | Gorgrim Shadowcleave | npc 29782
+plate | people plate907 | all | Deathbringer Saurfang | npc 30790
+cloth | people cloth912 | all | Kael'thas Sunstrider | npc 22906
+plate | people plate914 | all | Lord Sanguinar | npc 20178
+cloth | people cloth915 | all | Grand Astromancer Capernian | npc 20237
+plate | people plate913 | all | Thaladred the Darkener | npc 20236
+leather | people leather916 | all | Master Engineer Telonicus | npc 20177
+cloth | people cloth917 | all | Pathaleon the Calculator | npc 20033
+cloth | people cloth918 | all | Dar'Khan Drathir | npc 17681
+cloth | people cloth919 | all | High Astromancer Solarian | npc 18239
+plate | people plate924 | all | Gathios the Shatterer | npc 21416
+cloth | people cloth925 | all | High Nethermancer Zerevor | npc 21417
+cloth | people cloth926 | all | Lady Malande | npc 21419
+leather | people leather927 | all | Veras Darkshadow | npc 21418
+leather | people leather928 | all | Leotheras the Blind | npc 20514
+leather | people leather929 | all | Prince Valanar | npc 30858
+cloth | people cloth930 | all | Hex Lord Malacrass | npc 22332
+cloth | people cloth931 | all | Romulo and Julianne | npc 17068
+plate | people plate936 | all | Chieftain Zul'Marosh | npc 16426
+plate | people plate937 | all | Chief Ukorz Sandscalp | npc 6439
+cloth | people cloth938 | all | Vile Priestess Hexx | npc 7121
+plate | people plate939 | all | Gal'darah | npc 27061
+cloth | people cloth940 | all | High Priestess Arlokk | npc 15218
+plate | people plate941 | all | Jin'do the Hexxer | npc 11311
+cloth | people cloth942 | all | The Crone | npc 17550
+plate | people plate943 | all | Zul'jin | npc 21899
+plate | people plate948 | all | Akil'zon | npc 21630
+plate | people plate949 | all | Nalorakk | npc 21631
+plate | people plate950 | all | Jan'alai | npc 21633
+plate | people plate951 | all | Halazzi | npc 21632
+plate | people plate952 | all | Gurtogg Bloodboil | npc 21443
+plate | people plate953 | all | Warchief Kargath Bladefist | npc 19799
+cloth | people cloth954 | all | Keli'dan the Breaker | npc 17153
+plate | people plate955 | all | Warchief Blackhand | npc 16270
+plate | people plate960 | all | Herod | npc 2041
+leather | people leather961 | all | High Inquisitor Whitemane | npc 2043
+cloth | people cloth962 | all | Arcanist Doan | npc 5266
+plate | people plate963 | all | Bazil Thredd | npc 1621
+plate | people plate964 | all | Edwin VanCleef | npc 2029
+cloth | people cloth965 | all | Archmage Arugal | npc 2353
+leather | people leather966 | all | Caliph Scorpidsting | npc 9169
+leather | people leather967 | all | Nathanos Blightcaller | npc 11814
+cloth | people cloth972 | all | Darkmaster Gandling | npc 11070
+cloth | people cloth973 | all | Helcular | npc 19551
+cloth | people cloth974 | all | Noth the Plaguebringer | npc 16590
+cloth | people cloth976 | all | Grand Widow Faerlina | npc 15940
+leather | people leather977 | all | Moroes | npc 16540
+cloth | people cloth978 | all | Professor Putricide | npc 30881
+cloth | people cloth979 | all | Shade of Aran | npc 16621
+cloth | people cloth984 | all | Emperor Dagran Thaurissan | npc 8807
+plate | people plate985 | all | Prince Tortheldrin | npc 11256
+plate | people plate986 | all | Exarch Maladaar | npc 17715
+plate | people plate987 | all | Sjonnir The Ironshaper | npc 27483
+plate | people plate988 | all | Gath'Ilzogg | npc 6050
+plate | people plate989 | all | Chieftain Nek'rosh | npc 4915

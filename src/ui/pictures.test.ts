@@ -7,6 +7,7 @@ import { BLUE_SUITS, GREEN_SUITS, MORE_BLUE, MORE_GREEN, pieceName } from '../en
 import { BOSS_ARMS } from '../engine/bossLoot';
 import { ARMOUR_SLOTS, type ClassId, type ItemKind, type SetTier } from '../engine/loot';
 import { FOE_CLOTHES } from './foeClothes';
+import { LORD_PEOPLE } from './lordPeople';
 import { VILLAIN_PEOPLE } from './villainPeople';
 import { ZONE_LOOKS } from './zonePeopleLooks';
 import type { Person } from './costume';
@@ -64,10 +65,10 @@ it("draws the classes' own sets after WoW's own models", () => {
   }
   expect(wrong).toEqual([]);
 });
-it("draws the villains', champions', crews' and well-known people's own clothes after WoW's own models", () => {
+it("draws the villains', champions', crews', bosses' and well-known people's own clothes after WoW's own models", () => {
   const from = new Map(rows('scripts/suits/pictures.txt').filter(r => r[1].startsWith('people ')).map(r => [r[1].slice(7), r[4]])), files = new Set(readdirSync('public/models/wear') as string[]), wrong = new Set<string>(), worn = new Set<string>();
-  for (const [name, p] of [VILLAIN_PEOPLE, FOE_CLOTHES, ZONE_DRESSED].flatMap(l => Object.entries(l as Record<string, Person>))) for (const [slot, what] of Object.entries({ ...p.worn, ...(p.cape && { cape: p.cape }) })) {
-    const sheet = /^(plate|leather|cloth)[3-8]\d\d\b/.exec(what)?.[0]; if (!sheet) continue;
+  for (const [name, p] of [VILLAIN_PEOPLE, FOE_CLOTHES, LORD_PEOPLE, ZONE_DRESSED].flatMap(l => Object.entries(l as Record<string, Person>))) for (const [slot, what] of Object.entries({ ...p.worn, ...(p.cape && { cape: p.cape }) })) {
+    const sheet = /^(plate|leather|cloth)[3-9]\d\d\b/.exec(what)?.[0]; if (!sheet) continue;
     worn.add(sheet);
     if (!/^(npc|worn) \d+$/.test(from.get(sheet) ?? '')) wrong.add(`${sheet} (${name}): no picture recorded in scripts/suits/pictures.txt`);
     if (!files.has(`${sheet}${p.race === 'human' ? '' : `_${p.race}`}.glb`)) wrong.add(`${sheet} isn't cut for ${name}, ${p.race}`);

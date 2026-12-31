@@ -478,6 +478,7 @@ function wearFace(f: Figure, kind: 'plate' | 'leather' | 'cloth', n: number | un
     m.geometry = race !== 'tauren' && (collar && nape || covered('ears')) ? knotless(knotted) : knotted;
   });
   const head = ['Knight_Head', 'Rogue_Head', 'Mage_Head'].map(k => f.body.getObjectByName(k) as THREE.Mesh | undefined).find(o => o?.isMesh);
+  if (letters.includes('x')) for (const o of [head, f.body.getObjectByName('Face')]) if (o) o.visible = false; // (a beast's whole head worn over one's own: a Troll's long ears came out of it)
   if (!head) { // (a head in several parts, as the Blood Elves')
     const open = kind === 'plate' && covered('hair') && !covered('ears') && heroOf(f.key)?.woman; // (a helm open at the eyes: her fringe filled the gap)
     f.body.getObjectByName('Knight_Head')?.traverse(o => { const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry.attributes.uv) return; const all = (m.userData.whole ??= m.geometry) as THREE.BufferGeometry; m.geometry = open ? fringeless(all) : all; });

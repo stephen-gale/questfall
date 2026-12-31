@@ -33,7 +33,7 @@ import { GARRISON_TYPES, isGarrison, type GarrisonType } from '../engine/garriso
 import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
 import { VILLAIN_PEOPLE } from './villainPeople';
 import { campLook, looksHere } from './drawnAs';
-import { BOSS_PEOPLE, FOE_PEOPLE } from './foePeople';
+import { BOSS_PEOPLE, bossTall, FOE_PEOPLE } from './foePeople';
 import { groom, type Look } from './groom';
 import { dressPerson, personModel, waysOfPerson } from './costume';
 import { rivalGear } from './rivalGear';
@@ -450,7 +450,7 @@ export function enemyModel(type: EnemyType, coat = 0, rare?: string, foe?: strin
   const look = !rare && !foe ? campLook(coat) : undefined; if (look) return look.who ? [personModel(look.who)] : look.tall === undefined && madeFrom(look.model!).file === madeFrom((ZONE_COATS[type]?.coats[0] ?? type) as ModelKey).file ? placed(type, look.model!) : [look.model!, look.tall]; // (its own body in another coat is as tall as its place has it)
   const own = foe ? FOES[foe] : undefined;
   const one = foe && personOf(type, foe); if (one) return [personModel(one)];
-  const boss = !foe && !rare && BOSS_PEOPLE[type]; if (boss) { const k = personModel(boss); return [k, (heightOf(k) ?? 1.9) * 4 / 3]; } // (a third taller than his kind)
+  const boss = !foe && !rare && BOSS_PEOPLE[type]; if (boss) { const k = personModel(boss); return [k, (heightOf(k) ?? 1.9) * bossTall(type)]; } // (a third taller than his kind, or more)
   if (own?.form === type && own.coat) return [own.coat as ModelKey];
   if (own?.model) return [own.model as ModelKey];
   const person = rare && VILLAIN_PEOPLE[rare]; if (person) { const k = personModel(person); return [k, (heightOf(k) ?? 1.9) * (villainNamed(rare)?.size ?? 1)]; }
