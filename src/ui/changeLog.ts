@@ -12,7 +12,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Forty more WoW suits, two at every level; hair and beards lie over clothes, not through',
     '1,300 mobs and 187 villains look as WoW\'s do, are its sizes and attack as they do there',
     '300 of WoW\'s famous people in zones, dungeons and raids; 208 small places; 165 companions',
-    'Tap or swipe to change target; zoom out further; bars fill slower; Diablo mode packs',
+    'Tap or swipe to target; zoom out more; bars fill slower; Diablo mode: packs of 20, no cost',
   ] },
   { day: '2026-12-30', lines: [
     'Levels from 10 take twice as long; dungeons open at their level, cleared till you reset',
