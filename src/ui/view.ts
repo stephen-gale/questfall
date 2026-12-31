@@ -252,8 +252,11 @@ const foeWays = (foe: string, type: EnemyType) => (FOES[foe].who ? type : waysOf
 /** The shape an enemy is drawn in: a rival Druid fights as a bear, a champion in her own form, and falls as himself. */
 export const shapeOf = (e: Enemy): EnemyType => { const form = foeOf(e)?.form; return form && turned(e) ? form : e.foe && FOE_PEOPLE[e.foe] ? foeWays(e.foe, e.type) : !e.foe && e.type === 'rivaldruid' && turned(e) ? 'bear' : e.named && VILLAIN_PEOPLE[e.named] ? waysOfPerson(VILLAIN_PEOPLE[e.named], e.type) : lookShape(e) ?? e.type; };
 const lookShape = (e: Enemy): EnemyType | undefined => { const l = campLook(coatOf(e)); return l && (l.who ? waysOfPerson(l.who, e.type) : l.shape ?? movesOf(l.model!)); };
-/** Whose moves a model has: its own kind's, or the kind's whose coat it is. */
-const movesOf = (k: ModelKey) => (k in CLIPS ? k : shapeUnder(k)) as EnemyType;
+/** Whose moves a model has: its own kind's, the kind's whose coat it is, or whoever's that is drawn with it elsewhere (`ZONE_COATS`); else none but its own. */
+export const movesOf = (k: ModelKey): EnemyType | undefined => {
+  const under = shapeUnder(k) as ModelKey;
+  return k in CLIPS ? k as EnemyType : under in CLIPS ? under as EnemyType : (Object.keys(ZONE_COATS) as EnemyType[]).find(t => ZONE_COATS[t]!.coats.some(c => c === k || c === under));
+};
 /** The dragonspawn wear their zone's flight's colours (tuning.ts FLIGHTS): the zone being drawn's, set as it's drawn. */
 const DRAGONSPAWN = new Set<EnemyType>(['dragonspawn', 'wyrmkin', 'scalebane']), COLOURS: Flight[] = ['green', 'red', 'blue', 'black'];
 let flight: Flight = 'green';

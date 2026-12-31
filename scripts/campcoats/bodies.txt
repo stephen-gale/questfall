@@ -1,7 +1,7 @@
 # <place> <kind> <body>[@how tall, m][/whose moves]  # WoW's name, its display id. A body is a model's, or a coat's of coats.txt; `!` is a person (campmen.txt).
-bladesedge infernal kraator@3.6  # Abyssal Flamebringer 18139
-karazhan infernal kraator@3.6  # Netherspite Infernal 18036
-magtheridonslair infernal kraator@3.6  # Burning Abyssal 16874
+bladesedge infernal kraator@3.6/infernal  # Abyssal Flamebringer 18139
+karazhan infernal kraator@3.6/infernal  # Netherspite Infernal 18036
+magtheridonslair infernal kraator@3.6/infernal  # Burning Abyssal 16874
 grizzly wargolem lightningsentry  # Lightning Sentry 14502
 hallsoflightning stormrevenant stormingvortex  # Storming Vortex 8715
 bladesedge treant ravenswoodleafbeard@3.6  # Raven's Wood Leafbeard 20249
@@ -19,7 +19,7 @@ terokkar apparition lostspirit  # Lost Spirit 17811
 terokkar windroc bonelasher  # Bonelasher 1192
 desolace necromancer outcastnecromancer  # Outcast Necromancer 9531
 maraudon centaur spiritofmaraudos  # Spirit of Maraudos 12370
-shadowmoon chimaera vilewingchimaera  # Vilewing Chimaera 20571
+shadowmoon chimaera vilewingchimaera/chimaera  # Vilewing Chimaera 20571
 stormpeaks wargolem libraryguardian  # Library Guardian 26475
 pitofsaron brute wrathbonecoldwraith  # Wrathbone Coldwraith 26919
 icecrown skelmage wrathbonecoldwraith  # Skeletal Archmage 26919
@@ -68,8 +68,8 @@ lowerblackrock troll smolderthornaxethrower  # Smolderthorn Axe Thrower 28267
 lowerblackrock trollhexer smolderthornwitchdoctor  # Smolderthorn Witch Doctor 28279
 underbog sapphirewasp frenzy  # Underbog Frenzy 14528
 sholazar frostsaber dreadsaber@1.7  # Dreadsaber 25005
-stormpeaks vrykulseer sifreldarrunekeeper  # Sifreldar Runekeeper 26123
-grizzly vrykulseer dragonflayerflamebinder  # Dragonflayer Flamebinder 25944
+stormpeaks vrykulseer sifreldarrunekeeper/vrykulmaiden  # Sifreldar Runekeeper 26123
+grizzly vrykulseer dragonflayerflamebinder/vrykulmaiden  # Dragonflayer Flamebinder 25944
 icecrown whelp bonewhelp_frostbrood  # Frostbrood Whelp 25750
 icecrown wargolem aldurtharsentry  # Aldur'thar Sentry 26800
 haunted zombie rottedone  # Rotted One 137
@@ -147,13 +147,13 @@ ahnkahet geist decayingcolossus@4.4  # Bonegrinder 25012
 icecrowncitadel fleshgiant decayingcolossus@4.8  # Decaying Colossus 25218
 stormpeaks apparition niffelemforefather  # Niffelem Forefather 26680
 lochmodan ogremage mogroshshaman  # Mo'grosh Shaman 1045
-bladesedge ogre bladespirebrute  # Bladespire Brute 19762
-sholazar goblin bladespirebrute  # Venture Co. Ruffian 20017
+bladesedge ogre bladespirebrute/ogre  # Bladespire Brute 19762
+sholazar goblin bladespirebrute/ogre  # Venture Co. Ruffian 20017
 deadwind pactwarlock deadwindwarlock  # Deadwind Warlock 11538
-zangarmarsh ogremage warmaulwarlock  # Warmaul Warlock 19909
-terokkar ogremage warmaulwarlock  # Gordunni Elementalist 20173
-bladesedge ogremage bladespireshaman  # Bladespire Shaman 19765
-nagrand ogre boulderfistwarrior  # Boulderfist Warrior 18356
+zangarmarsh ogremage warmaulwarlock/ogremage  # Warmaul Warlock 19909
+terokkar ogremage warmaulwarlock/ogremage  # Gordunni Elementalist 20173
+bladesedge ogremage bladespireshaman/ogremage  # Bladespire Shaman 19765
+nagrand ogre boulderfistwarrior/ogre  # Boulderfist Warrior 18356
 sethekk eagle aviandarkhawk  # Avian Darkhawk 20725
 sholazar drake primordialdrake  # Primordial Drake 26713
 thousandneedles earthcaller razorfenthornweaver  # Razorfen Thornweaver 1963
@@ -229,8 +229,8 @@ zuldrak zombie famishedscourgetroll  # Withered Troll 26857
 draktharon brute famishedscourgetroll  # Risen Drakkari Soulmage 26857
 draktharon mossflayer risendrakkariwarrior  # Risen Drakkari Warrior 27058
 grizzly drakkari diseaseddrakkari  # Diseased Drakkari 26858
-sunwell voidwraith voidsentinel  # Void Sentinel 23372
-arcatraz voidwraith negatonwarpmaster  # Negaton Warp-Master 19952
+sunwell voidwraith voidsentinel/voidwalker  # Void Sentinel 23372
+arcatraz voidwraith negatonwarpmaster/voidwalker  # Negaton Warp-Master 19952
 netherstorm felhound houndofculuthas@3.0  # Hound of Culuthas 19293
 utgardepinnacle vrykulseer dragonflayerseer  # Dragonflayer Seer 25657
 utgardekeep vrykulmaiden dragonflayerheartsplitter  # Dragonflayer Heartsplitter 22299
@@ -248,7 +248,7 @@ haunted worg starvingdirewolf  # Starving Dire Wolf 801
 bladesedge worg bloodmauldirewolf  # Bloodmaul Dire Wolf 19347
 forest hyena rabidlongtooth  # Rabid Longtooth 3203
 shadowfang zombie lupinehorror  # Lupine Horror 2446
-netherstorm felguard wrathbringer  # Wrathbringer 18448
+netherstorm felguard wrathbringer/terrorfiend  # Wrathbringer 18448
 stormpeaks yeti icehowl@3.0  # Icemane Yeti 22486
 scarletgraveyard ghoul zombie  # Anguished Dead 10255
 ghostlands ghoul zombie  # Risen Hungerer 1201
