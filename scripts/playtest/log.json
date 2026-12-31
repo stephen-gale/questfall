@@ -496,9 +496,9 @@
       "zulgurub": {"print":"294666ecc7","day":"2026-12-25","commit":"25fc5e3c","runs":1}
     },
     "classPlay": {
-      "archer": {"print":"7240d575ae","day":"2026-12-26","commit":"1a2abc21","runs":8},
+      "archer": {"print":"43384eab27","day":"2026-12-31","commit":"8e037fa8","runs":8},
       "dreadknight": {"print":"30ccc36f63","day":"2026-12-26","commit":"1a2abc21","runs":8},
-      "druid": {"print":"fee5389f2d","day":"2026-12-26","commit":"1a2abc21","runs":8},
+      "druid": {"print":"d297f6e1bc","day":"2026-12-31","commit":"8e037fa8","runs":8},
       "knight": {"print":"c3ae639f0f","day":"2026-12-27","commit":"252393ec1","runs":1},
       "mage": {"print":"eb047f1e09","day":"2026-12-27","commit":"252393ec1","runs":1},
       "paladin": {"print":"2e74a22bce","day":"2026-12-26","commit":"1a2abc21","runs":8},

@@ -5,6 +5,8 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 
 export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-31', lines: [
+    'Druids have WoW\'s own bear and cat, Night Elf or Tauren, coloured by your hair or hide',
+    'Hunters\' pets look like the beast tamed: any you slay, rares too, in all 32 families',
     'Mobs attack on sight, or leave you be, as in WoW, and stand at sizes closer to WoW\'s',
     'Forty more of WoW\'s armour suits to find, two at every level; what you hold drops far less',
     'Over 300 mobs in 107 zones and dungeons have WoW\'s own body, coat or clothes there',

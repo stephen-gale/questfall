@@ -21,6 +21,8 @@ const NAMED = new Map(Object.values(ZONE_RARES).flat().map(r => [r.name, r]));
 export const rareNamed = (name: string): ZoneRare | undefined => NAMED.get(name);
 /** What he's called in the tables of who leaves what (bossLoot.ts, setDrops.ts). */
 export const rareId = (name: string) => `rare:${name.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '_')}`;
+/** The name of the coat it's drawn in (models/r-<name>.webp), and of its picture as a pet. */
+export const rareCoat = (name: string) => `r-${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
 /** What it is. */
 export const rareType = (r: ZoneRare): EnemyType => r.as ?? r.of;
 

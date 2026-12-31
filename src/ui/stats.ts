@@ -1,12 +1,13 @@
 // Lifetime stats, kept in the browser: the character's (`laststand-stats`) and the account's (`laststand-account`, every
 // character there is rolled up). They feed the character's achievements (src/ui/achievements.ts),
 // which replaced the Stats screen; which achievements are earned, and when, is kept here too (`earned`).
-import type { GameEvent, Recent, State } from '../engine/types';
+import type { Enemy, GameEvent, Recent, State } from '../engine/types';
 import { homeSide } from '../engine/sides';
 import { markSaved } from './cloud';
 import { SHARED, shownHit } from '../engine/tuning';
 import { achievementsOf, newlyEarned, type Achievement, type Progress } from './achievements';
 import { ownMounts, type Profile } from './profile';
+import { beastsFromKills } from '../engine/petLooks';
 
 export interface Stats {
   timePlayed: number; // seconds in runs (not paused or on menus)
@@ -26,6 +27,7 @@ export interface Stats {
   damageDealt: number;
   damageTaken: number;
   kills: Record<string, number>; // by enemy type
+  beasts?: Record<string, number>; // beasts slain that a Hunter can tame, by how they look (petLooks.ts)
   itemsFound: number;
   dodges: number;
   campsCleared: number;
@@ -77,6 +79,7 @@ export function migrateStats<T extends Partial<Stats>>(s: T): T {
   }
   if (s.rungs !== RUNGS) { if (s.rifts) s.dungeons = (s.dungeons ?? 0) + s.rifts; s.rungs = RUNGS; } // (all dungeons now)
   if (s.rares && 'Captain Wyrmak' in s.rares) { s.rares['Lord Captain Wyrmak'] = (s.rares['Lord Captain Wyrmak'] ?? 0) + s.rares['Captain Wyrmak']; delete s.rares['Captain Wyrmak']; } // (his WoW name, 2026-12-28)
+  s.beasts ??= beastsFromKills(s.kills); // (by kind alone till 2026-12-30)
   const e = s.earned;
   if (e && `zonequests-${was}` in e) { e[`zonequests-${now}`] ??= e[`zonequests-${was}`]; delete e[`zonequests-${was}`]; }
   return s;
@@ -142,8 +145,8 @@ export function saveStats() {
 const AT_ONCE = 2;
 let lately: number[] = []; // (the ticks of the last few kills)
 
-/** Record what a tick's events say about the run. */
-export function track(events: GameEvent[], s: State) {
+/** Record what a tick's events say about the run. (`look`: which tameable beast one slain was drawn as, if any.) */
+export function track(events: GameEvent[], s: State, look?: (e: Enemy) => string | undefined) {
   for (const e of events) {
     if (e.type === 'kill') lately = [...lately.filter(t => t <= s.tick && s.tick - t < AT_ONCE * 60), s.tick];
     for (const st of both()) switch (e.type) {
@@ -153,6 +156,7 @@ export function track(events: GameEvent[], s: State) {
         st.atOnce = Math.max(st.atOnce ?? 0, lately.length);
         const who = s.enemies.find(x => x.id === e.id), type = who?.type ?? 'unknown';
         st.kills[type] = (st.kills[type] ?? 0) + 1;
+        const beast = who && look?.(who); if (beast) (st.beasts ??= {})[beast] = (st.beasts[beast] ?? 0) + 1;
         if (who?.rare) (st.rares ??= {})[who.rare] = (st.rares[who.rare] ?? 0) + 1;
         if (who?.named) (st.villains ??= {})[who.named] = (st.villains[who.named] ?? 0) + 1;
         break;

@@ -1756,43 +1756,89 @@ export const PET = {
   regenAfter: 5, regen: 0.04, // its health comes back (a share of it a second) after this long unhurt
   getUp: 0.5,
   growl: 3, // the bear's: what's within this many m of its bite turns on it too
-  bleed: 0.15, // the raptor's: each bite's bleed, a share of the bite a tick (3 ticks, as Rend)
-  slow: 3, // the spider's: seconds its bite slows
-  stun: 1.1, // the boar's: its first bite on a target stuns
-  bolt: 18, // the Imp's firebolts, m/s
-  seduce: 2.5, // the Succubus's: seconds her first lash on each foe holds it charmed (still)
-  spellLock: 1.5, // the Felhunter's: its bites on a caster (a foe that fights from range) hit this much harder, and always interrupt
+  bolt: 18, // what it throws or breathes, m/s
+  near: 2.5, // m round what it bites that `all` and `wide` reach
+  mark: 6, // seconds `soften` and `weaken` last on what it bit
 };
-export type PetFamily = 'wolf' | 'bear' | 'cat' | 'boar' | 'raptor' | 'spider' | 'crab' | 'bat' | 'imp' | 'voidwalker' | 'succubus' | 'felhound' | 'searing' | 'thrall';
-/** Each family: its model (a mob of ours, drawn at `height`), from which mobs she can tame it (one slain is enough),
+/** What a family's bite does besides (docs/pets.md): any of these, each its own small rule in `bite` and `hurtPet` (sim.ts). */
+export interface PetTrait {
+  growls?: true; // everything within PET.growl of its bite turns on it too
+  opens?: number; // its first bite on each enemy holds it still this long, s (not a boss)
+  every?: number; // every so many bites hold it PET_STUN s
+  bleeds?: number; poisons?: number; // each bite's damage over time, a share of the bite a tick (3 ticks, as Rend)
+  slows?: number; // s
+  splash?: number; // another enemy near takes this share
+  all?: number; // every other near takes this share
+  wide?: true; // `slows`, `soften` and `weaken` are on every enemy near what it bites
+  soften?: number; // what it bites takes this much more from everything
+  weaken?: number; // what it bites hits this much softer
+  breaks?: true; // its bites break spells
+  caster?: number; // and hit whoever casts them this much harder
+  ramp?: { by: number; most: number }; // each bite running on one enemy, this much harder
+  spikes?: number; // this share of what it takes goes back
+  dodges?: number; // this many of the blows at it miss
+  heals?: number; // each bite gives you this share of your health
+  warps?: true; // at what it's after at once
+}
+export const PET_STUN = 1;
+export type BeastFamily = 'wolf' | 'bear' | 'cat' | 'boar' | 'raptor' | 'spider' | 'crab' | 'bat' | 'crocolisk' | 'carrion' | 'gorilla' | 'tallstrider' | 'scorpid' | 'turtle' | 'hyena' | 'birdofprey' | 'windserpent' | 'dragonhawk' | 'ravager' | 'warpstalker'
+  | 'sporebat' | 'netherray' | 'serpent' | 'moth' | 'wasp' | 'chimaera' | 'devilsaur' | 'silithid' | 'worm' | 'rhino' | 'corehound' | 'spiritbeast';
+export type PetFamily = BeastFamily | 'imp' | 'voidwalker' | 'succubus' | 'felhound' | 'searing' | 'thrall';
+/** Each family: its plainest look (a mob of ours; which others there are and who unlocks them: petLooks.ts), drawn at `height`,
  *  and its trait. hp, damage and speed multiply PET's; taken multiplies the damage it takes. */
-export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; from: EnemyType[]; height: number; radius: number; hp: number; damage: number; speed: number; taken: number; trait: string; demon?: true; level?: number; ranged?: number; totem?: true; raised?: true }> = {
-  wolf: { name: 'Wolf', model: 'wolf', from: ['wolf', 'canyonwolf', 'silvermane', 'worg'], height: 1.1, radius: 0.45, hp: 1, damage: 1, speed: 1.3, taken: 1, trait: 'Fast: keeps up with you anywhere' },
-  bear: { name: 'Bear', model: 'bear', from: ['bear', 'plaguebear'], height: 1.35, radius: 0.6, hp: 1.5, damage: 0.8, speed: 0.9, taken: 1, trait: 'Tough: more health, and its growl draws others near its bite' },
-  cat: { name: 'Cat', model: 'tiger', from: ['tiger', 'panther', 'lion', 'lioness', 'frostsaber'], height: 1.1, radius: 0.5, hp: 0.85, damage: 1.3, speed: 1.1, taken: 1, trait: 'Fierce: bites hardest' },
-  boar: { name: 'Boar', model: 'boar', from: ['boar', 'plagueboar', 'warboar'], height: 1.1, radius: 0.5, hp: 1.15, damage: 0.95, speed: 1, taken: 1, trait: 'Charges in: its first bite stuns' },
-  raptor: { name: 'Raptor', model: 'raptor', from: ['raptor', 'velociraptor'], height: 1.4, radius: 0.5, hp: 0.95, damage: 1.05, speed: 1.1, taken: 1, trait: 'Savage: its bites bleed' },
-  spider: { name: 'Spider', model: 'spider', from: ['spider', 'spiderlurker', 'tarantula'], height: 0.8, radius: 0.5, hp: 0.95, damage: 1, speed: 1, taken: 1, trait: 'Venomous: its bites slow' },
-  crab: { name: 'Crab', model: 'crab', from: ['crab'], height: 0.7, radius: 0.5, hp: 1.1, damage: 0.9, speed: 0.9, taken: 0.7, trait: 'Armoured: takes less from every blow' },
-  bat: { name: 'Bat', model: 'bat', from: ['bat', 'nightwing'], height: 1.2, radius: 0.45, hp: 0.85, damage: 1, speed: 1.2, taken: 1, trait: 'On the wing: each bite catches another nearby for half' },
-  // The Warlock's demons (summoned at his Slaughtered Lamb, not tamed: `from` is empty), each answering him from its
+export const PET_FAMILIES: Record<PetFamily, { name: string; model: EnemyType; height: number; radius: number; hp: number; damage: number; speed: number; taken: number; does?: PetTrait; trait: string; exotic?: true; demon?: true; level?: number; ranged?: number; shot?: 'fireball' | 'lightning' | 'hex'; totem?: true; raised?: true }> = {
+  wolf: { name: 'Wolf', model: 'wolf', height: 1.1, radius: 0.45, hp: 1, damage: 1, speed: 1.3, taken: 1, trait: 'Keeps up with you anywhere' },
+  bear: { name: 'Bear', model: 'bear', height: 1.35, radius: 0.6, hp: 1.5, damage: 0.8, speed: 0.9, taken: 1, does: { growls: true }, trait: 'More health. Draws every enemy near its bite' },
+  cat: { name: 'Cat', model: 'tiger', height: 1.1, radius: 0.5, hp: 0.85, damage: 1.3, speed: 1.1, taken: 1, trait: 'Bites harder' },
+  boar: { name: 'Boar', model: 'boar', height: 1.1, radius: 0.5, hp: 1.15, damage: 0.95, speed: 1, taken: 1, does: { opens: 1.1 }, trait: 'Its first bite stuns' },
+  raptor: { name: 'Raptor', model: 'raptor', height: 1.4, radius: 0.5, hp: 0.95, damage: 1.05, speed: 1.1, taken: 1, does: { bleeds: 0.15 }, trait: 'Its bites bleed' },
+  spider: { name: 'Spider', model: 'spider', height: 0.8, radius: 0.5, hp: 0.95, damage: 1, speed: 1, taken: 1, does: { slows: 3 }, trait: 'Its bites slow' },
+  crab: { name: 'Crab', model: 'crab', height: 0.7, radius: 0.5, hp: 1.1, damage: 0.9, speed: 0.9, taken: 0.7, trait: 'Takes less damage' },
+  bat: { name: 'Bat', model: 'bat', height: 1.2, radius: 0.45, hp: 0.85, damage: 1, speed: 1.2, taken: 1, does: { splash: 0.5 }, trait: 'Its bites hit another enemy nearby for half' },
+  // The rest of WoW's (2026-12-30), each trait after its family's own ability there.
+  crocolisk: { name: 'Crocolisk', model: 'crocolisk', height: 0.7, radius: 0.6, hp: 1.2, damage: 0.9, speed: 0.95, taken: 1, does: { spikes: 0.3 }, trait: 'Hurts whatever strikes it' }, // (Bad Attitude)
+  carrion: { name: 'Carrion Bird', model: 'vulture', height: 1.4, radius: 0.5, hp: 1, damage: 0.95, speed: 1.1, taken: 1, does: { weaken: 0.06, wide: true }, trait: 'Enemies near its bite deal 6% less damage' }, // (Demoralizing Screech)
+  gorilla: { name: 'Gorilla', model: 'gorilla', height: 1.3, radius: 0.55, hp: 1.15, damage: 0.95, speed: 1, taken: 1, does: { breaks: true }, trait: 'Its blows interrupt spells' }, // (Pummel)
+  tallstrider: { name: 'Tallstrider', model: 'strider', height: 1.7, radius: 0.5, hp: 0.95, damage: 0.95, speed: 1.3, taken: 1, does: { dodges: 0.25 }, trait: 'Fast. Dodges one blow in four' }, // (Dust Cloud)
+  scorpid: { name: 'Scorpid', model: 'scorpid', height: 0.95, radius: 0.55, hp: 1, damage: 0.9, speed: 1, taken: 0.95, does: { poisons: 0.25 }, trait: 'Its stings poison' }, // (Scorpid Poison)
+  turtle: { name: 'Turtle', model: 'turtle', height: 1, radius: 0.6, hp: 1.15, damage: 0.8, speed: 0.85, taken: 0.6, trait: 'Takes far less damage' }, // (Shell Shield)
+  hyena: { name: 'Hyena', model: 'hyena', height: 1.1, radius: 0.45, hp: 0.95, damage: 0.95, speed: 1.15, taken: 1, does: { slows: 2, bleeds: 0.08 }, trait: 'Its bites slow and bleed' }, // (Tendon Rip)
+  birdofprey: { name: 'Bird of Prey', model: 'owl', height: 1.3, radius: 0.45, hp: 0.9, damage: 1, speed: 1.2, taken: 1, does: { weaken: 0.12 }, trait: 'Enemies it strikes deal 12% less damage' }, // (Snatch)
+  windserpent: { name: 'Wind Serpent', model: 'windserpent', height: 1.6, radius: 0.5, hp: 0.85, damage: 1, speed: 1.1, taken: 1, ranged: 8, shot: 'lightning', trait: 'Breathes lightning from range' }, // (Lightning Breath)
+  dragonhawk: { name: 'Dragonhawk', model: 'dragonhawk', height: 1.5, radius: 0.5, hp: 0.9, damage: 0.9, speed: 1.15, taken: 1, does: { all: 0.3 }, trait: 'Its fire burns every enemy nearby' }, // (Fire Breath)
+  ravager: { name: 'Ravager', model: 'ravager', height: 1.3, radius: 0.55, hp: 1, damage: 1, speed: 1.05, taken: 1, does: { every: 5 }, trait: 'Every fifth bite stuns' }, // (Ravage)
+  warpstalker: { name: 'Warp Stalker', model: 'warpstalker', height: 1, radius: 0.55, hp: 1.05, damage: 1, speed: 1, taken: 0.9, does: { warps: true }, trait: 'Warps to its target' }, // (Warp)
+  sporebat: { name: 'Sporebat', model: 'sporebat', height: 1.5, radius: 0.5, hp: 0.95, damage: 0.85, speed: 1, taken: 1, does: { soften: 0.02, wide: true }, trait: 'Enemies near its bite take 2% more damage' }, // (Spore Cloud)
+  netherray: { name: 'Nether Ray', model: 'netherray', height: 1.4, radius: 0.55, hp: 0.95, damage: 0.95, speed: 1.1, taken: 1, does: { breaks: true, caster: 1.25 }, trait: 'Its bites hit casters harder and interrupt spells' }, // (Nether Shock)
+  serpent: { name: 'Serpent', model: 'snake', height: 1.2, radius: 0.45, hp: 0.85, damage: 0.9, speed: 1, taken: 1, ranged: 8, shot: 'hex', does: { poisons: 0.12 }, trait: 'Spits poison from range' }, // (Poison Spit)
+  moth: { name: 'Moth', model: 'moth', height: 1.5, radius: 0.45, hp: 0.95, damage: 0.9, speed: 1.1, taken: 1, does: { heals: 0.006 }, trait: 'Its bites heal you' }, // (Serenity Dust)
+  wasp: { name: 'Wasp', model: 'silithidwasp', height: 1.5, radius: 0.5, hp: 0.9, damage: 0.9, speed: 1.2, taken: 1, does: { soften: 0.03 }, trait: 'Enemies it stings take 3% more damage' }, // (Sting)
+  // The exotic ones: Beast Mastery's in WoW, whose last talent is learnt at 60.
+  chimaera: { name: 'Chimaera', model: 'chimaera', height: 1.7, radius: 0.6, hp: 1, damage: 1, speed: 1.05, taken: 1, does: { all: 0.25, slows: 2, wide: true }, trait: 'Its frost hits and slows every enemy nearby', exotic: true, level: 60 }, // (Froststorm Breath)
+  devilsaur: { name: 'Devilsaur', model: 'trex', height: 1.9, radius: 0.65, hp: 1.1, damage: 1.1, speed: 1, taken: 1, does: { ramp: { by: 0.05, most: 6 } }, trait: 'Bites the same enemy harder each time', exotic: true, level: 60 }, // (Monstrous Bite)
+  silithid: { name: 'Silithid', model: 'silithidreaver', height: 1.3, radius: 0.6, hp: 1.1, damage: 1.05, speed: 1, taken: 0.95, does: { opens: 2, poisons: 0.1 }, trait: 'Its first bite webs an enemy still. Its bites poison', exotic: true, level: 60 }, // (Venom Web Spray)
+  worm: { name: 'Worm', model: 'borer', height: 1.4, radius: 0.55, hp: 1.25, damage: 0.95, speed: 0.95, taken: 1, does: { soften: 0.04 }, trait: 'Its acid makes an enemy take 4% more damage', exotic: true, level: 60 }, // (Acid Spit)
+  rhino: { name: 'Rhino', model: 'rhino', height: 1.7, radius: 0.7, hp: 1.5, damage: 0.95, speed: 0.95, taken: 0.95, does: { opens: 1.1, wide: true, growls: true }, trait: 'Its first bite stuns every enemy nearby, and draws them', exotic: true, level: 60 }, // (Stampede)
+  corehound: { name: 'Core Hound', model: 'corehound', height: 1.4, radius: 0.6, hp: 1.15, damage: 0.95, speed: 1, taken: 1, does: { all: 0.3, breaks: true }, trait: 'Its lava burns every enemy nearby and interrupts spells', exotic: true, level: 60 }, // (Lava Breath)
+  spiritbeast: { name: 'Spirit Beast', model: 'frostsaber', height: 1.2, radius: 0.5, hp: 1, damage: 1.2, speed: 1.2, taken: 1, does: { heals: 0.008 }, trait: 'Strikes harder and heals you', exotic: true, level: 60 }, // (Spirit Strike)
+  // The Warlock's demons (summoned at his Slaughtered Lamb, not tamed), each answering him from its
   // `level`, as WoW's: the Imp first, then the Voidwalker, the Succubus and the Felhunter (Steve, 2026-12-17). Drawn
   // as the mobs of theirs in Felwood.
-  imp: { name: 'Imp', model: 'imp', from: [], height: 0.8, radius: 0.4, hp: 0.7, damage: 1.15, speed: 1.1, taken: 1, trait: 'Throws firebolts from range; never draws enemies off you', demon: true, level: 1, ranged: 8 },
+  imp: { name: 'Imp', model: 'imp', height: 0.8, radius: 0.4, hp: 0.7, damage: 1.15, speed: 1.1, taken: 1, trait: 'Throws firebolts from range; never draws enemies off you', demon: true, level: 1, ranged: 8 },
   // The Shaman's Searing Totem: planted where he fights (it never moves; out of a fight it's at his side again), throwing
   // fire at his target within its reach; nothing fights it. Drawn as the red canyons' totem.
-  searing: { name: 'Searing Totem', model: 'golemling', from: [], height: 1, radius: 0.35, hp: 1, damage: 1.25, speed: 0, taken: 1, trait: 'Planted where he fights, it throws fire at his target', ranged: 12, totem: true },
+  searing: { name: 'Searing Totem', model: 'golemling', height: 1, radius: 0.35, hp: 1, damage: 1.25, speed: 0, taken: 1, trait: 'Planted where he fights, it throws fire at his target', ranged: 12, totem: true },
   // The Death Knight's thrall: a ghoul raised to fight beside him, up again after each fight.
-  thrall: { name: 'Ghoul', model: 'ghoul', from: [], height: 1.7, radius: 0.45, hp: 0.9, damage: 0.9, speed: 1.2, taken: 1, trait: 'Risen to fight at his side', raised: true },
-  voidwalker: { name: 'Voidwalker', model: 'voidwalker', from: [], height: 2.0, radius: 0.55, hp: 1.6, damage: 0.65, speed: 0.95, taken: 0.75, trait: 'The tank: takes less, and its threat draws everything near its target', demon: true, level: 10 },
-  succubus: { name: 'Succubus', model: 'succubus', from: [], height: 1.9, radius: 0.45, hp: 0.85, damage: 1.35, speed: 1.1, taken: 1, trait: 'Lash of Pain hits hardest; her first lash on each foe seduces it, holding it still', demon: true, level: 20 },
-  felhound: { name: 'Felhunter', model: 'felhound', from: [], height: 2.35, radius: 0.5, hp: 1.15, damage: 1, speed: 1.2, taken: 1, trait: 'Spell Lock: its bites hit casters harder and always break their spells', demon: true, level: 30 },
+  thrall: { name: 'Ghoul', model: 'ghoul', height: 1.7, radius: 0.45, hp: 0.9, damage: 0.9, speed: 1.2, taken: 1, trait: 'Risen to fight at his side', raised: true },
+  voidwalker: { name: 'Voidwalker', model: 'voidwalker', height: 2.0, radius: 0.55, hp: 1.6, damage: 0.65, speed: 0.95, taken: 0.75, does: { growls: true }, trait: 'The tank: takes less, and its threat draws everything near its target', demon: true, level: 10 },
+  succubus: { name: 'Succubus', model: 'succubus', height: 1.9, radius: 0.45, hp: 0.85, damage: 1.35, speed: 1.1, taken: 1, does: { opens: 2.5 }, trait: 'Lash of Pain hits hardest; her first lash on each foe seduces it, holding it still', demon: true, level: 20 },
+  felhound: { name: 'Felhunter', model: 'felhound', height: 2.35, radius: 0.5, hp: 1.15, damage: 1, speed: 1.2, taken: 1, does: { breaks: true, caster: 1.5 }, trait: 'Spell Lock: its bites hit casters harder and always break their spells', demon: true, level: 30 },
 };
 /** The Hunter's beasts, tamed from mobs she has slain. */
-export const PET_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => !PET_FAMILIES[f].demon && !PET_FAMILIES[f].totem && !PET_FAMILIES[f].raised);
+export const PET_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter((f): f is BeastFamily => !PET_FAMILIES[f].demon && !PET_FAMILIES[f].totem && !PET_FAMILIES[f].raised);
 /** The Warlock's demons. */
 export const DEMON_IDS = (Object.keys(PET_FAMILIES) as PetFamily[]).filter(f => PET_FAMILIES[f].demon);
-/** The level a demon answers the Warlock from. */
+/** The level a demon answers the Warlock from, or an exotic beast the Hunter. */
 export const demonLevel = (f: PetFamily) => PET_FAMILIES[f].level ?? 1;
 
 /** Money (Steve, 2026-12-17: "Do mount, bags, training. Also have some mobs drop greys"), in copper: 100 copper a

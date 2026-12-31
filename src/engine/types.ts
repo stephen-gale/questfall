@@ -93,6 +93,7 @@ export interface Enemy {
   sunderT: number; // Sunder Armor: seconds left of taking more damage
   stacks?: number; // how many times over it (or Hunter's Mark) is on
   markT?: number; // Hunter's Mark: the same, the Archer's
+  soft?: { by: number; t: number }; meek?: { by: number; t: number }; // (a pet's bite: takes this much more, or hits this much softer, and for how long: PetTrait)
   dots?: { id: SkillId; n: number; t: number; dmg: number }[]; // the later skills' damage over time, each on its own beside `bleed`: ticks left, seconds to the next, a tick's damage
   wound?: { n: number; t: number; dmg: number }; // what a crit left (Effects.wound): ticks left, seconds to the next, a tick's damage
   poison?: boolean; // its damage over time is Serpent Sting's (shown so), not Rend's
@@ -134,7 +135,9 @@ export interface Pet {
   biteT: number; // seconds to its next bite
   calm: number; // seconds since it was last hurt
   boost?: { n: number; bonus: number }; // (Bestial Wrath: its next `n` bites, each this much harder)
-  charged: number[]; // (the boar's: targets it has already stunned with a first bite)
+  charged: number[]; // (whom it has already held still with a first bite: PetTrait.opens)
+  look?: string; // which beast it's drawn as (petLooks.ts; none: its family's plainest)
+  bites?: { on: number; n: number }; // (bites running on one enemy: PetTrait.ramp, .every)
 }
 
 export type Phase = 'fight' | 'dead' | 'ghost'; // (a run goes on, quest after quest, until you quit: fallen ('dead'), you release your spirit and run back to your corpse as a ghost, as WoW)
@@ -191,7 +194,7 @@ export interface State {
   /** Ground that burns, chills or heals (skills.ts, GroundDef), storms round you, and what's still falling (`land`: the
    *  skill lands as it comes down): ticks left, seconds to the next, a tick's damage before `out`. */
   grounds?: { key: number; id: AbilityId; pos: Vec; n: number; t: number; every: number; radius: number; dmg: number; heal?: number; slow?: number; follow?: true; land?: true; set?: true }[]; // (set: the class set's second burst, on its way: sets.ts)
-  petFamily?: PetFamily | null; // the Hunter's tamed beast (kept with the character), and the pet itself while it's out
+  petFamily?: PetFamily | null; petLook?: string | null; // the Hunter's tamed beast and which it looks like (petLooks.ts; both kept with the character), and the pet itself while it's out
   pet?: Pet | null;
   killsBy: Partial<Record<EnemyType, number>>; // this run's kills by type
   givers: Giver[]; // the quest givers whose quests matter: the quest zone's three, the zone you're in's three, and any whose quest you've taken (how many of its items or kills you have)
@@ -256,7 +259,7 @@ export interface Input {
   hearth?: boolean; // the Hearthstone used this tick: back to the inn it's set to, after its cast
   city?: City | null; // (with `fly: 'town'`: which of your side's capitals; the one you last left if it doesn't say)
   fly?: ZoneKind | null; // a zone picked from the flight master's list (standing by him): off you fly
-  tame?: PetFamily | null; // a beast picked at the stable master (the Hunter, in the city): her pet from now on
+  tame?: PetFamily | string | null; /* (a family, or a beast of petLooks.ts) */ // a beast picked at the stable master (the Hunter, in the city): her pet from now on
   release?: boolean; // fallen: Release Spirit (you rise as a ghost at the zone's graveyard)
   revive?: boolean; // a ghost by your corpse, or a dungeon's Spirit Healer: Resurrect (back to life where you stand)
   bagRoom?: number; // how many items your bag has room for (gear looted from bodies past it stays in them)
@@ -278,7 +281,7 @@ export type GameEvent =
   | { type: 'petBite'; target: number } // the Hunter's pet bites
   | { type: 'petHurt'; damage: number; by: number }
   | { type: 'petDown' } | { type: 'petUp' } // fallen; up again once the fight's over
-  | { type: 'tamed'; family: PetFamily }
+  | { type: 'tamed'; family: PetFamily; look?: string }
   | { type: 'hit'; id: number; damage: number; /* the mob's, by which the damage is shown (SHOWN) */ level: number; pos: Vec; heavy: boolean; hitstop: number; kind: HitKind; crit: boolean }
   | { type: 'shot'; id: number; kind: Shot['kind']; mine: boolean; ability?: Shot['ability'] }
   | { type: 'shotHit'; kind: Shot['kind']; pos: Vec; ability?: Shot['ability'] }

@@ -4,7 +4,7 @@ import { setStyle, step } from './sim';
 import { moreOf, mods, validTalents } from './talents';
 import { CLASSES, itemFx, kitOf, ratingFor, rollItem, styleIn, stylesOf, usable, type Item } from './loot';
 import { zoneSeed } from './world';
-import { GCD, between, ABILITIES, CAMP, ENEMIES, STEALTH, PET, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
+import { GCD, between, ABILITIES, CAMP, ENEMIES, STEALTH, PET_FAMILIES, DEMON_IDS, demonLevel, isBoss, type AbilityId, type EnemyType } from './tuning';
 import type { State, GameEvent } from './types';
 import { lv, newGame, idle, C3, CI, run, secs, sure, at, press } from './testkit';
 /** How much harder a class hits for the global cooldown at `lv(18)` (GCD.power). */
@@ -271,7 +271,7 @@ describe('the Warlock', () => {
     let stunned = 0, bit = false;
     let st = s;
     for (let i = 0; i < secs(8) && !(bit && stunned); i++) { const r = step(st, idle); st = r.state; if (r.events.some(e => e.type === 'petBite')) bit = true; if (bit && st.enemies[0].state === 'stunned') stunned = st.enemies[0].t; }
-    expect(stunned).toBeGreaterThan(PET.stun);
+    expect(stunned).toBeGreaterThan(PET_FAMILIES.boar.does!.opens!);
   });
   it('the Felhunter bites casters harder', () => {
     const hit = (type: EnemyType) => { const s = warlock(30, [type, 0, -4]); s.petFamily = 'felhound'; s.fx = { ...s.fx, crit: -1 }; s.enemies[0].hp = s.enemies[0].maxHp = 99999; s.enemies[0].cd = 99; s.player.auto = true; s.player.target = 1;
