@@ -1,8 +1,9 @@
-// WoW's well-known people out in the zones (Steve 2026-12-30; docs/zone-people.md): each where WoW has them, or on the nearest free ground to it. Only for
+// WoW's well-known people out in the zones (Steve 2026-12-30) and inside the dungeons and raids (2026-12-31; docs/zone-people.md): each where WoW has them, or on the nearest free ground to it. Only for
 // show, like the cities' own (cityPeople.ts): nobody aims at them, they give nothing, and no name is ever shown. Who and where: zonePeopleList.ts.
 import { footprint } from './town';
+import { sideOf } from './sides';
 import type { Vec } from './types';
-import { CELL, collide, nearRoad, obstaclesNear, standable, townsIn, zone, zoneKind, type ZoneKind } from './world';
+import { CELL, collide, nearRoad, obstaclesNear, runSeed, standable, townsIn, zone, zoneKind, type ZoneKind } from './world';
 import { ZONE_PEOPLE } from './zonePeopleList';
 
 export interface Well { name: string; at: Vec; face: number; want: Vec }
@@ -14,11 +15,11 @@ export const GREAT: Record<string, number> = { Ysera: 3.2, Nozdormu: 2.4, Anachr
 
 const hides = (o: Vec, r: number, p: Vec, tall = 2.2, wide = 0.5) => o.z > p.z && o.z - p.z < r + tall && Math.abs(o.x - p.x) < r + wide;
 const kept = new Map<number, Well[]>();
-/** Everyone well known who stands in a zone. */
+/** Everyone well known who stands in a zone or a dungeon, for the side whose world it is (some wait only for their own). */
 export function wellKnown(seed: number): Well[] {
   const had = kept.get(seed);
   if (had) return had;
-  const list = ZONE_PEOPLE[zoneKind(seed) as ZoneKind] ?? [], out: Well[] = [];
+  const mine = sideOf(runSeed(seed)), list = (ZONE_PEOPLE[zoneKind(seed) as ZoneKind] ?? []).filter(p => !p[4] || p[4] === mine), out: Well[] = [];
   if (list.length) {
     const z = zone(seed), cave = z.dungeons[0], towns = townsIn(z);
     const still = towns.flatMap(t => t.folk.filter(f => !f.walk).map(f => f.at)), keep: [Vec, number][] = [[z.start, STAND.land], [z.flight.at, 2], ...(z.flight.roost ? [[z.flight.roost.at, 2.6] as [Vec, number]] : []), ...towns.flatMap(t => (t.board ? [[t.board, STAND.board] as [Vec, number]] : [])), ...z.camps.filter(c => c.enemies.length).map(c => [c, STAND.camp] as [Vec, number])];
