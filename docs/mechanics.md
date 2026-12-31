@@ -1778,7 +1778,7 @@ spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is 
 
 ### The Hunter's pet
 From level 10 (Tame Beast) the Hunter has a beast at her side. She tames it at the **stable master**, by the archery
-range in the city ("Stable master" over Talents on the trainer screen): any family she has slain at least one of (her kills, as the achievements count them), picked and
+range in the city ("Stable master" over Talents on the trainer screen): her families, and in each its beasts, any she has slain at least one of hers (a kind's own coats, rare elites, villains and bosses; the rest a dark shape under a padlock, tapped for where it lives), picked and
 changed there any time. It is her level and draws on her: its health is **her max health** × its family's, and each
 bite (every **1.6 s**) does **35%** of her Auto Shot's damage a second × 1.6 × its family's, so gear and talents that
 raise her damage raise its (crits too; a pet's crit never readies Rapid Fire).
@@ -1792,16 +1792,42 @@ raise her damage raise its (crits too; a pet's crit never readies Rapid Fire).
 - **Fallen**, it lies where it fell until nothing is fighting her, then gets up with at least half its health: no
   timers. Everything that was fighting it turns back on her.
 
-| Family | Tamed from | Model | Health | Damage | Speed | Its trait |
-|---|---|---|---|---|---|---|
-| Wolf | Timber Wolf, canyon wolves, Worg | the Timber Wolf | ×1 | ×1 | ×1.3 | Fast |
-| Bear | Gray Bear, Diseased Grizzly | the grizzly | ×1.5 | ×0.8 | ×0.9 | Its bite's growl also turns everything within 3 m of its target |
-| Cat | tigers, panthers, lions | the Stranglethorn Tiger | ×0.85 | ×1.3 | ×1.1 | Bites hardest |
-| Boar | Mountain Boar, Plagued Swine, Agam'ar | the boar | ×1.15 | ×0.95 | ×1 | Its first bite on each enemy stuns it 1.1 s (not a boss) |
-| Raptor | Mottled Raptor, velociraptors | the raptor | ×0.95 | ×1.05 | ×1.1 | Its bites bleed (3 ticks of 15% of the bite, as Rend, if nothing bleeds it yet) |
-| Spider | Green Recluse, Wildthorn Lurker | the widow | ×0.95 | ×1 | ×1 | Its bites slow for 3 s |
-| Crab | Shore Crawler | the crawler | ×1.1 | ×0.9 | ×0.9 | Takes 30% less from every blow |
-| Bat | Duskbat, Vampiric Duskbat | the bat | ×0.85 | ×1 | ×1.2 | Each bite catches another enemy within 2 m for half |
+All 32 of WoW's families (`PET_FAMILIES`; `*` exotic: from level 60), each trait after its family's ability in WoW. **It looks like the beast she tamed** (`petLooks.ts`; every one, and WoW's that we lack: `docs/pets.md`), whichever of its family that is; the look changes nothing else. Large ones are drawn small, as WoW's pets are.
+
+| Family | Health | Damage | Speed | Its trait |
+|---|---|---|---|---|
+| Wolf | ×1 | ×1 | ×1.3 | Keeps up with you anywhere |
+| Bear | ×1.5 | ×0.8 | ×0.9 | Every enemy within 3 m of its bite turns on it too |
+| Cat | ×0.85 | ×1.3 | ×1.1 | Bites harder |
+| Boar | ×1.15 | ×0.95 | ×1 | Its first bite on each enemy holds it still 1.1 s (not a boss) |
+| Raptor | ×0.95 | ×1.05 | ×1.1 | Its bites bleed (3 ticks of 15% of the bite, if nothing bleeds or poisons it yet) |
+| Spider | ×0.95 | ×1 | ×1 | Its bites slow for 3 s |
+| Crab | ×1.1 | ×0.9 | ×0.9 | Takes 30% less from every blow |
+| Bat | ×0.85 | ×1 | ×1.2 | Each bite catches another enemy within 2 m for half |
+| Crocolisk | ×1.2 | ×0.9 | ×0.95 | 30% of what it takes goes back |
+| Carrion Bird | ×1 | ×0.95 | ×1.1 | All within 2.5 m of its bite deal 6% less damage for 6 s |
+| Gorilla | ×1.15 | ×0.95 | ×1 | Its bites interrupt spells |
+| Tallstrider | ×0.95 | ×0.95 | ×1.3 | One blow in four misses it |
+| Scorpid | ×1 | ×0.9 | ×1 | Its bites poison (3 ticks of 25% of the bite, if nothing bleeds or poisons it yet); takes 5% less from every blow |
+| Turtle | ×1.15 | ×0.8 | ×0.85 | Takes 40% less from every blow |
+| Hyena | ×0.95 | ×0.95 | ×1.15 | Its bites bleed (3 ticks of 8% of the bite, if nothing bleeds or poisons it yet); its bites slow for 2 s |
+| Bird of Prey | ×0.9 | ×1 | ×1.2 | What it bites deals 12% less damage for 6 s |
+| Wind Serpent | ×0.85 | ×1 | ×1.1 | Fights from 8 m, and still draws what it hits |
+| Dragonhawk | ×0.9 | ×0.9 | ×1.15 | Each bite hits every other enemy within 2.5 m for 30% |
+| Ravager | ×1 | ×1 | ×1.05 | Every fifth bite running on one enemy stuns it 1 s (not a boss) |
+| Warp Stalker | ×1.05 | ×1 | ×1 | Beside its target at once; takes 10% less from every blow |
+| Sporebat | ×0.95 | ×0.85 | ×1 | All within 2.5 m of its bite take 2% more damage from everything for 6 s |
+| Nether Ray | ×0.95 | ×0.95 | ×1.1 | Its bites interrupt spells; hits casters 25% harder |
+| Serpent | ×0.85 | ×0.9 | ×1 | Its bites poison (3 ticks of 12% of the bite, if nothing bleeds or poisons it yet); fights from 8 m, and still draws what it hits |
+| Moth | ×0.95 | ×0.9 | ×1.1 | Each bite heals her 0.6% of her health |
+| Wasp | ×0.9 | ×0.9 | ×1.2 | What it bites takes 3% more damage from everything for 6 s |
+| Chimaera * | ×1 | ×1 | ×1.05 | Its bites slow all within 2.5 m for 2 s; each bite hits every other enemy within 2.5 m for 25% |
+| Devilsaur * | ×1.1 | ×1.1 | ×1 | Each bite running on one enemy is 5% harder, up to 30% |
+| Silithid * | ×1.1 | ×1.05 | ×1 | Its first bite on each enemy holds it still 2 s (not a boss); its bites poison (3 ticks of 10% of the bite, if nothing bleeds or poisons it yet); takes 5% less from every blow |
+| Worm * | ×1.25 | ×0.95 | ×0.95 | What it bites takes 4% more damage from everything for 6 s |
+| Rhino * | ×1.5 | ×0.95 | ×0.95 | Every enemy within 3 m of its bite turns on it too; its first bite on each enemy and those within 2.5 m of it holds it still 1.1 s (not a boss); takes 5% less from every blow |
+| Core Hound * | ×1.15 | ×0.95 | ×1 | Each bite hits every other enemy within 2.5 m for 30%; its bites interrupt spells |
+| Spirit Beast * | ×1 | ×1.2 | ×1.2 | Each bite heals her 0.8% of her health |
 
 ## Rogue
 The fourth class (Change character → New character → Rogue), her own character as the others are, and **the Warrior's

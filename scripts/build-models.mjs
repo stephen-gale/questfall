@@ -231,6 +231,11 @@ const MODELS = {
   hyena: { src: mob('hyena'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'] },
   tiger: { src: mob('bigcat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['panther'] },
   // (The haunted woods' Diseased Grizzly: the bear's plagued atlas, bear-plagued, swapped in (TINTS); its sores and gashes by plaguekit.py.)
+  // The Druid's Bear and Cat Forms, each race's own, in WoW's five coats (scripts/blender/druidforms.py; which is worn: src/ui/druidForms.ts).
+  nebear: { src: mob('nebear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['nebear-29414', 'nebear-29415', 'nebear-29416', 'nebear-29417'] },
+  tabear: { src: mob('tabear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['tabear-29419', 'tabear-29420', 'tabear-29421', 'tabear-2289'] },
+  necat: { src: mob('necat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['necat-29405', 'necat-29406', 'necat-29407', 'necat-29408'] },
+  tacat: { src: mob('tacat'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['tacat-29410', 'tacat-29411', 'tacat-29412', 'tacat-8571'] },
   bear: { src: mob('bear'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['bear-plagued'] },
   wolf: { src: mob('wolf'), clips: ['Idle', 'Walk', 'Gallop', 'Attack', 'Idle_HitReact_Left', 'Death'], tints: ['wolf-canyon', 'wolf-silvermane'] },
   // The cave's vermin.

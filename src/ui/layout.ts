@@ -59,6 +59,8 @@ export const ABILITY_ICON = (id: AbilityId, weapon?: Weapon) => {
 };
 export const iconFor = (id: AbilityId, weapon?: Weapon) => `<img class="paint" src="${ABILITY_ICON(id, weapon)}" alt="">`;
 /** A pet's or demon's portrait. */
+/** A beast as the stable master shows it (petLooks.ts), taken of its model. */
+export const petPicture = (id: string) => `<img src="${asset(`pets/looks/${id}.webp`)}" alt="" loading="lazy">`;
 export const petIcon = (f: PetFamily) => `<img class="paint" src="${asset(`pets/${f}.webp`)}" alt="">`;
 
 /** One padding round the screen (px, Steve 2026-12-26): everything at its edge lines up to it by what's seen, rims included
