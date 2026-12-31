@@ -111,7 +111,7 @@ export const BRIDGES: Partial<Record<ZoneId, Plan[]>> = {
     { kind: 'stone', at: [104.3, 90.8, 100.4, 97.8] }, { kind: 'timber', at: [30.9, 42.2, 37, 46.6] }, { kind: 'timber', at: [55, 103.8, 51.8, 110.8] },
     { kind: 'timber', at: [87.4, 104.8, 95.2, 106.2] }, { kind: 'timber', at: [67.7, 102.4, 75.7, 102.8] },
   ],
-  grizzly: [{ kind: 'log', at: [44, 53.8, 44, 61.8] }, { kind: 'log', at: [141, 57, 139, 64] }, { kind: 'log', at: [98.8, 66.6, 98.2, 74.2] }, { kind: 'log', at: [48.6, 75.8, 56.4, 76.4] }, { kind: 'log', at: [42.7, 105.6, 50.7, 105.6] }, { kind: 'log', at: [63.6, 58.4, 69.4, 63.6] }],
+  grizzly: [{ kind: 'log', at: [12, 100.8, 18, 100.8], name: 'Arriga Footbridge' }, { kind: 'log', at: [44, 53.8, 44, 61.8] }, { kind: 'log', at: [141, 57, 139, 64] }, { kind: 'log', at: [98.8, 66.6, 98.2, 74.2] }, { kind: 'log', at: [48.6, 75.8, 56.4, 76.4] }, { kind: 'log', at: [42.7, 105.6, 50.7, 105.6] }, { kind: 'log', at: [63.6, 58.4, 69.4, 63.6] }],
   howlingfjord: [{ kind: 'log', at: [102.6, 47.8, 96.2, 43] }, { kind: 'log', at: [52.4, 35.3, 60.4, 35.3] }, { kind: 'log', at: [32.8, 32.8, 39.4, 37.2] }, { kind: 'log', at: [94, 108.9, 101.3, 105.6] }],
   wintergrasp: [
     { kind: 'log', at: [109, 77.6, 117, 76.9] },

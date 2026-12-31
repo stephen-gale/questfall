@@ -46,7 +46,7 @@ function layBeat(z: Zone, seed: number, def: CampDef): Patrol | null {
   const shun: { x: number; z: number; r: number }[] = [
     ...z.camps.filter(c => c !== def && near(c, 20)).map(c => ({ x: c.x, z: c.z, r: c.boss ? PATROL.boss : PATROL.apart })),
     ...Object.values(z.lairs).map(l => ({ x: l.x, z: l.z, r: PATROL.boss })),
-    ...(deep ? [{ ...riftSpot(z).at, r: PATROL.door }] : (z.marks ?? []).filter(m => near(m, m.r + 30)).map(m => ({ ...contactAt(seed, m.kind), r: NODE.safe }))),
+    ...(deep ? [{ ...riftSpot(z).at, r: PATROL.door }] : (z.marks ?? []).filter(m => m.kind !== 'outpost' && near(m, m.r + 30)).map(m => ({ ...contactAt(seed, m.kind), r: NODE.safe }))),
   ].filter(o => near(o, o.r));
   for (let i = -C; i <= C; i++) for (let j = -C; j <= C; j++) for (const o of cellProps(seed, c0 + i, c1 + j)) if (o.r > 0) shun.push({ x: o.x, z: o.z, r: o.r + wide });
   const free = (p: Vec) => {

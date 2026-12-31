@@ -81,6 +81,7 @@ import { randomName } from './ui/famousNames';
 import { FACTIONS, RACE_CITY, homeSeed, HORDE_OPEN, RACE_BLURB, RACE_HOME, RACE_NAMES, SEX_NAMES, bornAs, factionOf, raceOf, racesFor, sexOf, shotOf, type Faction, type RaceId, type Sex } from './ui/races';
 import { guardName, isGarrison } from './engine/garrison';
 import { rankName, rivalName, RIVALS, typeOfRival, type Rival } from './engine/rivals';
+import { campLook } from './ui/drawnAs';
 import { View, shapeOf, LOOT_COLOURS, coatOf, enemyFigure, enemyModel, enemyReady, idleClip, mobModels, ownName, questMob, setFlight } from './ui/view';
 import { LIGHT, setNight } from './ui/light';
 import { loadClothes } from './ui/clothes';
@@ -1069,7 +1070,7 @@ async function start() {
   /** The landmark an Explore quest sends you to (once taken: its spot is by it), or "the place marked on your map". */
   const scoutOf = (q: QuestDef) => {
     const n = state.nodes?.seed === state.worldSeed ? state.nodes.list.find(o => o.quest === q.id) : undefined, z = n && zone(state.worldSeed);
-    const m = z?.marks?.reduce((a, b) => Math.hypot(b.x - n!.pos.x, b.z - n!.pos.z) < Math.hypot(a.x - n!.pos.x, a.z - n!.pos.z) ? b : a);
+    const m = z?.marks?.filter(o => o.kind !== 'outpost').reduce((a, b) => Math.hypot(b.x - n!.pos.x, b.z - n!.pos.z) < Math.hypot(a.x - n!.pos.x, a.z - n!.pos.z) ? b : a);
     return m ? markName(m.kind).replace(/^The /, 'the ') : 'the place marked on your map';
   };
   /** Who a giver is (as they stand now: one of their settlement's three, or someone out at a landmark). */
@@ -2843,7 +2844,7 @@ async function start() {
   const isElite = (e: State['enemies'][number]) => !!e.rare || !!e.named || !!e.foe || e.id === state.boss || isBoss(e.type) || isRift(hereKind(state)) && (e.camp === 0 || !!e.lead);
   /** One of the other side's garrison, called after the place he holds. */
   const garrisoned = (e: State['enemies'][number]) => { if (!isGarrison(e.type)) return; const c = campsOf(zone(state.worldSeed)).get(e.camp); return c?.held && guardName(e.type, c.held); };
-  const foeName = (e: State['enemies'][number]) => e.rival ? rivalName(e.rival) : e.foe ?? e.rare ?? e.named ?? e.as ?? COAT_NAMES[enemyModel(shapeOf(e), coatOf(e))[0]] ?? LOCAL_NAMES[hereKind(state)]?.[e.type] ?? garrisoned(e) ?? ENEMY_NAMES[e.type];
+  const foeName = (e: State['enemies'][number]) => e.rival ? rivalName(e.rival) : e.foe ?? e.rare ?? e.named ?? e.as ?? (campLook(coatOf(e)) ? undefined : COAT_NAMES[enemyModel(shapeOf(e), coatOf(e))[0]]) ?? LOCAL_NAMES[hereKind(state)]?.[e.type] ?? garrisoned(e) ?? ENEMY_NAMES[e.type];
   const drawTarget = (e: State['enemies'][number] | undefined) => {
     targetEl.hidden = !e || state.phase !== 'fight';
     if (targetEl.hidden) tgtDebuffs.clear();

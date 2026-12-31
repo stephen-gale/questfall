@@ -28,6 +28,7 @@ import { GUARDIANS, GUARDIAN_IDS, guardianOf, movesFor, type GuardianId, type Gu
 import { GARRISON_TYPES, isGarrison, type GarrisonType } from '../engine/garrison';
 import { foesOf, isRival, RIVALS, RIVAL_RACES, RIVAL_TYPES, type Rival, type RivalType } from '../engine/rivals';
 import { VILLAIN_PEOPLE } from './villainPeople';
+import { campLook, looksHere } from './drawnAs';
 import { BOSS_PEOPLE, FOE_PEOPLE } from './foePeople';
 import { groom, type Look } from './groom';
 import { dressPerson, personModel, waysOfPerson } from './costume';
@@ -63,7 +64,7 @@ import { Companion } from './companion';
 import { blaze, burning, makeMount, mountReady, requestMount, riddenOf, sit, strideMount, type Blaze, type Steed } from './mounts';
 import type { CompanionId } from '../engine/companions';
 import { PLACE_SIZES } from './placeSizes';
-import { heightOf, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, requestAhead, requestMob, letGo, runAndScrub, scrub, type Figure, type ModelKey } from './models';
+import { heightOf, shapeUnder, rareModel, KODO_COATS, attach, figureOf, flash, loop, freeFigure, makeFigure, makeProp, once, ready, request, requestAhead, requestMob, letGo, runAndScrub, scrub, type Figure, type ModelKey } from './models';
 import { SwordTrail } from './trail';
 import { Folk, type Contact, type GiverMark } from './folk';
 import { ownGlow, QuestThings } from './questThings';
@@ -226,7 +227,9 @@ const TORCHBEARERS = new Set<EnemyType>(['woodbandit', 'bandit', 'footpad']);
  *  too. The skeletons hold weapons built into their models. */
 export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1, rare?: string, foe?: string): Figure {
   const [key, height] = enemyModel(type, coat, rare, foe);
-  const fig = makeFigure(key, height), one = foe && personOf(type, foe), person = one || (rare ? VILLAIN_PEOPLE[rare] : !foe && BOSS_PEOPLE[type]);
+  const fig = makeFigure(key, height), look = !rare && !foe ? campLook(coat) : undefined, one = foe && personOf(type, foe), person = one || (rare ? VILLAIN_PEOPLE[rare] : !foe && BOSS_PEOPLE[type]);
+  if (look?.who) return dressPerson(fig, look.who, look.ghost);
+  if (look) return fig;
   if (person) return dressPerson(fig, person, !!rare && !one && villainNamed(rare)?.ghost);
   if (isRival(type)) { keepCape(fig); const g = rivalGear(rival ?? { cls: RIVALS[type].cls, race: RIVALS[type].races[0], name: '', rank: 0, seed: 1 }, level); dress(fig, g.worn, g.style, RIVALS[type].cls); }
   return fig;
@@ -234,10 +237,12 @@ export function enemyFigure(type: EnemyType, coat = 0, rival?: Rival, level = 1,
 /** Which coat an enemy wears, where its kind comes in several (the kodo herds: KODO_COATS): by its camp and its place
  *  in it. A herd's kodos stand in camps side by side, numbered in turn, so stepping 5 of the 6 coats a camp gives each of
  *  them a different one. */
-export const coatOf = (e: Enemy) => e.rival ? RIVAL_RACES.indexOf(e.rival.race) : e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : DRAGONSPAWN.has(e.type) ? COLOURS.indexOf(flight) : zoneCoat(e.type, e.id);
+/** Its look here, if its kind has another in this place (drawnAs.ts): never one with a name and look of its own. */
+const hereLook = (e: Enemy) => { const l = e.rare || e.named || e.foe || e.rival ? undefined : looksHere(coatZone, e.type); return l?.[(e.slot ?? e.id) % l.length]; };
+export const coatOf = (e: Enemy) => hereLook(e) ?? (e.rival ? RIVAL_RACES.indexOf(e.rival.race) : e.type === 'kodo' ? (e.camp * 5 + (e.slot ?? e.id)) % KODO_COATS.length : DRAGONSPAWN.has(e.type) ? COLOURS.indexOf(flight) : zoneCoat(e.type, e.id));
 const zoneCoat = (t: EnemyType, id: number) => { const c = ZONE_COATS[t]?.in[coatZone] ?? 0; return Array.isArray(c) ? c[id % c.length] : c; };
 /** Whose voice it has: a rival's, his people's (voices.ts). */
-export const voiceOf = (e: Enemy) => { const one = e.foe && personOf(shapeOf(e), e.foe); return one ? `rival_${one.race}` : e.named && VILLAIN_PEOPLE[e.named] ? `rival_${VILLAIN_PEOPLE[e.named].race}` : e.rival ? `rival_${e.rival.race}` : shapeOf(e); };
+export const voiceOf = (e: Enemy) => { const one = e.foe ? personOf(shapeOf(e), e.foe) : campLook(coatOf(e))?.who; return one ? `rival_${one.race}` : e.named && VILLAIN_PEOPLE[e.named] ? `rival_${VILLAIN_PEOPLE[e.named].race}` : e.rival ? `rival_${e.rival.race}` : shapeOf(e); };
 /** Whether he's up and at it, and not himself for the while. */
 const turned = (e: Enemy) => e.state !== 'idle' && e.state !== 'home' && e.state !== 'dead';
 /** Whom one of a raid's fight's is drawn as, unless it's a beast's shape he's in. */
@@ -245,7 +250,13 @@ const personOf = (type: EnemyType, foe: string) => (FOES[foe]?.form === type ? u
 /** How he moves and fights: a champion as his kind does, or by what's in his hands. */
 const foeWays = (foe: string, type: EnemyType) => (FOES[foe].who ? type : waysOfPerson(FOE_PEOPLE[foe], type));
 /** The shape an enemy is drawn in: a rival Druid fights as a bear, a champion in her own form, and falls as himself. */
-export const shapeOf = (e: Enemy): EnemyType => { const form = foeOf(e)?.form; return form && turned(e) ? form : e.foe && FOE_PEOPLE[e.foe] ? foeWays(e.foe, e.type) : !e.foe && e.type === 'rivaldruid' && turned(e) ? 'bear' : e.named && VILLAIN_PEOPLE[e.named] ? waysOfPerson(VILLAIN_PEOPLE[e.named], e.type) : e.type; };
+export const shapeOf = (e: Enemy): EnemyType => { const form = foeOf(e)?.form; return form && turned(e) ? form : e.foe && FOE_PEOPLE[e.foe] ? foeWays(e.foe, e.type) : !e.foe && e.type === 'rivaldruid' && turned(e) ? 'bear' : e.named && VILLAIN_PEOPLE[e.named] ? waysOfPerson(VILLAIN_PEOPLE[e.named], e.type) : lookShape(e) ?? e.type; };
+const lookShape = (e: Enemy): EnemyType | undefined => { const l = campLook(coatOf(e)); return l && (l.who ? waysOfPerson(l.who, e.type) : l.shape ?? movesOf(l.model!)); };
+/** Whose moves a model has: its own kind's, the kind's whose coat it is, or whoever's that is drawn with it elsewhere (`ZONE_COATS`); else none but its own. */
+export const movesOf = (k: ModelKey): EnemyType | undefined => {
+  const under = shapeUnder(k) as ModelKey;
+  return k in CLIPS ? k as EnemyType : under in CLIPS ? under as EnemyType : (Object.keys(ZONE_COATS) as EnemyType[]).find(t => ZONE_COATS[t]!.coats.some(c => c === k || c === under));
+};
 /** The dragonspawn wear their zone's flight's colours (tuning.ts FLIGHTS): the zone being drawn's, set as it's drawn. */
 const DRAGONSPAWN = new Set<EnemyType>(['dragonspawn', 'wyrmkin', 'scalebane']), COLOURS: Flight[] = ['green', 'red', 'blue', 'black'];
 let flight: Flight = 'green';
@@ -429,6 +440,7 @@ function placed(type: EnemyType, k: ModelKey): [ModelKey, number?] {
 /** The model an enemy is drawn with, and how tall if not its own height. (`rare`: a rare
  *  elite's or a named villain's name, `ownName`: its kind in colours of its own; `foe`: one of a raid's fight's, encounters.ts, who may be a champion with a body of his own.) */
 export function enemyModel(type: EnemyType, coat = 0, rare?: string, foe?: string): [ModelKey, number?] {
+  const look = !rare && !foe ? campLook(coat) : undefined; if (look) return look.who ? [personModel(look.who)] : [look.model!, look.tall];
   const own = foe ? FOES[foe] : undefined;
   const one = foe && personOf(type, foe); if (one) return [personModel(one)];
   const boss = !foe && !rare && BOSS_PEOPLE[type]; if (boss) { const k = personModel(boss); return [k, (heightOf(k) ?? 1.9) * 4 / 3]; } // (a third taller than his kind)
@@ -464,6 +476,7 @@ export function mobModels(z: Zone, from: Vec = z.start): ModelKey[] {
   if (crew) for (const n of [crew.captain, crew.mage, crew.shooter, ...crew.boarders]) extra.push(personModel(FOE_PEOPLE[n]));
   if (z.camps.some(c => c.enemies[0] === 'valithria')) for (const n of [...DREAM.waves.flat(), 'Rot Worm']) types.add(FOES[n].type);
   return [...extra, ...[...types].filter(t => !isRival(t)).flatMap(t => {
+    const looks = looksHere(z.kind, t); if (looks) return looks.map(c => enemyModel(t, c)[0]);
     if (t === 'kodo') return KODO_COATS;
     const coats = DRAGONSPAWN.has(t) ? COLOURS.indexOf(flightOf(z.kind)) : ZONE_COATS[t]?.in[z.kind] ?? 0;
     return (Array.isArray(coats) ? coats : [coats]).map(c => enemyModel(t, c)[0]);
