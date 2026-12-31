@@ -1,0 +1,1 @@
+gruull, grulloc, durn: 19 of 19 found (hump, mane in rows, five back horns, shoulder, elbow and calf horns, one eye, ape's muzzle, tusks, ears, spirals, stripes, pale belly, skull cuffs, bound forearms, three-fingered clawed hands, belt, rag and skull, shaggy feet, tail); his thumbs turn in a little more than WoW's
