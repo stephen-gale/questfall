@@ -5,6 +5,9 @@ from setkit import *
 from suits_set_warrior import scr, BL, SP, half
 from suits_set_paladin import tilt, sho, around, SHO, HEA, bootp
 from suits_set_shaman_c import two, furs
+from suits_people_i2 import cape
+HORDE = [(0.18, 1.27, -0.30), (0.21, 1.14, -0.41), (0.23, 0.96, -0.46), (0.27, 0.76, -0.51), (0.31, 0.56, -0.56), (0.37, 0.36, -0.61), (0.42, 0.20, -0.65)]   # (the Horde's red cloak, which all of them wear)
+DOWN = [(o * 0.92, 1.27 - (1.27 - u) * 1.28, d - 0.06) for o, u, d in HORDE]   # (longer, and hung straighter from a stooping back)
 AN = (12, 5)
 def E(q, w=3.4, m='gold:b08c60', dk=0.26, hi=1.3): I(q, w + 2.2, D(m, dk)); I(q, w, m); I(q, w * 0.3, D(m, hi))
 def E2(w, m, *q, **k): [E(x, w, m, **k) for x in two(*q)]
@@ -69,9 +72,9 @@ def spiked(K, RI, DK, SK, ST, FU, smoke, gilt=None):
     for z in (1, -1):   # (its ends: a squared block, a lesser one under it, set with a pale stone in gold)
         with form(*t_(*[' '.join(f'{o+u*0.03:.3f},{h},{z*(d-0.05*abs(u)):.3f}' for u, o in ((-1, 0.235), (-0.7, 0.245), (0, 0.32), (0.7, 0.395), (1, 0.405))) for h, d in ((1.16, 0.425), (1.10, 0.445), (0.98, 0.44), (0.92, 0.415))]), thick=0.05, rise=1.0, step=(12, 12)):
             P('-48,0! 48,0! 48,54! -48,54!', D(RI, 0.95), t=7, b=8); E('-34,8 34,8 34,46 -34,46 -34,8', 5, D(RI, 0.5)); P('-44,54! 44,54! 38,78! -38,78!', D(RI, 0.72), t=6, b=6); [E(q, 4, D(RI, 1.35)) for q in ('-46,2 46,2', '-42,57 42,57')]
-            if gilt: P('-30,12! 30,12! 30,44! -30,44!', 'glow:8ca898', t=9, b=2); P('0,14! 22,28! 0,42! -22,28!', 'glow:e8f4e0', t=10, b=3); [I(q, 2, 'glow:c0d4b8') for q in ('-29,13 0,28 29,43', '29,13 0,28 -29,43')]
+            if gilt: P('-30,12! 30,12! 30,44! -30,44!', 'gold:8c7c50', t=9, b=2); P('0,14! 22,28! 0,42! -22,28!', 'glow:e8dcb0', t=10, b=3); [I(q, 2, 'glow:c0d4b8') for q in ('-29,13 0,28 29,43', '29,13 0,28 -29,43')]
     up = lambda *k: tilt(fit([' '.join(k)]), *AN)[0]
-    SP(up('0.55,1.38,0', '0.61,1.54,0'), [0.18, 0.155], BL('x:' + D(RI, 0.75).partition(':')[2]), sides=8, rings=2); SP(up('0.59,1.50,0', '0.63,1.60,-0.005', '0.75,1.80,-0.02', '0.90,2.07,-0.05'), [0.14, 0.128, 0.075, 0.002], SK, sides=6, rings=5)   # (the great spike)
+    SP(up('0.55,1.38,0', '0.61,1.54,0'), [0.18, 0.155], BL('x:' + D(RI, 0.75).partition(':')[2]), sides=8, rings=2); SP(up('0.59,1.50,0', '0.63,1.60,-0.005', '0.79,1.76,-0.02', '0.97,1.93,-0.05'), [0.14, 0.128, 0.075, 0.002], SK, sides=6, rings=5)   # (the great spike)
     for z in (1, -1): SP(up(f'0.50,1.26,{z*0.34}', f'0.515,1.275,{z*0.42}'), [0.125, 0.105], BL('x:' + D(RI, 0.75).partition(':')[2]), sides=8, rings=2); SP(up(f'0.51,1.27,{z*0.38}', f'0.525,1.285,{z*0.46}', f'0.56,1.33,{z*0.66}'), [0.10, 0.085, 0.002], SK, sides=6, rings=4)
     SP(up('0.80,1.06,0', '0.94,1.10,0'), [0.155, 0.115], BL('x:' + D(DK, 1.05).partition(':')[2]), sides=8, rings=2); SP(up('0.90,1.09,0', '0.98,1.12,0', '1.20,1.21,0'), [0.108, 0.095, 0.002], SK, sides=6, rings=4)
     for a, r, al in (('0.62,1.52,-0.04', 0.36, 0.6), ('0.70,1.70,-0.05', 0.30, 0.55), ('0.79,1.87,-0.05', 0.24, 0.42), ('0.86,1.12,-0.06', 0.30, 0.35), ('0.56,1.98,-0.14', 0.26, 0.2)): halo(up(a).strip(), r, smoke, alpha=al)
@@ -85,8 +88,8 @@ def warhelm(K, RI, DK, SK, pale, brow, cheek=None, mask=None, edge_=None):
         P2('~0,112! 60,108 104,96! 112,110! 100,126 60,134 0,140!', D(RI, 0.95), t=11, b=6); g_(2.4, '~0,138 60,132 102,124'); I2('~0,115 60,111 106,99', 2, D(RI, 1.55)); scr(-90, 108, 90, 134, RI, 16, 8)
         P2('~70,104! 112,98! 190,82! 200,100! 128,128! 104,140!', D(RI, 0.72), t=9, b=6); g_(2.6, '~72,106 112,100 192,84')   # (the bar back over the ear)
         P2('~92,140! 132,128! 176,172! 160,196! 118,214! 88,196! 84,166!', D(RI, 0.72), t=8, b=6); P2('~104,148! 130,140! 158,172! 146,184! 118,192! 100,180!', K, t=10, b=4); marble(104, 146, 150, 186, K, 12, 11, 8); marble(-150, 146, -104, 186, K, 12, 12, 8); g_(2.6, '~104,148 130,140 158,172 146,184 118,192 100,180 104,148')
-        P2('~0,172! 30,166 66,158 92,148! 104,170 106,206 90,236 72,262! 50,248! 30,270! 14,250! 0,240!', mk, t=11, b=7); scr(-90, 166, 90, 250, mk, 40, 9); [S2(q, 9, 0.5, 0.5) for q in ('~60,170 84,196 76,240', '~22,190 26,214 22,240')]; g_(3, '~0,173 30,167 66,159 92,149 104,170 106,206 90,236 72,260 50,247 30,268 14,250 0,241', m=ed)
-        P2('~0,174! 34,167! 16,186 14,214! 24,240! 0,232!', ed, t=13, b=5); g_(2, '~33,169 16,188 14,214 23,238', m=D(ed, 1.2)); I('0,181 0,228', 1.6, D(ed, 1.5)); [(P2(f'~{x-15},{y}! {x},{y-13}! {x+15},{y}! {x},{y+13}!', D(mk, 0.7), t=13, b=4)) for x, y in ((66, 184), (58, 224))]; brow(g_)
+        P2('~0,178! 30,175 66,170 92,160! 104,170 106,206 90,236 72,262! 50,248! 30,270! 14,250! 0,240!', mk, t=11, b=7); scr(-90, 166, 90, 250, mk, 40, 9); [S2(q, 9, 0.5, 0.5) for q in ('~60,170 84,196 76,240', '~22,190 26,214 22,240')]; g_(3, '~0,179 30,176 66,171 92,161 104,172 106,206 90,236 72,260 50,247 30,268 14,250 0,241', m=ed)
+        P2('~0,174! 26,172! 16,188 14,214! 24,240! 0,232!', ed, t=13, b=5); g_(2, '~26,173 16,189 14,214 23,238', m=D(ed, 1.2)); I('0,181 0,228', 1.6, D(ed, 1.5)); [(P2(f'~{x-15},{y}! {x},{y-13}! {x+15},{y}! {x},{y+13}!', D(mk, 0.7), t=13, b=4)) for x, y in ((66, 184), (58, 224))]; brow(g_)
     KE = '0,2.02,-0.42 0,2.20,-0.24 0,2.30,0.02 0,2.35,0.30 0,2.43,0.70'
     with form(KE, '0.12,2.03,-0.41 0.12,2.17,-0.22 0.12,2.24,0.02 0.10,2.24,0.28 0.03,2.24,0.58', '0.20,1.96,-0.38 0.23,2.07,-0.20 0.24,2.10,0.02 0.18,2.08,0.25 0.045,2.05,0.45', slot='head', on='head', thick=0.03, rise=0.6, step=(8, 9)):   # (the crest's sides)
         P('-50,0! 50,0! 50,80! -50,80!', D(RI, 0.72), t=4, b=4); marble(-48, 4, 48, 76, D(RI, 0.75), 40, 6, 12); [S(q, 8, 0.5, 0.5) for q in ('~-40,40 0,26 40,20', '~-30,66 10,60 40,54', '~10,10 30,40 34,76')]; E('-50,3 50,3', 3.4, D(RI, 1.05)); E('-50,77 50,77', 3.4, RI)
@@ -135,6 +138,7 @@ with suit('plate500', 'knight'):   # Koltira's Battlegear of Triumph (the Horde'
     def skull_():
         P('~-20,60! -8,46 0,44 8,46 20,60! 24,78! 18,90! 14,108! 0,116! -14,108! -18,90! -24,78!', PA, t=14, b=6, dome=True); [(P(f'~{s*4},84! {s*12},74 {s*20},76! {s*18},86 {s*9},90!', 'black:06080c', t=15, b=1), I(f'~{s*4},82 {s*12},72 {s*21},75', 2, 'steel:e8f0fc')) for s in (1, -1)]; P('0,87! 4,96! -4,96!', 'black:06080c', t=15, b=1); [I(f'{x},99 {x*.9:.1f},111', 1.2, 'black:0c1018') for x in (-9, -5, -1.7, 1.7, 5, 9)]; I('~-12,98 0,101 12,98', 1.4, D(PA, 0.5))
     warhelm(K, RI, DK, SK, 'x:8c9cb0', brow, edge_=D(RI, 0.95))
+    cape(DOWN, lean=22)
     spiked(K, RI, DK, SK, ST, FU, 'x:b8c4d4')
     def mark(): moved(fanged, lambda y: 44 + (y - 40) * 0.8)
     def fanged():
@@ -162,6 +166,7 @@ with suit('plate501', 'knight'):   # Hellscream's Battlegear of Triumph (the Hor
     def stone(x, y, w, h, t=14): P(f'{x-w},{y}! {x-w*.5:.1f},{y-h}! {x+w*.5:.1f},{y-h}! {x+w},{y}! {x},{y+h*1.5:.1f}!', D(PA, 0.75), t=t, b=2); k = 0.76; P(f'{x-w*k:.1f},{y}! {x-w*.4:.1f},{y-h*k:.1f}! {x+w*.4:.1f},{y-h*k:.1f}! {x+w*k:.1f},{y}! {x},{y+h*1.18:.1f}!', GR, t=t + 2, b=3); I(f'{x-w*.42:.1f},{y} {x},{y-h*.4:.1f} {x+w*.42:.1f},{y} {x},{y+h*.7:.1f} {x-w*.42:.1f},{y}', 1.6, 'glow:0c6848'); P(f'{x},{y-h*.2:.1f}! {x+w*.26:.1f},{y}! {x},{y+h*.45:.1f}! {x-w*.26:.1f},{y}!', 'glow:90f8d0', t=t + 3, b=1)
     def brow(g_): stone(0, 95, 20, 16); [(O2(36, 102, 6.5, PA, set=D(RI, 0.5)), )]; g_(2.4, '~24,78 36,88 46,82'); [I2(q, 1.6, D(PA, 1.2)) for q in ('~20,64 22,80 6,112',)]
     warhelm(K, RI, DK, SK, 'x:a89c80', brow, edge_=D(RI, 0.9))
+    cape(DOWN, lean=22)
     spiked(K, RI, DK, SK, ST, FU, 'x:d8ccbc')
     def mark(): stone(0, 52, 20, 11, 13); E2(2.4, PA, '~2,72 14,64 24,46', '~4,80 16,76'); O(0, 76, 3.6, ST)
     bossed(K, RI, DK, HD_, ST, GR, mark, FU)
@@ -182,11 +187,12 @@ with suit('plate501', 'knight'):   # Hellscream's Battlegear of Triumph (the Hor
     greaves('steel:544a44', 'leather:4c2618', 'steel:5c5248', 'steel:7c6c60', 'steel:443e3a', FU, low)
 
 with suit('plate502', 'knight'):   # Liadrin's Battlegear of Triumph (the Horde's Paladin): old gold and Blood Elves' red, white stones, black spikes
-    K, RI, DK, SK, ST = 'copper:a83410', 'gold:b0945c', 'steel:585444', 'blued:3c3e3c', 'gold:dcc894'; SL, W_, DR = 'cloth:3c4446', 'glow:dce4ec', 'copper:8c2408'; g2 = lambda w, *q, m=ST: E2(w, m, *q)
+    K, RI, DK, SK, ST = 'copper:8c2a10', 'gold:927844', 'steel:585444', 'blued:3c3e3c', 'gold:c4a860'; SL, W_, DR = 'cloth:3c4446', 'glow:dce4ec', 'copper:8c2408'; g2 = lambda w, *q, m=ST: E2(w, m, *q)
     def gemw(x, y, w, h, t=13, b=3): P(f'{x-w*.55:.1f},{y-h}! {x+w*.55:.1f},{y-h}! {x+w},{y-h*.4:.1f}! {x},{y+h}! {x-w},{y-h*.4:.1f}!', 'glow:a8b4c0', t=t, b=b); P(f'{x-w*.3:.1f},{y-h*.72:.1f}! {x+w*.3:.1f},{y-h*.72:.1f}! {x+w*.5:.1f},{y-h*.3:.1f}! {x},{y+h*.6:.1f}! {x-w*.5:.1f},{y-h*.3:.1f}!', 'glow:f8fcff', t=t + 1, b=2)
     def brow(g_): [g2(w, q) for w, q in ((3.4, '~0,112 14,96 20,78 14,58 24,44'), (3, '~0,122 26,106 34,82 26,62 38,48'), (2.6, '~52,112 50,96 42,86'))]; gemw(0, 96, 13, 20); g2(3, '~100,70 122,84 118,104 104,100 106,90', '~120,40 160,50 190,76'); P('~-30,118! 0,132 30,118! 20,136 0,142 -20,136', ST, t=15, b=4)
-    warhelm(K, RI, 'steel:4c4c40', SK, 'x:d0b878', brow, mask='steel:56543f', edge_=ST)
+    warhelm(K, RI, 'steel:4c4c40', SK, 'x:d0b878', brow, mask='steel:56543f', edge_='gold:e0c470')
     halo('0,2.30,-0.16', 0.17, 'x:e8e0d4', slot='head', on='head', both=False, alpha=0.28); halo('0.10,2.46,-0.26', 0.11, 'x:e8e0d4', slot='head', on='head', both=False, alpha=0.16)
+    cape(HORDE, lean=10)
     spiked(K, RI, DK, SK, ST, None, 'x:ece4d8', gilt=True)
     with chest():   # a long white stone in lines of pale gold drawn down to a bar, red breasts with a hook of gold under each, bands of red and gold below
         X('torso', -4, 126, D(RI, 0.72), t=2); scr(-196, 0, 196, 124, RI, 60, 4)
@@ -255,6 +261,7 @@ with suit('cloth500', 'mage'):   # Thrall's Regalia of Triumph (the Horde's Sham
     for a, b, c, r, m in (('0.36,1.44,0.30', '0.40,1.52,0.34', '0.47,1.66,0.40', 0.075, TH), ('0.32,1.56,-0.12', '0.35,1.66,-0.15', '0.38,1.86,-0.22', 0.08, TH), ('0.32,1.42,-0.27', '0.35,1.51,-0.32', '0.40,1.68,-0.42', 0.075, TH), ('0.72,1.60,0.18', '0.74,1.68,0.20', '0.78,1.80,0.23', 0.05, BL('x:b0bcc4'))): SP(up(a, b, c), [r, r * 0.8, 0.002], m, sides=5, rings=4)
     for a, r, m, al in (('0.72,1.58,0.0', 0.50, '1070d0', 0.75), ('0.88,1.52,-0.08', 0.40, '0c64c0', 0.6), ('0.60,1.92,0.02', 0.36, '1880e0', 0.4), ('0.84,1.86,0.06', 0.36, '0c60c0', 0.4), ('0.33,1.90,0.05', 0.26, '2890e8', 0.4), ('0.70,1.52,0.26', 0.28, '1478d8', 0.5), ('0.40,1.50,0.22', 0.14, 'ff7010', 0.4), ('0.40,1.50,-0.22', 0.14, 'ff7010', 0.4)): halo(up(a).strip(), r, 'x:' + m, alpha=al)
     for a, h, w, l in (('0.66,1.62,0.02', 0.30, 0.34, '0.04,0,-0.05'), ('0.84,1.56,-0.08', 0.30, 0.20, '0.08,0,-0.02'), ('0.76,1.58,0.14', 0.26, 0.18, '0.02,0,0.06')): flame(up(a).strip(), h, w, 'x:28a4f8', alpha=0.10, lean=l)
+    cape(DOWN, lean=22)
     with chest():   # mauve plates over dark rings, two pale straps crossed with panes of blue and amber clasps, a stone of fire where they meet
         X('torso', -4, 126, 'steel:74586c', t=2); scr(-196, 0, 196, 124, LI, 50, 4); X('torso', 96, 126, 'black:2c2630', t=2, pat=('mail', 5))
         for h in (lambda q: q, flip):
