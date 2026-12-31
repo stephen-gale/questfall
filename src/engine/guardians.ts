@@ -88,11 +88,11 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'charge', name: 'Pounce', look: 'blood', every: 12, time: 0.7, from: 5, hit: 1.1 },
     { kind: 'enrage', name: 'Bloodlust', look: 'blood', below: 0.3, hit: 1.3 }] },
   // Arathi's Fozruk: Ground Tremor, Trample.
-  fozruk: { zone: 'arathi', name: 'Fozruk', base: 'giant', escort: 'rockelemental', def: { hp: 1550, damage: 33, radius: 1.4, reach: 3.6, windup: 1.5, speed: 2.2 }, moves: [
+  fozruk: { zone: 'arathi', name: 'Fozruk', base: 'giant', escort: 'rockelemental', def: { hp: 1550, damage: 33, radius: 1.7, reach: 3.9, windup: 1.5, speed: 2.2 }, moves: [
     { kind: 'nova', name: 'Ground Tremor', look: 'earth', every: 10, time: 1.8, radius: 6, hit: 1.2 },
     { kind: 'nova', name: 'Trample', look: 'earth', every: 14, time: 1.2, radius: 4, hit: 1 }] },
   // Un'Goro's King Mosh: Terrifying Roar, Trample, Rend.
-  mosh: { zone: 'crater', name: 'King Mosh', base: 'trex', escort: 'velociraptor', def: { hp: 1350, damage: 31, radius: 1.53, reach: 3.6, windup: 1.45, speed: 3.2 }, moves: [
+  mosh: { zone: 'crater', name: 'King Mosh', base: 'trex', escort: 'velociraptor', def: { hp: 1350, damage: 31, radius: 1.95, reach: 4, windup: 1.45, speed: 3.2 }, moves: [
     { kind: 'nova', name: 'Terrifying Roar', look: 'blood', every: 13, time: 1.7, radius: 6.5, hit: 0.9 },
     { kind: 'nova', name: 'Trample', look: 'earth', every: 11, time: 1.3, radius: 4.5, hit: 1.2 },
     { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.25, hit: 1.25 }] },
@@ -101,7 +101,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Glacial Roar', look: 'frost', every: 10, time: 1.6, radius: 5.5, hit: 1.1 },
     { kind: 'charge', name: 'Charge', look: 'earth', every: 13, time: 0.8, from: 5, hit: 1.1 }] },
   // Searing Gorge's Margol the Rager: Chained Bolt, Thunderclap.
-  margol: { zone: 'searinggorge', name: 'Margol the Rager', base: 'thunderlizard', escort: 'golemling', def: { hp: 1400, damage: 28, radius: 1.47, reach: 3.2, windup: 1.15, speed: 3.2 }, moves: [
+  margol: { zone: 'searinggorge', name: 'Margol the Rager', base: 'thunderlizard', escort: 'golemling', def: { hp: 1400, damage: 28, radius: 1.75, reach: 3.5, windup: 1.15, speed: 3.2 }, moves: [
     { kind: 'bolt', name: 'Chained Bolt', look: 'storm', every: 9, time: 2, hit: 1.3, shot: 'lightning', speed: 13 },
     { kind: 'nova', name: 'Thunderclap', look: 'storm', every: 12, time: 1.4, radius: 5, hit: 1.1 },
     { kind: 'enrage', name: 'Rage', look: 'blood', below: 0.3, hit: 1.3 }] },
@@ -173,7 +173,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'charge', name: 'Swoop', look: 'blood', every: 9, time: 0.7, from: 4.5, hit: 1.3 },
     { kind: 'nova', name: 'Wing Buffet', look: 'earth', every: 12, time: 1.3, radius: 4.5, hit: 1 }] },
   // The Burning Steppes' Volchan: Fire Nova, Flamecrack.
-  volchan: { zone: 'peaks', name: 'Volchan', base: 'giant', escort: 'golemling', def: { hp: 1550, damage: 33, radius: 1.4, reach: 3.6, windup: 1.5, speed: 2.2 }, moves: [
+  volchan: { zone: 'peaks', name: 'Volchan', base: 'giant', escort: 'golemling', def: { hp: 1550, damage: 33, radius: 1.65, reach: 3.9, windup: 1.5, speed: 2.2 }, moves: [
     { kind: 'nova', name: 'Fire Nova', look: 'fire', every: 9, time: 1.6, radius: 5, hit: 1.1 },
     { kind: 'nova', name: 'Flamecrack', look: 'fire', every: 15, time: 1.9, radius: 6.5, hit: 1.2 }] },
   // Deadwind Pass's ogre mages: they stand off and cast, Bloodlust.
@@ -419,7 +419,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Blight Crystal', look: 'venom', every: 12, time: 1.6, radius: 5.5, hit: 1.2 },
     { kind: 'enrage', name: 'Overlord', look: 'blood', below: 0.25, hit: 1.3 }] },
   // Sholazar's King Krush.
-  krush: { zone: 'sholazar', name: 'King Krush', base: 'trex', escort: 'velociraptor', def: { hp: 1650, damage: 34, radius: 1.6, reach: 3.7, windup: 1.4, speed: 3.6 }, moves: [
+  krush: { zone: 'sholazar', name: 'King Krush', base: 'trex', escort: 'velociraptor', def: { hp: 1650, damage: 34, radius: 1.95, reach: 4, windup: 1.4, speed: 3.6 }, moves: [
     { kind: 'charge', name: 'Rushing Charge', look: 'earth', every: 11, time: 1, from: 6, hit: 1.3 },
     { kind: 'nova', name: 'Tail Sweep', look: 'earth', every: 10, time: 1.4, radius: 5, hit: 1.2 },
     { kind: 'enrage', name: 'Ferocity', look: 'blood', below: 0.3, hit: 1.3 }] },
@@ -440,7 +440,7 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'nova', name: 'Frost Cleave', look: 'frost', every: 11, time: 1.4, radius: 5, hit: 1.2 },
     { kind: 'enrage', name: 'Enrage', look: 'blood', below: 0.3, hit: 1.25 }] },
   // Wintergrasp's Archavon the Stone Watcher.
-  archavon: { zone: 'wintergrasp', name: 'Archavon the Warder', base: 'giant', escort: 'rockelemental', def: { hp: 1850, damage: 36, radius: 1.5, reach: 3.8, windup: 1.55, speed: 2.3, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
+  archavon: { zone: 'wintergrasp', name: 'Archavon the Warder', base: 'giant', escort: 'rockelemental', def: { hp: 1850, damage: 36, radius: 1.75, reach: 4, windup: 1.55, speed: 2.3, clipAttack: '1H_Melee_Attack_Chop' }, moves: [
     { kind: 'nova', name: 'Stomp', look: 'earth', every: 10, time: 1.8, radius: 6.5, hit: 1.3 },
     { kind: 'bolt', name: 'Rock Shards', look: 'earth', every: 8, time: 1.8, hit: 1.3, shot: 'rock', speed: 12 },
     { kind: 'charge', name: 'Crushing Leap', look: 'earth', every: 14, time: 1, from: 6, hit: 1.2 },
@@ -462,12 +462,12 @@ export const GUARDIANS: Record<GuardianId, Guardian> = {
     { kind: 'charge', name: 'Chosen One', look: 'storm', every: 13, time: 0.8, from: 5, hit: 1.2 },
     { kind: 'enrage', name: 'Divine Shield', look: 'blood', below: 0.25, hit: 1.3 }] },
   // Nagrand's Durn the Hungerer, the gronn who walks round Oshu'gun.
-  durn: { zone: 'nagrand', name: 'Durn the Hungerer', base: 'giant', escort: 'ogre', def: { hp: 1850, damage: 36, radius: 1.5, reach: 3.8, windup: 1.5, speed: 2.6 }, moves: [
+  durn: { zone: 'nagrand', name: 'Durn the Hungerer', base: 'giant', escort: 'ogre', def: { hp: 1850, damage: 36, radius: 1.75, reach: 4, windup: 1.5, speed: 2.6 }, moves: [
     { kind: 'nova', name: 'War Stomp', look: 'earth', every: 10, time: 1.8, radius: 6.5, hit: 1.3 },
     { kind: 'charge', name: 'Charge', look: 'earth', every: 12, time: 1, from: 6, hit: 1.3 },
     { kind: 'heal', name: 'Decrepit Hunger', look: 'blood', every: 26, time: 2.8, below: 0.5, share: 0.06 }] },
   // Blade's Edge's Grulloc, Gruul's son.
-  grulloc: { zone: 'bladesedge', name: 'Grulloc', base: 'giant', escort: 'ogremage', def: { hp: 1800, damage: 35, radius: 1.5, reach: 3.8, windup: 1.45, speed: 2.7 }, moves: [
+  grulloc: { zone: 'bladesedge', name: 'Grulloc', base: 'giant', escort: 'ogremage', def: { hp: 1800, damage: 35, radius: 1.75, reach: 4, windup: 1.45, speed: 2.7 }, moves: [
     { kind: 'nova', name: 'Bone Crunch', look: 'blood', every: 9, time: 1.6, radius: 5, hit: 1.4 },
     { kind: 'bolt', name: 'Hurl Boulder', look: 'earth', every: 9, time: 1.8, hit: 1.3, shot: 'rock', speed: 12 },
     { kind: 'enrage', name: 'Grow', look: 'earth', below: 0.4, hit: 1.3 }] },
