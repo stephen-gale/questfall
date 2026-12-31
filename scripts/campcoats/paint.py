@@ -10,6 +10,8 @@ import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'rares'))
+from patterns import patterned  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent.parent / 'public' / 'models'
@@ -45,6 +47,18 @@ def coats():
     return out
 
 
+def spotted(im, atlas, name):
+    """A pattern laid over it (`spots=<name>` in the coat's head: patterns.py, among the rares'; the body's atlas is taken as `tiger@`, with where each speck lies)."""
+    a, old = np.asarray(im).copy(), np.asarray(Image.open(atlas).convert('RGB'), float) / 255
+    v, low = old.max(-1), old.min(-1)
+    s = np.where(v > 0, (v - low) / np.maximum(v, 1e-6), 0)
+    r, g, b = old[..., 0], old[..., 1], old[..., 2]
+    d = np.maximum(v - low, 1e-6)
+    h = np.where(v == r, ((g - b) / d) % 6, np.where(v == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
+    a[..., :3] = patterned(a[..., :3].astype(float), (h, s, v), name, atlas.parent).clip(0, 255)
+    return Image.fromarray(a, 'RGBA')
+
+
 def paint(atlas, pairs):
     im = Image.open(atlas).convert('RGBA')
     if max(im.size) > 1024: im = im.resize((1024, 1024 * im.size[1] // im.size[0]), Image.LANCZOS)
@@ -67,7 +81,10 @@ def paint(atlas, pairs):
 
 if __name__ == '__main__':
     where, names = Path(sys.argv[1]), sys.argv[2:]
-    for n, (source, pairs, _) in coats().items():
+    for n, (source, pairs, more) in coats().items():
         if names and n not in names: continue
-        im = paint(where / f'{source}.webp', pairs)
+        own = next((w[8:] for w in more if w.startswith('painted=')), None)
+        im = Image.open(where / f'{own}_texture.png').convert('RGBA').resize((1024, 1024), Image.LANCZOS) if own else paint(where / f'{source}.webp', pairs)
+        for w in more:
+            if w.startswith('spots='): im = spotted(im, where / f'{source}.webp', w[6:])
         im.save(OUT / f'g-{n}.webp', quality=82, method=5)

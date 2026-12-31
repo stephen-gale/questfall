@@ -82,6 +82,36 @@ def cat(kind):
     return fn
 
 
+def leopard(P, N, C, v, s, h, B):
+    """The snow leopards' (campcoats): dark ovals thick on the back and head, wider apart down the flanks, none on belly, throat or paws."""
+    head = np.isin(B, ['Head']) | np.char.startswith(B, 'Ear')
+    tail = np.char.startswith(B, 'Tail')
+    keep = (head & (((v < .22) & (P[:, 1] < 1.0)) | ((s > .45) & ((h < 20) | (h > 330))))) | (~head & (P[:, 1] < .12) & (v < .25)) | (head & (P[:, 1] < .75) & (v < .5))
+    keep &= ~head | (P[:, 2] > P[head, 2].max() - .42)     # (not the tiger's bars on the cheeks)
+    y, up = P[:, 1], ss(-.5, .7, N[:, 1])
+    out = rgb('b4b8b0') * (1 - up[:, None]) + rgb('cccfc6') * up[:, None]
+    white = np.clip(ss(.42, .2, y) + ss(-.25, -.75, N[:, 1]) * (~tail) + (head & (P[:, 1] < .98)) * ss(.95, .8, y) * .9 + (np.char.startswith(B, 'Neck') & (N[:, 1] < -.1)) * .8, 0, 1)
+    out = mix(out, np.broadcast_to(rgb('f4f6f4'), C.shape), white)
+    ink, warp = rgb('38504c'), np.stack([grain(P, .1, e) - .5 for e in (1, 2, 3)], -1) * .05
+    long = P * np.array([1, 1, .72]) + warp                    # (drawn out along the body)
+    big, k = blots(long, .165, 3)
+    small, _ = blots(long, .11, 8)
+    fine, _ = blots(P * np.array([1, 1, .8]) + warp * .5, .075, 4)
+    back = (y + .12 * (grain(P, .13, 6) - .5) > 1.2) & (N[:, 1] > .25)
+    spots = np.where(head, ss(.5, .38, fine), np.where(tail, ss(.56, .44, small), np.where(back, ss(.52, .4, small), ss(.37 + .1 * k, .24 + .1 * k, big))))
+    out = mix(out, np.broadcast_to(ink, C.shape), spots * (1 - white) * .92)
+    x, z = np.abs(P[:, 0]), P[:, 2]
+    if head.any():                                             # (dark round the eyes and back over the cheeks)
+        e = head & keep & (y > .8) & (v < .3)
+        if e.any():
+            c = np.array([x[e].mean(), y[e].mean(), z[e].mean()])
+            d = np.linalg.norm((np.stack([x, y, z], -1) - c) / (.1, .07, .2), axis=-1)
+            out = mix(out, np.broadcast_to(ink, C.shape), head * ss(1.1, .5, d) * .75)
+    claws = ~head & keep
+    out = out * (.9 + .12 * up)[:, None]
+    return np.where(claws[:, None], C * np.array([.8, 1.05, 1.15]), np.where(keep[:, None], C, out))
+
+
 # ---- Ravagers ----
 def ravager(shell, brow, belly, flank, blade, tip, spine):
     def fn(P, N, C, v, s, h, B):
@@ -204,6 +234,7 @@ def serpent(back, belly, lead, web, crest, tips=None):
 
 
 PATTERNS = {
+    'leopard': ('tiger', leopard),
     'loquenahak': ('tiger', cat('loque')), 'duskstalker': ('tiger', cat('dusk')),
     #                                      shell     brow      belly     flank     blade     its tip   spines
     'deathstrike': ('ravager', ravager('3c1c68', '5c3098', '5c1828', 'b02c34', '6c2c84', '54101c', '5c2488')),

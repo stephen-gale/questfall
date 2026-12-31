@@ -1,4 +1,4 @@
-# <coat> <body> [ghost] [glow=<what burns on it>] | <its colour>><the picture's> ... (paint.py)
+# <coat> <body> [ghost] [glow=<what burns on it>] [painted=<a coat painted with the body, in <dir> as <it>_texture.png: its source on questfall-models, mobs/<body>/>] [spots=<a pattern of rares/patterns.py>] | <its colour>><the picture's> ... (paint.py)
 lightningsentry airelemental | 3f4450>746e80 5b6272>ededf1 242730>343739 828b9a>a0a5ae 3f3429>6d6e67 786143>f687da
 stormingvortex airelemental | 3f4450>774a2e 5b6272>ae683e 242730>453026 828b9a>dfa47d 3f3429>ffebc4 786143>ffebc4
 ravenswoodleafbeard tendris | 373929>3f3d31 52543f>242718 1d1f14>1a1a13 727256>6d6e55 36431e>3d4326 597027>3d4326
@@ -64,7 +64,7 @@ mudsnoutshaman gnollmystic | 281e14>281e14 655b3b>6a3c20 513223>5a2e1c 8e6e53>6a
 shadowsworncultist goblincaster | 4b291a>6a1c14 6c9631>78902c 292a30>2c2018 cfcbab>cfcbab 74603f>8a3820 95673b>95673b dfbd61>dfbd61 c2531a>c2531a
 runeforgedsentry runeconstruct | 383530>191615 4c4941>2e2723 848874>453229 646658>191615 52bafa>386fa7
 ragereavergolem wargolem | 9b4726>5a3030 5c281c>744440 441d1a>40222c 79361f>8a5a4c 2a1314>8a2858 d08846>9a7a60 ab4774>8a3a60
-shadowsprite homunculus | b690d3>4d9ca4 44245d>274146 7c4e97>966e4d 3f313b>4a3e32 afa3a7>4a3e32
+shadowsprite grell painted=grell-blue |
 scarlettrackinghound hyena | b16930>672a25 261d1b>1f1518 5a371f>3e1b1e 9b7958>635055 481517>3e1b1e
 onslaughtbloodhound hyena | b16930>5e4a45 261d1b>221e20 5a371f>4f4b4a 9b7958>928c87 481517>3a2b2b
 dragonflayerhuntinghound hyena | b16930>5e4b44 261d1b>231f20 5a371f>4f4c4b 9b7958>918c88 481517>3b2b2c
@@ -113,8 +113,8 @@ deathsheadgeomancer earthcaller | 191215>2c7a68 372733>4a3030 3a3230>8a1c18 7465
 witheredwarrior ramtusk | 191718>3a5878 4f3028>4a6a88 956e65>8c8c94 7a4024>2c4460 22110c>b09040 6b686c>6b686c 53543d>53543d cab59f>c8a050
 razorfenbattleguard jargba | 16100f>c09a38 242535>2c2820 686568>8a6c50 58271d>9a7c28 381a17>6a5018 53533c>53533c c7b39c>d8c890 9e613c>9e613c
 razorfenwarrior ramtusk | 191718>7a4828 4f3028>4f3028 956e65>a86050 7a4024>5a3020 22110c>a07850 6b686c>6b686c 53543d>53543d cab59f>d8c0a0
-bladespireraptor raptor | 953ea2>623f1a c297b1>4e2b28 662d71>4e2b28 235a7f>311f17 482b3b>311f17 198180>a7762e
-drakkarigutripper raptor | 953ea2>2f3937 c297b1>699a41 662d71>2f3937 235a7f>48672e 482b3b>293a1d 198180>699a41
+bladespireraptor outlandraptor painted=outlandraptor |
+drakkarigutripper outlandraptor painted=outlandraptor-green |
 scionofstorm stormrevenant | 7c8aa4>455270 49556d>494e5d 2a3141>252933 a9b6cb>818c9f d9e2ee>494e5d 646b75>252933
 icetouchedearthrager stonerevenant | 1f233b>483f3c 8e9cc6>637090 5f6ba1>393e6a 4c536f>483f3c cad4e8>606a71 775a42>483f3c
 overmineflayer rockflayer | 6f7485>21241f 302b2c>21241f c0aa95>515741 707de4>ccb0ed beb3eb>93c5d0 49588c>51626e
@@ -152,7 +152,6 @@ famishedscourgetroll servantdrakuru | 121322>1c1922 5c8b97>54596f 2c2423>492e35 
 risendrakkariwarrior servantdrakuru | 121322>382c35 5c8b97>8ca991 2c2423>382c35 393a6d>5b5e57 496484>5b5e57 b38c68>a07056
 diseaseddrakkari servantdrakuru | 121322>201515 5c8b97>555436 2c2423>413326 393a6d>36171a 496484>555436 b38c68>5f3020
 negatonwarpmaster voidlord | 0e0a24>0e0a24 290e10>290e10 060411>3a1c78 8d4242>3c3c58 545155>545155 191147>181030 c1bec2>9898b8 542425>542425
-houndofculuthas immolthar | 2e3046>1b1c21 524a42>1b1c21 ad9e8a>55423e 84616d>55423e f3571e>8a473e be3c46>8a473e
 dragonflayerseer vrykulmaiden | 291a12>291a12 593622>7a5034 834c28>5a3c28 d59a76>c09070 bc873e>6a5040 a68969>a07850 4e5258>4e5258 8f969e>8f969e
 dragonflayerheartsplitter vrykul | 462e1f>4a3a24 b39874>5a4030 734f32>3a2a20 a9673e>c09070 612d13>3a2a22 1d140d>1d140d 3c434f>3c434f 80858d>80858d
 warpchaser warpstalker | 213658>22221e 5995b9>437165 3a6d99>373d2e 404986>4b3d30 96bac4>314a42
@@ -282,7 +281,6 @@ galakwindchaser centaurcaster | 473132>271b1c 1f151f>271b1c a07e47>93825f 836f70
 fledglingchimaera chimaera | 111116>22201f 5c2515>613d23 de9e45>b68139 341c14>613d23 8e8268>92806b 6d512f>886033 955021>886033
 chillwindravager chimaera | 111116>172124 5c2515>46504e de9e45>d0cdbf 341c14>112a3e 8e8268>8a897f 6d512f>8a897f 955021>748c95
 decrepitclefthoof clefthoof | 2d1f18>161211 483022>2c1f1c 6d4b34>3d302c 7e6c5b>161211 504239>161211 ab9b7c>161211
-cataclysmhound corehound | 463a3b>1f2028 a5461d>624c51 7a4b35>3c352f c53f11>663530 f37c19>3c352f fede5b>a59d96 fdac34>a59d96
 siltcrawler crab | c3c5b4>f7f1db 378781>699d87 7d5b28>504225 727f65>323c2b baa9b7>968872 b08c4a>90703c 3e373e>504225
 spinedcrawler crab | c3c5b4>baaf9c 378781>7b7d71 7d5b28>78654e 727f65>78654e baa9b7>baaf9c b08c4a>aa906c 3e373e>423c2d
 tidecrawler crab | c3c5b4>232732 378781>425d7e 7d5b28>696971 727f65>3b5662 baa9b7>18233c b08c4a>696971 3e373e>18233c
@@ -363,7 +361,7 @@ crystallinefrayer frayer | 5d6a43>438981 35882e>6ddbcd 3a41bf>6fbbc0 91ace9>def5
 crystallineicegiant giant | a6a7b0>70cadc 506d23>dceef4 848491>4aa4bc 669025>eef8fa 83b82b>f4fcff 4a4a52>2c6c84 c9e864>e3f4f3
 moonstalker tiger | de6718>343540 261915>1a1b22 eae5d9>8e9099 dd8e42>5a5b66 beb8ae>1a1b22 81421a>5a5b66 cdaa7b>1a1b22
 nightsaber tiger | de6718>2d2220 261915>1a1615 eae5d9>3f3632 dd8e42>7b7068 beb8ae>1a1615 81421a>5a504a cdaa7b>a4998b
-snowleopard tiger | de6718>a5aba8 261915>606564 eae5d9>f1f1ed dd8e42>ced3cf beb8ae>eff2eb 81421a>838886 cdaa7b>eff2eb
+snowleopard tiger spots=leopard | de6718>a5aba8 261915>606564 eae5d9>f1f1ed dd8e42>ced3cf beb8ae>eff2eb 81421a>838886 cdaa7b>eff2eb
 savagecavebeast boglurker | 1d2210>211611 31381a>3e291b 853c6a>67442d a94b87>804138 d18eb8>a27654 35112a>4c2520 893c45>804138
 underbogcolossus fungalgiant | 342841>171515 5369a4>4c5439 466f72>607246 82489b>362a2c 2c484d>2d3020 73a2d7>85a462 b2d3d1>bdbda3
 blackwoodwarrior furbolg | 392513>13110e 573c20>13110e 73502d>563e22 a78556>886a36 1a2d3c>13110e b1a995>c8b49b 376e7e>2a6b45
@@ -401,7 +399,6 @@ shadowhidewarrior gnollbrute | 98694c>6ab0c0 17202b>272e31 6d2a14>5a3418 ba5a2c>
 woodpawmystic gnollmystic | 866d58>464643 291c15>1b181c 695d3e>5f604a 523324>464643 bcac95>2b281e 223214>2b281e 7e9744>a29f85
 redridgemystic gnollmystic | 866d58>3c1615 291c15>1e1514 695d3e>6b5945 523324>702b25 bcac95>c8b18c 223214>1e1514 7e9744>ad6936
 irradiatedmechanotank gnometank | 2e2f36>4a4a4c 62676f>8c8c8a 538f2b>d05a20 325c1f>9a3c14 c87b2b>ffb358 7c461b>b55630 f6d274>ddd8c3
-goblinsapper goblin | 6e4628>1d1f1d 32201a>1d1f1d 7ba838>74aa62 cea446>444845 d8ceaf>444845 517625>3f5b36 77777e>1d1f1d
 goblinengineer goblin | 6e4628>9a2420 32201a>392522 7ba838>8aa830 cea446>c8b8a4 d8ceaf>9b8a7d 517625>5c7a1c 77777e>191411
 goblinsiegeengineer goblin | 6e4628>30383c 32201a>20262a 7ba838>a0a030 cea446>485054 d8ceaf>575957 517625>707420 77777e>303332
 venturecologger goblin | 6e4628>503820 32201a>2d2016 7ba838>58a02c cea446>d88c18 d8ceaf>2d2016 517625>3c701c 77777e>2d2016
@@ -448,10 +445,9 @@ pesterhidehyena hyena | bb7034>713e47 241d1b>211923 894e25>413742 4a2f1d>413742 
 starvingsnickerfang hyena | bb7034>8f867e 241d1b>1c1b19 894e25>6c6661 4a2f1d>35322f 9c7a58>504b47 481517>35322f
 hecklefanghyena hyena | bb7034>836d36 241d1b>1f1d17 894e25>5a4723 4a2f1d>342c1c 9c7a58>565146 481517>342c1c
 frozenelemental rockelemental | 826d58>898f97 514437>34373b ab9479>adb6c0 4b4d53>565b5f f8b54c>e0e9f4 924719>707d7f
-poisonsprite imp | 3e3a37>655b24 67615b>a73c1b 968f87>9b8732 251a16>3f3019 551418>5f2613 f4edd3>d0c449 b6a57e>d0c449
-vilefamiliar imp | 3e3a37>1c4e69 67615b>386266 968f87>4fa5af 251a16>1e2e32 551418>1e2e32 f4edd3>896143 b6a57e>896143
-wildgrell imp | 3e3a37>2c1717 67615b>8e4114 968f87>c45518 251a16>3f100d 551418>611c0f f4edd3>c45518 b6a57e>df9b2c
-grell imp | 3e3a37>974423 67615b>815622 968f87>d7762a 251a16>56291a 551418>56291a f4edd3>f4bf48 b6a57e>d7762a
+poisonsprite grell painted=grell-pale |
+vilefamiliar grell painted=grell-blue |
+wildgrell grell painted=grell-red |
 ironrunesmith irondwarf | 1a1513>1a191b 674831>373433 3b3a3f>211f2e 666569>211f2e 8a888c>1a191b 38261a>373433 8ed9f7>264d89
 stormforgedgiant irongiant | 33384a>1f2130 1f232e>17171b 6f685d>5a5850 42403c>2b2c2c 1c1917>17171b 968e7f>6a6860 47bef7>182d5c
 ironruneshaper ironrunner | 1b1513>1a191b 603d26>373433 777579>211f2e 39271b>211f2e 9e6237>656055 414044>1a191b 7fd1f6>264d89
@@ -655,7 +651,6 @@ dragonflayerhuscarl vrykul | ad936f>2f1f1a 573a25>2f1f1a 2a1d16>1d1715 653318>61
 brunnhildarchallenger vrykulmaiden | 2e1d13>16191c 6f4629>343e4c cc9a76>4a90cc ad7938>5a6878 8f959d>4a535b 4e5257>4a535b 822b20>3c526d
 dragonflayerrunecaster vrykulseer | bf9565>433523 9a7149>44261a 84807f>1d1611 63442a>2c1e13 3f291c>2c1e13 1f1711>1d1611 87d4fe>1d1611
 mjordinwatermagus vrykulseer | bf9565>6f5632 9a7149>1e2a50 84807f>1a1714 63442a>202c54 3f291c>161e3c 1f1711>1a1714 87d4fe>22222a
-scourgebeakfleshripper vulture | 121316>22201a 161921>302e20 212531>47453a 363b4c>797765 91331b>8e8a65 563327>4d482d a59980>8e8a65
 heavywargolem wargolem | 4f221b>371e20 913f22>4f2a2d 6f311e>4f2a2d 2f1516>201415 b96939>715048 db9c4d>c28b74
 ridgespinestalker spider | 1e2034>251f1c 17141c>251f1c 434366>531b10 d61e1a>772711 95847d>f6ca3f 473839>443727 872124>772711
 livingmojo waterelemental | 176b80>5c2ea7 093b56>451a73 45a6ab>524460 916b29>a5804c c5ebe9>c9d3de 705624>a5804c d2a84b>a5804c

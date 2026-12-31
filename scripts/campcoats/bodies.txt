@@ -94,7 +94,7 @@ blackrockdepths wargolem ragereavergolem  # Ragereaver Golem 8177
 darkshore rockelemental wargolem_stone  # Stone Behemoth 473
 crater rockelemental wargolem_stone  # Stone Guardian 8395
 uldaman rockelemental wargolem_stone  # Stone Steward 2234
-teldrassil voidwalker shadowsprite  # Shadow Sprite 6809
+teldrassil voidwalker shadowsprite/imp  # Shadow Sprite 6809
 scarletlibrary wolf scarlettrackinghound  # Scarlet Tracking Hound 2709
 scarletarmoury wolf scarlettrackinghound  # Scarlet Tracking Hound 2709
 enclave warhound scarlettrackinghound  # Scarlet Hound 2709
@@ -161,9 +161,9 @@ razorfendowns quilboar deathsheadgeomancer  # Death's Head Geomancer 6100
 razorfendowns zombie witheredwarrior@2.4  # Withered Warrior 11386
 thousandneedles quilboar razorfenbattleguard@2.5  # Razorfen Battleguard 6108
 razorfenkraul quilboar razorfenwarrior@2.5  # Razorfen Warrior 6109
-bladesedge raptor bladespireraptor  # Bladespire Raptor 19758
-netherstorm raptor bladespireraptor  # Scythetooth Raptor 19758
-draktharon velociraptor drakkarigutripper  # Drakkari Gutripper 19734
+bladesedge raptor bladespireraptor/raptor  # Bladespire Raptor 19758
+netherstorm raptor bladespireraptor/raptor  # Scythetooth Raptor 19758
+draktharon velociraptor drakkarigutripper/velociraptor  # Drakkari Gutripper 19734
 stormpeaks airelemental scionofstorm  # Scion of Storm 26380
 zuldrak iceelemental icetouchedearthrager  # Icetouched Earthrager 26177
 icecrown waterelemental waterterror  # Water Terror 27210
@@ -222,7 +222,7 @@ draktharon mossflayer risendrakkariwarrior  # Risen Drakkari Warrior 27058
 grizzly drakkari diseaseddrakkari  # Diseased Drakkari 26858
 sunwell voidwraith voidsentinel/voidwalker  # Void Sentinel 23372
 arcatraz voidwraith negatonwarpmaster/voidwalker  # Negaton Warp-Master 19952
-netherstorm felhound houndofculuthas@3.0  # Hound of Culuthas 19293
+netherstorm felhound voidterror@3.0/felhound  # Hound of Culuthas 19293
 utgardepinnacle vrykulseer dragonflayerseer  # Dragonflayer Seer 25657
 utgardekeep vrykulmaiden dragonflayerheartsplitter  # Dragonflayer Heartsplitter 22299
 netherstorm warpstalker warpchaser  # Warp Chaser 19979
@@ -501,7 +501,7 @@ cove chimaera fledglingchimaera  # Mistwing Rogue 12682
 snow chimaera chillwindravager  # Chillwind Ravager 10809
 howlingfjord chimaera chillwindravager  # Frostwing Chimaera 10808
 terokkar clefthoof decrepitclefthoof  # Decrepit Clefthoof 19582
-sunwell corehound cataclysmhound  # Cataclysm Hound 14173
+sunwell corehound voidterror/felhound  # Cataclysm Hound 14173
 swamp crab siltcrawler  # Silt Crawler 9571
 azuremyst crab siltcrawler  # Skittering Crawler 641
 moonwood crab spinedcrawler  # Spined Crawler 1001
@@ -695,7 +695,7 @@ redridge gnollmystic redridgemystic  # Redridge Mystic 10789
 silverpine gnollmystic woodpawmystic  # Rot Hide Mystic 10854
 ghostlands gnollmystic woodpawmystic  # Blackpaw Shaman 10854
 gnomeregan gnometank irradiatedmechanotank  # Irradiated Mechano-Tank 29115
-stormpeaks goblin goblinsapper  # Goblin Sapper 26250
+stormpeaks goblin goblinsapper/goblin  # Goblin Sapper 26250
 cave goblin goblinengineer  # Goblin Engineer 7109
 borean goblin goblinsiegeengineer  # Goblin Siege Engineer 23044
 canyons goblin venturecologger  # Venture Co. Logger 7228
@@ -752,12 +752,12 @@ borean iceelemental frozenelemental  # Frozen Elemental 22249
 dragonblight iceelemental frozenelemental  # Crystalline Ice Elemental 23349
 grizzly iceelemental frozenelemental  # Iceshard Elemental 22249
 ulduar iceelemental frozenelemental  # Winter Rumbler 23348
-maraudon imp poisonsprite  # Poison Sprite 2452
-durotar imp vilefamiliar  # Vile Familiar 1185
-darkshore imp wildgrell  # Wild Grell 1015
-diremauleast imp wildgrell  # Wildspawn Imp 911
-teldrassil imp grell  # Grell 6806
-zulgurub imp grell  # Mad Servant 6811
+maraudon imp poisonsprite/imp  # Poison Sprite 2452
+durotar imp vilefamiliar/imp  # Vile Familiar 1185
+darkshore imp wildgrell/imp  # Wild Grell 1015
+diremauleast imp wildgrell/imp  # Wildspawn Imp 911
+teldrassil imp grell/imp  # Grell 6806
+zulgurub imp grell/imp  # Mad Servant 6811
 grizzly irondwarf ironrunesmith  # Iron Rune-Smith 25748
 hallsofstone irondwarf ironrunesmith  # Dark Rune Warrior 25994
 hallsoflightning irondwarf ironrunesmith  # Stormforged Tactician 25759
@@ -1093,7 +1093,8 @@ desolace vulture dreadripper  # Dread Swoop 1192
 westfall vulture saltflatsscavenger  # Fleshripper 2305
 lochmodan vulture saltflatsscavenger  # Mountain Buzzard 410
 thousandneedles vulture saltflatsscavenger  # Salt Flats Vulture 10825
-icecrown vulture scourgebeakfleshripper  # Scourgebeak Fleshripper 26255
+borean stag caribou/stag  # Marsh Caribou 15903
+icecrown vulture undeadeagle/vulture  # Scourgebeak Fleshripper 26255
 searinggorge wargolem heavywargolem  # Heavy War Golem 10801
 bladesedge warpstalker ridgespinestalker  # Ridgespine Stalker 19785
 gundrak waterelemental livingmojo  # Living Mojo 27029
