@@ -3,6 +3,7 @@ TEAL, PUR = 'steel:1a6a74', 'cloth:4a3a86'
 with suit('plate21', 'knight'):   # Outrunner's
     SC = dict(pat=[('scales', 9)])
     with chest():
+        P2('~120,-5! 200,-5! 200,48! 160,44 132,30 122,14', 'leather:2c241f', t=1, b=1)   # the shirt up the back of the neck, or it gapes
         P('-64,2 64,2 104,40 200,58 200,122 -200,122 -200,58 -104,40', 'leather:382f74', t=3, b=3, **SC)
         for y in (62, 92): P(f'~-40,{y} -28,{y+3}! -28,{y+20} -20,{y+16} -14,{y+23} -7,{y+17} 0,{y+24} 7,{y+17} 14,{y+23} 20,{y+16} 28,{y+20} 28,{y+3}! 40,{y}! 0,{y-3}', 'cloth:b9b0dc', t=4, b=2, pat=('ribs', 5))
         P2('38,0 62,0 70,40 66,56 46,56 44,38', TEAL, t=6, b=4); P('-46,24 46,24 48,36 -48,36', TEAL, t=7, b=4)

@@ -12,6 +12,7 @@ import { coat, dress, setsWorn } from './gearLook';
 import { wearFacial, type Facial } from './facial';
 import { FACIAL } from './facialStyles';
 import { HAIRSTYLES, HORNS } from './hairStyles';
+import { drape } from './drape';
 import { dressHair, dressHorns, type Style as Hairdo } from './hairdo';
 import { hatted } from './hats';
 import { cutHair, type Cut } from './locks';
@@ -104,6 +105,7 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
     if (p.hair !== undefined || p.skin !== undefined || p.eyes !== undefined) dyed(f, p, false, true);
     if (p.cut) cutHair(f, p.cut);
     if (p.hat) hatted(f, p.hat);
+    drape(f);
     if (p.beard) void wearBeard(f.body, p.beard, p.beardhair ?? p.hair).then(show); else show();
   };
   const show = () => {

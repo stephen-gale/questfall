@@ -30,7 +30,7 @@ export class Meteors {
       this.p.copy(RAIN.from).multiplyScalar(Math.max(0, t) / RAIN.drop); this.p.x += x; this.p.y += 0.4; this.p.z += z;
       this.fx.comets.put(this.p, this.down, 0.6, 0xff6a10, 0xffe9a8, 5.5);
     };
-    for (const sh of shots) if (sh.fall !== undefined) put(sh.pos.x, sh.pos.z, sh.fall);
+    for (const sh of shots) if (sh.fall !== undefined && !sh.direct) put(sh.pos.x, sh.pos.z, sh.fall);
     if (this.strays.length) this.strays = this.strays.filter(o => {
       if ((o.t -= dt) > 0) { put(o.x, o.z, o.t); return true; }
       this.fx.sparksAt(this.p.set(o.x, 0.3, o.z), UP, 5, 0xff5a10); this.fx.smoke.puff(o.x, o.z, 0.2, 1, 0x4a3a32, { size: 0.9, up: 1.2, alpha: 0.4 });
