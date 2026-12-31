@@ -146,6 +146,13 @@ export const HELMS: Record<string, string> = {
   cloth220: '', cloth221: '', cloth222: '', cloth223: '', cloth224: '', cloth225: '', cloth226: '', cloth227: 'hen', cloth228: 'he', cloth229: '', cloth230: 'n', cloth231: 'he', cloth232: 'he',
   cloth240: 'hen', cloth241: 'hen', cloth242: '', cloth243: 'hen', cloth244: '', cloth245: 'hen', cloth246: 'hen', cloth247: 'hen', cloth248: 'hen', cloth249: 'hen', cloth250: 'hen', cloth251: 'he', cloth252: 'hen',
   cloth260: 'hen', cloth261: 'hen', cloth262: 'hen', cloth263: '', cloth264: 'e', cloth265: 'hen', cloth266: 'he', cloth267: 'hen', cloth268: 'hen', cloth269: 'hen', cloth270: 'hen', cloth271: 'hn', cloth272: 'hen',
+  // (people's: villains, champions and crews, scripts/villains/people.txt, foePeople.ts)
+  plate320: '', plate341: '', plate343: '', plate344: 'he', plate346: 'hen', plate347: '', plate380: 'he', plate400: '', plate440: 'e', plate441: '', plate442: 'hen', plate443: '', plate444: '', plate445: 'hen', plate446: 'hen', plate447: 'he',
+  plate449: 'he', plate450: '', plate451: '', plate460: '', plate461: 'h', plate483: 'h', plate500: 'hn', plate501: 'hn', plate502: 'hn', plate543: 'he', plate544: 'he', plate541: '', plate545: 'he', leather300: 'n', leather308: '', leather309: '', leather310: '',
+  leather327: '', leather380: '', leather440: 'n', leather441: 'n', leather462: '', leather463: '', leather464: '', leather465: '', leather466: 'h', leather468: '', leather484: 'he', leather520: 'hn', leather521: 'h', leather522: 'h', leather541: 'he', leather542: '', cloth322: '',
+  cloth342: '', cloth361: '', cloth364: 'he', cloth365: '', cloth382: 'h', cloth383: '', cloth385: 'he', cloth386: '', cloth387: '', cloth390: 'he', cloth401: '', cloth404: '', cloth405: '', cloth420: 'n', cloth421: 'n', cloth422: 'n',
+  cloth425: 'hen', cloth426: '', cloth427: '', cloth428: 'h', cloth430: 'hen', cloth440: '', cloth441: '', cloth460: '', cloth461: '', cloth480: 'n', cloth481: 'n', cloth500: 'h', cloth520: 'en', cloth521: 'en', cloth522: 'hen', cloth523: 'hen',
+  cloth541: 'he',
 };
 
 /** Which pieces of each class's own sets the tailor has drawn after WoW's (scripts/suits/suits_set_*.py), by tier (SETS in loot.ts): a letter

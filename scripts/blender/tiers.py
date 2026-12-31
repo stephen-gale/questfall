@@ -13,7 +13,7 @@ import gnollkit as K
 from tierkit import Kit, Swatches
 import tier2
 SETS = dict(tier2.SETS)
-for m in ('tier0', 'tier25', 'tier3', 'tier4', 'tier5', 'tier6', 'tier7', 'tier8', 'tier9', 'tier9horde', 'crews', 'tier10', 'dread', 'iconic', 'iconic2'):
+for m in ('tier0', 'tier25', 'tier3', 'tier4', 'tier5', 'tier6', 'tier7', 'tier8', 'tier9', 'tier10', 'dread', 'iconic', 'iconic2'):
     try: SETS.update(__import__(m).SETS)
     except ModuleNotFoundError as e:
         if e.name != m: raise

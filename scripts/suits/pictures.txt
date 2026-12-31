@@ -2256,3 +2256,168 @@ plate | set plate252 | hands | Scourgelord Gauntlets | worn 64593
 plate | set plate252 | waist | Scourgelord Girdle | style
 plate | set plate252 | legs | Scourgelord Legplates | style
 plate | set plate252 | feet | Scourgelord Sabatons | style
+# People's own clothes (scripts/villains/people.txt, foes.txt): each sheet, who wears it, and WoW's model of the first of them, turned right round.
+cloth | people cloth300 | all | Kenata Dabyrie | npc 4025
+cloth | people cloth320 | all | Magistrate Burnside | npc 3637
+cloth | people cloth321 | all | Clerk Horrace Whitesteed | npc 3644
+cloth | people cloth322 | all | Squeeg Idolhunter | npc 22025
+cloth | people cloth323 | all | Mercutio Filthgorger | npc 11830
+cloth | people cloth340 | all | Nancy Vishas | npc 2047
+cloth | people cloth341 | all | Bishop Street | npc 24459
+cloth | people cloth342 | all | Captain Hartford | npc 26306
+cloth | people cloth343 | all | Archbishop Landgren | npc 26326
+cloth | people cloth360 | all | Surveyor Candress, Lisaile Fireweaver | npc 16249
+cloth | people cloth361 | all | Morbent Fel | npc 4272
+cloth | people cloth362 | all | Sarilus Foulborne | npc 3842
+cloth | people cloth363 | all | Rageclaw, Morganth | npc 6231
+cloth | people cloth364 | all | Balgaras the Foul | npc 1398
+cloth | people cloth365 | all | Rageclaw | npc 6231
+cloth | people cloth366 | all | Surena Caledon | npc 3321
+cloth | people cloth367 | all | Athrikus Narassin, Sarilus Foulborne | npc 4413
+cloth | people cloth368 | all | Anaya Dawnrunner | npc 1937
+cloth | people cloth369 | all | Ilkrud Magthrull | npc 2532
+cloth | people cloth370 | all | Taneel Darkwood | npc 4166
+cloth | people cloth371 | all | Yarrog Baneshadow | npc 1876
+cloth | people cloth372 | all | Marez Cowl | npc 4031
+cloth | people cloth373 | all | Hitah'ya the Keeper | npc 10659
+cloth | people cloth380 | all | Tyranis Malem | npc 3790
+cloth | people cloth381 | all | Jugkar Grim'rod, Twilight Keeper Havunth, Lady Sevine | npc 4696
+cloth | people cloth382 | all | Twilight Keeper Havunth | npc 11798
+cloth | people cloth383 | all | Trade Master Kovic | npc 7795
+cloth | people cloth384 | all | Lady Sevine | npc 6768
+cloth | people cloth385 | all | Twilight Keeper Mayna, Giselda the Crone | npc 15328
+cloth | people cloth386 | all | Twilight Prophet | npc 15373
+cloth | people cloth387 | all | Magus Rimtori | npc 18986
+cloth | people cloth388 | all | Arch Mage Xintor | npc 16522
+cloth | people cloth389 | all | Battle-Mage Dathric | npc 18971
+cloth | people cloth390 | all | Shadow Lord Fel'dan | npc 10198
+cloth | people cloth391 | all | Ambassador Malcin | npc 12909
+cloth | people cloth400 | all | Spellbinder Maryana | npc 19019
+cloth | people cloth401 | all | Spellreaver Marathelle | npc 19119
+cloth | people cloth402 | all | Summoner Kanthin | npc 19084
+cloth | people cloth403 | all | Shadowlord Deathwail | npc 20699
+cloth | people cloth404 | all | Grillok "Darkeye" | npc 19346
+cloth | people cloth405 | all | Chancellor Bloodleaf | npc 20702
+cloth | people cloth420 | all | Necro Overlord Mezhen, Necrolord X'avius | npc 16309
+cloth | people cloth421 | all | Necrolord Horus | npc 24084
+cloth | people cloth422 | all | Necrolord Amarion | npc 23276
+cloth | people cloth423 | all | Inquisitor Caleras | npc 23331
+cloth | people cloth424 | all | Captain Emmy Malin | npc 24024
+cloth | people cloth425 | all | Rothin the Decaying | npc 24580
+cloth | people cloth426 | all | Lieutenant Ta'zinni | npc 24046
+cloth | people cloth427 | all | Prince Navarius | npc 26574
+cloth | people cloth428 | all | Overseer Faedris | npc 27851
+cloth | people cloth430 | all | Overseer Jhaeqon, Overseer Veraj | npc 27884
+cloth | people cloth440 | all | Magregan Deepshadow | npc 4938
+cloth | people cloth441 | all | Overseer Maltorius | npc 14665
+cloth | people cloth460 | all | Gerenzo Wrenchwhistle | npc 3885
+cloth | people cloth461 | all | Captain Stillwater | npc 4873
+cloth | people cloth480 | all | Mogh the Undying | npc 4633
+cloth | people cloth481 | all | Nezzliok the Dire | npc 4584
+leather | people leather300 | all | Garrick Padfoot | npc 2073
+leather | people leather301 | all | Morgan the Collector | npc 2074
+leather | people leather302 | all | Valdred Moray | npc 3555
+leather | people leather303 | all | Fardel Dabyrie | npc 4021
+leather | people leather304 | all | Dalin Forgewright | npc 3981
+leather | people leather305 | all | Stalvan Mistmantle | npc 1562
+leather | people leather306 | all | Shade of Elura | npc 4958
+leather | people leather307 | all | Marcel Dabyrie | npc 4024
+leather | people leather308 | all | Farmer Ray | npc 3614
+leather | people leather309 | all | Farmer Getz | npc 3620
+leather | people leather310 | all | Rhonsus | npc 19602
+leather | people leather311 | all | Farmer Kalaba | npc 3630
+leather | people leather320 | all | Foreman Bonds | npc 3635
+leather | people leather321 | all | Miner Hackett | npc 3645
+leather | people leather322 | all | Ricter | npc 1838
+leather | people leather323 | all | Dermot | npc 1829
+leather | people leather324 | all | Kegan Darkmar | npc 1831
+leather | people leather325 | all | Alina | npc 1828
+leather | people leather326 | all | Baron Vardus | npc 1827
+leather | people leather327 | all | Mayor Quimby | npc 103
+leather | people leather328 | all | Jailor Borhuin | npc 1830
+leather | people leather329 | all | Harold Lane | npc 23389
+leather | people leather380 | all | Twilight Marauder Morna | npc 15551
+leather | people leather420 | all | Overseer Savryn | npc 27888
+leather | people leather440 | all | Lord Falconcrest | npc 3985
+leather | people leather441 | all | Otto | npc 3971
+leather | people leather460 | all | Uthil Mooncall | npc 4165
+leather | people leather461 | all | Mavoris Cloudsbreak | npc 4163
+leather | people leather462 | all | Theras | npc 20124
+leather | people leather463 | all | Varedis | npc 20130
+leather | people leather464 | all | Alandien | npc 20126
+leather | people leather465 | all | First Mate Snellig | npc 3512
+leather | people leather466 | all | Captain Halyndor | npc 3494
+leather | people leather467 | all | Karen "I Don't Caribou" the Culler | npc 23388
+leather | people leather468 | all | Netharel | npc 20122
+leather | people leather480 | all | Spearcrafter Otembe | npc 16425
+leather | people leather481 | all | Tazan | npc 5236
+leather | people leather482 | all | Grik'nir the Cold | npc 27505
+leather | people leather483 | all | Vejrek | npc 27506
+leather | people leather484 | all | Vladek | npc 23825
+plate | people plate320 | all | Prospector Khazgorm | npc 1400
+plate | people plate340 | all | Captain Perrine, Captain Vachon, Captain Melrache, Cavalier Durgen | npc 1738
+plate | people plate341 | all | Meven Korgal | npc 3531
+plate | people plate342 | all | Cavalier Durgen | npc 11459
+plate | people plate343 | all | Huntsman Radley | npc 11462
+plate | people plate344 | all | Torturer LeCraft | npc 24412
+plate | people plate345 | all | Blacksmith Goodman | npc 24435
+plate | people plate346 | all | Onslaught Commander Iustus | npc 24556
+plate | people plate347 | all | Captain Brightwater | npc 24681
+plate | people plate348 | all | Captain Olster | npc 21940
+plate | people plate349 | all | Lieutenant Benedict | npc 1276
+plate | people plate380 | all | Twilight Keeper Exeter | npc 11793
+plate | people plate381 | all | Vyral the Vile | npc 15411
+plate | people plate400 | all | Ruul the Darkener | npc 20218
+plate | people plate401 | all | Force-Commander Gorax | npc 18686
+plate | people plate402 | all | Drillmaster Zurok | npc 18725
+plate | people plate403 | all | Smith Gorlunk | npc 20743
+plate | people plate404 | all | Warlord Morkh | npc 16484
+plate | people plate405 | all | Warboss Nekrogg | npc 18679
+plate | people plate406 | all | Captain Arathyn | npc 19111
+plate | people plate407 | all | Val'zareq the Conqueror | npc 20674
+plate | people plate408 | all | Worg Master Kruush | npc 19345
+plate | people plate420 | all | Vanthryn the Merciless, Luthion the Vile | npc 24880
+plate | people plate440 | all | Tharil'zun | npc 6043
+plate | people plate441 | all | Lord Aliden Perenolde | npc 1833
+plate | people plate442 | all | Colonel Kurzen | npc 637
+plate | people plate443 | all | Lieutenant Commander Thalvos | npc 16523
+plate | people plate444 | all | Captain Fairmount | npc 1855
+plate | people plate445 | all | Baelok, Rokir, Sapph | npc 27409
+plate | people plate446 | all | Rokir, Sapph | npc 27410
+plate | people plate447 | all | Orbaz Bloodbane | npc 25448
+plate | people plate448 | all | Kaw the Mammoth Destroyer | npc 23387
+plate | people plate449 | all | Sergeant Bonesnap | npc 24679
+plate | people plate450 | all | Sapph | npc 27411
+plate | people plate451 | all | Myzrael | npc 1165
+plate | people plate460 | all | Nagaz | npc 1836
+plate | people plate461 | all | Ana'thek the Cruel | npc 4634
+plate | people plate462 | all | Gan'zulah | npc 4582
+plate | people plate480 | all | Drak'aguul, Prophet of Rhunok | npc 24452
+plate | people plate481 | all | Warlord Zol'Maz | npc 27863
+plate | people plate482 | all | Grundig Darkcloud | npc 11791
+plate | people plate483 | all | Captain Zorna | npc 24683
+cloth | people cloth500 | all | Thrakgar, Broln Stouthorn | npc 29788
+cloth | people cloth520 | all | Ginselle Blightslinger | npc 29787
+cloth | people cloth521 | all | Vivienne Blackwhisper | npc 29791
+cloth | people cloth522 | all | Harkzog | npc 29792
+cloth | people cloth523 | all | Caiphus the Stern | npc 30000
+cloth | people cloth540 | all | Kor'kron Battle-Mage | npc 30744
+cloth | people cloth541 | all | Skybreaker Sorcerer | npc 30469
+leather | people leather520 | all | Maz'dinah | npc 29790
+leather | people leather521 | all | Ruj'kah | npc 29786
+leather | people leather540 | all | Kor'kron Axethrower | npc 30739
+leather | people leather541 | all | Skybreaker Rifleman | npc 30603
+leather | people leather542 | all | Wushoolay | npc 15269
+plate | people plate500 | all | Gorgrim Shadowcleave | npc 29782
+plate | people plate501 | all | Liandra Suncaller, Narrhok Steelbreaker, Kor'kron Sergeant | npc 29785
+plate | people plate502 | all | Liandra Suncaller, Malithas Brightblade | npc 29785
+plate | people plate540 | all | High Overlord Saurfang | npc 23033
+plate | people plate541 | all | Kor'kron Reaver | npc 27328
+plate | people plate542 | all | Kor'kron Sergeant | npc 30745
+plate | people plate543 | all | Muradin Bronzebeard | npc 30582
+plate | people plate544 | all | Skybreaker Marine | npc 30598
+plate | people plate545 | all | Skybreaker Sergeant | npc 30608
+leather | people leather522 | all | Birana Stormhoof, Erin Misthoof | worn 61201
+plate | people plate550 | chest | Tyrius Duskblade, Velanaa, Baelnor Lightbearer, Shocuul: their cloak | npc 29765
+leather | people leather550 | chest | Alyssia Moonstalker, Irieth Shadowstep and the two Druids: their cloak | npc 29765
+cloth | people cloth550 | chest | Noozle Whizzlestick, Anthar Forgemender, Brienna Nightfell, Saamul, Shaabad, Serissa Grimdabbler: their cloak | npc 29765

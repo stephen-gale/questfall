@@ -47,6 +47,10 @@ export function facialMade(face: THREE.SkinnedMesh | undefined, race: string, wo
     for (let i = 0; i < P.length / 3; i++) { v.fromArray(P, i * 3).applyMatrix4(by); m.pos.push(v.x, v.y, v.z); m.uv.push(...HAIR); const round = U[i * 2] * 0.2 / 0.16; m.run.push(Math.sin(round), Math.cos(round), U[i * 2 + 1] * 0.3, 3); }
     for (const i of I) m.index.push(first + i);
   }
+  if (race === 'dwarf' && !woman) { // (his chest's as deep as he is wide: what hangs below his chin lies over what he wears on it, not down inside)
+    const chin = spot([0, 38, 0])[1];
+    for (let i = 0; i < m.pos.length; i += 3) { const k = Math.min(1, Math.max(0, (chin + 0.02 - m.pos[i + 1]) / 0.14)); m.pos[i + 2] += 0.14 * k * k * (3 - 2 * k); }
+  }
   return m;
 }
 export function wearFacial(f: Figure, race: string, woman: boolean, style: Facial) {

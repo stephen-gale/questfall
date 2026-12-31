@@ -278,7 +278,7 @@ export function dress(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: S
   // Each plate piece shows its class's own set (leather or cloth on him shows only as the colours). No helm: his head
   // shows (a set's helm takes the place of his own helmet). No chest piece, or the Recruit's padded gambeson: no cape.
   const set = setOf(worn, 'plate', classOf(f, worn));
-  wearSet(f, 'plate', set, worn); unbelted(f, 'Knight_Body', (set.chest ?? 0) >= TAILORED.plate);
+  wearSet(f, 'plate', set, worn); unbelted(f, 'Knight_Body', (set.chest ?? 0) >= TAILORED.plate || !!f.body.userData.bareChest);
   const helm = f.body.getObjectByName('Knight_Helmet'), cape = f.body.getObjectByName('Knight_Cape');
   if (helm) helm.visible = !!worn.head && set.head === undefined;
   wearFace(f, 'plate', set.head, set.head === undefined && !!worn.head, !!worn.chest); // (his own helmet is a closed one)
@@ -425,7 +425,7 @@ function coatOf(cls: ClassId, like: THREE.Texture): THREE.Texture {
   return t;
 }
 /** A piece in other paint (a class's first set's colours, a boss's own piece's), or as it comes. */
-function coat(f: Figure, o: THREE.Object3D | THREE.Mesh[], paint?: (own: THREE.Texture, piece: THREE.Mesh[]) => THREE.Texture) {
+export function coat(f: Figure, o: THREE.Object3D | THREE.Mesh[], paint?: (own: THREE.Texture, piece: THREE.Mesh[]) => THREE.Texture) {
   const piece: THREE.Mesh[] = Array.isArray(o) ? o : []; if (!Array.isArray(o)) o.traverse(x => { const m = x as THREE.Mesh; if (m.isMesh && !Array.isArray(m.material)) piece.push(m); });
   for (const m of piece) {
     if (!paint && !m.userData.coat) continue;
@@ -654,7 +654,7 @@ function dressArcher(f: Figure, worn: Partial<Record<GearSlot, Item>>, style: St
   plainly(f, d);
   // Her helm is her set's (her own hood stays off). No chest piece: no cape.
   const set = setOf(worn, 'leather', classOf(f, worn));
-  wearSet(f, 'leather', set, worn); unbelted(f, 'Rogue_Body', (set.chest ?? 0) >= TAILORED.leather);
+  wearSet(f, 'leather', set, worn); unbelted(f, 'Rogue_Body', (set.chest ?? 0) >= TAILORED.leather || !!f.body.userData.bareChest);
   wearFace(f, 'leather', set.head);
   const hood = f.body.getObjectByName('Rogue_Head_Hooded'), head = f.body.getObjectByName('Rogue_Head'), cape = f.body.getObjectByName('Rogue_Cape');
   if (hood) hood.visible = false;
@@ -690,7 +690,7 @@ function dressMage(f: Figure, worn: Partial<Record<GearSlot, Item>>) {
   plainly(f, d);
   // Each cloth piece its class's own set (a set's helm in place of her own hat); no cape without a robe.
   const set = setOf(worn, 'cloth', classOf(f, worn));
-  wearSet(f, 'cloth', set, worn); unbelted(f, 'Mage_Body', (set.chest ?? 0) >= TAILORED.cloth);
+  wearSet(f, 'cloth', set, worn); unbelted(f, 'Mage_Body', (set.chest ?? 0) >= TAILORED.cloth || !!f.body.userData.bareChest);
   wearFace(f, 'cloth', set.head, false, !!worn.chest);
   const hat = f.body.getObjectByName('Mage_Hat'), cape = f.body.getObjectByName('Mage_Cape');
   if (hat) hat.visible = false;

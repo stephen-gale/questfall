@@ -10,7 +10,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Hunters\' pets look like the beast tamed: any you slay, rares too, in all 32 families',
     'Mobs attack on sight, or leave you be, as in WoW, and stand at sizes closer to WoW\'s',
     'Forty more of WoW\'s armour suits to find, two at every level; what you hold drops far less',
-    '1,300 mobs, everywhere, have WoW\'s own body, colours or clothes; Hunters can tame them',
+    '1,300 mobs and 187 villains and champions have WoW\'s own bodies, colours, armour and hair',
     '208 more of WoW\'s small places: lone houses, camps, towers, ruins, cave mouths, islands',
     'Every companion WoW has: 120 more to find, from Perky Pug to Mini Diablo, 165 in all',
   ] },

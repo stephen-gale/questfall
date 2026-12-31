@@ -41,6 +41,7 @@ describe("WoW's named villains", () => {
     }
   });
 
+  // (A robe hides the legs.)
   // (Steve 2026-12-28: "missing iconic hood": a Human in his kind's colours has none of what WoW put on him.)
   it('everyone of a playable people is dressed, piece by piece, as in his picture', () => {
     const people = new Set(all.filter(({ v }) => VILLAIN_PEOPLE[v.name]).map(({ v }) => v.type));
@@ -48,7 +49,7 @@ describe("WoW's named villains", () => {
     expect(all.filter(({ v }) => people.has(v.type) && !VILLAIN_PEOPLE[v.name] && !bodies.has(v.name)).map(({ v }) => v.name)).toEqual([]);
     for (const [name, p] of Object.entries(VILLAIN_PEOPLE)) {
       expect(villainNamed(name), name).toBeDefined();
-      for (const slot of ['chest', 'legs', 'feet'] as const) expect(p.worn[slot] ?? p.plain?.[slot], `${name}: ${slot}`).toBeDefined();
+      for (const slot of ['chest', 'legs', 'feet'] as const) expect(p.worn[slot] ?? p.plain?.[slot] ?? (slot === 'legs' && /^cloth[2-9]\d\d$/.test(p.worn.chest ?? '') || undefined), `${name}: ${slot}`).toBeDefined();
     }
   });
 
