@@ -309,7 +309,7 @@ function build(cls: ClassId, side?: Faction): Achievement[] {
   const setDone = (p: Progress, t: number) => ARMOUR_SLOTS.every(sl => p.looks?.includes(`${sl}:t${t}`));
   tiers.forEach(t => every('collections', `set${t}`, `Tier ${TIER_NAMES[t]}`, `Find all eight pieces of your class\u2019s Tier ${TIER_NAMES[t]} set`, ARMOUR_SLOTS, sl => SLOT_NAMES[sl], (p, sl) => !!p.looks?.includes(`${sl}:t${t}`), t < 1 ? 10 : t < 6 ? 25 : 50));
   every('collections', 'sets-all', 'Best Dressed', 'Find every piece of every one of your class\u2019s sets', tiers, t => `Tier ${TIER_NAMES[t]}`, setDone, 100);
-  counts('collections', 'pets', [[1, 'Loyal Friend'], [5, 'Little Pack'], [15, 'Menagerie', 25], [30, 'Pied Piper', 50]], n => n === 1 ? 'Find a companion' : `Find ${n} companions`, p => p.pets?.length ?? 0);
+  counts('collections', 'pets', [[1, 'Loyal Friend'], [5, 'Little Pack'], [15, 'Menagerie', 25], [30, 'Pied Piper', 50], [75, "Lil' Game Hunter", 50]], n => n === 1 ? 'Find a companion' : `Find ${n} companions`, p => p.pets?.length ?? 0);
   every('collections', 'pets-all', 'One of Everything', 'Find every companion', COMPANION_IDS.filter(id => findable(COMPANIONS[id])), id => COMPANIONS[id].name, (p, id) => !!p.pets?.includes(id), 100);
   const has = (p: Progress, id: MountId) => !!p.mounts?.includes(id), found = MOUNT_IDS.filter(id => mountDef(id).from && mayHave({ cls }, id) && findable(mountDef(id).from)), rider = { cls, race: side !== 'horde' ? 'human' : cls === 'paladin' ? 'bloodelf' : 'orc' }, sold = FOR_SALE.filter(id => mayHave(rider, id));
   counts('collections', 'mounts', [[10, 'Stable Hand'], [25, 'Stable Master', 25]], n => `Own ${n} mounts`, p => p.mounts?.length ?? 0);

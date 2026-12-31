@@ -1,8 +1,8 @@
 # WoW's companions, and which are ours
 
-Every companion of vanilla, The Burning Crusade and Wrath of the Lich King, as warcraft.wiki.gg had them on 2026-12-23, by how WoW gives them out (163; ours in **bold**). Questfall's are chosen from these; how each is got here is in `docs/mechanics.md`, Companions. The pictures, which are Blizzard's, aren't kept in this repo.
+Every companion of vanilla, The Burning Crusade and Wrath of the Lich King, as warcraft.wiki.gg had them on 2026-12-23, by how WoW gives them out, with two more found in Wrath's own tables: 165. **All of them are in the game** (2026-12-31); how each is got here is in `docs/mechanics.md`, Companions. The pictures, which are Blizzard's, aren't kept in this repo.
 
-A new companion should be one of these, whose grown kind we have: a very rare drop from it, the one way any is got (Steve 2026-12-23). Still wanting a model: Outland's Nether Ray Fry, Tiny Sporebat, Mana Wyrmling, dragonhawks, moths and Firefly; Northrend's Pengu. The Curious Wolvar Pup and Oracle Hatchling have models (the wolvar and the gorlocs).
+The first 45 (bold) are mostly our mobs' bodies in coats of their own, or `baby_*`; the rest, with the Bombay Cat, Toothy and the Golden Pig, have bodies sculpted and painted by `scripts/companions/` (its README), each after WoW's own model turned round in eight views and set beside it. Two WoW draws with one body are one body here, with a coat each. Any WoW adds later goes the same way: its body or coat there, its row in `src/engine/companions.ts` and `src/ui/companion.ts`, its picture (`scripts/companion_icons.py <id>`).
 
 ## Vanilla (54)
 
@@ -25,13 +25,13 @@ A new companion should be one of these, whose grown kind we have: a very rare dr
 | Vendor | Brown Prairie Dog (Halpa, Naleen), Blue Dragonhawk Hatchling (Dealer Rashaad), Golden Dragonhawk Hatchling (Jilanne), Red Dragonhawk Hatchling (Jilanne), Silver Dragonhawk Hatchling (Jilanne), Searing Scorchling (Zen Vorka), Blue Moth (Sixx), Nether Ray Fry (Grella), Red Moth (Dealer Rashaad), Tiny Sporebat (Mycah), White Moth (Sixx), Yellow Moth (Sixx), Mana Wyrmling (Dealer Rashaad), Sinister Squashling (Pippi, Woim; Hallow's End) |
 | Promotion | **Golden Pig**, Lucky, Essence of Competition, **Netherwhelp**, Spirit of Competition, Gurky, Lurky, Mini Tyrael |
 
-## Wrath of the Lich King (66)
+## Wrath of the Lich King (68)
 
 | Source | Companions |
 |---|---|
 | Vendor | Pengu (Sairuk or Tanaika), Albino Snake (Breanni), Calico Cat (Breanni), **Dun Morogh Cub** (Derrick Brindlebeard), **Durotar Scorpion** (Freka Bloodaxe), Obsidian Hatchling (Breanni), Elwynn Lamb (Corporal Arthur Flew), **Mulgore Hatchling** (Doru Thunderhorn), Pint-Sized Pink Pachyderm (Belbi Quikswitch, Blix Fixwidget), Spring Rabbit, Ammen Vale Lashling (Irisee), **Teldrassil Sproutling** (Rook Hawkfist), **Tirisfal Batling** (Eliza Killian), Enchanted Broom (Trellis Morningsun), Shimmering Wyrmling (Hiren Loresong), Blue Clockwork Rocket Bot (Clockwork Assistant, Jepetto Joybuzz), **Mechanopeep** (Rillie Spindlenut), Ghostly Skull (Darahir), Sen'jin Fetish (Samamba) |
 | Profession | **Strand Crawler**, **Giant Sewer Rat** |
-| Promotion | Mr. Chilly, Poley, Silver Pig, **Core Hound Pup**, Grunty, Murkimus the Gladiator, Mini Thor, Warbot, **Frosty** |
+| Promotion | Mr. Chilly, Poley, Silver Pig, **Core Hound Pup**, Grunty, Murkimus the Gladiator, Mini Thor, Warbot, **Frosty**, Onyx Panther, Zipao Tiger |
 | Drop | **Cobra Hatchling** (Mysterious Egg), **Darting Hatchling** (Dart s Nest), **Deviate Hatchling** (Deviate Guardian, Deviate Ravager), **Gundrak Hatchling** (Gundrak Raptor), **Leaping Hatchling** (Takk s Nest), **Ravasaur Hatchling** (Ravasaur Matriarch s Nest), **Razormaw Hatchling** (Razormaw Matriarch s Nest), **Razzashi Hatchling** (Zone drop in Northern Stranglethorn, The Cape of Stranglethorn), **Proto-Drake Whelp** (Mysterious Egg), **Frigid Frostling** (Satchel of Chilled Goods), Tickbird Hatchling (Mysterious Egg), White Tickbird Hatchling (Mysterious Egg), Toxic Wasteling (Heart-Shaped Box), Vampiric Batling (Prince Tenris Mirkblood) |
 | Achievement | **Baby Blizzard Bear** (WoW s 4th Anniversary), Little Fawn (Lil Game Hunter), Perky Pug (Looking For Multitudes), Stinker (Shop Smart, Shop Pet...Smart), Onyxian Whelpling (WoW s 5th Anniversary), Kirin Tor Familiar (Higher Learning), Plump Turkey (Pilgrim), Jade Tiger (Jade Tiger (achievement)), Celestial Dragon (Littlest Pet Shop) |
 | Shop | **Wind Rider Cub**, **Gryphon Hatchling**, Pandaren Monk, Lil' XT, Lil' K.T. |

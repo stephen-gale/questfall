@@ -121,7 +121,7 @@ describe('achievements', () => {
       expect(shut).toContain(side === 'horde' ? 'stockade' : 'ragefire');
       for (const z of shut) for (const id of [`explore-${z}`, `zonequests-${z}`, `rares-${z}`, `boss-${guardianIn(z)}`]) expect(his.some(a => a.id === id), id).toBe(false);
       const parts = (id: string) => his.find(a => a.id === id)!.parts!({ stats: emptyStats(), level: 60, worn: {}, side }).map(x => x.name);
-      expect(parts('pets-all').length).toBe(COMPANION_IDS.length - (side === 'horde' ? 5 : 4)); expect(parts('bestiary').includes('Kolkar Mauler')).toBe(side === 'horde'); expect(parts('bestiary').includes('Harvest Watcher')).toBe(side === 'alliance');
+      expect(parts('pets-all').length).toBe(COMPANION_IDS.length - (side === 'horde' ? 9 : 5)); expect(parts('bestiary').includes('Kolkar Mauler')).toBe(side === 'horde'); expect(parts('bestiary').includes('Harvest Watcher')).toBe(side === 'alliance');
       const road = roadOf(side).map(st => st.id), p: Progress = { stats: { ...emptyStats(), riftZones: Object.fromEntries(road.map(id => [id, 1])), explored: Object.fromEntries(ZONES.filter(z => !shut.includes(z)).map(z => [z, 1])) }, level: 60, worn: {}, side, reps: Object.fromEntries(repsOf(side).map(id => [id, REP_MAX])) };
       const got = newlyEarned(p).map(a => a.id); expect(got).toEqual(expect.arrayContaining(['road-all', 'explore-all', 'exalted-cities', ...repsOf(side).map(id => `exalted-${id}`)]));
     }
