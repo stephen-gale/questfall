@@ -6,7 +6,7 @@
 // Agility, Spirit). Greens (uncommon) have one suffix; blues (rare) two different ones and a name of their own. One
 // suffix pool for everything.
 import { FAR_SETS, type FarSet } from './farSets';
-import { ACHERUS, GREEN_SUITS, plainName } from './gearNames';
+import { ACHERUS, GREEN_SUITS, pieceNames, plainName } from './gearNames';
 import { nowGrey } from './junk';
 import { nowNamed } from './renames';
 import { rand } from './rng';
@@ -253,6 +253,9 @@ export const LOOT = {
   /** Drops are all made for your own class (armour of your type, your weapons). Each kind of piece you don't yet hold in
    *  the class (bracket) dropping is `missing` times as likely, so a tier's set fills in before the next. */
   missing: 3,
+  /** And one whose every name at its level you already hold is `again` times as likely; of a level's two suits, or your kinds of weapon, one you haven't
+   *  comes first (Steve 2026-12-30: "Double the suits, fewer repeats"). */
+  again: 0.25,
 };
 /** The best class (bracket) of each kind of piece among `items` that `cls` can use (worn and in the bag), for drops to
  *  fill in what's missing. */
@@ -475,11 +478,15 @@ export function setProgress(items: (Item | undefined)[], cls: ClassId, level: nu
   const kinds = DROPS[cls].map(([k]) => k).filter(k => dropsAt(k, level));
   return { name: BRACKETS_OF[cls][b], have: kinds.filter(k => (have[k] ?? -1) >= b).length, of: kinds.length };
 }
+/** What an item's called, less a green's "of the Bear". */
+export const plainOf = (it: Item) => !it.rarity && it.suffixes?.length === 1 && it.name.endsWith(` ${it.suffixes[0]}`) ? it.name.slice(0, -it.suffixes[0].length - 1) : it.name;
+/** What you hold, by name, for drops to leave alone (rollItem). */
+export const heldOf = (items: (Item | undefined)[]): string[] => [...new Set(items.flatMap(it => it && it.kind !== 'junk' ? plainOf(it) : []))];
 /** `charLevel`: two-handed weapons only drop once you can use them (two-handed is learned at level 10). `cls`: whose
  *  run it is: every drop is made for that class. `have`: the best class of each kind you hold (haveOf): kinds missing
  *  in the dropping item's class come `LOOT.missing` times as often. `only`: something for the hands. A set's pieces are never
- *  among them: those are its dungeons' own (setDrops.ts). */
-export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight', have?: Partial<Record<ItemKind, number>>, starter = false, shot?: ShotWith, only?: boolean): [Item, number] {
+ *  among them: those are its dungeons' own (setDrops.ts). `held`: the names you hold (heldOf): they come far less often (LOOT.again). */
+export function rollItem(seed: number, base: number, id: number, rarity: Rarity = 'green', charLevel = 99, cls: ClassId = 'knight', have?: Partial<Record<ItemKind, number>>, starter = false, shot?: ShotWith, only?: boolean, held?: readonly string[]): [Item, number] {
   let s = seed;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const pick = <T>(xs: T[]) => xs[Math.floor(r() * xs.length)];
@@ -489,13 +496,14 @@ export function rollItem(seed: number, base: number, id: number, rarity: Rarity 
   const want = bracketOf(level);
   const all = DROPS[forCls].filter(([k]) => dropsAt(k, charLevel) && !(only && ARMOUR_KINDS.includes(k)));
   const missing = all.filter(([k]) => have && (have[k] ?? -1) < want);
-  const drops = starter && missing.length ? missing : all.map(([k, x]): [ItemKind, number] => [k, x * (have && (have[k] ?? -1) < want ? LOOT.missing : 1)]);
+  const mine = (xs: WeaponType[]) => xs.filter(x => CLASS_GEAR[forCls].weapons.includes(x) && suits(x, shot)), fine = rarity === 'blue' || rarity === 'epic';
+  const material = (k: ItemKind): ArmourType | undefined => ARMOUR_KINDS.includes(k) ? ARMOUR_OF[forCls] : undefined, arms = (k: ItemKind) => k === 'one' ? mine(ONE_TYPES) : k === 'two' ? mine(TWO_TYPES) : k === 'ranged' ? mine(RANGED_TYPES) : undefined;
+  const isNew = (name: string) => !held?.includes(name), fresh = (k: ItemKind) => { const m = material(k), w = arms(k); return m ? pieceNames(k, want, m, fine, forCls === 'dreadknight').some(isNew) : w ? w.some(x => isNew(baseName(k, level, x, m, forCls, fine, id))) : isNew(baseName(k, level, undefined, m, forCls, fine, id)); };
+  const drops = (starter && missing.length ? missing : all.map(([k, x]): [ItemKind, number] => [k, x * (have && (have[k] ?? -1) < want ? LOOT.missing : 1)])).map(([k, x]): [ItemKind, number] => [k, held && !fresh(k) ? x * LOOT.again : x]);
   let w = r() * drops.reduce((a, [, x]) => a + x, 0), kind: ItemKind = 'head';
   for (const [k, x] of drops) { if ((w -= x) < 0) { kind = k; break; } }
-  const mine = (xs: WeaponType[]) => xs.filter(x => CLASS_GEAR[forCls].weapons.includes(x) && suits(x, shot));
-  const weapon = kind === 'one' ? pick(mine(ONE_TYPES)) : kind === 'two' ? pick(mine(TWO_TYPES)) : kind === 'ranged' ? pick(mine(RANGED_TYPES)) : undefined;
-  const material: ArmourType | undefined = ARMOUR_KINDS.includes(kind) ? ARMOUR_OF[forCls] : undefined;
-  const fine = rarity === 'blue' || rarity === 'epic', share1 = LOOT.budget(level) * (LOOT.weight[kind] ?? 1), bluePoints = Math.round(share1 * LOOT.blue);
+  const stuff = material(kind), types = arms(kind), newTypes = types?.filter(x => isNew(baseName(kind, level, x, undefined, forCls, fine, id))), weapon = types && pick(newTypes!.length ? newTypes! : types);
+  const share1 = LOOT.budget(level) * (LOOT.weight[kind] ?? 1), bluePoints = Math.round(share1 * LOOT.blue);
   const points = rarity === 'epic' ? Math.max(bluePoints + 1, Math.round(share1 * LOOT.epic)) : rarity === 'blue' ? Math.max(1, bluePoints) : Math.max(1, Math.round(share1)); // (an epic always beats a blue, small as the numbers are at first)
   // The suffixes: one, or two different ones, each with an even share of the points, split between its attributes
   // (35–65% to the first).
@@ -510,12 +518,13 @@ export function rollItem(seed: number, base: number, id: number, rarity: Rarity 
     stats[suf.stats[0]] = (stats[suf.stats[0]] ?? 0) + a;
     if (share - a > 0) stats[suf.stats[1]] = (stats[suf.stats[1]] ?? 0) + share - a;
   });
-  const plain = baseName(kind, level, weapon, material, forCls, fine, id), name = fine ? plain : `${plain} ${sufs[0].name}`;
+  const news = stuff && held ? pieceNames(kind, want, stuff, fine, forCls === 'dreadknight').filter(isNew) : [];
+  const plain = news.length ? news[id % news.length] : baseName(kind, level, weapon, stuff, forCls, fine, id), name = fine ? plain : `${plain} ${sufs[0].name}`;
   const item: Item = { id, kind, name, level, suffixes: sufs.map(x => x.name), stats };
   if (fine) item.rarity = rarity;
   if (weapon) { item.weapon = weapon; item.damage = ratingFor(level); }
-  if (material === 'leather' || material === 'cloth' || material === 'mail') item.material = material;
-  if (ARMOUR_SHARE[kind]) item.armour = armourFor(kind, level, material);
+  if (stuff && stuff !== 'plate') item.material = stuff;
+  if (ARMOUR_SHARE[kind]) item.armour = armourFor(kind, level, stuff);
   return [item, s];
 }
 
@@ -588,7 +597,8 @@ export const score = (it: Item) => Object.values(it.stats).reduce((a, b) => a + 
 function named(it: Item): Item {
   const n = it.suffixes?.length ?? 0, dread = /^(Acherus Knight's|Runed Soulblade)/.test(it.name) ? 'dreadknight' : undefined;
   if (!n || it.kind === 'junk' || it.rarity === 'poor') return it;
-  const plain = baseName(it.kind, it.level, it.weapon, armourType(it), dread, n > 1, it.id);
+  const material = armourType(it); if (material && pieceNames(it.kind, bracketOf(it.level), material, n > 1, !!dread).includes(plainOf(it))) return it; // (either suit's of its level)
+  const plain = baseName(it.kind, it.level, it.weapon, material, dread, n > 1, material ? 0 : it.id);
   return { ...it, name: n > 1 ? plain : `${plain} ${it.suffixes[0]}` };
 }
 /** A Hunter's weapon from before each race had its own (2026-12-26), as the kind they shoot with: as good, under that one's name. A

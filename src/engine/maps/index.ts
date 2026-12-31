@@ -177,9 +177,18 @@ function restOf(traced: Uint8Array, cost: Float64Array, onRoad: Uint8Array, W: n
 /** A map's rows as letters, one string a row. */
 export const mapRows = (m: ZoneMap): string[] => m.rows.split('|').map(r => r.replace(/(\d+)(\D)/g, (_, n, c) => c.repeat(Number(n))));
 
-/** Landmarks WoW builds into a mountain's foot, by zone and place: how far behind its middle (m) the ground is cleared, no further than its own back, so the rock comes right up to it (Steve 2026-12-30, of
- *  Gnomeregan in open snow; the mountain itself, where our map had none: scripts/wow-maps/cliffs.txt). */
-const SEATED: Record<string, number> = { "dunmorogh/Gnomeregan": 8 };
+/** Landmarks that are a way into the rock: a cave, a mine, a den, a dwarven door (in the zones named, or everywhere). Each has rock right behind it (scripts/wow-maps/terrain.py puts it there where WoW's own
+ *  mountain isn't already), so the ground is cleared no further back than the model itself (Steve 2026-12-30, of Gnomeregan in open snow: "Shouldn't Gnomeragon be at the edge of the map?"). */
+export const MOUTHS: Partial<Record<MarkKind, string>> = {
+  gnomeregan: '*', mountaingate: '*', tunnelgate: 'dunmorogh lochmodan stormpeaks', dwarfgate: '*', dunalgaz: '*', grimbatol: '*', minehead: '*', koboldcamp: 'plains westfall redridge', crystals: 'jungle',
+  yeticave: 'alterac forest crater snow borean', dragoncave: '*', wolfden: '*', barrow: 'teldrassil moonwood moonglade', timbermaw: '*', shadowhold: 'barrens felwood', shroomcave: '*', gruullair: '*', draenethyst: '*',
+  minetent: '*', shaftzeon: '*', thornmaw: '*',
+};
+/** How much of a mouth's footing is behind its middle, and none of the ground past it cleared. */
+const BACK = 0.7;
+export const mouth = (kind: MarkKind, zone?: string, nth = 0): boolean => (kind === 'outpost' ? CAVE.test(POST[`${zone}/${nth}`] ?? '') : MOUTHS[kind] === '*' || !!MOUTHS[kind]?.split(' ').includes(zone ?? ''));
+/** The outposts that are caves, dens and doors in a hillside, by what stands in their middle (villages.ts). */
+const CAVE = /cave|titandoor|skulltunnel|slabden|goodden/, POST = Object.fromEntries(Object.values(VILLAGES).map(v => [v.at.replace('/outpost/', '/'), v.pieces[0]?.[0]]));
 
 /** The lone buildings and small camps of a zone that WoW gives no name (villages.ts): they stand there, and are no place to find. */
 export const unnamedIn = (id?: string) => Object.values(VILLAGES).filter(v => v.spot && v.at.startsWith(`${id}/`));
@@ -216,7 +225,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind, zone?: s
   clear(lair, lairR);
   for (const b of bosses) clear(b, BOSS_ROOM);
   const nth: Record<string, number> = {}; const outposts: { x: number; z: number; r: number }[] = [];
-  for (const m of marks) { const r = m.kind ? markR(m.kind, id, nth[m.kind] = (nth[m.kind] ?? -1) + 1) : 0; clear(m, r ? r / C + 1 : 1.5, false, SEATED[`${id}/${m.name}`]); if (m.kind === 'outpost') outposts.push({ x: m.x, z: m.z, r }); }
+  for (const m of marks) { const r = m.kind ? markR(m.kind, id, nth[m.kind] = (nth[m.kind] ?? -1) + 1) : 0; clear(m, r ? r / C + 1 : 1.5, false, m.kind && mouth(m.kind, id, nth[m.kind]) ? r * BACK : undefined); if (m.kind === 'outpost') outposts.push({ x: m.x, z: m.z, r }); }
   const camps = map.pockets.flatMap(([mob, tier, lone, homes], area) => homes.map(([x, y]) => ({ ...vec([x + 0.5, y + 0.5]), area, mob, tier, lone: !!lone })));
   for (const c of camps) clear(c, 1);
   // The bridges: water under them from bank to bank, deep each side so nobody wades there, and dry ground at both ends.
