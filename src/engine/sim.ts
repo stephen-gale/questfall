@@ -10,7 +10,7 @@ import { clone } from './clone';
 import { greyFor } from './junk';
 import { rand } from './rng';
 import {
-  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, DIRECT, AIM_RANGE, ALONE, ARMED, ARPG, DEEP, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, GCD, gcdOf, OFF_GCD, DIABLO, blowGround, TOUGH, FIELD, LAIR, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, DIRECT, AIM_RANGE, LOOK_RANGE, ALONE, ARMED, ARPG, DEEP, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, GCD, gcdOf, OFF_GCD, DIABLO, blowGround, TOUGH, FIELD, LAIR, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -1885,6 +1885,11 @@ export function pickTarget(s: State, range: number, aim: number, ok: (e: Enemy) 
 
 /** How far a target can get before you lose it. */
 const LOSE_TARGET = 14;
+/** What a tap on an enemy does: fights it, or too far off for that and with no fight on, looks at it (null: nothing, it's out of range). */
+export function tapDoes(s: State, e: Enemy): 'fight' | 'look' | null {
+  const d = len(sub(e.pos, s.player.pos));
+  return !targetable(e) ? null : d < (isRanged(s.cls) ? RANGED.lose : LOSE_TARGET) ? 'fight' : !s.player.auto && d < LOOK_RANGE ? 'look' : null;
+}
 
 /** What the next and previous target buttons go round: every enemy you could tap, as near as you'd keep it as a target,
  *  but only those fighting you while any are (the camp beyond isn't in the pack you're fighting), in order round you
@@ -1970,6 +1975,7 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
     p.target = near?.id ?? null; tgt = near ?? undefined;
     if (!near) { p.auto = false; p.next = null; } else ev.push({ type: 'autoOn', target: near.id });
   }
+  if (!p.auto && p.target !== null && !s.enemies.some(e => e.id === p.target && targetable(e) && len(sub(e.pos, p.pos)) < LOOK_RANGE)) p.target = null; // (one only looked at, gone)
   const inReach = (e: Enemy | undefined, extra = 0) => !!e && len(sub(e.pos, p.pos)) <= mm.reach + PLAYER.radius + ENEMIES[e.type].radius + extra;
   /** Turn auto attack on at an enemy (the one asked for, or yours, or the nearest you're pushing at). */
   const attack = (e?: Enemy) => {
@@ -1982,7 +1988,9 @@ function updatePlayer(s: State, p: Player, input: Input, ev: GameEvent[]) {
 
   // Auto attack (no button: J on a keyboard, for testing): it starts by itself once an enemy fighting you is in reach
   // (or attacks you, below).
-  const tapped = input.target != null ? s.enemies.find(e => e.id === input.target && targetable(e) && len(sub(e.pos, p.pos)) < lose)
+  const touched = input.target != null ? s.enemies.find(e => e.id === input.target) : undefined, does = touched && tapDoes(s, touched);
+  if (does === 'look') p.target = touched!.id;
+  const tapped = input.target != null ? does === 'fight' ? touched : undefined
     : input.cycle ? cycleTarget(s, input.cycle) ?? undefined : undefined; // (the next or previous target button: as a tap on it)
   if (tapped) attack(tapped); // (tapped: your target now, and auto attack on it)
   else if (input.strike) attack(pickTarget(s, AIM_RANGE, aim) ?? undefined);

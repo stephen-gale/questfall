@@ -1483,6 +1483,11 @@ block button, no parry window.
   round every enemy you could keep as a target (14 m, the ranged classes' 20 m) but only those fighting you while any
   are, ordered by bearing from you, not distance, so the order holds as you turn; each once, then back to the first.
   With no target, either takes the nearest. Shown only while there's someone other than your target to go to.
+- **Tapping an enemy**, or its nameplate, makes it your target and turns auto attack on at it (Steve 2026-12-31). Its whole body counts, feet to
+  head, and 40 px round it (`TAP`). Too far off to fight (past 14 m, the ranged classes' 20 m) it's only looked at, its frame shown, if you're not
+  attacking anything, till it's 32 m off (`LOOK_RANGE`); in a fight it says "Out of range." In a fight an enemy comes before a body or chest beside it.
+- **Swiping left or right** in a fight, anywhere off the buttons, is the previous or next target button (`SWIPE`): one a swipe. On a tablet, where a
+  drag anywhere also moves you, it's a quick flick; a longer drag still moves. On auto-run a swipe steers, as ever.
 - Every auto attack (swings, Auto Shots, wand bolts) does **1.29×** what's worked out below (`AUTOS` in `tuning.ts`): what the fury, a ring they filled for three
   blows at triple, used to add, spread over all of them when it went (Steve 2026-12-28).
 - **Auto attack by style** (sword; damage at level 1, before level power and gear):

@@ -9,12 +9,14 @@
 // Shift+Tab the next and previous target, Num Lock auto-run). Auto-run (its own button, as WoW's Num Lock): on, he runs
 // on the way the camera looks till it's tapped off (or the big button's double-tapped), you drag the big button, or the
 // Hearthstone is cast; a swipe anywhere steers it: swipe right and he heads right.
+// In a fight a swipe left or right off the buttons (Steve 2026-12-31) is the previous or next target, as those buttons are;
+// on auto-run it steers as ever.
 // Arrows (Settings → Movement, Steve 2026-12-19: WoW's WASD on a phone): four arrow keys bottom left, ↑ runs the way he
 // faces, ↓ backs off, ← and → turn him (a thumb slid from ↑ into a top corner does both); a drag anywhere else turns the
 // camera round him (left and right, up and down) without turning him, as holding WoW's left mouse button. The keyboard's
 // WASD and arrow keys do the same then.
 import type { Input, Vec } from '../engine/types';
-import { ABILITY_IDS, AUTORUN, DOUBLE_TAP, type AbilityId } from '../engine/tuning';
+import { ABILITY_IDS, AUTORUN, DOUBLE_TAP, SWIPE, type AbilityId } from '../engine/tuning';
 
 /** How far the camera turns for a swipe across the whole screen (radians). */
 export const LOOK_SWIPE = Math.PI * 1.1;
@@ -23,6 +25,10 @@ const STICK_DEAD = 8;
 const STICK_R = 56; // px the knob can travel
 /** How long a button is held before its tooltip shows (ms); lifting sooner is a tap. */
 export const HOLD_MS = 420;
+
+/** The way a stroke of the thumb goes round the targets, if it's a swipe: right the next, left the previous. */
+export const swipeOf = (dx: number, dy: number, ms: number): 1 | -1 | null =>
+  ms <= SWIPE.ms && Math.abs(dx) >= SWIPE.px && Math.abs(dx) >= Math.abs(dy) * SWIPE.slope ? (dx > 0 ? 1 : -1) : null;
 
 export type Arrow = 'up' | 'down' | 'left' | 'right';
 
@@ -35,7 +41,7 @@ export class Controls {
   private ability: AbilityId | null = null; // (the last tapped, kept until a tick uses it)
   private target: number | null = null; // (an enemy tapped, kept until a tick uses it)
   private cycle: 1 | -1 | null = null; // (the next or previous target button, kept until a tick uses it)
-  private tapAt = { x: 0, y: 0, t: 0 };
+  private tapAt = { x: 0, y: 0, t: 0 }; // (when the thumb touched, not when a slow frame got round to it)
   /** A tap on the world (not a drag): the enemy there, if any (main.ts finds it on screen). */
   enemyAt: (x: number, y: number) => number | null = () => null;
   /** A tap on the world: a quest giver there? (main.ts speaks to them and says so; then it's not a tap on an enemy.) */
@@ -52,6 +58,10 @@ export class Controls {
    *  else is only ever a tap (an enemy or someone tapped). */
   bigOnly = false;
   private tapOnly = false;
+  /** This touch has changed target: nothing more comes of it till it's lifted. */
+  private swiped = false;
+  /** A drag across in a fight, held back while it may yet be a swipe (where a drag also moves you): the thumb's place. */
+  private maybe: { x: number; y: number } | null = null;
   /** Movement by the arrow keys (Settings → Movement: Arrows): every drag off the buttons turns the camera. */
   arrowMode = false;
   /** The on-screen arrow keys held (by each touch on them). */
@@ -252,7 +262,7 @@ export class Controls {
 
   /** Start a button's hold: after HOLD_MS still down (and `still()` agreeing), its tooltip shows, with a tiny buzz. */
   /** A quick flick while auto-running (the big button the only stick): auto-run off. */
-  private flick(dx: number, dy: number, t0: number) { if (performance.now() - t0 < AUTORUN.flickMs && Math.hypot(dx, dy) >= AUTORUN.flickPx) this.setAutoRun(false); }
+  private flick(dx: number, dy: number, t0: number, now = performance.now()) { if (now - t0 < AUTORUN.flickMs && Math.hypot(dx, dy) >= AUTORUN.flickPx) this.setAutoRun(false); }
 
   private startHold(name: string, el: HTMLElement, still: () => boolean = () => el.classList.contains('down')) {
     this.endHold();
@@ -276,7 +286,7 @@ export class Controls {
     this.onFirstTouch();
     this.stickId = e.pointerId;
     this.origin = { x: e.clientX, y: e.clientY };
-    this.tapAt = { x: e.clientX, y: e.clientY, t: performance.now() };
+    this.tapAt = { x: e.clientX, y: e.clientY, t: e.timeStamp };
     if (this.bigOnly && !this.autoRun) { // (behind him, a drag turns the camera; from above there's nothing to turn)
       if (e.clientY < this.lookAbove()) { this.looking = true; this.lookX = e.clientX; this.lookY = e.clientY; } else this.tapOnly = true;
       return;
@@ -292,20 +302,36 @@ export class Controls {
   }
 
   private stickMove(e: PointerEvent) {
-    if (e.pointerId !== this.stickId || this.tapOnly) return;
+    if (e.pointerId !== this.stickId || this.swiped) return;
+    if (this.tapOnly) { this.trySwipe(e); return; } // (only the big button moves you: a swipe's told as soon as it's far enough)
     if (this.looking) {
       this.onLook(-(e.clientX - this.lookX) / innerWidth * LOOK_SWIPE); this.lookX = e.clientX;
       if (this.arrowMode) { this.onPitch(-(e.clientY - this.lookY) / innerHeight * LOOK_SWIPE * 0.6); this.lookY = e.clientY; }
       return;
     }
-    let dx = e.clientX - this.origin.x, dy = e.clientY - this.origin.y;
+    const ax = Math.abs(e.clientX - this.tapAt.x), ay = Math.abs(e.clientY - this.tapAt.y);
+    if (!this.autoRun && this.fighting() && !this.move.x && !this.move.z && ax >= ay * SWIPE.slope && e.timeStamp - this.tapAt.t < SWIPE.flick) { this.maybe = { x: e.clientX, y: e.clientY }; return; }
+    this.push(e.clientX, e.clientY);
+  }
+
+  /** In a fight, a touch that's been a swipe changes your target (once a touch). Whether it has. */
+  private trySwipe(e: PointerEvent): boolean {
+    const dir = this.autoRun || !this.fighting() ? null : swipeOf(e.clientX - this.tapAt.x, e.clientY - this.tapAt.y, e.timeStamp - this.tapAt.t);
+    if (dir) { this.cycle = dir; this.swiped = true; }
+    return !!dir;
+  }
+
+  /** The floating stick, pushed to a place on the screen. */
+  private push(x: number, y: number) {
+    this.maybe = null;
+    let dx = x - this.origin.x, dy = y - this.origin.y;
     const d = Math.hypot(dx, dy);
     // Dragging past the edge pulls the stick along, so you never run out of room.
     if (d > STICK_R) {
       const over = d - STICK_R;
       this.origin.x += dx / d * over; this.origin.y += dy / d * over;
       this.base.style.left = `${this.origin.x}px`; this.base.style.top = `${this.origin.y}px`;
-      dx = e.clientX - this.origin.x; dy = e.clientY - this.origin.y;
+      dx = x - this.origin.x; dy = y - this.origin.y;
     }
     this.setKnob(dx, dy);
     // A small dead zone (a few pixels, so a resting thumb doesn't wander), then full speed: however far you push it,
@@ -318,19 +344,20 @@ export class Controls {
 
   private stickUp(e: PointerEvent) {
     if (e.pointerId !== this.stickId) return;
-    if (this.bigOnly && this.autoRun) this.flick(e.clientX - this.tapAt.x, e.clientY - this.tapAt.y, this.tapAt.t);
+    if (this.bigOnly && this.autoRun) this.flick(e.clientX - this.tapAt.x, e.clientY - this.tapAt.y, this.tapAt.t, e.timeStamp);
+    // A swipe: all in one go by the lift, or a flick where a longer drag would move you.
+    if (e.type === 'pointerup' && !this.swiped && !this.looking && (this.tapOnly || this.maybe && e.timeStamp - this.tapAt.t < SWIPE.flick)) this.trySwipe(e);
     // A tap (hardly moved, quickly lifted) on an enemy: target it.
-    if (Math.hypot(e.clientX - this.tapAt.x, e.clientY - this.tapAt.y) < 14 && performance.now() - this.tapAt.t < 350) {
-      if (!this.npcAt(e.clientX, e.clientY)) {
-        const id = this.enemyAt(e.clientX, e.clientY);
-        if (id !== null) this.target = id;
-      }
+    if (Math.hypot(e.clientX - this.tapAt.x, e.clientY - this.tapAt.y) < 14 && e.timeStamp - this.tapAt.t < 350) {
+      let id = this.fighting() ? this.enemyAt(e.clientX, e.clientY) : null;
+      if (id === null && !this.npcAt(e.clientX, e.clientY) && !this.fighting()) id = this.enemyAt(e.clientX, e.clientY);
+      if (id !== null) this.target = id; // (in a fight an enemy comes before the body or chest beside it)
     }
     this.release();
   }
 
   private release() {
-    this.stickId = null; this.move = { x: 0, z: 0 }; this.looking = false; this.tapOnly = false;
+    this.stickId = null; this.move = { x: 0, z: 0 }; this.looking = false; this.tapOnly = false; this.swiped = false; this.maybe = null;
     this.base.classList.remove('on');
   }
 
@@ -348,6 +375,7 @@ export class Controls {
   autoMoving = false;
   /** This tick's input. Taps are kept until a tick uses them. */
   read(): Input {
+    if (this.maybe && performance.now() - this.tapAt.t >= SWIPE.flick) this.push(this.maybe.x, this.maybe.y); // (held longer than a flick: it's the stick)
     let { x, z } = this.wheel?.mode === 'move' ? this.wheelMove : this.padMove ?? this.move;
     const k = this.keys;
     if (k.size && !this.arrowMode) {
