@@ -5,9 +5,21 @@
   "sex": "he",
   "look": {
    "skin": 8,
-   "dye": 4
+   "dye": 4,
+   "hair": "Long Bangs",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "head": "plate924",
+   "shoulders": "plate924",
+   "chest": "plate924",
+   "wrists": "plate924",
+   "hands": "plate924",
+   "waist": "plate924",
+   "legs": "plate924",
+   "feet": "plate924",
+   "two": "naaru_hammer mace"
+  },
   "plain": {},
   "_wow": {
    "name": "Gathios the Shatterer",
@@ -35,18 +47,30 @@
    ],
    "ours": "knight_bloodelf"
   },
-  "_sheet": 924
+  "_sheet": 924,
+  "covers": "",
+  "_verdict": "16 of 16 found: crown, amber shoulders, gold wall and lames, crimson over the breast under silver discs, belly plate, belt, lit forearm guards, gauntlets, loin-cloth, thighs, starred shins, strapped calves, shoes, cloak with its yoke and hem. Strays: the shoulders stand larger against him than WoW's, the shin's star is redder; hair by eye"
  },
  "zerevor": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "bloodelf",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 7
+   "dye": 7,
+   "hair": "Tail",
+   "face": "Goatee"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "head": "cloth925",
+   "shoulders": "cloth925",
+   "chest": "cloth925",
+   "waist": "cloth925",
+   "feet": "cloth925"
+  },
+  "plain": {
+   "hands": "bare"
+  },
   "_wow": {
    "name": "High Nethermancer Zerevor",
    "display": 21417,
@@ -63,7 +87,10 @@
    ],
    "ours": "knight_bloodelf"
   },
-  "_sheet": 925
+  "_sheet": 925,
+  "covers": "",
+  "empty": true,
+  "_verdict": "13 of 13 found: both pairs of spires, circlet, lilac shoulders, capped sleeves, cuffs, breast and back stones, belt, chevroned skirt, knotted front panel, woven back, lozenged hem, shoes. Strays: the front panel's knots are plainer than WoW's; hair by eye"
  },
  "malande": {
   "cls": "mage",
@@ -71,10 +98,20 @@
   "sex": "she",
   "look": {
    "skin": 0,
-   "dye": 1
+   "dye": 1,
+   "hair": "Tied"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "head": "cloth926",
+   "shoulders": "cloth926",
+   "chest": "cloth926",
+   "wrists": "cloth926",
+   "waist": "cloth926",
+   "feet": "cloth926"
+  },
+  "plain": {
+   "hands": "bare"
+  },
   "_wow": {
    "name": "Lady Malande",
    "display": 21419,
@@ -91,17 +128,32 @@
    ],
    "ours": "mage_bloodelf"
   },
-  "_sheet": 926
+  "_sheet": 926,
+  "covers": "he",
+  "empty": true,
+  "_verdict": "17 of 17 found: hood, brow, wheel of light, masked shoulders with red blindfolds, chains, yoke, enamel bar, buttoned front, sleeve tabs, cuffs, belt, chain, apron, hide borders, points before and behind, red skirt, hem pieces, shoes. Strays: the enamel is a little brighter than WoW's"
  },
  "veras": {
-  "cls": "knight",
+  "cls": "rogue",
   "race": "bloodelf",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 8
+   "dye": 8,
+   "hair": "Tail",
+   "face": "Clean"
   },
-  "worn": {},
+  "worn": {
+   "shoulders": "leather927",
+   "chest": "leather927",
+   "wrists": "leather927",
+   "hands": "leather927",
+   "waist": "leather927",
+   "legs": "leather927",
+   "feet": "leather927",
+   "main": "fang_vashj dagger",
+   "off": "fang_vashj dagger"
+  },
   "plain": {},
   "_wow": {
    "name": "Veras Darkshadow",
@@ -130,18 +182,32 @@
    ],
    "ours": "knight_bloodelf"
   },
-  "_sheet": 927
+  "_sheet": 927,
+  "_verdict": "14 of 14 found: the one winged shoulder and its flames, brand on breast, back and arms, wound forearms and their stones, gloves, belt, sinewed skirt, spine, red, blue band, stones round the hem, shoes, both Fangs of Vashj. Strays: the wing stands larger than WoW's, the blue band stops either side of the front; hair by eye"
  },
  "leotheras": {
-  "cls": "knight",
+  "cls": "rogue",
   "race": "bloodelf",
   "sex": "he",
   "look": {
    "skin": 1,
-   "dye": 8
+   "dye": 8,
+   "hair": "Tail",
+   "face": "Clean"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "head": "leather928",
+   "chest": "leather928",
+   "wrists": "leather928",
+   "waist": "leather928",
+   "legs": "leather928",
+   "feet": "leather928",
+   "main": "warblade",
+   "off": "warblade"
+  },
+  "plain": {
+   "hands": "bare"
+  },
   "_wow": {
    "name": "Leotheras the Blind",
    "display": 20514,
@@ -169,14 +235,27 @@
    ],
    "ours": "knight_bloodelf"
   },
-  "_sheet": 928
+  "_sheet": 928,
+  "covers": "",
+  "_needs": "His two blades (NPC Equip 30208 and 30209, display ids 41752 and 41753): WoW's site has no picture of either; warblade stands in for both",
+  "_verdict": "8 of 8 found: blindfold, brand on breast, back and arms, bindings, belt and buckle, moulded kilt, shoes. Strays: the kilt's seams are a little sharper than WoW's soft gleams; hair by eye; his blades are stand-ins"
  },
  "valanar": {
-  "cls": "knight",
+  "cls": "rogue",
   "race": "bloodelf",
   "sex": "he",
   "look": {},
-  "worn": {},
+  "worn": {
+   "head": "leather929",
+   "shoulders": "leather929",
+   "chest": "leather929",
+   "wrists": "leather929",
+   "hands": "leather929",
+   "waist": "leather929",
+   "legs": "leather929",
+   "feet": "leather929",
+   "two": "gravelords_runeblade"
+  },
   "plain": {},
   "_wow": {
    "name": "Prince Valanar",
@@ -194,18 +273,35 @@
    "slots": null,
    "ours": "knight_bloodelf"
   },
-  "_sheet": 929
+  "_sheet": 929,
+  "covers": "hn",
+  "hair": 9211044,
+  "skin": 9205368,
+  "eyes": 16764992,
+  "_needs": "Prince Valanar's two-handed sword, display id 65082: dark steel blade, red gems, bone spikes along it, a chained skull for a pommel; gravelords_runeblade stands in",
+  "_verdict": "20 of 20 found: hair and forelocks, fanged mask, throat stone, collar with its points and stones, two horns, clawed shoulders and their stones, gilt on the breast, cape sleeves, bandages, petalled waist, belt and stone, drapes, pointed panel, strips, underskirt, back point, cloak and fringe, bound forearms, claws, shoes. Strays: his shoulders are flatter and wider than WoW's; his sword is a stand-in"
  },
  "malacrass": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "troll",
   "sex": "he",
   "look": {
    "skin": 3,
-   "dye": 0
+   "dye": 0,
+   "hair": "Mohawk",
+   "face": "Tusked"
   },
-  "worn": {},
-  "plain": {},
+  "worn": {
+   "shoulders": "cloth930",
+   "chest": "cloth930",
+   "wrists": "cloth930",
+   "hands": "cloth930",
+   "waist": "cloth930",
+   "ranged": "green_sphere_staff staff"
+  },
+  "plain": {
+   "feet": "bare"
+  },
   "_wow": {
    "name": "Hex Lord Malacrass",
    "display": 22332,
@@ -228,17 +324,26 @@
    ],
    "ours": "knight_troll"
   },
-  "_sheet": 930
+  "_sheet": 930,
+  "_needs": "His staff, display id 46916: dark blue-green shaft banded in bone with a crescent foot; its head a dark feathered, tusked mask, gold teeth across it, two pale fangs closing on a glowing green orb; green_sphere_staff stands in",
+  "_verdict": "15 of 15 found: winged shoulders and flames, laced breast and stone, scaled back and spine, sleeves, drum cuffs and stones, gloves and stones, belt, sinews, chevrons, green band, stones round the hem. Strays: the wings sit closer and higher on our Troll, the skirt's middle is greener than WoW's brown; his staff is a stand-in"
  },
  "romullo": {
-  "cls": "knight",
+  "cls": "mage",
   "race": "human",
   "sex": "she",
   "look": {
    "skin": 3,
-   "dye": 0
+   "dye": 0,
+   "hair": "Bun",
+   "face": "Unpierced"
   },
-  "worn": {},
+  "worn": {
+   "chest": "cloth931",
+   "hands": "cloth931",
+   "feet": "cloth931",
+   "main": "sorcerous_dagger dagger"
+  },
   "plain": {},
   "_wow": {
    "name": "Romulo and Julianne",
@@ -260,6 +365,7 @@
    ],
    "ours": "knight"
   },
-  "_sheet": 931
+  "_sheet": 931,
+  "_verdict": "9 of 9 found: white bodice, bare neckline, lilac bolero, sheer sleeves, collar, sash, bow and tails, pleated gown, sandals, and her dagger. Strays: the white cuffs are nearly lost at the wrist; hair by eye. Julianne only, as WoW's own creature of that name is"
  }
 }
