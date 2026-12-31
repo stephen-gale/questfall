@@ -4,6 +4,10 @@
 export interface LogDay { /** London's date, as 2026-12-27. */ day: string; lines: string[] }
 
 export const CHANGE_LOG: LogDay[] = [
+  { day: '2026-12-31', lines: [
+    'Mobs attack on sight, or leave you be, as in WoW, and stand at sizes closer to WoW\'s',
+    'Forty more of WoW\'s armour suits to find, two at every level; what you hold drops far less',
+  ] },
   { day: '2026-12-30', lines: [
     'Levels from 10 take twice as long; dungeons open at their level, cleared till you reset',
     'Bosses fight harder, in dungeons, raids and quests; dungeon mobs are a little easier',
@@ -12,7 +16,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Rares hidden till near; villains on maps; total completion; reputation shown per boss',
     'Each people\'s own towns, on WoW\'s spots; 52 villages with every house; 24 more places',
     'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
-    'Death Knights from level 1; 30 abilities changed; WoW\'s global cooldown; Drop for items',
+    'Death Knights from level 1, with plate for each slot; 30 abilities changed; Drop for items',
   ] },
   { day: '2026-12-29', lines: [
     'Only WoW\'s own mobs, each in its own zones; Moonglade is peaceful but for Omen',

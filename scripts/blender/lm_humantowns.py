@@ -505,7 +505,7 @@ def waggon(name, seed, S, load='hay'):
     if load == 'hay': k.ball(0.75, (0, 0.2, 1.15), scale=(0.9, 1.5, 0.75), paint=HAYGOLD, sub=2, jitter=0.12)
     elif load == 'casks': [k.cask(x, y, 0.86, 0.27, 0.6, tap=False) for x, y in ((-0.28, -0.5), (0.28, -0.45), (-0.28, 0.2), (0.28, 0.25), (0, 0.85))]
     elif load == 'planks': [k.box((0.24, 2.6, 0.08), (-0.38 + (i % 4) * 0.25, 0.1, 0.87 + (i // 4) * 0.1), rot=(0, 0, k.r.uniform(-2, 2)), paint=PLANK) for i in range(8)]
-    else: k.box((1.4, 2.5, 0.62), (0, 0.2, 1.15), paint=TENTCLOTH, taper=0.72, bevel=0.12); [k.tube([(-0.74, y, 1.15), (-0.5, y, 1.8), (0.5, y, 1.8), (0.74, y, 1.15)], 0.035, STITCHROPE, n=4) for y in (-0.6, 0.2, 1.0)]
+    elif load: k.box((1.4, 2.5, 0.62), (0, 0.2, 1.15), paint=TENTCLOTH, taper=0.72, bevel=0.12); [k.tube([(-0.74, y, 1.15), (-0.5, y, 1.8), (0.5, y, 1.8), (0.74, y, 1.15)], 0.035, STITCHROPE, n=4) for y in (-0.6, 0.2, 1.0)]
     return k
 def monument(name, seed):
     """The block in the middle of Honor Hold: one great dressed stone, broad at its foot and cut with names, in a ring of low railing."""

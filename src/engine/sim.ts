@@ -1,5 +1,6 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
+import { mild } from './temper';
 import { barred, WAKING } from './risen';
 import { earn, repAt, repsAt, repsFrom, type RepId } from './reputation';
 import { mountDrop, mountPace } from './mounts';
@@ -28,13 +29,13 @@ import { gatherSpots } from './gather';
 import { leavings, mat, tierHere, type Mats } from './professions';
 import { allFx, freed, readies, talentBonuses, EASY, crushing, glancing, hitTable, outgrownXp, MOB, MAX_LEVEL, QUESTS, XP, killPay, killQuest, type QuestDef, type QuestId, bossLevel, campLevel, dealtBy, defence, mobScale, questLevel, takenFrom, xpFor, mods, validTalents, xpToNext, type Build } from './talents';
 import { SET_PULL, setBonusesOf, type SetBonus } from './sets';
-import { holds, hasSet, BASE_OF, EPIC, LOOT, isCaster, epicItem, heldBracket, heldOf, plainOf, SETS, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, styleIn, stylesOf, usable } from './loot';
+import { holds, BASE_OF, EPIC, LOOT, isCaster, heldBracket, heldOf, plainOf, SETS, pieceKey, setTier, type Item, type SetTier, gearFxOf, isRanged, kitOf, rollItem, styleIn, stylesOf, usable } from './loot';
 import { along, detour, route, townWay, wayRound } from './nav';
 import { GIVER_SPOTS, doorOf, inTown, overlook, trainerPiece } from './town';
 import { CITIES, cityOf, closedTo, otherSide, sideOf, withCity, type City } from './sides';
 import { BIOME_LABEL } from './names';
 import { FAR } from './maps/continents';
-import { armKey, armOf, armsFrom, bossItem } from './bossLoot';
+import { armKey, armOf, armsFrom, bossItem, standIns, tierItem } from './bossLoot';
 import { piecesFrom } from './setDrops';
 import { hasQuests, isRaid, mapOf, isRift, lookOf, MAPS, WORLD_AT } from './maps';
 import { questsFor } from './maps/pact';
@@ -1298,25 +1299,23 @@ function setPiece(s: State, who: string, how?: 'always' | 'last', packs = 0): It
   const all = piecesFrom(st, who, cls).filter(d => !d.needs || stepReached(s.recent.rifts, d.needs, sideOf(s.townSeed))); if (!all.length) return null;
   const d = all[Math.floor(rnd(s) * all.length)], chance = Math.max(how === 'last' ? RIFT_LOOT.end : 0, SMALL.includes(d.kind) ? RIFT_LOOT.small : RIFT_LOOT.piece) * d.share * (packs ? all.length / packs : 1);
   if (how !== 'always' && rnd(s) >= chance) return null;
-  return epicItem(cls, d.kind, s.nextId++, d.set);
+  return tierItem(cls, d.kind, s.nextId++, d.set);
 }
 /** What a boss who isn't the last leaves: something of no set, and now and then his piece of one. */
 const bossLeaves = (s: State, body: Pick<Enemy, 'type'>): Item[] => {
   const set = leaves(s), piece = setPiece(s, body.type), own = ownArm(s, body, RIFT_LOOT.own) ?? (set !== null ? loneEpic(s, set) : rareOrEpic(s));
   return piece ? [piece, own] : [own];
 };
-/** An epic of no set. Where the place has one for your class it's something for the hands, which no set has, as good as the set; else as good as a piece of
- *  the set before, or as `worth`. */
-function loneEpic(s: State, set: SetTier, worth = Math.max(0, set - 1)): Item {
-  const hands = hasSet(s.cls ?? 'knight', set); if (hands) worth = set;
-  const it = rollDrop(s, 1, false, 0, hands), up = Math.max(1, EPIC.budget[worth] / LOOT.epic);
+/** An epic of no set: something for the hands, which no set has, as good as the set. */
+function loneEpic(s: State, set: SetTier): Item {
+  const it = rollDrop(s, 1, false, 0, true), up = Math.max(1, EPIC.budget[set] / LOOT.epic);
   return { ...it, stats: Object.fromEntries(Object.entries(it.stats).map(([k, v]) => [k, Math.round(v! * up)])) };
 }
 /** Where there's no set, what any boss leaves: a rare, now and then an epic. */
 const rareOrEpic = (s: State) => rollDrop(s, 1, false, rnd(s) < RIFT_LOOT.epic ? 0 : 0.999);
 /** One of a boss's own pieces, for your class, `chance` of the time (null: not this time, or he has none for you). */
 function ownArm(s: State, body: { type: string }, chance: number): Item | null {
-  const cls = s.cls ?? 'knight', arms = armsFrom(body.type, cls, s.level, s.shot), st = stepOf(s.rift?.id);
+  const cls = s.cls ?? 'knight', st = stepOf(s.rift?.id), tier = leaves(s), stand = tier === null ? [] : standIns(cls, tier).map(([, a]) => a), arms = armsFrom(body.type, cls, s.level, s.shot).filter(a => !stand.includes(a)); // (what stands in for a set piece is left as one: setPiece)
   if (!arms.length || !st || rnd(s) >= chance) return null;
   return bossItem(arms[Math.floor(rnd(s) * arms.length)], cls, s.nextId++, leaves(s) === null ? { ...st, set: null } : st);
 }
@@ -1328,9 +1327,10 @@ function giveToken(s: State, body: Enemy, set: SetTier, ev: GameEvent[]) {
 /** Tokens for a piece you choose, at the Meeting Stone. */
 function trade(s: State, { set, kind }: NonNullable<Input['trade']>, ev: GameEvent[]) {
   const at = stoneAt(s), t = s.recent.tokens ?? {}, cls = s.cls ?? 'knight';
-  if (!at || len(sub(at, s.player.pos)) > RIFT.tap + 1 || (t[set] ?? 0) < RIFT_LOOT.price || bagRoom <= 0 || !SETS[set]?.[cls].pieces[kind]) return;
-  t[set] -= RIFT_LOOT.price; bagRoom--;
-  ev.push({ type: 'traded', set }); take(s, epicItem(cls, kind, s.nextId++, set), ev);
+  if (!at || len(sub(at, s.player.pos)) > RIFT.tap + 1 || (t[set] ?? 0) < RIFT_LOOT.price || bagRoom <= 0 || !SETS[set]) return;
+  const it = tierItem(cls, kind, s.nextId, set); if (!it) return;
+  s.nextId++; t[set] -= RIFT_LOOT.price; bagRoom--;
+  ev.push({ type: 'traded', set }); take(s, it, ev);
 }
 /** The set whose pieces the step of the road you're on leaves, if any (Tier 0's only from EPIC.from). */
 const leaves = (s: State): SetTier | null => s.level >= EPIC.from ? stepOf(s.rift?.id)?.set ?? null : null;
@@ -1338,8 +1338,7 @@ const leaves = (s: State): SetTier | null => s.level >= EPIC.from ? stepOf(s.rif
 function endRift(s: State, body: Enemy, ev: GameEvent[]) {
   const r = s.rift!, set = leaves(s);
   if (set !== null) {
-    if (hasSet(s.cls ?? 'knight', set)) { const piece = setPiece(s, body.type, 'last'); if (piece) intoBody(s, body, piece, ev); giveToken(s, body, set, ev); }
-    else intoBody(s, body, loneEpic(s, set, set), ev); // (a class with no set of the tier: an epic as good as its pieces)
+    const piece = setPiece(s, body.type, 'last'); if (piece) intoBody(s, body, piece, ev); giveToken(s, body, set, ev);
     intoBody(s, body, ownArm(s, body, RIFT_LOOT.own) ?? loneEpic(s, set), ev); // (Steve 2026-12-24: "bosses should drop a set piece and a non set piece")
   } else intoBody(s, body, ownArm(s, body, RIFT_LOOT.own) ?? rareOrEpic(s), ev);
   r.home = spotBy(s, 1.2);
@@ -1522,7 +1521,7 @@ function updateRival(s: State, ev: GameEvent[]) {
   if (!s.rival) s.rival = { m: s.recent.honour === undefined ? RIVAL.first : RIVAL.every[0], who: rollRival(s.seed ^ 0x5bd1e995, s.level, undefined, sideOf(s.townSeed))[0] }; // (his own numbers: he shifts nothing else's)
   if (s.enemies.some(e => alive(e) && hostile(e))) return;
   s.rival.m -= len(p.vel) * TICK;
-  if (s.rival.m > 0 || s.tick % 30 || p.hp < p.maxHp * RIVAL.hp || sheltered(s) || s.boss !== null || s.enemies.some(e => alive(e) && !PASSIVE.includes(e.type) && len(sub(e.pos, p.pos)) < RIVAL.clear)) return;
+  if (s.rival.m > 0 || s.tick % 30 || p.hp < p.maxHp * RIVAL.hp || sheltered(s) || s.boss !== null || s.enemies.some(e => alive(e) && !mild(s, e) && len(sub(e.pos, p.pos)) < RIVAL.clear)) return;
   // From out of sight, with a clear run at you: ahead of you rather than behind.
   const z = zone(s.worldSeed), who = s.rival.who, type = typeOfRival(who), d = ENEMIES[type], way = len(p.vel) > 0.5 ? angleOf(p.vel) : p.facing;
   const at = [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 2, -2, 2.7, -2.7, Math.PI].map(a => ({ x: p.pos.x + Math.sin(way + a) * RIVAL.ahead, z: p.pos.z + Math.cos(way + a) * RIVAL.ahead }))
@@ -1870,7 +1869,7 @@ export function pickTarget(s: State, range: number, aim: number, ok: (e: Enemy) 
     if (!targetable(e) || !ok(e)) continue;
     const d = sub(e.pos, s.player.pos), dist = len(d);
     if (dist > range) continue;
-    const score = dist + Math.abs(wrap(angleOf(d) - aim)) * 1.6 + (PASSIVE.includes(e.type) && (e.state === 'idle' || e.state === 'home') ? 8 : 0); // (a grazing stag isn't struck by a swing meant for the wolf beside it)
+    const score = dist + Math.abs(wrap(angleOf(d) - aim)) * 1.6 + ((e.state === 'idle' || e.state === 'home') && mild(s, e) ? 8 : 0); // (a grazing stag isn't struck by a swing meant for the wolf beside it)
     if (score < bestScore) { bestScore = score; best = e; }
   }
   return best;
@@ -3346,7 +3345,7 @@ function act(s: State, e: Enemy, ev: GameEvent[], place?: number) { // (place: i
     case 'idle':
       if (e.rival) { hunt(s, e, to, dist, face, pace, ev); break; }
       // Waiting at camp until you come close, pacing about its spot (a boss waits still in his lair).
-      if (s.phase === 'fight' && !safe && !p.unseen && !PASSIVE.includes(e.type) && notices(s, e, dist)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
+      if (s.phase === 'fight' && !safe && !p.unseen && notices(s, e, dist) && !mild(s, e)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
       if (e.march) { // (on patrol: to its place in the walk, which moves on: `march`)
         const g = sub(e.home, e.pos), gl = len(g);
         if (gl < 0.002) break; // (well under a tick's walk, or it would stop and start)
@@ -4216,16 +4215,16 @@ function openChest(s: State, at: number, ev: GameEvent[], room = Infinity) {
   ev.push({ type: 'chest', zone: k, at, pos, item });
 }
 
-/** A camp's enemies all join in once one of them notices you or gets hit; the wild things that leave you be (PASSIVE)
- *  only once one of the camp is hit (`provoked`). */
+/** A camp's enemies all join in once one of them notices you or gets hit; those that leave you be (`mild`)
+ *  only once one of the camp is hit (`provoked`), or their boss is after you. */
 function aggroCamp(s: State, camp: number, provoked = true) {
   const def = camp ? campsOf(zone(s.worldSeed)).get(camp) : undefined, area = def?.area;
-  const pulled = s.enemies.filter(e => e.camp === camp && (e.state === 'idle' || e.state === 'home') && (provoked || !PASSIVE.includes(e.type)));
+  const pulled = s.enemies.filter(e => e.camp === camp && (e.state === 'idle' || e.state === 'home') && (provoked || !!def?.boss || !mild(s, e)));
   for (const e of pulled) e.state = 'chase';
   // A lone wanderer brings any of its area's that wandered close (WoW's social pull), and they theirs.
   if (area === undefined || !pulled.length) return;
   const defs = campsOf(zone(s.worldSeed));
-  for (const o of s.enemies) if (o.camp !== camp && o.state === 'idle' && !PASSIVE.includes(o.type) && defs.get(o.camp)?.area === area
+  for (const o of s.enemies) if (o.camp !== camp && o.state === 'idle' && !mild(s, o) && defs.get(o.camp)?.area === area
     && pulled.some(e => Math.hypot(o.pos.x - e.pos.x, o.pos.z - e.pos.z) < SPREAD.link)) aggroCamp(s, o.camp, provoked);
 }
 
