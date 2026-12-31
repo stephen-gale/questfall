@@ -31,7 +31,8 @@
   "skin": 11840684,
   "hair": 11573352,
   "eyes": 8453952,
-  "empty": true
+  "empty": true,
+  "_verdict": "13 of 13 found: cap-crown with its green stone, long pale hair, notched fan collar and peaked band, three tiers of leaf shoulders, silver-edged straps, bare grey chest and arms, fel crystal, corset, flared gem cuffs, striped torn gauntlets, thin belt, black and red robe before and behind, pleated torn cape, two fel fires. Strays: hair without WoW's dark tips; the shoulders are rounder and hide the bare upper arms; the crystal hides the corset's top from the front."
  },
  "thaladred": {
   "cls": "knight",
@@ -79,7 +80,9 @@
    "ours": "knight_bloodelf"
   },
   "_sheet": 913,
-  "cape": "plate913"
+  "cape": "plate913",
+  "_verdict": "9 of 9 found: the Destroyer's eight pieces as they are, and his own cloak. Stray: the shoulder wings reach wider on our body than on WoW's.",
+  "_needs": "41560: a two-hander with two swept steel axe blades, cracked with lava, a burning core between them and a flame round it, a dark haft red-hot at both ends, a small spear tip at the butt (now ebon_blade_greataxe, too pale)"
  },
  "sanguinar": {
   "cls": "knight",
@@ -132,14 +135,15 @@
    "ours": "knight_bloodelf"
   },
   "_sheet": 914,
-  "covers": "h"
+  "covers": "h",
+  "_verdict": "12 of 12 found: Lawbringer's helm and spaulders in blood red and slate, muscled slate breast with its red web and stones, banded sleeves, bracers and gauntlets with lozenges, belt with its pink buckle, ribbed thighs, red knee cuffs with their pink drops, cloak with its yoke and patterned hem. Strays: the face shows a little in the helm's slit; the helm's crescents stand taller than WoW's.",
+  "_needs": "40676: a one-hand mace, its head a crimson crystal body with two broad pale-tipped flanges and a spike, red rings, a steel haft wrapped violet, a red arrow-shaped pommel (now unrequited_mace)"
  },
  "capernian": {
   "cls": "mage",
   "race": "bloodelf",
   "sex": "she",
   "look": {
-   "skin": 3,
    "dye": 8,
    "hair": "High Tail"
   },
@@ -149,7 +153,7 @@
    "hands": "cloth915",
    "waist": "cloth915",
    "feet": "cloth915",
-   "two": "pulse_staff staff"
+   "main": "bloodfire_staff staff"
   },
   "plain": {},
   "_wow": {
@@ -176,7 +180,9 @@
    "ours": "mage_bloodelf"
   },
   "_sheet": 915,
-  "skin": 12614752
+  "skin": 12614752,
+  "_verdict": "11 of 11 found: Aldor's mantle in slate, red and violet light, slate vest, sleeves with their pointed cuffs and violet ovals, red mitts, crossed belt with its lozenge, robe with ring chain, corner pieces, hip panels, peaked hem and long violet stones, brown shoes. Strays: WoW's picture has no skin or hair drawn, so hair style is chosen (WoW's own colours); the shoulder peaks reach higher beside our larger head.",
+  "_needs": "41895: her staff; WoW's picture of it could not be had, so look the item up (now bloodfire_staff)"
  },
  "telonicus": {
   "cls": "rogue",
@@ -232,7 +238,9 @@
    "ours": "knight_bloodelf"
   },
   "_sheet": 916,
-  "covers": "hn"
+  "covers": "hn",
+  "_verdict": "12 of 12 found: Demon Stalker's helm, shoulders with their fel maws, breast, bracers, gloves, belt and legs in blue-black and bronze, no stone in the beak, knee bells with dark studs, plain black boots, violet cloak with its buckled yoke, orange drapes, stitched edge and studded hem. Strays: the horns are straighter than WoW's; the shoulder medallions a little paler; bronze claws on the glove backs are only lines.",
+  "_needs": "39679 (off hand): a great open-jawed spanner of dark iron, its jaw toothed, a lozenge ring at the butt, a faint red ghostly glow; 41872 (main hand): no picture to be had, look it up (now basic_metal_hammer); 20726 (gun) is our old_blunderbuss, not shown as his hands are full"
  },
  "pathaleon": {
   "cls": "mage",
@@ -288,7 +296,9 @@
    ],
    "ours": "knight_bloodelf"
   },
-  "_sheet": 917
+  "_sheet": 917,
+  "_verdict": "14 of 14 found: red plates rimmed and toothed in steel, scaled mauve tier, lit red stone, spikes, crested mauve breast with its red stone, waves and lozenge, cords, belt buckle, red sleeves and puffed ring, wound forearms, red mitts, apron with the long blush stone, blush crescents and hip ovals, dark hem swirls, red shoes, red cape with scaled yoke, lace and dropped hem. Strays: WoW's picture has no hair or skin drawn, so the style is chosen; the red shows in rounder patches at the robe's sides than WoW's swirls.",
+  "_needs": "33309: a Blood Elf kite shield of planked wood edged in gold, a red sun held in a golden crescent with claws (now silvermoon_shield, blue); 35912 (main hand): no picture to be had, look it up (now unrequited_mace)"
  },
  "darkhan": {
   "cls": "mage",
@@ -303,7 +313,7 @@
    "chest": "cloth918",
    "waist": "cloth918",
    "feet": "cloth918",
-   "two": "magician_staff staff"
+   "main": "magician_staff staff"
   },
   "plain": {
    "wrists": "bare",
@@ -332,7 +342,9 @@
    "ours": "knight_bloodelf"
   },
   "_sheet": 918,
-  "skin": 14727328
+  "skin": 14727328,
+  "_verdict": "13 of 13 found: shoulder cape edged in white, white V at the nape, fan of pleated linen, pleated strip down the front with its clasps, olive band piped in gold, olive sleeve ring with gold line, white cuffs, bare hands, belt of long buckles, violet overskirt open before and behind in doubled cord, pleated slate underskirt, white hem with black lines, red-brown shoes. Strays: WoW's picture has no hair or skin drawn, so the style is chosen; the cape is laid in three parts, open under the arm.",
+  "_needs": "2469: a slim pale brass staff, a dark leaf-shaped spear tip over a round dark knop, a small point at the butt (now magician_staff, with violet stones)"
  },
  "solarian": {
   "cls": "mage",
@@ -378,6 +390,8 @@
    ],
    "ours": "mage_bloodelf"
   },
-  "_sheet": 919
+  "_sheet": 919,
+  "_verdict": "9 of 9 found: the Voidheart's hood, blue burning face, horned shoulders, breast, bracers, gloves, belt and shoes as they are, and a skirt of her own (broad woven bands, hip plates, two-tiered pendant, plate behind). Strays: the ears show beside the hood (in WoW too); the great dark swirl of void round her in WoW's picture is an effect, not drawn.",
+  "_needs": "42162: a broad sword of rough violet crystal, wider towards its tip, a dark guard of four swept wings, a violet fishtail pommel (now edge_cosmos, near)"
  }
 }
