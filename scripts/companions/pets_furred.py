@@ -267,8 +267,8 @@ def comp_lamb():
     p.sheet('ear*','ear',[[(.06,.88,.49),(.068,.865,.5),(.068,.845,.485)],[(.12,.935,.465),(.135,.895,.485),(.13,.85,.465)],[(.2,.95,.44),(.205,.91,.455),(.195,.87,.44)],[(.258,.935,.42),(.26,.925,.42),(.254,.912,.42)]],both=True,thick=.024,bulge=-.02,step=(6,7))
     for x in(1,-1):_hoof(p,'fore'+'RL'[x>0],'hoof',x*.12,.265,w=.046,h=.06,l=.065);_hoof(p,'hind'+'RL'[x>0],'hoof',x*.135,-.24,w=.046,h=.06,l=.065)
     def wool(c):
-        q=c.P;w=np.stack([fbm(q*15),fbm(q*15+5),fbm(q*15+9)],-1)-.5;s=.5+.5*np.sin((fbm(q*10+w*.8+3,2)*7+.5*noise(q*40))*2*PI);b=fbm(q*5+20,2)
-        o=mix(rgb('a5a092')[None],rgb('c2beb4')[None],sm(.0,.95,s));o=mix(o,rgb('d4d1c8')[None],sm(.6,1,s)*.5);return (o*(.84+.3*b)[:,None])*mix(V(1,1,1)[None],V(.88,.8,.58)[None],sm(.45,.24,c.P[:,1]+.06*fbm(c.P*9))*.8)
+        q=c.P;w=np.stack([fbm(q*9+k*7.3,2)-.5 for k in range(3)],-1);n=fbm(q*V(15,11,15)+w*2.,3);r=np.sin(n*88);b=fbm(q*4+20,2)
+        o=mix(rgb('b0a998')[None],rgb('d2cdbf')[None],sm(-1.,.4,r));o=mix(o,rgb('eeebe0')[None],sm(.45,1.,r)*.7);return (o*(.8+.36*b)[:,None])*mix(V(1,1,1)[None],V(.88,.8,.58)[None],sm(.45,.24,q[:,1]+.06*fbm(q*9))*.8)
     dk=_f('3a322c','1e1916',k=.25,fine=40)
     p.coat('elwynnlamb',wool=wool,face=_by(_f('45423e','23211f',way=(0,.5,-1),k=.25,fine=44),'76695e',lambda c:sm(.71,.67,c.P[:,2]*.5+c.P[:,1]*.5)*sm(.64,.7,c.P[:,2])*.6),mouth='180e0c',leg=_by(dk,_f('4e3c1e','2a1e0e'),lambda c:sm(.22,.05,c.P[:,1])),ear=_inner('3a342f','6e5e54'),eye=eye('2e2014','080606',size=.6,iris_at=.86,rim='0a0806'),nose='14100f',hoof=lambda c:mix(rgb('6a4e20')[None],rgb('2a1c0c')[None],sm(.3,.7,fbm(c.P*V(60,10,60)))))
     p.over(lambda c,o:shadeby(_socket(c,o,(.09,.8,.6),(.03,.036,.045),.5,only=('face',)),line(c,[(.0,.72,.76),(.0,.69,.76)],.004)*c.m('face'),.7))
@@ -448,7 +448,7 @@ def comp_tigercub():
     p.sheet('head','ear',[[(.055,.545,.49),(.085,.54,.5),(.115,.5,.465)],[(.075,.59,.47),(.105,.58,.48),(.132,.545,.455)],[(.112,.63,.45),(.12,.625,.452),(.13,.61,.448)]],both=True,thick=.03,bulge=-.014,step=(4,4))
     L=[p.onto(V(x*.6,y,.5),(x*.55,0,1))+V(0,0,-.001) for x,y in((.024,.438),(.05,.448),(.078,.462),(.1,.478))]
     p.tube('head','eye',L,[.003,.0135,.0145,.002],7,up=(.4,0,1),flat=.7,both=True,smooth=3,cap=False)
-    for s in(1,-1):p.ball('head','aura',(s*.066,.455,L[1][2]-.004),(.062,.055,.05),n=10);p.tube('head','fang',[(s*.036,.36,.65),(s*.038,.32,.655),(s*.038,.28,.645)],[.012,.01,.001],5,smooth=2,cap=False)
+    for s in(1,-1):p.ball('head','aura',(s*.066,.455,L[1][2]-.004),(.043,.036,.034),n=14);p.tube('head','fang',[(s*.036,.36,.65),(s*.038,.32,.655),(s*.038,.28,.645)],[.012,.01,.001],5,smooth=2,cap=False)
     p.ball('head','nose',(0,.42,.6),(.026,.018,.016),look=(0,.15,1),sit=.42,n=8)
     for b,x0,z in(('foreF*',.157,.225),('hindF*',.142,-.405)):
         for i,x in enumerate((-.05,-.018,.018,.05)):p.tube(b,'claw',[(x0+x,.045,z+.09-.012*(i in(0,3))),(x0+x*1.05,.036,z+.13),(x0+x*1.1,.008,z+.155)],[.0125,.01,.001],5,smooth=1,cap=False)
@@ -460,7 +460,7 @@ def comp_tigercub():
             y=(q[:,2]*13+q[:,1]*5);b=abs(y-np.floor(y)-.5)*2;return mix(o,D[None]*.7,sm(.72,1,b)*sm(-.36,-.24,q[:,2])*sm(.06,-.02,q[:,2])*sm(.56,.5,q[:,1])*sm(.28,.33,q[:,1])*.75)
         return f
     def one(a,d,l,h,eye2=None):
-        s=stone_(a,d,l,h);return dict(coat=s,face=s,mouth=rgb(d)*.4,ear=s,nose=flat(rgb(d)*.8,rgb(a)*.6),claw=lambda c:mix(rgb(a)[None],rgb(d)[None]*.4,sm(.2,.9,c.uv[:,1])),fang=lambda c:mix(rgb(l)[None],rgb(h)[None],c.uv[:,1]),eye=lambda c:mix(rgb('fff6e8')[None],rgb('ff5a38')[None],sm(.3,.0,np.minimum(c.uv[:,1],1-c.uv[:,1]))),aura=flat('c81410','c81410') if eye2 is None else lambda c:mix(rgb('d81810')[None],rgb(eye2)[None],sm(.075,.03,abs(c.P[:,0]))))
+        s=stone_(a,d,l,h);return dict(coat=s,face=s,mouth=rgb(d)*.4,ear=s,nose=flat(rgb(d)*.8,rgb(a)*.6),claw=lambda c:mix(rgb(a)[None],rgb(d)[None]*.4,sm(.2,.9,c.uv[:,1])),fang=lambda c:mix(rgb(l)[None],rgb(h)[None],c.uv[:,1]),eye=lambda c:mix(rgb('fff6e8')[None],rgb('ff5a38')[None],sm(.3,.0,np.minimum(c.uv[:,1],1-c.uv[:,1]))),aura=flat('7c0c08','7c0c08') if eye2 is None else lambda c:mix(rgb('8c100a')[None],(rgb(eye2)*.6)[None],sm(.075,.03,abs(c.P[:,0]))))
     p.kind(eye='glow',aura='halo')
     p.coat('jadetiger',**one('175a34','062a16','349458','98dcb0'));p.coat('onyxpanther',**one('202026','060609','4a4662','a098cc'));p.coat('zipaotiger',**one('4a1c5e','200830','84409c','d294de','0a7a54'))
     p.over(lambda c,o:shadeby(o,(line(c,[(.0,.41,.7),(.0,.37,.7)],.005)+line(c,[(.02,.445,.62),(.06,.47,.6),(.1,.51,.55)],.008)+line(c,[(.03,.41,.62),(.08,.4,.58),(.11,.42,.53)],.006)*.6)*c.m('face'),.6))
@@ -498,6 +498,7 @@ def comp_panda():
     def face(c):
         q=c.P;o=mix(wh(c),rgb('b4ad9c')[None],sm(-.1,-.8,c.N[:,1])*.45);k=spot(c,(.105,.53,.6),(.055,.06,.085),soft=.5);k=np.maximum(k,spot(c,(.13,.5,.57),(.045,.05,.07),soft=.5));return mix(o,bk(c),k*.97)
     p.coat('pandacub',coat=coat,face=face,mouth='3a201c',ear=lambda c:mix(bk(c),rgb('443a36')[None],spot(c,(.14,.69,.42),(.036,.038,.03),soft=1)*.5),eye=eye('32221a','040404',size=.64,iris_at=.9),nose=lambda c:mix(rgb('14100f')[None],rgb('46403e')[None],sm(.3,.9,c.L[:,1])),claw=bone('5a5450','1c1818'))
+    iv=_f('dcd8c6','a09a84',k=.4,fine=40);p.coat('poley',coat=lambda c:mix(iv(c),rgb('a8a28c')[None],sm(-.1,-.8,c.N[:,1])*.6),face=lambda c:mix(iv(c),rgb('4a4438')[None],spot(c,(.075,.545,.585),(.05,.03,.06),soft=.7)*.6),ear=lambda c:mix(iv(c),rgb('8c8070')[None],spot(c,(.14,.69,.42),(.036,.038,.03),soft=1)*.8),eye=eye('2c6c78','040404',size=.6,iris_at=.9),claw=bone('4c4640','1c1818'))
     def over(c,o):
         o=mix(o,rgb('a8786c')[None],_soft(c,[[(0,.442,.82),(.04,.445,.79),(.066,.45,.7)]],.02)*c.m('face')*.6);t=sum(line(c,[(.187+x,.06,z),(.187+x,.02,z)],.005) for z in(.3,-.195) for x in(-.039,0,.039));return shadeby(o,clip(t,0,1)*c.m('coat'),.6)
     p.over(over)

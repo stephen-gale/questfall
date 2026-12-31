@@ -283,7 +283,8 @@ class Pet:
             for i in range(nv-1):
                 for j in range(nu-1):x=i*nu+j;y=x+nu;f+=[(x,x+1,y),(x+1,y+1,y)]
             f=np.array(f);o=len(A);e=[(0*nu+j,0*nu+j+1) for j in range(nu-1)][::-1]+[((nv-1)*nu+j+1,(nv-1)*nu+j) for j in range(nu-1)]+[(i*nu+nu-1,(i+1)*nu+nu-1) for i in range(nv-1)]+[((i+1)*nu,i*nu) for i in range(nv-1)]
-            F=np.r_[f,f[:,::-1]+o,[(b,a,a+o) for a,b in e],[(b,a+o,b+o) for a,b in e]];al=uv[:,1] if along!='u' else uv[:,0]
+            F=np.r_[f,f[:,::-1]+o] if thick<.0015 else np.r_[f,f[:,::-1]+o,[(b,a,a+o) for a,b in e],[(b,a+o,b+o) for a,b in e]]  # (a leaf of light has no edge to show)
+            al=uv[:,1] if along!='u' else uv[:,0]
             return _face(np.r_[A,B],np.r_[nn,-nn],F,np.r_[uv,uv],None,0.,np.r_[al,al],False)
         s._hard(part,m,both,make)
     def plate(s,part,m,outline,at,rot=(0,0,0),thick=.03,both=False,bevel=.3,bow=0.):

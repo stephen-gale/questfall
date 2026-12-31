@@ -763,7 +763,7 @@ def _undertail(f):
         o=f(c);v=c.uv[:,1];r=abs((v*13)%1-.5);u=silk('5c4a78','342854','8c7aa8',.6)(c)*(.65+.4*sm(.08,.2,r))[:,None];k=sm(.02,-.18,c.N[:,1]+.0);return mix(mix(o,u,k),rgb('1c7c94')[None],sm(.1,.0,abs(c.N[:,1]+.06))*.55)
     return g
 def _maw_belly(c):
-    q=c.P;x=abs(q[:,0]);o=mix(rgb('4c4472')[None],rgb('6e5080')[None],sm(.35,.65,fbm(q*7+1)));o=mix(o,rgb('2c4c6c')[None],sm(.4,.28,q[:,1])*.7);w=q[:,1]*26-x*22;r=abs((w)%1-.5);o=shadeby(o,sm(.12,.0,r)*sm(.1,.03,x)*.6+sm(.55,.8,fbm(q*22))*.4,.5);o=mix(o,rgb('3cc4bc')[None],np.maximum(sm(.012,.003,x)*sm(.0,.3,c.N[:,2]),sm(.1,.02,abs((w+.2)%1-.5))*sm(.05,.01,x)*.5)*sm(.52,.45,q[:,1]));return mix(o,rgb('2a2450')[None],sm(.0,-.5,c.N[:,2])*.6)
+    q=c.P;x=abs(q[:,0]);o=mix(rgb('7a70a4')[None],rgb('a47cac')[None],sm(.35,.65,fbm(q*7+1)));o=mix(o,rgb('4c86a0')[None],sm(.4,.28,q[:,1])*.7);w=q[:,1]*26-x*22;r=abs((w)%1-.5);o=shadeby(o,sm(.12,.0,r)*sm(.1,.03,x)*.6+sm(.55,.8,fbm(q*22))*.4,.5);o=mix(o,rgb('3cc4bc')[None],np.maximum(sm(.012,.003,x)*sm(.0,.3,c.N[:,2]),sm(.1,.02,abs((w+.2)%1-.5))*sm(.05,.01,x)*.5)*sm(.52,.45,q[:,1]));return mix(o,rgb('2a2450')[None],sm(.0,-.5,c.N[:,2])*.6)
 def _mottled(c):
     z=c.L[:,2];o=mix(rgb('4ca858')[None],rgb('b0f0a0')[None],sm(.35,.65,fbm(c.L*7+3)));o=mix(o,rgb('1c4c28')[None],sm(.12,.02,cells(c.L*5))*.6);o=mix(o,rgb('0c2010')[None],sm(.5,.25,z));k=sm(.1,.04,abs(c.L[:,0]+.03))*sm(.7,.5,abs(c.L[:,1]));o=mix(o,rgb('0a180c')[None],k);return mix(o,V(1,1,1)[None],sm(.2,.1,np.hypot(c.L[:,0]-.25,c.L[:,1]-.35))*(z>0))
 @pet
@@ -903,6 +903,7 @@ def comp_lich():
     p.ball('hips','mist',(0,.06,0),(.15,.13,.15),n=10);p.ball('hips','mist',(0,.17,0),(.08,.16,.08),n=8)
     p.kind(eye='glow',aura='halo',mist='halo');G=metal('a87828','4c300c',k=.5);R=silk('241c44','0c0a1c','3c3470',.9)
     p.coat('lilkt',skull=skinned('8a8a5c','4c5c44',k=.6,pores=14),dark='0c1c24',eye=lambda c:mix(rgb('d8ffff')[None],rgb('28b8f0')[None],sm(.1,.8,np.hypot(c.L[:,0],c.L[:,1]))),aura='0a3c54',tooth='a89c6c',horn=bone('2c7c74','143c3c'),hood=silk('1c1c3c','08081a','34385c',.9),gold=G,goldball=metal('b88a34','5c3c10',k=.4),collar=_collared,plaque=_lined('1c1834','0a0818','a87828',w=.13,rim='e8c878'),panel=_lined('1c1834','0a0818','a87828',w=.2,rim='e8c878'),gem=_ruby,mitre=_ribs,mitre2=_ribs,robe=R,flesh=skinned('4c8c78','1c4c44',k=.5,pores=30),nail=bone('9cc4a8','2c5c50'),tails=_robetail,chain=metal('565c60','1c2024',k=.5),mist='202a4c')
+    p.coat('lichling',hood=silk('182048','060a20','32467c',.9),robe=silk('1c2450','080c22','34487c',.9),skull=skinned('949866','465c44',k=.6,pores=14),chain=metal('4c5254','14181a',k=.5))
     def over(c,o):
         q=c.P;x=abs(q[:,0]);y=q[:,1];h=c.m('skull');o=shadeby(o,spot(c,(.044,.74,.11),(.045,.04,.05),soft=.9)*h*.6,.7);o=shadeby(o,(ln(x,y,[(.0,.8),(.012,.835)],.003)+ln(x,y,[(.045,.8),(.06,.83),(.05,.85)],.003)+ln(x,y,[(.02,.668),(.024,.65)],.004)+ln(x,y,[(.006,.668),(.006,.65)],.004))*h*(q[:,2]>.05),.6);o=mix(o,rgb('2c6c64')[None],sm(.67,.64,y)*h*.5);return o
     p.over(over)

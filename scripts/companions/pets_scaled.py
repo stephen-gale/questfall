@@ -695,9 +695,8 @@ def comp_zergling():
     p.clip('Run',.5,lambda t:both(trot(t,amp=34),{'foreL*':lambda s:(18*max(0,K(t+(0 if s>0 else PI))),0,0),'hindL*':lambda s:(18*max(0,K(t+(PI if s>0 else 0))),0,0),'root':(4*S(2*t),0,0,0,.03+.022*S(2*t),0),'chest':(0,4*S(t),0),'neck':(-5*S(2*t),0,0),'jaw':(-3+5*S(2*t),0,0)},SC(t,1.6),wave(t,'tail',3,11,.7)))
     return p
 
-@pet
-def comp_familiar():
-    p=Pet('comp_familiar',2000,res=100)
+def _elemental(name,hot=False):
+    p=Pet(name,2000,res=100)
     p.bone('body',(0,.55,0));p.bone('chest',(0,.68,0),'body');p.bone('head',(0,.8,.14),'chest');p.bone('arm*',(.29,.77,-.0),'chest');p.bone('armL*',(.35,.58,.04),'arm*');p.bone('hand*',(.375,.42,.12),'armL*');T=[(0,.44,-.01),(0,.33,-.015),(0,.21,-.01),(0,.1,0),(0,.01,.01)];p.chain('tail',T,'body')
     p.skin(.03,1)
     p.ell('chest','glow',(0,.8,-.05),(.27,.15,.17));p.ell('chest','glow',(0,.89,-.04),(.12,.1,.13));p.ell('chest','glow',(.24,.8,-.03),(.13,.125,.13),both=True);p.ell('chest','glow',(0,.67,.0),(.2,.17,.15));p.ell('body','glow',(0,.5,0),(.14,.14,.105));p.run('tail+','glow',T,[.105,.085,.062,.036,.004])
@@ -728,8 +727,25 @@ def comp_familiar():
     def br(c):
         u,v=c.uv.T;n=fbm(c.P*V(22,22,22),3);o=mix(rgb('2c3830')[None],rgb('56685a')[None],sm(.3,.7,n));s=np.sin(u*24*PI*.5+np.sin(v*9)*3.);o=mix(o,rgb('141c18')[None],sm(.75,.98,abs(s))*.7);o=mix(o,rgb('a8b0b0')[None],sm(.14,.07,v)+sm(.9,.95,v));return shadeby(o,sm(.03,.0,abs(v-.16))+sm(.03,.0,abs(v-.87)),.6)
     p.coat('kirintorfamiliar',glow=body,face=fc,hand=lambda c:mix(rgb('48a8f8')[None],rgb('2424b4')[None],clip(sm(.34,.2,c.P[:,1])+.5*(fbm(c.P*V(30,10,30))-.4),0,1)),eye='f8fcff',aura='4c8cd8',brace=br,brin='10141c',setting=metal('98a0a0'),gem=lambda c:mix(rgb('b01cb8')[None],rgb('ff9cf8')[None],sm(-.2,.9,c.L[:,1]+c.L[:,0]*.4)),mist='2a2650',mist2='3c2c54')
+    if hot:
+        p.coats.clear();a_,y_,r_=rgb('d05c04'),rgb('f0a818'),rgb('a82402')
+        def body(c):
+            x,y,z=c.P.T;n=fbm(c.P*V(17,5,17),3);o=mix(a_[None],y_[None],sm(.3,.66,n+.16*c.N[:,1]+.12*c.N[:,2]));o=mix(o,r_[None],sm(.62,.46,n+.1*c.N[:,2])*.55*sm(.9,.6,y));o=mix(o,rgb('ffd860')[None],sm(.86,.98,y+.2*(n-.5))*.5);o=mix(o,rgb('c82c04')[None],sm(.42,.24,y));return mix(o,rgb('241008')[None],sm(.27,.12,y+.05*n))
+        def fc(c):o=body(c);o=mix(o,rgb('c8480c')[None],spot(c,(.05,.812,.29),(.055,.03,.06))*.75);return mix(o,rgb('5a0c02')[None],np.maximum(line(c,[(0,.768,.32),(.05,.765,.28),(.085,.775,.22)],.011),0))
+        def br(c):
+            u,v=c.uv.T;n=fbm(c.P*22,3);o=mix(rgb('5a3018')[None],rgb('9c5c2c')[None],sm(.3,.7,n));t=np.sin(u*24*PI*.5+np.sin(v*9)*3.);o=mix(o,rgb('2a120a')[None],sm(.7,.98,abs(t))*.75);return mix(o,rgb('e0a838')[None],sm(.14,.07,v)+sm(.9,.95,v))
+        p.coat('scorchling',glow=body,face=fc,hand=lambda c:mix(rgb('ffb020')[None],rgb('ff5a08')[None],clip(sm(.34,.2,c.P[:,1])+.5*(fbm(c.P*V(30,10,30))-.4),0,1)),eye='fffbe0',aura='a83c08',brace=br,brin='2a0c04',setting=metal('d8a038'),gem=lambda c:mix(rgb('d03010')[None],rgb('ffb080')[None],sm(-.2,.9,c.L[:,1]+c.L[:,0]*.4)),mist='5c1804',mist2='301008',flame=lambda c:fade(fire('c83c04','e08c20','801000'),.6,.45,.12)(c)*sm(.97,.62,c.uv[:,1])[:,None])
+        rs=np.random.RandomState(5);p.kind(flame='light')
+        for i,(b,x,y,z,h,w) in enumerate((('chest',0,.92,-.08,.42,.17),('chest',.17,.87,-.06,.36,.14),('chest',-.17,.87,-.06,.38,.14),('chest',.29,.8,-.05,.3,.11),('chest',-.29,.8,-.05,.28,.11),('head',0,.88,.08,.24,.1),('arm*',.33,.72,-.04,.24,.08),('body',.1,.5,-.1,.3,.1),('body',-.1,.5,-.1,.3,.1))):
+            for a in(0,PI/2):
+                d=V(np.cos(a),0,np.sin(a))*w;e=V(rs.uniform(-.05,.05),0,-.06);rows=[[tuple(V(x,y-.06,z)+d*k*.7) for k in(-1,0,1)],[tuple(V(x,y+h*.4,z)+e*.6+d*k) for k in(-1,0,1)],[tuple(V(x,y+h,z)+e*1.7+d*k*.7) for k in(-1,0,1)]]
+                p.sheet(b,'flame',rows,thick=.001,step=(4,6))
     fog=lambda t,b:{f'm{i}':(0,0,0,.03*b*S(t+i*1.7),.018*S(t+i*2.3),.03*b*K(t+i*1.7)) for i in range(9)}
     ar=lambda t,b:{'arm*':lambda s:(6*b*S(t+s*.8),0,s*(3+4*S(t+s*.4))),'armL*':lambda s:(-20-6*b*S(t+s*.8-.6),0,0),'hand*':lambda s:(8*S(t+s-1),0,0)}
     p.clip('Idle',3.,lambda t:both(ar(t,1),fog(t,1),{'root':(0,0,0),'body':(1.5*S(t),0,2*S(t),0,.022*S(t),0),'chest':(2*S(t-.4),0,0),'head':(3*S(t),8*S(t),0)},wave(t,'tail',4,5,.7,2)))
     p.clip('Run',1.,lambda t:both(ar(t,1.8),fog(t,1.4),{'body':(16,0,3*S(t),0,.03*S(t),0),'head':(-14,4*S(t),0),'tail0':(10,0,0)},wave(t,'tail',4,8,.8,2),wave(t,'tail',4,5,.8,0)))
     return p
+@pet
+def comp_familiar():return _elemental('comp_familiar')
+@pet
+def comp_scorchling():return _elemental('comp_scorchling',True)
