@@ -118,7 +118,11 @@ def _bloodfall(): p, *_ = pic('red'); blood(p, splat(23, (0, .1), 90, 1.0, 40, 3
 
 def _pet(n, c, z=1.1, at=(0, 0), **k): return lambda: beast(c, n, z, at, flames=False, glow=.5, **k)
 PETS = dict(wolf=_pet('wolf', 'steel', 1.12, (.08, -.02)), bear=_pet('bear', 'earth', 1.1, (.12, -.04)), cat=_pet('tiger', 'green', 1.05), boar=_pet('boar', 'earth', 1.1, (.04, -.02)), raptor=_pet('raptor', 'green', 1.1, (.06, 0)), spider=_pet('spider', 'shadow', 1.02), crab=_pet('crab', 'frost', 1.05),
-    bat=_pet('bat', 'red', 1.05), imp=_pet('imp', 'fire', 1.15, (.04, .02), tint='#c0401c', tk=.55), voidwalker=_pet('voidwalker', 'shadow', 1.1), searing=lambda: abilities.ICONS['searing'](), succubus=_pet('succubus', 'pink', 1.15), felhound=_pet('felhound', 'fel', 1.1), thrall=_pet('ghoul', 'steel', 1.1))
+    bat=_pet('bat', 'red', 1.05), imp=_pet('imp', 'fire', 1.15, (.04, .02), tint='#c0401c', tk=.55), voidwalker=_pet('voidwalker', 'shadow', 1.1), searing=lambda: abilities.ICONS['searing'](), succubus=_pet('succubus', 'pink', 1.15), felhound=_pet('felhound', 'fel', 1.1), thrall=_pet('ghoul', 'steel', 1.1),
+    crocolisk=_pet('crocolisk', 'frost', 1.12, (.04, -.02)), carrion=_pet('vulture', 'gold', 1.12, (.04, .1)), gorilla=_pet('gorilla', 'green', 1.08, (0, -.04)), tallstrider=_pet('strider', 'gold', 1.08, (.04, -.06)), scorpid=_pet('scorpid', 'earth', 1.05), turtle=_pet('turtle', 'earth', 1.08, (.04, -.04)),
+    hyena=_pet('hyena', 'steel', 1.12, (.08, -.06)), birdofprey=_pet('owl', 'storm', 1.1, (0, -.04)), windserpent=_pet('windserpent', 'storm', 1.1), dragonhawk=_pet('dragonhawk', 'fire', 1.08), ravager=_pet('ravager', 'steel', 1.08, (0, -.04)), warpstalker=_pet('warpstalker', 'arcane', 1.1, (.08, -.02)),
+    sporebat=_pet('sporebat', 'rot', 1.05), netherray=_pet('netherray', 'fel', 1.12), serpent=_pet('serpent', 'shadow', 1.08), moth=_pet('moth', 'pink', 1.1, (.02, -.04)), wasp=_pet('silithidwasp', 'gold', 1.1), chimaera=_pet('chimaera', 'frost', 1.1, (.04, 0)), devilsaur=_pet('trex', 'green', 1.1, (.06, -.04)),
+    silithid=_pet('silithidreaver', 'shadow', 1.1), worm=_pet('borer', 'earth', 1.1, (0, -.06)), rhino=_pet('rhino', 'frost', 1.1, (.02, 0)), corehound=_pet('corehound', 'red', 1.12, (.02, 0)), spiritbeast=_pet('tiger', 'frost', 1.05, tint='#a0e8ff', tk=.75))
 
 
 # ---- the Hearthstone (its button, main.ts) ----
