@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import type { Bit } from './apart';
 import { BEHIND, type Glass, type Seen } from './behind';
 import { between, meets } from './sightline';
+import { OUT } from './gfx';
 import { heightAt } from './terrain';
 
 /** What the camera sees, with a little to spare (`pad` m: things may move a frame before they're looked at again; more
@@ -190,7 +191,8 @@ export class Pool {
       if (g.to > left && seen.some(p => between(c.into!, n * 16, box, c.hill![n], h.slim, p, cam) && (!h.built || meets(c.into!, n * 16, this.geometry, c.hill![n], p, cam)))) g.to = left;
       if (!h.built) {
         const up = Math.min(cam.y, c.ball[n * 4 + 1] + c.ball[n * 4 + 3] + c.hill![n]); // (the nearest it comes)
-        if (up > cam.y - BEHIND.near && Math.hypot(c.ball[n * 4] - cam.x, up - cam.y, c.ball[n * 4 + 2] - cam.z) < BEHIND.near) g.to = Math.min(g.to, BEHIND.crown);
+        const near = BEHIND.near + Math.max(0, OUT.value - 1 / 0.7) * 38; // (zoomed out past 70%, as far as the camera's gone up)
+        if (up > cam.y - near && Math.hypot(c.ball[n * 4] - cam.x, up - cam.y, c.ball[n * 4 + 2] - cam.z) < near) g.to = Math.min(g.to, BEHIND.crown);
       }
       if (g.to < 1 || g.a < 1) turned.add(g);
     }

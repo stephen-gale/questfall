@@ -142,9 +142,9 @@ const TIPS_KEY = 'laststand-tips';
 const tipsOn = () => localStorage.getItem(TIPS_KEY) !== '0';
 /** Diablo mode (DIABLO): packs of twenty, weaker, and blows you step out of. Never with the global cooldown. */
 const DIABLO_KEY = 'laststand-diablo', diabloOn = () => localStorage.getItem(DIABLO_KEY) === '1';
-/** Camera zoom (more is closer: the camera's distance is divided by it), 70–160% in steps of 10, and one step out past
- *  those, a fifth further off than 70% (Steve 2026-12-31): 58%; kept in the browser. */
-const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.7 / 1.2, far: 0.7, max: 1.6, step: 0.1 };
+/** Camera zoom (more is closer: the camera's distance is divided by it), 50–160% in steps of 10; kept in the browser.
+ *  `far`: past this the haze goes out with the camera. */
+const ZOOM_KEY = 'laststand-zoom', ZOOM = { min: 0.5, far: 0.7, max: 1.6, step: 0.1 };
 const zoomKey = () => (cameraMode() === 'behind' ? `${ZOOM_KEY}-behind` : ZOOM_KEY); // (each view keeps its own)
 const zoomLevel = () => { const z = Number(localStorage.getItem(zoomKey())); return z >= ZOOM.min && z <= ZOOM.max ? z : 1; };
 /** How far you can see (Settings → View distance): Normal (the original 100 m haze), Far (1.5×, the default) or
@@ -2644,7 +2644,7 @@ async function start() {
     };
     show(`${topBar(TITLE[page])}<div class="scroll">${body[page]}<button id="back">Back</button></div>`, false, again);
     const on = (id: string, f: () => void) => document.getElementById(id)?.addEventListener('click', () => { f(); again_(); });
-    const zoomBy = (d: number) => { const to = Math.round((zoomLevel() + d) * 10) / 10, z = to < ZOOM.far ? ZOOM.min : Math.min(ZOOM.max, to); localStorage.setItem(zoomKey(), String(z)); setView(); };
+    const zoomBy = (d: number) => { const z = Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoomLevel() + d)) * 10) / 10; localStorage.setItem(zoomKey(), String(z)); setView(); };
     on('zin', () => zoomBy(ZOOM.step)); on('zout', () => zoomBy(-ZOOM.step));
     on('smusic', () => setMusicSetting((musicSetting() + 1) % MUSIC_LEVELS.length));
     on('ssound', toggleMute);
