@@ -5,12 +5,12 @@ from suits_set_warrior import edge, scr, BL, SP, flat, fp
 from suits_set_paladin import tilt, around, air, sho, tusk, HEA
 ONE = {0: {}, 1: dict(on='pad', both=False), -1: dict(on='pad.r', both=False)}   # (both shoulders, his left alone, his right alone)
 @contextmanager
-def sh(rows, m, e=None, a=16, side=0, top=((-50, 0), (50, 0)), foot=((50, 80), (-50, 80)), w=(9, 8, 12), seed=1, wear=22, z=1.3, dome=True, st=None, **k):
+def sh(rows, m, e=None, a=16, side=0, top=((-50, 0), (50, 0)), foot=((50, 80), (-50, 80)), w=(9, 8, 12), seed=1, wear=22, z=1.3, dome=True, fold=0.28, st=None, **k):
     """A shoulder's plate, its rows as it's to stand on the man (tilt does the rest): painted all over with folds and wear, then its edge of e along the top, both ends and the foot, each as wide as w says (0: none), and studs last of all (st: where, how big, of what).
     top, foot: those edges' outlines, the first from the front to the back, the second from the back to the front."""
     with form(*tilt(rows, a), **{**dict(rise=0.6, thick=0.03), **ONE[side], **k}) as f:
         q = lambda pts_: ' '.join(f'{x},{y}!' for x, y in pts_)
-        P('~' + q(top) + ' ' + q(foot), m, t=5, b=6, dome=dome); Z('~-22,10 22,10 24,48 -24,48', z, 10); [Z(v, 0.75, 7) for v in ('~-46,8 -36,8 -34,70 -46,70', '~46,8 36,8 34,70 46,70')]; [S(v, 6, 0.28, 0.25) for v in ('~-34,24 -12,18 8,26', '~12,54 26,46 36,56', '~-30,60 -18,52 -4,58')]; scr(-44, 6, 40, 72, m, wear, seed)
+        P('~' + q(top) + ' ' + q(foot), m, t=5, b=6, dome=dome); Z('~-22,10 22,10 24,48 -24,48', z, 10); [Z(v, 0.75, 7) for v in ('~-46,8 -36,8 -34,70 -46,70', '~46,8 36,8 34,70 46,70')]; [S(v, 6, fold, 0.25) for v in ('~-34,24 -12,18 8,26', '~12,54 26,46 36,56', '~-30,60 -18,52 -4,58')]; scr(-44, 6, 40, 72, m, wear, seed)
         yield f
         if e:
             r = lambda pts_, d, ax: ' '.join(f'{x+d*(ax == 0):.1f},{y+d*(ax == 1):.1f}' for x, y in pts_)
@@ -23,12 +23,12 @@ def rv(qs, r, m): [O(x, y, r, m, set='black:14100e') for x, y in qs]
 def talon_pads(m, lip, trim, claw):
     """WoW's Dragonstalker's-kin of a pauldron: a double collar standing up by the neck, a dark plate sloping down past the arm, three great talons lying down it (before, outside, behind), a pointed lame under them."""
     with sh([ar(0.44, 1.24, 1.02, 0.26), ar(0.60, 1.12, 0.96, 0.30), ar(0.74, 1.00, 0.90, 0.25)], m, trim, top=((-50, 0), (50, 0)), foot=((50, 60), (24, 70), (0, 80), (-24, 70), (-50, 60)), w=(0, 0, 9), seed=4): pass
-    with sh([ar(0.24, 1.54, 1.12, 0.27, sq=0.8), ar(0.42, 1.42, 1.10, 0.31, sq=0.8), ar(0.68, 1.15, 1.04, 0.29)], m, trim, foot=((50, 72), (30, 80), (10, 72), (0, 78), (-10, 72), (-30, 80), (-50, 72)), w=(0, 0, 6), seed=2, wear=30):
+    with sh([ar(0.24, 1.54, 1.12, 0.27, sq=0.8), ar(0.42, 1.42, 1.10, 0.31, sq=0.8), ar(0.68, 1.15, 1.04, 0.29)], m, trim, step=(6, 7), foot=((50, 72), (30, 80), (10, 72), (0, 78), (-10, 72), (-30, 80), (-50, 72)), w=(0, 0, 6), seed=2, wear=30):
         for x in (-32, 0, 32): P(f'~{x-15},80! {x-15},44 {x},24! {x+15},44 {x+15},80!', D(m, 0.8), t=7, b=4); I(f'~{x-15},78 {x-15},44 {x},24 {x+15},44 {x+15},78', 2, D(m, 1.7)); rv([(x - 12, 62), (x + 12, 62)], 2.2, D(m, 2.0))
         I('~-49,16 0,12 49,16', 3, trim)
     for i, (t, b, y0, o0, o1) in enumerate(((1.58, 1.36, 0.29, 0.32, 0.44), (1.71, 1.46, 0.27, 0.27, 0.37))):
-        with sh([ar(o0, t, 1.10, y0 + 0.01, -0.08, sq=0.75), ar((o0 + o1) / 2, (t + b) / 2 + 0.03, 1.09, y0 + 0.03, -0.07, sq=0.75), ar(o1, b, 1.08, y0 + 0.04, -0.06, sq=0.75)], lip, None, seed=5 + i, thick=0.035): [l1(f'-50,{y} 50,{y}', 4, trim) for y in ((12, 60) if i else (60,))]; I('-50,3 50,3', 4, D(lip, 1.5)); I('-49,34 49,34', 2, D(lip, 0.5))
-    for q, r in (('0.40,1.36,0 0.55,1.31,0 0.70,1.20,0 0.90,1.00,0', (0.07, 0.115, 0.095, 0.004)), ('0.34,1.28,0.24 0.48,1.21,0.31 0.62,1.12,0.35 0.82,0.94,0.37', (0.05, 0.095, 0.08, 0.004)), ('0.34,1.28,-0.24 0.48,1.21,-0.31 0.62,1.12,-0.35 0.82,0.94,-0.37', (0.05, 0.095, 0.08, 0.004))): SP(sho(q), list(r), claw, sides=6, rings=8, flat=0.85)
+        with sh([ar(o0, t, 1.10, y0 + 0.01, -0.08, sq=0.75), ar((o0 + o1) / 2, (t + b) / 2 + 0.03, 1.09, y0 + 0.03, -0.07, sq=0.75), ar(o1, b, 1.08, y0 + 0.04, -0.06, sq=0.75)], lip, None, seed=5 + i, thick=0.035, wear=8, z=1.1, dome=False, fold=0, step=(6, 9)): [l1(f'-50,{y} 50,{y}', 4, trim) for y in ((12, 60) if i else (60,))]; I('-50,3 50,3', 4, D(lip, 1.5)); I('-49,34 49,34', 2, D(lip, 0.5))
+    for q, r in (('0.40,1.36,0 0.55,1.31,0 0.70,1.20,0 0.90,1.00,0', (0.07, 0.115, 0.095, 0.004)), ('0.34,1.28,0.24 0.48,1.21,0.31 0.62,1.12,0.35 0.82,0.94,0.37', (0.05, 0.095, 0.08, 0.004)), ('0.34,1.28,-0.24 0.48,1.21,-0.31 0.62,1.12,-0.35 0.82,0.94,-0.37', (0.05, 0.095, 0.08, 0.004))): SP(sho(q), list(r), claw, sides=6, rings=6, flat=0.85)
 with suit('plate100', 'knight'):
     with helm(bulge=CAP(0.03, 10)):   # Glitchbot Helm: a robot's, its lamps for eyes
         helmet('steel:5a3a32', 'steel:b8a48c', slit=4, e=9); P2('~0,146! 44,132 92,126! 88,112! 40,118 0,128!', 'steel:70386a', t=8, b=3); [ring(s_ * 44, 150, 15, 'steel:b8a48c', 4) for s_ in (1, -1)]; [O2(x, 104, 3, 'steel:d6c3b0') for x in (20, 50, 80, 116)]; [I2(f'{x},196 {x-3},240', 2.6, 'black') for x in (22, 38, 54)]; P2('~150,120! 210,118 210,190 150,192!', 'steel:70386a', t=6, b=4); ring(180, 154, 18, 'steel:b8a48c', 3.6); ring(-180, 154, 18, 'steel:b8a48c', 3.6); P('-10,20 10,20 9,122 -9,122', 'steel:70386a', t=6, b=3); [O(0, y, 3, 'steel:d6c3b0') for y in (40, 66, 92)]
@@ -129,12 +129,13 @@ def wingcrown(m, e, g, tusk_, band, beard, lame_):
         with form(*rows, thick=0.035, both=False, **HEA): P('~-50,8! -30,0! 30,0! 50,8! 44,80! 24,70! 0,78 -24,70! -44,80!', D(lame_, h), t=5, b=6); I('~-44,76 -24,66 0,74 24,66 44,76', 4, D(lame_, 1.5)); [S(q, 6, 0.45, 0.45) for q in ('~-40,30 0,24 40,30', '~-36,50 0,44 36,50')]; rv([(x, 60) for x in (-40, -24, -8, 8, 24, 40)], 2.6, D(lame_, 1.9)); scr(-44, 6, 44, 66, lame_, 26, 3 + i)
     horn('0.32,1.54,0.12 0.46,1.48,0.24 0.58,1.46,0.40 0.65,1.49,0.58 0.65,1.62,0.76 0.59,1.86,0.92', [0.13, 0.135, 0.12, 0.10, 0.07, 0.003], tusk_, sides=8, rings=10)
     horn('0.47,1.478,0.25 0.58,1.46,0.40', [0.146, 0.132], band, sides=8, rings=3); [horn(q, [r, r], D(band, 1.4), sides=8, rings=2) for q, r in (('0.465,1.48,0.243 0.48,1.476,0.264', 0.154), ('0.575,1.46,0.39 0.59,1.462,0.412', 0.14))]
+    ruff = lambda up, r, rz, cz, dip: ' '.join(f'{r*math.sin(q):.3f},{up+dip*max(math.cos(q), 0)**1.6:.3f},{cz+rz*math.cos(q):.3f}' for q in np.radians(np.linspace(-180, 180, 17)))   # (it hangs lowest before the throat)
     for i, (u0, u1, r0, r1) in enumerate(((1.44, 1.06, 0.41, 0.46), (1.52, 1.22, 0.42, 0.49))):
-        with form(around(u0, r0, r0, 0.0, dip=-0.14), around((u0 + u1) / 2, (r0 + r1) / 2 + 0.02, r1, 0.02, dip=-0.15), around(u1, r1, r1, 0.03, dip=-0.20), thick=0.03, both=False, step=(5, 9), **HEA):
+        with form(ruff(u0, r0, r0, 0.0, -0.14), ruff((u0 + u1) / 2, (r0 + r1) / 2 + 0.03, r1 + 0.05, -0.03, -0.20), ruff(u1, r1 + 0.02, r1 + 0.09, -0.06, -0.33), thick=0.03, both=False, step=(5, 13), **HEA):
             g_ = np.random.default_rng(3 + i); pts_ = [(-50, 0), (50, 0)] + [(x, (80 if j % 2 == 0 else 54) - (0 if abs(x) < 14 else 8) + g_.uniform(-6, 4)) for j, x in enumerate(np.linspace(50, -50, 35))]; P(' '.join(f'{x:.1f},{y:.1f}' for x, y in pts_), D(beard, 0.8 + 0.3 * i), t=4, b=3, pat=('fur', 12)); [S(f'~{x},{8+i*4} {x+1.5},40 {x-0.5},{70}', 2.6, 0.55, 0.5) for x in range(-47, 50, 6)]
 with suit('plate103', 'knight'):
     wingcrown('steel:293b60', 'steel:6c94c8', 'glow:48a8ff', 'horn:6a6050', 'leather:8a6436', 'leather:6e5434', 'steel:3a3c5a')   # Helm of the Corrupted Mind
-    talon_pads('steel:5c1610', 'steel:6c1e14', 'gold:c08034', 'blued:c8a090')   # Drake Talon Pauldrons
+    talon_pads('steel:5c1610', 'blued:6c1e14', 'gold:c08034', 'blued:c8a090')   # Drake Talon Pauldrons
     with chest():   # Plate of the Shaman King: a mane at the neck, red straps, a grey hide with an ox's face
         X('torso', -4, 126, 'steel:5c686c', t=2); plates(['~4,40! 40,34 76,40! 74,58 40,66 4,62!', '~8,96! 44,94! 48,122! 10,122!'], 'steel:7c8a8c', None, 4, 5); [ln(q, 1.6, 'steel:3a4448') for q in ('~10,100 22,112 40,100', '~14,118 24,108 38,118', '~56,100 66,112 80,104')]; X('torso', 70, 88, 'cloth:8c2418', t=6, b=3); I('-200,71 200,71', 1.8, 'leather:caa060'); I('-200,87 200,87', 1.8, 'leather:caa060'); P2('~26,10! 40,10! 38,126! 24,126!', 'cloth:94281c', t=8, b=3); [I2(f'{x},12 {x-2},126', 1.6, 'leather:caa060') for x in (27, 39)]; [O2(32, y, 3.4, 'gold:c89c50') for y in (30, 62, 96, 116)]; P2('200,10 174,10 174,126 200,126', 'cloth:7c2016', t=6, b=3)
         P('~-84,-6! 84,-6! 200,-6! 200,22! 120,24 84,18 56,30 30,44! 14,40 0,60! -14,40 -30,44! -56,30 -84,18 -120,24 -200,22! -200,-6!', 'leather:8c5a1c', t=7, b=4, pat=('fur', 10)); zig(24, 16, 'leather:a06a24', 26, h=22, t=6, seed=4, pat=('fur', 9))
