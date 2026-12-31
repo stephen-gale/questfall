@@ -10,7 +10,7 @@ import { clone } from './clone';
 import { greyFor } from './junk';
 import { rand } from './rng';
 import {
-  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, AIM_RANGE, ALONE, ARMED, ARPG, DEEP, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, GCD, gcdOf, OFF_GCD, DIABLO, blowGround, TOUGH, FIELD, LAIR, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, DIRECT, AIM_RANGE, ALONE, ARMED, ARPG, DEEP, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, GCD, gcdOf, OFF_GCD, DIABLO, blowGround, TOUGH, FIELD, LAIR, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -2621,6 +2621,8 @@ function fire(s: State, o: { kind: Shot['kind']; mine: boolean; owner: number; f
     vel: { x: o.dir.x * o.speed, z: o.dir.z * o.speed }, damage: o.damage, life: SHOT.life, pierce: o.pierce ?? 0, hit: [] };
   if (o.ability) sh.ability = o.ability;
   if (o.target !== undefined) sh.target = o.target;
+  const on = o.mine && o.ability && DIRECT.ids.includes(ownMove(s.cls, o.ability)) ? s.enemies.find(e => e.id === o.target) : undefined;
+  if (on) { sh.pos = { ...on.pos }; sh.fall = DIRECT.after; sh.direct = true; } // (on it already, waiting only for the hand)
   s.shots.push(sh);
   ev.push(o.ability ? { type: 'shot', id, kind: o.kind, mine: o.mine, ability: o.ability } : { type: 'shot', id, kind: o.kind, mine: o.mine });
 }

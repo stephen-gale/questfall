@@ -547,6 +547,9 @@ export const CHANNELS: Partial<Record<AbilityId, { ticks: number; every: number;
   drainlife: { ticks: 5, every: 0.4, each: 0.7, beam: true },
   drainsoul: { ticks: 4, every: 0.55, each: 0.52, beam: true },
 };
+/** The spells that strike their target where it stands, nothing flying to it (by their own names: Steve 2026-12-31, of Smite:
+ *  "light that hits the enemy directly"). WoW's own spell table says which: no missile (docs/ability-effects.md). `after`: s from the press, the hand going out. */
+export const DIRECT = { after: 0.1, ids: ['smite'] as AbilityId[] };
 /** An instant ability's animation (Rend, Overpower, Execute): the hit after `windup`. */
 export const STRIKE = { windup: 0.12, recover: 0.3, knock: 4, hitstop: 0.1 };
 export const ABILITY_CLIPS: Record<'rend' | 'sunder' | 'overpower' | 'execute', Record<Style, Clip>> = {

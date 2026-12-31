@@ -289,11 +289,17 @@ def helm(m, trim):
         return [(d * .8, m), (np.minimum.reduce([ridge, brow, ed]), trim), (sh + .12, stuff('#04060c', 0, 8, 'none'))]
     return parts
 
-def hammerlight(seed):
-    p = Pic('#ff9030', '#a82404', seed=seed, glow=(-.3, .3), size=1.5); p.add(rays('#ffd060', (-.45, .4), 22, k=1.8, reach=2.6)); p.dim(smooth(.45, .8, fbm(X * 2, Y * 2, seed)) * smooth(.3, 1, np.hypot(X + .4, Y - .4)), .6); x, y = turn(X + .2, Y - .22, 45); a = np.abs(x)
-    head = np.minimum(.5 - a, .25 - np.abs(y - .32) - .04 * smooth(.3, .1, a)); caps = np.minimum(.11 - np.abs(a - .47), .3 - np.abs(y - .32)); haft = np.maximum(np.minimum(.085 - a, .98 - np.abs(y + .7)), np.minimum(.13 - a, .06 - np.abs(y - .02))); d = np.maximum.reduce([head, caps, haft]); p.dim(smooth(.5, .0, -d), .8); p.add(rgb('#ff9018') * (np.exp(-np.clip(-d, 0, 9) * 14) * .6)[..., None]); G = ((0, '#c86810'), (.3, '#ffb438'), (.55, '#ffe898'), (1, '#ffffff'))
-    for q in (haft, head, caps): p.lay(raised(q, G, .08, '#ffffff', .5, .2, seed, .4, 1.4), shadow=.55)
-    p.add(rgb('#ffe090') * (np.exp(-(np.abs(np.abs(y - .32) - .1) / .012) ** 2) * (a < .3) * .3)[..., None]); p.add(sparks('#ffe8a0', 22, 5, (-.4, .4), 1.0, inner=.4)); p.add(star('#ffffff', (-.62, .3), .3, .7)); return p
+def hammerlight(seed):  # (WoW's: no hammer of metal but one of light, its edge a line of gold, bursting out of a glare on red; Steve 2026-12-31: Smite is light)
+    p = Pic('#ff5a14', '#a80c04', seed=seed, glow=(.3, -.3), size=1.9); n = fbm(X * 2.2, Y * 2.2, seed); p.dim(smooth(.42, .75, n) * smooth(.5, 1.5, np.hypot(X - .8, Y + .8)), .55); src = (.86, -.86)
+    q = np.arctan2((X - src[0]) + (Y - src[1]), (Y - src[1]) - (X - src[0])); r = np.hypot(X - src[0], Y - src[1]); q = q + .03 * (noise(r * 3, q * 2, seed) - .5); beam = sum(k * np.exp(-((q - c) / w) ** 2) for c, w, k in ((-.76, .05, 1.0), (-.56, .035, .7), (-.42, .055, 1.0), (-.22, .025, .55), (.2, .03, .6), (.36, .05, 1.0), (.53, .03, .65), (.7, .06, 1.05)))
+    p.dim(np.clip(1 - beam, 0, 1) * smooth(.4, 1.2, r) * .55, .7); p.add(rgb('#ffb860') * (beam * 1.05 * np.exp(-r * .3))[..., None]); p.add(rgb('#fff4d0') * (beam ** 2 * .9 * np.exp(-r * .75))[..., None]); p.add(rgb('#ffe090') * (np.exp(-(r / .62) ** 2) * 1.5)[..., None])
+    x, y = turn(X + .19, Y - .19, 45); a = np.abs(x); wob = .014 * (noise(X * 7, Y * 7, seed + 1) - .5)
+    head = np.minimum(.56 - a, .3 - np.abs(y - .3) - .05 * smooth(.34, .1, a)); haft = np.minimum(.13 + .03 * smooth(0, -1.6, y) - a, .5 - np.abs(y + .1) + 1.4 * (y < 0)); d = np.maximum(head, haft) + wob
+    fade = smooth(-1.25, -.35, y); p.dim(smooth(.3, 0, -d) * (d < 0) * fade, .35)  # (it runs out into the glare it comes from)
+    p.add(rgb('#ff9a18') * (np.exp(-np.clip(-d, 0, 9) * 9) * (d < 0) * .95 * fade)[..., None]); inside = smooth(0, .02, d)
+    grain = .5 + .95 * fbm(x * 7, y * 1.3, seed + 5); body = np.clip((.62 + .5 * smooth(.02, .24, d)) * grain, 0, 1.15); p.add(rgb('#fff2b8') * (inside * body * (.45 + .55 * fade))[..., None])
+    p.add(rgb('#ffd21e') * (np.exp(-((d - .03) / .026) ** 2) * 1.15 * fade)[..., None]); p.add(rgb('#ffffff') * (np.exp(-((d - .075) / .018) ** 2) * .5 * fade)[..., None])
+    p.dim(np.exp(-((d - .115) / .02) ** 2) * inside * .22, .6); p.add(sparks('#ffe8a0', 26, 5, src, 1.5, inner=.5)); p.add(star('#ffffff', (-.72, .5), .3, .8)); return p
 
 def fireskull(seed, jaw, z, m):
     """A rotted skull, fire in its sockets and between its teeth."""

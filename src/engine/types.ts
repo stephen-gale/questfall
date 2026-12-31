@@ -35,6 +35,7 @@ export interface Shot {
   target?: number; // (Multi-Shot's: the enemy it's for, so it passes others by)
   part?: number; early?: true; // (a channel's: this much of what the move does; early: not its last, so nothing that comes once a cast comes with it)
   fall?: number; // (Rain of Fire's: seconds till it comes down out of the sky on its target, following it; it never flies along the ground)
+  direct?: true; // (a spell that strikes where its target stands, DIRECT: `fall` is till it does, and there's nothing to see till then)
   mine: boolean; // the player's (or reflected by the player)
   owner: number; // who fired it (an enemy id, or 0 for the player)
   pos: Vec; vel: Vec; damage: number; life: number;

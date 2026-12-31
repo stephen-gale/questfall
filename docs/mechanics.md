@@ -1872,7 +1872,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
-| Smite | 1 | +30 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot: gives Mana, 0.9 units, and its target **slowed** to 55% for 4 s. 4 s cooldown (2.4 at level 1) |
+| Smite | 1 | +30 | Her big button and first spell, holy (Steve 2026-12-19: a holy caster, not a Warlock's twin), as Concussive Shot, but light that strikes the target where it stands, 0.1 s from the press, nothing flying to it (Steve 2026-12-31): gives Mana, 0.9 units, and its target **slowed** to 55% for 4 s. 4 s cooldown (2.4 at level 1) |
 | Mind Blast | 2 | 15 | As Arcane Shot: a bolt of shadow, the shot +0.9 units. 40% harder on an enemy with Shadow Word: Pain |
 | Holy Nova | 14 | 20 | As Multi-Shot: light on her target and everything within 5 m of it, each 165% of a shot |
 | Shadow Word: Pain | 4 | 10 | On her target: 10 ticks of 0.28 units, the first at once, then every second |

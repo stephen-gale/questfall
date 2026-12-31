@@ -15,13 +15,13 @@ import { dressOf } from '../engine/dungeons';
 import * as THREE from 'three';
 import { ABILITY_ICON } from './layout';
 import { GAME_ICONS } from './gameIcons';
-import { Grip } from './ik';
+import { CastHand, Grip } from './ik';
 import { Lean, Twist, give, giveWay, tip, type Give } from './poise';
 import { Sheath } from './sheath';
 import { Portal } from './portal';
 import { decksNear, heightAt, inTar, onDeck, prepareTerrain, setTerrain, sunk, wetAt, withTerrain } from './terrain';
 import { padsHere, askedBy, flightBearing, flightSeed, hearthSpot, homeOf, inbound, questDef, zoneRect } from '../engine/sim';
-import { ABILITIES, shownHit, ARPG, CHANNELS, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
+import { ABILITIES, shownHit, ARPG, CHANNELS, DIRECT, FLIGHT, TWIN, ownMove, type AbilityId, type Weapon } from '../engine/tuning';
 import { CLASS_UI } from './classes';
 import type { ZoneKind } from '../engine/world';
 import { LOCAL_NAMES } from './localNames';
@@ -224,7 +224,7 @@ export const LOOT_COLOURS: Record<Rarity, LootColours> = {
 };
 
 /** The outlaws who now and then carry a lit torch in the off hand (Steve 2026-12-18). */
-const DOWN = new THREE.Vector3(0, -1, 0);
+const DOWN = new THREE.Vector3(0, -1, 0), PALM = new THREE.Vector3();
 const TORCHBEARERS = new Set<EnemyType>(['woodbandit', 'bandit', 'footpad']);
 
 /** An enemy's figure, armed. The Chieftain is a brute twice as tall; his guards are brutes a little taller than usual,
@@ -983,6 +983,7 @@ export class View {
   private mist = 0;
   private standY = 0;
   private cls: ClassId = 'knight';
+  private palm?: THREE.Object3D; // (the free hand of whoever's playing)
   private shotAt = -1; // seconds since the Archer's last arrow (for the shooting clip)
   /** The Archer's Frost Trap, set on the ground: a frosted ring with a snowflake. */
   private trapMesh = (() => {
@@ -1107,7 +1108,7 @@ export class View {
     this.looks = new SkillLooks(this.fx, () => this.player.root.position); this.skillFx = new SkillFx(this.scene, this.fx, this.looks, this.spot);
     this.warmer = new Warmer(this.renderer, this.scene, this.camera);
     this.cls = cls;
-    this.player = groom(makeFigure(figure), look); this.figure = figure; this.look_ = look;
+    this.player = groom(makeFigure(figure), look); this.palm = undefined; this.figure = figure; this.look_ = look;
     this.scene.add(this.player.root);
     this.standY = this.player.body.position.y;
     this.gryphon = makeFigure('gryphon', 3.3);
@@ -1745,8 +1746,8 @@ export class View {
     } else this.lastStep = { x: px, z: pz, walked: 0 };
     this.ghostly(cur); this.healers.update(cur.phase === 'ghost' ? healersIn(zone(cur.worldSeed), cur.worldSeed, cur.rift?.on ? cur.rift.at : undefined) : null, dt); this.playerShadow.visible = !this.ghosted && wet < SHADE_WET;
     this.lastDt = dt; this.animatePlayer(cur);
-    if (this.twist?.fig !== this.player) { this.twist = new Twist(this.player); this.sheath = new Sheath(this.player); this.grip = new Grip(this.player.body); }
-    this.twist.before(); this.grip!.before(); this.player.mixer.update(dt); this.twist.after(this.aside(cur), dt);
+    if (this.twist?.fig !== this.player) { this.twist = new Twist(this.player); this.sheath = new Sheath(this.player); this.grip = new Grip(this.player.body); this.castHand = new CastHand(this.player.body); }
+    this.twist.before(); this.grip!.before(); this.castHand!.before(); this.player.mixer.update(dt); this.twist.after(this.aside(cur), dt);
     { // (Weight, and blows given way to: on the beast's body in a form.)
       const own = this.form?.fig.body ?? this.player.body, face = this.player.root.rotation.y, up = p1.mounted || p1.flight || cur.phase === 'dead';
       if (up) { this.lean.rest(); this.gave = null; } else this.lean.step(p1.vel.x, p1.vel.z, dt);
@@ -1764,6 +1765,7 @@ export class View {
     this.storm = Math.max(0, this.storm - dt);
     const tr = cur.trap; this.trapMesh.visible = !!tr; if (tr) { this.trapMesh.position.set(tr.x, 0.06, tr.z); this.trapMesh.rotation.y += dt * 0.6; }
     this.grip!.after(cur.style === 'two' && !this.form && !p1.mounted && cur.phase === 'fight' && this.sheath!.drawn && BOTH.test((this.player.upper ?? this.player.current)?.getClip().name ?? ''), dt);
+    this.castHand!.after((this.player.upper ?? this.player.current)?.getClip().name === 'Cast_Hand' ? this.act?.t ?? -1 : -1);
     this.you.at.x = px; this.you.at.z = pz; this.you.mounted = !!p1.mounted; this.you.level = cur.level;
     this.you.rain = this.weather.raining(cur.worldSeed); this.folk.update(dt, this.you, this.time); this.wellKnown.update(dt, this.you.at);
     this.things.sync(cur, this.time);
@@ -1783,6 +1785,7 @@ export class View {
     this.playerFlash = Math.max(0, this.playerFlash - realDt);
     { const d = this.fx.dings, red = this.playerFlash > 0; flash(this.player, red ? 0.9 : d.shine, red ? 0xff2020 : d.colour); } // (hurt, red; a ding's light on them)
 
+    if (this.act && this.player.root.visible) { const o = this.palm ??= this.player.body.getObjectByName('handslotl'); if (o) this.looks.palm(this.act.id, this.act.t, o.getWorldPosition(PALM)); }
     this.looks.begin(); this.looks.aura(cur, px, pz, realDt);
     this.drawPet(prev, cur, alpha, dt, realDt); this.drawPads(cur); this.drawDream(cur, dt);
     this.companion.update(this.companionOut, cur, px, pz, dt);
@@ -2230,7 +2233,7 @@ export class View {
     if (at && g.popped) this.fx.pop(at, g.popped.r, 0x90f040);
   }
 
-  private lean = new Lean(); private twist: Twist | null = null; private sheath: Sheath | null = null; private grip: Grip | null = null; private gave: Give | null = null; private gaves = 0;
+  private lean = new Lean(); private twist: Twist | null = null; private sheath: Sheath | null = null; private grip: Grip | null = null; private castHand: CastHand | null = null; private gave: Give | null = null; private gaves = 0;
   /** Your chest towards who you're striking at, when your legs are going another way (rad); null: straight ahead. */
   private aside(s: State): number | null {
     const p = s.player, a = p.action, f = this.player;
@@ -2645,7 +2648,7 @@ export class View {
         case 'grip': this.fx.smoke.puff(e.from.x, e.from.z, 0.5, 5, this.fx.rubble.dust(), { size: 0.7, alpha: 0.5 }); break;
         case 'charge': if (this.cls === 'knight') sfx.charge(); else sfx.cue(MOVE_SOUNDS[ownMove(this.cls, 'charge')] ?? 's_leap'); this.fx.smoke.puff(p.pos.x, p.pos.z, 0.5, 4, this.fx.rubble.dust(), { size: 0.8, alpha: 0.42 }); this.fx.ring(at(p.pos.x, p.pos.z), 0.9, 0xffffff, 0.25, 0.1, 0.5); break;
         case 'shot': if (e.mine && e.kind !== 'arrow' && e.kind !== 'spell' && e.kind !== 'hammer') break; sfx.cast(missileOf(e.kind, e.ability, this.cls)); if (this.gun && e.mine && e.kind === 'arrow') this.muzzle(p); break; // (a reflected shot makes no new sound)
-        case 'shoot': this.shotAt = 0; break;
+        case 'shoot': if (!(this.act?.t === 0 && DIRECT.ids.includes(this.act.id))) this.shotAt = 0; break; // (a spell struck from the hand: her wand looses nothing)
         case 'shotHit': sfx.land(missileOf(e.kind, e.ability, this.cls));
           if (e.ability && skillOf(e.ability)) break; // (its 'skill' shows it)
           if (this.cls === 'warlock' && e.ability === 'multishot') { this.fx.sparksAt(at(e.pos.x, e.pos.z, 0.5), new THREE.Vector3(0, 0.9, 0), 12, 0xff5a10); this.fx.ring(at(e.pos.x, e.pos.z), 1.1, 0xff3a08, 0.35, 0.45); this.fx.scorch(e.pos.x, e.pos.z, 1.2, 0xff6a18); break; } // (a fireball bursting on it)
@@ -2697,7 +2700,7 @@ export class View {
           if (e.id === 'volley' || e.id === 'scatter') this.shotAt = 0; // (loosed all the same, though no arrow of hers is followed)
           this.storm = Math.max(this.storm, stormOf(e.id));
           this.skillFx.event(e, p.pos);
-          { const id = ownMove(this.cls, e.id), base = TWIN[id] ?? id, flying = s.shots.filter(sh => sh.mine && sh.ability === base && Math.hypot(sh.pos.x - p.pos.x, sh.pos.z - p.pos.z) < 2).map(sh => s.enemies.find(x => x.id === sh.target)).filter(x => !!x).map(x => this.spot(x.pos)); // (whom it's on its way to)
+          { const id = ownMove(this.cls, e.id), base = TWIN[id] ?? id, flying = s.shots.filter(sh => sh.mine && sh.ability === base && (sh.direct || Math.hypot(sh.pos.x - p.pos.x, sh.pos.z - p.pos.z) < 2)).map(sh => s.enemies.find(x => x.id === sh.target)).filter(x => !!x).map(x => this.spot(x.pos)); // (whom it's on its way to)
             const t = s.enemies.find(x => x.id === p.target); this.looks.cast(id, t ? this.spot(t.pos) : flying[0] ?? null, flying); }
           if (this.cls === 'warlock' && ownMove(this.cls, e.id) === 'rainoffire') { // (and on the ground between them)
             const falling = s.shots.filter(sh => sh.fall !== undefined), c = falling.find(sh => sh.target === p.target) ?? falling[0];

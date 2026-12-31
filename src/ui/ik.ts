@@ -86,3 +86,24 @@ export class Grip {
     }
   }
 }
+
+/** The free hand put out at whom a spell's cast on (WoW's SpellCastDirected), laid over the clip: the arm all but straight ahead of the shoulder, its palm shown.
+ *  `out`, `hold`, `back`: s till it's out, till it starts back, and till it's back; `far`: how much of the arm's length; `up`, `across`: how high and how far in front of the chest it's held; `palm`: how far the wrist's bent back (rad). */
+const CAST = { out: 0.08, hold: 0.42, back: 0.68, far: 0.97, up: 0.04, across: 0.5, palm: 1.1 } as const;
+export class CastHand {
+  private readonly held: THREE.Quaternion[] = []; private on = false; private readonly arm: THREE.Object3D[];
+  constructor(private readonly body: THREE.Object3D) { this.arm = ['upperarml', 'lowerarml', 'handl'].map(n => body.getObjectByName(n)).filter(o => !!o); }
+  before() { if (this.on) this.arm.forEach((o, i) => o.quaternion.copy(this.held[i])); this.on = false; }
+  /** `t`: s into the cast (under 0: none). */
+  after(t: number) {
+    const [upper, lower, hand] = this.arm; if (!hand || t < 0 || t >= CAST.back) return;
+    const k = THREE.MathUtils.smoothstep(t, -0.02, CAST.out) * (1 - THREE.MathUtils.smoothstep(t, CAST.hold, CAST.back));
+    this.on = true; this.arm.forEach((o, i) => (this.held[i] ??= new THREE.Quaternion()).copy(o.quaternion));
+    unstretched(this.body, () => {
+      upper.updateWorldMatrix(true, true); upper.getWorldPosition(A);
+      const long = A.distanceTo(lower.getWorldPosition(B)) + B.distanceTo(hand.getWorldPosition(C));
+      P.set(CAST.across, CAST.up, 1).normalize().multiplyScalar(long * CAST.far).add(A); HL.copy(C).lerp(P, k); // (its own space: x its left, z the way it faces)
+      reach(upper, lower, hand, HL); turnWorld(hand, turn.setFromAxisAngle(axis.set(1, 0, 0), -CAST.palm * k));
+    });
+  }
+}
