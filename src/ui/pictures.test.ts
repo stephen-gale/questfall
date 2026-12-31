@@ -63,7 +63,7 @@ it("draws the classes' own sets after WoW's own models", () => {
 });
 it("draws the villains', champions' and crews' own clothes after WoW's own models", () => {
   const from = new Map(rows('scripts/suits/pictures.txt').filter(r => r[1].startsWith('people ')).map(r => [r[1].slice(7), r[4]])), files = new Set(readdirSync('public/models/wear') as string[]), wrong = new Set<string>(), worn = new Set<string>();
-  for (const [name, p] of Object.entries({ ...VILLAIN_PEOPLE, ...FOE_CLOTHES })) for (const [slot, what] of Object.entries(p.worn)) {
+  for (const [name, p] of Object.entries({ ...VILLAIN_PEOPLE, ...FOE_CLOTHES })) for (const [slot, what] of Object.entries({ ...p.worn, ...(p.cape && { cape: p.cape }) })) {
     const sheet = /^(plate|leather|cloth)[3-6]\d\d\b/.exec(what)?.[0]; if (!sheet) continue;
     worn.add(sheet);
     if (!/^(npc|worn) \d+$/.test(from.get(sheet) ?? '')) wrong.add(`${sheet} (${name}): no picture recorded in scripts/suits/pictures.txt`);

@@ -91,7 +91,7 @@ export function dressPerson(f: Figure, p: Person, ghost = false): Figure {
     if (p.hairdo !== undefined) dressHair(f, p.race, p.sex === 'she', typeof p.hairdo === 'string' ? HAIRSTYLES[whoOf(p.race, p.sex === 'she')][p.hairdo] : p.hairdo);
     const facial = p.facial ?? (p.face ? FACIAL[whoOf(p.race, p.sex === 'she')]?.[p.face] : undefined); if (facial) wearFacial(f, p.race, p.sex === 'she', facial);
     if (p.horns) dressHorns(f, p.race, p.sex === 'she', typeof p.horns === 'string' ? HORNS[whoOf(p.race, p.sex === 'she')][p.horns] : p.horns, p.hornColour, p.skin);
-    if (p.hair !== undefined || p.skin !== undefined) dyed(f, p.paint ? { ...p, skin: p.paint } : p);
+    if (p.hair !== undefined || p.skin !== undefined) dyed(f, p);
     if (p.cut) cutHair(f, p.cut);
     if (p.hat) hatted(f, p.hat);
     if (p.beard) void wearBeard(f.body, p.beard, p.beardhair ?? p.hair).then(show); else show();
