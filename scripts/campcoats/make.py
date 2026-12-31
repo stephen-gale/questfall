@@ -10,7 +10,7 @@ for line in (HERE / 'bodies.txt').read_text().splitlines():
 for line in (HERE / 'coats.txt').read_text().splitlines():
     if line.strip() and line[0] != '#':
         name, source, *more = line.partition('|')[0].split()
-        coats.append(f"  {name}: {{ from: '{source}', tex: 'g-{name}'{', ghost: true' if 'ghost' in more else ''} }},")
+        coats.append(f"  {name}: {{ from: '{source}', tex: 'g-{name}'{', ghost: true' if 'ghost' in more else ''}{''.join(f', glow: 0x{m[5:]}' for m in more if m.startswith('glow='))} }},")
 (HERE.parent.parent / 'src/ui/campBodies.ts').write_text(
     '// Made by scripts/campcoats/make.py from bodies.txt and coats.txt: never by hand.\n'
     '/** place: `kind=model[@how tall, m][/whose moves]`, several by turns `kind=a,b`; a person is `kind=!` (campPeople.ts). Read by drawnAs.ts. */\n'
