@@ -11,7 +11,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Forty more WoW suits, two at every level, and far fewer repeats',
     'Hair, beards and tendrils lie over your clothes, never through; no gaps at the neck',
     '1,300 mobs and 187 villains look as WoW\'s do, are its sizes and attack as they do there',
-    'Over 300 of WoW\'s famous people in their zones, dungeons and raids; 208 more small places; all 165 companions',
+    '300 of WoW\'s famous people in zones, dungeons and raids; 208 small places; 165 companions',
     'Diablo mode: packs of 20, quests for 200 to 500, no costs, 1.5 s on every ability',
   ] },
   { day: '2026-12-30', lines: [
