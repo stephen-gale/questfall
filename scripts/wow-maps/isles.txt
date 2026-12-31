@@ -16,10 +16,16 @@ mark Echo Isles 97.5,139.5
 home crab 74,132 > 99,150
 home raptor > 106,144
 @barrens
+isle 114.8,75.6 4.4,4
+bar 110,76 115,76
 isle 123,82.5 5.2,4.7
 bar 106,81 123,82.5
 mark Fray Island 123.5,82.5
 @jungle
+isle 83.4,149.6 5.4,4.8
+bar 70.5,142 76,147 83,149.6
+band gorilla 2 82,148
+band tiger 2 85,151
 isle 9.5,30 5.6,5.2
 bar 29,28 9.5,30
 mark Yojamba Isle 9.5,30
@@ -70,3 +76,14 @@ mark Westwind Refugee Camp 7.6,55.5
 cut 5 90.5,86
 cut 2.6 90.5,86 87,79
 mark Rage Fang Shrine 90.5,86.5
+@forest
+# (The Isle of Dread and Solarsal stand 24 cells past our map's west edge: brought in to the edge of our sea, each as far south as it is)
+isle 10,137.4 6.4,5.4
+bar 29.5,142 20,141 10,137.5
+isle 10,115 6.2,5.2
+bar 27.5,104.5 20,111 10,115
+@desolace
+isle 32.9,13.3 6.2,5.4
+bar 53.5,26.5 44,19 33,14
+band naga 2 30,11 36,16
+band nagacaster 2 34,10 30,17

@@ -1,5 +1,6 @@
 // The whole fight, as pure functions: step(state, input) advances one fixed tick and returns the new state plus what
 // happened, for the UI to turn into animation, sound and screen effects. No DOM, no timing, no Math.random.
+import { mild } from './temper';
 import { barred, WAKING } from './risen';
 import { earn, repAt, repsAt, repsFrom, type RepId } from './reputation';
 import { mountDrop, mountPace } from './mounts';
@@ -1519,7 +1520,7 @@ function updateRival(s: State, ev: GameEvent[]) {
   if (!s.rival) s.rival = { m: s.recent.honour === undefined ? RIVAL.first : RIVAL.every[0], who: rollRival(s.seed ^ 0x5bd1e995, s.level, undefined, sideOf(s.townSeed))[0] }; // (his own numbers: he shifts nothing else's)
   if (s.enemies.some(e => alive(e) && hostile(e))) return;
   s.rival.m -= len(p.vel) * TICK;
-  if (s.rival.m > 0 || s.tick % 30 || p.hp < p.maxHp * RIVAL.hp || sheltered(s) || s.boss !== null || s.enemies.some(e => alive(e) && !PASSIVE.includes(e.type) && len(sub(e.pos, p.pos)) < RIVAL.clear)) return;
+  if (s.rival.m > 0 || s.tick % 30 || p.hp < p.maxHp * RIVAL.hp || sheltered(s) || s.boss !== null || s.enemies.some(e => alive(e) && !mild(s, e) && len(sub(e.pos, p.pos)) < RIVAL.clear)) return;
   // From out of sight, with a clear run at you: ahead of you rather than behind.
   const z = zone(s.worldSeed), who = s.rival.who, type = typeOfRival(who), d = ENEMIES[type], way = len(p.vel) > 0.5 ? angleOf(p.vel) : p.facing;
   const at = [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 2, -2, 2.7, -2.7, Math.PI].map(a => ({ x: p.pos.x + Math.sin(way + a) * RIVAL.ahead, z: p.pos.z + Math.cos(way + a) * RIVAL.ahead }))
@@ -1867,7 +1868,7 @@ export function pickTarget(s: State, range: number, aim: number, ok: (e: Enemy) 
     if (!targetable(e) || !ok(e)) continue;
     const d = sub(e.pos, s.player.pos), dist = len(d);
     if (dist > range) continue;
-    const score = dist + Math.abs(wrap(angleOf(d) - aim)) * 1.6 + (PASSIVE.includes(e.type) && (e.state === 'idle' || e.state === 'home') ? 8 : 0); // (a grazing stag isn't struck by a swing meant for the wolf beside it)
+    const score = dist + Math.abs(wrap(angleOf(d) - aim)) * 1.6 + ((e.state === 'idle' || e.state === 'home') && mild(s, e) ? 8 : 0); // (a grazing stag isn't struck by a swing meant for the wolf beside it)
     if (score < bestScore) { bestScore = score; best = e; }
   }
   return best;
@@ -3343,7 +3344,7 @@ function act(s: State, e: Enemy, ev: GameEvent[], place?: number) { // (place: i
     case 'idle':
       if (e.rival) { hunt(s, e, to, dist, face, pace, ev); break; }
       // Waiting at camp until you come close, pacing about its spot (a boss waits still in his lair).
-      if (s.phase === 'fight' && !safe && !p.unseen && !PASSIVE.includes(e.type) && notices(s, e, dist)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
+      if (s.phase === 'fight' && !safe && !p.unseen && notices(s, e, dist) && !mild(s, e)) { aggroCamp(s, e.camp, false); e.wander = undefined; break; } // (wild things that leave you be don't)
       if (e.march) { // (on patrol: to its place in the walk, which moves on: `march`)
         const g = sub(e.home, e.pos), gl = len(g);
         if (gl < 0.002) break; // (well under a tick's walk, or it would stop and start)
@@ -4213,16 +4214,16 @@ function openChest(s: State, at: number, ev: GameEvent[], room = Infinity) {
   ev.push({ type: 'chest', zone: k, at, pos, item });
 }
 
-/** A camp's enemies all join in once one of them notices you or gets hit; the wild things that leave you be (PASSIVE)
- *  only once one of the camp is hit (`provoked`). */
+/** A camp's enemies all join in once one of them notices you or gets hit; those that leave you be (`mild`)
+ *  only once one of the camp is hit (`provoked`), or their boss is after you. */
 function aggroCamp(s: State, camp: number, provoked = true) {
   const def = camp ? campsOf(zone(s.worldSeed)).get(camp) : undefined, area = def?.area;
-  const pulled = s.enemies.filter(e => e.camp === camp && (e.state === 'idle' || e.state === 'home') && (provoked || !PASSIVE.includes(e.type)));
+  const pulled = s.enemies.filter(e => e.camp === camp && (e.state === 'idle' || e.state === 'home') && (provoked || !!def?.boss || !mild(s, e)));
   for (const e of pulled) e.state = 'chase';
   // A lone wanderer brings any of its area's that wandered close (WoW's social pull), and they theirs.
   if (area === undefined || !pulled.length) return;
   const defs = campsOf(zone(s.worldSeed));
-  for (const o of s.enemies) if (o.camp !== camp && o.state === 'idle' && !PASSIVE.includes(o.type) && defs.get(o.camp)?.area === area
+  for (const o of s.enemies) if (o.camp !== camp && o.state === 'idle' && !mild(s, o) && defs.get(o.camp)?.area === area
     && pulled.some(e => Math.hypot(o.pos.x - e.pos.x, o.pos.z - e.pos.z) < SPREAD.link)) aggroCamp(s, o.camp, provoked);
 }
 

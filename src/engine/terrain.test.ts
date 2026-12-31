@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import MASK from '../../scripts/wow-maps/terrain.txt?raw';
-import { isRift, layMap, mapRows, MAPS, mouth } from './maps/index';
+import { isRift, layMap, unnamedIn, mapRows, MAPS, mouth, type ZoneMap } from './maps/index';
 import { markRadius } from './landmarks';
 import { zoneSeed, type ZoneKind } from './world';
 
@@ -29,14 +29,16 @@ const CLOSED = 0.85, OPEN = 0.5;
 /** Mouths with no room for rock behind them, and why. */
 const BARE: Record<string, string> = {
   'dunmorogh Coldridge Pass': 'a tunnel: its road runs on through', 'dunmorogh North Gate Outpost': 'a tunnel: its road runs on through',
-  'lochmodan Grizzlepaw Ridge': "the Horde's camp stands there", 'snow Timbermaw Post': 'a settlement', 'stormpeaks Frosthold': 'a settlement', 'dragonblight Wintergarde Mine': "the keep's ground is behind it",
+  'lochmodan Grizzlepaw Ridge': "the Horde's camp stands there", 'barrens Dreadmist Peak': 'the top of a peak, as in WoW', 'icecrown The Hidden Hollow': 'the Crimson Cathedral stands there', 'stormpeaks Hibernal Cavern': 'the Frozen Mine stands there',
+  'snow Timbermaw Post': 'a settlement', 'stormpeaks Frosthold': 'a settlement', 'dragonblight Wintergarde Mine': "the keep's ground is behind it",
 };
 it('every cave, mine and dwarven door has rock behind it', () => {
   const bare: string[] = [];
   for (const k of zones) {
     const L = layMap(MAPS[k], zoneSeed(1, k), markRadius, undefined, k);
-    for (const [name, kind, x, y] of MAPS[k].marks) {
-      if (!kind || !mouth(kind, k)) continue;
+    const nth: Record<string, number> = {}, posts = unnamedIn(k).map((v): ZoneMap['marks'][number] => [`an unnamed cave at ${v.spot}`, 'outpost', ...v.spot!]);
+    for (const [name, kind, x, y] of [...MAPS[k].marks, ...posts]) {
+      if (!kind) continue; nth[kind] = (nth[kind] ?? -1) + 1; if (!mouth(kind, k, nth[kind])) continue;
       let n = 0; for (let i = -1; i <= 1; i++) for (let j = 1; j <= 4; j++) if (!L.open.has(`${Math.floor(x + i) + L.box.cx0},${Math.floor(y - j) + L.box.cz0}`)) n++;
       if (n < 4 && !BARE[`${k} ${name}`]) bare.push(`${k} ${name}: ${n} of 12`);
     }

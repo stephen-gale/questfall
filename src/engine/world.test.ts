@@ -6,10 +6,11 @@ import { graveyardFor, fitCamps, mixOf, questTier, freshQuest, zoneQuests, carry
 import { questsFor } from './maps/pact';
 import { type QuestId, killQuest, mods } from './talents';
 import type { } from './loot';
-import { ZONES, cellProps, collide, standable, zone, zoneSeed } from './world';
+import { ZONES, cellProps, collide, standable, zone, zoneKind, zoneSeed } from './world';
+import { leavesBe } from './temper';
 import { CITY_NAME, SIDE_OUT, inTown } from './town';
 import { hasQuests } from './maps';
-import { GHOST, HEARTH, PASSIVE, ZONE_LEVEL, AWAKEN, CAMP, ENEMIES, MOUNT, MOUNT_LEVEL, PLAYER, SPREAD, type EnemyType } from './tuning';
+import { GHOST, HEARTH, ZONE_LEVEL, AWAKEN, CAMP, ENEMIES, MOUNT, MOUNT_LEVEL, PLAYER, SPREAD, type EnemyType } from './tuning';
 import type { Enemy, Giver, Input, State } from './types';
 import { newGame, idle, C3, CI, O, packed, arena, run, secs, land, sure, take, there, flyTo } from './testkit';
 
@@ -99,7 +100,7 @@ describe('the world', () => {
 
   it('a camp wakes as you approach: its enemies rise and wait until you come close, then all of them come', () => {
     let s = sleep(newGame(1));
-    const id = zone(s.worldSeed).camps.find(x => x.enemies.every(e => !PASSIVE.includes(e)) && !patrolOf(zone(s.worldSeed), s.worldSeed, x))!.id; // (one that comes for you, and keeps to its spot)
+    const id = zone(s.worldSeed).camps.find(x => x.enemies.every(e => !leavesBe(e, zoneKind(s.worldSeed))) && !patrolOf(zone(s.worldSeed), s.worldSeed, x))!.id; // (one that comes for you, and keeps to its spot)
     s.camps[id - 1].status = 'dormant';
     const c = near(s, id, 20);
     let r = run(s, 1);
@@ -191,7 +192,7 @@ describe('the world', () => {
 
   it('one killed comes back by itself after a while, not when you walk away and back', () => {
     const s = sleep(newGame(1));
-    const id = zone(s.worldSeed).camps.find(x => x.enemies.every(e => !PASSIVE.includes(e)))!.id;
+    const id = zone(s.worldSeed).camps.find(x => x.enemies.every(e => !leavesBe(e, zoneKind(s.worldSeed))))!.id;
     s.camps[id - 1].status = 'dormant';
     const c = near(s, id, 20);
     let r = run(s, 1);
@@ -279,7 +280,7 @@ describe('mob areas (WoW-style, Steve 2026-12-16)', () => {
     const ring = (c: { x: number; z: number }) => Array.from({ length: 16 }, (_, k) => ({ x: c.x + Math.sin(k / 16 * 6.28) * CAMP.aggro * 0.8, z: c.z + Math.cos(k / 16 * 6.28) * CAMP.aggro * 0.8 }));
     const sibOf = (c: typeof z.camps[number]) => z.camps.filter(o => o.area === c.area && o !== c);
     const clearOf = (c: typeof z.camps[number], p: { x: number; z: number }) => sibOf(c).slice(1).every(o => Math.hypot(o.x - p.x, o.z - p.z) > CAMP.aggro + 1);
-    const c = z.camps.find(c => c.area !== undefined && !PASSIVE.includes(c.enemies[0]) && sibOf(c).length > 1 && ring(c).some(p => clearOf(c, p)))!, sib = sibOf(c);
+    const c = z.camps.find(c => c.area !== undefined && !leavesBe(c.enemies[0], z.kind) && sibOf(c).length > 1 && ring(c).some(p => clearOf(c, p)))!, sib = sibOf(c);
     s.enemies = [c, ...sib].map((d, k): Enemy => ({ id: 900 + k, type: d.enemies[0], level: s.level, camp: d.id, home: { x: d.x, z: d.z }, pos: { x: d.x, z: d.z }, knock: { x: 0, z: 0 }, facing: 0,
       hp: 50, maxHp: 50, state: 'idle', t: 99, cd: 99, token: false, orbit: 1, slow: 0, bleed: 0, bleedT: 0, bleedDmg: 0, sunderT: 0 }));
     for (const x of s.camps) x.status = [c, ...sib].some(d => d.id === x.id) ? 'awake' : 'cleared';

@@ -13,6 +13,7 @@ import type { Vec } from '../types';
 import type { Capital } from '../sides';
 import type { DungeonKind, Scene, ZoneKind } from '../world';
 import type { MarkKind } from '../landmarks';
+import { VILLAGES } from '../villages';
 import type { GuardianId } from '../guardians';
 import { eachFar } from './continents';
 import { MAPS, type ZoneId } from './zones';
@@ -185,7 +186,14 @@ export const MOUTHS: Partial<Record<MarkKind, string>> = {
 };
 /** How much of a mouth's footing is behind its middle, and none of the ground past it cleared. */
 const BACK = 0.7;
-export const mouth = (kind: MarkKind, zone?: string) => MOUTHS[kind] === '*' || !!MOUTHS[kind]?.split(' ').includes(zone ?? '');
+export const mouth = (kind: MarkKind, zone?: string, nth = 0): boolean => (kind === 'outpost' ? CAVE.test(POST[`${zone}/${nth}`] ?? '') : MOUTHS[kind] === '*' || !!MOUTHS[kind]?.split(' ').includes(zone ?? ''));
+/** The outposts that are caves, dens and doors in a hillside, by what stands in their middle (villages.ts). */
+const CAVE = /cave|titandoor|skulltunnel|slabden|goodden/, POST = Object.fromEntries(Object.values(VILLAGES).map(v => [v.at.replace('/outpost/', '/'), v.pieces[0]?.[0]]));
+
+/** The lone buildings and small camps of a zone that WoW gives no name (villages.ts): they stand there, and are no place to find. */
+export const unnamedIn = (id?: string) => Object.values(VILLAGES).filter(v => v.spot && v.at.startsWith(`${id}/`));
+/** How much dearer a road is through an outpost: none goes to one, so none should run over it. */
+const OFF_ROAD = 8;
 
 /** Lay a zone out from its map. `markR`: each landmark's footing (m); `lairR`: the lair's (cells); `id`: whose bridges it has. */
 export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind, zone?: string, nth?: number) => number, lairR = 4, id?: ZoneId): MapLayout {
@@ -212,11 +220,12 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind, zone?: s
   const yardAt = ([x, y]: [number, number]): Vec => ({ x: Math.round(x + ox) * C, z: Math.round(y + oz) * C }), yard = yardAt(map.settle), theirs = map.rival && yardAt(map.rival.at);
   const frontOf = (t: Vec) => (map.dungeon ? undefined : WATERFRONT[(t === yard ? map.sett : map.rival?.name) ?? '']), towns = theirs ? [yard, theirs] : [yard], size = (t: Vec) => (map.dungeon ? SETTLEMENT : sizeOf(t === yard ? map.sett : map.rival?.name));
   for (const t of towns) { const i = at(t), cx = i % W, cy = Math.floor(i / W), f = frontOf(t)?.sides ?? [], by = (s: Side) => (f.includes(s) ? 0 : 1), hw = size(t).wide / 2 / C, hd = size(t).deep / 2 / C; for (let y = cy - hd - by('n'); y < cy + hd + by('s'); y++) for (let x = cx - hw - by('w'); x < cx + hw + by('e'); x++) { dig(x, y, true); if (!rim(x, y)) traced[y * W + x] = 0; } }
-  const lair = vec(map.lair), marks = map.marks.map(([name, kind, x, y]) => ({ name, kind, ...vec([x, y]) }));
+  const lair = vec(map.lair), marks = [...map.marks.map(([name, kind, x, y]) => ({ name, kind, ...vec([x, y]) })), ...unnamedIn(id).map(v => ({ name: '', kind: 'outpost' as MarkKind, ...vec(v.spot!) }))];
   const bosses = (map.bosses ?? []).map(([boss, x, y]) => ({ boss, ...vec([x, y]) }));
   clear(lair, lairR);
   for (const b of bosses) clear(b, BOSS_ROOM);
-  const nth: Record<string, number> = {}; for (const m of marks) { const r = m.kind ? markR(m.kind, id, nth[m.kind] = (nth[m.kind] ?? -1) + 1) : C / 2; clear(m, r / C + 1, false, m.kind && mouth(m.kind, id) ? r * BACK : undefined); }
+  const nth: Record<string, number> = {}; const outposts: { x: number; z: number; r: number }[] = [];
+  for (const m of marks) { const r = m.kind ? markR(m.kind, id, nth[m.kind] = (nth[m.kind] ?? -1) + 1) : 0; clear(m, r ? r / C + 1 : 1.5, false, m.kind && mouth(m.kind, id, nth[m.kind]) ? r * BACK : undefined); if (m.kind === 'outpost') outposts.push({ x: m.x, z: m.z, r }); }
   const camps = map.pockets.flatMap(([mob, tier, lone, homes], area) => homes.map(([x, y]) => ({ ...vec([x + 0.5, y + 0.5]), area, mob, tier, lone: !!lone })));
   for (const c of camps) clear(c, 1);
   // The bridges: water under them from bank to bank, deep each side so nobody wades there, and dry ground at both ends.
@@ -293,7 +302,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind, zone?: s
     if (traced[i]) { cost[i] = COST.traced + (wet[i] && !deck[i] && !map.dungeon ? COST.ford : 0); continue; }
     let rock = 0;
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H || ground[Y * W + X] !== OPEN) rock++; }
-    cost[i] = 1 + rock * COST.rock + (wet[i] ? COST.water : 0) + (g === WOODS ? COST.woods : 0) + (noise(ox + x, oz + y) + 1) * COST.wander;
+    cost[i] = 1 + rock * COST.rock + (wet[i] ? COST.water : 0) + (g === WOODS ? COST.woods : 0) + (noise(ox + x, oz + y) + 1) * COST.wander + (outposts.length && outposts.some(o => { const q = mid(i); return Math.hypot(q.x - o.x, q.z - o.z) < o.r + 2; }) ? OFF_ROAD : 0);
   } };
   price();
   const walker = new Walker(W, H, cost), hw = size(yard).wide / 2 + C, hd = size(yard).deep / 2 + C;
@@ -305,7 +314,7 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind, zone?: s
     return { side, toward: out, at: gateAt(t, side, out, size(t).wide, size(t).deep) };
   };
   const rival = theirs && { yard: theirs, gate: through(theirs, theirs) };
-  const gates: MapLayout['gates'] = [], sites = [...marks.filter(m => m.kind), lair, ...(theirs ? [theirs] : [])], far = (p: Vec) => Math.hypot(p.x - yard.x, p.z - yard.z);
+  const gates: MapLayout['gates'] = [], sites = [...marks.filter(m => m.kind && m.kind !== 'outpost'), lair, ...(theirs ? [theirs] : [])], far = (p: Vec) => Math.hypot(p.x - yard.x, p.z - yard.z);
   const mains: Vec[] = []; // (the farthest place each gate's road goes to)
   for (const p of map.dungeon ? [lair] : sites.sort((a, b) => far(b) - far(a))) {
     if (gates.length === GATES) break;
@@ -390,6 +399,6 @@ export function layMap(map: ZoneMap, seed: number, markR: (k: MarkKind, zone?: s
       const by = alive.reduce((b, c) => { const d = Math.hypot(c.x - m.x, c.z - m.z); return d < b.d ? { d, x: c.x, z: c.z } : b; }, { d: 60, x: yard.x, z: yard.z });
       return [{ kind: m.kind, x: m.x, z: m.z, rot: Math.atan2(by.x - m.x, by.z - m.z) }];
     }),
-    places: [{ name: map.sett, x: yard.x, z: yard.z }, ...marks.map(m => ({ name: m.name, x: m.x, z: m.z }))], chests: map.chests.map(([x, y]) => vec([x + 0.5, y + 0.5])).filter(reached),
+    places: [{ name: map.sett, x: yard.x, z: yard.z }, ...marks.slice(0, map.marks.length).map(m => ({ name: m.name, x: m.x, z: m.z }))], chests: map.chests.map(([x, y]) => vec([x + 0.5, y + 0.5])).filter(reached),
   };
 }

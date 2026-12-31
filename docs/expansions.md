@@ -61,6 +61,7 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Ten of Northrend's rares missing, though its zones were ticked; 11 in dungeons, 14 in the old world | The list was read off zone pages, which leave out dungeons' and those WoW has since removed, and a zone was ticked for having some | WoW's whole list by name, spawns and all (`scripts/rares/census.txt`): each in, a boss, or why not, or `rares.test.ts` fails |
 | Rares that were only recoloured, with no robe, hood, crown or weapon of their own; clothes hanging like barrels | They were passed on a sheet of small pictures, and a new coat was taken for enough. The step that lightens a model also wore away its small parts after the last look | Each beside its large picture **as the game draws it, after `slim.mjs`**; name what it wears and carries before saying a coat will do; if anything's missing, `rareparts.py` |
 | Twenty-four settlements left out and fifty-two villages of two or three houses | `places.txt` took a word (`land`, `more`) or a name on a landmark for an answer; nobody counted the buildings | Count what WoW places there (AzerothCore's `vmaps`): `townbuildings.txt`, `villages.txt` and their tests |
+| Two hundred lone buildings, camps, caves and islands | The reasons in `places.txt` (`more`, `small`, `isle`) were never held against what stands there, and a building with no name is on no list at all | A zone's buildings from WoW's own placements, less what stands in a town or landmark of ours: `outposts.txt`, held to its spots by `villages.test.ts` |
 | Forty-seven landmarks in the wrong part of their zone, Wintergrasp's towers among them | Held to a % that was itself wrong | `areas.py`: WoW's own land says whose each place is |
 | Dungeons skipped, again and again | Reviews were asked of "zones" | One sheet for all; the report covers each |
 
@@ -91,11 +92,13 @@ What was owed when the sheet was begun is in it as `?`. When a review is done fo
 | Wood drawn plain, leaves drawn as roof tiles | Its name wasn't known to the painter | `matter.py`, `paintRole`: look at `surfaces.mjs sheet` |
 | Floors meeting along a ruled line (Stormwind's districts, 54 dungeons, ploughed fields, paving behind four cities' walls) | Each floor was looked at alone, never the place where two meet | They wear into each other (`melt`, `floorSeams`), and `seams.test.ts` checks every dungeon and city. Picture the borders too, not only the middles |
 | Water all round Stormwind, when WoW's sea is only off its harbour | The districts were set beside WoW's map, never what lies outside them | A city's outside (sea, land, cliff) is checked against WoW's map on every side, and Stormwind's is tested (`capitals.test.ts`) |
+| Giants and devilsaurs far smaller than WoW's, gnolls and kobolds bigger | Each mob was set beside its own picture, which has nothing in it to measure by | Heights go by WoW's model and scale for that creature, a place at a time (`scripts/temper/sizes.py`, `PLACE_SIZES`): run it for a new place |
 | Styles that clashed | Textured packs were mixed in | The flat look is kept |
 
 ### Standing right in the world
 | What happened | Now |
 |---|---|
+| About 80 mobs attacked on sight that WoW leaves neutral, and 13 the other way | Whether they did went by their kind, though WoW has it differ by the creature, the place and your side; no review had asked | `scripts/temper/temper.py` looks every name up in WoW's tables; `temper.test.ts` fails for one that isn't in `tempers.txt` or doesn't keep to it |
 | Things floating on hills or sunk in hollows | `grounded.test.ts`, and pictures of each on a hill and in a hollow (`scripts/playtest/things.cjs`) |
 | Invisible walls | `walls.test.ts`; `walls.mjs` after any change of layout or of what's solid |
 | Roads ending nowhere, or running under water or through fields | `docs/zone-rules.md`; roads stop only at a place, and cross water by a bridge |

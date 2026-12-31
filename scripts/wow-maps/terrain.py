@@ -57,6 +57,11 @@ for l in open(HERE+'zonespots.txt'):
     elif l[:2]=='m ':z+=[tuple(map(float,p.split(','))) for p in l.split()[2:]]
 SHIFT={'epl':(6.1,9.8,8.4,6.9)}  # cells our map's west, east, north and south edges lie over from the client's: Wrath drew the Eastern Plaguelands' on another window (areas.py)
 MOUTH=dict(re.findall(r"(\w+): '([^']+)'",(q:=open(MAPS+'index.ts').read())[(i:=q.index('export const MOUTHS')):q.index('};',i)]))  # landmarks that go into the rock
+POSTS=collections.defaultdict(list);z=None  # the lone buildings, camps and caves (outposts.txt), at WoW's own spots: a cave needs its rock, the rest their ground
+for l in open(HERE+'outposts.txt'):
+    if l[0]=='@':z=l[1:].strip()
+    elif q:=re.match(r'([\d.]+),([\d.]+) ~?(.+?) \| =?(\S+)',l):POSTS[z].append([q[3],'a cave' if re.search('cave|titandoor|skulltunnel|slabden|goodden',q[4]) else 'a post',float(q[1]),float(q[2])])
+MOUTH['a cave']='*'
 PACT=collections.defaultdict(list)  # where the other side lands, by a place's name or its cells (maps/pact.ts)
 for k,a in re.findall(r"(\w+): \{ at: ('[^']+'|\"[^\"]+\"|\[\d+, \d+\])",open(MAPS+'pact.ts').read()):PACT[k].append(json.loads(a) if a[0]=='[' else a[1:-1])
 def afresh():  # (each worker its own)
@@ -67,7 +72,7 @@ def zones():
         for z,P in places(d+'marks.txt').items():
             k=ID.get(z,z);at=re.search(r"^  '?%s'?: \{$"%re.escape(k),src,re.M).end();part=src[at:src.index('\n  },',at)]
             get=lambda f:json.loads(q[1]) if (q:=re.search(r'^    %s: (.*),$'%f,part,re.M)) else None
-            have={q[0]:q for q in get('marks')};rows=[re.sub(r'(\d+)(\D)',lambda q:q[2]*int(q[1]),r) for r in get('rows').split('|')]
+            have={q[0]:q for q in get('marks') if q[1]!='outpost'};rows=[re.sub(r'(\d+)(\D)',lambda q:q[2]*int(q[1]),r) for r in get('rows').split('|')]
             yield k,label[z],fit([(*p,*have[n][2:]) for n,_,p in P if p and n in have]),rows,get
 def ground(k,label,at,rows,get):
     wo,eo,no,so=SHIFT.get(k,(0,0,0,0));back=lambda v,lo,hi,n:(v-lo)/(1+(hi-lo)/n)
@@ -176,7 +181,7 @@ for l in open(HERE+'zonespots.txt'):
     elif l[:2]=='m ':q=l.split();z[q[1]]=[tuple(map(float,p.split(','))) for p in q[2:]]
 def one(z):
     """one zone's new ground, and whoever stood where there's rock now, moved: (what it's called, its mask, its fields, a line to print)"""
-    k,label,at,rows,F=z;get=lambda f:json.loads(F[f]) if F.get(f) else None
+    k,label,at,rows,F=z;get=lambda f:[q for q in json.loads(F[f]) if q[1]!='outpost']+POSTS[k] if f=='marks' else json.loads(F[f]) if F.get(f) else None
     g,share,_=ground(k,label,at,rows,get);mask='|'.join(pack(''.join(r).replace('^','#')) for r in g)
     also=[]  # (this once: n_ is the last turn's)
     for turn in range(4):  # (whoever'd have to go too far from where WoW has them keeps their ground, open and joined up: a cave's mouth, a ledge)
