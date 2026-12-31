@@ -8,8 +8,8 @@
 #
 #     sea      only water: a lake, a river, a reef, sunken ships
 #     land     only ground: a valley, a shore, a road, a wood, with nothing built there
-#     more     another of what the zone has several of already (a troll ruin among six): the first to add if a zone has room
-#     small    a tent or two, a cart, a footbridge, a lone fire
+#     more     WoW's own data gives it no spot, so where it would stand can't be told
+#     small    the same, of a tent or a fire
 #     isle     on an island or cliff that isn't in our map
 #     unseen   up in the air, underground or phased: not to be seen from where you walk
 #     rival    the other side's town: it stands there with its own people's buildings (pact.ts)
@@ -182,7 +182,7 @@ Circle of Inner Binding
 Circle of Outer Binding
 Circle of West Binding
 Dabyrie's Farmstead
-Drywhisker Gorge - more
+Drywhisker Gorge
 Faldir's Cove = Faldir's Bay
 Go'Shek Farm
 Hammerfall
@@ -254,7 +254,7 @@ Valgan's Field
 Agamand Mills
 Balnir Farmstead
 Brightwater Lake - sea
-Gunther's Retreat - isle
+Gunther's Retreat
 Brill
 Bulwark
 Cold Hearth Manor
@@ -318,13 +318,13 @@ Tyr's Hand
 Scarlet Basilica
 Undercroft
 Zul'Mashar
-Mazra'Alor - more
+Mazra'Alor
 
 # hinterlands
 Aerie Peak
 Agol'watha
 Altar of Zul
-Bogen's Ledge - more
+Bogen's Ledge
 Creeping Ruin
 Hiri'watha
 Jintha'Alor
@@ -335,7 +335,7 @@ Revantusk Village - rival
 Seradane
 Shaol'watha
 Shadra'Alor
-Shindigger's Camp - small
+Shindigger's Camp
 Skulk Rock
 Valorwind Lake - sea
 Zun'watha
@@ -347,7 +347,7 @@ Apocryphan's Rest
 Camp Boff
 Camp Cagg
 Camp Kosh
-Camp Wurg - more
+Camp Wurg
 Dustbelch Grotto
 Dustbowl
 Dustwind Gulch
@@ -420,7 +420,7 @@ Bal'lal Ruins
 Balia'mah Ruins
 Kal'ai Ruins
 Mizjah Ruins
-Tkashi Ruins - more
+Tkashi Ruins
 Ziata'jai Ruins
 Zuuldaia Ruins
 Grom'gol Base Camp
@@ -443,7 +443,7 @@ Booty Bay
 Crystal Shore - land
 Crystalvein Mine
 Gurubashi Arena
-Jaguero Isle - isle
+Jaguero Isle
 Janeiro's Point
 Mistvale Valley
 Nek'mani Wellspring
@@ -503,7 +503,7 @@ Stormrage Barrow Dens
 
 # snow
 Darkwhisper Gorge
-Dun Mandarr - more
+Dun Mandarr
 Everlook
 Frostfire Hot Springs
 Frostsaber Rock
@@ -551,7 +551,7 @@ Fallen Sky Lake
 Felfire Hill
 Fire Scar Shrine
 Forest Song
-Greenpaw Village - more
+Greenpaw Village
 Howling Vale
 Lake Falathim - sea
 Maestra's Post
@@ -560,7 +560,7 @@ Night Run
 Nightsong Woods - land
 Raynewood Retreat
 Iris Lake
-Ruins of Ordil'Aran - more
+Ruins of Ordil'Aran
 Ruins of Stardust
 Satyrnaar
 Shady Nook - land
@@ -569,11 +569,11 @@ Silverwind Refuge
 Silverwing Grove = Silverwing Outpost
 Silverwing Outpost
 Splintertree Post - rival
-Talondeep Path - more
+Talondeep Path
 Thistlefur Village
 Warsong Lumber Camp
 Warsong Labor Camp = Warsong Lumber Camp
-Xavian - more
+Xavian
 Zoram Strand
 Zoram'gar Outpost
 
@@ -581,7 +581,7 @@ Zoram'gar Outpost
 Arcane Pinnacle
 Bay of Storms - sea
 Hetaera's Clutch = The Shattered Strand
-Scalebeard's Cave - isle
+Scalebeard's Cave - sea
 Bitter Reaches
 Timbermaw Hold
 Thalassian Base Camp
@@ -592,7 +592,7 @@ Lake Mennar
 Legash Encampment
 Ravencrest Monument
 Ruined Reaches - land
-Rethress Sanctum - isle
+Rethress Sanctum
 Ruins of Eldarath
 Temple of Zin-Malor = Ruins of Eldarath
 Shattered Strand
@@ -640,7 +640,7 @@ Webwinder Path
 Windshear Crag
 Cragpool Lake
 Blackwolf River - sea
-Talondeep Path - more
+Talondeep Path
 
 # desolace
 Ghost Walker Post
@@ -652,10 +652,10 @@ Magram Village
 Kodo Graveyard
 Mannoroc Coven
 Nijel's Point
-Ranazjar Isle - isle
+Ranazjar Isle
 Sar'theris Strand - land
 Sargeron
-Scrabblescrew's Camp - small
+Scrabblescrew's Camp
 Shadowbreak Ravine
 Shadowprey Village
 Tethris Aran
@@ -694,7 +694,7 @@ Sludge Fen
 Southern Gold Road - land
 Stagnant Oasis
 Thorn Hill
-Tidus Stair - small
+Tidus Stair
 Wailing Caverns = Lushwater Oasis
 Great Gate - next
 
@@ -729,7 +729,7 @@ Dragonmurk = Wyrmbog
 Den of Flame
 Stonemaul Ruins
 Dreadmurk Shore - land
-Nat's Landing - small
+Nat's Landing
 Tidefury Cove - sea
 Lost Point
 Mudsprocket
@@ -758,7 +758,7 @@ High Wilderness - land
 Feral Scar Vale
 Frayfeather Highlands
 Ruins of Isildien
-Isle of Dread - isle
+Isle of Dread
 Jademir Lake - sea
 Dream Bough
 Lariss Pavilion
@@ -767,8 +767,8 @@ Thalanaar - next
 Oneiros
 Rage Scar Hold = Feral Scar Vale
 Ruins of Ravenwind
-Sardor Isle - isle
-Ruins of Solarsal - isle
+Sardor Isle - rival
+Ruins of Solarsal
 Twin Colossals
 Verdantis River - sea
 Wildwind Lake - sea
@@ -781,17 +781,17 @@ Darkcloud Pinnacle
 Freewind Post
 Great Lift
 Highperch
-Ironstone Camp - small
+Ironstone Camp
 Screeching Canyon
 Roguefeather Den
 Shimmering Flats - land
 Weazel's Crater - land
 Mirage Raceway
-Rustmaul Dig Site - small
+Rustmaul Dig Site
 Tahonda Ruins
 Splithoof Crag
 Splithoof Hold = Splithoof Crag
-Weathered Nook - small
+Weathered Nook
 Windbreak Canyon
 Whitereach Post
 
@@ -850,7 +850,7 @@ Swarming Pillar
 Twilight Base Camp
 Twilight Outpost = Twilight Base Camp
 Twilight Post
-Twilight's Run - more
+Twilight's Run
 Valor's Rest
 
 # hellfire
@@ -858,7 +858,7 @@ The Abyssal Shelf = Forge Camp: Mageddon
 Broken Hill
 Cenarion Post
 Dustquill Ravine - land
-East Supply Caravan - small
+East Supply Caravan
 Expedition Armory
 Falcon Watch
 Fallen Sky Ridge
@@ -896,7 +896,7 @@ Zeth'Gor
 The Stadium = Hellfire Citadel
 The Stair of Destiny = The Dark Portal
 Stonewall Canyon - land
-Supply Caravan - small
+Supply Caravan
 Temple of Telhamat
 Thornfang Hill - land
 Thrallmar
@@ -905,7 +905,7 @@ Throne of Kil'jaeden
 Valley of Bones - land
 Void Ridge
 The Warp Fields
-Zeppelin Crash - small
+Zeppelin Crash
 Honor Point - small
 Plain of Shards - land
 
@@ -917,7 +917,7 @@ Bloodscale Grounds
 Boha'mu Ruins
 Cenarion Refuge
 Firefly Tavern = Telredor
-Cenarion Watchpost - small
+Cenarion Watchpost
 Coilfang Reservoir
 Daggerfen Village
 Darkcrest Enclave = Darkcrest Shore
@@ -929,7 +929,7 @@ Hewn Bog
 The Lagoon
 Marshlight Lake
 Orebor Harborage
-Portal Clearing - small
+Portal Clearing
 Quagg Ridge
 Serpent Lake = Coilfang Reservoir
 The Spawning Glen
@@ -943,7 +943,7 @@ Umbrafen Village
 Zabra'jin
 
 # terokkar
-Allerian Post - small
+Allerian Post
 Allerian Stronghold
 Auchindoun
 Ring of Observance
@@ -953,18 +953,18 @@ Bonechewer Ruins
 The Bone Wastes - land
 Auchenai Grounds - land
 Carrion Hill
-Derelict Caravan - more
+Derelict Caravan
 Refugee Caravan
-Sha'tari Base Camp - small
+Sha'tari Base Camp
 Shadow Tomb
 Tomb of Lights
-Writhing Mound - more
+Writhing Mound
 Cenarion Thicket
 Firewing Point
 Grangol'var Village
 Lake Ere'Noru - sea
 Lake Jorune - sea
-Netherweb Ridge - more
+Netherweb Ridge
 Raastok Glade
 Razorthorn Rise - land
 Razorthorn Shelf
@@ -980,9 +980,9 @@ Upper Veil Shil'ak = Skettis
 Veil Ala'rak = Skettis
 Veil Harr'ik = Skettis
 Terokk's Rest
-Stonebreaker Camp - small
+Stonebreaker Camp
 Stonebreaker Hold
-Sorrow Wing Point - small
+Sorrow Wing Point - land
 Tuurem
 Veil Lithic
 Veil Reskk
@@ -990,11 +990,11 @@ Veil Rhaze
 Veil Shalas
 Veil Shienor
 Veil Skith
-Wayne's Refuge - small
+Wayne's Refuge
 
 # nagrand
 Aeris Landing
-Abandoned Armory - small
+Abandoned Armory
 Ancestral Grounds
 Arena Floor = The Ring of Trials
 The Barrier Hills - next
@@ -1014,7 +1014,7 @@ Laughing Skull Ruins
 The Low Path - land
 Mag'hari Procession = Ancestral Grounds
 Nesingwary Safari
-Northwind Cleft - more
+Northwind Cleft
 Oshu'gun
 The Ring of Blood
 The Ring of Trials
@@ -1033,17 +1033,17 @@ Zangar Ridge
 
 # bladesedge
 Bash'ir Landing
-Blackwing Coven - more
+Blackwing Coven
 Blade Tooth Canyon - land
 Bladed Gulch
 Blades' Run - land
 Bladespire Grounds - land
 Bladespire Hold
-Bladespire Outpost - more
+Bladespire Outpost
 Bloodmaul Camp
 Bloodmaul Outpost
 Northmaul Tower
-Southmaul Tower - more
+Southmaul Tower
 Bloodmaul Ravine - land
 Boulder'mok
 Broken Wilds - land
@@ -1054,7 +1054,7 @@ Cursed Hollow - land
 Daggermaw Canyon - land
 Death's Door
 Draenethyst Mine
-Dragons' End - more
+Dragons' End
 Dragonspine Ridge - land
 Evergrove
 Felstorm Point - more
@@ -1071,7 +1071,7 @@ Mok'Nathal Village
 Obsidia's Perch - unseen
 Ogri'la
 Raven's Wood
-Razaan's Landing - more
+Razaan's Landing
 Razor Ridge
 Rivendark's Perch - unseen
 Ruuan Weald - land
@@ -1080,7 +1080,7 @@ Shartuul's Transporter - unseen
 Singing Ridge - land
 Skald
 Skyguard Outpost - unseen
-Soulgrinder's Barrow - more
+Soulgrinder's Barrow
 Sylvanaar
 Thunderlord Stronghold
 Toshley's Station
@@ -1091,28 +1091,28 @@ Veil Vekh
 Vekhaar Stand
 Vim'gol's Circle
 Vortex Summit - land
-Wyrmskull Bridge - more
-Wyrmskull Tunnel - more
+Wyrmskull Bridge
+Wyrmskull Tunnel
 
 # netherstorm
 Area 52
 Arklon Ruins
 Arklonis Ridge - land
-Camp of Boom - small
+Camp of Boom
 Celestial Ridge
 Cosmowrench
 The Crumbling Waste - land
 Eco-Dome Farfield
 Eco-Dome Midrealm
-Eco-Dome Skyperch - more
+Eco-Dome Skyperch
 Eco-Dome Sutheron
 Ethereum Staging Grounds
 Forge Base: Gehenna
 Forge Base: Oblivion
 Gyro-Plank Bridge
 The Heap
-Invasion Point: Destroyer - more
-Invasion Point: Overlord - more
+Invasion Point: Destroyer
+Invasion Point: Overlord
 Kirin'Var Village
 Manaforge Ara
 Manaforge B'naar
@@ -1123,7 +1123,7 @@ Protectorate Watch Post
 The Proving Grounds = Area 52
 Ruins of Enkaat
 Ruins of Farahlon
-The Scrap Field - small
+The Scrap Field
 Socrethar's Seat
 The Stormspire
 Sunfury Hold
@@ -1151,7 +1151,7 @@ Ata'mal Terrace
 Ruins of Karabor
 Coilskar Cistern
 Coilskar Point
-Crimson Watch - small
+Crimson Watch
 The Deathforge
 Deathforge Tower
 Slag Watch
@@ -1186,7 +1186,7 @@ Wildhammer Stronghold
 # borean
 The Abandoned Reach - land
 Amber Ledge
-Beryl Point - small
+Beryl Point
 Blistering Pool - sea
 Bloodspore Plains - land
 Bor'gorok Outpost
@@ -1200,7 +1200,7 @@ The Dens of Dying = Temple City of En'kilah
 Den of Dying = Temple City of En'kilah
 Echo Cove - sea
 Farshire
-Farshire Lighthouse - more
+Farshire Lighthouse
 Farshire Mine
 Festering Pools - sea
 Fizzcrank Airstrip
@@ -1211,13 +1211,13 @@ Garrosh's Landing
 Warsong Jetty = Garrosh's Landing
 The Geyser Fields
 Fizzcrank Pumping Station
-Mid Point Station - more
-North Point Station - more
-South Point Station - more
-West Point Station - more
+Mid Point Station = Fizzcrank Pumping Station
+North Point Station
+South Point Station
+West Point Station
 Glimmer Bay - sea
 Kaskala
-Kaw's Roost - small
+Kaw's Roost
 Lake Kum'uya - sea
 Magmoth
 Nasam's Talon - land
@@ -1228,7 +1228,7 @@ Plains of Nasam - land
 Riplash Ruins = Riplash Strand
 Riplash Strand
 Shrine of Scales = Riplash Strand
-Ruins of Eldra'nath - small
+Ruins of Eldra'nath
 Steeljaw's Caravan
 Talramas
 Taunka'le Village
@@ -1246,14 +1246,14 @@ Spire of Decay = Temple City of En'kilah
 Spire of Pain = Temple City of En'kilah
 Transborea - land
 The Stormbreaker - unseen
-The Wailing Ziggurat - more
-Warsong Farms Outpost - small
-Torp's Farm - small
-Warsong Granary - small
-Warsong Slaughterhouse - small
+The Wailing Ziggurat
+Warsong Farms Outpost
+Torp's Farm
+Warsong Granary
+Warsong Slaughterhouse
 Mightstone Quarry
 The Westrift - land
-Winterfin Retreat - more
+Winterfin Retreat
 Saragosa's Landing = The Nexus
 Winterfin Caverns = Winterfin Village
 Bor's Anvil - sea
@@ -1271,7 +1271,7 @@ The Ancient Lift
 Apothecary Camp
 Baelgun's Excavation Site
 Baleheim
-Balejar Watch - small
+Balejar Watch
 Bleeding Vale - land
 The Dark Defiance - sea
 Derelict Strand - land
@@ -1295,7 +1295,7 @@ Falls of Ymiron - sea
 Frostblade Peak - land
 Fort Wildervar
 Wildervar Mine
-The Frozen Glade - more
+The Frozen Glade
 Garvan's Reef - sea
 Scalawag Point
 The Isle of Spears = Kamagua
@@ -1303,9 +1303,9 @@ Iskaal = Kamagua
 Kamagua
 Shattered Straits - sea
 Twin Shores - land
-Ghostblade Post - small
+Ghostblade Post
 Giants' Run
-Gjalerhorn - more
+Gjalerhorn
 Camp Winterhoof
 Gjalerbron
 Winter's Terrace = Gjalerbron
@@ -1314,11 +1314,11 @@ Halgrind
 Ivald's Ruin
 Lake Cauldros - sea
 Cauldros Isle
-Lydell's Ambush - small
+Lydell's Ambush
 Midwall Lift
 New Agamand
 Nifflevar
-North Spear Tower - more
+North Spear Tower
 Rivenwood - land
 Shield Hill = Valgarde
 Skorn
@@ -1326,10 +1326,10 @@ Sorlof's Strand - land
 Westwind Lift
 Steel Gate
 Stonewall Lift
-Thorvald's Camp - small
-The Twisted Glade - more
+Thorvald's Camp
+The Twisted Glade
 The Vibrant Glade
-West Spear Tower - more
+West Spear Tower
 Westguard Keep
 Whisper Gulch - land
 Winter's Breath Lake - sea
@@ -1344,23 +1344,23 @@ Kor'kron Vanguard = Angrathar the Wrathgate
 The Briny Pinnacle - land
 The Carrion Fields
 Naxxramas
-Thorson's Post - small
+Thorson's Post
 Wintergarde Mausoleum
 Coldwind Heights - land
 Coldwind Pass - land
 Crusader's Landing - land
 The Crystal Vice
-Ice Heart Cavern - more
+Ice Heart Cavern
 Dawn's Reach - land
 The Dragon Wastes - land
-7th Legion Front - more
+7th Legion Front
 Azure Dragonshrine
 Bronze Dragonshrine
 Dragon's Fall - land
 Emerald Dragonshrine
 Galakrond's Rest
 The Mirror of Dawn - sea
-Nozzlerust Post - small
+Nozzlerust Post
 Ruby Dragonshrine
 The Wicked Coil - land
 Wyrmrest Temple
@@ -1401,15 +1401,15 @@ Wintergarde Mine
 
 # grizzly
 Amberpine Lodge
-Arriga Footbridge - small
+Arriga Footbridge
 Ashwood Lake - sea
-Ashwood Post - more
-Aspen Grove Post - more
-Blackriver Logging Camp - more
+Ashwood Post
+Aspen Grove Post
+Blackriver Logging Camp
 Bloodmoon Isle - land
-Shadowfang Tower - isle
+Shadowfang Tower
 Blue Sky Logging Grounds
-Bonesnap's Camp - small
+Bonesnap's Camp
 Boulder Hills
 The Broken Bluffs - land
 Camp Oneqwah
@@ -1419,23 +1419,23 @@ Drak'atal Passage - land
 Drakil'jin Ruins
 Drak'Tharon Keep
 Dun Argol
-Duskhowl Den - more
+Duskhowl Den
 Eastwind Shore - land
 Evergreen Trading Post
-Forest's Edge Post - more
-The Forgotten Overlook - small
+Forest's Edge Post
+The Forgotten Overlook
 Granite Springs
 Grizzlemaw
-Harkor's Camp - small
+Harkor's Camp
 Heart's Blood Shrine
-Heartwood Trading Post - more
+Heartwood Trading Post
 Hollowstone Mine
-Prospector's Point - small
+Prospector's Point
 The Path of Iron - land
 Rage Fang Shrine
 Redwood Trading Post
-Ruins of Drak'Zin - more
-Ruins of Tethys - more
+Ruins of Drak'Zin
+Ruins of Tethys
 Ruuna's Camp
 Silverbrook Hills - land
 Silverbrook
@@ -1450,9 +1450,9 @@ Vordrassil's Heart
 Vordrassil's Limb = Vordrassil's Heart
 Vordrassil's Tears = Vordrassil's Heart
 Westfall Brigade Encampment
-White Pine Trading Post - more
+White Pine Trading Post
 Zeb'Halak
-Zim'bo's Hideout - small
+Zim'bo's Hideout
 
 # zuldrak
 Altar of Har'koa
@@ -1462,36 +1462,36 @@ Altar of Quetz'lun
 Altar of Rhunok
 Altar of Sseratus
 The Argent Stand
-Dubra'Jin - more
+Dubra'Jin
 The Dead Fields - land
-Crusader Forward Camp - small
+Crusader Forward Camp
 Dargath's Demise = Voltarus
 Reliquary of Pain
 Thrym's End
 Voltarus
 Drak'Agal
 Amphitheater of Anguish
-Drak'Mabwa - more
+Drak'Mabwa
 Drak'Sotra = Drak'Sotra Fields
 Drak'Sotra Fields
 Drak'Tharon Keep = Drak'Tharon Overlook
 Ebon Watch
 Frigid Breach - land
 Gundrak
-Heb'Drakkar - more
+Heb'Drakkar
 Heb'Valok
 Kolramas
 Light's Breach
-Pools of Jin'Alai - more
-Pools of Zha'Jin - more
-Rageclaw Den - more
+Pools of Jin'Alai
+Pools of Zha'Jin
+Rageclaw Den
 Rageclaw Lake - sea
 Reliquary of Agony
 Zeramas
 Zim'Abwa
-Zim'Rhuk - more
+Zim'Rhuk
 Zim'Torga
-Zol'Heb - more
+Zol'Heb
 Zol'Maz Stronghold
 
 # sholazar
@@ -1521,13 +1521,13 @@ The Path of the Lifewarden = The Lifeblood Pillar
 Nesingwary Base Camp
 Swindlegrin's Dig
 River's Heart
-Lakeside Landing - small
+Lakeside Landing
 Sapphire Hive
 The Savage Thicket
 The Seabreach Flow - sea
 The Skyreach Pillar
 Sparktouched Haven
-Spearborn Encampment - more
+Spearborn Encampment
 The Stormwright's Shelf
 The Suntouched Pillar
 Waygate
@@ -1537,30 +1537,30 @@ Rainspeaker Canopy
 # stormpeaks
 Bor's Breath - sea
 Bor's Fall - land
-Brann's Base-Camp - small
-The Broodmother's Nest - small
+Brann's Base-Camp
+The Broodmother's Nest
 Brunnhildar Village
 The Pit of the Fang
 Camp Tunka'lo
 Dragonspine Peaks - land
 Dun Niffelem
-Fjorn's Anvil - small
+Fjorn's Anvil
 The Foot Steppes - land
-Abandoned Camp - small
+Abandoned Camp
 Engine of the Makers
-The Frigid Tomb - more
-Frosthowl Cavern - more
-Gimorak's Den - more
+The Frigid Tomb
+Frosthowl Cavern
+Gimorak's Den
 The Forlorn Mine
 Frostfield Lake
-Frostgrip's Hollow - more
+Frostgrip's Hollow
 Frosthold
 The Frozen Mine
 Grom'arsh Crash-Site
-The Howling Hollow - more
+The Howling Hollow
 Nidavelir
 Plain of Echoes - land
-Frostfloe Deep - more
+Frostfloe Deep
 Temple of Life
 Rohemdal Pass - land
 Sifreldar Village
@@ -1572,45 +1572,45 @@ Garm's Rise = Garm's Bane
 K3
 Ricket's Folly = K-3
 Sparksocket Minefield
-Torseg's Rest - small
+Torseg's Rest
 Snowblind Terrace - land
 Snowdrift Plains
 Bouldercrag's Refuge
-Narvir's Cradle - small
+Narvir's Cradle
 Stormcrest - land
 Temple of Storms
 Terrace of the Makers
 The Inventor's Library
-Mimir's Workshop - more
+Mimir's Workshop
 Temple of Invention
 Temple of Order
 Temple of Winter
 Thunderfall
-Uldis - more
+Uldis
 Ulduar
 Temple of Wisdom
 Valkyrion
 The Blighted Pool - sea
 Valley of Ancient Winters - land
-Hibernal Cavern - more
+Hibernal Cavern
 Loken's Bargain - unseen
 
 # icecrown
 Aldur'thar: The Desolation Gate
 Argent Tournament Grounds
-Blackwatch - small
+Blackwatch
 The Bombardment
 The Breach = The Broken Front
 The Broken Front
 Cathedral of Darkness
 Corp'rethar: The Horror Gate
 The Conflagration
-Rise of Suffering - more
+Rise of Suffering
 The Court of Bones = Icecrown Citadel
-The Crimson Dawn - small
+The Crimson Dawn - sea
 Crusaders' Pinnacle
-Deathspeaker's Watch - more
-First Legion Forward Camp - small
+Deathspeaker's Watch
+First Legion Forward Camp
 The Fleshwerks
 Sanctum of Reanimation = The Fleshwerks
 Icecrown Citadel
@@ -1635,14 +1635,14 @@ Malykriss: The Vile Hold - unseen
 Mord'rethar: The Death Gate
 Onslaught Harbor
 The Crimson Cathedral
-The Hidden Hollow - small
-The Pit of Fiends - more
-Quel'Delar's Rest - small
+The Hidden Hollow
+The Pit of Fiends
+Quel'Delar's Rest
 Scourgeholme
 The Shadow Vault
-Silent Vigil - more
+Silent Vigil
 Sindragosa's Fall
-The Silver Blade - small
+The Silver Blade - sea
 Valley of Echoes
 The Argent Vanguard
 Valley of Fallen Heroes - land
@@ -1809,15 +1809,15 @@ The Foul Pool - sea
 The Hidden Reef - sea
 Kessel's Crossing
 The Lost Fold - land
-Middenvale - more
+Middenvale
 Mystwood - land
 Nazzivian
 Ragefeather Ridge
 Ruins of Loreth'Aran
-Talon Stand - small
-Tel'athion's Camp - small
+Talon Stand
+Tel'athion's Camp
 The Vector Coil
-Veridian Point - more
+Veridian Point
 Vindicator's Rest
 The Warp Piston
 Wrathscale Lair

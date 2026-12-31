@@ -51,7 +51,7 @@ export function contactAt(seed: number, kind: MarkKind): Vec {
 
 /** The landmark a delivery goes to: one well away from where it's given (`from`), and not `not` (where the giver is). */
 export function destFor(seed: number, from: Vec, r: number, not?: MarkKind): MarkKind | null {
-  const marks = (zone(seed).marks ?? []).filter(m => m.kind !== not);
+  const marks = (zone(seed).marks ?? []).filter(m => m.kind !== not && m.kind !== 'outpost');
   if (!marks.length) return null;
   // (Somewhere well away, and where they'd be safe to stand: a landmark nobody hostile keeps, and out of reach of every
   // camp, if there's one.)
@@ -70,7 +70,7 @@ export function layNodes(seed: number, q: QuestDef, n: number, avoid: Vec[], rs:
   const ok = (p: Vec) => clearAt(seed, p) && taken.every(o => Math.hypot(o.x - p.x, o.z - p.z) > NODE.gap);
   if (q.lie === 'marks') {
     // (A landmark to scout is one well out from where you land, if the zone has one.)
-    const all = [...(z.marks ?? [])], far = all.filter(m => Math.hypot(m.x - z.flight.at.x, m.z - z.flight.at.z) >= NODE.far);
+    const all = (z.marks ?? []).filter(m => m.kind !== 'outpost'), far = all.filter(m => Math.hypot(m.x - z.flight.at.x, m.z - z.flight.at.z) >= NODE.far);
     const marks = q.kind === 'explore' && far.length ? far : all;
     while (out.length < n && marks.length) {
       const m = marks.splice(Math.floor(r() * marks.length), 1)[0];

@@ -161,8 +161,8 @@ export function enliven(t: Town, seed: number, past?: (x: number, z: number) => 
   const put = (kind: string, p: Vec, rot: number) => t.pieces.push({ kind, ...p, rot, scale: 1, r: 0 });
   const find = (re: RegExp) => t.pieces.filter(q => re.test(q.kind)), by = (at: Vec, face: number, d: number): Vec => ({ x: at.x + Math.sin(face) * d, z: at.z + Math.cos(face) * d });
   const homes = find(/^t_home/).sort(() => r() - 0.5), tavern = find(/^t_tavern/)[0], market = find(/^t_market/)[0], smithy = find(/^t_blacksmith|_pthusmith/)[0];
-  // The smith, his anvil before him, by the smithy if there's one.
-  { const q = smithy ?? find(/^t_(watch|flag|lumbermill)|_pthumill/)[0] ?? homes[0], p = q && spot(doorOf(q, 1.6), 9, { room: 0.6, least: smithy ? 0 : 1.5, ok: cool(FIRE_GAP.thing + 1) }); if (p) { put('lm_tl_anvil', p, 0.5 + Math.PI); add({ kind: someone(WORKS), at: by(p, 0.5 + Math.PI, 0.62), face: 0.5, job: 'smith' }); taken.push(p); } }
+  // The smith, his anvil before him, by the smithy if there's one (no room there: by the next building that has some).
+  { let p: Vec | null = null; for (const q of [smithy ?? find(/^t_(watch|flag|lumbermill)|_pthumill/)[0] ?? homes[0], ...homes, ...find(/^lm_pt_/)]) if (q && (p = spot(doorOf(q, 1.6), 9, { room: 0.6, least: q === smithy ? 0 : 1.5, ok: cool(FIRE_GAP.thing + 1) }))) break; if (p) { put('lm_tl_anvil', p, 0.5 + Math.PI); add({ kind: someone(WORKS), at: by(p, 0.5 + Math.PI, 0.62), face: 0.5, job: 'smith' }); taken.push(p); } }
   // The woodcutter at a block.
   for (let k = 0; k < n.chop; k++) { const q = find(/^t_lumbermill|_pthumill/)[0] ?? homes[k + 1] ?? homes[0], p = q && spot(doorOf(q, 2), 12, { room: 1, least: 1.5, ok: cool(FIRE_GAP.thing + 1.3) }); if (p) { put('lm_tl_block', p, -0.6 + Math.PI); add({ kind: someone(WORKS), at: by(p, -0.6 + Math.PI, 0.62), face: -0.6, job: 'chop' }); taken.push(p); } }
   // Someone sweeping their step.

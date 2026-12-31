@@ -1070,7 +1070,7 @@ async function start() {
   /** The landmark an Explore quest sends you to (once taken: its spot is by it), or "the place marked on your map". */
   const scoutOf = (q: QuestDef) => {
     const n = state.nodes?.seed === state.worldSeed ? state.nodes.list.find(o => o.quest === q.id) : undefined, z = n && zone(state.worldSeed);
-    const m = z?.marks?.reduce((a, b) => Math.hypot(b.x - n!.pos.x, b.z - n!.pos.z) < Math.hypot(a.x - n!.pos.x, a.z - n!.pos.z) ? b : a);
+    const m = z?.marks?.filter(o => o.kind !== 'outpost').reduce((a, b) => Math.hypot(b.x - n!.pos.x, b.z - n!.pos.z) < Math.hypot(a.x - n!.pos.x, a.z - n!.pos.z) ? b : a);
     return m ? markName(m.kind).replace(/^The /, 'the ') : 'the place marked on your map';
   };
   /** Who a giver is (as they stand now: one of their settlement's three, or someone out at a landmark). */

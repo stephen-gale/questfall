@@ -7,6 +7,7 @@ export const CHANGE_LOG: LogDay[] = [
   { day: '2026-12-31', lines: [
     'Mobs attack on sight, or leave you be, as in WoW, and stand at sizes closer to WoW\'s',
     'Over 300 mobs in 107 zones and dungeons have WoW\'s own body, coat or clothes there',
+    '208 more of WoW\'s small places: lone houses, camps, towers, ruins, cave mouths, islands',
   ] },
   { day: '2026-12-30', lines: [
     'Levels from 10 take twice as long; dungeons open at their level, cleared till you reset',
@@ -14,7 +15,7 @@ export const CHANGE_LOG: LogDay[] = [
     'Tier sets and class emblems reworked; last bosses\' set pieces by chance, tokens always',
     'Diablo mode to try in Settings: 4x the mobs, 4x quest counts, attacks you step out of',
     'Rares hidden till near; villains on maps; total completion; reputation shown per boss',
-    'Each people\'s own towns, on WoW\'s spots; 52 villages with every house; 24 more places',
+    'Each people\'s own towns, on WoW\'s spots; 52 whole villages; 24 more settlements',
     'WoW\'s own ghosts: Cursed Marines, Haunted Servitors, Tortured Sentinels, centaurs and more',
     'Death Knights from level 1, with plate for each slot; 30 abilities changed; Drop for items',
   ] },
