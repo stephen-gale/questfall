@@ -4,6 +4,9 @@
 export interface LogDay { /** London's date, as 2026-12-27. */ day: string; lines: string[] }
 
 export const CHANGE_LOG: LogDay[] = [
+  { day: '2027-01-01', lines: [
+    'No more bonus XP zones: quests pay the same wherever you take them',
+  ] },
   { day: '2026-12-31', lines: [
     'Mountains, cliffs and caves in all 62 zones redrawn from WoW\'s real terrain',
     'Druids\' bear and cat are WoW\'s own; Hunters can tame any beast they slay, 32 families',

@@ -1139,12 +1139,11 @@ async function start() {
   const openFlight = () => {
     // (Where the quests are, marked and first; the city too, with a visit there on. What's to be learnt at your trainer is under your capital: Steve 2026-12-27.)
     const need = new Set<ZoneKind>(state.bounty ? bountyZones(state) : [state.questZone, ...state.givers.filter(g => g.status === 'taken' || g.status === 'done').map(g => g.where)]); // (Last Stand: the zones of the bounties you hold, first)
-    const qz = (k: ZoneKind) => !state.bounty && k === state.questZone;
     if (state.givers.some(g => isErrand(g.quest))) need.add('town');
     const cleared = (k: ZoneKind) => state.bounty && need.has(k) && k !== 'town' && allDone(state, k); // (its quests done: edged green, below those still to do (Steve 2026-12-20))
     const level = (k: ZoneKind) => zoneLevelOf(state, k), top = (k: ZoneKind) => ZONE_TOP[k as WildKind] ?? level(k), home = RACE_HOME[raceOf(profile)];
     const goal = '<span class="goal">Quest objective</span>'; // (under the name of wherever a quest you hold sends you, the city too: Steve 2026-12-27)
-    const rank = (k: ZoneKind) => (qz(k) ? 3 : cleared(k) ? 1 : need.has(k) ? 2 : 0); // (the quests' zone on top, a row to itself)
+    const rank = (k: ZoneKind) => (cleared(k) ? 1 : need.has(k) ? 2 : 0);
     paused = true;
     const own = RACE_CITY[raceOf(profile)], cities = capitals(state).sort((a, b) => Number(b === own) - Number(a === own)), errandAt = need.has('town') && hereKind(state) !== 'town' ? cities[0] : null; let allCities = false;
     // (A new character's first visit to their trainer is only a quest; after it, what's to be learnt there is said in its place, and a visit to the market beside it.)
@@ -1162,7 +1161,7 @@ async function start() {
       + (allCities ? cities.filter(c => c !== own).map(cityRow).join('') : '')
       // (One to a row, full width; those a taken quest needs, or the city with one to hand in, first and edged gold.)
       + [...flights(state)].filter(k => k !== 'town' && (rank(k) || flyShown.has(con(level(k), state.level))))
-        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || top(b) - top(a) || Number(b === home) - Number(a === home)).map(k => `<div class="zrow"><button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${qz(k) ? ' quest' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${need.has(k) && !cleared(k) ? goal : ''}${levelLine(k, cleared(k) ? 'Quests complete' : '')}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>${leftOf(k)}</div>`).join('');
+        .sort((a, b) => rank(b) - rank(a) || level(b) - level(a) || top(b) - top(a) || Number(b === home) - Number(a === home)).map(k => `<div class="zrow"><button class="zone${cleared(k) ? ' cleared' : need.has(k) ? ' need' : ''}${zoneLock(state, k) ? ' low' : ''}" data-zone="${k}">${zoneIcon(k)}<span class="zt"><b>${BIOME_LABEL[k]}</b>${need.has(k) && !cleared(k) ? goal : ''}${levelLine(k, cleared(k) ? 'Quests complete' : '')}${zoneLock(state, k) ? `<span class="unlock">Quests from level ${zoneLock(state, k)!.level}</span>` : ''}</span></button>${leftOf(k)}</div>`).join('');
     questCard.innerHTML = `<div class="card flight"><button class="x" aria-label="Close">×</button><p class="kind">Flight master</p><h2>Where to?</h2>`
       + `<div class="sfilter"><button class="alt" aria-expanded="false">Filters <span class="caret">▾</span></button><div class="menu" hidden>${HARDNESS.map(([c, name]) => `<label><input type="checkbox" data-con="${c}" ${flyShown.has(c) ? 'checked' : ''}><span class="con ${c}">${name}</span></label>`).join('')}</div></div>`
       + `<div class="zones">${rows()}</div></div>`; // (no "New town": the city is one, hand-built, Steve 2026-12-16)
@@ -1222,7 +1221,7 @@ async function start() {
       + (turnin ? '' : `<h3>Quest Objectives</h3><p class="ask">${askLine(q, g)}</p><p class="where">${whereLine(aboutZone(g))}</p>${g.status !== 'offer' && !errandDone ? `<p class="prog${g.status === 'done' ? ' done' : ''}">${goalLine(q, g.have, g)}</p>` : ''}`)
       + `<h3>Rewards</h3>`
       + (rewards.length ? `<p class="rwlabel">${label}</p><div class="rewards">${tiles}</div><div class="rwinfo">${choose ? '<p class="hint">Tap the reward you want</p>' : ''}</div>` : '')
-      + `<p class="reward">${rewards.length ? 'You will also receive' : 'You will receive'}: <b>${giverXp(state, g)} XP</b>${rewards.length || g.quest === 'letter' ? '' : ' and an item'}${g.where === state.questZone ? ` <span class="bonus">(${QUEST.bonus}× bonus zone)</span>` : ''}</p>${paysMats(g)}`
+      + `<p class="reward">${rewards.length ? 'You will also receive' : 'You will receive'}: <b>${giverXp(state, g)} XP</b>${rewards.length || g.quest === 'letter' ? '' : ' and an item'}</p>${paysMats(g)}`
       + (act === 'Accept' ? `<div class="acts"><button class="ok">Accept</button><button class="decline">Decline</button></div>` : `<button class="ok"${choose ? ' disabled' : ''}>${act || 'OK'}</button>`)
       + (!byGiver && !g.risen && (g.status === 'taken' || g.status === 'done') ? '<button class="abandon">Abandon Quest</button>' : '') + '</div>';
     questCard.hidden = false; cardAt = performance.now();
@@ -3265,7 +3264,7 @@ async function start() {
             if (e.type === 'bountiesTaken') { showBanner('Quests taken'); for (const g of state.givers) if (g.status === 'taken' && g.where === e.zone) unfold(g.where); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'bountiesDone') { setTimeout(() => { showBanner('Quests complete', state.givers.some(g => g.status === 'offer') ? 'New ones on the board' : ''); document.body.classList.remove('ding', 'landing'); void document.body.offsetWidth; document.body.classList.add('ding'); }, 1800); }
             if (e.type === 'questsMoved' && !state.bounty) setTimeout(() => showBanner(`A letter for ${settlementName(e.to, side()) ?? BIOME_LABEL[e.to]}`, `${BIOME_LABEL[e.to]} · take it there for +${e.xp} XP`), 2200);
-            if (e.type === 'crumb') { setTimeout(() => showBanner(`Letter delivered: ${e.name}`, `+${e.xp} XP · ${QUEST.bonus}× quest XP in ${BIOME_LABEL[e.to]}`), 2600); setTimeout(keepRun, 0); }
+            if (e.type === 'crumb') { setTimeout(() => showBanner(`Letter delivered: ${e.name}`, `+${e.xp} XP`), 2600); setTimeout(keepRun, 0); }
             if ((e.type === 'drop' || e.type === 'bodyDrop') && e.item.rarity === 'epic') { showBanner(`<span class="epic">${esc(e.item.name)}</span>`, 'Epic!'); document.body.classList.remove('ding', 'landing'); void document.body.offsetWidth; document.body.classList.add('ding'); }
             if (e.type === 'flightPath') { showBanner(`${e.name} flight path discovered`); sfx.discover(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }
             if (e.type === 'discover') { showBanner(`Discovered: ${e.name}`, e.xp ? `+${e.xp} XP` : undefined); sfx.discover(); profile.recent = structuredClone(state.recent); saveProfile(profile); setTimeout(keepRun, 0); }

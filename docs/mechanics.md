@@ -217,12 +217,9 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   flies you there (your quests carry on), kept from then on. The way out is the flight master's: no city's gate is walked through.
 - **The quest loop** (Steve, 2026-12-15; every zone, 2026-12-17): **every zone out in the wild has quests**: land
   anywhere and **three quest givers** about its **settlement's** square each offer a quest of that zone (judged on the
-  layout you landed in), a gold **!** over their head (and on the maps), drawn big with a gold glow (the ? to hand in too; a grey ? plain). One zone at a time is the **bonus zone**
-  (`State.questZone`), and **the flight master tells you which**: on his list it comes first, edged and lit gold,
-  "Bonus: 1.5× quest XP" under it (zones with quests of yours on are edged too, "N of your quests"). **Its quests pay
-  the XP in the table below; anywhere else two thirds of it** (`QUEST.bonus` 1.5 in `tuning.ts`; Steve: what quests
-  gave before is now the bonus). Leaving a zone, its givers' offers go (a fresh lot next visit, none twice in a visit);
-  the bonus zone's stay where they were till it moves. **At most 9 quests on at once** (`QUEST.log`; taken or done and
+  layout you landed in), a gold **!** over their head (and on the maps), drawn big with a gold glow (the ? to hand in too; a grey ? plain). **Every zone's quests pay alike**: there is no
+  bonus zone (Steve 2027-01-01). A quest pays two thirds of the XP in the table below (`QUEST.pays` in `tuning.ts`), and one off a
+  settlement's board its share of the set's on top (`BOUNTY.xp`), which makes it up to the table's. Leaving a zone, its givers' offers go (a fresh lot next visit, none twice in a visit). **At most 9 quests on at once** (`QUEST.log`; taken or done and
   not yet handed in): a giver tapped with the log full says "Your quest log is full (9)" in red. **Abandon Quest**: tap
   a quest in the log to open its card, **Abandon Quest** at its foot, tap again to be sure; anywhere, any time; its
   count goes and its giver offers it again (a boss quest's boss, if up, sinks back). **Tap one** within **5 m** to see their quest (its name, what it asks, its reward): **Accept**
@@ -238,12 +235,12 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   2, errands and things in the open tier 0: `questTier`), and a giver's quest is of the hardest tier whose mobs are no
   higher than you (`RAMP`, `campLevel`): at a zone's entry level its easiest camps, a tier up each time you pass the
   next tier's level, back in a zone you've outgrown its hardest; if none is left at that tier, the nearest below it
-  (each tier lower 0.3× as likely again). **Once every bonus zone giver has nothing more, the bonus moves**: a new zone is picked (never the one just done)
+  (each tier lower 0.3× as likely again). **Once every giver has nothing more, the quests move on**: a new zone is picked (never the one just done)
   with three new quests, and a **letter** (WoW's breadcrumb quests, Steve 2026-12-17) for that zone's settlement: a banner "A letter for [settlement] · [zone] · take it there for +N XP", and it stands at the top of the quest log ("A letter for [settlement] · [zone] · walk or fly there · +N XP"). **Walking into that settlement** (`updateCrumb`, `inTown`)
   delivers it: **0.35 × a quest's XP** (`CHAIN.crumb`), a banner "Letter delivered: [settlement]", and its flight path if you didn't know it yet.
   **Reaching the next zone's level** (Steve 2026-12-18: the lowest of its levels, `guideLevel`) sends the
   letter at once (`moveOn`), whatever's left where the quests were: they move to the zone they've never been in that's just
-  opened (the givers where you stand keep their offers, without the bonus).
+  opened (the givers where you stand keep their offers).
   **A new character's start** (Steve 2026-12-18, as new humans in WoW start at the abbey; `intro` in `sim.ts`, `Build.intro`):
   a new character (level 1, no XP, Goldshire's flight path not found) starts in **Goldshire**, its flight path known, at
   the **back of the settlement facing its three quest givers** (Steve 2026-12-19; `overlook` in `town.ts`, `OVERLOOK` in
@@ -293,7 +290,7 @@ WoW's own small animals (Steve 2026-12-28), about a hundred kinds, where WoW has
   **only kills in that zone count** for it, and it's handed in to its giver there. In the city, or with nothing left to do in the zone you're in, the maps and the arrow lead to the flight master (or, while the quests' zone's flight master isn't found, to the pass on the way there). A
   boss quest is a quest like any other (every zone has its boss's lair):
 
-  | Quest | Kind | Asks | From | Chance a kill | XP (bonus zone; elsewhere ⅔) |
+  | Quest | Kind | Asks | From | Chance a kill | XP |
   |---|---|---|---|---|---|
   | Rattling Bones | collect | 10 skeleton bones | the crypt's skeletons (any kind) | 65% | 260 |
   | Goblin Trophies | collect | 12 goblin ears | goblin prospectors and fireslingers | 45% | 260 |

@@ -339,7 +339,6 @@ body.firstmove:not(.menu) #ghost { display: block; }
 #questcard .rwinfo .vs .hand { display: grid; gap: 2px; min-width: 0; align-content: start; }
 #questcard .rwinfo .vs .hand .diff { flex-direction: column; gap: 2px; align-items: center; }
 #questcard .ok:disabled { opacity: .45; }
-#questcard .bonus { color: #8a4a08; font-size: 13px; }
 #questcard .abandon { display: block; margin: 10px auto 0; min-height: 44px; padding: 0 16px; font: 16px var(--title); color: var(--btn-text); text-shadow: var(--outline);
   border: 1px solid #0000; border-radius: 5px; background: var(--btn-alt); box-shadow: var(--btn-edge), 0 3px 8px #0008; } /* (a full button: Steve 2026-12-19, faded it looked disabled) */
 #questcard .abandon.sure { color: #fff; background: linear-gradient(#8a2a18, #6a1e10 55%, #4a140a); }
@@ -361,14 +360,12 @@ body.firstmove:not(.menu) #ghost { display: block; }
 #questcard .zrow .left { padding: 4px 9px 6px; } #questcard .zrow .left p { display: flex; justify-content: space-between; margin: 0; padding: 4px 0; font: 500 15px var(--body); text-align: left; } #questcard .zrow .left p.full { color: #6a5636; }
 #questcard .zones .more { width: 100%; min-height: 44px; margin: 0; padding: 0 12px; font: 14px var(--title); color: var(--btn-text); background: var(--btn-alt); border: 0; border-radius: 5px; box-shadow: var(--btn-edge); text-shadow: var(--outline); }
 .more .caret { display: inline-block; } .more[aria-expanded="true"] .caret { transform: rotate(180deg); }
-#questcard .zones .zone.quest { width: 100%; min-height: 56px; font-size: 1.1em; } /* (where the quests are: full width, on top) */
 #questcard .zone.need { border: 2px solid #e8c872; background: linear-gradient(#3a2c12, #1b1612); box-shadow: 0 0 8px #e8c87266; }
 /* Each zone: its painted icon on the left, its name beside it (what's there under the name), left-aligned (Steve 2026-12-16). */
 #questcard .zones .zone { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 8px; text-align: left; } /* (the same all round: Steve 2026-12-27) */
 #questcard .zone .zi { flex: none; width: 40px; height: 40px; border-radius: 5px; overflow: hidden; border: 1px solid #6b5434; background: #0c0a08; display: flex; align-items: center; justify-content: center; }
 #questcard .zone .zi img { width: 100%; height: 100%; display: block; }
 #questcard .zone .zi.city .gi { width: 28px; height: 28px; fill: #e8c870; }
-#questcard .zone.quest .zi { width: 46px; height: 46px; border-color: #e8c872; }
 #questcard .zone .zt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; color: inherit; font: inherit; letter-spacing: normal; text-transform: none; white-space: normal; overflow: visible; max-width: none; }
 #questcard .zone.low { opacity: .6; filter: grayscale(.7); } /* (below its level: flyable, but no quests there yet; Steve 2026-12-17) */
 #questcard .zone.unfound { opacity: .75; border-style: dashed; } /* (the quests' zone, its flight master not found: walk there; Steve 2026-12-17) */
@@ -1374,7 +1371,6 @@ body.ghost .strike svg, body.ghost .strike img.paint { opacity: 1; filter: none;
 
 /* (on the parchment: the picked reward ringed in dark gold, readable on the page) */
 #questcard .rw.sel { border-color: #8a5a10; box-shadow: 0 0 0 2px #8a5a10, 0 0 10px #8a5a1088; }
-#questcard .zone.quest .zi { border-color: #8a5a10; }
 /* A quest's words (Steve, 2026-12-17: WoW's quest text): who's speaking, what they say, then its objectives. */
 #questcard .card.quest { width: min(320px, 92vw); max-height: 88vh; overflow-y: auto; box-sizing: border-box; }
 #questcard .card .who { margin: -2px 0 10px; font: 600 14px var(--title); color: #6a4a24; }

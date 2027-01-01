@@ -458,7 +458,7 @@ function newQuests(s: State, first = false) {
   if (!been.includes(to)) been.push(to);
   // (Kept: the quests you have on, wherever they're from, and the givers of the zone you're in if it wasn't the quest zone.)
   const here = hereKind(s);
-  // (Moved on by a level gained, standing in the zone they were in: its givers' offers stay, as WoW's, without the bonus.)
+  // (Moved on by a level gained, standing in the zone they were in: its givers' offers stay, as WoW's.)
   s.givers = s.givers.filter(g => g.status === 'taken' || g.status === 'done' || (g.where === here && here !== to && (here !== was || g.status === 'offer')));
   if (here === was && here !== to) s.hereQuests = [...(s.zoneQuests ?? [])];
   s.questZone = to; s.zoneQuests = [];
@@ -606,7 +606,7 @@ function handInBounties(s: State, ev: GameEvent[], bagFull = false, only?: Quest
 /** Quests done for the city's board before each zone had its own (carryOver): paid, with the item if all three were. */
 function settle(s: State, ev: GameEvent[]) {
   const o = s.owed!; delete s.owed;
-  gainXp(s, Math.round(QUEST.xp * mobScale(s.level).xp * (o.quests / QUEST.bonus + (o.set ? BOUNTY.xp : 0))), s.player.pos, ev, true);
+  gainXp(s, Math.round(QUEST.xp * mobScale(s.level).xp * (o.quests * QUEST.pays + (o.set ? BOUNTY.xp : 0))), s.player.pos, ev, true);
   if (o.set) { dropItem(s, { ...s.player.pos }, ev, BOUNTY.blue, false, false, undefined, true); Object.assign(s.loot[s.loot.length - 1], { lie: BOUNTY.lie, near: true }); }
 }
 /** Last Stand's errands in the city (`trainer`: learn what's new; `market`: sell, the bag full), done on opening the building. */
@@ -763,9 +763,9 @@ function intoBody(s: State, body: Enemy, item: Item, ev: GameEvent[]) {
 export const questXpOf = (s: State, base: number, cut = true) => { const ql = questLevelOf(s), xp = Math.round(base * mobScale(ql).xp * xpFor(ql, s.level, true, oneLevel(s)) * (cut ? outgrownCut(s) : 1)); return s.level < QUEST.early ? Math.min(xp, Math.round(xpToNext(s.level) * QUEST.earlyMost)) : xp; }; // (the first levels: half a level a quest at most, QUEST.early)
 /** (The first Questfall's:) XP from mobs and quests where you are, in a zone you've outgrown: `MOB.outgrown` of it. As it's played, the colour says it all (`xpFor`). */
 export const outgrownCut = (s: State) => s.bounty || hereKind(s) === 'town' ? 1 : outgrownXp(baseOf(s), s.level);
-/** A giver's quest's XP handed in: the table's in the quest zone (the bonus zone, QUEST.bonus × the rest), else 1 ÷ QUEST.bonus of it. */
+/** A giver's quest's XP handed in: QUEST.pays of the table's, the same in every zone, and a board quest's share of its set's (BOUNTY.xp). */
 export const giverXp = (s: State, g: Giver) => (g.plain !== undefined || g.status !== 'done' && crowded(s, questDef(s, g.quest)) ? DIABLO.pay : 1) * questPay(s, g);
-const questPay = (s: State, g: Giver) => g.quest === 'letter' ? questXpOf(s, QUEST.xp * CHAIN.crumb, false) : questXpOf(s, questDef(s, g.quest).xp / (g.where === s.questZone && !s.bounty ? 1 : QUEST.bonus) + (s.bounty && !g.risen ? QUEST.xp * BOUNTY.xp / BOUNTY.board : 0)); // (the gate warden's letter: the breadcrumb's)
+const questPay = (s: State, g: Giver) => g.quest === 'letter' ? questXpOf(s, QUEST.xp * CHAIN.crumb, false) : questXpOf(s, questDef(s, g.quest).xp * QUEST.pays + (s.bounty && !g.risen ? QUEST.xp * BOUNTY.xp / BOUNTY.board : 0)); // (the gate warden's letter: the breadcrumb's)
 /** How many quests you have on (taken, or done and not yet handed in): at most QUEST.log. */
 export const questsOn = (s: State) => s.givers.filter(g => g.status === 'taken' || g.status === 'done').length;
 
@@ -890,7 +890,7 @@ function useNode(s: State, n: QuestNode, ev: GameEvent[]) {
  *  feet to pick up once there's room). The giver then offers a follow-up at once (CHAIN), while the zone has fresh quests; once every giver
  *  has none left, the quests move to another zone, with a breadcrumb paid on reaching it. */
 function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false) {
-  const g = s.givers[k], q = questDef(s, g.quest), xp = giverXp(s, g), bonus = g.where === s.questZone;
+  const g = s.givers[k], q = questDef(s, g.quest), xp = giverXp(s, g), last = g.where === s.questZone;
   s.quests++;
   ev.push({ type: 'questDone', id: q.id, xp, coin: MONEY.quest(questLevelOf(s)), giver: k, where: g.where });
   const mats = questMats(s, g); if (mats) ev.push({ type: 'mats', got: mats, from: 'quest', pos: { ...s.player.pos } });
@@ -906,7 +906,7 @@ function handIn(s: State, ev: GameEvent[], k: number, pick = 0, bagFull = false)
   const was = g.dest; delete g.dest; // (a delivery handed in out at a landmark: the giver's next quest is still offered back in the settlement (Steve 2026-12-18: every quest starts in the zone's hub), likelier on the mobs round where it went)
   followUp(s, g, was);
   layOut(s);
-  if (!s.bounty && bonus && g.where === s.questZone && s.givers.filter(x => x.where === g.where).every(x => x.status === 'turned')) { // (not if a level gained with it has already sent them on: moveOn)
+  if (!s.bounty && last && g.where === s.questZone && s.givers.filter(x => x.where === g.where).every(x => x.status === 'turned')) { // (not if a level gained with it has already sent them on: moveOn)
     newQuests(s); s.crumb = s.questZone;
     ev.push({ type: 'questsMoved', to: s.questZone, xp: questXpOf(s, QUEST.xp * CHAIN.crumb, false) });
   }
@@ -1034,7 +1034,7 @@ function gainXp(s: State, amount: number, at: Vec, ev: GameEvent[], quest = fals
 
 /** The breadcrumb to the next zone (Steve 2026-12-18: "when the player is the same level as the lowest level of the zone
  *  in the guide"): reaching the level a zone the quests have never been in opens at (`guideLevel`), the quests move
- *  there with a letter for its settlement, whatever's left where they were (still offered there, without the bonus). */
+ *  there with a letter for its settlement, whatever's left where they were (still offered there). */
 function moveOn(s: State, ev: GameEvent[]) {
   if (s.bounty) return; // (Last Stand: no letters, no quest zone)
   const been = s.recent.been ?? [];

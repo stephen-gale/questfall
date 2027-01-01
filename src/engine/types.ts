@@ -211,7 +211,7 @@ export interface State {
   bounty?: boolean; // Questfall as it's played: quests from the board in each zone's settlement, three at a time (BOUNTY; without it, the first Questfall's quest givers, which only tests still use)
   boards?: true; // begun since the boards stood in the settlements (2026-12-26); one from before is settled up on loading (carryOver)
   owed?: { quests: number; set?: true }; // quests done for the city's old board, paid on the next tick (and the item, if it was the whole set)
-  questZone: ZoneKind; // the bonus zone (the flight master says): its quests pay QUEST.bonus × XP. Its three givers all done, it moves to another zone
+  questZone: ZoneKind; // the zone you're questing in: the one you last landed in. It pays as every other does
   quests: number; // quests handed in this run
   zoneQuests?: QuestId[]; // the quests the quest zone's givers have given (since the quests moved there): their follow-ups are fresh ones
   hereQuests?: QuestId[]; // the same for the zone you're in this visit, if it isn't the quest zone (every zone's givers have quests)
