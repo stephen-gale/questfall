@@ -6,6 +6,7 @@ export interface LogDay { /** London's date, as 2026-12-27. */ day: string; line
 export const CHANGE_LOG: LogDay[] = [
   { day: '2027-01-02', lines: [
     'Talents are spent on the Character screen; a red dot shows when you have points',
+    'All troggs attack on sight; Loch Modan\'s camps stand further apart',
     'Below half health a fight\'s red edge grows; below a fifth it pounds to a heartbeat',
     'Mobs come back twice as soon, though never beside you mid-fight',
   ] },

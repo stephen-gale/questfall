@@ -102,7 +102,6 @@ Rageclaw Berserker
 Ragged Scavenger
 Ragged Timber Wolf
 Rattlecage Skeleton
-Rockjaw Trogg
 Root Trapper
 Royal Blue Flutterer
 Saltwater Snapjaw
@@ -1997,6 +1996,7 @@ Ro'Bark
 Roaming Felguard
 Roaming Jormungar
 Rock Stalker
+Rockjaw Trogg
 Rocklance
 Rocknar
 Rockwing Gargoyle
