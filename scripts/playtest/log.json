@@ -68,7 +68,7 @@
       "icecrowncitadel": {"print":"23b6f445d7","day":"2026-12-26","commit":"498afce07","runs":1},
       "jungle": {"print":"1205893faf","day":"2026-12-31","commit":"f1b58978e","runs":1},
       "karazhan": {"print":"dcdd12d89c","day":"2026-12-26","commit":"6b818f51e","runs":1},
-      "lochmodan": {"print":"72a61ca8bd","day":"2026-12-31","commit":"f1b58978e","runs":1},
+      "lochmodan": {"print":"5fb484f54c","day":"2027-01-02","commit":"d0adba03","runs":1},
       "lowerblackrock": {"print":"2b1e0dcac2","day":"2026-12-25","commit":"ed1f3ec4a","runs":1},
       "magisters": {"print":"479354a004","day":"2026-12-26","commit":"bc331b213","runs":1},
       "magtheridonslair": {"print":"590dc5314e","day":"2026-12-26","commit":"6b818f51e","runs":1},
@@ -205,7 +205,7 @@
       "icecrown": {"print":"786fdd004c","day":"2026-12-28","commit":"2acc52967","runs":10,"found":"archer lost to blackknight"},
       "jungle": {"print":"b3c8a91447","day":"2026-12-30","commit":"35d257d2","runs":10},
       "karazhan": {"print":"9fb16b50ad","day":"2026-12-24","commit":"8d93d1f3","runs":16},
-      "lochmodan": {"print":"395ee664e3","day":"2026-12-30","commit":"e75442d14","runs":1},
+      "lochmodan": {"print":"96ab3e0693","day":"2027-01-02","commit":"d0adba03","runs":10},
       "lowerblackrock": {"print":"cbeb39dbb9","day":"2026-12-23","commit":"6056995","runs":9},
       "magtheridonslair": {"print":"8dd571f6e9","day":"2026-12-24","commit":"8d93d1f3","runs":1},
       "maraudon": {"print":"5c16e61717","day":"2026-12-23","commit":"6056995","runs":9},
@@ -532,5 +532,5 @@
       "warlock": {"print":"f03c9dc418","day":"2026-12-27","commit":"e124b29c","runs":1}
     }
   },
-  "shared": {"play":{"print":"a47a035d08","day":"2026-12-31","commit":"8bc22874"},"screen":{"print":"63e5c750cc","day":"2026-12-30","commit":"0eb7fccb2"}}
+  "shared": {"play":{"print":"28a4c38b43","day":"2027-01-02","commit":"d0adba03"},"screen":{"print":"63e5c750cc","day":"2026-12-30","commit":"0eb7fccb2"}}
 }
