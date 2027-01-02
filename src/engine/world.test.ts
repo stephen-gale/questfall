@@ -150,7 +150,7 @@ describe('the world', () => {
     expect(run(s, 30).s.enemies[0].state).not.toBe('home'); // (outside the walls it fights on)
   });
 
-  it('clearing a camp says so; each of it comes back on its own spot a minute after it fell, in sight or not', () => {
+  it('clearing a camp says so; each of it comes back on its own spot a while after it fell, in sight or not', () => {
     const s = arena(['goblin', 0, -1.2]);
     s.camps[CI].status = 'awake'; s.enemies[0].hp = 1;
     const cleared = run(sure(s), secs(0.4), { strike: true });
@@ -210,6 +210,16 @@ describe('the world', () => {
     for (const e of pack) e.t = 99;
     r = run(r.s, secs(CAMP.respawn));
     expect(mine(r.s)).toHaveLength(packed(c.enemies).length);
+  });
+
+  it('none of them rises beside you while you fight, but soon after', () => {
+    const s = arena(['goblin', 0, -1.2]), c = s.camps[CI];
+    c.status = 'cleared'; c.down = Object.fromEntries(C3.enemies.map((_, k) => [k, 0.01]));
+    Object.assign(s.enemies[0], { camp: 0, hp: 1e6, maxHp: 1e6 }); s.player.hp = s.player.maxHp = 1e6;
+    const up = (st: State) => st.enemies.filter(e => e.camp === C3.id && e.state !== 'dead').length;
+    const r = run(s, secs(10)); expect(up(r.s)).toBe(0);
+    r.s.enemies = []; expect(up(run(r.s, secs(CAMP.breath - 1)).s)).toBe(0);
+    expect(up(run(r.s, secs(CAMP.breath * 2 + 0.5)).s)).toBe(packed(C3.enemies).length);
   });
 
   it('health comes back after a few seconds out of the fight', () => {
