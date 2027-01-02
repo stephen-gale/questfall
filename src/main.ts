@@ -682,7 +682,9 @@ async function start() {
   let learnArt: BuildingPortrait | null = null;
   /** The card that explains talents (Steve, 2026-12-16): once per character, with their first talent point (level 10). */
   const talentsCard = (): Learned => ({ icon: '', name: 'Talents', kind: '', seen: () => { profile.talentCard = true; }, line: '',
-    body: `<div class="wtip"><div class="tic">${talentIcon(CLS, TREE[0].id, 52, mods(state).weapon)}</div><div><p>Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.</p><p>Tap your portrait, then <b class="gold">Talents</b>, to spend it.</p></div></div>` });
+    // (The top of the class's own tree, as the Talents screen has it, running off under the card's words: Steve 2027-01-02.)
+    body: `<div class="talcrop" style="background-image: linear-gradient(#0b0a0c77, #0b0a0c99), url(${asset(`vistas/${TREE_BACK[CLS]}.webp`)})">${[...new Set(TREE.map(t => t.tier))].slice(0, 3).map(tier => `<div>${TREE.filter(t => t.tier === tier).map(t => talentIcon(CLS, t.id, 46, mods(state).weapon)).join('')}</div>`).join('')}</div>
+      <p>Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.</p><p>Tap your portrait, then <b>Talents</b>, to spend it.</p>` });
   /** The card that explains class sets and transmog (Steve, 2026-12-23): once per character, with the first piece of
    *  one of their class's sets. Its bonuses are the piece's own set's. */
   const setCard = (it: Item): Learned => {
@@ -3349,7 +3351,7 @@ async function start() {
       $('petfill').style.width = `${Math.max(0, pet.hp) / pet.maxHp * 100}%`; pf.classList.toggle('down', pet.state === 'down');
     }
     write(lvl, String(state.level)); refreshFace(); write($('pname'), nameOf(profile));
-    bagBtn.classList.toggle('dot', bagNews(profile)); $('face').classList.toggle('dot', wornNews(profile)); showBag(); // (something new in the bag: a dot on the bag; something gone on by itself: a dot on the portrait, Steve 2026-12-21)
+    bagBtn.classList.toggle('dot', bagNews(profile)); $('face').classList.toggle('dot', wornNews(profile) || freePoints() > 0); showBag(); // (something new in the bag: a dot on the bag; something gone on by itself, or a talent point to spend: a dot on the portrait, Steve 2026-12-21 and 2027-01-02)
     xpFill.style.width = `${state.xp / xpToNext(state.level) * 100}%`; xpFill.style.display = state.xp > 0 ? '' : 'none';
     // The quest log, and what each giver has over their head.
     drawQuests();

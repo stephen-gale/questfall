@@ -33,9 +33,9 @@ stats. Everything is saved in the browser (`warrior-character`).
   fight, Steve 2026-12-18: half again on the double it was; fewer with abilities).
 - **Talents**: **one point every level from level 10**, as WoW's (51 at level 60), spent in the class's
   tree (below). **They're seen and spent on the Character screen** (Steve 2027-01-02: "No need to visit class trainer except to reset talents points"),
-  wherever you are, and work straight away: **Talents**, over Achievements, turns gold with "N points to spend" while there are any. Spent points
-  stay spent till **Reset talents** at the class's trainer in a city (free; asked first, and only there once a point is spent). Points to spend put no mark on the trainer, the maps or the flight master's list.
-  With the first point a card explains talents (once per character, after the ding's other cards): what they do, and where to spend them.
+  wherever you are, and work straight away: **Talents**, over Achievements, turns gold with "N points to spend" while there are any
+  (and your portrait wears a red dot). Spent points stay spent till **Reset talents** at the class's trainer in a city (free; asked first, and only there once a point is spent). Points to spend put no mark on the trainer, the maps or the flight master's list.
+  With the first point a card explains talents (once per character, after the ding's other cards): what they do, and where to spend them, over a crop of the class's own tree.
 - **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **2 gold**, `MONEY.riding`, and a mount from any city's market; a Paladin's and a Warlock's comes with a mount, for an ability's price: Mounts, below): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts

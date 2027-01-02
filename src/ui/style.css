@@ -451,6 +451,11 @@ body.menu #face { display: none; }
 :is(#learned, #questcard) .ok { width: 140px; height: 48px; font: 17px var(--title); color: var(--btn-text); text-shadow: var(--outline); border: 1px solid #0000; border-radius: 5px; background: var(--btn);
   box-shadow: var(--btn-edge), 0 3px 8px #0008; }
 :is(#learned, #questcard) .x { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; font-size: 26px; line-height: 1; color: #c9b48a; background: none; border: 0; }
+/* The card explaining talents: a crop of the class's tree, its third row fading out. */
+.talcrop { display: grid; gap: 16px; height: 170px; box-sizing: border-box; overflow: hidden; align-content: start; padding-top: 16px; margin-bottom: 12px; border-radius: 4px; background: #14110f center / cover;
+  -webkit-mask: linear-gradient(#000 62%, #0000); mask: linear-gradient(#000 62%, #0000); }
+.talcrop > div { display: flex; gap: 26px; justify-content: center; }
+#learned .talcrop ~ p { margin: 0 0 12px; font-size: 14px; line-height: 1.35; text-align: center; } #learned .talcrop ~ p b { color: var(--gold); }
 /* The reminder to take a quest. */
 #learned .welcome { width: min(320px, calc(100vw - 32px)); text-align: left; }
 #learned .welcome h2 { text-align: center; margin-bottom: 14px; }
