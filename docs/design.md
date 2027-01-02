@@ -44,7 +44,7 @@ Mage (`docs/mechanics.md`). Scenery: KayKit Forest Nature Pack (trees, bushes, r
 grass), Medieval Hexagon (camps, the edge), Dungeon Remastered (the ruins).
 
 - **Home:** the character's level, **New town** (starts a run), the **run level** (arrows), **Character** (gear and bag) and
-  a gear for Settings (and Credits). Talents are reached only at the class trainer in the city. Achievements (the character's own, with time played at the top) sit on the
+  a gear for Settings (and Credits). Talents are on the Character screen, over Achievements; the class trainer only resets them. Achievements (the character's own, with time played at the top) sit on the
   Character screen under the inventory; they replaced the Stats screen.
 
 ## Look
@@ -1362,3 +1362,4 @@ Charge and Overpower are WoW's ability names; rename them if this follows the he
 | 2026-12-31 | **Tap or swipe to change target** (Steve: "you should be able to tap a mob to target it. Swiping left or right whilst in combat to change targets") | Taps had done nothing on any mob with a nameplate. A tap on a body or nameplate targets it, from further off too; a swipe left or right in a fight is the previous or next target button, which stay. |
 | 2026-12-31 | **Pinch to zoom** (Steve: "Add pinch to zoom in and out whilst in game") | Two fingers on the world, off the buttons, between 50% and 160%; kept as they lift, and the same zoom as Settings'. Neither finger then taps, swipes or moves you |
 | 2027-01-01 | **No bonus XP zones** (Steve, of a new Death Knight's first quest: "The concept of a bonus xp zone should be removed now zone progression is the same as wow") | Since the quest boards, every zone had paid the same and only the words "1.5× bonus zone" were left, on every quest of the zone you stood in. They're gone from the quest card, and the bonus from the engine (`QUEST.pays`); what a quest pays is unchanged. Replaces 2026-12-17's |
+| 2027-01-02 | **Talents on the Character screen** (Steve: "Talent viewing and spending should move from class trainer to character screen. No need to visit class trainer except to reset talents points. Add talents button above achievements button. Make yellow when there's a point to spend with the count"; replaces 2026-12-15's "only at the class trainer") | Spent wherever you are. The trainer has **Reset talents** in its place, free, asked first. Points to spend no longer light the trainer, mark it on the maps or show on the flight master's list, and the first point's card points to the portrait |

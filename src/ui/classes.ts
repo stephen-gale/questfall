@@ -1,5 +1,5 @@
 // What the UI needs to know about each class, in one place: its buttons (from its moves, in its twin's order), where it
-// learns its talents in the city, its bar's colour, its weapon slots and how they make its styles, and the words its
+// trains in the city, its bar's colour, its weapon slots and how they make its styles, and the words its
 // procs and slows show. The engine's side is in src/engine/loot.ts (BASE_OF, CLASS_GEAR) and tuning.ts (TWIN).
 import { ABILITIES, CLASS_ABILITIES, popsUp, type AbilityId } from '../engine/tuning';
 import { hallsIn, type City } from '../engine/sides';
@@ -17,7 +17,7 @@ export const slotSkillsOf = (c: ClassId): AbilityId[] => ids(c).filter(id => !bi
 export const popsOf = (c: ClassId): AbilityId[] => ids(c).filter(popsUp);
 
 export interface ClassUi {
-  /** The city building where it learns its talents: the start of its town piece's kind, and its name. */
+  /** The city building where it trains (and resets its talents): the start of its town piece's kind, and its name. */
   trainer: { piece: string; name: string };
   /** On the New character screen. */
   blurb: string;

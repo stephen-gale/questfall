@@ -401,7 +401,7 @@ async function start() {
   };
   /** Where the givers stand (their middle), and the mark they share on the maps. */
   const giversAt = () => { const gs = state.givers.map((_, k) => k).filter(k => giverHere(state, k) && !awayAt(state.givers[k])).map(k => giverAt(state, k)); return { x: gs.reduce((a, g) => a + g.x, 0) / gs.length, z: gs.reduce((a, g) => a + g.z, 0) / gs.length }; };
-  /** The city's building where this class learns its talents (the Warrior's barracks, the Hunter's archery range, the
+  /** The city's building where this class trains (the Warrior's barracks, the Hunter's archery range, the
    *  Mage's Wizard's Sanctum, the Rogue's tavern), if you're in the city. */
   const trainer = () => {
     const z = zone(state.worldSeed);
@@ -675,18 +675,14 @@ async function start() {
     btn.addEventListener('contextmenu', e => e.preventDefault()); // (no long-press menu over it)
     btn.addEventListener('click', () => { if (tipped) { tipped = false; return; } tap(); });
   };
-  /** What a ding brings, shown one card at a time; the first talent point brings a card explaining talents too, with the
-   *  building where this class learns them (`building`). */
+  /** What a ding brings, shown one card at a time; the first talent point brings a card explaining talents too. `building`:
+   *  one drawn on it. */
   type Learned = ReturnType<typeof learnedAt>[number] & { building?: { kind: string; scale: number; sy?: number }; seen?: () => void; body?: string };
   const learnQueue: Learned[] = [];
   let learnArt: BuildingPortrait | null = null;
   /** The card that explains talents (Steve, 2026-12-16): once per character, with their first talent point (level 10). */
-  const talentsCard = (): Learned | null => {
-    const b = townOf(state).pieces.find(q => q.kind.startsWith(hall().piece));
-    const where = hall().name;
-    return { icon: '', name: 'Talents', kind: 'Talent point', building: b, seen: () => { profile.talentCard = true; },
-      line: `Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.<br><br>When you go back to your city, spend them at the <b>${where}</b>: fly there from any flight master.` };
-  };
+  const talentsCard = (): Learned => ({ icon: '', name: 'Talents', kind: '', seen: () => { profile.talentCard = true; }, line: '',
+    body: `<div class="wtip"><div class="tic">${talentIcon(CLS, TREE[0].id, 52, mods(state).weapon)}</div><div><p>Every level from now on brings a talent point. Talents make your abilities stronger or change how they work.</p><p>Tap your portrait, then <b class="gold">Talents</b>, to spend it.</p></div></div>` });
   /** The card that explains class sets and transmog (Steve, 2026-12-23): once per character, with the first piece of
    *  one of their class's sets. Its bonuses are the piece's own set's. */
   const setCard = (it: Item): Learned => {
@@ -1148,7 +1144,7 @@ async function start() {
     const own = RACE_CITY[raceOf(profile)], cities = capitals(state).sort((a, b) => Number(b === own) - Number(a === own)), errandAt = need.has('town') && hereKind(state) !== 'town' ? cities[0] : null; let allCities = false;
     // (A new character's first visit to their trainer is only a quest; after it, what's to be learnt there is said in its place, and a visit to the market beside it.)
     const errand = (q: QuestId) => state.givers.some(g => g.quest === q), first = errand('trainer') && !profile.trained?.length;
-    const learn = first || hereKind(state) === 'town' ? '' : learnLine(), cityLines = `${errandAt && (!learn || errand('market')) ? goal : ''}${learn && `<span class="learn">${learn}</span>`}`;
+    const learn = first || hereKind(state) === 'town' ? '' : trainWorthIt() ? 'Abilities available' : '', cityLines = `${errandAt && (!learn || errand('market')) ? goal : ''}${learn && `<span class="learn">${learn}</span>`}`;
     const cityRow = (c: City) => `<button class="zone${c === errandAt ? ' need' : ''}" data-city="${c}">${cityIcon(c)}<span class="zt"><b>${CITY_LABEL[c]}</b>${c === cities[0] ? cityLines : ''}</span></button>`;
     // (What's left to do and find in a zone, as the Meeting Stone has it for a dungeon: how much is done at the end of its row, tapped open for the rest. The row itself still flies you there.)
     const found = foundNow(); let leftAt: ZoneKind | null = null;
@@ -1394,6 +1390,7 @@ async function start() {
   fitLoadout(); // (the buttons, by what this character has chosen)
   /** Talent points to spend. */
   const freePoints = () => pointsAt(profile.level) - spent(profile.talents);
+  const pointsSay = (n: number) => `${n} point${n === 1 ? '' : 's'}`;
   /** Show a screen in the overlay; `page` screens scroll from the top (Character, Talents). */
   /** Mute or unmute, swapping just the button's icon. */
   const toggleMute = () => {
@@ -1703,6 +1700,9 @@ async function start() {
   const seenWorn = () => { if (profile.fresh?.some(id => !profile.bag.some(i => i.id === id))) { profile.fresh = profile.fresh.filter(id => profile.bag.some(i => i.id === id)); saveProfile(profile); } };
   /** Leaving the bag: whatever was new in it has been seen, so the dot goes. */
   const seenBag = () => { if (bagNews(profile)) { profile.upgrade = false; profile.fresh = profile.fresh?.filter(id => !profile.bag.some(i => i.id === id)); saveProfile(profile); } };
+  /** Talents on the Character screen (Steve 2027-01-02: seen and spent there, no longer at the trainer): gold, with how many, while there are points to spend. */
+  const talentButton = () => { const n = freePoints(), line = n > 0 ? `${pointsSay(n)} to spend` : profile.level < TALENT_LEVEL ? `From level ${TALENT_LEVEL}` : '';
+    return `<button id="talbtn" class="${n > 0 ? 'spend' : 'alt'}">Talents${line && ` <small>${line}</small>`}</button>`; };
   const characterScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     charFrom = from;
     statsBtn.classList.add('hidden');
@@ -1730,10 +1730,11 @@ async function start() {
       </div>
       <button id="invbtn" class="alt pdwide">Inventory</button>
       ${from === 'pause' && canArrange() ? '<button id="skbtn" class="alt pdwide">Skill loadout</button>' : ''}
-      <div class="pdbtns"><button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${achCount()}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}${PROFESSIONS.on ? `<button id="profbtn" class="alt">Professions${readyCount(profile, stores) ? ` <small>${readyCount(profile, stores)} ready</small>` : ''}</button>` : ''}</div>
+      <div class="pdbtns">${talentButton()}<button id="achbtn" class="${unseenAch.size ? 'spend' : 'alt'}">Achievements <small>${achCount()}</small></button><button id="colbtn" class="alt">Collections <small>${collections().reduce((t, c) => t + c.have, 0)} / ${collections().reduce((t, c) => t + c.all, 0)}</small></button>${REPUTATION.on ? `<button id="repbtn" class="alt">Reputation <small>${repsOf(mySide()).filter(id => standingWith(recentNow(), id) === EXALTED).length} / ${repsOf(mySide()).length} Exalted</small></button>` : ''}${PROFESSIONS.on ? `<button id="profbtn" class="alt">Professions${readyCount(profile, stores) ? ` <small>${readyCount(profile, stores)} ready</small>` : ''}</button>` : ''}</div>
       <button id="back" class="pdwide">Back</button>`, true, refresh);
     $('invbtn').addEventListener('click', () => bagScreen(from, false, true));
     $('skbtn')?.addEventListener('click', () => skillsScreen('character'));
+    $('talbtn').addEventListener('click', () => talentScreen(from));
     $('achbtn').addEventListener('click', () => achievementScreen(from));
     $('colbtn').addEventListener('click', () => collectionsScreen(from));
     $('titlebtn')?.addEventListener('click', () => { colTab = 'titles'; collectionsScreen(from); });
@@ -2091,36 +2092,35 @@ async function start() {
     box.querySelector('.tdust')!.addEventListener('click', () => { discard(profile, id); takeIn(stores, dust); sfx.learn(); redo(); });
   };
 
-  // Talents: a point a level from TALENT_LEVEL, spent in any of the class's three trees, a tab each. Tap a talent to see it, then Learn.
+  // Talents (Character → Talents): a point a level from TALENT_LEVEL, spent in the class's tree. Tap a talent to see it, then Learn.
   const TREE = CLASS_TALENTS[CLS]; // (this character's)
   let picked: string | null = null;
-  /** Talents are learnt (and reset) in the city, at the barracks (the Knight) or the archery range (the Archer): they take
-   *  effect straight away. Nowhere else shows them. */
+  /** Talents learnt (Character screen) or reset (the class's trainer) in the world take effect straight away. */
   let inRun = false;
   const applyTalents = () => {
     if (!inRun) return;
     state.talents = { ...profile.talents };
     state.fx = allFx(state);
     const max = mods(state).maxHp;
-    state.player.hp = Math.min(max, Math.max(1, state.player.hp + max - state.player.maxHp)); state.player.maxHp = max;
+    if (state.player.hp > 0) state.player.hp = Math.min(max, Math.max(1, state.player.hp + max - state.player.maxHp)); // (not a ghost: he's not brought back by it)
+    state.player.maxHp = max;
     prev = state;
   };
-  const talentScreen = (from: 'home' | 'pause' | 'trainer' = 'home', refresh = false) => {
+  const talentScreen = (from: 'home' | 'pause' = charFrom, refresh = false) => {
     inRun = from !== 'home';
-    const spend = from === 'trainer';
     statsBtn.classList.add('hidden');
     const t = profile.talents, free = pointsAt(profile.level) - spent(t);
     const had = refresh && !!overlay.querySelector('.talinfo');
     if (!refresh) picked = null;
-    const d = TREE.find(x => x.id === picked), r = d ? t[d.id] ?? 0 : 0, lock = d && talentLock(t, d.id, CLS), can = spend && !!d && canLearn(t, profile.level, d.id, CLS);
+    const d = TREE.find(x => x.id === picked), r = d ? t[d.id] ?? 0 : 0, lock = d && talentLock(t, d.id, CLS), can = !!d && canLearn(t, profile.level, d.id, CLS);
     show(`<button id="talclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>Talents</h1>
-      <small class="hint">${profile.level < TALENT_LEVEL ? `First point at level ${TALENT_LEVEL}` : `${free} point${free === 1 ? '' : 's'} to spend${spend || !free ? '' : ` at the ${hall(profile.cls).name} in your city`}`}</small>
+      <small class="hint">${profile.level < TALENT_LEVEL ? `First point at level ${TALENT_LEVEL}` : `${pointsSay(free)} to spend`}</small>
       <div class="scroll tree${d ? ' picked' : ''}" style="background-image: linear-gradient(#0b0a0c99, #0b0a0cbb), url(${asset(`vistas/${TREE_BACK[CLS]}.webp`)})">${[...new Set(TREE.map(x => x.tier))].map(tier => `<div class="tier${tierOpen(t, tier, CLS) ? '' : ' locked'}">${TREE.filter(x => x.tier === tier).map(x => {
         const n = t[x.id] ?? 0;
-        return `<button class="tal${n ? ' has' : ''}${n === x.max ? ' max' : ''}${x === d ? ' sel' : ''}${spend && canLearn(t, profile.level, x.id, CLS) ? ' can' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(CLS, x.id, 48, mods(state).weapon)}<i>${n}/${x.max}</i></button>`;
+        return `<button class="tal${n ? ' has' : ''}${n === x.max ? ' max' : ''}${x === d ? ' sel' : ''}${canLearn(t, profile.level, x.id, CLS) ? ' can' : ''}" data-tal="${x.id}" aria-label="${x.name}">${talentIcon(CLS, x.id, 48, mods(state).weapon)}<i>${n}/${x.max}</i></button>`;
       }).join('')}</div>`).join('')}</div>
-      <div class="talfoot">${d ? `<div class="talinfo${had ? ' swap' : ' rise'}"><div><b>${d.name}</b><span>${d.text(Math.max(1, r))}</span>${r && r < d.max ? `<small>Next rank: ${d.text(r + 1)}</small>` : lock ? `<small class="lock">${lock}</small>` : ''}</div>${spend ? `<button id="learn" ${can ? '' : 'disabled'}>Learn</button>` : ''}</div>` : ''}
-      ${spend ? `<div class="row"><button id="reset" class="alt half" ${spent(t) ? '' : 'disabled'}>Reset</button><button id="back" class="half">Back</button></div>` : '<button id="back">Back</button>'}</div>`, false, refresh);
+      <div class="talfoot">${d ? `<div class="talinfo${had ? ' swap' : ' rise'}"><div><b>${d.name}</b><span>${d.text(Math.max(1, r))}</span>${r && r < d.max ? `<small>Next rank: ${d.text(r + 1)}</small>` : lock ? `<small class="lock">${lock}</small>` : ''}</div><button id="learn" ${can ? '' : 'disabled'}>Learn</button></div>` : ''}
+      <button id="back">Back</button></div>`, false, refresh);
     const box = overlay.querySelector<HTMLElement>('.tree')!, more = () => { box.classList.toggle('up', box.scrollTop > 2); box.classList.toggle('down', box.scrollTop < box.scrollHeight - box.clientHeight - 2); };
     // (what's picked is brought clear of the edges; opened to spend, it's at the lowest row with something to learn)
     [...box.querySelectorAll(refresh ? '.tal.sel' : '.tal.can')].pop()?.scrollIntoView({ block: 'nearest' });
@@ -2131,10 +2131,8 @@ async function start() {
       if (!d || !canLearn(profile.talents, profile.level, d.id, CLS)) return;
       profile.talents[d.id] = (profile.talents[d.id] ?? 0) + 1; saveProfile(profile); applyTalents(); sfx.learn(); talentScreen(from, true);
     });
-    $('reset')?.addEventListener('click', () => { profile.talents = {}; saveProfile(profile); applyTalents(); talentScreen(from, true); });
     $('talclose').addEventListener('click', () => $('back').click());
-    // (Back to the Character screen it opens from; at the barracks, back to the game.)
-    $('back').addEventListener('click', () => { if (from === 'trainer') trainerScreen(); else characterScreen(from); });
+    $('back').addEventListener('click', () => characterScreen(from));
   };
   /** The quest board, in each zone's settlement by the flight master (Steve 2026-12-25): where it stands, if there's one for you here. */
   const boardSpot = () => boardAt(state);
@@ -2383,7 +2381,7 @@ async function start() {
     $('back').addEventListener('click', () => { overlay.classList.remove('on', 'page'); paused = false; last = performance.now(); setTimeout(keepRun, 0); });
   };
   /** Training (Steve, 2026-12-17): the class's trainer teaches each ability past level 1 once your level's up to it, for
-   *  coins (MONEY.train), and riding: Apprentice's from MOUNT_LEVEL, Journeyman's, for the swift mounts, from SWIFT_LEVEL (ridingPrice; a class's with a mount of its own, priced as an ability); talents are learnt here too. */
+   *  coins (MONEY.train), and riding: Apprentice's from MOUNT_LEVEL, Journeyman's, for the swift mounts, from SWIFT_LEVEL (ridingPrice; a class's with a mount of its own, priced as an ability); talents are only reset here (Steve 2027-01-02). */
   const applyTraining = () => { state.trained = [...(profile.trained ?? [])]; state.skills = [...(profile.skills ?? [])]; state.ranks = { ...profile.ranks }; state.rides = mounted(profile); state.mount = profile.mount; state.mounts = [...(profile.mounts ?? [])]; prev = state; };
   /** The trainer's filter (Steve, 2026-12-18), as WoW's: a drop-down of three ticks, what's ready to train (on at
    *  first), what's still above your level (red) and what you know already (grey). Kept while the game's open. */
@@ -2394,13 +2392,8 @@ async function start() {
   const firstSkill = () => !!state.bounty && newMove(state) && toTrain({ ...profile, level: state.level }).some(id => !profile.trained?.includes(id) && trainPrice(id) <= (profile.gold ?? 0));
   /** Whether they've been to their city, so its buildings mean something (Steve 2026-12-31: named before that, they confuse). (`trainerAt`: been before that was kept.) */
   const knowsCity = () => !!profile.hints?.includes('city') || state.trainerAt !== undefined;
-  /** Whether the trainer has anything for you: an ability (or riding) your level's up to and you can afford, or a talent point to spend. */
-  const trainWorthIt = () => freePoints() > 0 || canTrain(profile);
-  /** What your trainer has for you, as the flight master's list says it under your capital (Steve 2026-12-27); nothing, ''. */
-  const learnLine = () => {
-    const moves = canTrain(profile), points = freePoints() > 0;
-    return moves && points ? 'Abilities and talent points available' : moves ? 'Abilities available' : points ? 'Talent points available' : '';
-  };
+  /** Whether the trainer has anything for you: an ability (or riding) your level's up to and you can afford. */
+  const trainWorthIt = () => canTrain(profile);
   /** Press and hold `el` (TRAIN_HOLD ms, hardly moving): `fn`. */
   const holdRow = (el: HTMLElement, fn: (e: PointerEvent) => void) => {
     let timer = 0, x = 0, y = 0;
@@ -2412,7 +2405,7 @@ async function start() {
   };
   const trainerScreen = (refresh = false) => {
     statsBtn.classList.add('hidden');
-    const gold = profile.gold ?? 0, f = trainFilter, fresh = profile.level < TALENT_LEVEL; // (no talents yet: what there is to learn comes first)
+    const gold = profile.gold ?? 0, f = trainFilter, fresh = profile.level < TALENT_LEVEL; // (new: what there is to learn comes first)
     const all = TRAINED(profile.cls).sort((a, b) => ABILITIES[a].level - ABILITIES[b].level);
     // Each ability: its next rank (a new one: rank 1), ready or above your level, and the rank you have, as WoW's (Steve 2026-12-18).
     type Row = { icon: string; name: string; rank?: string; n: number; level: number; price: number; id: string; st: 'avail' | 'unavail' | 'known' };
@@ -2448,8 +2441,7 @@ async function start() {
     const tick = (k: keyof typeof trainFilter, label: string) => `<label class="ftick ${k}"><input type="checkbox" data-filt="${k}" ${f[k] ? 'checked' : ''}><span>${label}</span></label>`;
     show(`<button id="trclose" class="corner right" aria-label="Close">${CLOSE_ICON}</button><h1>${esc(hall(profile.cls).name.replace(/^\w/, c => c.toUpperCase()))}</h1>
       ${!fresh && (CLS === 'archer' || CLS === 'warlock') ? `<button id="stable" class="wide alt">${CLS === 'archer' ? 'Stable master' : 'Summon demon'}</button>` : ''}
-      ${fresh ? '' : `${canArrange() ? '<button id="skills" class="wide alt">Skill loadout</button>' : ''}
-      <button id="talents" class="wide ${freePoints() > 0 ? 'spend' : 'alt'}">Talents${freePoints() > 0 ? ` <small>${freePoints()} point${freePoints() === 1 ? '' : 's'} to spend</small>` : ''}</button>`}
+      ${fresh ? '' : `${canArrange() ? '<button id="skills" class="wide alt">Skill loadout</button>' : ''}${spent(profile.talents) ? '<button id="reset" class="wide alt">Reset talents</button>' : ''}`}
       <div class="purse">${money(gold)}</div>
       <div class="tfilter${trainFilterOpen ? ' open' : ''}"><button id="tfilt" class="alt" aria-expanded="${trainFilterOpen}">Filters <span class="caret">▾</span></button>
         <div class="tfmenu">${tick('avail', 'Available')}${tick('unavail', 'Unavailable')}${tick('known', 'Already known')}</div></div>
@@ -2492,7 +2484,11 @@ async function start() {
     });
     $('skills')?.addEventListener('click', () => skillsScreen('trainer'));
     $('stable')?.addEventListener('click', () => stableScreen());
-    if (!fresh) $('talents').addEventListener('click', () => talentScreen('trainer'));
+    // (Asked first: the whole tree goes at once.)
+    $('reset')?.addEventListener('click', () => {
+      const n = spent(profile.talents), box = tip($('reset')!, `<p class="what">${pointsSay(n)} back to spend from your Character screen.</p><button class="treset">Reset talents</button>`);
+      box.querySelector('.treset')!.addEventListener('click', () => { profile.talents = {}; saveProfile(profile); applyTalents(); sfx.learn(); trainerScreen(true); showBanner('Talents reset', `${pointsSay(n)} to spend`); });
+    });
     $('trclose').addEventListener('click', () => $('back').click());
     $('back').addEventListener('click', () => {
       if (unplaced().length) { skillsScreen('leave'); return; } // (a skill learnt with every button taken: offered a place, once)
@@ -3231,7 +3227,7 @@ async function start() {
               document.body.classList.remove('ding', 'landing'); void document.body.offsetWidth; document.body.classList.add('ding', 'landing');
               slowmo = Math.max(slowmo, 0.75); profile.level = state.level; profile.xp = state.xp; saveProfile(profile);
               learnQueue.push(...learnedAt(e.level));
-              if (!profile.talentCard && pointsAt(e.level) > 0) { const c = talentsCard(); if (c) learnQueue.push(c); } }
+              if (!profile.talentCard && pointsAt(e.level) > 0) learnQueue.push(talentsCard()); }
             if (e.type === 'nearby') turns.say('near', () => drawBanner(e.who === 'rare' ? 'Rare elite nearby' : 'Villain nearby', '')); // (never his name: Steve 2026-12-28)
             if (e.type === 'marked') turns.say('near', () => drawBanner(e.villains > 1 ? 'Villains on the map' : 'Villain on the map', ''));
             if (e.type === 'rare' && !r.events.some(x => x.type === 'nearby')) turns.say('near', () => drawBanner('Rare elite on the map', ''));
@@ -3363,8 +3359,8 @@ async function start() {
     view.giverMarks(marks);
     view.flightNew(!knowsPath(state, hereKind(state)), boardFirst()); // (a flight master with a path to teach you: his wing green, as WoW's)
     // The buildings you can use here glow softly (your trainer; the merchant: only with something in your bag
-    // to sell, or a bag you can buy now; the trainer only with something to train that you can afford, or a talent point
-    // to spend; Steve, 2026-12-18).
+    // to sell, or a bag you can buy now; the trainer only with something to train that you can afford;
+    // Steve, 2026-12-18).
     // The blacksmith from your first set look till you've been to it (Steve 2026-12-23). The library while there's lore you haven't looked in for.
     placeBoard(); placeRift();
     view.usableBuildings([...new Set(glowing().map(b => b.at))]);

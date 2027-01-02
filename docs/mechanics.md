@@ -32,11 +32,10 @@ stats. Everything is saved in the browser (`warrior-character`).
   you level. A camp mob of your level takes about **twenty-four swings' worth** (enemy health is tripled for the WoW-style
   fight, Steve 2026-12-18: half again on the double it was; fewer with abilities).
 - **Talents**: **one point every level from level 10**, as WoW's (51 at level 60), spent in the class's
-  tree (below); Reset is free. **They're learnt in your city**: tap the **barracks** (the Warrior), the **archery
-  range** (the Hunter), the **Wizard's Sanctum** (the Mage: a pale mage tower with a spire in the city's roof colour and a glowing crystal, near the garrison (in place of a home, mill or smithy if no open ground is within 18 m of it), 19 m tall) or the **tavern** (the Rogue), from anywhere in the city, for the tree with Learn and Reset; they work straight away. With a point to spend
-  an orange **+** marks it on the maps, and the flight master's list says so under your capital (The flight master, below) (the building no longer glows: Steve found it looked on fire). Talents aren't on the Character screen at all, and no red dot shows for a point to spend.
-  With the first point a card explains talents (once per character, after the ding's other cards): what they do, and that
-  they're spent at the class's trainer (named) back in the city, shown as that building from your own city, turning slowly.
+  tree (below). **They're seen and spent on the Character screen** (Steve 2027-01-02: "No need to visit class trainer except to reset talents points"),
+  wherever you are, and work straight away: **Talents**, over Achievements, turns gold with "N points to spend" while there are any. Spent points
+  stay spent till **Reset talents** at the class's trainer in a city (free; asked first, and only there once a point is spent). Points to spend put no mark on the trainer, the maps or the flight master's list.
+  With the first point a card explains talents (once per character, after the ding's other cards): what they do, and where to spend them.
 - **Riding** (from **level 40**, once **Apprentice Riding** is bought from the class's trainer for **2 gold**, `MONEY.riding`, and a mount from any city's market; a Paladin's and a Warlock's comes with a mount, for an ability's price: Mounts, below): run for **3 s** (moving, not fighting, not hurt) and
   you're instantly on your mount, **60% faster**, or **100%** on a swift one (Mounts, below). You stay up standing still; fighting, any ability, or
   being hurt, puts you straight back on foot (and stopping before you're up starts
@@ -90,7 +89,7 @@ stats. Everything is saved in the browser (`warrior-character`).
   (nothing is lost), but picks up nothing more till there's room.
 - **Training:** each ability past level 1 opens at its level (no card for it: a new character's second quest sends them to the class trainer, its card showing that building turning slowly),
   then is bought at the class's trainer (tap its building in the city: the **trainer screen** lists the class's abilities and riding, each
-  with its price, under a **Filter** drop-down of three ticks as WoW's: **Available** (green; ready to train, the only one on at first), **Unavailable** (above your level, in red, "Requires level N") and **Already known** (grey); no line about what's next, `pace(level)² × 0.7` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver), never under 10 copper: 10c at levels 2 to 6, 40c at 10, 1s 50c at 20, 3s 50c at 34. The first thing to train comes at **level 2** (the first spender: Heroic Strike and its twins; Steve 2026-12-19, back from 4), and a new character's boar quest takes them past it with 20c to spend, plus Riding from level 20, and a Talents button). Untrained, its button
+  with its price, under a **Filter** drop-down of three ticks as WoW's: **Available** (green; ready to train, the only one on at first), **Unavailable** (above your level, in red, "Requires level N") and **Already known** (grey); no line about what's next, `pace(level)² × 0.7` copper rounded clean (to 10 copper under a silver, 50 copper under 10 silver, then whole silver), never under 10 copper: 10c at levels 2 to 6, 40c at 10, 1s 50c at 20, 3s 50c at 34. The first thing to train comes at **level 2** (the first spender: Heroic Strike and its twins; Steve 2026-12-19, back from 4), and a new character's boar quest takes them past it with 20c to spend, plus Riding from level 20). Untrained, its button
   doesn't show and its tooltip says to train it. Passives are bought there too, at their level, with no card (Steve 2026-12-21: "nothing auto acquired"; Tame Beast before taming at the stable master, Searing Totem before the totem comes), all but Summon Demon (the Imp from level 1, as Charge). So are the **fighting styles** (two-handed, dual wield; the Druid's Cat Form), **the quiver's** (or off-hand orb's) **slot** and the Warlock's **demons** past the Imp (Steve 2026-12-21, "Yes those bought too"): a row each from its level, for what a new ability of that level costs (`skillsFor` in `src/ui/profile.ts`, held in the character's and the engine's `skills`, checked by `holds` in `src/engine/loot.ts`); no card for them either. Characters from before money came in
   keep every ability their level had given them (`trained` on the character; the engine's `State.trained`).
 - **New at the trainer** (Steve 2026-12-31): the level-up banner says "New skill at the ..." to level 6, only at a level that brings a move (`newAt`) and once the character has been to a city (`knowsCity`). While the trainer's building glows, an orange + marks it on the mini map (at its edge when further) and the city's map. So are the market (coins), blacksmith (anvil) and library (scroll), each on a medal while it glows; a settlement's market on the mini map alone, once it's in it.
@@ -939,7 +938,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
 - **The flight master**: one in your side's city (a gold **wing** over his head, a banner of
   his beast beside him; the wing on the maps too), and one in each wild zone's **settlement**, where you land. **Tap him** within 5 m: a list of
   the city (with its name; from a city, your side's other capitals, five of them) and every zone out in the wild your side has quests in but the one you're in (by name, with its **level in its colour** under it (Steve 2026-12-25): the zones you hold quests in first, then the white ones, the red, the green and the grey, nearest your level first; those with no quests for you yet greyed at the foot, "Quests from level N"), one full-width button to a row (Steve 2026-12-16), each with its painted icon on the left (`public/zones/<zone>.webp`, made by `scripts/blender/zone_icons.py` from its game-icons symbol `zone_<zone>`; each capital a view of itself), a zone you hold quests in (and the city, with a
-  visit to make there) edged and lit gold, with **Quest objective** under its name (Steve 2026-12-27), or "Quests complete" once all it asked is done. Under your capital, while you're out of the cities, it says what your trainer has that you can afford: **Abilities available** (a new one, a rank or riding), **Talent points available**, or **Abilities and talent points available** (Steve 2026-12-27); in place of Quest objective when the visit there is to the trainer, but for a new character's first, which says only Quest objective. Pick one and **his beast (gryphon, hippogryph, wyvern or bat) flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies (`bearing`, from the zones' places on their continents), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
+  visit to make there) edged and lit gold, with **Quest objective** under its name (Steve 2026-12-27), or "Quests complete" once all it asked is done. Under your capital, while you're out of the cities, it says **Abilities available** when your trainer has any you can afford (a new one, a rank or riding; Steve 2026-12-27); in place of Quest objective when the visit there is to the trainer, but for a new character's first, which says only Quest objective. Pick one and **his beast (gryphon, hippogryph, wyvern or bat) flies you there in real time** (Steve 2026-12-17: "have gryphons fly you there in real time, not just a loading screen"): up from beside him and out over the zone the way the other lies (`bearing`, from the zones' places on their continents), `FLIGHT.speed` (34 m/s), `FLIGHT.alt` (26 m) up, climbing and coming down over `FLIGHT.climb` (70 m); `FLIGHT.past` (30 m) out past the zone's edge, in the clouds (the mist, thinner in the air: 10 to 52 m), the zone you're bound for comes in under you without a break (the zones between are passed over in the clouds) and it flies on in over it and lands by its flight master (`fly`, `flyOn` and `inbound` in `sim.ts`; `Player.flight`, its leg 0 out, 1 in; events `takeoff`, `flew` with `shift`, `landed`). While you fly nothing about you stirs: no fights, no Hearthstone, nothing to steer (a flight across the map takes 10 to 20 s). You land beside its flight master, its camps asleep. Loot lying
   about comes with you; whatever was fighting you, and a boss, stay behind.
 - **Place names** (`src/engine/names.ts`, from the maps), the same every visit: each zone's, its settlement's and its
   landmarks' as close to WoW's own as a small change of spelling or word allows (Steve 2026-12-23, in place of the
@@ -1787,7 +1786,7 @@ spent; nothing here may run down with time). Drawn as KayKit's Mage: her hat is 
 
 ### The Hunter's pet
 From level 10 (Tame Beast) the Hunter has a beast at her side. She tames it at the **stable master**, by the archery
-range in the city ("Stable master" over Talents on the trainer screen): her families, and in each its beasts, any she has slain at least one of hers (a kind's own coats, rare elites, villains and bosses; the rest a dark shape under a padlock, tapped for where it lives), picked and
+range in the city ("Stable master" at the top of the trainer screen): her families, and in each its beasts, any she has slain at least one of hers (a kind's own coats, rare elites, villains and bosses; the rest a dark shape under a padlock, tapped for where it lives), picked and
 changed there any time. It is her level and draws on her: its health is **her max health** × its family's, and each
 bite (every **1.6 s**) does **35%** of her Auto Shot's damage a second × 1.6 × its family's, so gear and talents that
 raise her damage raise its (crits too).
@@ -1845,7 +1844,7 @@ the Mage is the Hunter's. She wears **leather** (as the Hunter), fights in melee
 only** (she starts with a Worn Dagger) (no shield, no two-handers: one blade, or a blade in each hand from **level 20** (Steve 2026-12-21: a real reward at 20), ten levels before the
 Warrior), and her main attribute is **Agility** (as the Hunter's). Her rage is **Focus**, as the Hunter's
 (Steve 2026-12-28; Energy till then): an orange bar. Drawn as KayKit's Rogue (the Hunter's figure, a blade in her hand for the
-bow); her hood is her helm. She learns her abilities and talents at the city's **tavern** (Steve 2026-12-27; in every capital: `trainerPiece`).
+bow); her hood is her helm. She trains at the city's **tavern** (Steve 2026-12-27; in every capital: `trainerPiece`).
 
 - **Stealth:** out of a fight she's hard to see: a camp notices her only at **half** the usual distance (`STEALTH`), so
   she can pick her fights and open with Cheap Shot.
@@ -1876,7 +1875,7 @@ The fifth class (Change character → New character → Priest), the **Mage's si
 move** under Classic WoW's priest spells (`TWIN` in `src/engine/tuning.ts`), holy gold and shadow violet. **Cloth**,
 a **wand or staff** (Shoot as the Mage's, gold), **Intellect**, a blue **Mana** bar (never draining);
 the off-hand orb from 16. Drawn as the Mage's figure for now. Races: Human, Dwarf, Night Elf, Forsaken (and the
-Troll once there is one). She learns her talents at the **church** in the city (every city has one).
+Troll once there is one). She trains at the **church** in the city (every city has one).
 
 | Ability | Level | Mana | Effect |
 |---|---|---|---|
@@ -1902,7 +1901,7 @@ Troll once there is one). She learns her talents at the **church** in the city (
 The seventh class, **the Hunter's twin move for move** under Classic WoW's warlock spells (`TWIN`), fel shadow and
 hellfire. **Cloth**, a **wand or staff** (Shoot as the Mage's, violet), **Intellect**, a blue **Mana** bar;
 the off-hand orb from 16. Drawn as the Mage's figure for now. Races: Human, Forsaken, Orc (and the Gnome
-once there is one). He learns his talents at the **Slaughtered Lamb** in the city (a small dark crypt tucked into a north corner by
+once there is one). He trains at the **Slaughtered Lamb** in the city (a small dark crypt tucked into a north corner by
 the walls, `src/engine/town.ts`).
 
 | Ability | Level | Mana | Effect |
@@ -1928,7 +1927,7 @@ the walls, `src/engine/town.ts`).
 - **His demon** works as the Hunter's pet (its health and damage drawn on his, it falls and gets up the same way), but
   is summoned, not tamed, and as in WoW each demon answers him from its own level (Steve, 2026-12-17): the **Imp** from
   level 1, by itself; the **Voidwalker** from 10, the **Succubus** from 20 and the **Felhunter** from 30, each bound at
-  the Slaughtered Lamb ("Summon demon" over Talents on the trainer screen, listing only the demons he has; each bought at the Slaughtered Lamb's trainer first, from its level), and he can swap between
+  the Slaughtered Lamb ("Summon demon" at the top of the trainer screen, listing only the demons he has; each bought at the Slaughtered Lamb's trainer first, from its level), and he can swap between
   them any time there. They come on top of his spells, never in a spell's place: Summon Demon is one passive, as Tame
   Beast is the Hunter's, so his spells are hers level for level. Drawn as Felwood's Imp, Bound
   Voidwalker, Succubus and Felhound.
@@ -1947,7 +1946,7 @@ block (dodging instead, as the Rogue). **Her forms are her fighting styles**: **
 place (one weapon; from level 1; Rage, red) and **Cat Form** in two-handed's (a two-hander; from **level 20**;
 Focus, orange), switched with the style button (a bear's head or a cat's) and drawn as the Gray Bear or the
 Stranglethorn Tiger in her place (herself again on the horse, on the Character screen and in her portrait). Races:
-Night Elf (and the cattle-folk once there are some). She learns her talents at the **Tree Shrine** in the city (a great old oak with a small altar under it).
+Night Elf (and the cattle-folk once there are some). She trains at the **Tree Shrine** in the city (a great old oak with a small altar under it).
 
 | Ability | Level | Rage | Effect |
 |---|---|---|---|
@@ -1972,7 +1971,7 @@ Night Elf (and the cattle-folk once there are some). She learns her talents at t
 The sixth class, **the Warrior's twin move for move** under Classic WoW's paladin spells (`TWIN`), holy gold. **Plate**,
 **Strength**, a one-handed **mace or sword and a shield**, or a **two-hander** from level 20 (**no dual wield**: a one-hander goes in the main hand only, the Character screen offers no off hand for it, and one worn there in an old save goes back to the bag (`handsOf` in `loot.ts`); the same for the Druid); his
 rage is **Mana** (a blue bar). Drawn as the Warrior's figure.
-Races: Human, Dwarf, Draenei or Blood Elf. He learns his talents at the **church** in the city.
+Races: Human, Dwarf, Draenei or Blood Elf. He trains at the **church** in the city.
 
 - **Hammer of Justice is thrown** (Steve: "paladins don't rush around"): Charge's damage, stun and Mana, but he stays
   where he is and a golden hammer flies to the target at 24 m/s (close up too); it lands as Charge does, the target stunned 1.1 s. He takes 0.35 s to throw it.
@@ -2038,7 +2037,7 @@ The ninth class, **the Hunter's twin move for move** under Classic WoW's element
 flame and earth. **Mail** (80% of plate's armour; its classes Light Mail, Chainmail, Scalemail, Banded, Green Dragonscale,
 Triumphant), a **staff** (he starts with a Gnarled Staff; Shoot as the Mage's, a bolt of lightning), **Intellect**,
 a blue **Mana** bar; the off-hand orb from 16. Drawn as the Mage's figure for now, in mail
-sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Tauren. He learns his talents at the
+sets of his own (Cloth and mail sets). Races: Dwarf, Draenei, Orc, Troll or Tauren. He trains at the
 **Stormstone Circle** in the city, by the east wall (standing stones and four carved totems, one per element, round a fire, on a plot of its own away from the houses); in Orgrimmar, at Grommash Hold.
 
 | Ability | Level | Mana | Effect |
@@ -2135,7 +2134,7 @@ WoW builds one. They cost a point each, one a level from 10.
 - Small steady talents of several ranks come first, single points that change how you fight further down, and three great ones
   (the Mage four) along the bottom. Left to right they lean as the class's WoW trees do (Arms, Fury, Protection).
 - A talent that only does something with a skill you haven't learnt yet can still be bought.
-- **The screen** has the rows well apart down a tree that scrolls (Steve 2026-12-26: "Spread them out more down the page so it looks like a longer tree"), opened to spend at the lowest row with something to learn; tapping a talent brings up a bar stuck across the foot of the tree with its words, its next rank under those or what it still needs in red, and **Learn** beside them (Steve: "Have learn as a sticky element when one is selected"); tapping it again or beside it puts that away. Green edge: can be learnt; gold: every rank had.
+- **The screen** has the rows well apart down a tree that scrolls (Steve 2026-12-26: "Spread them out more down the page so it looks like a longer tree"), opened at the lowest row with something to learn; tapping a talent brings up a bar stuck across the foot of the tree with its words, its next rank under those or what it still needs in red, and **Learn** beside them (Steve: "Have learn as a sticky element when one is selected"); tapping it again or beside it puts that away. Green edge: can be learnt; gold: every rank had.
 - Characters from before 2026-12-26 have every point back to spend, once.
 - "Ready sooner" can't take a move's cooldown below 40%. A stun a talent gives doesn't hold a boss. What a talent adds to a
   skill is in units of a normal swing or shot at the skill's own rank, as the class sets' bonuses, and adds to theirs.
