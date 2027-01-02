@@ -1178,8 +1178,8 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   like so long as you keep hitting them (Steve, 2026-12-17; `Enemy.fought`); so does anything still after you (a boss too, and whatever is on your pet)
   the moment you step inside a settlement's or your city's walls, and nothing out there takes you on while you're in
   (Steve, 2026-12-17: WoW's evade; `sheltered` in `src/engine/sim.ts`). An untouched camp goes back to sleep when you're **110 m** away. **Respawns
-  are by time, not distance** (Steve, 2026-12-17): every mob killed comes back on its own spot **60 s** (±25%) after it
-  fell, wherever you are; in sight it rises out of the ground there (its body gone, loot and all), out of sight the camp
+  are by time, not distance** (Steve, 2026-12-17): every mob killed comes back on its own spot **30 s** (±25%) after it
+  fell (60 s before 2027-01-02; Steve: "reduce respawn time of mobs"), wherever you are, but never within **20 m** of you while something's still fighting you: then 4 to 8 s after (`CAMP.clear`, `.breath`); in sight it rises out of the ground there (its body gone, loot and all), out of sight the camp
   simply has it again for when you come. Walking off and back no longer refills a camp. (A rare elite, if the camp gets a
   new one, is decided as the whole camp is cleared.)
 - **Mob areas, no packs** (Steve, 2026-12-16: as in WoW, mobs don't walk in packs but alone, each kind in an area of its
@@ -1440,7 +1440,8 @@ block button, no parry window.
   you (even an archer), or when you use an ability; a ring marks your target. You swing on the weapon's timer **while
   the target is in reach**; you never walk to it yourself. When it dies, auto attack turns to the nearest enemy
   fighting you (within 4.5 m), or stops. A red arrow bobs slowly over your target, and a thin red line outlines it (Steve 2026-12-23). **Tap an enemy** to make it your target (auto attack turns on at it). A red
-  glow breathes round the screen's edge while it's on, and a small disc with his weapon pulses on his portrait's lower
+  glow breathes round the screen's edge while it's on (in any fight, on or not, it's deeper, wider and quicker below half health, and
+  below a fifth a wall of dark red beating like a heart, each blow's flash stronger too: `DANGER`, Steve 2027-01-02), and a small disc with his weapon pulses on his portrait's lower
   right (as WoW's Attack button flashing).
 - **Pressed too soon** (as WoW's red errors at the top): "Not enough rage"
   (energy, mana, focus), "Target too close." (Charge), "Out of range." or "You have no target." (not for the big
@@ -1500,7 +1501,7 @@ block button, no parry window.
 - Reach **1.7 m**; a swing's blow lands 0.16 s in.
 - **The global cooldown** is WoW's, everywhere but Diablo mode (Steve 2026-12-30, after a trial): 1.5 s between moves, 1 s for the Rogue and Cat Form (`GCD`), interrupts outside it, a press made meanwhile kept, shown by a faint sweep on every button,
 - **Diablo mode** (Steve 2026-12-30; Settings → Gameplay, off till switched on; `DIABLO`, `blowGround` in `tuning.ts`, `setDiablo` in `sim.ts`, `diablo.test.ts`), for any character at any time, in zones, dungeons and raids alike, never with the global cooldown:
-  - **Packs of twenty** (Steve 2026-12-31: "Increase group size to 20"; `standing`): every camp and dungeon pack is 20 strong, shared out among its kinds, close about their first; beasts that live alone too. So that they don't run into one crowd of hundreds, camps that would be within 22 m of another (36 m of one kind) stand down while the mode's on, on the map too, though every kind and every held place keeps at least three if it has them (`standDown`, `packs.ts`). A boss's own guards are 4 × as many. Each has 25% to 45% of its health and lands 30% to 90% of its blows, by level (`DIABLO.hp`, `.blow`; all health is what it was before the global cooldown eased it), and gives a tenth of the XP and healing a kill gives; one kill in eight leaves what one used to (junk, coin, companions, mounts, standing). Out in the zones they're back 25 s after the last of them falls. Bosses have 2 to 2.8 × the health; rare elites and named villains are as ever.
+  - **Packs of twenty** (Steve 2026-12-31: "Increase group size to 20"; `standing`): every camp and dungeon pack is 20 strong, shared out among its kinds, close about their first; beasts that live alone too. So that they don't run into one crowd of hundreds, camps that would be within 22 m of another (36 m of one kind) stand down while the mode's on, on the map too, though every kind and every held place keeps at least three if it has them (`standDown`, `packs.ts`). A boss's own guards are 4 × as many. Each has 25% to 45% of its health and lands 30% to 90% of its blows, by level (`DIABLO.hp`, `.blow`; all health is what it was before the global cooldown eased it), and gives a tenth of the XP and healing a kill gives; one kill in eight leaves what one used to (junk, coin, companions, mounts, standing). Out in the zones they're back 15 s after the last of them falls. Bosses have 2 to 2.8 × the health; rare elites and named villains are as ever.
   - **No costs, one cooldown** (Steve 2026-12-31: "Remove resource costs and have a simple 1.5s cooldown on everything"): no ability costs anything, and each waits 1.5 s of its own before it can be used again, whatever it had, with no second charge; none holds up another. The resource bar is gone. What heals gives 35% as much, being ready so often. A press up to 0.6 s early is kept.
   - **Quests** (Steve 2026-12-31: "Quests should need 200-500 mobs to slay"): 200 to slay at level 1, rising to 500 at 60 (`DIABLO.quest`); one to loot asks for as many things as that many kills give. They pay 3 × the XP. Things to gather or use in the world, bosses and villains are as many as ever. Switched mid-quest, the count is turned to match, as far along as it was (`matchCounts`; the quest keeps what it asks without, `Giver.plain`).
   - **You step out of attacks**: a blow is aimed as it begins and lands only on the ground it marks (before it, its reach and arc); a shot flies straight at where you stood when it was let go; a boss's charge runs 18 m straight, down a lane marked first, and great blows mark theirs. No mob's blow follows you, and none dazes. Dodge, parry and block from gear still count for what does reach you. Rings on the ground are as ever.
@@ -2884,7 +2885,7 @@ Warrior): camp drops, rare elites' blues, quest rewards, epics and starting gear
 ## Named villains
 WoW's one-of-a-kind quest enemies (Steve, 2026-12-18, from a WoW clip's "Bounty on Garrick Padfoot"; all of WoW's 2026-12-28, in
 place of the two outlaws we had made up): Garrick Padfoot, Goldtooth, Princess, Lord Melenas and the rest, each always on his own spot
-in his zone, as in WoW, quest or no quest, and back a minute after he falls. The whole list, with their quests and spots, and who was
+in his zone, as in WoW, quest or no quest, and back half a minute after he falls. The whole list, with their quests and spots, and who was
 left out and why: `docs/villains.md` (`src/engine/villains.ts`, made from `scripts/villains/villains.txt`).
 - One of his kind, in the colours of his WoW picture and under his own name, alone on his spot, a silver dragon round his portrait (Steve 2026-12-28):
   `WANTED.hp` × 2.4 the health, `damage` × 1.25 the blows, as a level above the zone's, drawn a tenth bigger. He fights with his

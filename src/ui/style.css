@@ -560,14 +560,22 @@ body.menu #arrows, body.fallen #arrows { display: none; }
 /* Buttons: Diablo Immortal's bottom-right cluster (positions in src/ui/layout.ts). Each is a dark enamel disc set in
    a bronze-rimmed iron ring, with a parchment icon. */
 /* In combat (auto attack on a target): a warm glow breathing round the screen's edge. */
-#combat { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; }
+#combat { position: fixed; inset: 0; pointer-events: none; }
 /* (Glows that pulse are painted once, on a layer of their own, and only that layer's opacity moves: a box-shadow that
-   itself changes is painted afresh every frame, this one over the whole screen; Steve 2026-12-24.) */
-#combat::before { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 78px 13px #d8402acc; opacity: .74; }
-body.fighting #combat { opacity: 1; }
-body.fighting #combat::before { animation: edge 1.1s ease-in-out infinite; }
+   itself changes is painted afresh every frame, this one over the whole screen; Steve 2026-12-24.)
+   Three, one shown at a time (Steve 2027-01-02): the fight's, below half health (`hurting`: deeper, wider, quicker), and
+   below a fifth (`dire`: a wall of dark blood, beating like a heart; kept under three beats a second). `DANGER`, tuning.ts. */
+#combat i { position: absolute; inset: 0; opacity: 0; transition: opacity .4s; }
+#combat i::before { content: ''; position: absolute; inset: 0; opacity: .74; box-shadow: inset 0 0 78px 13px #d8402acc; }
+#combat .h::before { opacity: .7; box-shadow: inset 0 0 120px 26px #d81e12e0, inset 0 0 36px 8px #a80c08cc; }
+#combat .d::before { opacity: .72; box-shadow: inset 0 0 130px 20px #e0080890, inset 0 0 105px 30px #e00808d0, inset 0 0 60px 20px #6a0000f2; }
+body.fighting:not(.hurting, .dire) #combat i:first-child, body.hurting #combat .h, body.dire #combat .d { opacity: 1; }
+body.fighting:not(.hurting, .dire) #combat i:first-child::before { animation: edge 1.1s ease-in-out infinite; }
+body.hurting #combat .h::before { animation: edge .8s ease-in-out infinite; }
+body.dire #combat .d::before { animation: beat .95s ease-out infinite; }
 body.menu #combat { display: none; }
 @keyframes edge { 50% { opacity: 1; } }
+@keyframes beat { 0%, 32% { opacity: .72; } 12% { opacity: 1; } 46% { opacity: .95; } 100% { opacity: .72; } }
 /* The pop-ups' arc, outside the cluster's (places in src/ui/layout.ts, `procSpots`): the cluster's own box, over again. */
 #procs { position: fixed; right: calc(var(--pad) - 5px); bottom: calc(env(safe-area-inset-bottom) + var(--floor) - 7px); width: 300px; height: 280px; pointer-events: none; z-index: 2; }
 /* Overpower and Execute when they're ready: a thick gold ring, glowing and swelling gently, so they can't be mistaken for the rest. */
@@ -758,6 +766,8 @@ body.menu #tcycle { display: none; }
 @keyframes banner { 0% { opacity: 0; } 14% { opacity: 1; }
   78% { opacity: 1; } 100% { opacity: 0; transform: translateY(-4px); } }
 body.hurt::after { content: ""; position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px #a0000080; animation: hurt .35s ease-out forwards; }
+body.hurt.hurting::after { box-shadow: inset 0 0 120px 10px #c00000a0; }
+body.hurt.dire::after { box-shadow: inset 0 0 150px 24px #e00000c0; animation-duration: .45s; }
 @keyframes hurt { to { opacity: 0; } }
 
 /* Screens (home, pause, character, talents, summaries). */

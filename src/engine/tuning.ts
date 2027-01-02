@@ -184,7 +184,7 @@ export const SPREAD = { quest: 1.25, count: 10, gap: 18, reach: 30, round: 1.5, 
 /** Zones where no pack stands within `least` m of another, whatever their kinds (Steve 2027-01-02, of Loch Modan's troggs: "it's very hard not to aggro too many"), `gap` m where there's room, trying
  *  `tries` places for each, nor of a named villain's spot; patrols keep `walk` m from others' spots, not PATROL.apart; and a quest's extras are counted in mobs, not packs. SPREAD's own room is for lone mobs (beasts keep to it still): a quest's extras and a crowded-out area's stand 9 m apart there, in threes. */
 export const ROOMY = { in: new Set<string>(['lochmodan']), gap: 24, least: 18, tries: 60, walk: 12 };
-export const CAMP = { wake: 50, sleep: 65, /* (Last Stand: the high camera sees ~35 m round you; was 90, 110) */ aggro: 7.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
+export const CAMP = { wake: 50, sleep: 65, /* (Last Stand: the high camera sees ~35 m round you; was 90, 110) */ aggro: 7.5, leash: 22, respawn: 30, jitter: 0.25, rise: 1.2, clear: 20, breath: 4 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back (60 till Steve 2027-01-02: "reduce respawn time of mobs"), but never within `clear` m of you while you fight: then `breath` s after, or up to twice that on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
 /** Bodies (Steve, 2026-12-17, as WoW): one with quest items in it lies till you loot it; Loot within `reach` of one takes
  *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) is done with after `fade` s: the
  *  screen keeps it lying there (view.ts BODIES). */
@@ -1416,7 +1416,7 @@ export const DEEP = { hp: 1.1, blow: 1.1, least: 1.15 };
  *  (`reach`: a great blow's own). Always a little further than he begins one from. */
 export const blowGround = (t: EnemyType, reach?: number) => { const d = ENEMIES[t], touch = d.radius + PLAYER.radius;
   return reach !== undefined ? { far: touch + reach + DIABLO.leeway, half: DIABLO.arc } : { far: Math.max(d.reach + 0.45, d.reach * 0.8 + touch - 0.4 + DIABLO.leeway), half: d.arc / 2 }; };
-export const DIABLO = { pack: 20, many: 4, apart: [22, 36], keep: 3, wake: 40, respawn: 25, hp: [[1, 0.25], [15, 0.25], [30, 0.35], [48, 0.26], [60, 0.45]] as [number, number][], boss: [[1, 2], [48, 2], [60, 2.8]] as [number, number][], blow: [[1, 0.3], [15, 0.3], [30, 0.4], [48, 0.5], [60, 0.9]] as [number, number][], cooldown: 1.5, mend: 0.35, quest: [[1, 200], [60, 500]] as [number, number][], pay: 3, worth: 0.1, loot: 8,
+export const DIABLO = { pack: 20, many: 4, apart: [22, 36], keep: 3, wake: 40, respawn: 15, hp: [[1, 0.25], [15, 0.25], [30, 0.35], [48, 0.26], [60, 0.45]] as [number, number][], boss: [[1, 2], [48, 2], [60, 2.8]] as [number, number][], blow: [[1, 0.3], [15, 0.3], [30, 0.4], [48, 0.5], [60, 0.9]] as [number, number][], cooldown: 1.5, mend: 0.35, quest: [[1, 200], [60, 500]] as [number, number][], pay: 3, worth: 0.1, loot: 8,
   leeway: 0.35, arc: 1.2, lane: 18, splash: { radius: 2.5, most: 3, share: 0.5 }, elite: { chance: 0.12, hp: 2.5, loot: 0.35 } };
 /** A table's value at `n`: straight between its rows, its ends' beyond them. */
 export const between = (at: [number, number][], n: number) => {
@@ -1908,6 +1908,8 @@ export const JUNK_KINDS: { match: RegExp; mat: 'ore' | 'leather' | 'cloth' | 'he
  *  (Steve 2026-12-24); why a press did nothing is said for `told` s, once, below level `veteran`; a player with a character of that level when hints came in is past them all.
  *  Auto-run is told of after `straight` s of running one way, give or take `sway` radians (Steve 2026-12-27). */
 export const HINT = { first: 2, told: 4, straight: 5, sway: Math.PI / 6, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
+/** In a fight, the share of health below which the red round the screen's edge is stronger, then strongest (Steve 2027-01-02). */
+export const DANGER = { half: 0.5, dire: 0.2 };
 /** Whether what one character finds (companions, rare mounts, which rare elites are slain) is every character's, and achievements ask for every
  *  class. Off for now (Steve 2026-12-26: "Scrap shared achievements and collectables for now"): each has only its own. */
 export const SHARED = { on: false };
