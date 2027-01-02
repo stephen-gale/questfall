@@ -4137,6 +4137,7 @@ function march(c: CampState, p: Patrol, mine: Enemy[], there = false) {
 function updateCamps(s: State, ev: GameEvent[]) {
   const z = zone(s.worldSeed), p = s.player, defs = campsOf(z), living = new Map<number, Enemy[]>(), crowd = s.diablo ? standDown(z) : undefined;
   updateRare(s, z); spotRare(s, z, ev); spotVillains(s, ev);
+  const busy = s.enemies.some(e => alive(e) && hostile(e)); // (something's after you)
   for (const e of s.enemies) if (e.camp && alive(e)) living.set(e.camp, [...(living.get(e.camp) ?? []), e]);
   for (const c of s.camps) {
     const def = defs.get(c.id);
@@ -4153,6 +4154,8 @@ function updateCamps(s: State, ev: GameEvent[]) {
     // in sight they rise where they stood (their bodies gone); out of sight the camp simply has them again.
     const back: number[] = [];
     // (Not while its body still holds something of yours: nothing earned runs out with time.)
+    // (Nor by you while you're still fighting: a breath after, not all the camps about at the same moment.)
+    if (c.down && busy && dist < CAMP.clear) for (const k of Object.keys(c.down)) c.down[+k] = Math.max(c.down[+k], CAMP.breath * (1 + (c.id * 7 % 10) / 10));
     if (c.down) for (const k of Object.keys(c.down)) { if ((c.down[+k] = Math.max(0, c.down[+k] - TICK)) <= 0 && !s.enemies.some(e => e.camp === c.id && e.slot === +k && lootable(e))) { delete c.down[+k]; back.push(+k); } }
     if (back.length) {
       s.enemies = s.enemies.filter(e => !(e.camp === c.id && e.state === 'dead' && e.slot !== undefined && back.includes(e.slot)));
