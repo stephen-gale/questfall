@@ -32,7 +32,7 @@ import type { Giver } from './engine/types';
 import type { WildKind } from './engine/world';
 import { SHIPS, fightName, isFight } from './engine/encounters';
 import { GUARDIANS, guardianIn } from './engine/guardians';
-import { TAP, shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, ZONE_TOP, RIFT_LOOT, RANK, BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
+import { TAP, DANGER, shownHealth, shownWeapon, XP_LIT, SHARED, PROFESSIONS, REPUTATION, RIVAL, RIFT, ZONE_TOP, RIFT_LOOT, RANK, BAG, BOUNTY, SAVING, CORPSE, MOUNT, ZONE_LEVEL, ABILITIES, CHANNELS, CHARGE, RANGED, SPRUNG, CLASS_ABILITIES, TWIN, rankLevels, ownMove, PASSIVES, TRAINED, ENEMY_NAMES, gcdOf, OFF_GCD, HEARTH, USE, HINT, QUEST, isBoss, MONEY, PET_FAMILIES, PET_IDS, DEMON_IDS, demonLevel, STYLE_LEVEL, TICK, ARROWS, type AbilityId, type EnemyType, type PetFamily, type Weapon } from './engine/tuning';
 import { TREE_BACK, talentIcon } from './ui/talentIcons';
 import { COMPANIONS, COMPANION_IDS, type CompanionId } from './engine/companions';
 import { companionIcon } from './ui/companion';
@@ -3459,6 +3459,8 @@ async function start() {
       b.style.setProperty('--q', RING[id] ?? '#f0c86a');
     }
     document.body.classList.toggle('fighting', p.auto && !!tgt && state.phase === 'fight'); // (and a glow round the screen's edge)
+    const left = controls.fighting() && hp > 0 ? hp / p.maxHp : 1, dire = left < DANGER.dire; // (stronger the less health he has, while anything's on him: Steve 2027-01-02)
+    document.body.classList.toggle('hurting', left < DANGER.half && !dire); document.body.classList.toggle('dire', dire);
     rageFill.style.width = `${p.rage / m0.rageMax * 100}%`; rageFill.parentElement!.hidden = !!state.diablo; // (nothing costs any in Diablo mode)
     rageFill.parentElement!.classList.toggle('hidden', !m0.knows(MY_IDS[0])); // (no rage shown until he has something to spend it on)
     const bar = barOf(CLS, state.style); // (Focus orange, Mana blue)

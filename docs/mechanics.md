@@ -1437,7 +1437,8 @@ block button, no parry window.
   you (even an archer), or when you use an ability; a ring marks your target. You swing on the weapon's timer **while
   the target is in reach**; you never walk to it yourself. When it dies, auto attack turns to the nearest enemy
   fighting you (within 4.5 m), or stops. A red arrow bobs slowly over your target, and a thin red line outlines it (Steve 2026-12-23). **Tap an enemy** to make it your target (auto attack turns on at it). A red
-  glow breathes round the screen's edge while it's on, and a small disc with his weapon pulses on his portrait's lower
+  glow breathes round the screen's edge while it's on (in any fight, on or not, it's deeper, wider and quicker below half health, and
+  below a fifth a wall of dark red beating like a heart, each blow's flash stronger too: `DANGER`, Steve 2027-01-02), and a small disc with his weapon pulses on his portrait's lower
   right (as WoW's Attack button flashing).
 - **Pressed too soon** (as WoW's red errors at the top): "Not enough rage"
   (energy, mana, focus), "Target too close." (Charge), "Out of range." or "You have no target." (not for the big

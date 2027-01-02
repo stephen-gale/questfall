@@ -1905,6 +1905,8 @@ export const JUNK_KINDS: { match: RegExp; mat: 'ore' | 'leather' | 'cloth' | 'he
  *  (Steve 2026-12-24); why a press did nothing is said for `told` s, once, below level `veteran`; a player with a character of that level when hints came in is past them all.
  *  Auto-run is told of after `straight` s of running one way, give or take `sway` radians (Steve 2026-12-27). */
 export const HINT = { first: 2, told: 4, straight: 5, sway: Math.PI / 6, moved: 4, wait: 4, fight: 1, above: 14, veteran: 10, sight: 14 };
+/** In a fight, the share of health below which the red round the screen's edge is stronger, then strongest (Steve 2027-01-02). */
+export const DANGER = { half: 0.5, dire: 0.2 };
 /** Whether what one character finds (companions, rare mounts, which rare elites are slain) is every character's, and achievements ask for every
  *  class. Off for now (Steve 2026-12-26: "Scrap shared achievements and collectables for now"): each has only its own. */
 export const SHARED = { on: false };
