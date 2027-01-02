@@ -1,6 +1,6 @@
 # Sound and music credits
 
-`sfx.ogg` / `sfx.json` (the premium combat, spell and loot sounds, `scripts/build-sfx.py`): trimmed takes from the Sonniss
+`heartbeat.ogg` (`scripts/heartbeat.py`) and `sfx.ogg` / `sfx.json` (the premium combat, spell and loot sounds, `scripts/build-sfx.py`): trimmed takes from the Sonniss
 #GameAudioGDC bundles (royalty-free licence, sonniss.com/gdc-bundle-license; no attribution required; not for reuse
 as sound effects outside this game), libraries by David Dumais Audio, Epic Stock Media, 344 Audio, Gamemaster Audio,
 Timothy McHugh (Gorification), Justsoundeffects, Bluezone, Cinematic Sound Design, CB Sounddesign, Glitchedtones,

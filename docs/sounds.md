@@ -51,6 +51,7 @@ other) is `docs/sound-libraries.tsv`; this page is the curated part.
 | Druid, nature | abilities | Rogue Waves Druid Magic (2023/8); Bluezone Forest Creature (2020/2) |
 | Grunts and effort voices | `charge`, `hurt`, `die` | SoundBits Vox Hominis (2026/5); Pole Position The Grunts Library (2023/7) |
 | Loot drop, epic drop, pickup | `drop`, `pickup` | ESM Fantasy Game 2 (2026/2); InspectorJ RPG Orchestral Essentials (2023/2); Effectsworks Coinage (2018/3) |
+| Heartbeat below a fifth of health | `heartbeat` | Airborne Sound Human (2018/1), by `scripts/heartbeat.py`, a file by itself |
 | Quest, level-up, holy chime, Hearthstone | `questDone`, `levelUp`, `holy`, `hearth` | ESM Fantasy Game 2; InspectorJ RPG Orchestral Essentials; CB Dreamcatcher; Prismo Singing Bowls (2019/5) |
 | The three dings (`src/ui/ding.ts`): a level, an achievement, a new standing | `u_levelUp`, `u_achieve`, `u_standing` | Each layered and tuned to one chord, landing 0.27 s in: Soundopolis timpani, Mechanical Wave Cinematic Feel horn and boom, InspectorJ RPG Orchestral Essentials organ, CB Dreamcatcher harp, a hand bell |
 | Enter world (a drum and a dragon's roar) | `enterWorld` | Soundopolis Percussion 01 timpani + Varazuvi Hollywood Dragons (2015/5); Mechanical Wave Cinematic Feel boom and horn (2024/2) |

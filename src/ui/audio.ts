@@ -38,6 +38,7 @@ const SAMPLES: Record<string, string[]> = {
   wood: [0, 1, 2].map(k => `impact_wood_heavy_00${k}`),
   step: [0, 1, 2, 3, 4].map(k => `footstep_grass_00${k}`),
   u_enterWorld: ['enter_world'], // (sfx.ogg's own, in a file by itself: wanted before that's in, as the page opens for another character)
+  heartbeat: ['heartbeat'], // (scripts/heartbeat.py)
   leather: ['handle_small_leather', 'handle_small_leather_2'],
   coins: ['handle_coins', 'handle_coins_2'],
   cloth: ['cloth_1', 'cloth_2', 'cloth_3'],
@@ -356,6 +357,8 @@ export const sfx = {
   questDone() {
     if (has('u_questDone')) { play('u_questDone', 0.9, { vary: 0, wet: 0.2 }); return; } // (a sack of coins and a hand bell ringing out)
     play('coins', 0.8); [523, 659, 784, 1047, 1319].forEach((f, k) => tone('triangle', f, f, 0.4, 0.1, k * 0.07)); tone('sine', 2093, 2093, 0.8, 0.03, 0.35); },
+  /** One beat of a heart, lub and dub, below a fifth of health (Steve 2027-01-02). */
+  heartbeat() { play('heartbeat', 0.7, { vary: 0, wet: 0 }); },
   /** The Hearthstone's cast: a soft hum that rises with it; stopped short, it drops away. */
   hearth(on: boolean) {
     if (has('u_hearthCast')) {

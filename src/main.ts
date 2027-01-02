@@ -796,6 +796,8 @@ async function start() {
   controls.onPinchEnd = () => { if (pinched === null) return; localStorage.setItem(zoomKey(), String(Math.round(pinched * 100) / 100)); pinched = null; setView(); };
   controls.onHold = (name, el) => { if (state.phase === 'fight' && !paused) showTip(abilityTip(name === 'big' ? BIG : name as AbilityId), el); };
   controls.onHoldEnd = hideTip;
+  // A heartbeat to each beat of the red edge, below a fifth of health (Steve 2027-01-02, "Sound only": no buzz with it): told by the animation itself, so they keep together.
+  for (const t of ['animationstart', 'animationiteration'] as const) $('combat').addEventListener(t, e => { if (e.animationName === 'beat' && !paused && state.phase === 'fight') sfx.heartbeat(); });
   controls.fighting = () => state.phase === 'fight' && !paused && (state.player.auto || state.enemies.some(e => e.state === 'chase' || e.state === 'windup'));
   // (Held, a button goes again once the move before is done, HOLD_MS in, input.ts.)
   controls.canGo = id => controls.fighting() && !whyNot(id) && !state.player.press && (state.player.gcd <= 0 || OFF_GCD.includes(TWIN[id] ?? id));

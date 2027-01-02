@@ -564,7 +564,7 @@ body.menu #arrows, body.fallen #arrows { display: none; }
 /* (Glows that pulse are painted once, on a layer of their own, and only that layer's opacity moves: a box-shadow that
    itself changes is painted afresh every frame, this one over the whole screen; Steve 2026-12-24.)
    Three, one shown at a time (Steve 2027-01-02): the fight's, below half health (`hurting`: deeper, wider, quicker), and
-   below a fifth (`dire`: a wall of dark blood, beating like a heart; kept under three beats a second). `DANGER`, tuning.ts. */
+   below a fifth (`dire`: a wall of dark blood, beating like a heart; kept under three beats a second; its sound, scripts/heartbeat.py, is timed to these). `DANGER`, tuning.ts. */
 #combat i { position: absolute; inset: 0; opacity: 0; transition: opacity .4s; }
 #combat i::before { content: ''; position: absolute; inset: 0; opacity: .74; box-shadow: inset 0 0 78px 13px #d8402acc; }
 #combat .h::before { opacity: .7; box-shadow: inset 0 0 120px 26px #d81e12e0, inset 0 0 36px 8px #a80c08cc; }
