@@ -1171,7 +1171,7 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   and again (a boss waits still in his lair). They notice you
   within **7.5 m** (`CAMP.aggro`), and once one notices you (or is hit) the whole camp comes. **Who leaves you be is WoW's, place by place**
   (Steve 2026-12-30: "size, and temper"): each mob goes by the creature it stands for there (Elwynn Forest's boars graze, the Blasted Lands' charge; Feralas's and
-  Azshara's giants come for you), some by your side (Grizzly Hills' orcs leave the Horde be), and rare elites and villains each by their own name (`leavesBe` and `mild`,
+  Azshara's giants come for you; every trogg does, Dun Morogh's Rockjaws too, neutral in WoW: Steve 2027-01-02), some by your side (Grizzly Hills' orcs leave the Horde be), and rare elites and villains each by their own name (`leavesBe` and `mild`,
   `src/engine/temper.ts`; the lists `temperList.ts`, made from WoW's tables by `scripts/temper/temper.py`; a kind they don't name goes by `PASSIVE`, `src/engine/tuning.ts`). Those never notice you (their name shows yellow on the target frame, as WoW's neutral mobs; a hostile one's name takes its level's colour, as the level does: white within 2 levels of you, green below, red above, grey far below): they leave you be until you hit one of their camp,
   then the whole camp comes; wolves, bulls and the rest come for you unprovoked (and bring any stags in with them). Run more than **22 m** from where you last
   hurt one of the camp (from its camp, if you never did) and they give up, walk home and heal: kite them as far as you
@@ -1203,6 +1203,9 @@ raptors; the Barrens harpies; Felwood Rotpelt Furbolgs (Deadwood). The new kinds
   comes too, and any within 5 m of it). Each comes back by itself 45 s after it falls, once you're 52 m off. A lone one
   drops a green **0.3 ×** as often as a camp did; the cheer (and the achievement's
   camp cleared) is for clearing a whole area. Lone wanderers get no tents or campfire.
+- **Zones with room made** (Steve 2027-01-02, of the troggs in the south of Loch Modan: "it's very hard not to aggro too many"; `ROOMY` in `tuning.ts`: Loch Modan so far). That spacing was for mobs alone; folk now
+  stand in twos and threes, and a quest's extras and a crowded-out area's stood 9 m apart. There, no pack is within **18 m** of another of any kind (24 where there's room) or of a named villain's spot, a quest's extras
+  are counted in mobs rather than packs, and patrols keep 12 m from others' spots. In Stonesplinter Valley: 20 packs where there were 43, and a fight brings its own pack, where it had brought up to seven mobs.
 - **Patrols** (Steve 2026-12-27: "Have mobs patrol like in wow"; `src/engine/patrols.ts`, `PATROL` in `tuning.ts`). Most mobs keep about
   their spot; some walk a beat: **30%** of folk out in the zones, **15%** of beasts that live alone, **30%** of a dungeon's or raid's packs, and
   every rare elite with room for one. (About one camp in six of a zone, one in four of a dungeon, once those with no room are left out.) A beat is up to **48 m** end to end (**36 m** in a

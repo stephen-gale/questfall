@@ -8,7 +8,7 @@ import PASSED from '../../scripts/wow-maps/passed.txt?raw';
 import { isRift, MAPS } from './maps';
 import { seedFor } from './sides';
 import { newGame, run, secs } from './testkit';
-import { ENEMIES, SWIM, SWIMS, VARIANTS, type EnemyType } from './tuning';
+import { ENEMIES, packSize, ROOMY, SWIM, SWIMS, VARIANTS, type EnemyType } from './tuning';
 import { afloat, BY_WATER, CELL, zone, ZONES, zoneSeed } from './world';
 
 // Steve 2026-12-28: "Up the road from Lakeshore in redridge there should be some orcs... Review why these were missed and add other mobs
@@ -93,4 +93,14 @@ it('a fish comes at you only in the water, never leaves it, and gives you up onc
     for (const e of s.enemies) if (SWIMS.includes(e.type)) expect(afloat(z, e.pos)).toBe(true);
   }
   expect(s.enemies.some(e => SWIMS.includes(e.type) && e.state === 'chase')).toBe(false);
+});
+
+// Steve 2027-01-02, of the south of Loch Modan: "There's also too many Trogg camps in close proximity... it's very hard not to aggro too many". The spacing had been made for mobs that stood alone;
+// once folk came in threes, a quest's extras and a crowded-out area's still stood 9 m apart.
+it('no pack stands within reach of another in a zone that has room made', () => {
+  for (const k of ROOMY.in) {
+    const z = zone(zoneSeed(seedFor(1, 'alliance'), k as (typeof ZONES)[number])), packs = z.camps.filter(c => !c.boss && !c.held && packSize(c.enemies[0], 60) > 1), crowded: string[] = [];
+    for (const a of packs) for (const b of packs) if (a.id < b.id && !(a.who && b.who) && Math.hypot(a.x - b.x, a.z - b.z) < ROOMY.least - (a.who || b.who ? 3 : 0.1)) crowded.push(`${k}: ${a.enemies[0]} ${Math.round(a.x)},${Math.round(a.z)} and ${b.enemies[0]} ${Math.round(b.x)},${Math.round(b.z)}`);
+    expect(crowded).toEqual([]);
+  }
 });

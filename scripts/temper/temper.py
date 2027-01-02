@@ -24,7 +24,8 @@ for x in T['all']:N[x['name']].append(x)
 # Settled by hand: the tables' own oddities.
 BY_HAND={'Felhound Defender':'both',"Gan'arg Underling":'both', # (the Legion's own, friendly in the tables only while an event's off)
   'Mature Netherwing Drake':'none', # (hated, but you feed them within arm's reach: cmangos has them never come at you)
-  "Kor'kron Reaver":'A',"Kor'kron Battle-Mage":'A',"Nal'taszar":'none'}
+  "Kor'kron Reaver":'A',"Kor'kron Battle-Mage":'A',"Nal'taszar":'none',
+  'Rockjaw Trogg':'both'} # (neutral in WoW, alone of its troggs; Steve 2027-01-02: "troggs temper should be aggressive")
 def temper(name,strict=False):
     """Whom it comes at on sight: both, A, H or none; None: WoW's tables have nobody of that name."""
     if name in BY_HAND:return BY_HAND[name]

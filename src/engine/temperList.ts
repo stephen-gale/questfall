@@ -2,7 +2,7 @@
 type Rows = Readonly<Record<string, string>>;
 /** Kinds that leave you be in a place, though not everywhere (PASSIVE, tuning.ts). */
 export const CALM: Rows = {
-  dunmorogh: 'trogg wolf',
+  dunmorogh: 'wolf',
   arathi: 'buccaneer roc vulture',
   hinterlands: 'turtle',
   silverpine: 'waterelemental',

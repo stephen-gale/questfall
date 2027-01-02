@@ -6,7 +6,7 @@ import { contactAt } from './errands';
 import { riftSpot } from './packs';
 import { rand } from './rng';
 import { inTown } from './town';
-import { ENEMIES, lives, NODE, PASSIVE, PATROL, strollOf } from './tuning';
+import { ENEMIES, lives, NODE, PASSIVE, PATROL, ROOMY, strollOf } from './tuning';
 import type { Vec } from './types';
 import { CELL, cellProps, nearRoad, standable, type CampDef, type Zone } from './world';
 
@@ -44,7 +44,7 @@ function layBeat(z: Zone, seed: number, def: CampDef): Patrol | null {
   const reach = arm + 4, near = (p: Vec, m: number) => gap(p, def) < reach + m, C = Math.ceil(reach / CELL) + 1, c0 = Math.floor(def.x / CELL), c1 = Math.floor(def.z / CELL);
   // Everything it must keep clear of, gathered once.
   const shun: { x: number; z: number; r: number }[] = [
-    ...z.camps.filter(c => c !== def && near(c, 20)).map(c => ({ x: c.x, z: c.z, r: c.boss ? PATROL.boss : PATROL.apart })),
+    ...z.camps.filter(c => c !== def && near(c, 20)).map(c => ({ x: c.x, z: c.z, r: c.boss ? PATROL.boss : ROOMY.in.has(z.kind) ? ROOMY.walk : PATROL.apart })),
     ...Object.values(z.lairs).map(l => ({ x: l.x, z: l.z, r: PATROL.boss })),
     ...(deep ? [{ ...riftSpot(z).at, r: PATROL.door }] : (z.marks ?? []).filter(m => m.kind !== 'outpost' && near(m, m.r + 30)).map(m => ({ ...contactAt(seed, m.kind), r: NODE.safe }))),
   ].filter(o => near(o, o.r));

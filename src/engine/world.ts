@@ -7,7 +7,7 @@
 import { rand } from './rng';
 import { DECKS } from './encounters';
 import { standInWay } from './packs';
-import { VARIANTS, ROAD, SPREAD, SWIMS, type EnemyType } from './tuning';
+import { packSize, ROOMY, VARIANTS, ROAD, SPREAD, SWIMS, type EnemyType } from './tuning';
 import { metBy } from './guardians';
 import type { Vec } from './types';
 import { mapFor } from './maps/pact';
@@ -395,7 +395,9 @@ function areaKindOf(camps: CampDef[]): EnemyType[] {
  *  Each area's camps (a map's pocket, all one kind) are the spots they're spread round: every lone one is a camp of its own
  *  (woken, pulled, cleared and back again by itself), on open ground off the roads, the water's edge, the landmarks'
  *  footings, the shrines, the lair and the settlement. A camp that isn't an area's (the boss's) stays as it is. */
-export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: CampDef) => boolean): CampDef[] {
+export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: CampDef) => boolean, roomy = false): CampDef[] {
+  const size = (c: CampDef) => (roomy ? packSize(c.enemies[0], 60) : 1); // (in a ROOMY zone a pack is its mobs, and has its room)
+  const room = (c: CampDef) => (size(c) > 1 ? { first: ROOMY.gap, less: 0.866, tries: ROOMY.tries, least: () => ROOMY.least - 0.01 } : { first: SPREAD.gap, less: 0.8, tries: 14, least: (share: number) => SPREAD.gap * share });
   let s = (seed ^ 0x5bd1e995) >>> 0;
   const r = () => { let v: number; [v, s] = rand(s); return v; };
   const out: CampDef[] = [];
@@ -404,11 +406,11 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
   for (const [area, all] of [...areas].sort((a, b) => a[0] - b[0])) {
     // (One kind to an area: where the plains' farmland or highlands swapped some of its camps for another, the most of them win.)
     const most = areaKindOf(all).join('+'), homes = all.filter(c => tagOf(c) === most);
-    const placed: CampDef[] = [];
+    const placed: CampDef[] = [], { first, less, tries, least } = room(homes[0]);
     for (let n = 0, many = homes[0].lone ? LONE : SPREAD.count; n < many; n++) {
       const home = homes[n % homes.length];
       // (The furthest apart it can be, within reach of its spot: a few tries each at a closer and closer spacing.)
-      for (let gap = SPREAD.gap, done = false; gap > SPREAD.gap * 0.62 && !done; gap *= 0.8) for (let t = 0; t < 14 && !done; t++) {
+      for (let gap = first, done = false; gap > least(0.62) && !done; gap *= less) for (let t = 0; t < tries && !done; t++) {
         const a = r() * Math.PI * 2, d = Math.sqrt(r()) * SPREAD.reach, p = { x: home.x + Math.cos(a) * d, z: home.z + Math.sin(a) * d };
         if (placed.some(o => within(o.x - p.x, o.z - p.z, gap)) || out.some(o => within(o.x - p.x, o.z - p.z, SPREAD.gap) && o.area !== undefined && o.area !== area) || !ok(p, home)) continue;
         placed.push({ id: 0, x: p.x, z: p.z, enemies: [pick(r(), home.enemies)], tier: home.tier, ...(home.cave ? { cave: true } : {}), ...(home.lone ? { lone: true } : {}), area });
@@ -431,7 +433,7 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
     if (q.off || !killQuest(q)) continue;
     const want = Math.ceil(q.need / q.chance * SPREAD.quest), mine = (c: CampDef) => q.from.includes(c.enemies[0]);
     const has = new Map<number, number>();
-    for (const c of out) if (c.area !== undefined && mine(c)) has.set(c.area, (has.get(c.area) ?? 0) + 1);
+    for (const c of out) if (c.area !== undefined && mine(c)) has.set(c.area, (has.get(c.area) ?? 0) + size(c));
     let best = -1, most = 0;
     for (const [area, homes] of homesOf) {
       if (homes[0].lone) continue;
@@ -440,15 +442,15 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
     }
     if (best < 0 || most >= want) continue;
     const homes = homesOf.get(best)!, kinds = [...new Set(homes.flatMap(h => h.enemies))].filter(e => q.from.includes(e));
-    const placed = out.filter(c => c.area === best);
+    const placed = out.filter(c => c.area === best), { first, less, tries, least } = room(homes[0]);
     for (let n = most, k = 0, fails = 0; n < want && fails < homes.length * 5; k++) {
       const home = homes[k % homes.length], reach = SPREAD.reach * Math.sqrt((placed.length + 1) / SPREAD.count) * (1 + 0.25 * Math.floor(fails / homes.length));
       let done = false;
-      for (let gap = SPREAD.gap; gap > SPREAD.gap * 0.5 && !done; gap *= 0.8) for (let t = 0; t < 14 && !done; t++) {
+      for (let gap = first; gap > least(0.5) && !done; gap *= less) for (let t = 0; t < tries && !done; t++) {
         const a = r() * Math.PI * 2, d = Math.sqrt(r()) * reach, p = { x: home.x + Math.cos(a) * d, z: home.z + Math.sin(a) * d };
         if (placed.some(o => within(o.x - p.x, o.z - p.z, gap)) || out.some(o => within(o.x - p.x, o.z - p.z, SPREAD.gap) && o.area !== undefined && o.area !== best) || !ok(p, home)) continue;
         const c: CampDef = { id: 0, x: p.x, z: p.z, enemies: [kinds[n % kinds.length]], tier: home.tier, ...(home.cave ? { cave: true } : {}), area: best };
-        placed.push(c); out.push(c); n++; done = true;
+        placed.push(c); out.push(c); n += size(c); done = true;
       }
       if (!done) fails++;
     }
@@ -459,11 +461,11 @@ export function spreadCamps(seed: number, camps: CampDef[], ok: (p: Vec, home: C
   let s2 = (seed ^ 0x2c1b3c6d) >>> 0;
   const r2 = () => { let v: number; [v, s2] = rand(s2); return v; };
   for (const [area, homes] of homesOf) {
-    const mine = out.filter(c => c.area === area);
+    const mine = out.filter(c => c.area === area), { least } = room(homes[0]);
     if (homes[0].lone || mine.length > SPREAD.few) continue;
     for (let n = mine.length, tries = 0; n < SPREAD.count && tries < 600; tries++) {
       const home = homes[n % homes.length], a = r2() * Math.PI * 2, d = Math.sqrt(r2()) * SPREAD.reach * (1 + tries / 300), p = { x: home.x + Math.cos(a) * d, z: home.z + Math.sin(a) * d };
-      if (out.some(o => within(o.x - p.x, o.z - p.z, SPREAD.gap * 0.55)) || !ok(p, home)) continue;
+      if (out.some(o => within(o.x - p.x, o.z - p.z, least(0.55))) || !ok(p, home)) continue;
       out.push({ id: 0, x: p.x, z: p.z, enemies: [home.enemies[n % home.enemies.length]], tier: home.tier, ...(home.cave ? { cave: true } : {}), area }); n++;
     }
   }
@@ -579,9 +581,10 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     && ![[yard, map.sett] as const, ...(L.rival ? [[L.rival.yard, map.rival?.name] as const] : [])].some(([y, n]) => Math.abs(p.x - y.x) < sizeOf(n).wide / 2 + 6.5 && Math.abs(p.z - y.z) < sizeOf(n).deep / 2 + 6.5) // (its corners reach past the round)
     && !L.bridges.some(b => { const { t, s } = alongOf(b, p.x, p.z); return Math.abs(t) < b.long / 2 + 4 && Math.abs(s) < b.wide + 4; });
   // WoW's way (Steve, 2026-12-16): no packs; each pocket's spots become its kind's lone wanderers spread over it.
+  const roomy = ROOMY.in.has(kind), named = roomy ? villainsIn(kind, side).map(v => ({ x: (L.box.cx0 + v.at[0]) * CELL, z: (L.box.cz0 + v.at[1]) * CELL })) : [];
   const spread = spreadCamps(seed, camps, (p, home) => {
     const k = key(p), h = key(home);
-    if (!free(p, k)) return false;
+    if (!free(p, k) || named.some(v => within(v.x - p.x, v.z - p.z, ROOMY.least))) return false;
     if (posts.some(m => within(m.x - p.x, m.z - p.z, POST_CLEAR) && !within(m.x - home.x, m.z - home.z, POST_CLEAR))) return false; // (a post's ground is its garrison's, but for mobs whose spot is there)
     // (The same country as its spot: the shallows or dry ground, the farmland or not, so the naga keep to the water and
     // the harvest golems to the fields.)
@@ -589,7 +592,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
     if (home.enemies.some(e => BY_WATER.includes(e)) && !shore.has(k) && (kind !== 'blackfathom' || shore.has(h))) return false;
     // (Nor through a wall: a spot close by in a straight line but a long way round on foot is another room's.)
     return onFoot(home, p) <= Math.hypot(home.x - p.x, home.z - p.z) * SPREAD.round + 2 * CELL;
-  });
+  }, roomy);
   // (A dungeon's bosses, each alone in his own room: of two who fight for their sides, the other side's.)
   for (const b of L.bosses) if (metBy(b.boss, side)) spread.push({ id: spread.length + 1, x: b.x, z: b.z, enemies: [b.boss], tier: 3, boss: true, cave: true });
   // The settlement where you land (its gates where its roads leave), the flight master inside; a dungeon's,
@@ -638,7 +641,7 @@ function biomeZone(seed: number, kind: WildKind): Zone {
   (map.bands ?? []).forEach(([mob, tier, spots], n) => {
     const waiting = WAITING[kind]?.at === spots[0].join() ? WAITING[kind] : undefined, reach = BY_WATER.includes(mob) ? BAND.shore : BAND.reach, stood = new Set<number>();
     // (Where the others leave most of a band no room, the rest stand closer among them.)
-    for (const gap of [BAND.gap, BAND.close]) if (gap === BAND.gap || stood.size < spots.length / 2) for (const [s, [x, y]] of spots.entries()) {
+    for (const gap of roomy ? [ROOMY.least] : [BAND.gap, BAND.close]) if (gap !== BAND.close || stood.size < spots.length / 2) for (const [s, [x, y]] of spots.entries()) {
       if (stood.has(s)) continue;
       const cx = L.box.cx0 + x, cz = L.box.cz0 + y, wet = cave.water.has(`${cx},${cz}`), near: { x: number; z: number; d: number }[] = [];
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {

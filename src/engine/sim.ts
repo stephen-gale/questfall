@@ -10,7 +10,7 @@ import { clone } from './clone';
 import { greyFor } from './junk';
 import { rand } from './rng';
 import {
-  SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, DIRECT, AIM_RANGE, LOOK_RANGE, ALONE, ARMED, ARPG, DEEP, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, PASSIVE, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, GCD, gcdOf, OFF_GCD, DIABLO, blowGround, TOUGH, FIELD, LAIR, tough, between, lives, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
+  grows, packSize, SWIM, SWIMS, PATROL, strollOf, RAGE, ABILITIES, CHANNELS, DIRECT, AIM_RANGE, LOOK_RANGE, ARMED, ARPG, DEEP, THROW, OPENING, PACK_MIX, VARIANTS, BOUNTY, LEVEL_GAP, WANDER, RESTS, SPREAD, ATTACKERS, SHOOTERS, AWAKEN, CAMP, CORPSE, CHARGE, CIRCLE_DIST, FAN, ENEMIES, GCD, gcdOf, OFF_GCD, DIABLO, blowGround, TOUGH, FIELD, LAIR, tough, between, HEARTH, LEADER, bossHp, CLASS_ABILITIES, PRESS, PARRY, PLAYER, RAGE_ABILITIES, RANGED, bossIn, isBoss, SHOT, STRIKE, SWING, WEAPON_TYPES, SLOWED, THUNDERCLAP, TICK, type EnemyType, type AbilityId,
   CHEST, FRESH, CAST, spellOf, MONEY, COIN_FOLK, WANTED, ZONE_LEVEL, FLIGHT, QUEST, CHAIN, NODE, DISCOVER, RARE, TWIN, HAMMER, GRIP, GHOST, PET, PET_FAMILIES, demonLevel, type PetFamily, STEALTH, SPRUNG, ownMove, RANK,
   RAMP, ZONE_TOP,
  FLIGHT_BOLT, flightOf, RIFT, RIFT_LOOT, HUNT, DAZE, RIVAL, REPUTATION,
@@ -4057,15 +4057,6 @@ export function mixOf(z: Zone, t: EnemyType): EnemyType[] {
   }
   return got;
 }
-/** Whether a kind's packs grow with you: not a boss's or a beast's that leaves you be (alone), nor the heavies' (but for
- *  one who only leads lesser kinds). */
-const grows = (t: EnemyType) => !isBoss(t) && !PASSIVE.includes(t) && (!ENEMIES[t].poise || VARIANTS.some(v => v.lead?.includes(t)));
-/** How many stand in a camp's slot of this kind: out in the zones as WoW's, beasts and the heavies alone, folk in twos and
- *  threes (`lives`, ARPG.out and .crowd); in a dungeon or raid (`deep`) a pack by your level (ARPG.pack), the heavies two.
- *  A boss, a beast that leaves you be or one of ALONE, always by itself. */
-export const packSize = (t: EnemyType, level: number, deep = false) => isBoss(t) || PASSIVE.includes(t) || ALONE.includes(t) ? 1
-  : deep ? grows(t) ? ARPG.pack.filter(([l]) => level >= l).at(-1)![1] : ARPG.out
-  : !grows(t) || lives(t) === 'alone' ? 1 : lives(t) === 'crowd' ? ARPG.crowd : ARPG.out;
 /** How many stand in a camp's `k`th slot, `times` over: in Diablo mode the whole camp is DIABLO.pack, shared out among its slots (Steve 2026-12-31: "Increase group size to 20");
  *  a boss's own guards `many` times as many (4: how every pack was in the mode's first build). */
 function standing(def: CampDef, k: number, level: number, deep: boolean, times: number) {
@@ -4375,4 +4366,5 @@ function aggroCamp(s: State, camp: number, provoked = true) {
     && pulled.some(e => Math.hypot(o.pos.x - e.pos.x, o.pos.z - e.pos.z) < SPREAD.link)) aggroCamp(s, o.camp, provoked);
 }
 
+export { packSize };
 export type { EnemyType };

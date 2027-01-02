@@ -181,6 +181,9 @@ export const PATROL = { share: { folk: 0.3, alone: 0.15, deep: 0.3 }, arm: { out
  *  An area a quest is done in has at least `quest` × the kills it needs on average (its need over its drop chance), so
  *  clearing the one area once nearly always does it (Steve, 2026-12-18): more than `count` where a quest asks for it. */
 export const SPREAD = { quest: 1.25, count: 10, gap: 18, reach: 30, round: 1.5, walk: 120, lair: 18, link: 5, wander: 4, loot: 0.3, few: 3 }; // (few: an area left with this many camps or fewer by its neighbours is filled again, closer in)
+/** Zones where no pack stands within `least` m of another, whatever their kinds (Steve 2027-01-02, of Loch Modan's troggs: "it's very hard not to aggro too many"), `gap` m where there's room, trying
+ *  `tries` places for each, nor of a named villain's spot; patrols keep `walk` m from others' spots, not PATROL.apart; and a quest's extras are counted in mobs, not packs. SPREAD's own room is for lone mobs (beasts keep to it still): a quest's extras and a crowded-out area's stand 9 m apart there, in threes. */
+export const ROOMY = { in: new Set<string>(['lochmodan']), gap: 24, least: 18, tries: 60, walk: 12 };
 export const CAMP = { wake: 50, sleep: 65, /* (Last Stand: the high camera sees ~35 m round you; was 90, 110) */ aggro: 7.5, leash: 22, respawn: 60, jitter: 0.25, rise: 1.2 }; // (wake: far off, out in the haze, so camps are already standing there when they come into view; Steve 2026-12-17 wanted mobs seen from further: 48 → 90 m) // respawn: s after it was killed that each enemy comes back on its own spot, wherever you are (Steve, 2026-12-17: by time, not distance), give or take `jitter` of it; one coming back in sight rises out of the ground over `rise` s
 /** Bodies (Steve, 2026-12-17, as WoW): one with quest items in it lies till you loot it; Loot within `reach` of one takes
  *  every such body within `aoe` (AoE loot). A body with nothing in it (or looted) is done with after `fade` s: the
@@ -1923,3 +1926,13 @@ export const XP_LIT = { hold: 3000, fade: 3000 };
 /** "Auto saving" under the place name by the minimap: how long it shows after a save, in ms (the save itself is
  *  instant; this long so it's seen). */
 export const SAVING = { shown: 1800 };
+
+/** Whether a kind's packs grow with you: not a boss's or a beast's that leaves you be (alone), nor the heavies' (but for
+ *  one who only leads lesser kinds). */
+export const grows = (t: EnemyType) => !isBoss(t) && !PASSIVE.includes(t) && (!ENEMIES[t].poise || VARIANTS.some(v => v.lead?.includes(t)));
+/** How many stand in a camp's slot of this kind: out in the zones as WoW's, beasts and the heavies alone, folk in twos and
+ *  threes (`lives`, ARPG.out and .crowd); in a dungeon or raid (`deep`) a pack by your level (ARPG.pack), the heavies two.
+ *  A boss, a beast that leaves you be or one of ALONE, always by itself. */
+export const packSize = (t: EnemyType, level: number, deep = false) => isBoss(t) || PASSIVE.includes(t) || ALONE.includes(t) ? 1
+  : deep ? grows(t) ? ARPG.pack.filter(([l]) => level >= l).at(-1)![1] : ARPG.out
+  : !grows(t) || lives(t) === 'alone' ? 1 : lives(t) === 'crowd' ? ARPG.crowd : ARPG.out;
